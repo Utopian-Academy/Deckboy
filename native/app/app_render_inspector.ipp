@@ -315,10 +315,12 @@
       const int kSummaryPad = uiScaled(6);
       auto convReason = cueConvertReason(*selectedCue);
       const bool cueConverting = isCueConverting(selectedCue->path);
-      const bool showConvert = convReason.has_value() || cueConverting;
+      // A cue that plays a converted copy has its way back here.
+      const bool hasOriginal = !selectedCue->originalPath.empty() && !cueConverting;
+      const bool showConvert = convReason.has_value() || cueConverting || hasOriginal;
       const int summaryBtnCount = showConvert ? 4 : 3;
       int kSummaryBtnW = uiScaled(60);
-      for (const char* label : {"COPY", "PASTE", "RESET", "CONVERT"}) {
+      for (const char* label : {"COPY", "PASTE", "RESET", hasOriginal ? "ORIGINAL" : "CONVERT"}) {
         kSummaryBtnW = std::max(kSummaryBtnW, measuredTextWidth(fontSmall_, label) + uiScaled(14));
       }
       const int buttonH = std::max(uiScaled(26), textLineHeight(fontSmall_) + uiScaled(6));
@@ -367,8 +369,11 @@
         // it poorly), or while a conversion is running.
         drawUIPanel(convertRect, cueConverting ? pal.mid : pal.dark, pal.deep, pal.light);
         drawCenteredTextSafe(controlRenderer_, fontSmall_, convertRect,
-                             cueConverting ? "..." : "CONVERT", paletteInkOnFill(cueConverting ? pal.mid : pal.dark));
-        if (!cueConverting) {
+                             cueConverting ? "..." : hasOriginal ? "ORIGINAL" : "CONVERT",
+                             paletteInkOnFill(cueConverting ? pal.mid : pal.dark));
+        if (hasOriginal) {
+          quickButtons_.push_back({convertRect, QuickAction::UseOriginalFile, "The cue goes back to its first file; the copy is kept"});
+        } else if (!cueConverting) {
           quickButtons_.push_back({convertRect, QuickAction::ConvertCueMedia,
             std::string("May not play well") + (convReason ? (" (" + *convReason + ")") : std::string()) +
             " - convert to a compatible copy"});
@@ -1230,6 +1235,19 @@
                        QuickAction::DirectionNext, false, false,
                        "Forward, reverse, or bounce (there and back). Reverse and bounce play a copy "
                        "Deckboy makes once; it plays forwards until the copy is ready");
+          rowCursor += 1;
+        }
+
+        if (selectedCue->kind == CueKind::Video && !selectedCue->path.empty()) {
+          drawQuickRow(ry + kRowStep * rowCursor, "upscale", QuickAction::UpscalePrev,
+                       upscaleChoiceText(), QuickAction::UpscaleNext, QuickAction::UpscaleNext, false, false,
+                       "How much bigger the upscaled copy is (2, 3 or 4 times), and for what: camera pictures "
+                       "(general) or drawn ones (animation)");
+          rowCursor += 1;
+          drawChoiceRow(ry + kRowStep * rowCursor, "upscale copy", cueUpscaleStateText(*selectedCue),
+                        QuickAction::UpscaleMake,
+                        "A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue "
+                        "after this one, which keeps its file");
           rowCursor += 1;
         }
 

@@ -6557,3 +6557,170 @@ your colours	رنگ‌های شما
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	دسته رنگ: کلاب، یخ، غروب، اسیدی، تک‌رنگ، آب‌نبات، یا رنگ‌های شما که پایین یکی‌یکی انتخاب می‌شوند
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	چه چیزهایی از کنار پرواز می‌کنند: همه چیز، شکل‌ها، چراغ‌ها، اسباب‌بازی‌ها، یا فقط تصویر، لوگو و مدل‌های خودتان
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	تصویرتان کجا دیده می‌شود: روی صفحه‌های خودش، و بعد روی نمایشگرهای مکعب‌ها، شیشه‌های فانوس‌ها و نوارها هم
+general	عمومی
+animation	انیمیشن
+{1} (upscaled x{2})	{1} (بزرگ‌شده x{2})
+could not make the upscaled copy	ساخت نسخهٔ بزرگ‌شده ممکن نشد
+upscaled copy ready, after the original	نسخهٔ بزرگ‌شده آماده است، بعد از نسخهٔ اصلی
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: مدل GENERAL یا ANIMATION است
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] یا STATUS
+the frames need about {1} GB free beside the show	فریم‌ها حدود {1} GB فضای خالی کنار نمایش لازم دارند
+making {1}%	در حال ساخت {1}%
+no upscaler	بدون بزرگ‌ساز
+upscale copy	نسخهٔ بزرگ‌شده
+upscale queued: the copy arrives as a new cue after this one	بزرگ‌سازی در صف: نسخه به‌صورت کیوی جدید پس از این کیو می‌آید
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	نسخه‌ای واضح‌تر و بزرگ‌تر که Real-ESRGAN در صف رمزگذار می‌سازد. به‌صورت کیوی جدید پس از این کیو می‌آید و این کیو فایل خود را نگه می‌دارد
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	بزرگ‌سازی به Real-ESRGAN نیاز دارد: از github.com/xinntao/Real-ESRGAN، بخش Releases، فایل zip ‏realesrgan-ncnn-vulkan را برای این رایانه بگیرید و برنامه و پوشهٔ models آن را در {1} بگذارید
+the encoder's settings could not be saved	تنظیمات رمزگذار ذخیره نشد
+ffmpeg stopped without saying why	ffmpeg بدون گفتن دلیل متوقف شد
+The copy was thrown away: {1}	نسخه دور انداخته شد: {1}
+{1} was not converted: {2}	{1} تبدیل نشد: {2}
+{1} by {2}, {3} to {4}, checked	{1} با {2}، {3} به {4}، بررسی شد
+{1} is ready and checked	{1} آماده و بررسی شده است
+{1} (converted)	{1} (تبدیل‌شده)
+this cue plays its original file	این کیو فایل اصلی خودش را پخش می‌کند
+the original file is not there any more	فایل اصلی دیگر آنجا نیست
+the cue is on air: try again when it has stopped	کیو روی آنتن است: وقتی متوقف شد دوباره امتحان کنید
+back to the original file; the copy is kept	بازگشت به فایل اصلی؛ نسخه نگه داشته شد
+"{1}" may not play smoothly here: see Settings > Encoder	"{1}" شاید اینجا روان پخش نشود: تنظیمات > رمزگذار را ببینید
+not in the show	در شو نیست
+that is in the queue already	این از قبل در صف است
+All files	همهٔ فایل‌ها
+set by the format	قالب تعیین می‌کند
+Automatic	خودکار
+type a number...	یک عدد بنویسید...
+Quality	کیفیت
+0 to 100, or a bitrate like 12 Mbps	0 تا 100، یا نرخ بیتی مثل 12 Mbps
+this output's: {1}	اندازهٔ این خروجی: {1}
+type a size...	یک اندازه بنویسید...
+like 1920x1080	مثل 1920x1080
+The job picks	به انتخاب کار
+this ffmpeg cannot make that format	این ffmpeg نمی‌تواند آن قالب را بسازد
+save these settings...	ذخیرهٔ این تنظیمات...
+delete {1}	حذف {1}
+Preset	پیش‌تنظیم
+a name for these settings	نامی برای این تنظیمات
+watch a folder...	زیر نظر گرفتن پوشه...
+stop watching {1}	پایان زیر نظر گرفتن {1}
+What lands in the folder is converted by itself	هر چه به پوشه برسد خودبه‌خود تبدیل می‌شود
+Pick what you need. Every copy is checked against the original before a cue uses it.	آنچه لازم دارید انتخاب کنید. هر نسخه پیش از استفادهٔ کیو با اصل مقایسه می‌شود.
+NEEDS IT	لازم دارند
+ALL CLIPS	همهٔ کلیپ‌ها
+QUEUE	صف
+pick a clip	یک کلیپ انتخاب کنید
+waits for the queue	در انتظار صف
+trying a few seconds of it...	آزمایش چند ثانیه...
+BEFORE	قبل
+AFTER	بعد
+WHOLE PICTURE	کل تصویر
+CLOSE UP	از نزدیک
+about {1}	حدود {1}
+about {1} to make, by {2}; {3} free on the drive	ساخت حدود {1}، با {2}؛ {3} آزاد روی دیسک
+No output here is HDR: "HDR to SDR" makes an easier file	هیچ خروجی اینجا HDR نیست: "HDR به SDR" فایل سبک‌تری می‌سازد
+Format	قالب
+Whole picture, no bars	کل تصویر، بدون نوار
+Whole picture, black bars	کل تصویر، با نوار سیاه
+Fill it, cut the edges	پر کردن، برش لبه‌ها
+Stretch it	کشیدن
+Keep HDR and 10-bit	نگه‌داشتن HDR و 10 بیت
+HDR to SDR	HDR به SDR
+Always 10-bit	همیشه 10 بیت
+The cue plays the copy	کیو نسخه را پخش کند
+A new cue after it	یک کیوی تازه پس از آن
+Only make the file	فقط ساختن فایل
+Shape	جا دادن
+Frame rate	نرخ فریم
+Color	رنگ
+Graphics card	کارت گرافیک
+Made by	سازنده
+Then	سپس
+Save in	ذخیره در
+Beside the show	کنار شو
+choose a folder...	انتخاب پوشه...
+Settings for	تنظیمات برای
+EVERY CLIP	همهٔ کلیپ‌ها
+ONLY THIS CLIP	فقط این کلیپ
+CONVERT THIS CLIP	تبدیل این کلیپ
+CONVERT ALL THAT NEED IT ({1})	تبدیل همهٔ موارد لازم ({1})
+ADD FILES...	افزودن فایل...
+WATCH A FOLDER	زیر نظر گرفتن پوشه
+RESUME	ادامه
+PAUSE	مکث
+{1} left	{1} مانده
+Every clip plays well here.	همهٔ کلیپ‌ها اینجا خوب پخش می‌شوند.
+Nothing is waiting.	چیزی در انتظار نیست.
+Nothing has been made yet.	هنوز چیزی ساخته نشده است.
+No video clips yet: ADD FILES, or import some.	هنوز کلیپ ویدیویی نیست: افزودن فایل، یا چند تا وارد کنید.
+starting	در حال شروع
+held	نگه‌داشته
+waiting	در انتظار
+checking it against the original	مقایسه با اصل
+take it off the list	برداشتن از فهرست
+release this job	آزاد کردن این کار
+hold this job	نگه‌داشتن این کار
+move earlier in the queue	جلو بردن در صف
+RETRY	دوباره
+USE ORIGINAL	استفاده از اصل
+The cue goes back to its first file; the copy is kept	کیو به فایل نخست خود برمی‌گردد؛ نسخه نگه داشته می‌شود
+USE COPY	استفاده از نسخه
+ready; the cue changes when it leaves the air	آماده است؛ کیو پس از خروج از آنتن عوض می‌شود
+plays its copy	نسخهٔ خود را پخش می‌کند
+in the queue	در صف
+ffmpeg cannot read this file	ffmpeg نمی‌تواند این فایل را بخواند
+there is no picture in this file	در این فایل تصویری نیست
+there is no sound in this file	در این فایل صدایی نیست
+This format has no transparency: see-through parts turn black.	این قالب شفافیت ندارد: بخش‌های شفاف سیاه می‌شوند.
+HDR becomes SDR, the way Deckboy shows it on an SDR screen.	HDR همان‌طور که Deckboy روی نمایشگر SDR نشان می‌دهد SDR می‌شود.
+This format cannot hold HDR: it becomes SDR.	این قالب HDR را نگه نمی‌دارد: SDR می‌شود.
+the folder cannot be written to	در این پوشه نمی‌توان نوشت
+This format is 8-bit: smooth gradients may show steps.	این قالب 8 بیتی است: در طیف‌های نرم شاید پله دیده شود.
+The clip is interlaced: the two fields are joined into whole frames.	کلیپ درهم‌بافته است: دو میدان به فریم‌های کامل تبدیل می‌شوند.
+The clip's frame rate wanders, as a phone's does: the copy's is steady.	نرخ فریم کلیپ مثل گوشی نوسان دارد: نرخ نسخه ثابت است.
+Bigger than the original: this adds size, not detail.	بزرگ‌تر از اصل: اندازه می‌افزاید، نه جزئیات.
+DNxHR needs a picture of at least 256x120	DNxHR تصویری دست‌کم 256x120 می‌خواهد
+Only the first sound track goes into this format.	فقط نخستین ترک صدا در این قالب جا می‌شود.
+This format holds two sound channels: the others are mixed into them.	این قالب دو کانال صدا دارد: بقیه در آن‌ها میکس می‌شوند.
+No graphics card here can encode this: the CPU does it.	هیچ کارت گرافیکی اینجا این را رمز نمی‌کند: CPU انجام می‌دهد.
+the new file cannot be read	فایل تازه خوانده نمی‌شود
+the picture is {1}, not {2}	تصویر {1} است، نه {2}
+it is {1} long, and the original is {2}	طول آن {1} است و اصل {2}
+it has {1} frames, and {2} were expected	{1} فریم دارد و {2} انتظار می‌رفت
+it runs at {1} fps, not {2}	با {1} fps اجرا می‌شود، نه {2}
+the transparency was lost	شفافیت از دست رفت
+the ten-bit picture came out as eight	تصویر 10 بیتی 8 بیتی درآمد
+the HDR was lost	HDR از دست رفت
+the sound is missing	صدا نیست
+it has {1} sound tracks, not {2}	{1} ترک صدا دارد، نه {2}
+sound track {1} has {2} channels, not {3}	ترک صدای {1} دارای {2} کانال است، نه {3}
+the sound is {1} long, and the original's is {2}	طول صدا {1} است و در اصل {2}
+the picture does not match the original	تصویر با اصل نمی‌خواند
+the drive is full	دیسک پر است
+Deckboy is not allowed to write there, or to read the clip	Deckboy اجازهٔ نوشتن در آنجا یا خواندن کلیپ را ندارد
+the clip is incomplete: it is still being copied, or its recording was cut off	کلیپ ناقص است: هنوز کپی می‌شود، یا ضبط آن قطع شده
+the clip is not there any more	کلیپ دیگر آنجا نیست
+the clip is damaged, or ffmpeg does not know its codec	کلیپ آسیب دیده، یا ffmpeg کدک آن را نمی‌شناسد
+the computer ran out of memory	حافظهٔ رایانه تمام شد
+the drive stopped answering	دیسک دیگر پاسخ نمی‌دهد
+the graphics card would not encode it	کارت گرافیک آن را رمز نکرد
+ffmpeg said: {1}	ffmpeg می‌گوید: {1}
+the drive has {1} free, and this needs about {2}	{1} روی دیسک آزاد است و حدود {2} لازم است
+PLAY SMOOTHLY	پخش روان
+The easiest file for any computer to play	آسان‌ترین فایل برای هر رایانه
+KEEP TRANSPARENCY	حفظ شفافیت
+See-through parts stay see-through	بخش‌های شفاف شفاف می‌مانند
+JUMP AND REVERSE	پرش و پخش وارونه
+Every frame whole: instant seeks, reverse	هر فریم کامل: پرش فوری، پخش وارونه
+SEND TO AN EDITOR	برای تدوین
+ProRes, full quality, all sound tracks	ProRes، کیفیت کامل، همهٔ ترک‌های صدا
+SMALL FILE	فایل کوچک
+To send or post: 1080p at most	برای فرستادن یا انتشار: حداکثر 1080p
+SOUND ONLY	فقط صدا
+A 24-bit WAV of the clip's sound	یک WAV بیست‌وچهار بیتی از صدای کلیپ
+ORIGINAL	اصل
+decodes at {1}x here, and needs 2x	اینجا با {1}x رمزگشایی می‌شود و 2x لازم است
+As it is	همان‌طور که هست
+plays at {1}x now, {2}x after; 2x is smooth	اکنون {1}x پخش می‌شود، پس از آن {2}x؛ 2x روان است
+plays at {1}x here	اینجا {1}x پخش می‌شود
+Made smaller, so this computer plays it smoothly.	کوچک‌تر شد تا این رایانه روان پخشش کند.
+Still slow here: pick a smaller size.	هنوز اینجا کند است: اندازهٔ کوچک‌تری برگزینید.
+SIDE BY SIDE	کنار هم

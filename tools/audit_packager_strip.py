@@ -54,6 +54,9 @@ INDIRECT = {
     # app_output_egress.ipp: base = <project dir> or Paths::stateDir(), then
     # base / "recordings". With no show open it lands in the state dir.
     'recordings': 'native/app/app_output_egress.ipp (base / "recordings")',
+    # media_encode_run.cpp: workFolder(stateDir), trial encodes, ffmpeg's logs
+    # and the HDR tables.
+    'encoder': 'native/core/media_encode_run.cpp (workFolder)',
 }
 
 

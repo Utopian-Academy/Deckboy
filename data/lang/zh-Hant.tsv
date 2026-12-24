@@ -6538,3 +6538,170 @@ your colours	你的顏色
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	顏色組:夜店、冰、日落、迷幻、單色、糖果,或在下方逐一挑選的你的顏色
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	飛過的東西:全部、形狀、燈光、玩具,或只有你自己的畫面、標誌和模型
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	你的畫面出現在哪裡:自己的面板上,還有立方體的螢幕、燈籠的窗格和彩帶上
+general	通用
+animation	動畫
+{1} (upscaled x{2})	{1}（放大 x{2}）
+could not make the upscaled copy	無法產生放大副本
+upscaled copy ready, after the original	放大副本已就緒，位於原片之後
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE：模型為 GENERAL 或 ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] 或 STATUS
+the frames need about {1} GB free beside the show	影格數所需：演出旁約 {1} GB 可用空間
+making {1}%	正在產生 {1}%
+no upscaler	無放大程式
+upscale copy	產生放大副本
+upscale queued: the copy arrives as a new cue after this one	已加入放大佇列：副本會作為新 cue 出現在此 cue 之後
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	由 Real-ESRGAN 在編碼器佇列中產生的更清晰、更大的副本。它會作為新 cue 出現在此 cue 之後，此 cue 保留原檔案
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	放大需要 Real-ESRGAN：在 github.com/xinntao/Real-ESRGAN 的 Releases 中，下載適用於這台電腦的 realesrgan-ncnn-vulkan zip，把程式和它的 models 資料夾放到 {1}
+the encoder's settings could not be saved	無法儲存編碼器的設定
+ffmpeg stopped without saying why	ffmpeg停止了，沒有說明原因
+The copy was thrown away: {1}	副本已捨棄：{1}
+{1} was not converted: {2}	{1}未轉換：{2}
+{1} by {2}, {3} to {4}, checked	{1}，由{2}製作，{3}變為{4}，已核對
+{1} is ready and checked	{1}已就緒並核對
+{1} (converted)	{1}（已轉換）
+this cue plays its original file	此cue播放的是原始檔案
+the original file is not there any more	原始檔案已不在那裡
+the cue is on air: try again when it has stopped	cue正在播出：停止後再試
+back to the original file; the copy is kept	已恢復原始檔案；副本保留
+"{1}" may not play smoothly here: see Settings > Encoder	"{1}"在這裡可能不流暢：見 設定 > 編碼器
+not in the show	不在演出中
+that is in the queue already	它已在佇列中
+All files	所有檔案
+set by the format	由格式決定
+Automatic	自動
+type a number...	輸入數字...
+Quality	品質
+0 to 100, or a bitrate like 12 Mbps	0到100，或位元率如12 Mbps
+this output's: {1}	此輸出的大小：{1}
+type a size...	輸入大小...
+like 1920x1080	例如 1920x1080
+The job picks	依任務選擇
+this ffmpeg cannot make that format	此ffmpeg無法產生該格式
+save these settings...	儲存這些設定...
+delete {1}	刪除 {1}
+Preset	預設組
+a name for these settings	為這些設定命名
+watch a folder...	監看資料夾...
+stop watching {1}	停止監看 {1}
+What lands in the folder is converted by itself	放進該資料夾的檔案會自動轉換
+Pick what you need. Every copy is checked against the original before a cue uses it.	選擇你需要的。每個副本在cue使用前都會與原片核對。
+NEEDS IT	需要轉換
+ALL CLIPS	所有片段
+QUEUE	佇列
+pick a clip	選擇片段
+waits for the queue	等待佇列
+trying a few seconds of it...	正在試幾秒...
+BEFORE	之前
+AFTER	之後
+WHOLE PICTURE	整個畫面
+CLOSE UP	特寫
+about {1}	約 {1}
+about {1} to make, by {2}; {3} free on the drive	製作約需 {1}，由{2}；磁碟剩餘 {3}
+No output here is HDR: "HDR to SDR" makes an easier file	這裡沒有HDR輸出："HDR轉SDR"會得到更輕的檔案
+Format	格式
+Whole picture, no bars	完整畫面，無黑邊
+Whole picture, black bars	完整畫面，加黑邊
+Fill it, cut the edges	填滿，裁掉邊緣
+Stretch it	拉伸
+Keep HDR and 10-bit	保留HDR和10位元
+HDR to SDR	HDR轉SDR
+Always 10-bit	一律10位元
+The cue plays the copy	cue播放副本
+A new cue after it	在其後新增cue
+Only make the file	只產生檔案
+Shape	適配
+Frame rate	影格率
+Color	顏色
+Graphics card	顯示卡
+Made by	編碼方式
+Then	然後
+Save in	儲存到
+Beside the show	演出旁邊
+choose a folder...	選擇資料夾...
+Settings for	設定對象
+EVERY CLIP	每個片段
+ONLY THIS CLIP	僅此片段
+CONVERT THIS CLIP	轉換此片段
+CONVERT ALL THAT NEED IT ({1})	轉換所有需要的 ({1})
+ADD FILES...	加入檔案...
+WATCH A FOLDER	監看資料夾
+RESUME	繼續
+PAUSE	暫停
+{1} left	剩餘 {1}
+Every clip plays well here.	所有片段在這裡都播放良好。
+Nothing is waiting.	沒有等待的工作。
+Nothing has been made yet.	還沒有產生任何檔案。
+No video clips yet: ADD FILES, or import some.	還沒有視訊片段：加入檔案，或匯入一些。
+starting	正在開始
+held	已擱置
+waiting	等待中
+checking it against the original	正在與原片核對
+take it off the list	從清單移除
+release this job	放行此工作
+hold this job	擱置此工作
+move earlier in the queue	在佇列中提前
+RETRY	重試
+USE ORIGINAL	使用原片
+The cue goes back to its first file; the copy is kept	cue恢復最初的檔案；副本保留
+USE COPY	使用副本
+ready; the cue changes when it leaves the air	已就緒；cue停播後會切換
+plays its copy	播放其副本
+in the queue	在佇列中
+ffmpeg cannot read this file	ffmpeg無法讀取此檔案
+there is no picture in this file	此檔案沒有畫面
+there is no sound in this file	此檔案沒有聲音
+This format has no transparency: see-through parts turn black.	此格式不支援透明：透明部分會變黑。
+HDR becomes SDR, the way Deckboy shows it on an SDR screen.	HDR會變為SDR，與Deckboy在SDR螢幕上的顯示一致。
+This format cannot hold HDR: it becomes SDR.	此格式無法容納HDR：會變為SDR。
+the folder cannot be written to	無法寫入該資料夾
+This format is 8-bit: smooth gradients may show steps.	此格式為8位元：平滑漸層可能出現色階。
+The clip is interlaced: the two fields are joined into whole frames.	片段是交錯式的：兩個圖場會合成完整的影格。
+The clip's frame rate wanders, as a phone's does: the copy's is steady.	片段影格率像手機拍攝那樣浮動：副本的影格率是穩定的。
+Bigger than the original: this adds size, not detail.	比原片大：只增加尺寸，不增加細節。
+DNxHR needs a picture of at least 256x120	DNxHR要求畫面至少為256x120
+Only the first sound track goes into this format.	此格式只能放入第一條音軌。
+This format holds two sound channels: the others are mixed into them.	此格式只有兩個聲道：其餘會混入其中。
+No graphics card here can encode this: the CPU does it.	這裡沒有顯示卡能編碼它：由CPU完成。
+the new file cannot be read	新檔案無法讀取
+the picture is {1}, not {2}	畫面是 {1}，而不是 {2}
+it is {1} long, and the original is {2}	它長 {1}，而原片長 {2}
+it has {1} frames, and {2} were expected	它有 {1} 影格，應為 {2} 影格
+it runs at {1} fps, not {2}	它以 {1} fps執行，而不是 {2}
+the transparency was lost	透明遺失了
+the ten-bit picture came out as eight	10位元畫面變成了8位元
+the HDR was lost	HDR遺失了
+the sound is missing	沒有聲音
+it has {1} sound tracks, not {2}	它有 {1} 條音軌，而不是 {2}
+sound track {1} has {2} channels, not {3}	音軌 {1} 有 {2} 個聲道，而不是 {3}
+the sound is {1} long, and the original's is {2}	聲音長 {1}，而原片為 {2}
+the picture does not match the original	畫面與原片不符
+the drive is full	磁碟已滿
+Deckboy is not allowed to write there, or to read the clip	Deckboy無權寫入那裡，或無權讀取該片段
+the clip is incomplete: it is still being copied, or its recording was cut off	片段不完整：仍在複製，或錄製被中斷
+the clip is not there any more	片段已不在那裡
+the clip is damaged, or ffmpeg does not know its codec	片段已損壞，或ffmpeg不認識其編碼
+the computer ran out of memory	電腦記憶體不足
+the drive stopped answering	磁碟停止回應
+the graphics card would not encode it	顯示卡無法編碼它
+ffmpeg said: {1}	ffmpeg提示：{1}
+the drive has {1} free, and this needs about {2}	磁碟剩餘 {1}，需要約 {2}
+PLAY SMOOTHLY	流暢播放
+The easiest file for any computer to play	任何電腦都最容易播放的檔案
+KEEP TRANSPARENCY	保留透明
+See-through parts stay see-through	透明部分保持透明
+JUMP AND REVERSE	跳轉與倒放
+Every frame whole: instant seeks, reverse	每影格完整：即時跳轉，可倒放
+SEND TO AN EDITOR	交給剪輯
+ProRes, full quality, all sound tracks	ProRes，全品質，所有音軌
+SMALL FILE	小檔案
+To send or post: 1080p at most	用於傳送或發佈：最高1080p
+SOUND ONLY	僅聲音
+A 24-bit WAV of the clip's sound	片段聲音的24位元WAV
+ORIGINAL	原片
+decodes at {1}x here, and needs 2x	在這裡解碼為 {1}x，需要 2x
+As it is	保持原樣
+plays at {1}x now, {2}x after; 2x is smooth	現在播放為 {1}x，之後為 {2}x；2x 即流暢
+plays at {1}x here	在這裡播放為 {1}x
+Made smaller, so this computer plays it smoothly.	已縮小，使這台電腦能流暢播放。
+Still slow here: pick a smaller size.	在這裡仍然偏慢：請選較小的尺寸。
+SIDE BY SIDE	並排

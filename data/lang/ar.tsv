@@ -6555,3 +6555,170 @@ your colours	ألوانك
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	مجموعة الألوان: نادٍ، جليد، غروب، حمضي، أحادي، حلوى، أو ألوانك تختارها واحدًا واحدًا في الأسفل
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	ما الذي يطير مارًا: كل شيء، أشكال، أضواء، ألعاب، أو صورتك وشعارك ونماذجك فقط
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	أين تظهر صورتك: على لوحاتها الخاصة، ثم أيضًا على شاشات المكعبات وزجاج الفوانيس والأشرطة
+general	عام
+animation	رسوم متحركة
+{1} (upscaled x{2})	{1} (مُكبَّر x{2})
+could not make the upscaled copy	تعذّر إنشاء النسخة المُكبَّرة
+upscaled copy ready, after the original	النسخة المُكبَّرة جاهزة، بعد الأصل
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: النموذج GENERAL أو ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] أو STATUS
+the frames need about {1} GB free beside the show	تحتاج الإطارات إلى نحو {1} GB من المساحة الحرة بجوار العرض
+making {1}%	جارٍ الإنشاء {1}%
+no upscaler	لا أداة تكبير
+upscale copy	نسخة مُكبَّرة
+upscale queued: the copy arrives as a new cue after this one	التكبير في الانتظار: تصل النسخة ككيو جديد بعد هذا الكيو
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	نسخة أوضح وأكبر يصنعها Real-ESRGAN في طابور المُرمِّز. تصل ككيو جديد بعد هذا الكيو، الذي يحتفظ بملفه
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	يحتاج التكبير إلى Real-ESRGAN: من github.com/xinntao/Real-ESRGAN، قسم Releases، نزّل ملف zip الخاص بـ realesrgan-ncnn-vulkan لهذا الحاسوب وضع البرنامج ومجلد models الخاص به في {1}
+the encoder's settings could not be saved	تعذّر حفظ إعدادات المُرمِّز
+ffmpeg stopped without saying why	توقف ffmpeg من دون أن يذكر السبب
+The copy was thrown away: {1}	رُميت النسخة: {1}
+{1} was not converted: {2}	لم يُحوَّل {1}: {2}
+{1} by {2}, {3} to {4}, checked	{1} بواسطة {2}، من {3} إلى {4}، تم التحقق
+{1} is ready and checked	{1} جاهز وتم التحقق منه
+{1} (converted)	{1} (محوَّل)
+this cue plays its original file	هذا الكيو يشغّل ملفه الأصلي
+the original file is not there any more	لم يعد الملف الأصلي موجوداً
+the cue is on air: try again when it has stopped	الكيو على الهواء: أعد المحاولة عندما يتوقف
+back to the original file; the copy is kept	عاد الملف الأصلي؛ والنسخة محفوظة
+"{1}" may not play smoothly here: see Settings > Encoder	قد لا يعمل "{1}" بسلاسة هنا: انظر الإعدادات > المُرمِّز
+not in the show	ليس في العرض
+that is in the queue already	هو في الطابور من قبل
+All files	كل الملفات
+set by the format	تحدده الصيغة
+Automatic	تلقائي
+type a number...	اكتب رقماً...
+Quality	الجودة
+0 to 100, or a bitrate like 12 Mbps	من 0 إلى 100، أو معدل بت مثل 12 Mbps
+this output's: {1}	مقاس هذا الخرج: {1}
+type a size...	اكتب مقاساً...
+like 1920x1080	مثل 1920x1080
+The job picks	حسب المهمة
+this ffmpeg cannot make that format	لا يستطيع ffmpeg هذا إنشاء تلك الصيغة
+save these settings...	احفظ هذه الإعدادات...
+delete {1}	احذف {1}
+Preset	إعداد مسبق
+a name for these settings	اسم لهذه الإعدادات
+watch a folder...	راقب مجلداً...
+stop watching {1}	أوقف مراقبة {1}
+What lands in the folder is converted by itself	كل ما يصل إلى المجلد يُحوَّل من تلقاء نفسه
+Pick what you need. Every copy is checked against the original before a cue uses it.	اختر ما تحتاجه. تُقارَن كل نسخة بالأصل قبل أن يستخدمها أي كيو.
+NEEDS IT	تحتاج إليه
+ALL CLIPS	كل المقاطع
+QUEUE	الطابور
+pick a clip	اختر مقطعاً
+waits for the queue	ينتظر الطابور
+trying a few seconds of it...	نجرّب بضع ثوانٍ...
+BEFORE	قبل
+AFTER	بعد
+WHOLE PICTURE	الصورة كاملة
+CLOSE UP	عن قرب
+about {1}	نحو {1}
+about {1} to make, by {2}; {3} free on the drive	يستغرق نحو {1} بواسطة {2}؛ المتاح على القرص {3}
+No output here is HDR: "HDR to SDR" makes an easier file	لا يوجد خرج HDR هنا: "HDR إلى SDR" يعطي ملفاً أخف
+Format	الصيغة
+Whole picture, no bars	الصورة كاملة بلا أشرطة
+Whole picture, black bars	الصورة كاملة بأشرطة سوداء
+Fill it, cut the edges	املأ وقصّ الحواف
+Stretch it	تمديد
+Keep HDR and 10-bit	أبقِ HDR و10 بت
+HDR to SDR	HDR إلى SDR
+Always 10-bit	10 بت دائماً
+The cue plays the copy	الكيو يشغّل النسخة
+A new cue after it	كيو جديد بعده
+Only make the file	أنشئ الملف فقط
+Shape	الملاءمة
+Frame rate	معدل الإطارات
+Color	اللون
+Graphics card	بطاقة الرسوميات
+Made by	ينفّذه
+Then	ثم
+Save in	احفظ في
+Beside the show	بجانب العرض
+choose a folder...	اختر مجلداً...
+Settings for	الإعدادات لـ
+EVERY CLIP	كل مقطع
+ONLY THIS CLIP	هذا المقطع فقط
+CONVERT THIS CLIP	حوّل هذا المقطع
+CONVERT ALL THAT NEED IT ({1})	حوّل كل ما يحتاج ({1})
+ADD FILES...	أضف ملفات...
+WATCH A FOLDER	راقب مجلداً
+RESUME	استئناف
+PAUSE	إيقاف مؤقت
+{1} left	بقي {1}
+Every clip plays well here.	كل المقاطع تعمل جيداً هنا.
+Nothing is waiting.	لا شيء ينتظر.
+Nothing has been made yet.	لم يُنشأ شيء بعد.
+No video clips yet: ADD FILES, or import some.	لا مقاطع فيديو بعد: أضف ملفات، أو استورد بعضها.
+starting	يبدأ
+held	موقوف
+waiting	ينتظر
+checking it against the original	تجري مقارنته بالأصل
+take it off the list	أزله من القائمة
+release this job	أطلق هذه المهمة
+hold this job	أوقف هذه المهمة
+move earlier in the queue	قدّمه في الطابور
+RETRY	أعد المحاولة
+USE ORIGINAL	استخدم الأصل
+The cue goes back to its first file; the copy is kept	يعود الكيو إلى ملفه الأول؛ والنسخة محفوظة
+USE COPY	استخدم النسخة
+ready; the cue changes when it leaves the air	جاهز؛ يتغير الكيو عندما يخرج من الهواء
+plays its copy	يشغّل نسخته
+in the queue	في الطابور
+ffmpeg cannot read this file	لا يستطيع ffmpeg قراءة هذا الملف
+there is no picture in this file	لا توجد صورة في هذا الملف
+there is no sound in this file	لا يوجد صوت في هذا الملف
+This format has no transparency: see-through parts turn black.	لا شفافية في هذه الصيغة: الأجزاء الشفافة تصبح سوداء.
+HDR becomes SDR, the way Deckboy shows it on an SDR screen.	يتحول HDR إلى SDR كما يعرضه Deckboy على شاشة SDR.
+This format cannot hold HDR: it becomes SDR.	هذه الصيغة لا تتسع لـ HDR: يتحول إلى SDR.
+the folder cannot be written to	لا يمكن الكتابة في المجلد
+This format is 8-bit: smooth gradients may show steps.	هذه الصيغة 8 بت: قد تظهر درجات في التدرجات الناعمة.
+The clip is interlaced: the two fields are joined into whole frames.	المقطع متشابك: يُجمع الحقلان في إطارات كاملة.
+The clip's frame rate wanders, as a phone's does: the copy's is steady.	معدل إطارات المقطع يتذبذب كما في الهواتف: معدل النسخة ثابت.
+Bigger than the original: this adds size, not detail.	أكبر من الأصل: يزيد الحجم لا التفاصيل.
+DNxHR needs a picture of at least 256x120	يحتاج DNxHR إلى صورة لا تقل عن 256x120
+Only the first sound track goes into this format.	لا يدخل هذه الصيغة إلا مسار الصوت الأول.
+This format holds two sound channels: the others are mixed into them.	لهذه الصيغة قناتا صوت: تُمزج القنوات الأخرى فيهما.
+No graphics card here can encode this: the CPU does it.	لا بطاقة رسوميات هنا تستطيع ترميزه: يتولاه المعالج.
+the new file cannot be read	تتعذر قراءة الملف الجديد
+the picture is {1}, not {2}	الصورة {1} وليست {2}
+it is {1} long, and the original is {2}	طوله {1}، وطول الأصل {2}
+it has {1} frames, and {2} were expected	فيه {1} إطاراً، والمتوقع {2}
+it runs at {1} fps, not {2}	يعمل بمعدل {1} fps وليس {2}
+the transparency was lost	ضاعت الشفافية
+the ten-bit picture came out as eight	خرجت صورة 10 بت بـ 8 بت
+the HDR was lost	ضاع HDR
+the sound is missing	الصوت مفقود
+it has {1} sound tracks, not {2}	فيه {1} من مسارات الصوت، لا {2}
+sound track {1} has {2} channels, not {3}	مسار الصوت {1} فيه {2} من القنوات، لا {3}
+the sound is {1} long, and the original's is {2}	طول الصوت {1}، وطوله في الأصل {2}
+the picture does not match the original	الصورة لا تطابق الأصل
+the drive is full	القرص ممتلئ
+Deckboy is not allowed to write there, or to read the clip	لا يُسمح لـ Deckboy بالكتابة هناك، أو بقراءة المقطع
+the clip is incomplete: it is still being copied, or its recording was cut off	المقطع ناقص: ما زال يُنسخ، أو انقطع تسجيله
+the clip is not there any more	لم يعد المقطع موجوداً
+the clip is damaged, or ffmpeg does not know its codec	المقطع تالف، أو أن ffmpeg لا يعرف ترميزه
+the computer ran out of memory	نفدت ذاكرة الحاسوب
+the drive stopped answering	توقف القرص عن الاستجابة
+the graphics card would not encode it	لم تقبل بطاقة الرسوميات ترميزه
+ffmpeg said: {1}	يقول ffmpeg: {1}
+the drive has {1} free, and this needs about {2}	المتاح على القرص {1}، والمطلوب نحو {2}
+PLAY SMOOTHLY	تشغيل سلس
+The easiest file for any computer to play	أسهل ملف على أي حاسوب
+KEEP TRANSPARENCY	إبقاء الشفافية
+See-through parts stay see-through	الشفاف يبقى شفافاً
+JUMP AND REVERSE	قفز وعكس
+Every frame whole: instant seeks, reverse	كل إطار كامل: قفز فوري وتشغيل عكسي
+SEND TO AN EDITOR	للمونتاج
+ProRes, full quality, all sound tracks	ProRes، جودة كاملة، كل مسارات الصوت
+SMALL FILE	ملف صغير
+To send or post: 1080p at most	للإرسال أو النشر: 1080p على الأكثر
+SOUND ONLY	الصوت فقط
+A 24-bit WAV of the clip's sound	ملف WAV بدقة 24 بت لصوت المقطع
+ORIGINAL	الأصل
+decodes at {1}x here, and needs 2x	يفك الترميز بسرعة {1}x هنا، ويحتاج 2x
+As it is	كما هو
+plays at {1}x now, {2}x after; 2x is smooth	يعمل الآن بسرعة {1}x، وبعدها {2}x؛ 2x سلس
+plays at {1}x here	يعمل بسرعة {1}x هنا
+Made smaller, so this computer plays it smoothly.	صُغّر الحجم ليشغّله هذا الحاسوب بسلاسة.
+Still slow here: pick a smaller size.	ما زال بطيئاً هنا: اختر حجماً أصغر.
+SIDE BY SIDE	جنباً إلى جنب

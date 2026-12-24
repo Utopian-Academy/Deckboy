@@ -6533,3 +6533,170 @@ your colours	kendi renklerin
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Renk takımı: kulüp, buz, gün batımı, asit, mono, şeker ya da seninkiler, aşağıda tek tek seçilir
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Neler uçup geçer: her şey, şekiller, ışıklar, oyuncaklar ya da yalnız kendi resmin, logon ve modellerin
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Resminin göründüğü yer: kendi panoları, sonra küplerin ekranları, fenerlerin camları ve şeritler de
+general	genel
+animation	animasyon
+{1} (upscaled x{2})	{1} (x{2} büyütülmüş)
+could not make the upscaled copy	büyütülmüş kopya oluşturulamadı
+upscaled copy ready, after the original	büyütülmüş kopya hazır, orijinalin ardında
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: model GENERAL veya ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] veya STATUS
+the frames need about {1} GB free beside the show	kareler için gösterinin yanında yaklaşık {1} GB boş alan gerekir
+making {1}%	oluşturuluyor {1}%
+no upscaler	büyütücü yok
+upscale copy	büyütülmüş kopya
+upscale queued: the copy arrives as a new cue after this one	büyütme sırada: kopya bunun ardından yeni bir cue olarak gelir
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Kodlayıcı kuyruğunda Real-ESRGAN'ın yaptığı daha keskin, daha büyük bir kopya. Bu cue'nun ardından yeni bir cue olarak gelir; bu cue dosyasını korur
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Büyütme için Real-ESRGAN gerekir: github.com/xinntao/Real-ESRGAN adresinden, Releases bölümünde bu bilgisayar için realesrgan-ncnn-vulkan zip dosyasını alın ve programı ve models klasörünü {1} içine koyun
+the encoder's settings could not be saved	kodlayıcının ayarları kaydedilemedi
+ffmpeg stopped without saying why	ffmpeg nedenini söylemeden durdu
+The copy was thrown away: {1}	Kopya atıldı: {1}
+{1} was not converted: {2}	{1} dönüştürülmedi: {2}
+{1} by {2}, {3} to {4}, checked	{1}, {2} ile, {3} -> {4}, denetlendi
+{1} is ready and checked	{1} hazır ve denetlendi
+{1} (converted)	{1} (dönüştürüldü)
+this cue plays its original file	bu cue özgün dosyasını oynatıyor
+the original file is not there any more	özgün dosya artık orada değil
+the cue is on air: try again when it has stopped	cue yayında: durunca yeniden dene
+back to the original file; the copy is kept	özgün dosyaya dönüldü; kopya saklandı
+"{1}" may not play smoothly here: see Settings > Encoder	"{1}" burada akıcı oynamayabilir: bkz. Ayarlar > Kodlayıcı
+not in the show	gösteride değil
+that is in the queue already	o zaten kuyrukta
+All files	Tüm dosyalar
+set by the format	biçim belirler
+Automatic	Otomatik
+type a number...	bir sayı yaz...
+Quality	Kalite
+0 to 100, or a bitrate like 12 Mbps	0-100 ya da 12 Mbps gibi bir bit hızı
+this output's: {1}	bu çıkışınki: {1}
+type a size...	bir boyut yaz...
+like 1920x1080	örneğin 1920x1080
+The job picks	İş seçer
+this ffmpeg cannot make that format	bu ffmpeg o biçimi oluşturamıyor
+save these settings...	bu ayarları kaydet...
+delete {1}	sil: {1}
+Preset	Hazır ayar
+a name for these settings	bu ayarlar için bir ad
+watch a folder...	bir klasörü izle...
+stop watching {1}	izlemeyi bırak: {1}
+What lands in the folder is converted by itself	Klasöre düşen her şey kendiliğinden dönüştürülür
+Pick what you need. Every copy is checked against the original before a cue uses it.	İhtiyacını seç. Her kopya, bir cue onu kullanmadan önce özgünüyle karşılaştırılır.
+NEEDS IT	GEREKENLER
+ALL CLIPS	TÜM KLİPLER
+QUEUE	KUYRUK
+pick a clip	bir klip seç
+waits for the queue	kuyruğu bekliyor
+trying a few seconds of it...	birkaç saniyesi deneniyor...
+BEFORE	ÖNCE
+AFTER	SONRA
+WHOLE PICTURE	TÜM GÖRÜNTÜ
+CLOSE UP	YAKINDAN
+about {1}	yaklaşık {1}
+about {1} to make, by {2}; {3} free on the drive	yaklaşık {1} sürer, {2} ile; sürücüde {3} boş
+No output here is HDR: "HDR to SDR" makes an easier file	Buradaki hiçbir çıkış HDR değil: "HDR'den SDR'ye" daha hafif bir dosya verir
+Format	Biçim
+Whole picture, no bars	Tüm görüntü, bantsız
+Whole picture, black bars	Tüm görüntü, siyah bantlı
+Fill it, cut the edges	Doldur, kenarları kes
+Stretch it	Esnet
+Keep HDR and 10-bit	HDR ve 10 biti koru
+HDR to SDR	HDR'den SDR'ye
+Always 10-bit	Her zaman 10 bit
+The cue plays the copy	Cue kopyayı oynatsın
+A new cue after it	Ardına yeni bir cue
+Only make the file	Yalnızca dosyayı oluştur
+Shape	Sığdırma
+Frame rate	Kare hızı
+Color	Renk
+Graphics card	Ekran kartı
+Made by	Kodlayan
+Then	Sonra
+Save in	Kayıt yeri
+Beside the show	Gösterinin yanı
+choose a folder...	bir klasör seç...
+Settings for	Ayarlar şunun için
+EVERY CLIP	HER KLİP
+ONLY THIS CLIP	YALNIZCA BU KLİP
+CONVERT THIS CLIP	BU KLİBİ DÖNÜŞTÜR
+CONVERT ALL THAT NEED IT ({1})	GEREKENLERİ DÖNÜŞTÜR ({1})
+ADD FILES...	DOSYA EKLE...
+WATCH A FOLDER	KLASÖR İZLE
+RESUME	SÜRDÜR
+PAUSE	DURAKLAT
+{1} left	{1} kaldı
+Every clip plays well here.	Tüm klipler burada iyi oynuyor.
+Nothing is waiting.	Bekleyen yok.
+Nothing has been made yet.	Henüz bir şey yapılmadı.
+No video clips yet: ADD FILES, or import some.	Henüz video klibi yok: DOSYA EKLE ya da içe aktar.
+starting	başlıyor
+held	tutuldu
+waiting	bekliyor
+checking it against the original	özgünüyle karşılaştırılıyor
+take it off the list	listeden çıkar
+release this job	bu işi serbest bırak
+hold this job	bu işi tut
+move earlier in the queue	kuyrukta öne al
+RETRY	YENİDEN DENE
+USE ORIGINAL	ÖZGÜNÜ KULLAN
+The cue goes back to its first file; the copy is kept	Cue ilk dosyasına döner; kopya saklanır
+USE COPY	KOPYAYI KULLAN
+ready; the cue changes when it leaves the air	hazır; cue yayından çıkınca değişecek
+plays its copy	kopyasını oynatıyor
+in the queue	kuyrukta
+ffmpeg cannot read this file	ffmpeg bu dosyayı okuyamıyor
+there is no picture in this file	bu dosyada görüntü yok
+there is no sound in this file	bu dosyada ses yok
+This format has no transparency: see-through parts turn black.	Bu biçimde saydamlık yok: saydam yerler siyah olur.
+HDR becomes SDR, the way Deckboy shows it on an SDR screen.	HDR, Deckboy'un SDR ekranda gösterdiği gibi SDR olur.
+This format cannot hold HDR: it becomes SDR.	Bu biçim HDR tutamaz: SDR olur.
+the folder cannot be written to	klasöre yazılamıyor
+This format is 8-bit: smooth gradients may show steps.	Bu biçim 8 bit: yumuşak geçişlerde basamaklar görülebilir.
+The clip is interlaced: the two fields are joined into whole frames.	Klip geçmeli: iki alan tam karelerde birleştirilir.
+The clip's frame rate wanders, as a phone's does: the copy's is steady.	Klibin kare hızı telefonlardaki gibi oynuyor: kopyanınki sabit.
+Bigger than the original: this adds size, not detail.	Özgününden büyük: boyut ekler, ayrıntı değil.
+DNxHR needs a picture of at least 256x120	DNxHR en az 256x120 görüntü ister
+Only the first sound track goes into this format.	Bu biçime yalnızca ilk ses parçası girer.
+This format holds two sound channels: the others are mixed into them.	Bu biçimde iki ses kanalı var: ötekiler bunlara karıştırılır.
+No graphics card here can encode this: the CPU does it.	Buradaki hiçbir ekran kartı bunu kodlayamıyor: CPU yapıyor.
+the new file cannot be read	yeni dosya okunamıyor
+the picture is {1}, not {2}	görüntü {1}, {2} değil
+it is {1} long, and the original is {2}	uzunluğu {1}, özgününki {2}
+it has {1} frames, and {2} were expected	{1} kare var, {2} bekleniyordu
+it runs at {1} fps, not {2}	{1} fps ile çalışıyor, {2} değil
+the transparency was lost	saydamlık kayboldu
+the ten-bit picture came out as eight	10 bit görüntü 8 bit çıktı
+the HDR was lost	HDR kayboldu
+the sound is missing	ses eksik
+it has {1} sound tracks, not {2}	{1} ses parçası var, {2} değil
+sound track {1} has {2} channels, not {3}	{1}. ses parçasında {2} kanal var, {3} değil
+the sound is {1} long, and the original's is {2}	sesin uzunluğu {1}, özgününki {2}
+the picture does not match the original	görüntü özgünüyle uyuşmuyor
+the drive is full	sürücü dolu
+Deckboy is not allowed to write there, or to read the clip	Deckboy'un oraya yazma ya da klibi okuma izni yok
+the clip is incomplete: it is still being copied, or its recording was cut off	klip eksik: hâlâ kopyalanıyor ya da kaydı yarıda kesilmiş
+the clip is not there any more	klip artık orada değil
+the clip is damaged, or ffmpeg does not know its codec	klip bozuk ya da ffmpeg kodeğini tanımıyor
+the computer ran out of memory	bilgisayarın belleği bitti
+the drive stopped answering	sürücü yanıt vermiyor
+the graphics card would not encode it	ekran kartı bunu kodlamadı
+ffmpeg said: {1}	ffmpeg diyor ki: {1}
+the drive has {1} free, and this needs about {2}	sürücüde {1} boş, yaklaşık {2} gerekiyor
+PLAY SMOOTHLY	AKICI OYNAT
+The easiest file for any computer to play	Her bilgisayar için en kolay dosya
+KEEP TRANSPARENCY	SAYDAMLIĞI KORU
+See-through parts stay see-through	Saydam yerler saydam kalır
+JUMP AND REVERSE	ATLA VE GERİ OYNAT
+Every frame whole: instant seeks, reverse	Her kare tam: anında atlama, geriye oynatma
+SEND TO AN EDITOR	KURGU İÇİN
+ProRes, full quality, all sound tracks	ProRes, tam kalite, tüm ses parçaları
+SMALL FILE	KÜÇÜK DOSYA
+To send or post: 1080p at most	Göndermek ya da paylaşmak için: en çok 1080p
+SOUND ONLY	YALNIZCA SES
+A 24-bit WAV of the clip's sound	Klibin sesinden 24 bit WAV
+ORIGINAL	ÖZGÜN
+decodes at {1}x here, and needs 2x	burada {1}x çözüyor, 2x gerekiyor
+As it is	Olduğu gibi
+plays at {1}x now, {2}x after; 2x is smooth	şimdi {1}x oynuyor, sonra {2}x; 2x akıcıdır
+plays at {1}x here	burada {1}x oynuyor
+Made smaller, so this computer plays it smoothly.	Bu bilgisayar akıcı oynatsın diye küçültüldü.
+Still slow here: pick a smaller size.	Burada hâlâ yavaş: daha küçük bir boyut seçin.
+SIDE BY SIDE	YAN YANA

@@ -6472,3 +6472,167 @@ your colours	dine farver
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Farvesættet: klub, is, solnedgang, syre, mono, slik eller dine, valgt én ad gangen herunder
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Hvad der flyver forbi: alt, former, lys, legetøj eller kun dit eget billede, logo og modeller
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Hvor dit billede vises: på dets egne paneler, og så også på kubernes skærme, lygternes ruder og båndene
+general	generel
+{1} (upscaled x{2})	{1} (opskaleret x{2})
+could not make the upscaled copy	kunne ikke lave den opskalerede kopi
+upscaled copy ready, after the original	opskaleret kopi klar, efter originalen
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: modellen er GENERAL eller ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] eller STATUS
+the frames need about {1} GB free beside the show	billederne kræver ca. {1} GB fri plads ved siden af showet
+making {1}%	laver {1}%
+no upscaler	ingen opskalerer
+upscale copy	opskaleret kopi
+upscale queued: the copy arrives as a new cue after this one	opskalering i kø: kopien kommer som ny cue efter denne
+How much bigger the upscaled copy is (2, 3 or 4 times), and for what: camera pictures (general) or drawn ones (animation)	Hvor meget større den opskalerede kopi er (2, 3 eller 4 gange), og til hvad: kamerabilleder (generel) eller tegnede (animation)
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	En skarpere, større kopi lavet af Real-ESRGAN i koderens kø. Den kommer som ny cue efter denne, som beholder sin fil
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Opskalering kræver Real-ESRGAN: fra github.com/xinntao/Real-ESRGAN, Releases, hent realesrgan-ncnn-vulkan-zip'en til denne computer, og læg programmet og dets models-mappe i {1}
+the encoder's settings could not be saved	koderens indstillinger kunne ikke gemmes
+ffmpeg stopped without saying why	ffmpeg stoppede uden at sige hvorfor
+The copy was thrown away: {1}	Kopien blev smidt væk: {1}
+{1} was not converted: {2}	{1} blev ikke konverteret: {2}
+{1} by {2}, {3} to {4}, checked	{1} med {2}, {3} til {4}, kontrolleret
+{1} is ready and checked	{1} er klar og kontrolleret
+{1} (converted)	{1} (konverteret)
+this cue plays its original file	denne cue afspiller sin originale fil
+the original file is not there any more	den originale fil er der ikke længere
+the cue is on air: try again when it has stopped	cuen er i luften: prøv igen, når den er stoppet
+back to the original file; the copy is kept	tilbage til den originale fil; kopien beholdes
+"{1}" may not play smoothly here: see Settings > Encoder	"{1}" kører måske ikke jævnt her: se Indstillinger > Koder
+not in the show	ikke i showet
+that is in the queue already	det er allerede i køen
+All files	Alle filer
+set by the format	bestemt af formatet
+Automatic	Automatisk
+type a number...	skriv et tal...
+Quality	Kvalitet
+0 to 100, or a bitrate like 12 Mbps	0 til 100, eller en bitrate som 12 Mbps
+this output's: {1}	denne udgangs: {1}
+type a size...	skriv en størrelse...
+like 1920x1080	som 1920x1080
+The job picks	Opgaven vælger
+this ffmpeg cannot make that format	denne ffmpeg kan ikke lave det format
+save these settings...	gem disse indstillinger...
+delete {1}	slet {1}
+Preset	Forvalg
+a name for these settings	et navn til disse indstillinger
+watch a folder...	hold øje med en mappe...
+stop watching {1}	hold ikke længere øje med {1}
+What lands in the folder is converted by itself	Det, der lander i mappen, konverteres af sig selv
+Pick what you need. Every copy is checked against the original before a cue uses it.	Vælg det, du har brug for. Hver kopi sammenlignes med originalen, før en cue bruger den.
+NEEDS IT	BEHOV
+ALL CLIPS	ALLE KLIP
+QUEUE	KØ
+pick a clip	vælg et klip
+waits for the queue	venter på køen
+trying a few seconds of it...	prøver et par sekunder...
+BEFORE	FØR
+AFTER	EFTER
+WHOLE PICTURE	HELE BILLEDET
+CLOSE UP	TÆT PÅ
+about {1}	ca. {1}
+about {1} to make, by {2}; {3} free on the drive	ca. {1} at lave, med {2}; {3} fri på drevet
+No output here is HDR: "HDR to SDR" makes an easier file	Ingen udgang her er HDR: "HDR til SDR" giver en lettere fil
+Whole picture, no bars	Hele billedet, ingen bjælker
+Whole picture, black bars	Hele billedet, sorte bjælker
+Fill it, cut the edges	Fyld ud, skær kanterne af
+Stretch it	Stræk det
+Keep HDR and 10-bit	Behold HDR og 10-bit
+HDR to SDR	HDR til SDR
+Always 10-bit	Altid 10-bit
+The cue plays the copy	Cuen afspiller kopien
+A new cue after it	En ny cue efter
+Only make the file	Lav kun filen
+Shape	Form
+Frame rate	Billedhastighed
+Color	Farve
+Graphics card	Grafikkort
+Made by	Lavet af
+Then	Derefter
+Save in	Gem i
+Beside the show	Ved siden af showet
+choose a folder...	vælg en mappe...
+Settings for	Indstillinger for
+EVERY CLIP	ALLE KLIP
+ONLY THIS CLIP	KUN DETTE KLIP
+CONVERT THIS CLIP	KONVERTÉR DETTE KLIP
+CONVERT ALL THAT NEED IT ({1})	KONVERTÉR ALLE MED BEHOV ({1})
+ADD FILES...	TILFØJ FILER...
+WATCH A FOLDER	HOLD ØJE MED MAPPE
+RESUME	FORTSÆT
+{1} left	{1} tilbage
+Every clip plays well here.	Alle klip kører godt her.
+Nothing is waiting.	Intet venter.
+Nothing has been made yet.	Intet er lavet endnu.
+No video clips yet: ADD FILES, or import some.	Ingen videoklip endnu: TILFØJ FILER, eller importér nogle.
+starting	starter
+held	holdt tilbage
+waiting	venter
+checking it against the original	sammenlignes med originalen
+take it off the list	fjern fra listen
+release this job	frigiv dette job
+hold this job	hold dette job tilbage
+move earlier in the queue	ryk frem i køen
+RETRY	PRØV IGEN
+USE ORIGINAL	BRUG ORIGINALEN
+The cue goes back to its first file; the copy is kept	Cuen får sin første fil tilbage; kopien beholdes
+USE COPY	BRUG KOPIEN
+ready; the cue changes when it leaves the air	klar; cuen skifter, når den går ud af luften
+plays its copy	afspiller sin kopi
+in the queue	i køen
+ffmpeg cannot read this file	ffmpeg kan ikke læse denne fil
+there is no picture in this file	der er intet billede i denne fil
+there is no sound in this file	der er ingen lyd i denne fil
+This format has no transparency: see-through parts turn black.	Dette format har ingen gennemsigtighed: gennemsigtige dele bliver sorte.
+HDR becomes SDR, the way Deckboy shows it on an SDR screen.	HDR bliver til SDR, sådan som Deckboy viser det på en SDR-skærm.
+This format cannot hold HDR: it becomes SDR.	Dette format kan ikke rumme HDR: det bliver til SDR.
+the folder cannot be written to	der kan ikke skrives til mappen
+This format is 8-bit: smooth gradients may show steps.	Dette format er 8-bit: bløde overgange kan vise trin.
+The clip is interlaced: the two fields are joined into whole frames.	Klippet er interlaced: de to felter samles til hele billeder.
+The clip's frame rate wanders, as a phone's does: the copy's is steady.	Klippets billedhastighed svinger, som en telefons gør: kopiens er jævn.
+Bigger than the original: this adds size, not detail.	Større end originalen: det giver størrelse, ikke detaljer.
+DNxHR needs a picture of at least 256x120	DNxHR kræver et billede på mindst 256x120
+Only the first sound track goes into this format.	Kun det første lydspor går med i dette format.
+This format holds two sound channels: the others are mixed into them.	Dette format har to lydkanaler: de andre mixes ned i dem.
+No graphics card here can encode this: the CPU does it.	Intet grafikkort her kan kode dette: CPU'en gør det.
+the new file cannot be read	den nye fil kan ikke læses
+the picture is {1}, not {2}	billedet er {1}, ikke {2}
+it is {1} long, and the original is {2}	den varer {1}, og originalen {2}
+it has {1} frames, and {2} were expected	den har {1} billeder, og {2} var ventet
+it runs at {1} fps, not {2}	den kører med {1} fps, ikke {2}
+the transparency was lost	gennemsigtigheden gik tabt
+the ten-bit picture came out as eight	10-bit-billedet kom ud som 8
+the HDR was lost	HDR gik tabt
+the sound is missing	lyden mangler
+it has {1} sound tracks, not {2}	den har {1} lydspor, ikke {2}
+sound track {1} has {2} channels, not {3}	lydspor {1} har {2} kanaler, ikke {3}
+the sound is {1} long, and the original's is {2}	lyden varer {1}, og originalens {2}
+the picture does not match the original	billedet passer ikke med originalen
+the drive is full	drevet er fuldt
+Deckboy is not allowed to write there, or to read the clip	Deckboy må ikke skrive der, eller læse klippet
+the clip is incomplete: it is still being copied, or its recording was cut off	klippet er ufuldstændigt: det kopieres stadig, eller optagelsen blev afbrudt
+the clip is not there any more	klippet er der ikke længere
+the clip is damaged, or ffmpeg does not know its codec	klippet er beskadiget, eller ffmpeg kender ikke dets codec
+the computer ran out of memory	computeren løb tør for hukommelse
+the drive stopped answering	drevet svarer ikke længere
+the graphics card would not encode it	grafikkortet ville ikke kode det
+ffmpeg said: {1}	ffmpeg siger: {1}
+the drive has {1} free, and this needs about {2}	drevet har {1} fri, og der skal bruges ca. {2}
+PLAY SMOOTHLY	AFSPIL JÆVNT
+The easiest file for any computer to play	Den letteste fil for enhver computer
+KEEP TRANSPARENCY	BEHOLD GENNEMSIGTIGHED
+See-through parts stay see-through	Det gennemsigtige forbliver gennemsigtigt
+JUMP AND REVERSE	HOP OG BAGLÆNS
+Every frame whole: instant seeks, reverse	Hvert billede helt: hop straks, baglæns
+SEND TO AN EDITOR	TIL REDIGERING
+ProRes, full quality, all sound tracks	ProRes, fuld kvalitet, alle lydspor
+SMALL FILE	LILLE FIL
+To send or post: 1080p at most	Til at sende eller dele: højst 1080p
+SOUND ONLY	KUN LYD
+A 24-bit WAV of the clip's sound	En 24-bit WAV af klippets lyd
+decodes at {1}x here, and needs 2x	afkoder med {1}x her, og kræver 2x
+As it is	Som det er
+plays at {1}x now, {2}x after; 2x is smooth	kører {1}x nu, {2}x bagefter; 2x er jævnt
+plays at {1}x here	kører {1}x her
+Made smaller, so this computer plays it smoothly.	Gjort mindre, så denne computer afspiller det jævnt.
+Still slow here: pick a smaller size.	Stadig langsomt her: vælg en mindre størrelse.
+SIDE BY SIDE	SIDE OM SIDE

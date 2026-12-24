@@ -6539,3 +6539,170 @@ your colours	вашите цветове
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Наборът цветове: клуб, лед, залез, киселина, моно, бонбон или вашите, избрани един по един отдолу
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Какво прелита: всичко, фигури, светлини, играчки или само вашата картина, лого и модели
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Къде се вижда картината ви: на собствените панели, после и на екраните на кубовете, стъклата на фенерите и лентите
+general	общ
+animation	анимация
+{1} (upscaled x{2})	{1} (увеличено x{2})
+could not make the upscaled copy	неуспешно създаване на увеличеното копие
+upscaled copy ready, after the original	увеличеното копие е готово, след оригинала
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: моделът е GENERAL или ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] или STATUS
+the frames need about {1} GB free beside the show	кадрите изискват около {1} GB свободно място до шоуто
+making {1}%	създаване {1}%
+no upscaler	няма увеличител
+upscale copy	увеличено копие
+upscale queued: the copy arrives as a new cue after this one	увеличението е на опашка: копието идва като нов cue след този
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	По-рязко, по-голямо копие, направено от Real-ESRGAN в опашката на кодера. Идва като нов cue след този, който запазва файла си
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Увеличението изисква Real-ESRGAN: от github.com/xinntao/Real-ESRGAN, Releases, вземи zip файла realesrgan-ncnn-vulkan за този компютър и сложи програмата и папката ѝ models в {1}
+the encoder's settings could not be saved	настройките на кодера не можаха да се запазят
+ffmpeg stopped without saying why	ffmpeg спря, без да каже защо
+The copy was thrown away: {1}	Копието е изхвърлено: {1}
+{1} was not converted: {2}	{1} не е преобразуван: {2}
+{1} by {2}, {3} to {4}, checked	{1} с {2}, {3} на {4}, проверено
+{1} is ready and checked	{1} е готов и проверен
+{1} (converted)	{1} (преобразуван)
+this cue plays its original file	този cue пуска оригиналния си файл
+the original file is not there any more	оригиналният файл вече не е там
+the cue is on air: try again when it has stopped	този cue е в ефир: опитай пак, когато спре
+back to the original file; the copy is kept	обратно към оригиналния файл; копието се пази
+"{1}" may not play smoothly here: see Settings > Encoder	"{1}" може да не върви плавно тук: виж Настройки > Кодер
+not in the show	не е в шоуто
+that is in the queue already	това вече е в опашката
+All files	Всички файлове
+set by the format	определя се от формата
+Automatic	Автоматично
+type a number...	въведи число...
+Quality	Качество
+0 to 100, or a bitrate like 12 Mbps	0 до 100 или битрейт като 12 Mbps
+this output's: {1}	на този изход: {1}
+type a size...	въведи размер...
+like 1920x1080	например 1920x1080
+The job picks	Избира задачата
+this ffmpeg cannot make that format	този ffmpeg не може да създаде такъв формат
+save these settings...	запази тези настройки...
+delete {1}	изтрий {1}
+Preset	Предварителна настройка
+a name for these settings	име за тези настройки
+watch a folder...	наблюдавай папка...
+stop watching {1}	спри да наблюдаваш {1}
+What lands in the folder is converted by itself	Каквото попадне в папката, се преобразува само
+Pick what you need. Every copy is checked against the original before a cue uses it.	Избери какво ти трябва. Всяко копие се сравнява с оригинала, преди cue да го използва.
+NEEDS IT	НУЖДАЯТ СЕ
+ALL CLIPS	ВСИЧКИ КЛИПОВЕ
+QUEUE	ОПАШКА
+pick a clip	избери клип
+waits for the queue	чака опашката
+trying a few seconds of it...	пробват се няколко секунди...
+BEFORE	ПРЕДИ
+AFTER	СЛЕД
+WHOLE PICTURE	ЦЯЛАТА КАРТИНА
+CLOSE UP	ОТБЛИЗО
+about {1}	около {1}
+about {1} to make, by {2}; {3} free on the drive	около {1} работа, с {2}; {3} свободни на диска
+No output here is HDR: "HDR to SDR" makes an easier file	Никой изход тук не е HDR: "HDR към SDR" дава по-лек файл
+Format	Формат
+Whole picture, no bars	Цялата картина, без ленти
+Whole picture, black bars	Цялата картина, черни ленти
+Fill it, cut the edges	Запълни, изрежи краищата
+Stretch it	Разтегни
+Keep HDR and 10-bit	Запази HDR и 10 бита
+HDR to SDR	HDR към SDR
+Always 10-bit	Винаги 10 бита
+The cue plays the copy	Cue пуска копието
+A new cue after it	Нов cue след него
+Only make the file	Само създай файла
+Shape	Вместване
+Frame rate	Кадри/с
+Color	Цвят
+Graphics card	Видеокарта
+Made by	Кодира
+Then	След това
+Save in	Запази в
+Beside the show	До шоуто
+choose a folder...	избери папка...
+Settings for	Настройки за
+EVERY CLIP	ВСЕКИ КЛИП
+ONLY THIS CLIP	САМО ТОЗИ КЛИП
+CONVERT THIS CLIP	ПРЕОБРАЗУВАЙ ТОЗИ КЛИП
+CONVERT ALL THAT NEED IT ({1})	ПРЕОБРАЗУВАЙ НУЖНИТЕ ({1})
+ADD FILES...	ДОБАВИ...
+WATCH A FOLDER	НАБЛЮДАВАЙ ПАПКА
+RESUME	ПРОДЪЛЖИ
+PAUSE	ПАУЗА
+{1} left	остават {1}
+Every clip plays well here.	Всички клипове вървят добре тук.
+Nothing is waiting.	Нищо не чака.
+Nothing has been made yet.	Още нищо не е направено.
+No video clips yet: ADD FILES, or import some.	Още няма видеоклипове: ДОБАВИ или импортирай.
+starting	започва
+held	задържано
+waiting	чака
+checking it against the original	сравнява се с оригинала
+take it off the list	махни от списъка
+release this job	пусни тази задача
+hold this job	задръж тази задача
+move earlier in the queue	премести напред в опашката
+RETRY	ОПИТАЙ ПАК
+USE ORIGINAL	ВЪРНИ ОРИГИНАЛА
+The cue goes back to its first file; the copy is kept	Cue се връща към първия си файл; копието се пази
+USE COPY	ИЗПОЛЗВАЙ КОПИЕТО
+ready; the cue changes when it leaves the air	готово; cue сменя файла, когато излезе от ефир
+plays its copy	пуска копието си
+in the queue	в опашката
+ffmpeg cannot read this file	ffmpeg не може да прочете този файл
+there is no picture in this file	в този файл няма картина
+there is no sound in this file	в този файл няма звук
+This format has no transparency: see-through parts turn black.	Този формат няма прозрачност: прозрачното става черно.
+HDR becomes SDR, the way Deckboy shows it on an SDR screen.	HDR става SDR, както Deckboy го показва на SDR екран.
+This format cannot hold HDR: it becomes SDR.	Този формат не побира HDR: става SDR.
+the folder cannot be written to	в папката не може да се пише
+This format is 8-bit: smooth gradients may show steps.	Този формат е 8-битов: при меки преливания може да се виждат стъпала.
+The clip is interlaced: the two fields are joined into whole frames.	Клипът е с презредова развивка: двете полета се събират в цели кадри.
+The clip's frame rate wanders, as a phone's does: the copy's is steady.	Кадровата честота на клипа варира, като на телефон: на копието е постоянна.
+Bigger than the original: this adds size, not detail.	По-голямо от оригинала: добавя размер, не детайл.
+DNxHR needs a picture of at least 256x120	за DNxHR е нужна картина поне 256x120
+Only the first sound track goes into this format.	В този формат влиза само първата звукова пътека.
+This format holds two sound channels: the others are mixed into them.	Този формат има два звукови канала: другите се смесват в тях.
+No graphics card here can encode this: the CPU does it.	Никоя видеокарта тук не може да кодира това: прави го CPU.
+the new file cannot be read	новият файл не може да се прочете
+the picture is {1}, not {2}	картината е {1}, а не {2}
+it is {1} long, and the original is {2}	дължината е {1}, а на оригинала {2}
+it has {1} frames, and {2} were expected	има {1} кадъра, а се очакваха {2}
+it runs at {1} fps, not {2}	върви с {1} fps, а не {2}
+the transparency was lost	прозрачността се загуби
+the ten-bit picture came out as eight	10-битовата картина излезе 8-битова
+the HDR was lost	HDR се загуби
+the sound is missing	звукът липсва
+it has {1} sound tracks, not {2}	има {1} звукови пътеки, а не {2}
+sound track {1} has {2} channels, not {3}	звукова пътека {1} има {2} канала, а не {3}
+the sound is {1} long, and the original's is {2}	звукът е {1}, а на оригинала {2}
+the picture does not match the original	картината не съвпада с оригинала
+the drive is full	дискът е пълен
+Deckboy is not allowed to write there, or to read the clip	Deckboy няма право да пише там или да чете клипа
+the clip is incomplete: it is still being copied, or its recording was cut off	клипът е непълен: още се копира или записът е прекъснал
+the clip is not there any more	клипът вече не е там
+the clip is damaged, or ffmpeg does not know its codec	клипът е повреден или ffmpeg не познава кодека му
+the computer ran out of memory	паметта на компютъра свърши
+the drive stopped answering	дискът спря да отговаря
+the graphics card would not encode it	видеокартата отказа да го кодира
+ffmpeg said: {1}	ffmpeg казва: {1}
+the drive has {1} free, and this needs about {2}	на диска има {1} свободни, а трябват около {2}
+PLAY SMOOTHLY	ПУСКАЙ ПЛАВНО
+The easiest file for any computer to play	Най-лесният файл за всеки компютър
+KEEP TRANSPARENCY	ЗАПАЗИ ПРОЗРАЧНОСТТА
+See-through parts stay see-through	Прозрачното остава прозрачно
+JUMP AND REVERSE	СКОКОВЕ И НАЗАД
+Every frame whole: instant seeks, reverse	Всеки кадър цял: незабавни скокове, назад
+SEND TO AN EDITOR	ЗА МОНТАЖ
+ProRes, full quality, all sound tracks	ProRes, пълно качество, всички звукови пътеки
+SMALL FILE	МАЛЪК ФАЙЛ
+To send or post: 1080p at most	За изпращане или публикуване: най-много 1080p
+SOUND ONLY	САМО ЗВУК
+A 24-bit WAV of the clip's sound	24-битов WAV от звука на клипа
+ORIGINAL	ОРИГИНАЛ
+decodes at {1}x here, and needs 2x	декодира с {1}x тук, а трябва 2x
+As it is	Както е
+plays at {1}x now, {2}x after; 2x is smooth	върви с {1}x сега, с {2}x после; 2x е плавно
+plays at {1}x here	върви с {1}x тук
+Made smaller, so this computer plays it smoothly.	Направено по-малко, за да върви плавно на този компютър.
+Still slow here: pick a smaller size.	Все още е бавно тук: избери по-малък размер.
+SIDE BY SIDE	ЕДНО ДО ДРУГО

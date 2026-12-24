@@ -6556,3 +6556,170 @@ your colours	tu lumaku
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Lumaseti: tamdeka, kisnira, lumtokran, zarluma, una luma, kisveka, o tu, piki una una nira
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Kaku zartiri: ala, patku, lumaku, pikaku, o tu veka, lumdeka e patku ana
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Kae tu veka mira: deka mira, e kaku vekadekaku, lumkara fenaku e retaku
+general	alo
+animation	setveka
+{1} (upscaled x{2})	{1} (vakiso x{2})
+could not make the upscaled copy	Va pel grali vakisvela
+upscaled copy ready, after the original	vakisvela pono, novtok munveka
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: pata GENERAL | ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] | STATUS
+the frames need about {1} GB free beside the show	vekaku peni ~{1} GB feso kaea vekarana ran
+making {1}%	grali {1}%
+no upscaler	va vakiswia
+upscale copy	vakisveli
+upscale queued: the copy arrives as a new cue after this one	vakisvela dora penrana: vela lani novo veka dop nakae
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Rano vakiso vela, Real-ESRGAN grali dora Grawiapenrana. Lani novo veka dop nakae; veka nakae guri ta gura
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Va pel vakisveli va Real-ESRGAN: mun github.com/xinntao/Real-ESRGAN, Releases, tiri realesrgan-ncnn-vulkan zip go jana nakae so lani janagra so ta models kara dora {1}
+the encoder's settings could not be saved	vapel guri setaku grawia
+ffmpeg stopped without saying why	ffmpeg halo va holi hvora
+The copy was thrown away: {1}	Veli vapo: {1}
+{1} was not converted: {2}	{1} va pataseto: {2}
+{1} by {2}, {3} to {4}, checked	{1} sov {2}, {3} go {4}, miro
+{1} is ready and checked	{1} pono ka miro
+{1} (converted)	{1} (pataseto)
+this cue plays its original file	veka nakae kori mungura
+the original file is not there any more	mungura va kae novt
+the cue is on air: try again when it has stopped	veka lumo: novi novtok hali
+back to the original file; the copy is kept	novtok go mungura; veli guro
+"{1}" may not play smoothly here: see Settings > Encoder	"{1}" vapel kori lumiso kae: miri Setaku > Grawia
+not in the show	va dora show
+that is in the queue already	nakae dora penreta muno
+All files	Ala guraku
+set by the format	pata seti
+Automatic	Seto so
+type a number...	grai numa...
+Quality	Koromira
+0 to 100, or a bitrate like 12 Mbps	0 dor 100, va bitzara kae 12 Mbps
+this output's: {1}	sena nakae: {1}
+type a size...	grai tama...
+like 1920x1080	kae 1920x1080
+The job picks	Kora piki
+this ffmpeg cannot make that format	ffmpeg nakae vapel kari pata
+save these settings...	guri setaku nakae...
+delete {1}	niri {1}
+Preset	Munseto
+a name for these settings	hola go setaku nakae
+watch a folder...	miri kara...
+stop watching {1}	hali miri {1}
+What lands in the folder is converted by itself	Ala gura dora kara pataseti so
+Pick what you need. Every copy is checked against the original before a cue uses it.	Piki ke tu holti. Ala veli miro sov munga muna veka kori.
+NEEDS IT	HOLTO
+ALL CLIPS	ALA VEKISAKU
+QUEUE	PENRETA
+pick a clip	piki vekisa
+waits for the queue	peni penreta
+trying a few seconds of it...	novi kisa toka...
+BEFORE	MUNA
+AFTER	NOVTOK
+WHOLE PICTURE	TAM VEKA
+CLOSE UP	KISMIRO
+about {1}	kae {1}
+about {1} to make, by {2}; {3} free on the drive	kae {1} go kari, sov {2}; {3} vano kae tirasa
+No output here is HDR: "HDR to SDR" makes an easier file	Va sena kae HDR: "HDR go SDR" kari gura liso
+Format	Pata
+Whole picture, no bars	Tam veka, va rana
+Whole picture, black bars	Tam veka, rana nira
+Fill it, cut the edges	Fuli, seti rana
+Stretch it	Tiri
+Keep HDR and 10-bit	Halti HDR ka 10-bit
+HDR to SDR	HDR go SDR
+Always 10-bit	Ala toka 10-bit
+The cue plays the copy	Veka kori veli
+A new cue after it	Nova veka novtok
+Only make the file	Una kari gura
+Shape	Forma
+Frame rate	Vekazara
+Color	Kolora
+Graphics card	Vekajana
+Made by	Karo sov
+Then	Novtok
+Save in	Guri dora
+Beside the show	Kae show
+choose a folder...	piki kara...
+Settings for	Setaku go
+EVERY CLIP	ALA VEKISA
+ONLY THIS CLIP	UNA VEKISA NAKAE
+CONVERT THIS CLIP	PATASETI VEKISA NAKAE
+CONVERT ALL THAT NEED IT ({1})	PATASETI ALA HOLTO ({1})
+ADD FILES...	LANI GURA...
+WATCH A FOLDER	MIRI KARA
+RESUME	NOVTIRI
+PAUSE	TOKISPENI
+{1} left	{1} novtok
+Every clip plays well here.	Ala vekisa kori lumiso kae.
+Nothing is waiting.	Vaala peni.
+Nothing has been made yet.	Vaala karo nakaetoka.
+No video clips yet: ADD FILES, or import some.	Va vekisa nakaetoka: LANI GURA, va tiri.
+starting	tiri
+held	halo
+waiting	peno
+checking it against the original	miri sov munga
+take it off the list	niri mun reta
+release this job	vahali kora nakae
+hold this job	hali kora nakae
+move earlier in the queue	muna dora penreta
+RETRY	NOVI
+USE ORIGINAL	KORI MUNGA
+The cue goes back to its first file; the copy is kept	Veka novtok go mungura; veli guro
+USE COPY	KORI VELI
+ready; the cue changes when it leaves the air	pono; veka seti novtok lumo
+plays its copy	kori veli
+in the queue	dora penreta
+ffmpeg cannot read this file	ffmpeg vapel miri gura nakae
+there is no picture in this file	va veka dora gura nakae
+there is no sound in this file	va sona dora gura nakae
+This format has no transparency: see-through parts turn black.	Pata nakae va vakaromiro: vakaromiro go nira.
+HDR becomes SDR, the way Deckboy shows it on an SDR screen.	HDR go SDR, kae Deckboy miri kae SDR vektala.
+This format cannot hold HDR: it becomes SDR.	Pata nakae vapel halti HDR: go SDR.
+the folder cannot be written to	vapel grai dora kara
+This format is 8-bit: smooth gradients may show steps.	Pata nakae 8-bit: liso kolora pel miri betaku.
+The clip is interlaced: the two fields are joined into whole frames.	Vekisa ranaveko: du rana go una tam veka.
+The clip's frame rate wanders, as a phone's does: the copy's is steady.	Vekazara vekisa va halo, kae holjana: veli halo.
+Bigger than the original: this adds size, not detail.	Tamo kae munga: lani tama, va koromira.
+DNxHR needs a picture of at least 256x120	DNxHR holti veka 256x120 va tamo
+Only the first sound track goes into this format.	Una muna sonarana dora pata nakae.
+This format holds two sound channels: the others are mixed into them.	Pata nakae halti du sona: ala novta go dora.
+No graphics card here can encode this: the CPU does it.	Va vekajana kae pel grawi nakae: CPU kari.
+the new file cannot be read	vapel miri nova gura
+the picture is {1}, not {2}	veka {1}, va {2}
+it is {1} long, and the original is {2}	toka {1}, ka munga {2}
+it has {1} frames, and {2} were expected	{1} vekaku, ka {2} peno
+it runs at {1} fps, not {2}	zaro {1} fps, va {2}
+the transparency was lost	vakaromiro vapo
+the ten-bit picture came out as eight	veka 10-bit go 8
+the HDR was lost	HDR vapo
+the sound is missing	va sona
+it has {1} sound tracks, not {2}	{1} sonarana, va {2}
+sound track {1} has {2} channels, not {3}	sonarana {1} halti {2} sona, va {3}
+the sound is {1} long, and the original's is {2}	sona toka {1}, ka munga {2}
+the picture does not match the original	veka va kae munga
+the drive is full	tirasa fulo
+Deckboy is not allowed to write there, or to read the clip	Deckboy vapel grai kae, va miri vekisa
+the clip is incomplete: it is still being copied, or its recording was cut off	vekisa va tam: veli nu, va grai halo
+the clip is not there any more	vekisa va kae novt
+the clip is damaged, or ffmpeg does not know its codec	vekisa kruso, va ffmpeg va sovi kodek
+the computer ran out of memory	jana va guratama
+the drive stopped answering	tirasa va holi
+the graphics card would not encode it	vekajana va grawi nakae
+ffmpeg said: {1}	ffmpeg holi: {1}
+the drive has {1} free, and this needs about {2}	tirasa halti {1} vano, ka holti kae {2}
+PLAY SMOOTHLY	KORI LUMISO
+The easiest file for any computer to play	Gura liso go ala jana
+KEEP TRANSPARENCY	HALTI VAKAROMIRO
+See-through parts stay see-through	Vakaromiro halti vakaromiro
+JUMP AND REVERSE	TIRI KA NOVKORI
+Every frame whole: instant seeks, reverse	Ala veka tam: tiri nu, novkori
+SEND TO AN EDITOR	GO SETRANA
+ProRes, full quality, all sound tracks	ProRes, tam koromira, ala sonarana
+SMALL FILE	KISGURA
+To send or post: 1080p at most	Go tiri va miri: 1080p va tamo
+SOUND ONLY	UNA SONA
+A 24-bit WAV of the clip's sound	24-bit WAV mun sona vekisa
+ORIGINAL	MUNGA
+decodes at {1}x here, and needs 2x	miri {1}x kae, ka holti 2x
+As it is	Kae munga
+plays at {1}x now, {2}x after; 2x is smooth	kori {1}x nu, {2}x posa; 2x lumiso
+plays at {1}x here	kori {1}x kae
+Made smaller, so this computer plays it smoothly.	Mini tama, ka kae kori lumiso.
+Still slow here: pick a smaller size.	Vapel lumiso kae: holti mini tama.
+SIDE BY SIDE	LATI A LATI

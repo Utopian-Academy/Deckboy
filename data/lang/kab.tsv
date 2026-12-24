@@ -6473,3 +6473,170 @@ your colours	initen-ik
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Agraw n yiniten: kelleb, adfel, tafukt teɣli, asid, yiwen n yini, tikarmusin, neɣ inek, yettwafernen yiwen yiwen ddaw-a
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Acu i yettafgen: kullec, talɣiwin, tafatin, imsuraren, neɣ ala tugna-k, ulugu-k d yimudam-ik
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Anida i d-tettban tugna-k: ɣef yigalisen-ines, syin ɣef yigdilen n yigumbas, iẓuran n lfenarat akked tiseɣwan
+general	amatu
+animation	asmussu
+{1} (upscaled x{2})	{1} (yettwasimɣer x{2})
+could not make the upscaled copy	ur izmir ara ad yexdem anɣel yettwasimɣren
+upscaled copy ready, after the original	anɣel yettwasimɣren iheyya, deffir n uneṣli
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: tamudemt d GENERAL neɣ ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] neɣ STATUS
+the frames need about {1} GB free beside the show	tugniwin ḥwaǧent azal n {1} GB ilelli ɣer yidis n uskan
+making {1}%	la yettwaxdam {1}%
+no upscaler	ulac amsimɣer
+upscale copy	simɣer anɣel
+upscale queued: the copy arrives as a new cue after this one	asimɣer deg uraǧu: anɣel ad d-yas d cue amaynut deffir n wayagi
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Anɣel ibanen ugar, yemɣer ugar, i yexdem Real-ESRGAN deg uraǧu n usettengal. Ad d-yas d cue amaynut deffir n wayagi, ara yeḥrezen afaylu-ines
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Asimɣer yesra Real-ESRGAN: seg github.com/xinntao/Real-ESRGAN, Releases, awi zip realesrgan-ncnn-vulkan i uselkim-agi, sers ahil d ukaram-is models deg {1}
+the encoder's settings could not be saved	iɣewwaren n usettengal ur ttwaskelsen ara
+ffmpeg stopped without saying why	ffmpeg yeḥbes war ma yenna-d ayɣer
+The copy was thrown away: {1}	Anɣel yettwaḍeqqer: {1}
+{1} was not converted: {2}	{1} ur yettuselket ara: {2}
+{1} by {2}, {3} to {4}, checked	{1} s {2}, {3} ɣer {4}, yettwasenqed
+{1} is ready and checked	{1} yewjed yerna yettwasenqed
+{1} (converted)	{1} (yettuselket)
+this cue plays its original file	cue-a yettɣer afaylu-ines aneṣli
+the original file is not there any more	afaylu aneṣli ur yelli ara dinna
+the cue is on air: try again when it has stopped	cue atan deg wannaw: ɛreḍ tikkelt nniḍen mi ara yeḥbes
+back to the original file; the copy is kept	yuɣal ɣer ufaylu aneṣli; anɣel yettwaḥrez
+"{1}" may not play smoothly here: see Settings > Encoder	"{1}" ahat ur yetteddu ara akken iwata da: wali Iɣewwaren > Asettengal
+not in the show	ulac-it deg show
+that is in the queue already	aya yella yakan deg tesertit
+All files	Akk ifuyla
+set by the format	yesbadu-t umasal
+Automatic	Awurman
+type a number...	aru amḍan...
+Quality	Taɣara
+0 to 100, or a bitrate like 12 Mbps	0 ɣer 100, neɣ taktut n ibiten am 12 Mbps
+this output's: {1}	tin n tuffɣa-a: {1}
+type a size...	aru teɣzi...
+like 1920x1080	am 1920x1080
+The job picks	Axeddim ad ifren
+this ffmpeg cannot make that format	ffmpeg-a ur yezmir ara ad d-yexdem amasal-nni
+save these settings...	sekles iɣewwaren-a...
+delete {1}	kkes {1}
+Preset	Asbadu uzwir
+a name for these settings	isem i yiɣewwaren-a
+watch a folder...	ɛass akaram...
+stop watching {1}	ḥbes aɛassi n {1}
+What lands in the folder is converted by itself	Ayen i d-yekcmen s akaram yettuselkat i yiman-is
+Pick what you need. Every copy is checked against the original before a cue uses it.	Fren ayen tesriḍ. Yal anɣel yettwasemgired akked uneṣli uqbel ad t-yesseqdec cue.
+NEEDS IT	YEḤWAǦ
+ALL CLIPS	AKK IKLIPEN
+QUEUE	TASERTIT
+pick a clip	fren aklip
+waits for the queue	yettraju tasertit
+trying a few seconds of it...	aɛraḍ n kra n tasinin...
+BEFORE	UQBEL
+AFTER	DEFFIR
+WHOLE PICTURE	TUGNA MERRA
+CLOSE UP	S UQERREB
+about {1}	azal n {1}
+about {1} to make, by {2}; {3} free on the drive	azal n {1} i uxdam, s {2}; {3} d ilem deg uḍebsi
+No output here is HDR: "HDR to SDR" makes an easier file	Ulac tuffɣa HDR da: "HDR ɣer SDR" yettak-d afaylu ifessusen
+Format	Amasal
+Whole picture, no bars	Tugna merra, war tifeggagin
+Whole picture, black bars	Tugna merra, tifeggagin tiberkanin
+Fill it, cut the edges	Ččar, gzem iri
+Stretch it	Ssiɣzef
+Keep HDR and 10-bit	Eǧǧ HDR akked 10-bit
+HDR to SDR	HDR ɣer SDR
+Always 10-bit	Yal tikkelt 10-bit
+The cue plays the copy	Cue ad yeɣreḍ anɣel
+A new cue after it	Cue amaynut deffir-s
+Only make the file	Xdem kan afaylu
+Shape	Talɣa
+Frame rate	Tugniwin/tsn
+Color	Ini
+Graphics card	Takarḍa n udlif
+Made by	Yexdem-it
+Then	Syin
+Save in	Sekles deg
+Beside the show	Ɣer yidis n show
+choose a folder...	fren akaram...
+Settings for	Iɣewwaren i
+EVERY CLIP	YAL AKLIP
+ONLY THIS CLIP	ALA AKLIP-A
+CONVERT THIS CLIP	SELKET AKLIP-A
+CONVERT ALL THAT NEED IT ({1})	SELKET AYEN YEḤWAǦEN ({1})
+ADD FILES...	RNU...
+WATCH A FOLDER	ƐASS AKARAM
+RESUME	KEMMEL
+PAUSE	SGUNFU
+{1} left	qqim-d {1}
+Every clip plays well here.	Yal aklip yetteddu akken iwata da.
+Nothing is waiting.	Ulac ayen yettrajun.
+Nothing has been made yet.	Ulac ayen yettwaxedmen ar tura.
+No video clips yet: ADD FILES, or import some.	Ulac iklipen n uvidyu ar tura: RNU, neɣ kter kra.
+starting	ibeddu
+held	yettwaṭṭef
+waiting	yettraju
+checking it against the original	yettwasemgired akked uneṣli
+take it off the list	kkes-it seg tebdart
+release this job	serreḥ i uxeddim-a
+hold this job	ṭṭef axeddim-a
+move earlier in the queue	awi-t ɣer zdat deg tesertit
+RETRY	ƐREḌ TIKKELT NNIḌEN
+USE ORIGINAL	SEQDEC ANEṢLI
+The cue goes back to its first file; the copy is kept	Cue ad yuɣal ɣer ufaylu-ines amezwaru; anɣel yettwaḥrez
+USE COPY	SEQDEC ANƔEL
+ready; the cue changes when it leaves the air	yewjed; cue ad ibeddel mi ara yeffeɣ seg wannaw
+plays its copy	yettɣer anɣel-ines
+in the queue	deg tesertit
+ffmpeg cannot read this file	ffmpeg ur yezmir ara ad iɣer afaylu-a
+there is no picture in this file	ulac tugna deg ufaylu-a
+there is no sound in this file	ulac imesli deg ufaylu-a
+This format has no transparency: see-through parts turn black.	Amasal-a ur yesɛi ara tafrawant: ayen ifrawen ad yuɣal d aberkan.
+HDR becomes SDR, the way Deckboy shows it on an SDR screen.	HDR ad yuɣal d SDR, akken i t-id-yeskan Deckboy deg ugdil SDR.
+This format cannot hold HDR: it becomes SDR.	Amasal-a ur yettaṭṭaf ara HDR: ad yuɣal d SDR.
+the folder cannot be written to	ur nezmir ara ad naru deg ukaram
+This format is 8-bit: smooth gradients may show steps.	Amasal-a d 8-bit: deg yiniten ileqqaqen zemrent ad d-banent tseddarin.
+The clip is interlaced: the two fields are joined into whole frames.	Aklip yettwazḍa: sin n wurtan ttwasduklen d tugniwin ummidin.
+The clip's frame rate wanders, as a phone's does: the copy's is steady.	Taktut n tugniwin n uklip tettbeddil, am tiliɣri: tin n unɣel tezga.
+Bigger than the original: this adds size, not detail.	Meqqer ɣef uneṣli: yerennu teɣzi, mačči d talqayt.
+DNxHR needs a picture of at least 256x120	DNxHR yesra tugna n 256x120 ma drus
+Only the first sound track goes into this format.	Ala abrid n yimesli amezwaru i yettkecmen deg umasal-a.
+This format holds two sound channels: the others are mixed into them.	Amasal-a yesɛa sin n yibuda n yimesli: wiyaḍ ttwasemsaden deg-sen.
+No graphics card here can encode this: the CPU does it.	Ulac takarḍa n udlif da i yezmren i waya: d CPU i t-ixeddmen.
+the new file cannot be read	afaylu amaynut ur yezmir ara ad yettwaɣer
+the picture is {1}, not {2}	tugna d {1}, mačči d {2}
+it is {1} long, and the original is {2}	yesɛa {1}, aneṣli {2}
+it has {1} frames, and {2} were expected	yesɛa {1} n tugniwin, nettraju {2}
+it runs at {1} fps, not {2}	yetteddu s {1} fps, mačči {2}
+the transparency was lost	tafrawant truḥ
+the ten-bit picture came out as eight	tugna 10-bit teffeɣ-d d 8
+the HDR was lost	HDR iruḥ
+the sound is missing	imesli ixuṣ
+it has {1} sound tracks, not {2}	yesɛa {1} n yiberdan n yimesli, mačči {2}
+sound track {1} has {2} channels, not {3}	abrid n yimesli {1} yesɛa {2} n yibuda, mačči {3}
+the sound is {1} long, and the original's is {2}	imesli yesɛa {1}, win n uneṣli {2}
+the picture does not match the original	tugna ur temṣada ara d uneṣli
+the drive is full	aḍebsi yeččur
+Deckboy is not allowed to write there, or to read the clip	Deckboy ur yettusireg ara ad yaru dinna, neɣ ad iɣer aklip
+the clip is incomplete: it is still being copied, or its recording was cut off	aklip ur yemmid ara: mazal-it yettwanɣal, neɣ asekles yettwagzem
+the clip is not there any more	aklip ur yelli ara dinna
+the clip is damaged, or ffmpeg does not know its codec	aklip yexṣer, neɣ ffmpeg ur yessin ara akudak-ines
+the computer ran out of memory	tekfa tkatut n uselkim
+the drive stopped answering	aḍebsi yeḥbes ur d-yettarra ara
+the graphics card would not encode it	takarḍa n udlif tugi ad t-tsettengel
+ffmpeg said: {1}	ffmpeg yenna-d: {1}
+the drive has {1} free, and this needs about {2}	aḍebsi yesɛa {1} d ilem, nesra azal n {2}
+PLAY SMOOTHLY	TIƔRI TALEGGWAƔT
+The easiest file for any computer to play	Afaylu isehlen akk i yal aselkim
+KEEP TRANSPARENCY	EǦǦ TAFRAWANT
+See-through parts stay see-through	Ayen ifrawen ad yeqqim akken
+JUMP AND REVERSE	NEGGEZ, UƔAL
+Every frame whole: instant seeks, reverse	Yal tugna temmed: aneggez imir-n, tiɣri ɣer deffir
+SEND TO AN EDITOR	I UMONTAJ
+ProRes, full quality, all sound tracks	ProRes, taɣara tummidt, akk iberdan n yimesli
+SMALL FILE	AFAYLU AMECṬUḤ
+To send or post: 1080p at most	I tuzna neɣ asuffeɣ: 1080p ma ɛlay
+SOUND ONLY	ALA IMESLI
+A 24-bit WAV of the clip's sound	WAV 24-bit n yimesli n uklip
+ORIGINAL	ANEṢLI
+decodes at {1}x here, and needs 2x	yesnaray s {1}x da, yesra 2x
+As it is	Akken yella
+plays at {1}x now, {2}x after; 2x is smooth	yetteddu s {1}x tura, s {2}x sakin; 2x d aleggwaɣ
+plays at {1}x here	yetteddu s {1}x da
+Made smaller, so this computer plays it smoothly.	Yettwasemẓi, akken aselkim-a ad t-yeɣr s tleggwaɣt.
+Still slow here: pick a smaller size.	Mazal ẓẓay da: fren teɣzi tamecṭuḥt.
+SIDE BY SIDE	IDIS ƔER YIDIS

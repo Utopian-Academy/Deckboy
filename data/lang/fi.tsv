@@ -6537,3 +6537,170 @@ your colours	omat värisi
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Värisarja: klubi, jää, auringonlasku, happo, mono, karkki tai omasi, valittuina yksitellen alla
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Mitä lentää ohi: kaikki, muodot, valot, lelut tai vain oma kuvasi, logosi ja mallisi
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Missä kuvasi näkyy: sen omissa paneeleissa, sitten myös kuutioiden näytöissä, lyhtyjen ruuduissa ja nauhoissa
+general	yleinen
+animation	animaatio
+{1} (upscaled x{2})	{1} (skaalattu x{2})
+could not make the upscaled copy	skaalatun kopion luonti epäonnistui
+upscaled copy ready, after the original	skaalattu kopio valmis, alkuperäisen jälkeen
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: malli on GENERAL tai ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] tai STATUS
+the frames need about {1} GB free beside the show	ruudut tarvitsevat noin {1} GB vapaata tilaa esityksen vieressä
+making {1}%	luodaan {1}%
+no upscaler	ei skaalainta
+upscale copy	skaalattu kopio
+upscale queued: the copy arrives as a new cue after this one	skaalaus jonossa: kopio tulee uutena cuena tämän jälkeen
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Terävämpi, suurempi kopio, jonka Real-ESRGAN tekee enkooderin jonossa. Se tulee uutena cuena tämän jälkeen, ja tämä cue säilyttää tiedostonsa
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Skaalaus tarvitsee Real-ESRGANin: hae github.com/xinntao/Real-ESRGAN-sivun kohdasta Releases tähän koneeseen sopiva realesrgan-ncnn-vulkan-zip ja laita ohjelma ja sen models-kansio kansioon {1}
+the encoder's settings could not be saved	enkooderin asetuksia ei voitu tallentaa
+ffmpeg stopped without saying why	ffmpeg pysähtyi kertomatta syytä
+The copy was thrown away: {1}	Kopio heitettiin pois: {1}
+{1} was not converted: {2}	{1} jäi muuntamatta: {2}
+{1} by {2}, {3} to {4}, checked	{1}, tekijä {2}, {3} -> {4}, tarkistettu
+{1} is ready and checked	{1} on valmis ja tarkistettu
+{1} (converted)	{1} (muunnettu)
+this cue plays its original file	tämä cue toistaa alkuperäistä tiedostoaan
+the original file is not there any more	alkuperäinen tiedosto ei ole enää paikallaan
+the cue is on air: try again when it has stopped	cue on lähetyksessä: yritä uudelleen, kun se on pysähtynyt
+back to the original file; the copy is kept	takaisin alkuperäiseen tiedostoon; kopio säilyy
+"{1}" may not play smoothly here: see Settings > Encoder	"{1}" ei ehkä toistu tässä sujuvasti: katso Asetukset > Enkooderi
+not in the show	ei esityksessä
+that is in the queue already	se on jo jonossa
+All files	Kaikki tiedostot
+set by the format	muoto määrää
+Automatic	Automaattinen
+type a number...	kirjoita luku...
+Quality	Laatu
+0 to 100, or a bitrate like 12 Mbps	0-100 tai bittinopeus, kuten 12 Mbps
+this output's: {1}	tämän lähdön: {1}
+type a size...	kirjoita koko...
+like 1920x1080	esimerkiksi 1920x1080
+The job picks	Tehtävä valitsee
+this ffmpeg cannot make that format	tämä ffmpeg ei osaa tehdä sitä muotoa
+save these settings...	tallenna nämä asetukset...
+delete {1}	poista {1}
+Preset	Esiasetus
+a name for these settings	nimi näille asetuksille
+watch a folder...	seuraa kansiota...
+stop watching {1}	lopeta kansion {1} seuraaminen
+What lands in the folder is converted by itself	Kansioon tuleva muunnetaan itsestään
+Pick what you need. Every copy is checked against the original before a cue uses it.	Valitse, mitä tarvitset. Jokaista kopiota verrataan alkuperäiseen, ennen kuin cue käyttää sitä.
+NEEDS IT	TARVITSEE
+ALL CLIPS	KAIKKI LEIKKEET
+QUEUE	JONO
+pick a clip	valitse leike
+waits for the queue	odottaa jonoa
+trying a few seconds of it...	kokeillaan muutamaa sekuntia...
+BEFORE	ENNEN
+AFTER	JÄLKEEN
+WHOLE PICTURE	KOKO KUVA
+CLOSE UP	LÄHELTÄ
+about {1}	noin {1}
+about {1} to make, by {2}; {3} free on the drive	noin {1} tehdä, tekijä {2}; {3} vapaana levyllä
+No output here is HDR: "HDR to SDR" makes an easier file	Mikään lähtö täällä ei ole HDR: "HDR -> SDR" tekee kevyemmän tiedoston
+Format	Muoto
+Whole picture, no bars	Koko kuva, ei palkkeja
+Whole picture, black bars	Koko kuva, mustat palkit
+Fill it, cut the edges	Täytä, leikkaa reunat
+Stretch it	Venytä
+Keep HDR and 10-bit	Säilytä HDR ja 10 bittiä
+HDR to SDR	HDR -> SDR
+Always 10-bit	Aina 10 bittiä
+The cue plays the copy	Cue toistaa kopion
+A new cue after it	Uusi cue sen jälkeen
+Only make the file	Tee vain tiedosto
+Shape	Sovitus
+Frame rate	Kuvataajuus
+Color	Väri
+Graphics card	Näytönohjain
+Made by	Tekijä
+Then	Sitten
+Save in	Tallenna
+Beside the show	Esityksen viereen
+choose a folder...	valitse kansio...
+Settings for	Asetukset kohteelle
+EVERY CLIP	JOKAINEN LEIKE
+ONLY THIS CLIP	VAIN TÄMÄ LEIKE
+CONVERT THIS CLIP	MUUNNA TÄMÄ LEIKE
+CONVERT ALL THAT NEED IT ({1})	MUUNNA KAIKKI TARVITSEVAT ({1})
+ADD FILES...	LISÄÄ...
+WATCH A FOLDER	SEURAA KANSIOTA
+RESUME	JATKA
+PAUSE	TAUKO
+{1} left	{1} jäljellä
+Every clip plays well here.	Kaikki leikkeet toistuvat täällä hyvin.
+Nothing is waiting.	Mikään ei odota.
+Nothing has been made yet.	Mitään ei ole vielä tehty.
+No video clips yet: ADD FILES, or import some.	Ei vielä videoleikkeitä: LISÄÄ tai tuo joitakin.
+starting	alkaa
+held	pidossa
+waiting	odottaa
+checking it against the original	verrataan alkuperäiseen
+take it off the list	poista luettelosta
+release this job	vapauta tämä työ
+hold this job	pidä tätä työtä
+move earlier in the queue	siirrä jonossa aiemmaksi
+RETRY	UUDELLEEN
+USE ORIGINAL	KÄYTÄ ALKUPERÄISTÄ
+The cue goes back to its first file; the copy is kept	Cue saa ensimmäisen tiedostonsa takaisin; kopio säilyy
+USE COPY	KÄYTÄ KOPIOTA
+ready; the cue changes when it leaves the air	valmis; cue vaihtuu, kun se poistuu lähetyksestä
+plays its copy	toistaa kopiotaan
+in the queue	jonossa
+ffmpeg cannot read this file	ffmpeg ei voi lukea tätä tiedostoa
+there is no picture in this file	tässä tiedostossa ei ole kuvaa
+there is no sound in this file	tässä tiedostossa ei ole ääntä
+This format has no transparency: see-through parts turn black.	Tässä muodossa ei ole läpinäkyvyyttä: läpinäkyvä muuttuu mustaksi.
+HDR becomes SDR, the way Deckboy shows it on an SDR screen.	HDR muuttuu SDR:ksi niin kuin Deckboy näyttää sen SDR-näytöllä.
+This format cannot hold HDR: it becomes SDR.	Tähän muotoon ei mahdu HDR: siitä tulee SDR.
+the folder cannot be written to	kansioon ei voi kirjoittaa
+This format is 8-bit: smooth gradients may show steps.	Tämä muoto on 8-bittinen: pehmeissä liukuväreissä voi näkyä portaita.
+The clip is interlaced: the two fields are joined into whole frames.	Leike on lomitettu: kaksi kenttää yhdistetään kokonaisiksi kuviksi.
+The clip's frame rate wanders, as a phone's does: the copy's is steady.	Leikkeen kuvataajuus vaihtelee kuten puhelimella: kopion on tasainen.
+Bigger than the original: this adds size, not detail.	Alkuperäistä suurempi: koko kasvaa, tarkkuus ei.
+DNxHR needs a picture of at least 256x120	DNxHR vaatii vähintään 256x120 kokoisen kuvan
+Only the first sound track goes into this format.	Tähän muotoon mahtuu vain ensimmäinen ääniraita.
+This format holds two sound channels: the others are mixed into them.	Tässä muodossa on kaksi äänikanavaa: muut miksataan niihin.
+No graphics card here can encode this: the CPU does it.	Mikään näytönohjain täällä ei osaa koodata tätä: CPU hoitaa sen.
+the new file cannot be read	uutta tiedostoa ei voi lukea
+the picture is {1}, not {2}	kuva on {1}, ei {2}
+it is {1} long, and the original is {2}	sen pituus on {1} ja alkuperäisen {2}
+it has {1} frames, and {2} were expected	siinä on {1} kuvaa, ja odotettiin {2}
+it runs at {1} fps, not {2}	se toistuu nopeudella {1} fps, ei {2}
+the transparency was lost	läpinäkyvyys katosi
+the ten-bit picture came out as eight	10-bittisestä kuvasta tuli 8-bittinen
+the HDR was lost	HDR katosi
+the sound is missing	ääni puuttuu
+it has {1} sound tracks, not {2}	siinä on {1} ääniraitaa, ei {2}
+sound track {1} has {2} channels, not {3}	ääniraidassa {1} on {2} kanavaa, ei {3}
+the sound is {1} long, and the original's is {2}	äänen pituus on {1} ja alkuperäisen {2}
+the picture does not match the original	kuva ei vastaa alkuperäistä
+the drive is full	levy on täynnä
+Deckboy is not allowed to write there, or to read the clip	Deckboy ei saa kirjoittaa sinne tai lukea leikettä
+the clip is incomplete: it is still being copied, or its recording was cut off	leike on vajaa: sitä kopioidaan vielä tai tallennus katkesi
+the clip is not there any more	leike ei ole enää paikallaan
+the clip is damaged, or ffmpeg does not know its codec	leike on vioittunut, tai ffmpeg ei tunne sen koodekkia
+the computer ran out of memory	tietokoneen muisti loppui
+the drive stopped answering	levy lakkasi vastaamasta
+the graphics card would not encode it	näytönohjain ei suostunut koodaamaan sitä
+ffmpeg said: {1}	ffmpeg sanoo: {1}
+the drive has {1} free, and this needs about {2}	levyllä on vapaana {1}, ja tarvitaan noin {2}
+PLAY SMOOTHLY	TOISTA SUJUVASTI
+The easiest file for any computer to play	Helpoin tiedosto mille tahansa tietokoneelle
+KEEP TRANSPARENCY	SÄILYTÄ LÄPINÄKYVYYS
+See-through parts stay see-through	Läpinäkyvä pysyy läpinäkyvänä
+JUMP AND REVERSE	HYPPÄÄ JA TAKAPERIN
+Every frame whole: instant seeks, reverse	Jokainen kuva kokonainen: hypyt heti, takaperin
+SEND TO AN EDITOR	LEIKKAUKSEEN
+ProRes, full quality, all sound tracks	ProRes, täysi laatu, kaikki ääniraidat
+SMALL FILE	PIENI TIEDOSTO
+To send or post: 1080p at most	Lähettämiseen tai julkaisuun: enintään 1080p
+SOUND ONLY	VAIN ÄÄNI
+A 24-bit WAV of the clip's sound	24-bittinen WAV leikkeen äänestä
+ORIGINAL	ALKUPERÄINEN
+decodes at {1}x here, and needs 2x	purkautuu täällä {1}x, ja tarvitsee 2x
+As it is	Sellaisenaan
+plays at {1}x now, {2}x after; 2x is smooth	toistuu nyt {1}x, jälkeen {2}x; 2x on sujuva
+plays at {1}x here	toistuu täällä {1}x
+Made smaller, so this computer plays it smoothly.	Pienennetty, jotta tämä tietokone toistaa sen sujuvasti.
+Still slow here: pick a smaller size.	Yhä hidas täällä: valitse pienempi koko.
+SIDE BY SIDE	VIEREKKÄIN

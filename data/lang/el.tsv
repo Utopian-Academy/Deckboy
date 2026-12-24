@@ -6531,3 +6531,170 @@ your colours	τα χρώματά σας
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Η σειρά χρωμάτων: κλαμπ, πάγος, ηλιοβασίλεμα, οξύ, μονό, καραμέλα ή δικά σας, που διαλέγετε ένα ένα παρακάτω
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Τι περνά πετώντας: όλα, σχήματα, φώτα, παιχνίδια ή μόνο η δική σας εικόνα, λογότυπο και μοντέλα
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Πού φαίνεται η εικόνα σας: στα δικά του πάνελ, και μετά και στις οθόνες των κύβων, στα τζάμια των φαναριών και στις κορδέλες
+general	γενικό
+animation	κινούμενα σχέδια
+{1} (upscaled x{2})	{1} (μεγέθυνση x{2})
+could not make the upscaled copy	δεν ήταν δυνατή η δημιουργία του μεγεθυμένου αντιγράφου
+upscaled copy ready, after the original	το μεγεθυμένο αντίγραφο είναι έτοιμο, μετά το πρωτότυπο
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: το μοντέλο είναι GENERAL ή ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] ή STATUS
+the frames need about {1} GB free beside the show	τα καρέ χρειάζονται περίπου {1} GB ελεύθερα δίπλα στην παράσταση
+making {1}%	δημιουργία {1}%
+no upscaler	χωρίς μεγεθυντή
+upscale copy	μεγεθυμένο αντίγραφο
+upscale queued: the copy arrives as a new cue after this one	μεγέθυνση σε ουρά: το αντίγραφο έρχεται ως νέο cue μετά από αυτό
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Ένα πιο ευκρινές, μεγαλύτερο αντίγραφο από το Real-ESRGAN στην ουρά του κωδικοποιητή. Έρχεται ως νέο cue μετά από αυτό, που κρατά το αρχείο του
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Η μεγέθυνση χρειάζεται το Real-ESRGAN: από το github.com/xinntao/Real-ESRGAN, Releases, πάρε το zip realesrgan-ncnn-vulkan για αυτόν τον υπολογιστή και βάλε το πρόγραμμα και τον φάκελο models του στο {1}
+the encoder's settings could not be saved	δεν ήταν δυνατή η αποθήκευση των ρυθμίσεων του κωδικοποιητή
+ffmpeg stopped without saying why	το ffmpeg σταμάτησε χωρίς να πει γιατί
+The copy was thrown away: {1}	Το αντίγραφο πετάχτηκε: {1}
+{1} was not converted: {2}	{1}: δεν μετατράπηκε: {2}
+{1} by {2}, {3} to {4}, checked	{1} με {2}, {3} σε {4}, ελέγχθηκε
+{1} is ready and checked	{1}: έτοιμο και ελεγμένο
+{1} (converted)	{1} (μετατράπηκε)
+this cue plays its original file	αυτό το cue παίζει το αρχικό του αρχείο
+the original file is not there any more	το αρχικό αρχείο δεν είναι πια εκεί
+the cue is on air: try again when it has stopped	το cue είναι στον αέρα: δοκιμάστε ξανά όταν σταματήσει
+back to the original file; the copy is kept	πίσω στο αρχικό αρχείο· το αντίγραφο κρατιέται
+"{1}" may not play smoothly here: see Settings > Encoder	"{1}" ίσως δεν παίζει ομαλά εδώ: δείτε Ρυθμίσεις > Κωδικοποιητής
+not in the show	όχι στο show
+that is in the queue already	αυτό είναι ήδη στην ουρά
+All files	Όλα τα αρχεία
+set by the format	το ορίζει η μορφή
+Automatic	Αυτόματο
+type a number...	γράψτε έναν αριθμό...
+Quality	Ποιότητα
+0 to 100, or a bitrate like 12 Mbps	0 έως 100, ή ρυθμός όπως 12 Mbps
+this output's: {1}	αυτής της εξόδου: {1}
+type a size...	γράψτε ένα μέγεθος...
+like 1920x1080	όπως 1920x1080
+The job picks	Επιλέγει η εργασία
+this ffmpeg cannot make that format	αυτό το ffmpeg δεν φτιάχνει αυτή τη μορφή
+save these settings...	αποθήκευση αυτών των ρυθμίσεων...
+delete {1}	διαγραφή {1}
+Preset	Προεπιλογή
+a name for these settings	ένα όνομα για αυτές τις ρυθμίσεις
+watch a folder...	παρακολούθηση φακέλου...
+stop watching {1}	διακοπή παρακολούθησης {1}
+What lands in the folder is converted by itself	Ό,τι μπαίνει στον φάκελο μετατρέπεται μόνο του
+Pick what you need. Every copy is checked against the original before a cue uses it.	Διαλέξτε τι χρειάζεστε. Κάθε αντίγραφο συγκρίνεται με το πρωτότυπο πριν το χρησιμοποιήσει ένα cue.
+NEEDS IT	ΧΡΕΙΑΖΟΝΤΑΙ
+ALL CLIPS	ΟΛΑ ΤΑ ΚΛΙΠ
+QUEUE	ΟΥΡΑ
+pick a clip	διαλέξτε κλιπ
+waits for the queue	περιμένει την ουρά
+trying a few seconds of it...	δοκιμή λίγων δευτερολέπτων...
+BEFORE	ΠΡΙΝ
+AFTER	ΜΕΤΑ
+WHOLE PICTURE	ΟΛΗ Η ΕΙΚΟΝΑ
+CLOSE UP	ΑΠΟ ΚΟΝΤΑ
+about {1}	περίπου {1}
+about {1} to make, by {2}; {3} free on the drive	περίπου {1} δουλειά, με {2}· {3} ελεύθερα στον δίσκο
+No output here is HDR: "HDR to SDR" makes an easier file	Καμία έξοδος εδώ δεν είναι HDR: "HDR σε SDR" δίνει ελαφρύτερο αρχείο
+Format	Μορφή
+Whole picture, no bars	Όλη η εικόνα, χωρίς μπάρες
+Whole picture, black bars	Όλη η εικόνα, μαύρες μπάρες
+Fill it, cut the edges	Γέμισμα, κόψιμο στις άκρες
+Stretch it	Τέντωμα
+Keep HDR and 10-bit	Διατήρηση HDR και 10 bit
+HDR to SDR	HDR σε SDR
+Always 10-bit	Πάντα 10 bit
+The cue plays the copy	Το cue παίζει το αντίγραφο
+A new cue after it	Ένα νέο cue μετά
+Only make the file	Μόνο το αρχείο
+Shape	Σχήμα
+Frame rate	Καρέ/δ
+Color	Χρώμα
+Graphics card	Κάρτα γραφικών
+Made by	Από
+Then	Μετά
+Save in	Αποθήκευση σε
+Beside the show	Δίπλα στο show
+choose a folder...	επιλογή φακέλου...
+Settings for	Ρυθμίσεις για
+EVERY CLIP	ΚΑΘΕ ΚΛΙΠ
+ONLY THIS CLIP	ΜΟΝΟ ΑΥΤΟ ΤΟ ΚΛΙΠ
+CONVERT THIS CLIP	ΜΕΤΑΤΡΟΠΗ ΑΥΤΟΥ ΤΟΥ ΚΛΙΠ
+CONVERT ALL THAT NEED IT ({1})	ΜΕΤΑΤΡΟΠΗ ΟΣΩΝ ΧΡΕΙΑΖΕΤΑΙ ({1})
+ADD FILES...	ΠΡΟΣΘΗΚΗ...
+WATCH A FOLDER	ΠΑΡΑΚΟΛΟΥΘΗΣΗ ΦΑΚΕΛΟΥ
+RESUME	ΣΥΝΕΧΕΙΑ
+PAUSE	ΠΑΥΣΗ
+{1} left	απομένουν {1}
+Every clip plays well here.	Όλα τα κλιπ παίζουν καλά εδώ.
+Nothing is waiting.	Τίποτα δεν περιμένει.
+Nothing has been made yet.	Δεν έχει φτιαχτεί τίποτα ακόμα.
+No video clips yet: ADD FILES, or import some.	Κανένα κλιπ βίντεο ακόμα: ΠΡΟΣΘΗΚΗ, ή εισαγάγετε μερικά.
+starting	ξεκινά
+held	σε αναμονή
+waiting	περιμένει
+checking it against the original	σύγκριση με το πρωτότυπο
+take it off the list	αφαίρεση από τη λίστα
+release this job	απελευθέρωση αυτής της εργασίας
+hold this job	κράτημα αυτής της εργασίας
+move earlier in the queue	πιο μπροστά στην ουρά
+RETRY	ΞΑΝΑ
+USE ORIGINAL	ΧΡΗΣΗ ΠΡΩΤΟΤΥΠΟΥ
+The cue goes back to its first file; the copy is kept	Το cue γυρίζει στο πρώτο του αρχείο· το αντίγραφο κρατιέται
+USE COPY	ΧΡΗΣΗ ΑΝΤΙΓΡΑΦΟΥ
+ready; the cue changes when it leaves the air	έτοιμο· το cue αλλάζει μόλις βγει από τον αέρα
+plays its copy	παίζει το αντίγραφό του
+in the queue	στην ουρά
+ffmpeg cannot read this file	το ffmpeg δεν μπορεί να διαβάσει αυτό το αρχείο
+there is no picture in this file	δεν υπάρχει εικόνα σε αυτό το αρχείο
+there is no sound in this file	δεν υπάρχει ήχος σε αυτό το αρχείο
+This format has no transparency: see-through parts turn black.	Αυτή η μορφή δεν έχει διαφάνεια: τα διάφανα μέρη γίνονται μαύρα.
+HDR becomes SDR, the way Deckboy shows it on an SDR screen.	Το HDR γίνεται SDR, όπως το δείχνει το Deckboy σε οθόνη SDR.
+This format cannot hold HDR: it becomes SDR.	Αυτή η μορφή δεν χωρά HDR: γίνεται SDR.
+the folder cannot be written to	δεν γίνεται εγγραφή στον φάκελο
+This format is 8-bit: smooth gradients may show steps.	Αυτή η μορφή είναι 8 bit: στις απαλές διαβαθμίσεις ίσως φαίνονται σκαλιά.
+The clip is interlaced: the two fields are joined into whole frames.	Το κλιπ είναι πεπλεγμένο: τα δύο πεδία ενώνονται σε ολόκληρα καρέ.
+The clip's frame rate wanders, as a phone's does: the copy's is steady.	Ο ρυθμός καρέ του κλιπ αλλάζει, όπως σε τηλέφωνο: του αντιγράφου είναι σταθερός.
+Bigger than the original: this adds size, not detail.	Μεγαλύτερο από το πρωτότυπο: προσθέτει μέγεθος, όχι λεπτομέρεια.
+DNxHR needs a picture of at least 256x120	το DNxHR θέλει εικόνα τουλάχιστον 256x120
+Only the first sound track goes into this format.	Μόνο το πρώτο ίχνος ήχου χωρά σε αυτή τη μορφή.
+This format holds two sound channels: the others are mixed into them.	Αυτή η μορφή έχει δύο κανάλια ήχου: τα άλλα αναμειγνύονται σε αυτά.
+No graphics card here can encode this: the CPU does it.	Καμία κάρτα γραφικών εδώ δεν το κωδικοποιεί: το κάνει η CPU.
+the new file cannot be read	το νέο αρχείο δεν διαβάζεται
+the picture is {1}, not {2}	η εικόνα είναι {1}, όχι {2}
+it is {1} long, and the original is {2}	διαρκεί {1}, και το πρωτότυπο {2}
+it has {1} frames, and {2} were expected	έχει {1} καρέ, και αναμένονταν {2}
+it runs at {1} fps, not {2}	τρέχει στα {1} fps, όχι {2}
+the transparency was lost	η διαφάνεια χάθηκε
+the ten-bit picture came out as eight	η εικόνα 10 bit βγήκε 8
+the HDR was lost	το HDR χάθηκε
+the sound is missing	λείπει ο ήχος
+it has {1} sound tracks, not {2}	έχει {1} ίχνη ήχου, όχι {2}
+sound track {1} has {2} channels, not {3}	το ίχνος ήχου {1} έχει {2} κανάλια, όχι {3}
+the sound is {1} long, and the original's is {2}	ο ήχος διαρκεί {1}, και του πρωτοτύπου {2}
+the picture does not match the original	η εικόνα δεν ταιριάζει με το πρωτότυπο
+the drive is full	ο δίσκος γέμισε
+Deckboy is not allowed to write there, or to read the clip	το Deckboy δεν επιτρέπεται να γράψει εκεί, ή να διαβάσει το κλιπ
+the clip is incomplete: it is still being copied, or its recording was cut off	το κλιπ είναι ελλιπές: αντιγράφεται ακόμα, ή η εγγραφή κόπηκε
+the clip is not there any more	το κλιπ δεν είναι πια εκεί
+the clip is damaged, or ffmpeg does not know its codec	το κλιπ έχει βλάβη, ή το ffmpeg δεν ξέρει τον κωδικοποιητή του
+the computer ran out of memory	ο υπολογιστής έμεινε από μνήμη
+the drive stopped answering	ο δίσκος σταμάτησε να απαντά
+the graphics card would not encode it	η κάρτα γραφικών δεν το κωδικοποίησε
+ffmpeg said: {1}	το ffmpeg λέει: {1}
+the drive has {1} free, and this needs about {2}	ο δίσκος έχει {1} ελεύθερα, και χρειάζονται περίπου {2}
+PLAY SMOOTHLY	ΟΜΑΛΗ ΑΝΑΠΑΡΑΓΩΓΗ
+The easiest file for any computer to play	Το πιο εύκολο αρχείο για κάθε υπολογιστή
+KEEP TRANSPARENCY	ΔΙΑΤΗΡΗΣΗ ΔΙΑΦΑΝΕΙΑΣ
+See-through parts stay see-through	Τα διάφανα μέρη μένουν διάφανα
+JUMP AND REVERSE	ΑΛΜΑΤΑ ΚΑΙ ΑΝΑΠΟΔΑ
+Every frame whole: instant seeks, reverse	Κάθε καρέ ολόκληρο: άμεσα άλματα, ανάποδα
+SEND TO AN EDITOR	ΓΙΑ ΜΟΝΤΑΖ
+ProRes, full quality, all sound tracks	ProRes, πλήρης ποιότητα, όλα τα ίχνη ήχου
+SMALL FILE	ΜΙΚΡΟ ΑΡΧΕΙΟ
+To send or post: 1080p at most	Για αποστολή ή δημοσίευση: έως 1080p
+SOUND ONLY	ΜΟΝΟ ΗΧΟΣ
+A 24-bit WAV of the clip's sound	Ένα WAV 24 bit από τον ήχο του κλιπ
+ORIGINAL	ΠΡΩΤΟΤΥΠΟ
+decodes at {1}x here, and needs 2x	αποκωδικοποιεί {1}x εδώ, και χρειάζεται 2x
+As it is	Όπως είναι
+plays at {1}x now, {2}x after; 2x is smooth	παίζει {1}x τώρα, {2}x μετά· το 2x είναι ομαλό
+plays at {1}x here	παίζει {1}x εδώ
+Made smaller, so this computer plays it smoothly.	Μίκρυνε, ώστε να παίζει ομαλά σε αυτόν τον υπολογιστή.
+Still slow here: pick a smaller size.	Ακόμη αργό εδώ: διαλέξτε μικρότερο μέγεθος.
+SIDE BY SIDE	ΔΙΠΛΑ ΔΙΠΛΑ

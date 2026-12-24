@@ -2356,6 +2356,10 @@ struct Cue {
   // Only meaningful when kind == CueKind::VideoSynth.
   VideoSynthSettings videoSynth;
 
+  // THE FILE THIS CUE HAD before the encoder gave it a converted one, so one
+  // press puts it back. Empty when `path` is the file it came with. Named the
+  // way `path` was; saved as its own keyed line (cue_original).
+  std::string originalPath;
   bool datamoshEnabled = false;
   std::string moshPath;
   // CODE SOURCE. The expression a "code" pattern evaluates per pixel: one
@@ -3911,6 +3915,7 @@ enum class QuickAction {
   // -- Playback speed ------
   SpeedDec, SpeedInc,
   DirectionPrev, DirectionNext,   // forward / reverse / bounce (Cue::playDirection)
+  UpscalePrev, UpscaleNext, UpscaleMake,   // the AI upscale row (core/upscale_job.hpp)
   // -- Per-cue audio -------
   AudioGainDec, AudioGainInc,
   AudioPanDec, AudioPanInc,
@@ -4058,7 +4063,7 @@ enum class QuickAction {
   // -- Cue number ----------
   EditCueNumber,
   // -- Copy/paste settings --
-  CopyCueSettings, PasteCueSettings, ResetCueSettings, ConvertCueMedia,
+  CopyCueSettings, PasteCueSettings, ResetCueSettings, ConvertCueMedia, UseOriginalFile,
   // -- Pause points --------
   AddPausePoint, ClearPausePoints,
   // -- Color correction ----

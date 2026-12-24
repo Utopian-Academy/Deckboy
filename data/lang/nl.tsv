@@ -6461,3 +6461,170 @@ your colours	jouw kleuren
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	De kleurenset: club, ijs, zonsondergang, acid, mono, snoep of jouw eigen, hieronder één voor één gekozen
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Wat er voorbij vliegt: alles, vormen, lichten, speelgoed, of alleen je eigen beeld, logo en modellen
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Waar je beeld te zien is: op zijn eigen panelen, en dan ook op de schermen van de kubussen, de ruitjes van de lantaarns en de linten
+general	algemeen
+animation	animatie
+{1} (upscaled x{2})	{1} (opgeschaald x{2})
+could not make the upscaled copy	kon de opgeschaalde kopie niet maken
+upscaled copy ready, after the original	opgeschaalde kopie gereed, na het origineel
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: het model is GENERAL of ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] of STATUS
+the frames need about {1} GB free beside the show	de beelden hebben ongeveer {1} GB vrije ruimte nodig naast de show
+making {1}%	aanmaken {1}%
+no upscaler	geen upscaler
+upscale copy	opgeschaalde kopie
+upscale queued: the copy arrives as a new cue after this one	opschalen in de wachtrij: de kopie komt als nieuwe cue na deze
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Een scherpere, grotere kopie gemaakt door Real-ESRGAN in de encoderwachtrij. Die komt als nieuwe cue na deze, die zijn bestand houdt
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Opschalen vereist Real-ESRGAN: haal op github.com/xinntao/Real-ESRGAN, Releases, de realesrgan-ncnn-vulkan-zip voor deze computer en zet het programma en zijn models-map in {1}
+the encoder's settings could not be saved	de instellingen van de encoder konden niet worden opgeslagen
+ffmpeg stopped without saying why	ffmpeg stopte zonder te zeggen waarom
+The copy was thrown away: {1}	De kopie is weggegooid: {1}
+{1} was not converted: {2}	{1} is niet geconverteerd: {2}
+{1} by {2}, {3} to {4}, checked	{1} met {2}, {3} naar {4}, gecontroleerd
+{1} is ready and checked	{1} is klaar en gecontroleerd
+{1} (converted)	{1} (geconverteerd)
+this cue plays its original file	deze cue speelt zijn originele bestand
+the original file is not there any more	het originele bestand is er niet meer
+the cue is on air: try again when it has stopped	de cue is op zender: probeer het opnieuw als hij gestopt is
+back to the original file; the copy is kept	terug naar het originele bestand; de kopie blijft bewaard
+"{1}" may not play smoothly here: see Settings > Encoder	"{1}" speelt hier misschien niet vloeiend: zie Instellingen > Encoder
+not in the show	niet in de show
+that is in the queue already	dat staat al in de wachtrij
+All files	Alle bestanden
+set by the format	bepaald door het formaat
+Automatic	Automatisch
+type a number...	typ een getal...
+Quality	Kwaliteit
+0 to 100, or a bitrate like 12 Mbps	0 tot 100, of een bitrate zoals 12 Mbps
+this output's: {1}	die van deze uitgang: {1}
+type a size...	typ een formaat...
+like 1920x1080	zoals 1920x1080
+The job picks	De taak kiest
+this ffmpeg cannot make that format	deze ffmpeg kan dat formaat niet maken
+save these settings...	deze instellingen opslaan...
+delete {1}	{1} verwijderen
+Preset	Voorinstelling
+a name for these settings	een naam voor deze instellingen
+watch a folder...	een map in de gaten houden...
+stop watching {1}	{1} niet meer in de gaten houden
+What lands in the folder is converted by itself	Wat in de map terechtkomt, wordt vanzelf geconverteerd
+Pick what you need. Every copy is checked against the original before a cue uses it.	Kies wat je nodig hebt. Elke kopie wordt met het origineel vergeleken voordat een cue hem gebruikt.
+NEEDS IT	NODIG
+ALL CLIPS	ALLE CLIPS
+QUEUE	WACHTRIJ
+pick a clip	kies een clip
+waits for the queue	wacht op de wachtrij
+trying a few seconds of it...	een paar seconden proberen...
+BEFORE	VOOR
+AFTER	NA
+WHOLE PICTURE	HELE BEELD
+CLOSE UP	VAN DICHTBIJ
+about {1}	ongeveer {1}
+about {1} to make, by {2}; {3} free on the drive	ongeveer {1} werk, met {2}; {3} vrij op de schijf
+No output here is HDR: "HDR to SDR" makes an easier file	Geen uitgang hier is HDR: "HDR naar SDR" geeft een lichter bestand
+Format	Formaat
+Whole picture, no bars	Hele beeld, geen balken
+Whole picture, black bars	Hele beeld, zwarte balken
+Fill it, cut the edges	Vullen, randen afsnijden
+Stretch it	Uitrekken
+Keep HDR and 10-bit	HDR en 10-bits behouden
+HDR to SDR	HDR naar SDR
+Always 10-bit	Altijd 10-bits
+The cue plays the copy	De cue speelt de kopie
+A new cue after it	Een nieuwe cue erna
+Only make the file	Alleen het bestand maken
+Shape	Vorm
+Frame rate	Beeldsnelheid
+Color	Kleur
+Graphics card	Grafische kaart
+Made by	Gemaakt met
+Then	Daarna
+Save in	Opslaan in
+Beside the show	Naast de show
+choose a folder...	kies een map...
+Settings for	Instellingen voor
+EVERY CLIP	ELKE CLIP
+ONLY THIS CLIP	ALLEEN DEZE CLIP
+CONVERT THIS CLIP	DEZE CLIP CONVERTEREN
+CONVERT ALL THAT NEED IT ({1})	ALLES WAT MOET CONVERTEREN ({1})
+ADD FILES...	TOEVOEGEN...
+WATCH A FOLDER	EEN MAP VOLGEN
+RESUME	VERDER
+PAUSE	PAUZE
+{1} left	nog {1}
+Every clip plays well here.	Elke clip speelt hier goed.
+Nothing is waiting.	Er wacht niets.
+Nothing has been made yet.	Er is nog niets gemaakt.
+No video clips yet: ADD FILES, or import some.	Nog geen videoclips: TOEVOEGEN, of importeer er een paar.
+starting	start
+held	vastgehouden
+waiting	wacht
+checking it against the original	wordt vergeleken met het origineel
+take it off the list	van de lijst halen
+release this job	deze taak vrijgeven
+hold this job	deze taak vasthouden
+move earlier in the queue	naar voren in de wachtrij
+RETRY	OPNIEUW
+USE ORIGINAL	ORIGINEEL GEBRUIKEN
+The cue goes back to its first file; the copy is kept	De cue krijgt zijn eerste bestand terug; de kopie blijft bewaard
+USE COPY	KOPIE GEBRUIKEN
+ready; the cue changes when it leaves the air	klaar; de cue wisselt zodra hij niet meer op zender is
+plays its copy	speelt zijn kopie
+in the queue	in de wachtrij
+ffmpeg cannot read this file	ffmpeg kan dit bestand niet lezen
+there is no picture in this file	dit bestand heeft geen beeld
+there is no sound in this file	dit bestand heeft geen geluid
+This format has no transparency: see-through parts turn black.	Dit formaat kent geen transparantie: doorzichtige delen worden zwart.
+HDR becomes SDR, the way Deckboy shows it on an SDR screen.	HDR wordt SDR, zoals Deckboy het op een SDR-scherm toont.
+This format cannot hold HDR: it becomes SDR.	Dit formaat kan geen HDR bevatten: het wordt SDR.
+the folder cannot be written to	er kan niet in de map worden geschreven
+This format is 8-bit: smooth gradients may show steps.	Dit formaat is 8-bits: zachte verlopen kunnen stappen tonen.
+The clip is interlaced: the two fields are joined into whole frames.	De clip is interlaced: de twee velden worden samengevoegd tot hele beelden.
+The clip's frame rate wanders, as a phone's does: the copy's is steady.	De beeldsnelheid van de clip schommelt, zoals bij een telefoon: die van de kopie is gelijkmatig.
+Bigger than the original: this adds size, not detail.	Groter dan het origineel: dat geeft formaat, geen detail.
+DNxHR needs a picture of at least 256x120	DNxHR heeft een beeld van minstens 256x120 nodig
+Only the first sound track goes into this format.	Alleen het eerste geluidsspoor past in dit formaat.
+This format holds two sound channels: the others are mixed into them.	Dit formaat heeft twee geluidskanalen: de andere worden erin gemixt.
+No graphics card here can encode this: the CPU does it.	Geen grafische kaart hier kan dit encoderen: de CPU doet het.
+the new file cannot be read	het nieuwe bestand is niet leesbaar
+the picture is {1}, not {2}	het beeld is {1}, niet {2}
+it is {1} long, and the original is {2}	het duurt {1}, en het origineel {2}
+it has {1} frames, and {2} were expected	het heeft {1} beelden, en {2} werden verwacht
+it runs at {1} fps, not {2}	het loopt op {1} fps, niet {2}
+the transparency was lost	de transparantie is verloren gegaan
+the ten-bit picture came out as eight	het 10-bits beeld kwam eruit als 8
+the HDR was lost	de HDR is verloren gegaan
+the sound is missing	het geluid ontbreekt
+it has {1} sound tracks, not {2}	het heeft {1} geluidssporen, niet {2}
+sound track {1} has {2} channels, not {3}	geluidsspoor {1} heeft {2} kanalen, niet {3}
+the sound is {1} long, and the original's is {2}	het geluid duurt {1}, en dat van het origineel {2}
+the picture does not match the original	het beeld komt niet overeen met het origineel
+the drive is full	de schijf is vol
+Deckboy is not allowed to write there, or to read the clip	Deckboy mag daar niet schrijven, of de clip niet lezen
+the clip is incomplete: it is still being copied, or its recording was cut off	de clip is onvolledig: hij wordt nog gekopieerd, of de opname is afgebroken
+the clip is not there any more	de clip is er niet meer
+the clip is damaged, or ffmpeg does not know its codec	de clip is beschadigd, of ffmpeg kent de codec niet
+the computer ran out of memory	de computer heeft geen geheugen meer
+the drive stopped answering	de schijf reageert niet meer
+the graphics card would not encode it	de grafische kaart wilde het niet encoderen
+ffmpeg said: {1}	ffmpeg zegt: {1}
+the drive has {1} free, and this needs about {2}	de schijf heeft {1} vrij, en er is ongeveer {2} nodig
+PLAY SMOOTHLY	VLOEIEND AFSPELEN
+The easiest file for any computer to play	Het makkelijkste bestand voor elke computer
+KEEP TRANSPARENCY	TRANSPARANTIE BEHOUDEN
+See-through parts stay see-through	Doorzichtig blijft doorzichtig
+JUMP AND REVERSE	SPRINGEN EN ACHTERUIT
+Every frame whole: instant seeks, reverse	Elk beeld heel: direct springen, achteruit
+SEND TO AN EDITOR	VOOR MONTAGE
+ProRes, full quality, all sound tracks	ProRes, volle kwaliteit, alle geluidssporen
+SMALL FILE	KLEIN BESTAND
+To send or post: 1080p at most	Om te sturen of te plaatsen: hoogstens 1080p
+SOUND ONLY	ALLEEN GELUID
+A 24-bit WAV of the clip's sound	Een 24-bits WAV van het geluid van de clip
+ORIGINAL	ORIGINEEL
+decodes at {1}x here, and needs 2x	decodeert hier op {1}x, en heeft 2x nodig
+As it is	Zoals het is
+plays at {1}x now, {2}x after; 2x is smooth	speelt nu op {1}x, daarna op {2}x; 2x is vloeiend
+plays at {1}x here	speelt hier op {1}x
+Made smaller, so this computer plays it smoothly.	Verkleind, zodat deze computer het vloeiend afspeelt.
+Still slow here: pick a smaller size.	Hier nog traag: kies een kleiner formaat.
+SIDE BY SIDE	NAAST ELKAAR

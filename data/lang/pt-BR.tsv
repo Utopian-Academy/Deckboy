@@ -6490,3 +6490,169 @@ your colours	suas cores
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	O conjunto de cores: club, gelo, pôr do sol, ácido, mono, bala ou as suas, escolhidas uma a uma abaixo
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	O que passa voando: tudo, formas, luzes, brinquedos ou só sua própria imagem, logo e modelos
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Onde sua imagem aparece: nos próprios painéis, e também nas telas dos cubos, nos vidros das lanternas e nas fitas
+general	geral
+animation	animação
+{1} (upscaled x{2})	{1} (ampliado x{2})
+could not make the upscaled copy	não foi possível criar a cópia ampliada
+upscaled copy ready, after the original	cópia ampliada pronta, depois do original
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: o modelo é GENERAL ou ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] ou STATUS
+the frames need about {1} GB free beside the show	os quadros precisam de cerca de {1} GB livres ao lado do show
+making {1}%	gerando {1}%
+no upscaler	sem ampliador
+upscale copy	cópia ampliada
+upscale queued: the copy arrives as a new cue after this one	ampliação na fila: a cópia chega como novo cue depois deste
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Uma cópia mais nítida e maior feita pelo Real-ESRGAN na fila do codificador. Ela chega como novo cue depois deste, que mantém seu arquivo
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	A ampliação precisa do Real-ESRGAN: em github.com/xinntao/Real-ESRGAN, Releases, baixe o zip realesrgan-ncnn-vulkan para este computador e coloque o programa e sua pasta models em {1}
+the encoder's settings could not be saved	não foi possível salvar os ajustes do codificador
+ffmpeg stopped without saying why	o ffmpeg parou sem dizer por quê
+The copy was thrown away: {1}	A cópia foi descartada: {1}
+{1} was not converted: {2}	{1} não foi convertido: {2}
+{1} by {2}, {3} to {4}, checked	{1} com {2}, de {3} para {4}, conferido
+{1} is ready and checked	{1} está pronto e conferido
+{1} (converted)	{1} (convertido)
+this cue plays its original file	este cue toca o arquivo original
+the original file is not there any more	o arquivo original não está mais lá
+the cue is on air: try again when it has stopped	o cue está no ar: tente de novo quando ele parar
+back to the original file; the copy is kept	de volta ao arquivo original; a cópia fica guardada
+"{1}" may not play smoothly here: see Settings > Encoder	"{1}" pode não rodar liso aqui: veja Ajustes > Codificador
+not in the show	não está no show
+that is in the queue already	isso já está na fila
+All files	Todos os arquivos
+set by the format	definido pelo formato
+Automatic	Automático
+type a number...	digite um número...
+Quality	Qualidade
+0 to 100, or a bitrate like 12 Mbps	0 a 100, ou uma taxa como 12 Mbps
+this output's: {1}	o desta saída: {1}
+type a size...	digite um tamanho...
+like 1920x1080	por exemplo 1920x1080
+The job picks	A tarefa escolhe
+this ffmpeg cannot make that format	este ffmpeg não consegue criar esse formato
+save these settings...	salvar estes ajustes...
+delete {1}	apagar {1}
+Preset	Predefinição
+a name for these settings	um nome para estes ajustes
+watch a folder...	vigiar uma pasta...
+stop watching {1}	parar de vigiar {1}
+What lands in the folder is converted by itself	O que chega na pasta é convertido sozinho
+Pick what you need. Every copy is checked against the original before a cue uses it.	Escolha o que você precisa. Cada cópia é comparada com o original antes de um cue usá-la.
+NEEDS IT	PRECISAM
+ALL CLIPS	TODOS OS CLIPES
+QUEUE	FILA
+pick a clip	escolha um clipe
+waits for the queue	espera a fila
+trying a few seconds of it...	testando alguns segundos...
+BEFORE	ANTES
+AFTER	DEPOIS
+WHOLE PICTURE	IMAGEM INTEIRA
+CLOSE UP	DE PERTO
+about {1}	cerca de {1}
+about {1} to make, by {2}; {3} free on the drive	cerca de {1} de trabalho, com {2}; {3} livres no disco
+No output here is HDR: "HDR to SDR" makes an easier file	Nenhuma saída aqui é HDR: "HDR para SDR" dá um arquivo mais leve
+Format	Formato
+Whole picture, no bars	Imagem inteira, sem barras
+Whole picture, black bars	Imagem inteira, barras pretas
+Fill it, cut the edges	Preencher, cortar as bordas
+Stretch it	Esticar
+Keep HDR and 10-bit	Manter HDR e 10 bits
+HDR to SDR	HDR para SDR
+Always 10-bit	Sempre 10 bits
+The cue plays the copy	O cue toca a cópia
+A new cue after it	Um novo cue depois
+Only make the file	Só criar o arquivo
+Shape	Encaixe
+Frame rate	Quadros/s
+Color	Cor
+Graphics card	Placa de vídeo
+Made by	Feito com
+Then	Depois
+Save in	Salvar em
+Beside the show	Junto do show
+choose a folder...	escolher uma pasta...
+Settings for	Ajustes para
+EVERY CLIP	TODO CLIPE
+ONLY THIS CLIP	SÓ ESTE CLIPE
+CONVERT THIS CLIP	CONVERTER ESTE CLIPE
+CONVERT ALL THAT NEED IT ({1})	CONVERTER OS QUE PRECISAM ({1})
+ADD FILES...	ADICIONAR...
+WATCH A FOLDER	VIGIAR UMA PASTA
+RESUME	CONTINUAR
+PAUSE	PAUSAR
+{1} left	faltam {1}
+Every clip plays well here.	Todos os clipes rodam bem aqui.
+Nothing is waiting.	Nada esperando.
+Nothing has been made yet.	Nada foi feito ainda.
+No video clips yet: ADD FILES, or import some.	Ainda sem clipes de vídeo: ADICIONAR, ou importe alguns.
+starting	começando
+held	retido
+waiting	esperando
+checking it against the original	comparando com o original
+take it off the list	tirar da lista
+release this job	liberar este trabalho
+hold this job	reter este trabalho
+move earlier in the queue	adiantar na fila
+RETRY	TENTAR DE NOVO
+USE ORIGINAL	USAR O ORIGINAL
+The cue goes back to its first file; the copy is kept	O cue volta ao primeiro arquivo; a cópia fica guardada
+USE COPY	USAR A CÓPIA
+ready; the cue changes when it leaves the air	pronto; o cue muda quando sair do ar
+plays its copy	toca a cópia
+in the queue	na fila
+ffmpeg cannot read this file	o ffmpeg não consegue ler este arquivo
+there is no picture in this file	não há imagem neste arquivo
+there is no sound in this file	não há som neste arquivo
+This format has no transparency: see-through parts turn black.	Este formato não tem transparência: o transparente fica preto.
+HDR becomes SDR, the way Deckboy shows it on an SDR screen.	O HDR vira SDR, como o Deckboy mostra numa tela SDR.
+This format cannot hold HDR: it becomes SDR.	Este formato não comporta HDR: vira SDR.
+the folder cannot be written to	não dá para gravar na pasta
+This format is 8-bit: smooth gradients may show steps.	Este formato é de 8 bits: degradês suaves podem mostrar degraus.
+The clip is interlaced: the two fields are joined into whole frames.	O clipe é entrelaçado: os dois campos são unidos em quadros inteiros.
+The clip's frame rate wanders, as a phone's does: the copy's is steady.	A taxa de quadros do clipe varia, como a de um celular: a da cópia é constante.
+Bigger than the original: this adds size, not detail.	Maior que o original: aumenta o tamanho, não o detalhe.
+DNxHR needs a picture of at least 256x120	DNxHR precisa de uma imagem de pelo menos 256x120
+Only the first sound track goes into this format.	Só a primeira faixa de som cabe neste formato.
+This format holds two sound channels: the others are mixed into them.	Este formato tem dois canais de som: os outros são mixados neles.
+No graphics card here can encode this: the CPU does it.	Nenhuma placa de vídeo aqui codifica isto: a CPU faz.
+the new file cannot be read	o arquivo novo não pode ser lido
+the picture is {1}, not {2}	a imagem é {1}, não {2}
+it is {1} long, and the original is {2}	tem {1} de duração, e o original {2}
+it has {1} frames, and {2} were expected	tem {1} quadros, e eram esperados {2}
+it runs at {1} fps, not {2}	roda a {1} fps, não {2}
+the transparency was lost	a transparência se perdeu
+the ten-bit picture came out as eight	a imagem de 10 bits saiu com 8
+the HDR was lost	o HDR se perdeu
+the sound is missing	falta o som
+it has {1} sound tracks, not {2}	tem {1} faixas de som, não {2}
+sound track {1} has {2} channels, not {3}	a faixa de som {1} tem {2} canais, não {3}
+the sound is {1} long, and the original's is {2}	o som tem {1}, e o do original {2}
+the picture does not match the original	a imagem não corresponde ao original
+the drive is full	o disco está cheio
+Deckboy is not allowed to write there, or to read the clip	o Deckboy não tem permissão para gravar ali, ou para ler o clipe
+the clip is incomplete: it is still being copied, or its recording was cut off	o clipe está incompleto: ainda está sendo copiado, ou a gravação foi cortada
+the clip is not there any more	o clipe não está mais lá
+the clip is damaged, or ffmpeg does not know its codec	o clipe está danificado, ou o ffmpeg não conhece o codec
+the computer ran out of memory	o computador ficou sem memória
+the drive stopped answering	o disco parou de responder
+the graphics card would not encode it	a placa de vídeo não quis codificar
+ffmpeg said: {1}	o ffmpeg disse: {1}
+the drive has {1} free, and this needs about {2}	o disco tem {1} livres, e são necessários cerca de {2}
+PLAY SMOOTHLY	RODAR LISO
+The easiest file for any computer to play	O arquivo mais fácil para qualquer computador
+KEEP TRANSPARENCY	MANTER TRANSPARÊNCIA
+See-through parts stay see-through	O transparente continua transparente
+JUMP AND REVERSE	SALTAR E INVERTER
+Every frame whole: instant seeks, reverse	Cada quadro inteiro: saltos na hora, de trás para frente
+SEND TO AN EDITOR	PARA EDITAR
+ProRes, full quality, all sound tracks	ProRes, qualidade total, todas as faixas de som
+SMALL FILE	ARQUIVO PEQUENO
+To send or post: 1080p at most	Para enviar ou postar: no máximo 1080p
+SOUND ONLY	SÓ O SOM
+A 24-bit WAV of the clip's sound	Um WAV de 24 bits do som do clipe
+decodes at {1}x here, and needs 2x	decodifica a {1}x aqui, e precisa de 2x
+As it is	Como está
+plays at {1}x now, {2}x after; 2x is smooth	roda a {1}x agora, a {2}x depois; 2x é liso
+plays at {1}x here	roda a {1}x aqui
+Made smaller, so this computer plays it smoothly.	Diminuído, para este computador rodar liso.
+Still slow here: pick a smaller size.	Ainda lento aqui: escolha um tamanho menor.
+SIDE BY SIDE	LADO A LADO

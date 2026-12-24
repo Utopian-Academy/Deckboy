@@ -647,8 +647,14 @@
     if (!resolved || resolved->empty()) {
       return true;  // nothing checkable (URI etc.) — let the engine try
     }
-    std::error_code ec;
-    bool available = fs::exists(*resolved, ec);
+    // Asked now, and not for longer than a quarter of a second: a share that
+    // dropped out does not say no, it says nothing, and the desk and whatever
+    // is on air must not stand still with it (core/file_look.hpp). A drive that
+    // is only slow gets the benefit of the doubt.
+    const std::string file = resolved->string();
+    fileLook_.refresh({file}, nowSeconds(), 0.25);
+    const FileLook::Answer answer = fileLook_.look(file, nowSeconds());
+    const bool available = answer == FileLook::Answer::There || answer == FileLook::Answer::Waiting;
     if (cue.mediaMissing == available) {
       cue.mediaMissing = !available;
       missingMediaCount_ = std::max(0, missingMediaCount_ + (available ? -1 : 1));
@@ -4102,16 +4108,29 @@
   // possible moment. The same checks, run across the whole show BEFORE doors,
   // are the difference between a surprise and a to-do list.
   //
-  // Everything here is derived. Nothing is cached and nothing is stored on the
-  // cue, so the list cannot go stale: fix the problem and it leaves.
+  // Everything here is derived. Nothing is stored on the cue, so the list cannot
+  // go stale: fix the problem and it leaves. (What a drive said about a file is
+  // the one thing kept, for two seconds: see fileLook_.)
   struct ShowProblem {
     int deckIndex = -1;
     int cueIndex = -1;
     std::string what;                  // short, operator-facing
   };
 
-  std::vector<ShowProblem> scanShowForProblems() {
+  // The files are asked for off this thread (core/file_look.hpp). `patience` is
+  // how long the answers are waited for, in seconds: a little when the operator
+  // asked, nothing on the clock, where the last ones do.
+  std::vector<ShowProblem> scanShowForProblems(double patience = 0.25) {
     std::vector<ShowProblem> out;
+    if (patience > 0.0) {
+      std::vector<std::string> files;
+      for (const Deck& deck : project_.decks) {
+        for (const Cue& cue : deck.cues) {
+          if (const auto resolved = resolveCueFilesystemPath(cue, currentProjectFile_); resolved && !resolved->empty()) files.push_back(resolved->string());
+        }
+      }
+      fileLook_.refresh(files, nowSeconds(), patience);
+    }
     // A master (a playlist master, or one of the tracker's own steps) firing
     // nothing, naming a deck that has gone, or naming a cue that has.
     auto checkMaster = [&](const Cue& cue, int d, int c) {
@@ -4138,10 +4157,9 @@
         if (cueUsesFilesystemMedia(cue)) {
           auto resolved = resolveCueFilesystemPath(cue, currentProjectFile_);
           if (resolved && !resolved->empty()) {
-            std::error_code ec;
-            if (!fs::exists(*resolved, ec)) {
-              out.push_back({d, c, "media missing"});
-            }
+            const FileLook::Answer answer = fileLook_.look(resolved->string(), nowSeconds());
+            if (answer == FileLook::Answer::Gone) out.push_back({d, c, "media missing"});
+            if (answer == FileLook::Answer::Silent) out.push_back({d, c, "the drive stopped answering"});
           }
         }
 

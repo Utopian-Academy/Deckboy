@@ -6527,3 +6527,170 @@ your colours	imibala yakho
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Isethi yemibala: iklabhu, iqhwa, ukushona kwelanga, i-acid, umbala owodwa, uswidi, noma eyakho ekhethwe ngayinye ngezansi
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Yiziphi izinhlobo ezindizela ngakho: konke, izimo, izibani, amathoyizi, noma isithombe sakho, ilogo namamodeli akho kuphela
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Lapho isithombe sakho sivela khona: emaphanelini aso, bese nasezikrinini zamakhyubhu, ezingilazini zamalambu nasemaribhonini
+general	okuvamile
+animation	opopayi
+{1} (upscaled x{2})	{1} (ikhulisiwe x{2})
+could not make the upscaled copy	ayikwazanga ukwenza ikhophi ekhulisiwe
+upscaled copy ready, after the original	ikhophi ekhulisiwe isilungile, ngemuva kweyokuqala
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: imodeli ingu-GENERAL noma ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] noma STATUS
+the frames need about {1} GB free beside the show	ozimele badinga cishe u-{1} GB wesikhala esingenalutho eduze kombukiso
+making {1}%	kwenziwa {1}%
+no upscaler	asikho isikhulisi
+upscale copy	yenza ikhophi ekhulisiwe
+upscale queued: the copy arrives as a new cue after this one	ukukhulisa kulayini: ikhophi izofika njenge-cue entsha ngemva kwale
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Ikhophi ecace kakhulu, enkulu, eyenziwa yi-Real-ESRGAN kulayini wesibhali. Ifika njenge-cue entsha ngemva kwale, egcina ifayela layo
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Ukukhulisa kudinga i-Real-ESRGAN: kusuka ku-github.com/xinntao/Real-ESRGAN, ku-Releases, thatha i-zip ye-realesrgan-ncnn-vulkan yale khompyutha bese ufaka uhlelo nefolda yalo ye-models ku-{1}
+the encoder's settings could not be saved	izilungiselelo zesibhali azikwazanga ukulondolozwa
+ffmpeg stopped without saying why	i-ffmpeg yeme ingashongo ukuthi kungani
+The copy was thrown away: {1}	Ikhophi ilahliwe: {1}
+{1} was not converted: {2}	U-{1} akaguqulwanga: {2}
+{1} by {2}, {3} to {4}, checked	{1} nge-{2}, {3} waba {4}, kuhloliwe
+{1} is ready and checked	U-{1} usulungile futhi uhloliwe
+{1} (converted)	{1} (kuguquliwe)
+this cue plays its original file	le cue idlala ifayela layo langempela
+the original file is not there any more	ifayela langempela alisekho lapho
+the cue is on air: try again when it has stopped	i-cue isemoyeni: zama futhi uma imile
+back to the original file; the copy is kept	kubuyelwe efayeleni langempela; ikhophi igciniwe
+"{1}" may not play smoothly here: see Settings > Encoder	"{1}" ingase ingadlali kahle lapha: bheka Izilungiselelo > Isibhali
+not in the show	akukho embukisweni
+that is in the queue already	lokho sekusemgqeni kakade
+All files	Wonke amafayela
+set by the format	kunqunywa ifomethi
+Automatic	Okuzenzakalelayo
+type a number...	bhala inombolo...
+Quality	Ikhwalithi
+0 to 100, or a bitrate like 12 Mbps	0 kuya ku-100, noma i-bitrate efana no-12 Mbps
+this output's: {1}	elalokhu okuphumayo: {1}
+type a size...	bhala usayizi...
+like 1920x1080	njengo-1920x1080
+The job picks	Umsebenzi uyakhetha
+this ffmpeg cannot make that format	le ffmpeg ayikwazi ukwenza leyo fomethi
+save these settings...	londoloza lezi zilungiselelo...
+delete {1}	susa i-{1}
+Preset	Okusethwe ngaphambili
+a name for these settings	igama lalezi zilungiselelo
+watch a folder...	buka ifolda...
+stop watching {1}	yeka ukubuka i-{1}
+What lands in the folder is converted by itself	Okungena kufolda kuguqulwa ngokwakho
+Pick what you need. Every copy is checked against the original before a cue uses it.	Khetha okudingayo. Ikhophi ngayinye iqhathaniswa neyangempela ngaphambi kokuba i-cue iyisebenzise.
+NEEDS IT	KUYADINGA
+ALL CLIPS	ZONKE IZIQESHANA
+QUEUE	UMUGQA
+pick a clip	khetha isiqeshana
+waits for the queue	kulinde umugqa
+trying a few seconds of it...	kuzanywa imizuzwana embalwa...
+BEFORE	NGAPHAMBILI
+AFTER	NGEMUVA
+WHOLE PICTURE	ISITHOMBE SONKE
+CLOSE UP	ESEDUZE
+about {1}	cishe {1}
+about {1} to make, by {2}; {3} free on the drive	cishe {1} ukwenza, nge-{2}; {3} okukhululekile kudrayivu
+No output here is HDR: "HDR to SDR" makes an easier file	Akukho okuphumayo okuyi-HDR lapha: "HDR iye ku-SDR" yenza ifayela elilula
+Format	Ifomethi
+Whole picture, no bars	Isithombe sonke, akukho mabha
+Whole picture, black bars	Isithombe sonke, amabha amnyama
+Fill it, cut the edges	Gcwalisa, sika imiphetho
+Stretch it	Yelula
+Keep HDR and 10-bit	Gcina i-HDR no-10-bit
+HDR to SDR	HDR iye ku-SDR
+Always 10-bit	Njalo 10-bit
+The cue plays the copy	I-cue idlala ikhophi
+A new cue after it	I-cue entsha ngemuva kwayo
+Only make the file	Yenza ifayela kuphela
+Shape	Ukulingana
+Frame rate	Isivinini sozimele
+Color	Umbala
+Graphics card	Ikhadi lezithombe
+Made by	Kwenziwe yi
+Then	Bese
+Save in	Londoloza ku
+Beside the show	Eduze nombukiso
+choose a folder...	khetha ifolda...
+Settings for	Izilungiselelo ze
+EVERY CLIP	ZONKE IZIQESHANA
+ONLY THIS CLIP	LESI SIQESHANA KUPHELA
+CONVERT THIS CLIP	GUQULA LESI SIQESHANA
+CONVERT ALL THAT NEED IT ({1})	GUQULA KONKE OKUDINGAYO ({1})
+ADD FILES...	ENGEZA...
+WATCH A FOLDER	BUKA IFOLDA
+RESUME	QHUBEKA
+PAUSE	MISA KANCANE
+{1} left	kusele {1}
+Every clip plays well here.	Zonke iziqeshana zidlala kahle lapha.
+Nothing is waiting.	Akukho okulindile.
+Nothing has been made yet.	Akukho okwenziwe okwamanje.
+No video clips yet: ADD FILES, or import some.	Azikho iziqeshana zevidiyo okwamanje: ENGEZA, noma ungenise ezinye.
+starting	kuyaqala
+held	kubanjiwe
+waiting	kulindile
+checking it against the original	kuqhathaniswa neyangempela
+take it off the list	kukhiphe ohlwini
+release this job	dedela lo msebenzi
+hold this job	bamba lo msebenzi
+move earlier in the queue	kususe phambili emgqeni
+RETRY	ZAMA FUTHI
+USE ORIGINAL	SEBENZISA EYANGEMPELA
+The cue goes back to its first file; the copy is kept	I-cue ibuyela efayeleni layo lokuqala; ikhophi igciniwe
+USE COPY	SEBENZISA IKHOPHI
+ready; the cue changes when it leaves the air	isilungile; i-cue izoshintsha uma isiphumile emoyeni
+plays its copy	idlala ikhophi yayo
+in the queue	emgqeni
+ffmpeg cannot read this file	i-ffmpeg ayikwazi ukufunda leli fayela
+there is no picture in this file	asikho isithombe kuleli fayela
+there is no sound in this file	awukho umsindo kuleli fayela
+This format has no transparency: see-through parts turn black.	Le fomethi ayinakho ukukhanya okudlulayo: izingxenye ezibonisayo ziba mnyama.
+HDR becomes SDR, the way Deckboy shows it on an SDR screen.	I-HDR iba yi-SDR, njengoba i-Deckboy iyibonisa esikrinini se-SDR.
+This format cannot hold HDR: it becomes SDR.	Le fomethi ayikwazi ukuphatha i-HDR: iba yi-SDR.
+the folder cannot be written to	akubhaleki kufolda
+This format is 8-bit: smooth gradients may show steps.	Le fomethi ingu-8-bit: imibala eshintsha kancane ingase ibonise izinyathelo.
+The clip is interlaced: the two fields are joined into whole frames.	Isiqeshana sihlanganisiwe: izinkambu ezimbili zihlanganiswa zibe ozimele abaphelele.
+The clip's frame rate wanders, as a phone's does: the copy's is steady.	Isivinini sozimele sesiqeshana siyaguquguquka, njengesefoni: esekhophi sizinzile.
+Bigger than the original: this adds size, not detail.	Kukhulu kuneyangempela: kwengeza usayizi, hhayi imininingwane.
+DNxHR needs a picture of at least 256x120	i-DNxHR idinga isithombe okungenani esingu-256x120
+Only the first sound track goes into this format.	Yithrekhi yomsindo yokuqala kuphela engena kule fomethi.
+This format holds two sound channels: the others are mixed into them.	Le fomethi inamashaneli omsindo amabili: amanye axutshwa kuwo.
+No graphics card here can encode this: the CPU does it.	Alikho ikhadi lezithombe lapha elingakubhala lokhu: kwenza i-CPU.
+the new file cannot be read	ifayela elisha alifundeki
+the picture is {1}, not {2}	isithombe singu-{1}, hhayi {2}
+it is {1} long, and the original is {2}	ubude bungu-{1}, obangempela {2}
+it has {1} frames, and {2} were expected	kunozimele abangu-{1}, bekulindelwe {2}
+it runs at {1} fps, not {2}	kuhamba ngo-{1} fps, hhayi {2}
+the transparency was lost	ukukhanya okudlulayo kulahlekile
+the ten-bit picture came out as eight	isithombe esingu-10-bit siphume singu-8
+the HDR was lost	i-HDR ilahlekile
+the sound is missing	umsindo awukho
+it has {1} sound tracks, not {2}	kunamathrekhi omsindo angu-{1}, hhayi {2}
+sound track {1} has {2} channels, not {3}	ithrekhi yomsindo {1} inamashaneli angu-{2}, hhayi {3}
+the sound is {1} long, and the original's is {2}	umsindo ubude {1}, owangempela {2}
+the picture does not match the original	isithombe asifani nesangempela
+the drive is full	idrayivu igcwele
+Deckboy is not allowed to write there, or to read the clip	i-Deckboy ayivunyelwe ukubhala lapho, noma ukufunda isiqeshana
+the clip is incomplete: it is still being copied, or its recording was cut off	isiqeshana asiphelele: sisakopishwa, noma ukurekhodwa kwanqanyulwa
+the clip is not there any more	isiqeshana asisekho lapho
+the clip is damaged, or ffmpeg does not know its codec	isiqeshana sonakele, noma i-ffmpeg ayiyazi i-codec yaso
+the computer ran out of memory	inkumbulo yekhompyutha iphelile
+the drive stopped answering	idrayivu iyekile ukuphendula
+the graphics card would not encode it	ikhadi lezithombe alikubhalanga
+ffmpeg said: {1}	i-ffmpeg ithi: {1}
+the drive has {1} free, and this needs about {2}	idrayivu ino-{1} okhululekile, kudingeka cishe {2}
+PLAY SMOOTHLY	DLALA KAHLE
+The easiest file for any computer to play	Ifayela elilula kakhulu kunoma iyiphi ikhompyutha
+KEEP TRANSPARENCY	GCINA UKUBONISA
+See-through parts stay see-through	Izingxenye ezibonisayo zihlala zibonisa
+JUMP AND REVERSE	YEQA, HLEHLA
+Every frame whole: instant seeks, reverse	Uzimele ngamunye uphelele: ukweqa masinyane, ukuhlehla
+SEND TO AN EDITOR	YOKUHLELA
+ProRes, full quality, all sound tracks	ProRes, ikhwalithi ephelele, wonke amathrekhi omsindo
+SMALL FILE	IFAYELA ELINCANE
+To send or post: 1080p at most	Ukuthumela noma ukuposta: 1080p kuphela phezulu
+SOUND ONLY	UMSINDO KUPHELA
+A 24-bit WAV of the clip's sound	I-WAV engu-24-bit yomsindo wesiqeshana
+ORIGINAL	EYANGEMPELA
+decodes at {1}x here, and needs 2x	ihumusha ngo-{1}x lapha, idinga 2x
+As it is	Njengoba kunjalo
+plays at {1}x now, {2}x after; 2x is smooth	idlala ngo-{1}x manje, ngo-{2}x ngemva; u-2x uhamba kahle
+plays at {1}x here	idlala ngo-{1}x lapha
+Made smaller, so this computer plays it smoothly.	Yenziwe yaba ncane, ukuze le khompyutha iyidlale kahle.
+Still slow here: pick a smaller size.	Isahamba kancane lapha: khetha usayizi omncane.
+SIDE BY SIDE	ECELENI KWENYE

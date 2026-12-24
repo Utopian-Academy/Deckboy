@@ -2,6 +2,33 @@
 
 ## Unreleased
 
+### The media encoder
+- New: **the Encoder page starts from the job**: play smoothly, keep transparency, jump and reverse, send to an editor, a small file, or sound only. The format, quality and the rest follow, and each can still be set by hand. See MANUAL §6.
+- New: **every copy is checked against its original before a cue uses it**: length, frames, frame rate, size, ten-bit, HDR, transparency, sound tracks, and the picture and sound at five moments. One that fails is thrown away and the page says why in plain words.
+- New: **the way back.** A cue that was given a copy has USE ORIGINAL on the page and ORIGINAL in its inspector, saved with the show. Remote: `ENCODEBACK`.
+- New: **PLAY SMOOTHLY proves it**: the copy is timed on this computer, and when it is not smooth an easier one is made (eight bits, then a smaller picture). The page shows how fast the clip plays now and after. `STATUS ENCODER` has it as `plays=`.
+- New: **before and after**, from a real trial of a few seconds, with the expected size, the time it will take and the room on the drive. COMPARE puts the two in one large picture with a line that follows the pointer.
+- New: a cue that plays a copy is converted from its first file, never from the copy.
+- New: **only clips that are slow on this computer are flagged.** A heavy-looking clip is timed when nothing is playing, instead of being called poor for its codec.
+- New: HDR to SDR as Deckboy shows it, ten-bit kept where the format can, and fit, bars, fill or stretch when the shape changes.
+- New: the graphics card encodes with Intel, AMD, Apple and (on Linux) VAAPI cards as well as NVIDIA, and the CPU takes over when a card refuses.
+- New: settings for one clip, your own presets, and **watched folders** that convert whatever lands in them.
+- Remote: `ENCODEGOAL`, `ENCODESET`, `ENCODEBACK` and `ENCODECANCEL`; `ENCODEPRESET` takes your own presets; `STATUS ENCODER` adds the time left and what came of the last jobs. The older verbs work as before.
+- Fixed: a clip that broke off half way was taken as converted, and the cue changed to the half file.
+- Fixed: two clips with the same name overwrote each other's copy, and both cues played the last one.
+- Fixed: a cue that was on air changed file under itself when its copy was ready.
+- Fixed: converting to a sound file, a GIF or a PNG sequence put that in the video cue's place; a PNG sequence was always reported as failed.
+- Fixed: only the first sound track was kept in formats that hold more, clips with an odd width or height failed, and RGB clips came back with shifted colours.
+- Fixed: a waiting job took the settings on the page when it started, not those it was queued with.
+
+### The desk
+- Fixed: the tails of letters such as g and y were cut off by a pixel in many labels.
+- Fixed: a message no longer covers the X that closes Settings.
+- Fixed: **a network drive that drops out no longer freezes the desk.** The check for missing files, TAKE and the encoder page asked the drive from the same thread that runs the show, and a lost share does not answer. They now ask on the side; the drive is reported as `the drive stopped answering`, a TAKE of a clip on it is refused after a quarter of a second, and an encode on it fails while the queue goes on.
+
+### AI upscale
+- New: **a sharper, bigger copy of a video cue**, made by Real-ESRGAN in the encoder queue. `UPSCALE 2|3|4 [GENERAL|ANIMATION]` on the selected cue: **general** is for film and camera pictures, **animation** for drawn ones. The copy arrives as a new cue right after the original, which keeps its own file, with the original's sound. It is never made bigger than 3840x2160, and a job the drive has no room for is refused before it starts. Real-ESRGAN's realesrgan-ncnn-vulkan goes in an `upscaler` folder beside Deckboy (or `DECKBOY_UPSCALER`); `UPSCALE STATUS` says whether it was found.
+
 ### Tracker
 - New: **the tracker has a music mode.** SHOW | MUSIC beside the TILES and TRACKER tabs switches it. SHOW is the master tracker as before. MUSIC is a tracker in the style of PoopTracker and FastTracker 2, where each note plays a stretch of a video or a sound file: pitched by speed, with a hit point that lands on the beat, loops, an ADSR envelope, pan, reverb and the FT2 effects, plus three for the picture (punch, invert and grow). Songs and `.poop` files from PoopTracker open in it. See MANUAL §11a.
 - New: **a demo song**, *Steel Circuit*: **DEMO** in the music tracker (remote: `MUSIC DEMO`) opens it, ready to play and take apart.

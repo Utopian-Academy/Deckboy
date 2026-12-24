@@ -6509,3 +6509,168 @@ your colours	twoje kolory
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Zestaw kolorów: klub, lód, zachód słońca, kwas, mono, cukierek lub twoje, wybierane pojedynczo poniżej
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Co przelatuje obok: wszystko, kształty, światła, zabawki lub tylko twój własny obraz, logo i modele
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Gdzie widać twój obraz: na jego własnych panelach, a potem też na ekranach sześcianów, szybkach lampionów i wstęgach
+general	ogólny
+animation	animacja
+{1} (upscaled x{2})	{1} (powiększone x{2})
+could not make the upscaled copy	nie udało się utworzyć powiększonej kopii
+upscaled copy ready, after the original	powiększona kopia gotowa, za oryginałem
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: model to GENERAL lub ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] lub STATUS
+the frames need about {1} GB free beside the show	klatki potrzebują ok. {1} GB wolnego miejsca obok spektaklu
+making {1}%	tworzenie {1}%
+no upscaler	brak upscalera
+upscale copy	powiększona kopia
+upscale queued: the copy arrives as a new cue after this one	powiększanie w kolejce: kopia pojawi się jako nowy cue po tym
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Ostrzejsza, większa kopia tworzona przez Real-ESRGAN w kolejce kodera. Pojawia się jako nowy cue po tym, który zachowuje swój plik
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Powiększanie wymaga Real-ESRGAN: z github.com/xinntao/Real-ESRGAN, Releases, pobierz zip realesrgan-ncnn-vulkan dla tego komputera i umieść program oraz jego folder models w {1}
+the encoder's settings could not be saved	nie udało się zapisać ustawień kodera
+ffmpeg stopped without saying why	ffmpeg zatrzymał się bez podania przyczyny
+The copy was thrown away: {1}	Kopia została wyrzucona: {1}
+{1} was not converted: {2}	{1} nie przekonwertowano: {2}
+{1} by {2}, {3} to {4}, checked	{1} przez {2}, {3} na {4}, sprawdzone
+{1} is ready and checked	{1} gotowe i sprawdzone
+{1} (converted)	{1} (przekonwertowany)
+this cue plays its original file	ten cue odtwarza swój oryginalny plik
+the original file is not there any more	oryginalnego pliku już tam nie ma
+the cue is on air: try again when it has stopped	cue jest na antenie: spróbuj ponownie, gdy się zatrzyma
+back to the original file; the copy is kept	z powrotem do oryginalnego pliku; kopia zostaje
+"{1}" may not play smoothly here: see Settings > Encoder	"{1}" może tu nie grać płynnie: zobacz Ustawienia > Koder
+not in the show	nie ma w show
+that is in the queue already	to już jest w kolejce
+All files	Wszystkie pliki
+set by the format	określa format
+Automatic	Automatycznie
+type a number...	wpisz liczbę...
+Quality	Jakość
+0 to 100, or a bitrate like 12 Mbps	0 do 100 albo przepływność, np. 12 Mbps
+this output's: {1}	rozmiar tego wyjścia: {1}
+type a size...	wpisz rozmiar...
+like 1920x1080	np. 1920x1080
+The job picks	Wybiera zadanie
+this ffmpeg cannot make that format	ten ffmpeg nie potrafi utworzyć tego formatu
+save these settings...	zapisz te ustawienia...
+delete {1}	usuń {1}
+a name for these settings	nazwa dla tych ustawień
+watch a folder...	obserwuj folder...
+stop watching {1}	przestań obserwować {1}
+What lands in the folder is converted by itself	To, co trafi do folderu, konwertuje się samo
+Pick what you need. Every copy is checked against the original before a cue uses it.	Wybierz, czego potrzebujesz. Każda kopia jest porównywana z oryginałem, zanim użyje jej cue.
+NEEDS IT	WYMAGAJĄ
+ALL CLIPS	WSZYSTKIE KLIPY
+QUEUE	KOLEJKA
+pick a clip	wybierz klip
+waits for the queue	czeka na kolejkę
+trying a few seconds of it...	próba kilku sekund...
+BEFORE	PRZED
+AFTER	PO
+WHOLE PICTURE	CAŁY OBRAZ
+CLOSE UP	ZBLIŻENIE
+about {1}	około {1}
+about {1} to make, by {2}; {3} free on the drive	około {1} pracy, przez {2}; {3} wolne na dysku
+No output here is HDR: "HDR to SDR" makes an easier file	Żadne wyjście tutaj nie jest HDR: "HDR na SDR" da lżejszy plik
+Whole picture, no bars	Cały obraz, bez pasów
+Whole picture, black bars	Cały obraz, czarne pasy
+Fill it, cut the edges	Wypełnij, obetnij brzegi
+Stretch it	Rozciągnij
+Keep HDR and 10-bit	Zachowaj HDR i 10 bitów
+HDR to SDR	HDR na SDR
+Always 10-bit	Zawsze 10 bitów
+The cue plays the copy	Cue odtwarza kopię
+A new cue after it	Nowy cue za nim
+Only make the file	Tylko utwórz plik
+Shape	Kadr
+Frame rate	Klatki/s
+Color	Kolor
+Graphics card	Karta graficzna
+Made by	Koduje
+Then	Potem
+Save in	Zapisz w
+Beside the show	Obok show
+choose a folder...	wybierz folder...
+Settings for	Ustawienia dla
+EVERY CLIP	KAŻDEGO KLIPU
+ONLY THIS CLIP	TYLKO TEGO KLIPU
+CONVERT THIS CLIP	KONWERTUJ TEN KLIP
+CONVERT ALL THAT NEED IT ({1})	KONWERTUJ WYMAGAJĄCE ({1})
+ADD FILES...	DODAJ PLIKI...
+WATCH A FOLDER	OBSERWUJ FOLDER
+RESUME	WZNÓW
+PAUSE	PAUZA
+{1} left	zostało {1}
+Every clip plays well here.	Każdy klip gra tu dobrze.
+Nothing is waiting.	Nic nie czeka.
+Nothing has been made yet.	Nic jeszcze nie utworzono.
+No video clips yet: ADD FILES, or import some.	Brak klipów wideo: DODAJ PLIKI albo zaimportuj.
+starting	startuje
+held	wstrzymane
+waiting	czeka
+checking it against the original	porównywanie z oryginałem
+take it off the list	zdejmij z listy
+release this job	zwolnij to zadanie
+hold this job	wstrzymaj to zadanie
+move earlier in the queue	przesuń wyżej w kolejce
+RETRY	PONÓW
+USE ORIGINAL	UŻYJ ORYGINAŁU
+The cue goes back to its first file; the copy is kept	Cue wraca do pierwszego pliku; kopia zostaje
+USE COPY	UŻYJ KOPII
+ready; the cue changes when it leaves the air	gotowe; cue zmieni plik, gdy zejdzie z anteny
+plays its copy	odtwarza swoją kopię
+in the queue	w kolejce
+ffmpeg cannot read this file	ffmpeg nie może odczytać tego pliku
+there is no picture in this file	w tym pliku nie ma obrazu
+there is no sound in this file	w tym pliku nie ma dźwięku
+This format has no transparency: see-through parts turn black.	Ten format nie ma przezroczystości: przezroczyste części będą czarne.
+HDR becomes SDR, the way Deckboy shows it on an SDR screen.	HDR staje się SDR, tak jak Deckboy pokazuje go na ekranie SDR.
+This format cannot hold HDR: it becomes SDR.	Ten format nie pomieści HDR: stanie się SDR.
+the folder cannot be written to	nie można zapisywać w tym folderze
+This format is 8-bit: smooth gradients may show steps.	Ten format jest 8-bitowy: na łagodnych przejściach mogą być widoczne stopnie.
+The clip is interlaced: the two fields are joined into whole frames.	Klip ma przeplot: dwa półobrazy są łączone w pełne klatki.
+The clip's frame rate wanders, as a phone's does: the copy's is steady.	Liczba klatek klipu się waha, jak w telefonie: w kopii jest stała.
+Bigger than the original: this adds size, not detail.	Większe niż oryginał: rośnie rozmiar, nie szczegóły.
+DNxHR needs a picture of at least 256x120	DNxHR wymaga obrazu co najmniej 256x120
+Only the first sound track goes into this format.	Do tego formatu wejdzie tylko pierwsza ścieżka dźwięku.
+This format holds two sound channels: the others are mixed into them.	Ten format ma dwa kanały dźwięku: pozostałe są w nie zmiksowane.
+No graphics card here can encode this: the CPU does it.	Żadna karta graficzna tutaj tego nie zakoduje: robi to CPU.
+the new file cannot be read	nowego pliku nie da się odczytać
+the picture is {1}, not {2}	obraz ma {1}, a nie {2}
+it is {1} long, and the original is {2}	trwa {1}, a oryginał {2}
+it has {1} frames, and {2} were expected	ma {1} klatek, a oczekiwano {2}
+it runs at {1} fps, not {2}	działa przy {1} fps, a nie {2}
+the transparency was lost	przezroczystość przepadła
+the ten-bit picture came out as eight	10-bitowy obraz wyszedł jako 8-bitowy
+the HDR was lost	HDR przepadł
+the sound is missing	brakuje dźwięku
+it has {1} sound tracks, not {2}	ścieżek dźwięku jest {1}, a nie {2}
+sound track {1} has {2} channels, not {3}	ścieżka dźwięku {1} ma {2} kan., a nie {3}
+the sound is {1} long, and the original's is {2}	dźwięk trwa {1}, a w oryginale {2}
+the picture does not match the original	obraz nie zgadza się z oryginałem
+the drive is full	dysk jest pełny
+Deckboy is not allowed to write there, or to read the clip	Deckboy nie może tam zapisywać albo odczytać klipu
+the clip is incomplete: it is still being copied, or its recording was cut off	klip jest niepełny: wciąż się kopiuje albo nagranie zostało przerwane
+the clip is not there any more	klipu już tam nie ma
+the clip is damaged, or ffmpeg does not know its codec	klip jest uszkodzony albo ffmpeg nie zna jego kodeka
+the computer ran out of memory	komputerowi zabrakło pamięci
+the drive stopped answering	dysk przestał odpowiadać
+the graphics card would not encode it	karta graficzna nie chciała tego zakodować
+ffmpeg said: {1}	ffmpeg mówi: {1}
+the drive has {1} free, and this needs about {2}	na dysku jest {1} wolne, a potrzeba około {2}
+PLAY SMOOTHLY	GRAJ PŁYNNIE
+The easiest file for any computer to play	Najłatwiejszy plik dla każdego komputera
+KEEP TRANSPARENCY	ZACHOWAJ PRZEZROCZYSTOŚĆ
+See-through parts stay see-through	Przezroczyste zostaje przezroczyste
+JUMP AND REVERSE	SKOKI I WSTECZ
+Every frame whole: instant seeks, reverse	Każda klatka cała: skoki od razu, odtwarzanie wstecz
+SEND TO AN EDITOR	DO MONTAŻU
+ProRes, full quality, all sound tracks	ProRes, pełna jakość, wszystkie ścieżki dźwięku
+SMALL FILE	MAŁY PLIK
+To send or post: 1080p at most	Do wysłania lub publikacji: najwyżej 1080p
+SOUND ONLY	TYLKO DŹWIĘK
+A 24-bit WAV of the clip's sound	24-bitowy WAV z dźwiękiem klipu
+ORIGINAL	ORYGINAŁ
+decodes at {1}x here, and needs 2x	dekoduje tu {1}x, a potrzeba 2x
+As it is	Bez zmian
+plays at {1}x now, {2}x after; 2x is smooth	gra teraz {1}x, potem {2}x; 2x to płynnie
+plays at {1}x here	gra tu {1}x
+Made smaller, so this computer plays it smoothly.	Zmniejszone, żeby ten komputer grał to płynnie.
+Still slow here: pick a smaller size.	Tu nadal za wolno: wybierz mniejszy rozmiar.
+SIDE BY SIDE	OBOK SIEBIE
