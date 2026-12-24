@@ -963,6 +963,18 @@
           conversionJobs_[i].held) {
         continue;
       }
+      if (auto& job = conversionJobs_[i]; job.direction == 0 && !job.upscale) {
+        // The clip first, and the folder: a drive that does not answer would
+        // hold up everything behind this job.
+        const FileLook::Answer clip = fileLook_.look(job.sourceFile, nowSeconds());
+        const FileLook::Answer folder = fileLook_.look(conversionFolder(job.settings).string(), nowSeconds());
+        if (clip == FileLook::Answer::Silent || folder == FileLook::Answer::Silent) {
+          failConversion(i, deckboy::encode::phrase("the drive stopped answering"));
+          ++running;
+          continue;
+        }
+        if (clip == FileLook::Answer::Waiting || folder == FileLook::Answer::Waiting) continue;
+      }
       startConversionJob(i);
       ++running;
     }
@@ -997,12 +1009,13 @@
     run.stem = fs::path(job.sourceFile).stem().string() + (job.keepsOriginal ? "_mosh" : "");
     run.stateDir = Paths::stateDir().string();
     run.busy = encoderDeskPlays_;
+    run.crowded = encoderDeskReads_;
     if (const auto seen = encoderMeasured_.find(encoderMeasureKey(job.sourceFile, job.settings)); seen != encoderMeasured_.end()) {
       run.measuredBytes = seen->second.bytes;
       run.settledOn = seen->second.settledOn;
       run.plays = seen->second.plays;
     }
-    job.future = std::async(std::launch::async, [run, progress, cancel, result = job.result]() -> bool {
+    job.future = deckboy::core::runDetached([run, progress, cancel, result = job.result]() -> bool {
       *result = deckboy::encode::encodeMedia(run, progress, cancel);
       return result->ok;
     });

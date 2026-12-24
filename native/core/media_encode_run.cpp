@@ -328,12 +328,15 @@ std::string hdrTable(const Facts& facts, const std::string& stateDir) {
 }
 
 double playbackSpeed(const std::string& path, double clipSeconds, const Cancel& cancel) {
-  const double each = clipSeconds > 0.0 ? std::min(3.0, clipSeconds) : 3.0;
+  // Three seconds of it. A shorter one goes round until that is reached: with
+  // one second the decoder is still filling its threads, and everything looks slow.
+  const double each = 3.0;
   const double start = clipSeconds > each ? (clipSeconds - each) * 0.4 : 0.0;
+  const int again = clipSeconds > 0.0 && clipSeconds < each ? static_cast<int>(std::ceil(each / std::max(0.04, clipSeconds))) : 0;
   auto timed = [&](double seconds) {
     const auto began = Clock::now();
     ChildProcess proc;
-    if (!spawnPipeProcess(proc, {"ffmpeg", "-nostdin", "-v", "error", "-hwaccel", "auto", "-ss", number(start), "-t",
+    if (!spawnPipeProcess(proc, {"ffmpeg", "-nostdin", "-v", "error", "-hwaccel", "auto", "-stream_loop", std::to_string(again), "-ss", number(start), "-t",
                                  number(seconds), "-i", path, "-an", "-sn", "-dn", "-map", "0:v:0", "-f", "null", "-"})) {
       return -1.0;
     }
@@ -352,9 +355,14 @@ double playbackSpeed(const std::string& path, double clipSeconds, const Cancel& 
   // a very short run is taken off a longer one.
   const double shortRun = timed(0.1);
   if (shortRun < 0.0 || stopped(cancel)) return 0.0;
-  const double longRun = timed(each);
-  if (longRun < 0.0 || stopped(cancel)) return 0.0;
-  return (each - 0.1) / std::max(0.01, longRun - shortRun);
+  auto speed = [&]() {
+    const double longRun = timed(each);
+    return longRun < 0.0 || stopped(cancel) ? 0.0 : (each - 0.1) / std::max(0.01, longRun - shortRun);
+  };
+  // Whatever else the computer does only ever makes a run slower, so a slow one
+  // gets a second chance, and the better of the two is the clip's.
+  const double first = speed();
+  return first > 0.0 && first < kSmoothSpeed ? std::max(first, speed()) : first;
 }
 
 // ── Samples: a stretch of the clip made with the very same command ──
@@ -409,9 +417,19 @@ struct Samples {
   }
 };
 
+// What else the desk is doing.
+struct Desk { const Cancel& busy; const Cancel& crowded; };
+
 // The speed, or 0 when a deck played meanwhile: beside a running show every
-// clip is slow, and a picture must not be made smaller for that.
-double quietSpeed(const std::string& path, double seconds, const Cancel& busy, const Cancel& cancel) {
+// clip is slow, and a picture must not be made smaller for that. Right after an
+// import the sound of every new clip is being read: that passes, so it is
+// waited for (a clip that plays at 1.6x came out at 0.7x beside it).
+double quietSpeed(const std::string& path, double seconds, const Desk& desk, const Cancel& cancel) {
+  const Cancel& busy = desk.busy;
+  const auto asked = Clock::now();
+  while (stopped(desk.crowded) && !stopped(busy) && !stopped(cancel) && since(asked) < 30.0) {
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+  }
   if (stopped(busy)) return 0.0;
   const double speed = playbackSpeed(path, seconds, cancel);
   return stopped(busy) ? 0.0 : speed;
@@ -421,8 +439,8 @@ double quietSpeed(const std::string& path, double seconds, const Cancel& busy, c
 // on to the next easier copy until one is smooth or none is left. The
 // last one made is still on the drive.
 struct Settled { Settings settings; Samples::Made made; double plays = 0.0; };
-Settled settle(Samples& samples, const Settings& asked, const Range& stretch, double playsNow, const Cancel& busy,
-               const std::function<void(const Settled&)>& tried = {}) {
+Settled settle(Samples& samples, const Settings& asked, const Range& stretch, double playsNow, const Desk& desk,
+               const std::function<void(const Settled&, bool)>& tried = {}) {
   Settled s;
   s.settings = asked;
   // The same codec at the same size plays like the original: when that is far
@@ -437,9 +455,9 @@ Settled settle(Samples& samples, const Settings& asked, const Range& stretch, do
   for (int step = 0; step < 6 && !stopped(samples.cancel); ++step) {
     s.made = samples.make(s.settings, stretch);
     if (!s.made.ok || !mustPlayHere(asked) || !s.made.plan.video) return s;
-    s.plays = quietSpeed(s.made.file.string(), stretch.seconds, busy, samples.cancel);
-    if (tried) tried(s);
+    s.plays = quietSpeed(s.made.file.string(), stretch.seconds, desk, samples.cancel);
     const auto next = easier(samples.facts, asked, s.settings, s.made.plan, s.plays);
+    if (tried) tried(s, next.has_value());
     if (!next || stopped(samples.cancel)) return s;
     removeQuietly(s.made.file);
     s.settings = *next;
@@ -502,7 +520,7 @@ EncodeResult encodeMedia(const EncodeJob& job, const Progress& progress, const C
       const double each = std::min(whole.seconds, stretchSeconds(whole));
       Samples samples {job.source, r.source, machine, workFolder(job.stateDir), "job-" + clockMark(), cancel, {}, {}};
       const Settled s = settle(samples, settings, {std::max(0.0, (whole.seconds - each) * 0.5), each},
-                               quietSpeed(job.source, r.source.seconds, job.busy, cancel), job.busy);
+                               quietSpeed(job.source, r.source.seconds, {job.busy, job.crowded}, cancel), {job.busy, job.crowded});
       removeQuietly(s.made.file);
       if (stopped(cancel)) return fail({});
       settings = s.settings;
@@ -656,7 +674,7 @@ Trial tryEncode(const TrialAsk& ask, const Cancel& cancel, const TrialSoFar& soF
   if (soFar && !stopped(cancel)) soFar(t);
   if (ask.onlyBefore) return t;
   if (t.playsNow <= 0.0 && mustPlayHere(ask.settings) && t.source.video) {
-    t.playsNow = quietSpeed(source, t.source.seconds, ask.busy, cancel);
+    t.playsNow = quietSpeed(source, t.source.seconds, {ask.busy, ask.crowded}, cancel);
   }
 
   Samples samples {source, t.source, machine, workFolder(ask.stateDir), clockMark(), cancel, {}, {}};
@@ -670,23 +688,23 @@ Trial tryEncode(const TrialAsk& ask, const Cancel& cancel, const TrialSoFar& soF
     t.encodeSeconds = took / seconds * length * 1.1 + 1.0;
   };
   // Each copy that is tried shows while the next one is made.
-  auto show = [&](const Settled& s) {
+  auto show = [&](const Settled& s, bool more) {
     t.settled = s.settings;
-    t.playsAfter = s.plays;
+    t.playsAfter = more ? 0.0 : s.plays;   // the one that is settled on has a figure
     t.encoder = samples.encoder;
     t.plan = planEncode(t.source, s.settings, machine, source, "OUT");
-    addSettledNotes(t.plan, ask.settings, s.settings, s.plays);
+    addSettledNotes(t.plan, ask.settings, s.settings, t.playsAfter);
     if (s.made.plan.video) {
       const std::string shown = s.made.plan.sequence ? (s.made.file / "f_00001.png").string() : s.made.file.string();
       t.after = still(shown, probeFacts(shown), s.made.plan.sequence ? 0.0 : inside);
     }
   };
-  const Settled s = settle(samples, ask.settings, first, t.playsNow, ask.busy, [&](const Settled& tried) {
-    show(tried);
+  const Settled s = settle(samples, ask.settings, first, t.playsNow, {ask.busy, ask.crowded}, [&](const Settled& tried, bool more) {
+    show(tried, more);
     if (soFar && !stopped(cancel)) soFar(t);
   });
   if (s.made.ok) {
-    if (!mustPlayHere(ask.settings) || !s.made.plan.video) show(s);
+    if (!mustPlayHere(ask.settings) || !s.made.plan.video) show(s, false);
     count(s.made);
     removeQuietly(s.made.file);
     if (soFar && !stopped(cancel)) soFar(t);

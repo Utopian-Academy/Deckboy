@@ -506,6 +506,10 @@ and DONE says why in plain words, for instance `it is 0:05.5 long, and the
 original is 0:12.0`. No cue ever changes to it. A copy never takes another
 file's name: two clips called `intro.mp4` make two files.
 
+**A drive that drops out** does not hold up the show or the queue. The page says
+`the drive stopped answering`, the job on it fails with that reason, and the next
+one starts. When the drive is back, press RETRY.
+
 **Then** decides what happens to a good one: the cue plays the copy, a new cue
 goes in after it, or only the file is made. A cue that is **on air** plays on and
 changes when it stops. **USE ORIGINAL**, on the DONE list, in the clip list and as

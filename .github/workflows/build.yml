@@ -759,6 +759,7 @@ jobs:
         run: |
           python3 tools/check_encode_formats.py --check-exe ./build/deckboy-media-encode-check
           xvfb-run -a python3 tools/check_media_encoder.py --exe ./build/Deckboy
+          xvfb-run -a python3 tools/check_encoder_silent_drive.py --exe ./build/Deckboy
 
       - name: The tally "When taken off air" row changes the setting
         if: matrix.features == 'all'
