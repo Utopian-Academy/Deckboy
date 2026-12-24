@@ -42,6 +42,22 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     decoder = args.decoder.resolve()
     results = []
+    # A file can declare a later language/feed as its default. The cue's
+    # explicit first sound track must still select the first, regardless of
+    # that default. Distinct lengths of silent tracks let us identify the
+    # decoded track exactly, without opening a device or making a sound.
+    path = args.out / 'later-default.mov'
+    run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=s=32x32:r=25:d=2',
+         '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo:d=1',
+         '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=mono:d=2',
+         '-map', '0:v', '-map', '1:a', '-map', '2:a', '-c:v', 'mpeg4', '-c:a', 'pcm_s16le',
+         '-disposition:a:0', '0', '-disposition:a:1', 'default', path])
+    for mode, frames, channels in (('legacy', 48000, 2), ('legacy:1', 96000, 2),
+                                    ('legacy:7', 96000, 2), ('keep:0', 48000, 2)):
+        raw = args.out / f'later-default-{mode.replace(":", "-")}.raw'
+        stats = json.loads(run([decoder, path, raw, mode, 0, 1, 0]))
+        assert stats['frames'] == frames and stats['channels'] == channels, (mode, stats)
+        results.append(dict(fixture='later-default', mode=mode, **stats))
     # 12 and 24 have no named channel layout, so they take the other joining
     # path (amerge); 24 is the most a cue brings in (kMaxCueAudioSources).
     for channels in (2, 4, 8, 12, 24):

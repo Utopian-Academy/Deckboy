@@ -1742,17 +1742,17 @@ struct AudioPipeline::Impl {
     }
     const AVCodec* codec = nullptr;
     // THE TRACK ASKED FOR, counted among the sound tracks only (0 = first).
+    // Zero is a real selection, just as in the pipe's -map 0:a:0: leaving
+    // wanted at -1 made libav choose its preferred default track instead.
     // Not found -- a file with fewer tracks than the cue remembers -- falls
     // back to the best one, so a wrong number never means silence.
     int wanted = -1;
-    if (params.audioTrack > 0 || params.preserveChannels) {
-      int seen = 0;
-      for (unsigned i = 0; i < fmtCtx->nb_streams; ++i) {
-        if (fmtCtx->streams[i]->codecpar->codec_type != AVMEDIA_TYPE_AUDIO) continue;
-        if (seen++ == params.audioTrack) {
-          wanted = static_cast<int>(i);
-          break;
-        }
+    int seen = 0;
+    for (unsigned i = 0; i < fmtCtx->nb_streams; ++i) {
+      if (fmtCtx->streams[i]->codecpar->codec_type != AVMEDIA_TYPE_AUDIO) continue;
+      if (seen++ == params.audioTrack) {
+        wanted = static_cast<int>(i);
+        break;
       }
     }
     if (params.preserveChannels && wanted < 0) return false;

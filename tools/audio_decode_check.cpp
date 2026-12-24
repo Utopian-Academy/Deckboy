@@ -4,13 +4,21 @@
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
+#include <string>
 #include <vector>
 int main(int argc, char** argv) {
-  // file, output.raw, mono|keep|legacy, start, speed, rewind [max frames, tape 0|1]
+  // file, output.raw, mono|keep|legacy[:track], start, speed, rewind [max frames, tape 0|1]
   if (argc != 7 && argc != 9) return 2;
   deckboy::libav::AudioOpenParams p;
-  p.path = argv[1]; p.allMonoTracks = std::string(argv[3]) == "mono";
-  p.preserveChannels = std::string(argv[3]) == "keep";
+  p.path = argv[1];
+  std::string mode = argv[3];
+  const std::size_t colon = mode.find(':');
+  if (colon != std::string::npos) {
+    p.audioTrack = std::atoi(mode.c_str() + colon + 1);
+    mode.resize(colon);
+  }
+  p.allMonoTracks = mode == "mono";
+  p.preserveChannels = mode == "keep";
   p.startSeconds = std::atof(argv[4]); p.speed = std::atof(argv[5]);
   const std::size_t maxFrames = argc == 9 ? static_cast<std::size_t>(std::atoll(argv[7])) : 0;
   if (argc == 9) p.tape = std::atoi(argv[8]) != 0;

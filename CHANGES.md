@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed: selecting the first sound track now plays that track with the in-process decoder, even when the file marks a later language or clean feed as its default. The cue's track choice and actual sound agree with the pipe decoder.
+
 - Fixed: a silent mounted media drive no longer starts a separate blocked worker for each clip folder under the same conventional Linux or macOS mount. Windows drive and UNC root aliases also share the same worker. Other mounted drives can still answer while the lost drive is silent.
 
 - Fixed: the desk limits concurrent Pocket media transfers to three, even during a burst of requests. Refusals use the existing remote reply queue instead of creating transfer threads, and stalled filesystem reads no longer retain a destroyed desk at shutdown.

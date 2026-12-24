@@ -65,6 +65,8 @@ def make_clip(path):
         "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo:d=20",
         "-filter_complex", "[0:v][1:v]concat=n=2:v=1:a=0[v];[2:a]aformat=channel_layouts=stereo[a1]",
         "-map", "[v]", "-map", "[a1]", "-map", "3:a",
+        # The other track is the container's default, not the cue's selection.
+        "-disposition:a:0", "0", "-disposition:a:1", "default",
         "-c:v", "libx264", "-pix_fmt", "yuv420p", "-g", "25", "-c:a", "pcm_s16le", "-t", "20", path],
         check=True)
 
