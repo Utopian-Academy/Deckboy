@@ -83,7 +83,6 @@ class RackPlugin final : public MixPlugin {
     // Judged here over half a second, not by the block: the song is mixed a
     // tenth of a second ahead in small pieces, so one late piece is nothing.
     instance_->setBudgeted(false);
-    if (offline_) instance_->setOffline();
     scratch_.assign(static_cast<std::size_t>(kMaxBlock) * 2, 0.0f);
   }
 
@@ -291,6 +290,15 @@ class PluginRack {
           if (status == ap::PluginOpener::Status::Ready) instance = opener.take(e.id, rate_, RackPlugin::kMaxBlock);
           // Taken by another since: it is opened again at the next build.
           e.loading = status == ap::PluginOpener::Status::Opening || (status == ap::PluginOpener::Status::Ready && !instance);
+        }
+        if (instance && offline_) {
+          instance->setBudgeted(false);
+          if (!instance->setOffline()) {
+            // The render's plugin refused both modes (or failed to activate).
+            // Do not include it in the rig or its latency; report it below.
+            instance.reset();
+            e.loading = false;
+          }
         }
         if (instance) {
           e.plugin = std::make_shared<RackPlugin>(std::move(instance), rate_, offline_);

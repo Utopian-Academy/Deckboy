@@ -1087,12 +1087,19 @@ class Vst3Instance final : public AudioPluginInstance {
   void setBudgeted(bool on) override { budgeted_ = on; }
   // The mode is part of the setup, and the setup may only change while the
   // plugin is not active.
-  void setOffline() override {
-    if (!processor_ || !component_ || offline_) {
-      return;
+  bool setOffline() override {
+    if (!processor_ || !component_ || !componentActivated_ || !processingNotified_) {
+      return false;
+    }
+    if (offline_) {
+      return true;
     }
     processor_->setProcessing(false);
-    component_->setActive(false);
+    processingNotified_ = false;
+    if (component_->setActive(false) != kResultOk) {
+      return false;   // no setup while the component is still active
+    }
+    componentActivated_ = false;
     Vst::ProcessSetup setup {};
     setup.processMode = Vst::kOffline;
     setup.symbolicSampleSize = Vst::kSample32;
@@ -1101,12 +1108,19 @@ class Vst3Instance final : public AudioPluginInstance {
     offline_ = processor_->setupProcessing(setup) == kResultOk;
     if (!offline_) {   // it will not: as it was, and only the budget goes
       setup.processMode = Vst::kRealtime;
-      processor_->setupProcessing(setup);
+      if (processor_->setupProcessing(setup) != kResultOk) {
+        return false;
+      }
       budgeted_ = false;
     }
-    component_->setActive(true);
+    if (component_->setActive(true) != kResultOk) {
+      return false;
+    }
+    componentActivated_ = true;
     processor_->setProcessing(true);
+    processingNotified_ = true;
     askLatency();   // it may work further ahead with no clock to keep up with
+    return true;
   }
   const PluginDescriptor& descriptor() const override { return descriptor_; }
 

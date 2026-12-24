@@ -493,7 +493,11 @@ class GuardedInstance final : public AudioPluginInstance {
     run([&] { moved = inner_->latencyMoved(); });
     return moved && !crashed();
   }
-  void setOffline() override { run([&] { inner_->setOffline(); }); }
+  bool setOffline() override {
+    bool configured = false;
+    run([&] { configured = inner_->setOffline(); });
+    return configured && !crashed();
+  }
   void setBudgeted(bool on) override { inner_->setBudgeted(on); }
   const PluginDescriptor& descriptor() const override { return inner_->descriptor(); }
 
