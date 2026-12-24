@@ -100,16 +100,13 @@
 - Changed: the clip editor shows the picture you are framing sharp, up to 360 lines (it was 90).
 
 ### Companion 1.3.0
-- New buttons for a playlist's EQ (a kill and back on one key), a track's tempo and sync, the VJ crossfader's sound, turntables (hold the record while the key is down), the music tracker (play, loop and stop its song, mute, solo, faders, pan, sends, tempo, an effect on or off), scores set by hand, end actions with Goto, AI upscale, the routing map, a scopes screen's panel, one Sutekh machine's LFO, and the little companion.
-- New lights and readouts: a killed band, a held record, the song playing, VJ mode and its sound, and each track's tempo. Ready-made **DJ** and **Music tracker** keys.
+- New buttons for a playlist's EQ (a kill and back on one key), a track's tempo and sync, the VJ crossfader's sound, turntables (hold the record while the key is down), the music tracker (play, loop and stop its song, mute, solo, faders, pan, sends, tempo, an effect on or off), scores set by hand, end actions with Goto, AI upscale, live upscale, the encoder (convert, what the copies are for, presets, pause, cancel, back to the original), placing a sound in the room, the routing map, a scopes screen's panel, one Sutekh machine's LFO, and the little companion.
+- New lights and readouts: a killed band, a held record, the song playing, VJ mode and its sound, and each track's tempo. Ready-made **DJ**, **Music tracker**, **Room** and **Encoder** keys.
 - Every button you have already keeps working. Encryption (HTTPS) does not touch this connection.
 - `STATUS` says more: `vj`, `vj_mix`, `vj_sound`, `vj_bpm` and `music` for the desk, and `eq_low`, `eq_mid`, `eq_high`, `turntable`, `needle` and `cue_bpm` for each playlist.
 
 ### Picture
 - New: **live upscale.** A video cue's new **live upscale** row sends the picture through the graphics card's own video upscaler as it plays, whenever an output draws it bigger than its own size. On Windows: NVIDIA's RTX Video Super Resolution (RTX cards; turn on Video Super Resolution in the NVIDIA app) and Intel's video super resolution (Xe graphics and later). Deckboy checks on a test picture that the card really changes it, and the row says what is happening: upscaling and by how much, not needed, or why not. 8-bit SDR video without effects. Remote: `LIVEUPSCALE ON|OFF|STATUS|PROBE`. `--live-upscale-check` asks every graphics card in the computer.
-
-### Outputs
-- Changed (Windows): **an output that Windows flips straight to its screen no longer waits in its present.** It draws only once its last frame is on its screen and skips the desk's passes between, so it keeps its screen's own clock beside a desk on another screen's (59.94 beside 60), instead of the two taking turns waiting. An output Windows composes with the desktop presents as before. STATUS: `ready_skips=`. `DECKBOY_PRESENT_WHEN_READY=0` turns it off.
 
 ### Sources
 - New (macOS): **a Syphon/Spout source cue receives a Syphon server**, as it receives a Spout sender on Windows. Name the server as `SYPHON LIST` spells it ("App - Server"), or leave the name empty for the first one; a server that is not running yet is taken when it starts, and again if it restarts. Syphon's client code is built in from its own sources (BSD licence, its notice in the app).
@@ -125,6 +122,7 @@
 
 ### Outputs
 - New: **the routing map.** ROUTES draws every playlist, every output with the playlists it carries, and where each output goes, on one card over the desk. A playlist that reaches nothing and an output nothing reaches stand out. Open it from a playlist's routing menu, or with `ROUTES [OPEN|CLOSE|TOGGLE]`; plain `ROUTES` answers with the map as text. See MANUAL §12.
+- Changed (Windows): **an output that Windows flips straight to its screen no longer waits in its present.** It draws only once its last frame is on its screen and skips the desk's passes between, so it keeps its screen's own clock beside a desk on another screen's (59.94 beside 60), instead of the two taking turns waiting. An output Windows composes with the desktop presents as before. STATUS: `ready_skips=`. `DECKBOY_PRESENT_WHEN_READY=0` turns it off.
 
 ### DJ decks
 - New: **the crossfader on sound.** The **SOUND** button under the VJ bar sets what the crossfader does to deck A's and deck B's sound: **off** (both at full, as before), **smooth** (an even-loudness fade) or **cut** (full until the last tenth of the fader). Saved with the show. Remote: `VJ SOUND [OFF|SMOOTH|CUT]`.
