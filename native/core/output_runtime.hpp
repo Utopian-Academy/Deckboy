@@ -414,10 +414,18 @@ struct OutputRuntime {
   // switch rebuilds the texture instead of silently corrupting its sampler.
   std::map<int, SDL_Texture*> layerBridgeTextures;
   // AN HDR CLIP ON AN HDR OUTPUT (drawLayerHdrLinear): per playlist, a
-  // half-float linear-light texture and which frame buffer it holds (the
-  // buffer's address: a playlist that moves, or a new frame, uploads again).
+  // half-float linear-light texture and which picture it holds. The buffer
+  // alone does not say: the decoder uses a buffer again once no frame holds it
+  // (LinearBufferPool), so on an output slower than its clip the next frame
+  // drawn often sits in the very buffer of the last one.
+  struct HdrPicture {
+    const void* buffer = nullptr;
+    std::uint64_t index = 0;
+    std::string cueKey;
+    bool operator==(const HdrPicture&) const = default;
+  };
   std::map<int, SDL_Texture*> layerHdrTextures;
-  std::map<int, const void*> layerHdrBuffers;
+  std::map<int, HdrPicture> layerHdrBuffers;
   std::map<int, int> layerBridgeTextureWidths;
   std::map<int, int> layerBridgeTextureHeights;
   std::map<int, Uint32> layerBridgeTextureFormats;

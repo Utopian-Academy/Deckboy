@@ -1612,11 +1612,11 @@
       }
       SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_LINEAR);
     }
-    const void* buffer = linear.data();
     auto held = rt.layerHdrBuffers.find(deckIndex);
-    if (held == rt.layerHdrBuffers.end() || held->second != buffer) {
+    OutputRuntime::HdrPicture now {linear.data(), static_cast<std::uint64_t>(frame.index), cuePreviewCacheKey(cue)};
+    if (held == rt.layerHdrBuffers.end() || !(held->second == now)) {
       if (!SDL_UpdateTexture(texture, nullptr, linear.data(), frame.width * 8)) return false;
-      rt.layerHdrBuffers[deckIndex] = buffer;
+      rt.layerHdrBuffers[deckIndex] = std::move(now);
     }
     float opacity = layerOpacity(deckIndex);
     SDL_BlendMode blend = SDL_BLENDMODE_BLEND;

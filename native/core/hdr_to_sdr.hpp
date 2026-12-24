@@ -32,6 +32,7 @@
 #pragma once
 
 #include <algorithm>
+#include <atomic>
 #include <array>
 #include <cmath>
 #include <cstdint>
@@ -111,6 +112,8 @@ class LinearBufferPool {
   std::shared_ptr<std::vector<std::uint16_t>> take(std::size_t samples) {
     for (auto& buffer : pool_) {
       if (buffer.use_count() == 1) {
+        // The last reader let go on another thread: its reads are over first.
+        std::atomic_thread_fence(std::memory_order_acquire);
         if (buffer->size() != samples) buffer->assign(samples, 0);   // a new size: once
         return buffer;
       }
