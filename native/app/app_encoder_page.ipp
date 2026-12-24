@@ -1382,10 +1382,11 @@
                              : there == FileLook::Answer::Gone ? "the clip is not there any more"
                              : queueWorks ? "waits for the queue" : "trying a few seconds of it...";
       const bool sameClip = encoderTrialKey_.rfind(encoderSubject_ + "|", 0) == 0;
-      // One large picture takes the room above the settings, less the words under it.
-      const int largeH = std::min(rightW * 9 / 16, actionY - gap - encoderSettingsHeight(rowH, gap) - ry - rowH - uiScaled(10) - 6 * (lineH + uiScaled(1)));
-      const bool largeFits = largeH > stillH * 5 / 4;
-      const bool large = encoderCompare_ && largeFits;
+      // One large picture takes the room above the settings, less the words
+      // under it. On a small window it is as high as the two were: the line
+      // across it still shows more than two pictures side by side.
+      const int largeH = std::max(stillH, std::min(rightW * 9 / 16, actionY - gap - encoderSettingsHeight(rowH, gap) - ry - rowH - uiScaled(10) - 6 * (lineH + uiScaled(1))));
+      const bool large = encoderCompare_;
       SDL_Texture* before = sameClip ? encoderBeforeTex_ : nullptr;
       SDL_Texture* after = trialShown ? encoderAfterTex_ : nullptr;
       const std::string noAfter = trialShown && !encoderTrial_.problem.empty() ? sayPhrase(encoderTrial_.problem) : wait;
@@ -1398,7 +1399,7 @@
       }
       const SDL_Rect room = encoderStillInside(large ? both : SDL_Rect {rightX, ry, stillW, stillH});
       encoderStillBox_ = {room.w, room.h};
-      if (largeFits) encoderHit(both, large ? "SIDE BY SIDE" : "COMPARE", [this]() { encoderCompare_ = !encoderCompare_; });
+      encoderHit(both, large ? "SIDE BY SIDE" : "COMPARE", [this]() { encoderCompare_ = !encoderCompare_; });
       ry += both.h + uiScaled(4);
       // Where in the clip, and how close.
       const std::string close = encoderLookClose_ ? "WHOLE PICTURE" : "CLOSE UP";
@@ -1407,7 +1408,7 @@
       const int momentW = moment.empty() ? 0 : measuredTextWidth(fontSmall_, "00:00:00") + uiScaled(8);
       if (momentW > 0) drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {rightX, ry, momentW, rowH - uiScaled(4)}, moment, ink, false);
       const std::string view = large ? "SIDE BY SIDE" : "COMPARE";
-      const int viewW = largeFits ? measuredTextWidth(fontSmall_, view) + uiScaled(18) + gap : 0;
+      const int viewW = measuredTextWidth(fontSmall_, view) + uiScaled(18) + gap;
       const SDL_Rect bar {rightX + momentW, ry, rightW - momentW - closeW - gap - viewW, rowH - uiScaled(4)};
       drawUIPanel(bar, pal.mid, pal.deep, pal.light);
       const int knobW = uiScaled(10);
@@ -1419,7 +1420,7 @@
       });
       encoderButton(bar.x + bar.w + gap, ry, bar.h, close, encoderLookClose_, "",
                     [this]() { encoderLookClose_ = !encoderLookClose_; });
-      if (largeFits) encoderButton(bar.x + bar.w + gap + closeW + gap, ry, bar.h, view, large, "", [this]() { encoderCompare_ = !encoderCompare_; });
+      encoderButton(bar.x + bar.w + gap + closeW + gap, ry, bar.h, view, large, "", [this]() { encoderCompare_ = !encoderCompare_; });
       ry += rowH + uiScaled(2);
     }
     // Which clip, what it is, what it becomes, and what that costs.
