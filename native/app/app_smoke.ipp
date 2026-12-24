@@ -3657,7 +3657,7 @@
         // the spine and trimming 3 stopped reaching preWaitSeconds -- the test
         // failed loudly, which is the only reason this comment exists rather
         // than a silent hole in the backward-compatibility check.
-        constexpr int kSpineTailFields = 192;  // preWait, postWait, continue, masters, (flip H/V, the oscillators on any number, a Surf, a Colour cue's colour, the separator flag, the output target, then a group's mode and a cue's group, then a cue's start in a timeline group, then its own row picture, then the subtitle look (five), then the audio channel mode (one), then three reserved and an Illusion field's rotation (four), then a picture's wiggle, then its layer styles, then a Sutekh Time Tunneller, then a Tone's sweep and identify, then a Swirl's mode, then Neon Drift, added the last twenty-seven)
+        constexpr int kSpineTailFields = 193;  // preWait, postWait, continue, masters, (flip H/V, the oscillators on any number, a Surf, a Colour cue's colour, the separator flag, the output target, then a group's mode and a cue's group, then a cue's start in a timeline group, then its own row picture, then the subtitle look (five), then the audio channel mode (one), then three reserved and an Illusion field's rotation (four), then a picture's wiggle, then its layer styles, then a Sutekh Time Tunneller, then a Tone's sweep and identify, then a Swirl's mode, then Neon Drift, then live upscale, added the last twenty-eight)
                                               // target id/deck/verb, armed, panel w/h,
                                               // fade secs/to/what/curve/stop,
                                               // fireside view, overlay lower-third
