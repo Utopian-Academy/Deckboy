@@ -478,9 +478,18 @@ comes out under twice real time **on this computer** is listed under NEEDS IT,
 with the figure: `decodes at 1.2x here, and needs 2x`. ALL CLIPS lists the rest.
 ADD FILES takes files that are not in the show.
 
+**A copy that plays.** PLAY SMOOTHLY times its copies on this computer:
+`plays at 1.1x now, 2.3x after; 2x is smooth`. When the first one is not smooth it
+tries an easier one: ten bits become eight, then the picture gets smaller, by as
+much as is missing. The page says which it was. HDR stays HDR, and a setting you
+picked by hand is never changed. If nothing you allow is smooth, it says so.
+Nothing is timed while a deck plays: beside a running show every clip is slow.
+
 **See it first.** BEFORE and AFTER show the same moment of the clip as it is and
-as it will be, from a real trial encode of a few seconds. Drag the bar to look at
-another moment; CLOSE UP shows the middle pixel for pixel. Under them: what the
+as it will be, from a real trial encode of a few seconds. Click the bar to look at
+another moment; CLOSE UP shows the middle pixel for pixel. COMPARE (or a click on
+a picture) puts the two in one large picture, the original left of the line and
+the copy right of it; the line follows the pointer. Under them: what the
 clip is, what it becomes, about how big, about how long, and how much room the
 drive has. A line that starts with `!` is something the format cannot keep, said
 before you start.
@@ -523,8 +532,8 @@ are when you add it, into `_converted` inside it. Watching goes on after a
 restart, and a file whose copy is already there is not made again.
 
 **The queue** makes one clip at a time, below everything else in priority, so a
-show comes first. Each job keeps the settings it was queued with. `^` moves one
-earlier, `=` holds it, `x` takes it off.
+show comes first. Each job keeps the settings it was queued with. The arrow moves one
+earlier, the two bars hold it (the triangle lets it go again), the cross takes it off.
 
 Companion: `ENCODE` (the selected cues), `ENCODEALL` (everything that needs it),
 `ENCODEGOAL play|alpha|scratch|editor|small|sound`, `ENCODESET <setting> <value>`
@@ -533,7 +542,7 @@ Companion: `ENCODE` (the selected cues), `ENCODEALL` (everything that needs it),
 datamosh, or one of yours), `ENCODEFORMAT <id>`, `ENCODEBACK` (the selected cues
 go back to their originals), `ENCODEPAUSE` and `ENCODECANCEL`. `STATUS ENCODER`
 lists each job with its progress and the seconds left, then what came of the last
-ones.
+ones; `plays=` is how many times real time a copy decodes at here.
 
 ### A still of this frame
 

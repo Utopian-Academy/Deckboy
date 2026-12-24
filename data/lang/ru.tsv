@@ -6707,3 +6707,8 @@ A 24-bit WAV of the clip's sound	24-битный WAV со звуком клип�
 ORIGINAL	ОРИГИНАЛ
 decodes at {1}x here, and needs 2x	декодируется здесь в {1}x, а нужно 2x
 As it is	Как есть
+plays at {1}x now, {2}x after; 2x is smooth	идёт сейчас в {1}x, после в {2}x; 2x это плавно
+plays at {1}x here	идёт здесь в {1}x
+Made smaller, so this computer plays it smoothly.	Уменьшено, чтобы этот компьютер играл плавно.
+Still slow here: pick a smaller size.	Здесь всё ещё медленно: выбери размер поменьше.
+SIDE BY SIDE	РЯДОМ

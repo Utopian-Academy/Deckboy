@@ -6669,3 +6669,8 @@ A 24-bit WAV of the clip's sound	24-bitowy WAV z dźwiękiem klipu
 ORIGINAL	ORYGINAŁ
 decodes at {1}x here, and needs 2x	dekoduje tu {1}x, a potrzeba 2x
 As it is	Bez zmian
+plays at {1}x now, {2}x after; 2x is smooth	gra teraz {1}x, potem {2}x; 2x to płynnie
+plays at {1}x here	gra tu {1}x
+Made smaller, so this computer plays it smoothly.	Zmniejszone, żeby ten komputer grał to płynnie.
+Still slow here: pick a smaller size.	Tu nadal za wolno: wybierz mniejszy rozmiar.
+SIDE BY SIDE	OBOK SIEBIE

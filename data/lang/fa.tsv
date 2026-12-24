@@ -6719,3 +6719,8 @@ A 24-bit WAV of the clip's sound	یک WAV بیست‌وچهار بیتی از ص
 ORIGINAL	اصل
 decodes at {1}x here, and needs 2x	اینجا با {1}x رمزگشایی می‌شود و 2x لازم است
 As it is	همان‌طور که هست
+plays at {1}x now, {2}x after; 2x is smooth	اکنون {1}x پخش می‌شود، پس از آن {2}x؛ 2x روان است
+plays at {1}x here	اینجا {1}x پخش می‌شود
+Made smaller, so this computer plays it smoothly.	کوچک‌تر شد تا این رایانه روان پخشش کند.
+Still slow here: pick a smaller size.	هنوز اینجا کند است: اندازهٔ کوچک‌تری برگزینید.
+SIDE BY SIDE	کنار هم

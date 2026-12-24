@@ -6685,3 +6685,8 @@ A 24-bit WAV of the clip's sound	WAV 24 bit của tiếng trong clip
 ORIGINAL	BẢN GỐC
 decodes at {1}x here, and needs 2x	giải mã {1}x ở đây, mà cần 2x
 As it is	Giữ nguyên
+plays at {1}x now, {2}x after; 2x is smooth	chạy {1}x lúc này, {2}x sau đó; 2x là mượt
+plays at {1}x here	chạy {1}x ở đây
+Made smaller, so this computer plays it smoothly.	Đã thu nhỏ để máy này phát mượt.
+Still slow here: pick a smaller size.	Ở đây vẫn chậm: chọn kích thước nhỏ hơn.
+SIDE BY SIDE	CẠNH NHAU

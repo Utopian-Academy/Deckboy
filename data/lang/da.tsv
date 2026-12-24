@@ -6631,3 +6631,8 @@ SOUND ONLY	KUN LYD
 A 24-bit WAV of the clip's sound	En 24-bit WAV af klippets lyd
 decodes at {1}x here, and needs 2x	afkoder med {1}x her, og kræver 2x
 As it is	Som det er
+plays at {1}x now, {2}x after; 2x is smooth	kører {1}x nu, {2}x bagefter; 2x er jævnt
+plays at {1}x here	kører {1}x her
+Made smaller, so this computer plays it smoothly.	Gjort mindre, så denne computer afspiller det jævnt.
+Still slow here: pick a smaller size.	Stadig langsomt her: vælg en mindre størrelse.
+SIDE BY SIDE	SIDE OM SIDE

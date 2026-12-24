@@ -6700,3 +6700,8 @@ A 24-bit WAV of the clip's sound	片段聲音的24位元WAV
 ORIGINAL	原片
 decodes at {1}x here, and needs 2x	在這裡解碼為 {1}x，需要 2x
 As it is	保持原樣
+plays at {1}x now, {2}x after; 2x is smooth	現在播放為 {1}x，之後為 {2}x；2x 即流暢
+plays at {1}x here	在這裡播放為 {1}x
+Made smaller, so this computer plays it smoothly.	已縮小，使這台電腦能流暢播放。
+Still slow here: pick a smaller size.	在這裡仍然偏慢：請選較小的尺寸。
+SIDE BY SIDE	並排

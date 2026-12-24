@@ -6623,3 +6623,8 @@ A 24-bit WAV of the clip's sound	Een 24-bits WAV van het geluid van de clip
 ORIGINAL	ORIGINEEL
 decodes at {1}x here, and needs 2x	decodeert hier op {1}x, en heeft 2x nodig
 As it is	Zoals het is
+plays at {1}x now, {2}x after; 2x is smooth	speelt nu op {1}x, daarna op {2}x; 2x is vloeiend
+plays at {1}x here	speelt hier op {1}x
+Made smaller, so this computer plays it smoothly.	Verkleind, zodat deze computer het vloeiend afspeelt.
+Still slow here: pick a smaller size.	Hier nog traag: kies een kleiner formaat.
+SIDE BY SIDE	NAAST ELKAAR

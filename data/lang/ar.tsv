@@ -6717,3 +6717,8 @@ A 24-bit WAV of the clip's sound	ملف WAV بدقة 24 بت لصوت المقط
 ORIGINAL	الأصل
 decodes at {1}x here, and needs 2x	يفك الترميز بسرعة {1}x هنا، ويحتاج 2x
 As it is	كما هو
+plays at {1}x now, {2}x after; 2x is smooth	يعمل الآن بسرعة {1}x، وبعدها {2}x؛ 2x سلس
+plays at {1}x here	يعمل بسرعة {1}x هنا
+Made smaller, so this computer plays it smoothly.	صُغّر الحجم ليشغّله هذا الحاسوب بسلاسة.
+Still slow here: pick a smaller size.	ما زال بطيئاً هنا: اختر حجماً أصغر.
+SIDE BY SIDE	جنباً إلى جنب

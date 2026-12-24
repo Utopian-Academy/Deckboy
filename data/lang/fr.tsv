@@ -6622,3 +6622,8 @@ SOUND ONLY	SON SEUL
 A 24-bit WAV of the clip's sound	Un WAV 24 bits du son du clip
 decodes at {1}x here, and needs 2x	décode à {1}x ici, il faut 2x
 As it is	Tel quel
+plays at {1}x now, {2}x after; 2x is smooth	passe à {1}x maintenant, {2}x après ; 2x est fluide
+plays at {1}x here	passe à {1}x ici
+Made smaller, so this computer plays it smoothly.	Réduit, pour que cet ordinateur le lise de façon fluide.
+Still slow here: pick a smaller size.	Encore lent ici : choisissez une taille plus petite.
+SIDE BY SIDE	CÔTE À CÔTE

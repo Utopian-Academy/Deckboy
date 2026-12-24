@@ -6611,3 +6611,8 @@ A 24-bit WAV of the clip's sound	WAV 24 ບິດຂອງສຽງໃນຄລ�
 ORIGINAL	ຕົ້ນສະບັບ
 decodes at {1}x here, and needs 2x	ຖອດລະຫັດ {1}x ຢູ່ນີ້, ຕ້ອງການ 2x
 As it is	ຄືເກົ່າ
+plays at {1}x now, {2}x after; 2x is smooth	ດຽວນີ້ຫຼິ້ນ {1}x, ຫຼັງຈາກນັ້ນ {2}x; 2x ຄືລຽບ
+plays at {1}x here	ຫຼິ້ນ {1}x ຢູ່ນີ້
+Made smaller, so this computer plays it smoothly.	ເຮັດໃຫ້ນ້ອຍລົງ ເພື່ອໃຫ້ຄອມພິວເຕີນີ້ຫຼິ້ນໄດ້ລຽບ.
+Still slow here: pick a smaller size.	ຍັງຊ້າຢູ່ນີ້: ເລືອກຂະໜາດນ້ອຍກວ່າ.
+SIDE BY SIDE	ຄຽງຂ້າງກັນ

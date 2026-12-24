@@ -6695,3 +6695,8 @@ A 24-bit WAV of the clip's sound	Klibin sesinden 24 bit WAV
 ORIGINAL	ÖZGÜN
 decodes at {1}x here, and needs 2x	burada {1}x çözüyor, 2x gerekiyor
 As it is	Olduğu gibi
+plays at {1}x now, {2}x after; 2x is smooth	şimdi {1}x oynuyor, sonra {2}x; 2x akıcıdır
+plays at {1}x here	burada {1}x oynuyor
+Made smaller, so this computer plays it smoothly.	Bu bilgisayar akıcı oynatsın diye küçültüldü.
+Still slow here: pick a smaller size.	Burada hâlâ yavaş: daha küçük bir boyut seçin.
+SIDE BY SIDE	YAN YANA

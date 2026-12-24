@@ -6707,3 +6707,8 @@ A 24-bit WAV of the clip's sound	クリップの音声を24ビットWAVに
 ORIGINAL	元に戻す
 decodes at {1}x here, and needs 2x	ここでは{1}xでデコード、必要なのは2x
 As it is	元のまま
+plays at {1}x now, {2}x after; 2x is smooth	再生速度は現在{1}x、変換後{2}x。2xなら滑らか
+plays at {1}x here	ここでは{1}xで再生
+Made smaller, so this computer plays it smoothly.	このコンピューターで滑らかに再生できるよう、小さくしました。
+Still slow here: pick a smaller size.	ここではまだ重いです。小さいサイズを選んでください。
+SIDE BY SIDE	並べて表示

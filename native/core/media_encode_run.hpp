@@ -24,6 +24,7 @@
 #include <atomic>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -48,6 +49,10 @@ struct EncodeJob {
   Settings settings;
   std::string stateDir;          // for the HDR table and ffmpeg's log
   std::uint64_t measuredBytes = 0;   // the size a trial measured, for the room on the drive
+  // For PLAY SMOOTHLY: what a trial already settled on, and how fast that plays.
+  std::optional<Settings> settledOn;
+  double plays = 0.0;
+  Cancel busy;                   // set while a deck plays: then timings mean nothing
 };
 
 struct EncodeResult {
@@ -62,6 +67,7 @@ struct EncodeResult {
   Facts source, made;
   std::uint64_t bytes = 0;
   double tookSeconds = 0.0;
+  double plays = 0.0;         // times real time on this computer; 0 when it was not timed
 };
 
 // What a trial found: the frame before and after, and the size and speed of
@@ -75,6 +81,11 @@ struct Trial {
   std::uint64_t bytes = 0;       // the whole result's size, measured
   double encodeSeconds = 0.0;    // how long the whole clip will take here
   std::string encoder;
+  // How many times faster than real time this computer decodes the original,
+  // and the copy; 0 when that was not timed. `settled` is what was asked for,
+  // made easier until the copy plays smoothly (deckboy::encode::easier).
+  double playsNow = 0.0, playsAfter = 0.0;
+  Settings settled;
 };
 
 Facts probeFacts(const std::string& path, bool countPackets = false);
@@ -95,8 +106,18 @@ EncodeResult encodeMedia(const EncodeJob& job, const Progress& progress, const C
 // picture before, then with the first stretch's picture, size and speed.
 // `onlyBefore` stops there: a look at the clip while the queue has the machine.
 using TrialSoFar = std::function<void(const Trial&)>;
-Trial tryEncode(const std::string& source, const Settings& settings, const std::string& stateDir, double at, bool detail,
-                int maxWidth, int maxHeight, const Cancel& cancel, const TrialSoFar& soFar = {}, bool onlyBefore = false);
+struct TrialAsk {
+  std::string source;
+  Settings settings;
+  std::string stateDir;
+  double at = 0.5;
+  bool detail = false;
+  int maxWidth = 1280, maxHeight = 720;
+  bool onlyBefore = false;
+  double playsNow = 0.0;    // the original's speed, when a play test has it
+  Cancel busy;              // set while a deck plays: then timings mean nothing
+};
+Trial tryEncode(const TrialAsk& ask, const Cancel& cancel, const TrialSoFar& soFar = {});
 
 // How many times faster than real time this computer decodes the clip, on its
 // video chip when it has one. 0 when it could not be measured.

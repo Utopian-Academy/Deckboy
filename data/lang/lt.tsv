@@ -6423,3 +6423,8 @@ A 24-bit WAV of the clip's sound	24 bitų WAV su klipo garsu
 ORIGINAL	ORIGINALAS
 decodes at {1}x here, and needs 2x	čia dekoduoja {1}x, o reikia 2x
 As it is	Kaip yra
+plays at {1}x now, {2}x after; 2x is smooth	dabar groja {1}x, po to {2}x; 2x yra sklandu
+plays at {1}x here	čia groja {1}x
+Made smaller, so this computer plays it smoothly.	Sumažinta, kad šis kompiuteris grotų sklandžiai.
+Still slow here: pick a smaller size.	Čia vis dar lėta: pasirinkite mažesnį dydį.
+SIDE BY SIDE	GRETA

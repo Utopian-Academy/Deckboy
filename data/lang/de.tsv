@@ -6651,3 +6651,8 @@ SOUND ONLY	NUR TON
 A 24-bit WAV of the clip's sound	Ein 24-Bit-WAV vom Ton des Clips
 decodes at {1}x here, and needs 2x	decodiert hier mit {1}x, nötig sind 2x
 As it is	Wie es ist
+plays at {1}x now, {2}x after; 2x is smooth	läuft jetzt mit {1}x, danach mit {2}x; ab 2x flüssig
+plays at {1}x here	läuft hier mit {1}x
+Made smaller, so this computer plays it smoothly.	Verkleinert, damit dieser Computer es flüssig abspielt.
+Still slow here: pick a smaller size.	Hier noch zu langsam: eine kleinere Größe wählen.
+SIDE BY SIDE	NEBENEINANDER

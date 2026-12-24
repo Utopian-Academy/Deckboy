@@ -6705,3 +6705,8 @@ A 24-bit WAV of the clip's sound	클립 소리를 24비트 WAV로
 ORIGINAL	원본
 decodes at {1}x here, and needs 2x	여기서 {1}x로 디코딩, 2x가 필요함
 As it is	그대로
+plays at {1}x now, {2}x after; 2x is smooth	지금 {1}x, 변환 후 {2}x로 재생, 2x면 매끄러움
+plays at {1}x here	여기서 {1}x로 재생
+Made smaller, so this computer plays it smoothly.	이 컴퓨터에서 매끄럽게 재생되도록 크기를 줄였습니다.
+Still slow here: pick a smaller size.	여기서는 아직 느립니다. 더 작은 크기를 고르세요.
+SIDE BY SIDE	나란히

@@ -44,6 +44,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <functional>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
@@ -67,7 +68,9 @@ struct Phrase {
   std::string english() const {
     std::string out = text;
     for (std::size_t i = 0; i < values.size(); ++i) {
-      const std::string hole = "{" + std::to_string(i + 1) + "}";
+      std::string hole = "{";   // piece by piece: GCC 12 warns, wrongly, of "{" + a number
+      hole += std::to_string(i + 1);
+      hole += '}';
       for (std::size_t at = out.find(hole); at != std::string::npos; at = out.find(hole, at + values[i].size())) {
         out.replace(at, hole.size(), values[i]);
       }
@@ -549,8 +552,18 @@ inline std::string goalFormat(const std::string& goal, const Facts& f) {
 
 inline std::string resolvedFormat(const Settings& s, const Facts& f) {
   if (!s.formatId.empty() && formatById(s.formatId)) return s.formatId;
+  // Eight bits asked for, or settled on (easier): H.264, where it reaches.
+  const int across = s.width > 0 && s.height > 0 ? std::max(s.width, s.height) : std::max(f.width, f.height);
+  if (s.goal == "play" && s.depth == Depth::Eight && !f.alpha && across <= 4096) return "h264";
   return goalFormat(s.goal, f);
 }
+
+// PLAY SMOOTHLY is a promise about THIS computer, so its copies are timed
+// here. Below this many times real time one is not smooth: a desk needs room
+// for a second clip, and for everything else.
+inline constexpr double kSmoothSpeed = 2.0;
+
+inline bool mustPlayHere(const Settings& s) { return s.goal == "play" && s.formatId.empty(); }
 
 inline int even(double v, int multiple = 2) {
   return std::max(multiple, static_cast<int>(std::lround(v / multiple)) * multiple);
@@ -1026,6 +1039,9 @@ inline Plan planEncode(const Facts& f, const Settings& s, const Machine& m, cons
         if (vaapi) chain += ",hwupload";
       }
       add({"-vf", chain, "-c:v", encoder});
+      // Without the loop filter and CABAC a picture decodes in well under the
+      // time, for a somewhat bigger file. Where the point is playing, a good trade.
+      if ((encoder == "libx264" || encoder == "libx265") && mustPlayHere(s)) add({"-tune", "fastdecode"});
       if (encoder == "libx264") {
         add({"-preset", id == "proxy" ? "veryfast" : "medium"});
         if (!mosh) add({"-profile:v", "high"});
@@ -1121,6 +1137,31 @@ inline std::string clock(double seconds) {
     std::snprintf(buf, sizeof(buf), "%lld:%02lld.%lld", tenths / 600, tenths / 10 % 60, tenths % 10);
   }
   return buf;
+}
+
+// The next easier copy to try, when one that was made and timed came out at
+// `speed` times real time. `asked` is what the operator chose, and what they
+// chose by hand is not touched: ten bits go before pixels do, and neither goes
+// when it was asked for. Nothing when the copy is smooth, or nothing is left.
+inline std::optional<Settings> easier(const Facts& f, const Settings& asked, const Settings& now, const Plan& made, double speed) {
+  if (!mustPlayHere(asked) || !made.video || speed <= 0.0 || speed >= kSmoothSpeed) return std::nullopt;
+  Settings next = now;
+  const int across = std::max(made.width, made.height);
+  if (made.bits > 8 && !made.hdr && !f.alpha && asked.depth == Depth::Auto && across <= 4096) {
+    next.depth = Depth::Eight;
+    return next;
+  }
+  if (asked.width > 0) return std::nullopt;
+  // The work goes with the area. A little more than that is taken off, so one
+  // step usually does it.
+  const double reach = across * std::sqrt(speed / kSmoothSpeed) * 0.95;
+  for (const int width : {3840, 3200, 2560, 1920, 1600, 1280, 960, 640}) {
+    if (width >= across || (width > reach && width > 640)) continue;
+    next.width = next.height = width;   // the longer side, whichever way the clip stands
+    next.shape = Shape::Fit;
+    return next;
+  }
+  return std::nullopt;
 }
 
 // The file that came out against what the plan promised. `out` was probed

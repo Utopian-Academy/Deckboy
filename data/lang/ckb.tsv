@@ -6703,3 +6703,8 @@ A 24-bit WAV of the clip's sound	WAVێکی 24-بیتی دەنگی کلیپەکە
 ORIGINAL	ئەسڵ
 decodes at {1}x here, and needs 2x	لێرە بە {1}x شیدەکاتەوە، و 2x پێویستە
 As it is	وەک خۆی
+plays at {1}x now, {2}x after; 2x is smooth	ئێستا بە {1}x کار دەکات، دواتر {2}x؛ 2x نەرمە
+plays at {1}x here	لێرە بە {1}x کار دەکات
+Made smaller, so this computer plays it smoothly.	بچووک کرایەوە، تا ئەم کۆمپیوتەرە بە نەرمی لێیبدات.
+Still slow here: pick a smaller size.	هێشتا لێرە خاوە: قەبارەیەکی بچووکتر هەڵبژێرە.
+SIDE BY SIDE	لە تەنیشت یەک

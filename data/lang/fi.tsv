@@ -6699,3 +6699,8 @@ A 24-bit WAV of the clip's sound	24-bittinen WAV leikkeen äänestä
 ORIGINAL	ALKUPERÄINEN
 decodes at {1}x here, and needs 2x	purkautuu täällä {1}x, ja tarvitsee 2x
 As it is	Sellaisenaan
+plays at {1}x now, {2}x after; 2x is smooth	toistuu nyt {1}x, jälkeen {2}x; 2x on sujuva
+plays at {1}x here	toistuu täällä {1}x
+Made smaller, so this computer plays it smoothly.	Pienennetty, jotta tämä tietokone toistaa sen sujuvasti.
+Still slow here: pick a smaller size.	Yhä hidas täällä: valitse pienempi koko.
+SIDE BY SIDE	VIEREKKÄIN

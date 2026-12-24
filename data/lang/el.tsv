@@ -6693,3 +6693,8 @@ A 24-bit WAV of the clip's sound	Ένα WAV 24 bit από τον ήχο του �
 ORIGINAL	ΠΡΩΤΟΤΥΠΟ
 decodes at {1}x here, and needs 2x	αποκωδικοποιεί {1}x εδώ, και χρειάζεται 2x
 As it is	Όπως είναι
+plays at {1}x now, {2}x after; 2x is smooth	παίζει {1}x τώρα, {2}x μετά· το 2x είναι ομαλό
+plays at {1}x here	παίζει {1}x εδώ
+Made smaller, so this computer plays it smoothly.	Μίκρυνε, ώστε να παίζει ομαλά σε αυτόν τον υπολογιστή.
+Still slow here: pick a smaller size.	Ακόμη αργό εδώ: διαλέξτε μικρότερο μέγεθος.
+SIDE BY SIDE	ΔΙΠΛΑ ΔΙΠΛΑ

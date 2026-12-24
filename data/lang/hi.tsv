@@ -6708,3 +6708,8 @@ A 24-bit WAV of the clip's sound	क्लिप की ध्वनि का 2
 ORIGINAL	मूल
 decodes at {1}x here, and needs 2x	यहाँ {1}x पर डिकोड होता है, और 2x चाहिए
 As it is	जैसा है
+plays at {1}x now, {2}x after; 2x is smooth	अभी {1}x पर चलती है, बाद में {2}x; 2x सहज है
+plays at {1}x here	यहाँ {1}x पर चलती है
+Made smaller, so this computer plays it smoothly.	छोटा किया गया, ताकि यह कंप्यूटर इसे सहज चलाए।
+Still slow here: pick a smaller size.	यहाँ अब भी धीमी: छोटा आकार चुनें।
+SIDE BY SIDE	साथ-साथ

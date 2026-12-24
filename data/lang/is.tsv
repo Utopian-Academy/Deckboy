@@ -6694,3 +6694,8 @@ A 24-bit WAV of the clip's sound	24 bita WAV af hljóði klippunnar
 ORIGINAL	FRUMRIT
 decodes at {1}x here, and needs 2x	afkóðar á {1}x hér, og þarf 2x
 As it is	Eins og það er
+plays at {1}x now, {2}x after; 2x is smooth	spilast á {1}x núna, {2}x eftir; 2x er mjúkt
+plays at {1}x here	spilast á {1}x hér
+Made smaller, so this computer plays it smoothly.	Minnkað, svo þessi tölva spili það mjúklega.
+Still slow here: pick a smaller size.	Enn hægt hér: veldu minni stærð.
+SIDE BY SIDE	HLIÐ VIÐ HLIÐ

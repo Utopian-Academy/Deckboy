@@ -6651,3 +6651,8 @@ SOUND ONLY	SÓ O SOM
 A 24-bit WAV of the clip's sound	Um WAV de 24 bits do som do clipe
 decodes at {1}x here, and needs 2x	decodifica a {1}x aqui, e precisa de 2x
 As it is	Como está
+plays at {1}x now, {2}x after; 2x is smooth	roda a {1}x agora, a {2}x depois; 2x é liso
+plays at {1}x here	roda a {1}x aqui
+Made smaller, so this computer plays it smoothly.	Diminuído, para este computador rodar liso.
+Still slow here: pick a smaller size.	Ainda lento aqui: escolha um tamanho menor.
+SIDE BY SIDE	LADO A LADO
