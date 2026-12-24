@@ -152,7 +152,8 @@ class AudioPluginInstance {
   virtual bool crashed() const { return false; }
   // For a render to a file: no clock to keep up with, so no budget, and the
   // plugin is told so (some do more work then). Before the first process().
-  virtual void setOffline() {}
+  // False: neither the requested mode nor a safe fallback could run.
+  virtual bool setOffline() { return true; }
   // False: the caller keeps its own time over many small blocks, where the
   // budget for one block is too short to judge anything by.
   virtual void setBudgeted(bool) {}

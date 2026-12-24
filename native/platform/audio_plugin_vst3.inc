@@ -698,21 +698,18 @@ class Vst3Instance final : public AudioPluginInstance {
     : module_(std::move(module)), descriptor_(std::move(descriptor)) {}
 
   ~Vst3Instance() override {
-    if (processor_) {
+    if (processor_ && processingNotified_) {
       processor_->setProcessing(false);
     }
-    if (component_) {
+    if (component_ && componentActivated_) {
       component_->setActive(false);
-      component_->terminate();
-      component_->release();
     }
-    if (processor_) {
-      processor_->release();
-    }
-    // Introduced, so they have to be parted -- a plugin whose two halves are
-    // still connected while one of them is being terminated is a crash.
-    if (componentPoint_ && controllerPoint_) {
+    // The two halves must be disconnected while both are still initialized.
+    // VST3 connection points cannot be called after terminate().
+    if (componentConnected_) {
       componentPoint_->disconnect(controllerPoint_);
+    }
+    if (controllerConnected_) {
       controllerPoint_->disconnect(componentPoint_);
     }
     if (componentPoint_) {
@@ -721,18 +718,28 @@ class Vst3Instance final : public AudioPluginInstance {
     if (controllerPoint_) {
       controllerPoint_->release();
     }
+    // Clear the handler before terminating either object, including a plugin
+    // that implements both the component and controller on the same object.
     if (controller_) {
       controller_->setComponentHandler(nullptr);
-      // TERMINATE ONLY WHAT WE CREATED. A single-component plugin hands back
-      // the SAME object for the component and the controller, so terminating
-      // both is terminating one object twice -- which is a crash on a good
-      // plugin and undefined behaviour on the rest. Nothing caught this while
-      // instances were only ever opened and kept; the first thing that closed
-      // one segfaulted on the spot.
-      if (ownsController_) {
-        controller_->terminate();
-      }
+    }
+    if (component_ && componentInitialized_) {
+      component_->terminate();
+    }
+    // A separately created controller has its own lifetime; a single-component
+    // controller must not cause the component to be terminated twice.
+    if (controller_ && ownsController_) {
+      controller_->terminate();
+    }
+    // Keep every interface alive through disconnection and termination.
+    if (processor_) {
+      processor_->release();
+    }
+    if (controller_) {
       controller_->release();
+    }
+    if (component_) {
+      component_->release();
     }
   }
 
@@ -754,8 +761,9 @@ class Vst3Instance final : public AudioPluginInstance {
     if (component_->initialize(&hostContext()) != kResultOk) {
       return false;
     }
+    componentInitialized_ = true;
     if (component_->queryInterface(Vst::IAudioProcessor::iid,
-                                   reinterpret_cast<void**>(&processor_)) != kResultOk) {
+                                   reinterpret_cast<void**>(&processor_)) != kResultOk || !processor_) {
       return false;
     }
     // A single-component plugin is its own controller; a split one names a
@@ -764,13 +772,21 @@ class Vst3Instance final : public AudioPluginInstance {
     // still processes audio, it just has no rows in the inspector.
     if (component_->queryInterface(Vst::IEditController::iid,
                                    reinterpret_cast<void**>(&controller_)) != kResultOk) {
+      controller_ = nullptr;
       TUID controllerId;
       if (component_->getControllerClassId(controllerId) == kResultOk) {
-        factory->createInstance(controllerId, Vst::IEditController::iid,
-                                reinterpret_cast<void**>(&controller_));
-        if (controller_) {
-          ownsController_ = true;
-          controller_->initialize(&hostContext());
+        if (factory->createInstance(controllerId, Vst::IEditController::iid,
+                                    reinterpret_cast<void**>(&controller_)) == kResultOk && controller_) {
+          if (controller_->initialize(&hostContext()) == kResultOk) {
+            ownsController_ = true;
+          } else {
+            // A failed initialize is paired with release, not terminate, and
+            // the controller is optional: the processor can still make sound.
+            controller_->release();
+            controller_ = nullptr;
+          }
+        } else {
+          controller_ = nullptr;
         }
       }
     }
@@ -791,8 +807,8 @@ class Vst3Instance final : public AudioPluginInstance {
         // Connected DIRECTLY to each other: the spec allows the host to relay
         // instead, and relaying buys nothing when both ends are in this
         // process and neither is on the audio thread yet.
-        componentPoint_->connect(controllerPoint_);
-        controllerPoint_->connect(componentPoint_);
+        componentConnected_ = componentPoint_->connect(controllerPoint_) == kResultOk;
+        controllerConnected_ = controllerPoint_->connect(componentPoint_) == kResultOk;
       }
       // And hand the editor the processor's state, so the values it shows are
       // the ones that will be heard rather than the factory defaults.
@@ -839,7 +855,11 @@ class Vst3Instance final : public AudioPluginInstance {
     if (component_->setActive(true) != kResultOk) {
       return false;
     }
+    componentActivated_ = true;
+    // This notification may return kNotImplemented in valid VST3 plugins.
+    // Preserve existing compatibility; just pair the call during cleanup.
     processor_->setProcessing(true);
+    processingNotified_ = true;
     sampleRate_ = sampleRate;
     askLatency();   // after setActive, which is when the format promises an answer
     maxBlock_ = maxBlockFrames;
@@ -1067,12 +1087,19 @@ class Vst3Instance final : public AudioPluginInstance {
   void setBudgeted(bool on) override { budgeted_ = on; }
   // The mode is part of the setup, and the setup may only change while the
   // plugin is not active.
-  void setOffline() override {
-    if (!processor_ || !component_ || offline_) {
-      return;
+  bool setOffline() override {
+    if (!processor_ || !component_ || !componentActivated_ || !processingNotified_) {
+      return false;
+    }
+    if (offline_) {
+      return true;
     }
     processor_->setProcessing(false);
-    component_->setActive(false);
+    processingNotified_ = false;
+    if (component_->setActive(false) != kResultOk) {
+      return false;   // no setup while the component is still active
+    }
+    componentActivated_ = false;
     Vst::ProcessSetup setup {};
     setup.processMode = Vst::kOffline;
     setup.symbolicSampleSize = Vst::kSample32;
@@ -1081,12 +1108,19 @@ class Vst3Instance final : public AudioPluginInstance {
     offline_ = processor_->setupProcessing(setup) == kResultOk;
     if (!offline_) {   // it will not: as it was, and only the budget goes
       setup.processMode = Vst::kRealtime;
-      processor_->setupProcessing(setup);
+      if (processor_->setupProcessing(setup) != kResultOk) {
+        return false;
+      }
       budgeted_ = false;
     }
-    component_->setActive(true);
+    if (component_->setActive(true) != kResultOk) {
+      return false;
+    }
+    componentActivated_ = true;
     processor_->setProcessing(true);
+    processingNotified_ = true;
     askLatency();   // it may work further ahead with no clock to keep up with
+    return true;
   }
   const PluginDescriptor& descriptor() const override { return descriptor_; }
 
@@ -1143,7 +1177,13 @@ class Vst3Instance final : public AudioPluginInstance {
   bool budgeted_ = true;
   bool hasInput_ = true;
   bool hasEventInput_ = false;
-  bool ownsController_ = false;    // true only for a separately created one
+  // Stage markers for cleanup if open() exits before fully starting.
+  bool componentInitialized_ = false;
+  bool componentActivated_ = false;
+  bool processingNotified_ = false;
+  bool ownsController_ = false;    // true only for a separately initialized one
+  bool componentConnected_ = false;
+  bool controllerConnected_ = false;
   Vst::IConnectionPoint* componentPoint_ = nullptr;
   Vst::IConnectionPoint* controllerPoint_ = nullptr;
   int overruns_ = 0;

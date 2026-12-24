@@ -697,6 +697,14 @@ jobs:
         continue-on-error: true
         run: xvfb-run -a python3 tools/record_tracker_video.py --exe ./build/Deckboy --out build/tracker-music
 
+      - name: Plugin opener concurrency and cache lifetime
+        if: matrix.features == 'all'
+        run: python3 tools/check_plugin_opener_race.py
+
+      - name: VST3 lifecycle ordering and partial initialization
+        if: matrix.features == 'all'
+        run: python3 tools/check_vst3_teardown.py
+
       # Plugins that take three seconds to open, or never do: the desk and
       # RENDER go on, and the slot keeps what was asked of it meanwhile.
       - name: The music tracker and plugins that are slow to open
