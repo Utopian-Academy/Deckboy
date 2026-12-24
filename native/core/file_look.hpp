@@ -118,18 +118,48 @@ class FileLook {
     return known == known_.end() ? 0 : known->second.found.free;
   }
 
-  // The part of a path that is one drive or share: "Z:" or "//server/share",
-  // and elsewhere the first folders, which is where drives are put
-  // (/Volumes/Show, /media/me/Show, /mnt/show).
+  // A lexical key only: discovering the filesystem's actual mount point here
+  // could itself hang the main thread. Use the conventional mount roots (not
+  // a fixed depth) so clips in different folders on the same dead drive
+  // cannot each start a worker. Retain the first-three-folders heuristic for
+  // other absolute paths, where the mount's layout is not known.
   static std::string driveOf(const std::string& path) {
     std::string p = path;
     std::replace(p.begin(), p.end(), '\\', '/');
-    if (p.size() > 1 && p[1] == ':') return p.substr(0, 2);
+    const bool unc = p.rfind("//", 0) == 0;
+    // Preserve the two leading UNC slashes; fold repeated separators within
+    // the path so alternate spellings do not create additional workers.
+    std::size_t out = unc ? 2u : 0u;
+    for (std::size_t in = out; in < p.size(); ++in) {
+      if (p[in] == '/' && out > 0 && p[out - 1] == '/') continue;
+      p[out++] = p[in];
+    }
+    p.resize(out);
+    while (p.size() > (unc ? 2u : 1u) && p.back() == '/') { p.pop_back(); }
+    // Windows' long-path spellings refer to the same drive/share.
+    if (p.rfind("//?/UNC/", 0) == 0 || p.rfind("//?/unc/", 0) == 0) {
+      p = "//" + p.substr(8);
+    } else if (p.rfind("//?/", 0) == 0 && p.size() > 5 && p[5] == ':') {
+      p.erase(0, 4);
+    }
+    if (p.size() > 1 && p[1] == ':') {
+      if (p[0] >= 'a' && p[0] <= 'z') { p[0] = static_cast<char>(p[0] - 'a' + 'A'); }
+      return p.substr(0, 2);
+    }
+    if (p.empty() || p.front() != '/') return ".";
     const bool share = p.rfind("//", 0) == 0;
     std::size_t at = share ? 1 : 0;
-    const int parts = share ? 2 : 3;
-    for (int i = 0; i < parts && at != std::string::npos; ++i) at = p.find('/', at + 1);
-    return at == std::string::npos ? p.substr(0, p.find_last_of('/')) : p.substr(0, at);
+    const bool two = share || p.rfind("/mnt/", 0) == 0 || p.rfind("/Volumes/", 0) == 0;
+    const bool three = p.rfind("/media/", 0) == 0;
+    const bool four = p.rfind("/run/media/", 0) == 0;
+    const int parts = two ? 2 : four ? 4 : 3;
+    for (int i = 0; i < parts && at != std::string::npos; ++i) {
+      at = p.find('/', at + 1);
+    }
+    if (at == std::string::npos && !two && !three && !four) {
+      return p.substr(0, p.find_last_of('/'));
+    }
+    return p.substr(0, at);
   }
 
   static Found askDrive(const std::string& path) {

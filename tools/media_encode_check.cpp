@@ -23,6 +23,7 @@
 #include <future>
 #include <iostream>
 #include <iterator>
+#include <memory>
 #include <string>
 #include <thread>
 
@@ -178,9 +179,10 @@ int checks() {
     using deckboy::core::FileLook;
     std::promise<void> back;
     const std::shared_future<void> comesBack = back.get_future().share();
-    std::atomic<int> asked {0};
-    FileLook look([&asked, comesBack](const std::string& path) {
-      ++asked;
+    // Detached workers own their test state, even if a check fails.
+    const auto asked = std::make_shared<std::atomic<int>>(0);
+    FileLook look([asked, comesBack](const std::string& path) {
+      ++*asked;
       if (path.rfind("/mnt/dead/", 0) == 0) comesBack.wait();
       return FileLook::Found {path.find("gone") == std::string::npos, 42};
     });
@@ -192,16 +194,34 @@ int checks() {
       return false;
     };
     check(look.look("/mnt/dead/a.mov", 0.0) == FileLook::Answer::Waiting, "the caller does not wait for it");
-    for (int i = 0; i < 50; ++i) look.look("/mnt/dead/" + std::to_string(i) + ".mov", 0.1);
+    for (int i = 0; i < 50; ++i) {
+      look.look("/mnt/dead/folder" + std::to_string(i) + "/clip.mov", 0.1);
+    }
     check(settles("/mnt/live/b.mov", 0.2, FileLook::Answer::There), "another drive still answers");
     check(settles("/mnt/live/gone.mov", 0.2, FileLook::Answer::Gone), "and says what is not there");
     check(look.room("/mnt/live/b.mov", 0.3) == 42, "and how much room it has");
     check(look.look("/mnt/dead/a.mov", 3.0) == FileLook::Answer::Silent, "after two seconds it is called silent");
-    check(asked.load() == 3, "one thread waits on it, whatever is asked");
+    check(asked->load() == 3, "one worker waits on the dead mount, across fifty clip folders");
     back.set_value();
     check(settles("/mnt/dead/a.mov", 3.1, FileLook::Answer::There), "and it is believed again when it comes back");
-    check(FileLook::driveOf("Z:\\show\\a.mov") == "Z:" && FileLook::driveOf("\\\\nas\\media\\x\\a.mov") == "//nas/media" &&
-          FileLook::driveOf("/Volumes/Show/clips/a.mov") == "/Volumes/Show/clips", "what one drive is");
+    check(settles("/mnt/dead/folder49/clip.mov", 3.1, FileLook::Answer::There),
+          "queued clip folders recover when their drive answers");
+    check(FileLook::driveOf("Z:\\show\\a.mov") == "Z:" && FileLook::driveOf("z:/other/b.mov") == "Z:" &&
+          FileLook::driveOf("\\\\?\\Z:\\show\\a.mov") == "Z:", "Windows drive aliases have one worker key");
+    check(FileLook::driveOf("\\\\nas\\media\\x\\a.mov") == "//nas/media" &&
+          FileLook::driveOf("//nas/media") == "//nas/media" &&
+          FileLook::driveOf("//nas/media/") == "//nas/media" &&
+          FileLook::driveOf("//?/UNC/nas/media/show/a.mov") == "//nas/media" &&
+          FileLook::driveOf("//nas/other/a.mov") != "//nas/media", "one UNC share, including its root and long-path alias");
+    check(FileLook::driveOf("/Volumes/Show/clips/a.mov") == "/Volumes/Show" &&
+          FileLook::driveOf("/Volumes/Show/other/b.mov") == "/Volumes/Show" &&
+          FileLook::driveOf("/Volumes/Show") == "/Volumes/Show" &&
+          FileLook::driveOf("/Volumes/Other/clips/a.mov") == "/Volumes/Other", "one worker per macOS mounted volume");
+    check(FileLook::driveOf("/mnt/dead") == "/mnt/dead" &&
+          FileLook::driveOf("/mnt//dead/folder/a.mov") == "/mnt/dead" &&
+          FileLook::driveOf("/media/me/Show/folder/a.mov") == "/media/me/Show" &&
+          FileLook::driveOf("/run/media/me/Show/folder/a.mov") == "/run/media/me/Show", "Linux mount roots, not their clip folders");
+    check(FileLook::driveOf("clip.mov") == FileLook::driveOf("relative/clips/b.mov"), "relative paths share the working drive key");
   }
 
   std::puts("who encodes:");
