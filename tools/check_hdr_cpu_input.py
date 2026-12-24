@@ -8,7 +8,8 @@ the same pass also makes the picture in linear light and the HDR output
 draws that (DecodedFrame::hdrLinear).
 
 Each run: an exact grey ladder (0.5 to 4000 nits, check_hdr_sources) as HLG,
-and as PQ decoded in software (DECKBOY_NO_HW_DECODE), on a hidden HDR window
+as PQ decoded in software (DECKBOY_NO_HW_DECODE), and as that PQ clip marked
+as filmed on its side (a phone's portrait clip), on a hidden HDR window
 output (OUTPUT HDR ON, DECKBOY_HIDE_WINDOWS). What the window sends the display
 is read back in nits (OUTSNAP .f32, scRGB: 1.0 = 80 nits):
   - every grey up to the clip's peak at its own luminance (within 3%, 0.3 nit)
@@ -95,6 +96,24 @@ def run(exe, work, label, renderer_env, clip, transfer, ps):
         cmd("PAUSE")
         time.sleep(1)
         pts = [((i % 8 + 0.5) / 8, (i // 8 + 0.5) / 2) for i in range(len(ps))]
+        if transfer == "pq-turned":
+            # A phone's portrait clip: the ladder is turned, so judge the
+            # whole picture: its brightest and a patch near 1000 nits.
+            path = work / f"{label}.f32"
+            window_nits(cmd, path, [(0.5, 0.5)])
+            raw = path.read_bytes()
+            w, h = np.frombuffer(raw[:8], np.int32)
+            img = np.frombuffer(raw[8:], np.float32).reshape(h, w, 4)[:, :, :3] * 80
+            # The brightest patch covers a sixteenth of the picture, so the
+            # 99th percentile of each pixel's grey level lies inside it; a
+            # single brightest pixel sits on a patch edge, where the 4:2:0
+            # colour samples overshoot.
+            peak = float(np.percentile(img.min(axis=2), 99))
+            near_1000 = bool(np.any(np.abs(img.min(axis=2) - 1000) < 40))
+            print(f"      {label}: brightest {peak:.0f} nits, a patch near 1000 nits: {near_1000}")
+            expect(abs(peak - 4000) <= 120, f"{label}: the turned clip's 4000-nit grey is sent at 4000 ({peak:.0f})")
+            expect(near_1000, f"{label}: and its 1000-nit grey at 1000")
+            return
         got = window_nits(cmd, work / f"{label}.f32", pts)
         print(f"      {label} ({transfer}), sent to the display (nits):")
         for (name, nits, _), v in list(zip(ps, got))[:8]:
@@ -125,6 +144,11 @@ def main():
     for transfer in ("hlg", "pq"):
         path = work / f"{transfer}.mov"
         clips[transfer] = (path, c.make_clip(ff, path, transfer))
+    # The same PQ ladder, marked as filmed on its side (a phone's portrait clip).
+    turned = work / "pq-turned.mov"
+    subprocess.run([ff, "-v", "error", "-y", "-display_rotation:v:0", "90", "-i", str(clips["pq"][0]),
+                    "-c", "copy", str(turned)], check=True)
+    clips["pq-turned"] = (turned, clips["pq"][1])
     renderers = [
         ("d3d11", {"DECKBOY_OUTPUT_RENDERER": "direct3d11"}),
         ("vulkan", {"DECKBOY_OUTPUT_RENDERER": "gpu", "SDL_GPU_DRIVER": "vulkan"}),

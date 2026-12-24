@@ -8849,20 +8849,40 @@ void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, 
     videoArgs.insert(videoArgs.end(), {"-i", mediaPath});
   }
   videoArgs.insert(videoArgs.end(), {"-map", "0:v:0", "-an"});
-  if (needsVideoFilter) {
+  // AN HDR FILE ON THIS PATH (a rotated phone clip: ffmpeg turns it upright,
+  // the in-process decoder does not) came through as 8-bit with its PQ or HLG
+  // curve still in it: dim and grey on every output. Its header says what it
+  // is; it now comes as 16-bit 4:4:4 and is converted exactly as the
+  // in-process decoder converts it (core/hdr_to_sdr.hpp): the SDR picture,
+  // and for an HDR output the linear-light copy (DecodedFrame::hdrLinear).
+  std::shared_ptr<deckboy::core::hdr::Converter> hdrConverter;
+#if DECKBOY_INPROC_DECODE
+  if (!isLiveStream && !isNdiSource) {
+    const int transfer = deckboy::libav::fileHdrTransfer(mediaPath);
+    if (transfer != 0) {
+      deckboy::core::hdr::Source source;
+      source.transfer = transfer == 1 ? deckboy::core::hdr::Transfer::Pq : deckboy::core::hdr::Transfer::Hlg;
+      source.bitDepth = 10;
+      hdrConverter = std::make_shared<deckboy::core::hdr::Converter>(source);
+    }
+  }
+#endif
+  // Scaled to the decode size: the converter reads exactly that many samples.
+  if (needsVideoFilter || hdrConverter) {
     videoArgs.insert(videoArgs.end(), {"-vf", scaleFilter});
   }
   videoArgs.insert(videoArgs.end(), {
     "-fps_mode", "passthrough",
     "-f", "rawvideo",
-    "-pix_fmt", ffmpegPixFmt,
+    "-pix_fmt", hdrConverter ? "yuv444p16le" : ffmpegPixFmt,
     "pipe:1"
   });
   if (!spawnPipeProcess(videoProcess_, std::move(videoArgs))) {
     return;
   }
 
-  const size_t frameBytes = frameBufferSize(decodeFormat, decodeW, decodeH);
+  const size_t frameBytes = hdrConverter ? static_cast<std::size_t>(decodeW) * decodeH * 6
+                                         : frameBufferSize(decodeFormat, decodeW, decodeH);
   if (frameBytes == 0) {
     videoProcess_.stop();
     decoderEof_ = true;
@@ -8870,8 +8890,10 @@ void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, 
   }
   int videoFd = videoProcess_.readFd;
   decodersRunning_ = true;
-  videoThread_ = std::thread([this, decodeW, decodeH, decodeFormat, frameBytes, cueStartSeconds, videoFd]() {
+  videoThread_ = std::thread([this, decodeW, decodeH, decodeFormat, frameBytes, cueStartSeconds, videoFd,
+                              hdrConverter]() {
     deckboyReleaseSdlStateAtThreadExit();
+    deckboy::core::hdr::LinearBufferPool linearPool;   // an HDR file's linear copies
     std::uint64_t frameIndex = static_cast<std::uint64_t>(std::floor(cueStartSeconds * frameRate_));
     while (!decoderStop_.load()) {
       while (!decoderStop_.load()) {
@@ -8900,7 +8922,22 @@ void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, 
         decoderEof_ = true;
         break;
       }
-      if (liveRgbaBridge_.load()) {
+      if (hdrConverter) {
+        // 16-bit 4:4:4 in, RGBA out (and the linear copy for an HDR output).
+        const std::vector<std::uint8_t> raw = std::move(frame.pixels);
+        const std::size_t plane = static_cast<std::size_t>(decodeW) * decodeH;
+        const auto* planes = reinterpret_cast<const std::uint16_t*>(raw.data());
+        frame.format = FramePixelFormat::RGBA32;
+        frame.colorspace = SDL_COLORSPACE_SRGB;
+        frame.pixels.assign(plane * 4, 0);
+        std::shared_ptr<std::vector<std::uint16_t>> linear;
+        if (hdrLinearWanted_.load(std::memory_order_relaxed)) {
+          linear = linearPool.take(plane * 4);
+        }
+        hdrConverter->convert(planes, planes + plane, planes + plane * 2, decodeW, decodeW, decodeH,
+                              frame.pixels.data(), decodeW * 4, linear ? linear->data() : nullptr);
+        frame.hdrLinear = std::move(linear);
+      } else if (liveRgbaBridge_.load()) {
         bridgeFrameToRgba(frame);   // see adoptLookWithoutRestart
       }
 
@@ -10334,6 +10371,7 @@ bool MediaEngine::startSrtDecoder(const Cue& cue, const std::string& mediaPath, 
   decodersRunning_ = true;
   videoThread_ = std::thread([this, fd, decodeW, decodeH, frameFormat, frameBytes, hdrP010, toSdr]() {
     deckboyReleaseSdlStateAtThreadExit();
+    deckboy::core::hdr::LinearBufferPool linearPool;   // an HDR feed's linear copies
     deckboy::libav::PipeDemuxer demux;
     if (!demux.open(fd)) {
       decoderEof_ = true;
@@ -10379,7 +10417,7 @@ bool MediaEngine::startSrtDecoder(const Cue& cue, const std::string& mediaPath, 
         // an HDR file's: DecodedFrame::hdrLinear).
         std::shared_ptr<std::vector<std::uint16_t>> linear;
         if (hdrLinearWanted_.load(std::memory_order_relaxed)) {
-          linear = std::make_shared<std::vector<std::uint16_t>>(plane * 4);
+          linear = linearPool.take(plane * 4);
         }
         toSdr->convert(planes, planes + plane, planes + plane * 2, decodeW, decodeW, decodeH,
                        frame.pixels.data(), decodeW * 4, linear ? linear->data() : nullptr);
