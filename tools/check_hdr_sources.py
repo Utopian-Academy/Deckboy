@@ -8,7 +8,8 @@ output's own frame (OUTSNAP) with the correct SDR rendition:
   - the EBU 75% bars placed at the BT.2408 reference white (203 nits)
 
 The correct SDR rendition of reference white is SDR white, so the bars must
-come back as the plain 75% bars (191/0) and everything up to 203 nits on its
+come back as the plain 75% bars (191/0, as near as the clip's 10-bit codes hold
+them: sdr_of) and everything up to 203 nits on its
 BT.1886 curve. Above 203 nits an SDR output has to clip or compress: the
 report says which it did. A measurement, not a gate: it prints a table and
 keeps the clips, snapshots and numbers in build/hdr-sources-*/.
@@ -86,16 +87,43 @@ def ycbcr10(signal_rgb):
     return (round(64 + 876 * y), round(512 + 896 * cb), round(512 + 896 * cr))
 
 
+def sdr_of(codes, transfer):
+    """The SDR rendition of one 10-bit Y'CbCr triple, in full precision.
+
+    What the clip holds is not the bar but the nearest 10-bit codes to it, and on
+    a channel that should be dark that matters: in HLG the cyan bar's own codes
+    (564, 543, 418) are red 16, and one step of Cr either way is red 0 or 27. So
+    the output is held to what is in the file, not to the bar before rounding.
+    """
+    y, cb, cr = (codes[0] - 64) / 876, (codes[1] - 512) / 896, (codes[2] - 512) / 896
+    kr, kg, kb = K2020
+    r, b = y + 2 * (1 - kr) * cr, y + 2 * (1 - kb) * cb
+    e = np.clip([r, (y - kr * r - kb * b) / kg, b], 0, 1)
+    if transfer == "pq":
+        m1, m2, c1, c2, c3 = 2610 / 16384, 2523 / 4096 * 128, 3424 / 4096, 2413 / 4096 * 32, 2392 / 4096 * 32
+        x = e ** (1 / m2)
+        light = 10000.0 * (np.maximum(x - c1, 0) / (c2 - c3 * x)) ** (1 / m1)
+    else:
+        scene = np.where(e <= 0.5, e * e / 3, (np.exp((e - 0.55991073) / 0.17883277) + 0.28466892) / 12)
+        light = 1000.0 * scene * (np.array(K2020) @ scene) ** 0.2
+    out = np.maximum(np.linalg.inv(M709_2020) @ light / REF_WHITE, 0)
+    top = max(out.max(), 1e-9)
+    out = out * rolloff(top) / top
+    return tuple(int(round(255 * v ** (1 / 2.4))) for v in np.clip(out, 0, 1))
+
+
 def make_clip(ffmpeg, path, transfer):
     ps = patches()
     yp = np.zeros((H, W), np.uint16)
     up = np.zeros((H // 2, W // 2), np.uint16)
     vp = np.zeros((H // 2, W // 2), np.uint16)
     cols = 8
-    for i, (_, nits, _) in enumerate(ps):
+    for i, (label, nits, want) in enumerate(ps):
         row, col = divmod(i, cols)
         sig = pq_encode(nits) if transfer == "pq" else hlg_encode_display(nits)
         y, cb, cr = ycbcr10(sig)
+        if label.startswith("bar"):
+            ps[i] = (label, nits, sdr_of((y, cb, cr), transfer))
         x0, x1 = col * W // cols, (col + 1) * W // cols
         y0, y1 = row * H // 2, (row + 1) * H // 2
         yp[y0:y1, x0:x1] = y
@@ -145,7 +173,7 @@ def command(port, line, timeout=20):
         return data.decode().strip()
 
 
-def measure(snap, ps):
+def measure(snap, ps[name]):
     img = np.asarray(Image.open(snap).convert("RGB"), dtype=float)
     h, w, _ = img.shape
     got = []
@@ -214,10 +242,10 @@ def main():
         parser.error("ffmpeg is required")
     (ROOT / "build").mkdir(exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="hdr-sources-", dir=ROOT / "build"))
-    clips, ps = {}, None
+    clips, ps = {}, {}
     for transfer in ("pq", "hlg"):
         path = work / f"ladder-{transfer}.mov"
-        ps = make_clip(ffmpeg, path, transfer)
+        ps[transfer] = make_clip(ffmpeg, path, transfer)
         clips[transfer] = path
     failed = 0
     for renderer in args.renderers.split(","):
@@ -228,9 +256,9 @@ def main():
                 print("   FAIL no snapshot")
                 failed += 1
                 continue
-            got = measure(snap, ps)
+            got = measure(snap, ps[name])
             worst = 0
-            for (label, _, want), have in zip(ps, got):
+            for (label, _, want), have in zip(ps[name], got):
                 err = max(abs(a - b) for a, b in zip(have, want))
                 worst = max(worst, err)
                 print(f"   {label:28s} want {str(want):16s} got {str(have):16s} {'' if err <= 6 else ' <-- ' + str(err)}")
