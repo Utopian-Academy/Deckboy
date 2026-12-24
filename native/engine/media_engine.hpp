@@ -121,6 +121,9 @@ class MediaEngine {
   // converted on one core, ~30 ms a frame (measured 2026-11-12). Decided per
   // CUE, from its own stack, so a cue is opened right at its TAKE.
   void setEffectsOnGpu(bool on);
+  // An HDR output is open: an HDR clip decoded on the CPU carries its
+  // linear-light copy (DecodedFrame::hdrLinear) for it. Told every tick.
+  void setHdrLinearWanted(bool on);
   bool effectsOnGpu() const { return effectsOnGpu_; }
   // Generated sources that can be made on the card (patternMadeOnGpu) are,
   // when every live output can draw them (the app asks each tick, as for the
@@ -2344,6 +2347,7 @@ class MediaEngine {
   bool forcePixelFrames_ = false;
   bool effectsOnGpu_ = false;
   bool sourcesOnGpu_ = false;
+  std::atomic<bool> hdrLinearWanted_ {false};   // setHdrLinearWanted; read by the stream thread too
   std::mutex gpuDeskMutex_;
   std::vector<std::uint8_t> gpuDeskPixels_;
   int gpuDeskW_ = 0, gpuDeskH_ = 0;

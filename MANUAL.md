@@ -1804,6 +1804,10 @@ HDR** (or `OUTPUT HDR ON` for the focused output) gives a window output a linear
   80-500) moves it.
 - HDR video keeps its highlights at their own brightness: 1000 nits in the
   file is 1000 nits sent. The display shows what it can and clips the rest.
+  That holds wherever the video is decoded: on the graphics card (HDR10 on
+  Windows) or by the processor (macOS and Linux, and on Windows HLG video and
+  any clip the card does not decode). A clip with a grade, a key or effects
+  shows its SDR picture on an HDR output, because those work on that picture.
 - **ST 2110** from an HDR output carries HDR: 10-bit 4:2:2 in the output's
   signal, declared in the SDP as `TCS=PQ` or `TCS=HLG`, `colorimetry=BT2100`.
 - **SDI** (a DeckLink on a 10-bit route) carries HDR too, tagged Rec.2020 and
@@ -1864,7 +1868,8 @@ what was sent, the graphic's white lands on exactly the 203-nit code, and the
 stream runs 60 fps at 4K and at 1080p, PQ and HLG. On Windows the conversion
 for the encoder runs on the GPU and the encoder is the machine's hardware HEVC
 10-bit one where there is one (NVENC, Quick Sync, AMF). On macOS and Linux an
-HDR feed is converted to SDR on the way in, as an HDR file is there.
+HDR feed is converted by the processor, as an HDR file is there: an SDR output
+gets the SDR picture and an HDR output the highlights.
 
 The **HDR** row, and `OUTPUT HDR STATUS`, say whether the output is really running HDR (a renderer
 or display that cannot falls back to SDR, with a warning) and the display's own
