@@ -155,21 +155,34 @@ def app_run(exe, port, root, clip, keep, label, extra_env):
         send(port, "LOOP ON")
         send(port, "TAKE")
         time.sleep(3.0)
+        check(send(port, "LIVEUPSCALE ON").startswith("OK"), "%s: LIVEUPSCALE ON is accepted" % label)
+        # PLAYING, so new frames are upscaled and timed on the card (a paused
+        # frame is drawn from the cache and never timed again).
+        send(port, "PLAY")
+        time.sleep(2.5)
+        playing = send(port, "LIVEUPSCALE STATUS")
+        print("      playing: " + playing.strip())
+        if field(playing, "state") == "upscaling":
+            gpu_ms = float(field(playing, "gpu_ms", "0"))
+            frame_ms = float(field(playing, "frame_ms", "0"))
+            check(gpu_ms > 0.0, "%s: the upscale's cost on the card is measured while it plays (%.2f ms)" %
+                  (label, gpu_ms), playing)
+            check(0.0 < gpu_ms < frame_ms * 0.5, "%s: and it is within the budget, half of a %.1f ms frame" %
+                  (label, frame_ms), playing)
         send(port, "PAUSE")
         time.sleep(1.0)
-        off_png = outsnap(port, os.path.join(keep, "app-%s-off.bmp" % label))
-        check(off_png is not None, "%s: OUTSNAP with the row off" % label)
-        check(send(port, "LIVEUPSCALE ON").startswith("OK"), "%s: LIVEUPSCALE ON is accepted" % label)
-        time.sleep(1.5)
         status = send(port, "LIVEUPSCALE STATUS")
         print("      " + status.strip())
         on_png = outsnap(port, os.path.join(keep, "app-%s-on.bmp" % label))
         check(on_png is not None, "%s: OUTSNAP with the row on" % label)
+        # The same paused frame with the row off, to compare like with like.
+        check(send(port, "LIVEUPSCALE OFF").startswith("OK"), "%s: LIVEUPSCALE OFF is accepted" % label)
+        time.sleep(1.0)
+        off_png = outsnap(port, os.path.join(keep, "app-%s-off.bmp" % label))
+        check(off_png is not None, "%s: OUTSNAP with the row off" % label)
         if off_png and on_png:
             off_ppm = to_ppm(off_png, os.path.join(root, "%s-off.ppm" % label))
             on_ppm = to_ppm(on_png, os.path.join(root, "%s-on.ppm" % label))
-        check(send(port, "LIVEUPSCALE OFF").startswith("OK"), "%s: LIVEUPSCALE OFF is accepted" % label)
-        time.sleep(0.5)
         check("live_upscale=off" in send(port, "LIVEUPSCALE STATUS"), "%s: and the row is off again" % label)
     finally:
         try:
