@@ -562,8 +562,12 @@ std::unique_ptr<AudioPluginInstance> openAudioPlugin(const std::string& id,
 struct PluginOpener::Impl {
   struct Job {
     PluginOpener::Status status = PluginOpener::Status::Idle;
+    // A probe can give a ready instance back while another caller is opening
+    // the same key. Keep the in-flight job until its own worker completes.
+    bool opening = false;
     std::unique_ptr<AudioPluginInstance> ready;
-    std::chrono::steady_clock::time_point started {};   // or, once ready, since when
+    std::chrono::steady_clock::time_point started {};
+    std::chrono::steady_clock::time_point readySince {};
     bool told = false;
     std::string id;
   };
@@ -596,6 +600,7 @@ PluginOpener::Status PluginOpener::request(const std::string& id, double rate, i
     Impl::Job& job = m.jobs[k];
     if (job.status != Status::Idle) return job.status;
     job.status = Status::Opening;
+    job.opening = true;
     job.started = std::chrono::steady_clock::now();
     job.id = id;
     job.told = false;
@@ -614,10 +619,18 @@ PluginOpener::Status PluginOpener::request(const std::string& id, double rate, i
     }
     {
       std::lock_guard<std::mutex> lock(m.mutex);
-      Impl::Job& job = m.jobs[k];
-      job.status = opened ? Status::Ready : Status::Failed;
-      job.ready = std::move(opened);
-      job.started = std::chrono::steady_clock::now();
+      const auto it = m.jobs.find(k);
+      if (it != m.jobs.end() && it->second.opening) {
+        Impl::Job& job = it->second;
+        job.opening = false;
+        // If the probe has returned another good instance, keep it. A spare
+        // from this open is destroyed only after we have left the mutex.
+        if (!job.ready) {
+          job.status = opened ? Status::Ready : Status::Failed;
+          job.ready = std::move(opened);
+          job.readySince = std::chrono::steady_clock::now();
+        }
+      }
     }
     m.finished.fetch_add(1);
 #if defined(_WIN32)
@@ -642,7 +655,11 @@ std::unique_ptr<AudioPluginInstance> PluginOpener::take(const std::string& id, d
   const auto it = m.jobs.find(Impl::key(id, rate, block));
   if (it == m.jobs.end() || it->second.status != Status::Ready) return nullptr;
   std::unique_ptr<AudioPluginInstance> out = std::move(it->second.ready);
-  m.jobs.erase(it);   // taken: the next one asked for is opened afresh
+  if (it->second.opening) {
+    it->second.status = Status::Opening;
+  } else {
+    m.jobs.erase(it);   // taken: the next one asked for is opened afresh
+  }
   return out;
 }
 
@@ -653,12 +670,12 @@ void PluginOpener::giveBack(const std::string& id, double rate, int block, std::
   {
     std::lock_guard<std::mutex> lock(m.mutex);
     Impl::Job& job = m.jobs[Impl::key(id, rate, block)];
-    if (job.status == Status::Ready && job.ready) {
+    if (job.ready) {
       spare = std::move(instance);   // one is kept; this one closes, outside the lock
     } else {
       job.status = Status::Ready;
       job.ready = std::move(instance);
-      job.started = std::chrono::steady_clock::now();
+      job.readySince = std::chrono::steady_clock::now();
     }
   }
 }
@@ -697,10 +714,15 @@ void PluginOpener::closeUnclaimed(double seconds) {
   {
     std::lock_guard<std::mutex> lock(m.mutex);
     for (auto it = m.jobs.begin(); it != m.jobs.end();) {
-      const Impl::Job& job = it->second;
-      if (job.status == Status::Ready && std::chrono::duration<double>(std::chrono::steady_clock::now() - job.started).count() > seconds) {
-        closing.push_back(std::move(it->second.ready));
-        it = m.jobs.erase(it);
+      Impl::Job& job = it->second;
+      if (job.status == Status::Ready && std::chrono::duration<double>(std::chrono::steady_clock::now() - job.readySince).count() > seconds) {
+        closing.push_back(std::move(job.ready));
+        if (job.opening) {
+          job.status = Status::Opening;
+          ++it;
+        } else {
+          it = m.jobs.erase(it);
+        }
       } else {
         ++it;
       }

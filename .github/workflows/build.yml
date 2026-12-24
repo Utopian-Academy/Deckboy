@@ -621,6 +621,10 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_tracker_knobs.py --exe ./build/Deckboy
 
+      - name: Plugin opener concurrency and cache lifetime
+        if: matrix.features == 'all'
+        run: python3 tools/check_plugin_opener_race.py
+
       - name: VST3 teardown lifecycle ordering
         if: matrix.features == 'all'
         run: python3 tools/check_vst3_teardown.py
