@@ -5440,30 +5440,32 @@
   bool findCueToken(const std::string& token, int direction = 1, bool triggerJump = false) {
     normalizeProject(project_);
     Deck& deck = focusedDeckMutable();
-    if (deck.cues.empty()) {
-      triggerToast("find: empty deck");
-      return false;
-    }
     std::string trimmed = trim(token);
     if (trimmed.empty()) {
       triggerToast("find: enter cue id/number/name");
       return false;
     }
 
-    bool tokenChanged = toUpper(trimmed) != toUpper(lastCueFindToken_) ||
-      lastCueFindDeckIndex_ != project_.focusedDeckIndex || lastCueFindMatches_.empty();
-    if (tokenChanged) {
+    // FINDNEXT and FINDTAKE can arrive after any edit, including an Undo,
+    // a rename or an import from a watched folder. The last matches were
+    // row numbers, not promises that those rows still name the same cues.
+    // Resolve the explicit search again before indexing or firing a cue.
+    // Keep cycling in the same order if the result set has not changed.
+    auto currentMatches = deck.cues.empty() ? std::vector<int>{} : cueFindMatches(deck, trimmed);
+    const bool searchChanged = toUpper(trimmed) != toUpper(lastCueFindToken_) ||
+      lastCueFindDeckIndex_ != project_.focusedDeckIndex || currentMatches != lastCueFindMatches_;
+    if (searchChanged) {
       lastCueFindToken_ = trimmed;
       lastCueFindDeckIndex_ = project_.focusedDeckIndex;
-      lastCueFindMatches_ = cueFindMatches(deck, trimmed);
+      lastCueFindMatches_ = std::move(currentMatches);
       lastCueFindCursor_ = -1;
     }
     if (lastCueFindMatches_.empty()) {
-      triggerToast("find: none");
+      triggerToast(deck.cues.empty() ? "find: empty deck" : "find: none");
       return false;
     }
 
-    if (lastCueFindCursor_ < 0 || tokenChanged) {
+    if (lastCueFindCursor_ < 0 || searchChanged) {
       lastCueFindCursor_ = direction < 0
         ? static_cast<int>(lastCueFindMatches_.size()) - 1
         : 0;

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed: FIND, FINDNEXT and FINDTAKE resolve their matches against the current playlist, not stale row numbers left after an edit. A deleted or renamed search hit cannot take a different cue or index past the end of the list; FINDTAKE with no match answers with an error.
+
 - Fixed: a watched folder now follows its own playlist when another playlist is removed. Previously undone arrivals do not reappear, and a newly opened show starts its own watch history even when it watches the same folder as the last show.
 
 - Fixed: in-points, loops and frame seeks in the in-process decoder use the file's time origin. Clips such as broadcast transport streams that begin at a nonzero timestamp no longer play the previous picture or untrimmed sound.
