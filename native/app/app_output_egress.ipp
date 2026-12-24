@@ -111,16 +111,27 @@
     std::thread([path]() {
       deckboyReleaseSdlStateAtThreadExit();
       std::error_code ec;
-      if (!fs::exists(path, ec) || fs::file_size(path, ec) == 0) {
-        return;
-      }
       const fs::path src(path);
+      const auto originalSize = fs::file_size(src, ec);
+      if (ec || originalSize == 0) return;
+      const auto originalTime = fs::last_write_time(src, ec);
+      if (ec) return;
+      // Each rewrite has its own temporary sibling. A second take or a
+      // previous failed rename must not reuse a still-running rewrite's file.
+      static std::atomic<std::uint64_t> remuxSerial {0};
+      const auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
       const fs::path tmp = fs::path(src).replace_extension(
-        ".remux" + src.extension().string());
+        ".remux-" + std::to_string(stamp) + "-" + std::to_string(remuxSerial.fetch_add(1, std::memory_order_relaxed)) +
+        src.extension().string());
       const std::vector<std::string> args {
         "ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin",
         "-y", "-i", path,
-        "-c", "copy",
+        // Automatic selection can discard sound tracks. Copy every video,
+        // sound and subtitle stream explicitly. The MP4/MOV muxer regenerates
+        // its tmcd track from the copied video timecode metadata; mapping
+        // the old data track itself fails on MP4 ("codec none").
+        "-map", "0:v?", "-map", "0:a?", "-map", "0:s?",
+        "-map_metadata", "0", "-c", "copy",
         // Index at the FRONT, which is what makes the file seek instantly and
         // is the whole point of the rewrite.
         "-movflags", "+faststart",
@@ -130,16 +141,29 @@
         fs::remove(tmp, ec);
         return;   // keep the fragmented original; it is still playable
       }
-      if (!fs::exists(tmp, ec) || fs::file_size(tmp, ec) == 0) {
+      const auto rewrittenSize = fs::file_size(tmp, ec);
+      if (ec || rewrittenSize == 0 || !fs::is_regular_file(tmp, ec) || ec) {
         fs::remove(tmp, ec);
         return;
       }
-      fs::remove(src, ec);
-      fs::rename(tmp, src, ec);
-      if (ec) {
-        // Rename failed (AV scanner, permissions): leave both rather than lose
-        // the take.
+      // A take changed or removed while rewriting is not ours to replace.
+      // Keep the finished rewrite beside it so the operator can recover it.
+      const auto currentSize = fs::file_size(src, ec);
+      if (ec || currentSize != originalSize) {
+        SDL_Log("record: original changed while rewriting; completed copy kept at %s", tmp.string().c_str());
         return;
+      }
+      const auto currentTime = fs::last_write_time(src, ec);
+      if (ec || currentTime != originalTime) {
+        SDL_Log("record: original changed while rewriting; completed copy kept at %s", tmp.string().c_str());
+        return;
+      }
+      // NEVER remove the original first: a rename can fail independently
+      // after a successful remove (lock, permission or media error).
+      // The same-directory rename either replaces the whole file or keeps both.
+      if (!deckboy::core::replacePreparedFileAtomically(tmp, src, 4)) {
+        SDL_Log("record: could not install completed rewrite; original kept at %s and copy kept at %s",
+                path.c_str(), tmp.string().c_str());
       }
     }).detach();
   }
@@ -904,17 +928,24 @@
     // to carry. A ProRes or DNxHR essence in an .mp4 wrapper is the kind of
     // file an edit suite bounces, and the default URL says .mp4 for everything.
     ext = recordingContainerExtension();
-    std::time_t now = std::time(nullptr);
+    const auto now = std::chrono::system_clock::now();
+    const std::time_t seconds = std::chrono::system_clock::to_time_t(now);
     char stamp[32] = "";
-    if (std::tm* lt = std::localtime(&now)) {
+    if (std::tm* lt = std::localtime(&seconds)) {
       std::strftime(stamp, sizeof(stamp), "%Y%m%d-%H%M%S", lt);
     }
+    // The encoder can restart or segment twice in one second. Even before
+    // the first file appears on disk, never hand it the same destination.
+    const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count() % 1000;
+    static std::atomic<std::uint64_t> recordingSerial {0};
+    const auto serial = recordingSerial.fetch_add(1, std::memory_order_relaxed);
     fs::create_directories(dir, ec);
     // Remembered so the UI can report the size of the file actually being
     // written. Mutable because the args builder is const; the alternative was
     // recomputing the timestamp for display, which would drift from the real
     // filename.
-    lastRecordingPath_ = (dir / (stem.string() + "_" + stamp + ext)).string();
+    lastRecordingPath_ = (dir / (stem.string() + "_" + stamp + "-" + std::to_string(ms) +
+                                 "-" + std::to_string(serial) + ext)).string();
     return lastRecordingPath_;
   }
 
@@ -1047,6 +1078,9 @@
       // reads those buffers directly.
       "-f", audioInputPath.empty() ? "lavfi" : "s16le"
     };
+    // Even a collision with a recording from a different Deckboy process
+    // must never overwrite an existing file.
+    if (toFile) args.insert(args.begin() + 1, "-n");
     // ffmpeg 9.1 refuses -thread_queue_size on an input and bounds that queue
     // itself; with it there every stream and recording failed to start.
     dropInputThreadQueueIfRefused(args);

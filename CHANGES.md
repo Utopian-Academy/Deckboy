@@ -72,6 +72,7 @@
 
 ### The desk
 - Recordings no longer stall at the start with ffmpeg 6.1, the version Ubuntu 24.04 installs: every take there was an empty file.
+- Fixed: **the recording stays put if its post-take rewrite cannot be installed.** The finished copy is renamed over the original without deleting it first, keeps every picture and sound track and the recording timecode, and stays beside the recording if the original changed or is locked. Rapid take restarts get distinct names and refuse to overwrite existing files.
 - A clip in Motion JPEG converts its colours with one scaler for the whole clip, not a new one for every frame.
 - Fixed: **Undo leaves the faders where they are.** Ctrl+Z after renaming a cue also put the crossfader, the decks' EQ and KILLs, a playlist's level, the master volume and the dimmer back where they stood at the rename, on air. Moving a fader is not an edit, and Undo no longer touches one.
 - Fixed: in Lao, Persian and Sorani, IMPORT, SOURCE, PATTERN and CLEAR in the bottom bar were cut to English letters ("I...", "P..."). They read whole, in the desk's language.

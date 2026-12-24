@@ -12,6 +12,7 @@
 //   deckboy-media-encode-check --cube pq|hlg OUT                  the table
 //   deckboy-media-encode-check --verify PROBE SETTINGS LUT RESULTPROBE
 
+#include "core/atomic_file.hpp"
 #include "core/file_look.hpp"
 #include "core/media_encode.hpp"
 
@@ -139,6 +140,37 @@ int checks() {
     check(!easier(uhd, format("h265"), format("h265"), plan(uhd, format("h265")), 0.5), "nor a format named by hand");
     check(has(joined(plan(clip(), play)), "-tune fastdecode") && !has(joined(plan(clip(), goal("small"))), "fastdecode"),
           "and it is made to decode fast");
+  }
+
+  std::puts("a completed recording's safe replacement:");
+  {
+    namespace fs = dbfs;
+    std::error_code ec;
+    const auto tmp = fs::temp_directory_path(ec);
+    const auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
+    const fs::path dir = tmp / ("deckboy-safe-remux-check-" + std::to_string(stamp));
+    const bool made = !ec && fs::create_directory(dir, ec) && !ec;
+    check(made, "a private test directory is ready");
+    if (made) {
+      const fs::path original = dir / "recording.mov";
+      const fs::path staged = dir / "recording.remux.mov";
+      { std::ofstream out(original, std::ios::binary); out << "original take"; }
+      using deckboy::core::replacePreparedFileAtomically;
+      check(!replacePreparedFileAtomically(staged, original), "a missing prepared copy cannot replace the take");
+      check(read(original.string().c_str()) == "original take", "the failed rename leaves the original intact");
+      { std::ofstream out(staged, std::ios::binary); out << "complete rewritten take"; }
+      const fs::path obstructed = dir / "blocked.mov";
+      fs::create_directory(obstructed, ec);
+      { std::ofstream out(obstructed / "keep.txt"); out << "keep"; }
+      check(!replacePreparedFileAtomically(staged, obstructed), "a destination that cannot be replaced reports failure");
+      check(read(staged.string().c_str()) == "complete rewritten take" &&
+            read((obstructed / "keep.txt").string().c_str()) == "keep",
+            "a failed install keeps the completed rewrite and existing destination");
+      check(replacePreparedFileAtomically(staged, original), "a completed rewrite can replace the original atomically");
+      check(read(original.string().c_str()) == "complete rewritten take" && !fs::exists(staged, ec),
+            "the final recording is the whole rewritten file");
+      fs::remove_all(dir, ec);
+    }
   }
 
   std::puts("a drive that does not answer:");
