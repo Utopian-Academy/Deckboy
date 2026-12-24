@@ -2436,6 +2436,12 @@ private:
   void serviceLoopSeam();
   double rawPlayingPosition() const;
 
+  // A 60 fps HDR clip shown at half its rate because it was behind (update()).
+  std::atomic<bool> hdrHalfRate_ {false};
+  std::atomic<bool> hdrOnPipe_ {false};   // the clip is converted on the ffmpeg pipe
+  double hdrBehindFor_ = 0.0;
+  std::chrono::steady_clock::time_point hdrBehindAt_ {};
+
   // -- State: in-process decode (libav) ----------------------------------------
 #if DECKBOY_INPROC_DECODE
   std::unique_ptr<deckboy::libav::VideoPipeline> videoPipeline_;

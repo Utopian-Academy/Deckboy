@@ -494,6 +494,9 @@ struct VideoPipeline::Impl {
   // the card. One after the other, the two together took a 4K clip past its
   // frame's time on a laptop, though neither did alone.
   std::deque<std::future<DecodedFrame>> ahead;
+  std::atomic<bool> halfRate {false};      // see VideoPipeline::setHalfRate
+  std::atomic<bool> convertsHdr {false};   // an HDR frame has been converted here
+  bool letGo = false;                      // the last frame was let go for it
   bool mayRunAhead = false;   // nextFrame() is asking: a seek or a loop wants its frame now
   bool ranAhead = false;      // the frame just decoded went to `ahead`
   AVFrame* downloads[4] = {};   // what comes off the card, into the same memory again
@@ -1050,6 +1053,7 @@ struct VideoPipeline::Impl {
     }
     out.format = FramePixelFormat::RGBA32;
     out.colorspace = SDL_COLORSPACE_SRGB;
+    convertsHdr.store(true, std::memory_order_relaxed);
     out.pixelHome = hdrPixels;
     out.pixels = hdrPixels->take(plane * 4);
     // FOR AN HDR OUTPUT, the highlights too: the same pass also writes the
@@ -1163,6 +1167,13 @@ struct VideoPipeline::Impl {
     const bool hdrSource = frame->color_trc == AVCOL_TRC_SMPTE2084 ||
                            frame->color_trc == AVCOL_TRC_ARIB_STD_B67;
     [[maybe_unused]] const bool sdlHandlesHdr = frame->color_trc == AVCOL_TRC_SMPTE2084;  // D3D11 only, below
+    // Only a frame with a time of its own: the picture after it goes by that,
+    // where one without would take this one's place and the clip would run slow.
+    if (hdrSource && halfRate.load(std::memory_order_relaxed) && convertsHdr.load(std::memory_order_relaxed) &&
+        frame->best_effort_timestamp != AV_NOPTS_VALUE) {
+      letGo = !letGo;
+      if (letGo) return false;
+    }
 
 #ifdef _WIN32
     // Zero-copy needs a surface layout the compositor can wrap as an SDL
@@ -2194,6 +2205,9 @@ bool AudioPipeline::open(const AudioOpenParams& params) {
   impl_->params = params;
   return impl_->open();
 }
+
+void VideoPipeline::setHalfRate(bool enabled) { impl_->halfRate.store(enabled, std::memory_order_relaxed); }
+bool VideoPipeline::convertsHdr() const { return impl_->convertsHdr.load(std::memory_order_relaxed); }
 
 int AudioPipeline::read(std::int16_t* out, int maxSamples) {
   if (maxSamples <= 0) {

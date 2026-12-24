@@ -4,6 +4,8 @@
 
 - Better: 4K HDR clips play at more of their frame rate where they are turned into SDR on the processor (every phone HLG clip): the next frame is decoded and brought off the graphics card while the one before it is converted, instead of in turn, and the big buffers are used again rather than made new for each frame.
 
+- Better: a 60 fps HDR clip that the computer cannot convert whole settles on every second frame, an even 30, instead of whichever frames were ready. On a 30 Hz output nothing is lost by it.
+
 - Better: a clip being converted on the processor (H.264, H.265, ProRes and the rest) keeps to half of the processor while a deck plays, and has all of it again when the deck stops. At a low priority alone it still cost a laptop's output frames.
 
 - Fixed: reverse/bounce copies and scratch copies preserve the original picture's matrix and video range. A 709 clip no longer gets 601 colours by mistake, a same-sized limited-range 601 clip no longer loses its dark levels, and the JPEG scaler is reused rather than rebuilt for each frame.

@@ -641,6 +641,7 @@ void MediaEngine::loadCue(const Cue* cue, bool autoplay, double transitionSecond
   // inside the played range so a stale offset can never start beyond the end.
   const double startOffset =
     duration_ > 0.02 ? std::clamp(requestedStartOffset, 0.0, std::max(0.0, duration_ - 0.01)) : 0.0;
+  hdrHalfRate_.store(false);   // a take tries the clip's whole rate again; a loop or a seek does not
   startDecoderThreads(*cue, cueInPointSeconds_ + startOffset, startOffset);
   state_ = autoplay ? TransportState::Playing : TransportState::Paused;
   playbackClockStart_ = std::chrono::steady_clock::now();
@@ -2050,6 +2051,38 @@ void MediaEngine::update() {
   // (see syncActiveCueSnapshot). A no-op for a frame already in RGBA.
   if (advancedDisplayFrame && displayFrame_ && liveRgbaBridge_.load()) {
     bridgeFrameToRgba(*displayFrame_);
+  }
+
+  // ── A 60 FPS HDR CLIP THIS COMPUTER CANNOT CONVERT WHOLE ─────────────────
+  //
+  // It showed whichever frames were ready: 20 to 25 a second at uneven steps,
+  // the worst way to miss, and on a 30 Hz output runs of missed frames for a
+  // clip that only had to give every second one. So once it has been behind for
+  // half a second of the last few, every second frame is let go before the
+  // costly part, until the next take: an even 30.
+  if (state_ == TransportState::Playing && decodersRunning_ && !videoPrimePending_ && !hdrHalfRate_.load() &&
+      !decoderEof_.load() && displayFrame_ && frameRate_ >= 45.0) {
+    bool behind = displayFrame_->index + 3 < targetFrame;
+    if (behind) {
+      std::lock_guard<std::mutex> lock(frameMutex_);
+      behind = frameQueue_.empty();
+    }
+    const auto now = std::chrono::steady_clock::now();
+    const double step = std::clamp(std::chrono::duration<double>(now - hdrBehindAt_).count(), 0.0, 0.1);
+    hdrBehindAt_ = now;
+    hdrBehindFor_ = std::max(0.0, hdrBehindFor_ + (behind ? step : -0.25 * step));
+    bool converts = hdrOnPipe_.load();
+#if DECKBOY_INPROC_DECODE
+    converts = converts || (videoPipeline_ && videoPipeline_->convertsHdr());
+#endif
+    if (hdrBehindFor_ > 0.5 && converts) {
+      hdrHalfRate_.store(true);
+#if DECKBOY_INPROC_DECODE
+      if (videoPipeline_) videoPipeline_->setHalfRate(true);
+#endif
+      std::cerr << "HDR clip at " << frameRate_ << " fps is more than this computer converts: every second frame from here"
+                << std::endl;
+    }
   }
 
   // ── DID THE PICTURE STALL? ───────────────────────────────────────────────
@@ -8679,6 +8712,8 @@ bool MediaEngine::buildSourceCapturePlan(const Cue& cue, int w, int h,
 //   - Unknown dimensions: ffprobe is called first (only for non-ingested cues)
 // ---------------------------------------------------------------------------
 void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, double cueStartSeconds) {
+  hdrOnPipe_.store(false);
+  hdrBehindFor_ = 0.0;
   // A new decode is a new timeline: no pass to wrap until the in-process
   // decoders set one (startInprocDecoders), and frame 0 is index 0 again.
   loopPassSeconds_ = 0.0;
@@ -8882,6 +8917,7 @@ void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, 
       source.transfer = transfer == 1 ? deckboy::core::hdr::Transfer::Pq : deckboy::core::hdr::Transfer::Hlg;
       source.bitDepth = 10;
       hdrConverter = std::make_shared<deckboy::core::hdr::Converter>(source);
+      hdrOnPipe_.store(true);
     }
   }
 #endif
@@ -8960,6 +8996,10 @@ void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, 
         hdrAhead.clear();
         decoderEof_ = true;
         break;
+      }
+      if (hdrConverter && hdrHalfRate_.load() && (frame.index & 1) != 0) {
+        --hdrRead;   // read, and let go: see hdrHalfRate_ in update()
+        continue;
       }
       if (hdrConverter) {
         // 4:2:0 or 16-bit 4:4:4 in, RGBA out (and the linear copy for an HDR output).
@@ -10749,6 +10789,7 @@ bool MediaEngine::finishInprocDecoders(const Cue& cue, const std::string& mediaP
   if (wantVideo) {
     videoPipeline_ = std::move(openedVideo);
     videoPipeline_->setHdrLinear(hdrLinearWanted_.load());
+    videoPipeline_->setHalfRate(hdrHalfRate_.load());
     activeDecodeDevice_ = videoPipeline_->device();
     activeDecodeName_ = videoPipeline_->hardwareDecodeName();
     activeDecodeZeroCopy_ = videoPipeline_->zeroCopyActive();

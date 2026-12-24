@@ -2366,6 +2366,9 @@ BT.2408) becomes SDR white, brighter highlights ease into white instead of
 clipping, and BT.2020 colours are converted to BT.709. 75% colour bars made in
 HDR come out as ordinary 75% bars.
 
+That conversion is heavy at 4K. A 60 fps HDR clip the computer cannot convert
+whole settles on every second frame, an even 30, until it is taken again.
+
 **An HDR output** sends the display HDR. **Settings > Video Outputs > Screen >
 HDR** (or `OUTPUT HDR ON` for the focused output) gives a window output a linear, floating-point picture and an HDR
 (scRGB) connection to its screen:

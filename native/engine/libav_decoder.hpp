@@ -167,6 +167,11 @@ class VideoPipeline {
   // While true, an HDR (PQ/HLG) frame converted on the CPU also carries its
   // linear-light copy (DecodedFrame::hdrLinear) for an HDR output. Any thread.
   void setHdrLinear(bool enabled);
+  // While true, every second HDR frame is let go before it is brought off the
+  // card and converted: for a 60 fps clip this computer cannot convert whole.
+  // Any thread. convertsHdr() says whether there is anything to save.
+  void setHalfRate(bool enabled);
+  bool convertsHdr() const;
 
   void close();
 
