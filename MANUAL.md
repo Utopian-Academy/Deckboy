@@ -657,6 +657,45 @@ Companion: `DIRECTION [FORWARD|REVERSE|BOUNCE|STATUS]` on the selected cue.
 STATUS answers with the direction, whether the copy is `ready`, `making` or
 `missing`, its length, the trim and the copy's file.
 
+### Live upscale: the graphics card's own upscaler
+
+A video cue's **live upscale** row sends the picture through the graphics
+card's own video upscaler as it plays, whenever an output draws it bigger than
+its own size: a 720p clip on a 1080p or 4K screen, or a clip scaled up with
+the cue's geometry. Nothing is made in advance and no file changes. Deckboy
+asks for the upscaler that web browsers use for online video:
+
+- **NVIDIA** RTX graphics cards (RTX 20 series and later): RTX Video Super
+  Resolution. It must be turned on in the **NVIDIA app**: System > Video >
+  RTX Video Enhancements > **Video Super Resolution**.
+- **Intel** graphics (Xe and later): Intel's video super resolution.
+
+On Windows, with the Direct3D 11 renderer. Other graphics cards, macOS and
+Linux have no upscaler Deckboy can ask for: there the cue plays as before, and
+the row says so.
+
+The row says what the output is doing:
+
+| Row says | What it means |
+|----------|---------------|
+| `on: RTX x2.0`, `on: Intel x1.5` | Upscaling, and by how much |
+| `on: not needed` | The output draws the clip at its own size or smaller |
+| `on: see NVIDIA app` | The card took the request but did nothing: turn on Video Super Resolution in the NVIDIA app, then switch the row off and on |
+| `on: not offered` | This card or computer has no upscaler Deckboy can ask for |
+| `on: not with effects` | The cue has effects; they win |
+| `on: 8-bit SDR only` | A 10-bit or HDR clip plays as before |
+| `on: too slow here` | Upscaling took more than half of a frame's time on this graphics card, so the clip plays without it until its next take. It never comes back by itself while the clip is on air. Switching the row off and on tries again at once |
+| `on: failed` | The card refused a frame; the cue plays as before |
+| `on` | No output is showing the cue now |
+
+When you switch the row on, Deckboy scales a test picture with the upscaler
+off and on and checks that the two differ. A driver can take the request and
+do nothing, and this is how Deckboy knows.
+
+Companion: `LIVEUPSCALE [ON|OFF|STATUS|PROBE]` on the selected cue. STATUS
+answers with what the output is doing, the card and whether its upscaler
+changed the test picture. PROBE asks the card again.
+
 ### Lock to screen
 
 A clip a hair off the screen's rate (59.94 fps on a 60 Hz screen, 60 on 59.94,

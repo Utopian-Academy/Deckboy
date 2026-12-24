@@ -1253,6 +1253,9 @@ class MediaEngine {
                                     int fallbackWidth, int fallbackHeight);
 
   // Current visual fade gain (0–1) factoring in fade-in and fade-out curves.
+  // When the cue on this playlist was taken: a new value at every take, the
+  // same through loops and repeats (what "until the next take" is judged by).
+  std::chrono::steady_clock::time_point cueTakenAt() const { return cueTakenAt_; }
   double currentVisualFadeGain() const {
     return visualFadeGainAt(fadeRidePositionSeconds());
   }

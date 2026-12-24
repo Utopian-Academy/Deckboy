@@ -6264,3 +6264,25 @@ your colours	jūsų spalvos
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Spalvų rinkinys: klubas, ledas, saulėlydis, rūgštis, mono, saldainis arba jūsų, parinktos po vieną žemiau
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Kas praskrenda: viskas, formos, šviesos, žaislai arba tik jūsų pačių vaizdas, logotipas ir modeliai
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Kur rodomas jūsų vaizdas: savo plokštėse, paskui ir kubų ekranuose, žibintų stikluose bei juostose
+on: failed	įj.: nepavyko
+live upscale	tiesioginis didinimas
+on: {1} x{2}	įj.: {1} x{2}
+on: not needed	įj.: nereikia
+on: not offered	įj.: nesiūloma
+Live upscale: {1}	Tiesioginis didinimas: {1}
+on: 8-bit SDR only	įj.: tik 8-bit SDR
+on: see NVIDIA app	įj.: žr. NVIDIA programėlę
+on: not with effects	įj.: ne su efektais
+the driver refused {1}	tvarkyklė atmetė {1}
+ON, OFF, STATUS or PROBE	ON, OFF, STATUS arba PROBE
+Intel video super resolution	Intel vaizdo superraiška
+needs the Direct3D 11 renderer	reikia Direct3D 11 atvaizdavimo modulio
+live upscale: video file cues only	tiesioginis didinimas: tik vaizdo failų ženklams
+no output is open to ask its graphics card	neatidaryta jokia išvestis, kurios grafikos kortelės būtų galima paklausti
+the picture did not change: Intel's upscaler needs Xe graphics or later	vaizdas nepasikeitė: Intel didinimo funkcijai reikia Xe ar naujesnės grafikos
+not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Windows	šiame kompiuteryje nesiūloma: Deckboy klausia NVIDIA ir Intel grafikos kortelių sistemoje Windows
+this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	ši grafikos kortelė nesiūlo didinimo funkcijos, kurios Deckboy galėtų paprašyti (jis klausia NVIDIA ir Intel kortelių)
+the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	vaizdas nepasikeitė: įjunk Video Super Resolution NVIDIA programėlėje (System > Video). Reikia RTX grafikos kortelės
+Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Pieštas didesnis nei savo dydis, vaizdas grojant eina per pačios grafikos kortelės didinimo funkciją: NVIDIA RTX Video Super Resolution arba Intel, sistemoje Windows. 8-bit SDR vaizdas be efektų
+on: too slow here	įjungta: čia per lėtai
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} iki kito paleidimo groja be tiesioginio didinimo: per lėta šiai vaizdo plokštei

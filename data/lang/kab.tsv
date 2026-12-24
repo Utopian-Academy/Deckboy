@@ -6473,3 +6473,25 @@ your colours	initen-ik
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Agraw n yiniten: kelleb, adfel, tafukt teɣli, asid, yiwen n yini, tikarmusin, neɣ inek, yettwafernen yiwen yiwen ddaw-a
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Acu i yettafgen: kullec, talɣiwin, tafatin, imsuraren, neɣ ala tugna-k, ulugu-k d yimudam-ik
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Anida i d-tettban tugna-k: ɣef yigalisen-ines, syin ɣef yigdilen n yigumbas, iẓuran n lfenarat akked tiseɣwan
+live upscale	asemɣer s tidet
+Live upscale: {1}	Asemɣer s tidet: {1}
+the driver refused {1}	amenhal yugi {1}
+ON, OFF, STATUS or PROBE	ON, OFF, STATUS neɣ PROBE
+Intel video super resolution	Tabadut tameqqrant n tvidyut n Intel
+needs the Direct3D 11 renderer	yeḥwaǧ amaswaɣ n tugna Direct3D 11
+live upscale: video file cues only	asemɣer s tidet: kan cue n ufaylu n tvidyut
+no output is open to ask its graphics card	ulac tuffɣa yeldin akken ad nesteqsi takarḍa-ines n tugniwin
+the picture did not change: Intel's upscaler needs Xe graphics or later	tugna ur tbeddel ara: amsemɣer n Intel yeḥwaǧ tugniwin Xe neɣ tid d-yusan sakin
+not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Windows	ur yettwasumer ara deg uselkim-agi: Deckboy yesteqsay tikarḍiwin n tugniwin NVIDIA d Intel deg Windows
+this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	takarḍa-agi n tugniwin ur d-tettak ara amsemɣer i yezmer ad yessuter Deckboy (yesteqsay tikarḍiwin NVIDIA d Intel)
+the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	tugna ur tbeddel ara: rmed Video Super Resolution deg usnas NVIDIA (Anagraw > Tavidyut). Yeḥwaǧ takarḍa n tugniwin RTX
+Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Ma tettwasuneɣ ugar n tiddi-ines, tugna tɛeddi s umsemɣer n tkarḍa n tugniwin mi ara tettwaurar: RTX Video Super Resolution n NVIDIA neɣ win n Intel, deg Windows. Tavidyut 8-bit SDR war isemda
+on: {1} x{2}	yermed: {1} x{2}
+on: not offered	yermed: ulac-it
+on: not needed	yermed: ur yettwasra ara
+on: see NVIDIA app	yermed: wali asnas NVIDIA
+on: not with effects	yermed: mačči akked yisemda
+on: 8-bit SDR only	yermed: 8-bit SDR kan
+on: failed	yermed: yecceḍ
+on: too slow here	yermed: ẓẓay aṭas dagi
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} yetturar war asemɣer s tidet alamma yettwasenker tikkelt-nniḍen: ẓẓay aṭas i tkarḍa-a n udlif

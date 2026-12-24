@@ -6532,3 +6532,25 @@ your colours	rengên te
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Koma rengan: klûb, cemed, rojava, asîd, mono, şekir, an yên te ku li jêr yek bi yek têne hilbijartin
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Çi di ber re difire: her tişt, şekil, ronahî, lîstok, an tenê wêne, logo û modelên te bi xwe
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Wêneyê te li ku xuya dibe: li ser panelên wî bi xwe, paşê li ser ekranên kûban, camên feneran û şerîtan jî
+live upscale	mezinkirina zindî
+Live upscale: {1}	Mezinkirina zindî: {1}
+the driver refused {1}	ajokar {1} red kir
+ON, OFF, STATUS or PROBE	ON, OFF, STATUS an PROBE
+Intel video super resolution	Çareseriya super a vîdyoyê ya Intel
+needs the Direct3D 11 renderer	Nîşandera Direct3D 11 pêwîst e
+live upscale: video file cues only	mezinkirina zindî: tenê cue yên vîdyoyê yên bi pelê
+no output is open to ask its graphics card	tu derketin venebûye ku karta wê ya grafîkê bê pirsîn
+the picture did not change: Intel's upscaler needs Xe graphics or later	wêne neguherî: mezinkera Intel grafîkên Xe an nûtir dixwaze
+not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Windows	li ser vê kompîterê nayê pêşkêşkirin: Deckboy li ser Windows ji kartên grafîkê yên NVIDIA û Intel dipirse
+this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	ev karta grafîkê tu mezinkerê ku Deckboy bikare bixwaze pêşkêş nake (ew ji kartên NVIDIA û Intel dipirse)
+the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	wêne neguherî: di sepana NVIDIA de Video Super Resolution veke (System > Video). Karta grafîkê ya RTX pêwîst e
+Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Xêzkirî ji mezinahiya xwe mezintir, wêne dema lê dide di mezinkera karta grafîkê bi xwe re derbas dibe: RTX Video Super Resolution a NVIDIA an ya Intel, li ser Windows. Vîdyoya 8-bit SDR bê efekt
+on: {1} x{2}	vekirî: {1} x{2}
+on: not offered	vekirî: nayê pêşkêşkirin
+on: not needed	vekirî: ne pêwîst e
+on: see NVIDIA app	vekirî: li sepana NVIDIA binêre
+on: not with effects	vekirî: ne bi bandoran re
+on: 8-bit SDR only	vekirî: tenê 8-bit SDR
+on: failed	vekirî: bi ser neket
+on: too slow here	vekirî: li vir pir hêdî ye
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} heta destpêka din bê mezinkirina zindî dilîze: ji bo vê karta grafîkê pir hêdî ye

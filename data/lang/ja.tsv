@@ -6545,3 +6545,25 @@ your colours	自分の色
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	色のセット:クラブ、アイス、夕焼け、アシッド、モノ、キャンディ、または下で1色ずつ選ぶ自分の色
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	飛んでいくもの:すべて、形、光、おもちゃ、または自分の映像・ロゴ・モデルだけ
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	映像が映る場所:専用パネル、さらにキューブのスクリーン、ランタンの窓、リボンにも
+live upscale	ライブアップスケール
+Live upscale: {1}	ライブアップスケール: {1}
+the driver refused {1}	ドライバーが {1} を拒否しました
+ON, OFF, STATUS or PROBE	ON、OFF、STATUS または PROBE
+Intel video super resolution	Intel ビデオ超解像度
+needs the Direct3D 11 renderer	Direct3D 11 レンダラーが必要
+live upscale: video file cues only	ライブアップスケール: ビデオファイルのキューのみ
+no output is open to ask its graphics card	グラフィックスカードを問い合わせる出力が開いていません
+the picture did not change: Intel's upscaler needs Xe graphics or later	映像は変わりませんでした: Intel のアップスケーラーには Xe グラフィックス以降が必要です
+not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Windows	このコンピューターでは利用できません: Deckboy が問い合わせるのは Windows の NVIDIA と Intel のグラフィックスカードです
+this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	このグラフィックスカードには Deckboy が使えるアップスケーラーがありません (NVIDIA と Intel のカードに問い合わせます)
+the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	映像は変わりませんでした: NVIDIA アプリ (システム > ビデオ) で Video Super Resolution をオンにしてください。RTX グラフィックスカードが必要です
+Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	元のサイズより大きく描くと、映像は演奏中にグラフィックスカード自身のアップスケーラーを通ります: Windows の NVIDIA RTX Video Super Resolution または Intel のもの。エフェクトなしの 8-bit SDR ビデオ
+on: {1} x{2}	オン: {1} x{2}
+on: not offered	オン: 利用不可
+on: not needed	オン: 不要
+on: see NVIDIA app	オン: NVIDIAアプリを確認
+on: not with effects	オン: エフェクト使用中は不可
+on: 8-bit SDR only	オン: 8-bit SDRのみ
+on: failed	オン: 失敗
+on: too slow here	オン: ここでは遅すぎます
+{1} plays without live upscale until its next take: too slow for this graphics card	{1}は次に再生するまでライブアップスケールなしで再生します: このグラフィックスカードでは遅すぎます

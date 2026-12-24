@@ -6533,3 +6533,25 @@ your colours	kendi renklerin
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Renk takımı: kulüp, buz, gün batımı, asit, mono, şeker ya da seninkiler, aşağıda tek tek seçilir
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Neler uçup geçer: her şey, şekiller, ışıklar, oyuncaklar ya da yalnız kendi resmin, logon ve modellerin
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Resminin göründüğü yer: kendi panoları, sonra küplerin ekranları, fenerlerin camları ve şeritler de
+live upscale	canlı büyütme
+Live upscale: {1}	Canlı büyütme: {1}
+the driver refused {1}	sürücü reddetti: {1}
+ON, OFF, STATUS or PROBE	ON, OFF, STATUS veya PROBE
+Intel video super resolution	Intel video süper çözünürlüğü
+needs the Direct3D 11 renderer	Direct3D 11 oluşturucusu gerekir
+live upscale: video file cues only	canlı büyütme: yalnızca dosya tabanlı video cue'ları
+no output is open to ask its graphics card	grafik kartını sormak için açık çıkış yok
+the picture did not change: Intel's upscaler needs Xe graphics or later	resim değişmedi: Intel'in büyütücüsü Xe veya daha yeni grafikler ister
+not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Windows	bu bilgisayarda sunulmuyor: Deckboy Windows'ta NVIDIA ve Intel grafik kartlarına sorar
+this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	bu grafik kartı Deckboy'un isteyebileceği bir büyütücü sunmuyor (NVIDIA ve Intel kartlarına sorar)
+the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	resim değişmedi: NVIDIA uygulamasında Video Super Resolution'ı açın (Sistem > Video). RTX grafik kartı gerekir
+Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Kendi boyutundan büyük çizilen resim, çalarken grafik kartının kendi büyütücüsünden geçer: NVIDIA'nın RTX Video Super Resolution'ı veya Intel'inki, Windows'ta. Efektsiz 8-bit SDR video
+on: {1} x{2}	açık: {1} x{2}
+on: not offered	açık: sunulmuyor
+on: not needed	açık: gerekmiyor
+on: see NVIDIA app	açık: NVIDIA uygulamasına bakın
+on: not with effects	açık: efektlerle olmaz
+on: 8-bit SDR only	açık: yalnızca 8-bit SDR
+on: failed	açık: başarısız
+on: too slow here	açık: burada çok yavaş
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} yeniden başlatılana kadar canlı büyütme olmadan oynatılıyor: bu ekran kartı için çok yavaş

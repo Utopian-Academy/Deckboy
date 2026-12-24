@@ -6545,3 +6545,25 @@ your colours	ваші кольори
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Набір кольорів: клуб, лід, захід, кислота, моно, цукерка або ваші, вибрані по одному нижче
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Що пролітає повз: усе, фігури, вогні, іграшки або тільки ваша картинка, логотип і моделі
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Де видно вашу картинку: на своїх панелях, а також на екранах кубів, шибках ліхтарів і стрічках
+live upscale	апскейл в ефірі
+Live upscale: {1}	Апскейл в ефірі: {1}
+the driver refused {1}	драйвер відхилив {1}
+ON, OFF, STATUS or PROBE	ON, OFF, STATUS або PROBE
+Intel video super resolution	надроздільність відео Intel
+needs the Direct3D 11 renderer	потрібен рендерер Direct3D 11
+live upscale: video file cues only	апскейл в ефірі: лише відео-cue з файлу
+no output is open to ask its graphics card	немає відкритого виходу, щоб запитати його відеокарту
+the picture did not change: Intel's upscaler needs Xe graphics or later	зображення не змінилося: апскейлеру Intel потрібна графіка Xe або новіша
+not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Windows	не пропонується на цьому комп'ютері: Deckboy опитує відеокарти NVIDIA та Intel у Windows
+this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	ця відеокарта не пропонує апскейлер, який може запросити Deckboy (він опитує відеокарти NVIDIA та Intel)
+the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	зображення не змінилося: увімкніть Video Super Resolution у застосунку NVIDIA (Система > Відео). Потрібна відеокарта RTX
+Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Намальоване більшим за власний розмір, зображення проходить через власний апскейлер відеокарти, поки грає: RTX Video Super Resolution від NVIDIA або аналог Intel, у Windows. 8-біт SDR-відео без ефектів
+on: {1} x{2}	увімк.: {1} x{2}
+on: not offered	увімк.: недоступно
+on: not needed	увімк.: не потрібно
+on: see NVIDIA app	увімк.: див. застосунок NVIDIA
+on: not with effects	увімк.: не з ефектами
+on: 8-bit SDR only	увімк.: лише 8-bit SDR
+on: failed	увімк.: помилка
+on: too slow here	увімк.: тут надто повільно
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} грає без апскейлу в ефірі до наступного запуску: надто повільно для цієї відеокарти
