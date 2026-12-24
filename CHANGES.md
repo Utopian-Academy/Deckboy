@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed: a watched folder now follows its own playlist when another playlist is removed. Previously undone arrivals do not reappear, and a newly opened show starts its own watch history even when it watches the same folder as the last show.
+
 - Fixed: in-points, loops and frame seeks in the in-process decoder use the file's time origin. Clips such as broadcast transport streams that begin at a nonzero timestamp no longer play the previous picture or untrimmed sound.
 
 - Fixed: STOP during an in-process decoder open cannot be lost when the all-mono audio join is created. Its open and rewind share the pipeline's cancellation flag, so the desk no longer races the join's lifetime when stopping a cue; a decoder cancelled before its worker begins will not open the media.
