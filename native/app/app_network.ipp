@@ -3663,7 +3663,7 @@ html,body{width:100%;height:100%;overflow:hidden}
     // without something saying so.
     if (upper == "HELP ALL" || upper == "HELP FULL" || upper == "?? ") {
       sendSnapshot(
-        "DECKBOY_0.01 every verb (437)\n"
+        "DECKBOY_0.01 every verb (439)\n"
         "ADDTIMER ALLGO ALLPAUSE ALLPLAY ALLSTOP ALLTAKE ANIM ANIMATION ARM AUDITION\n"
         "ARTNET ARTNETEVENT ARTNETPORT ART_NET_PORT ASCII ATEM ATEMEVENT\n"
         "ATEMTRIGGER AUDIO AUDIOCUE AUDIOENABLED AUDIOFX AUDIOGAIN AUDIOMONO\n"
@@ -3674,7 +3674,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "AUTOID AUTONEXT AVJUMP BLACKOUT CONTROLLERS CUT CREW CUEGROUP CUEOUTPUT CUEPICTURE DEFAULTS DESKNAME FLY DESKSETTINGS NEWSHOW SEPARATOR TBAR WAIT LIMITER OUTPUTFX OUTPUTS PATCH\n"
         "BACKDROP BLEND BROKEN BROWSE BROWSER CAMERACUE CANVAS CC CHECK CHIP CLEAR CLEAROVERLAY CODE COLOR\n"
         "CROSSFADE COLORTAG COMPOSITE CONTINUE CONVERT CUEAUDIO CUEAUTOID CUEFIND CUEFINDCLEAR\n"
-        "DISARM DMXCUE FADE FADECUE MATRIX AUDIOALSO MIDICUE MIDIFILE MULTI MULTIVIEW NETCUE PFL PRELOAD SCRIPTCUE TARGET TARGETCUE TCCUE TEXTCUE TIMECODECUE\n"
+        "DISARM DMXCUE FADE FADECUE MATRIX OBJECT SPEAKER AUDIOALSO MIDICUE MIDIFILE MULTI MULTIVIEW NETCUE PFL PRELOAD SCRIPTCUE TARGET TARGETCUE TCCUE TEXTCUE TIMECODECUE\n"
         "CUEFINDNEXT CUEFINDPREV CUEFINDSTATUS CUEFINDTAKE CUEGOTO CUEID\n"
         "CUEIDSHORT CUENOTES CUESHORTID CUEXNEXT DATAMOSH DECK DECKADD DECKDEL DIRECTION\n"
         "DECKAUTOFADE DECKDIM DECKFADE DECKLINK DECKNEXT DECKOPACITY DECKREMOVE\n"
@@ -3754,6 +3754,8 @@ html,body{width:100%;height:100%;overflow:hidden}
         "dmx out:   DMXCUE NEW|SET <1=255,10-14=64>|FADE <s>|UNIVERSE <n>|HOST <ipv4>|PORT <n>|FIRE|BLACKOUT - Art-Net levels on GO\n"
         "matrix:    MATRIX [SET <src 1-2> <dest 1-128> <0-100>|SEED|CLEAR] - per-cue audio crosspoints; empty means the plain stereo pair\n"
         "           MATRIX SET <src 1-2> <output> [L|R] <0-100> - by name, on a playlist in the PATCH\n"
+        "object:    OBJECT [PLAYLIST <n>] [ON|OFF|AT <x> <y> [<seconds>]|X|Y <v>|AED <az> <el> <dist>|SPREAD <0-100>|STOP] - the cue's place in the room the named outputs make, -100..100; OSC /adm/obj/<n>/xyz (ADM-OSC)\n"
+        "speaker:   SPEAKER [<name> AT <x> <y> [<x> <y>]|<name> OFF|LAYOUT|ROOM <width m> <depth m>|DELAY ON|OFF] - where each named output stands in the room, and whether each is delayed by its distance\n"
         "outputs:   OUTPUTS [ADD <name> CH <n>|<n>-<n+1> [DEVICE <device>] | SET <name> ... | RENAME <name> TO <new> | REMOVE <name> | CLEAR]\n"
         "patch:     PATCH [<deck> <output> <dB -48..6>|OFF | <deck> CLEAR | ROUTE <deck>] - playlists into named outputs\n"
         "midi file: MIDIFILE [PORT <name>] - drop a .mid in the playlist and it plays out\n"

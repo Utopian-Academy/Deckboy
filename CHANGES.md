@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Object audio
+- New: **a cue can stand in the room.** The named outputs are speakers in a square room seen from above, and a cue's **room** (AUDIO section) places it there: every speaker its playlist is patched to plays it, louder the nearer it is, at the same total level wherever it stands (distance-based amplitude panning). Drag it in the inspector's room, where each speaker brightens with its share; **spread** takes it from a point to a side of the room. The first cue turned on lays the outputs out, the first pair in front and the rest behind; **lay out speakers** does it again. The room has a size in metres (`SPEAKER ROOM <width> <depth>`, 10 by 10 until set), and the sharing is worked out in metres. Remote: `OBJECT ON|OFF|AT <x> <y> [<seconds>]|X|Y|AED|AZIM|DIST|SPREAD|STOP` (a number of seconds glides it there), `OBJECT PLAYLIST <n> ...` for the cue playing on playlist n, and `SPEAKER [<name> AT <x> <y>|<name> OFF|LAYOUT|ROOM]`. See MANUAL, "Object audio".
+- New: **each speaker plays in its own time**: held back by its extra distance from the cue at the speed of sound, so the nearest speaker is heard first and the ear places the sound there. The nearest is not delayed, keeping the sound in step with the picture; the others follow by up to 100 ms. A move crossfades each delay over 30 ms, so it never clicks or bends in pitch. The inspector shows each speaker's delay. `SPEAKER DELAY OFF` shares by level alone.
+- New: **ADM-OSC.** `/adm/obj/<n>/xyz`, `/x`, `/y`, `/aed`, `/azim`, `/dist` and `/w` on the OSC port place the cue playing on playlist n, so an L-ISA or Spacemap controller or a performer tracker can move it. Moves at a tracker's rate are saved once they stop.
+- Improved: **a gain change in the patch or a cue's matrix glides across one buffer instead of stepping**, so moving a sound, or changing a crosspoint while it plays, no longer clicks.
+
 ### Tracker
 - New: **the tracker has a music mode.** SHOW | MUSIC beside the TILES and TRACKER tabs switches it. SHOW is the master tracker as before. MUSIC is a tracker in the style of PoopTracker and FastTracker 2, where each note plays a stretch of a video or a sound file: pitched by speed, with a hit point that lands on the beat, loops, an ADSR envelope, pan, reverb and the FT2 effects, plus three for the picture (punch, invert and grow). Songs and `.poop` files from PoopTracker open in it. See MANUAL §11a.
 - New: **a demo song**, *Steel Circuit*: **DEMO** in the music tracker (remote: `MUSIC DEMO`) opens it, ready to play and take apart.

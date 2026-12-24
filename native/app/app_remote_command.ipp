@@ -952,6 +952,13 @@
             out += cell;
           }
         }
+        // Object audio: each speaker's delay, in samples, where it has one.
+        for (int dest = 0; dest < MediaEngine::kMaxAudioDestinations; ++dest) {
+          for (int ch = 0; ch < 8; ++ch) {
+            const int delay = engine->speakerDelaySamples(dest, ch);
+            if (delay > 0) out += " delay " + std::to_string(dest) + ":" + std::to_string(ch + 1) + "=" + std::to_string(delay);
+          }
+        }
         for (const auto& o : plan.routing.outputs) {
           if (o.dest < 0) out += " " + o.name + "=unreached";
         }
@@ -994,6 +1001,14 @@
       setAudioPatchPoint(d, name, static_cast<float>(db));
       remoteCommandDetail_ = "deck " + std::to_string(d + 1) + " " + name + " " +
                              audioPatchLevelLabel(static_cast<float>(db));
+      return;
+    }
+    if (command == "OBJECT") {        // app_object_audio.ipp
+      handleObjectCommand(parts);
+      return;
+    }
+    if (command == "SPEAKER") {
+      handleSpeakerCommand(parts);
       return;
     }
     if (command == "MATRIX") {
@@ -7525,6 +7540,7 @@
         endMotionZoneDrag();
         endDrawEditorDrag();
         endMaskEditorDrag();
+        endObjectPadDrag();
         // A cue row held by CLICK HOLD: let go where HOVER left it, as a real
         // mouse-up does (app_update.ipp) -- over the monitor, into the Surf.
         if (drag_.active && drag_.moving && drag_.cueIndex >= 0) {

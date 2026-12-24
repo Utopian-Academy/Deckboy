@@ -38,6 +38,7 @@
 #include "drawing.hpp"
 #include "surf.hpp"
 #include "slices.hpp"
+#include "object_audio.hpp"
 #include "core/sdl_compat.hpp"
 #include <map>
 #include <memory>
@@ -1837,6 +1838,12 @@ struct NamedAudioOutput {
   std::string deviceName;        // empty = the system output; "ASIO: <driver>" = the ASIO driver
   int firstChannel = 1;          // 1-based, as the interface's back panel counts
   int width = 2;                 // 2 = a pair (L on first, R on the next), 1 = one channel
+  // WHERE IT STANDS IN THE ROOM, for object audio: one point per channel (a
+  // pair is two speakers), -1..+1 as Cue::AudioObject counts. Not placed, it
+  // plays no part in a cue's position.
+  bool placed = false;
+  std::array<float, 2> speakerX {-0.8f, 0.8f};
+  std::array<float, 2> speakerY {0.8f, 0.8f};
 };
 
 // A name as the show file can carry it: the patch and the matrix keep names in
@@ -2207,6 +2214,22 @@ struct Cue {
   std::vector<deckboy::audiofx::AudioEffect> audioEffects;
   float audioPan = 0.0f;          // stereo balance: -1 full left .. +1 full right (0 = center)
   bool audioMono = false;         // downmix this cue to mono (mono sources / mono PA)
+  // OBJECT AUDIO: where this cue stands in the room the named outputs make
+  // (core/object_audio.hpp). Off, the patch or the cue's matrix decides as
+  // it always has; on, every placed speaker the playlist is patched to plays
+  // it, by how near it is. -1..+1 both ways: x left to right as the audience
+  // sees the stage, y from the back of the room to the stage. Saved on a line
+  // of its own after the cue's ("cue_object"), only when on.
+  struct AudioObject {
+    bool on = false;
+    float x = 0.0f;
+    float y = 0.0f;
+    float spread = 0.0f;   // 0 a point .. 1 a side of the room
+    bool operator==(const AudioObject& o) const {
+      return on == o.on && x == o.x && y == o.y && spread == o.spread;
+    }
+  };
+  AudioObject audioObject;
   // Independent audio fades: -1 = follow the visual fadeIn/OutSeconds
   // (default), 0 = no audio fade, >0 = explicit seconds. Lets audio duck
   // early under a long video tail, or hold under a fast visual cut.
@@ -3478,6 +3501,16 @@ struct Project {
   int monitorDeckIndex = -1;
   std::vector<OutputLimiterSetting> outputLimiters;   // see OutputLimiterSetting
   std::vector<NamedAudioOutput> namedAudioOutputs;    // OUTPUTS: see NamedAudioOutput
+  // THE ROOM those outputs' speakers stand in, for object audio: its width
+  // (left wall to right) and depth (back wall to the stage) in metres. The
+  // places stay -1..+1 across it, as ADM's normalised coordinates are, and the
+  // distances that share a sound between speakers are worked out in metres,
+  // so a wide, shallow room shares it as the room itself would.
+  float audioRoomWidthM = 10.0f;
+  float audioRoomDepthM = 10.0f;
+  // Each speaker held back by its extra distance from the sound, so the
+  // nearest is heard first (on by default; SPEAKER DELAY OFF for level alone).
+  bool audioRoomDelays = true;
   bool creaturesEnabled = true;
   // Whether they stay out while an output is live. Off by default: during a
   // show the only thing moving on this machine should be the show. On for
@@ -4448,7 +4481,11 @@ enum class QuickAction {
   // add a model or take the last off, and one of your seven colours' chips
   // (param: which colour), which opens the colour picker.
   NeonPickPicture, NeonClearPicture, NeonPickLogo, NeonClearLogo, NeonAddModel, NeonRemoveModel,
-  NeonColourPick
+  NeonColourPick,
+  // OBJECT AUDIO (appended, app_object_audio.ipp): the cue's place in the room
+  // on or off, its spread (- and +), the room pad itself (a drag, claimed in
+  // app_input.ipp), and every named output into the layout's ring.
+  AudioObjectToggle, AudioObjectSpreadDec, AudioObjectSpreadInc, AudioObjectPad, AudioObjectLayout
 };
 
 // ---------------------------------------------------------------------------

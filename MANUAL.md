@@ -3503,6 +3503,87 @@ Moving the show to another interface means changing the names here, not the
 playlists or the cues. Over the network: `OUTPUTS`, `PATCH`, and
 `MATRIX SET <1|2> <output> [L|R] <0-100>`.
 
+### Object audio: a cue in the room
+
+The named outputs are also speakers in a room. Turn a cue's **room** on (in its
+**AUDIO** section, shown once there are named outputs) and the cue stands
+somewhere in that room: every speaker its playlist is patched to plays it,
+louder the nearer it is, and its total level stays the same wherever it stands.
+Move it and the sound moves across the room.
+
+- The room is a square seen from above, the stage along the top. A pair is two
+  speakers and a one-channel output is one. The first time a cue's room is
+  turned on, any output not yet placed is laid out: the first pair in front of
+  the stage, the other pairs round the room behind it, each with its left on
+  the left, and one-channel outputs down the middle. **lay out speakers** does
+  that again for every output.
+- Press or drag in the inspector's room to put the cue there. Each speaker is
+  drawn brighter the more of the cue it plays, so you can see the share as you
+  drag.
+- **spread** widens it: at 0 it comes from one point, at 100 it fills a side of
+  the room. A stereo cue's left and right part by the spread.
+- Only speakers the playlist is patched to play it, each at its crosspoint's
+  level, so the patch still decides what a playlist can reach. A playlist that
+  is not in the patch, or with no placed speaker in its row, has no room, and
+  the cue plays as if its room were off.
+- With the room on, the patch's own pairs and the cue's **MATRIX** wait. Turn
+  it off and they route the cue again.
+- The gains are distance-based amplitude panning: they assume nothing about
+  where the audience sits, so a ring, a line of speakers along a catwalk or
+  two stacks and a fill all work.
+- The room has a size, 10 by 10 metres until you give it one
+  (`SPEAKER ROOM <width> <depth>`). Places stay −100 to 100 across it, but the
+  sharing is worked out in metres, so in a wide, shallow room a sound in the
+  middle leans on the speakers in front and behind rather than the side walls,
+  as it would in the room itself. The inspector's room takes its shape.
+- A move never clicks: each gain glides to its new value across one buffer of
+  sound, whether the cue is dragged, glided, driven over the network, or a
+  crosspoint in the patch or matrix changes.
+- If a speaker's interface goes missing mid-show, the cue is shared among the
+  speakers that are left, at the same total level, and takes the speaker back
+  when it returns.
+
+Over the network, with x and y from −100 to 100 (left to right, and the back of
+the room to the stage):
+
+- `SPEAKER` lists where each output stands; `SPEAKER <name> AT <x> <y>` places
+  one (a pair either side of that point, or give it `<xL> <yL> <xR> <yR>`);
+  `SPEAKER <name> OFF` takes it out of the room; `SPEAKER LAYOUT` lays them all
+  out.
+- `OBJECT` reports the selected cue's place; `OBJECT ON|OFF`,
+  `OBJECT AT <x> <y>` puts it there, and `OBJECT AT <x> <y> <seconds>` glides it
+  there, easing in and out. `OBJECT SPREAD <0-100>` and `OBJECT STOP` (a glide
+  stops where it is).
+
+**ADM-OSC.** The object messages that L-ISA, Spacemap Go, SPAT Revolution and
+tracking systems send reach Deckboy's OSC port (the Companion port): object
+*n* is the cue playing on playlist *n*, or its selected cue when nothing plays.
+`/adm/obj/<n>/xyz` and `/xy`, `/x`, `/y`, `/aed`, `/azim`, `/dist` (direction
+counted as ADM counts it: 0 the stage, positive to the left) and `/w` for the
+spread. Height (`/z`, `/elev`) is reported and not applied, since the room is
+seen from above. Moves at a tracker's rate reach the sound at once and are
+saved when they stop, so the show file and undo keep where the cue came to
+rest, not every step. Over the control port the same is
+`OBJECT PLAYLIST <n> ...`, and `OBJECT X|Y <v>`, `OBJECT AED <azimuth>
+<elevation> <distance>`, `OBJECT AZIM <degrees>`, `OBJECT DIST <0-100>`.
+
+A cue's place, the speakers' places, the room's size and whether speakers are
+delayed are saved with the show.
+
+**Each speaker in its own time.** Every speaker is also held back by how much
+further it is from the cue than the nearest speaker, at the speed of sound
+(about 3 ms a metre, in the room's size), so the nearest one is heard first and
+the ear places the sound there, as it would a real source on stage. The
+nearest speaker is not delayed at all, so the sound stays in step with the
+picture where it comes from; the others follow by their extra distance, up to
+100 ms. When the cue moves, each delay crossfades to the new one over 30 ms
+rather than sliding, so a moving sound neither clicks nor bends in pitch.
+The inspector shows each speaker's delay beside its level. `SPEAKER DELAY OFF`
+shares the sound by level alone (and `SPEAKER DELAY ON` brings it back);
+`SPEAKER` says which.
+
+Not done yet: height. The room is seen from above.
+
 ### Output effects and the limiter
 
 *v0.99.422 and later.*

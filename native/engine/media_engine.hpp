@@ -443,14 +443,26 @@ class MediaEngine {
       int width = 2;
       bool on = false;        // this playlist's crosspoint
       float gainDb = 0.0f;
+      // Where its speakers stand, for a cue with object audio on: one point
+      // per channel. Not placed, it is left out of the room.
+      bool placed = false;
+      std::array<float, 2> speakerX {0.0f, 0.0f};
+      std::array<float, 2> speakerY {0.0f, 0.0f};
     };
     bool active = false;
+    float roomWidthM = 10.0f;        // the room the speakers stand in (object audio)
+    float roomDepthM = 10.0f;
+    bool speakerDelays = true;       // each speaker held back by its extra distance
     std::vector<Output> outputs;
     std::vector<int> destChannels;   // what each destination was opened with
   };
   // Main thread. Takes the audio lock: the channel counts it installs must
   // change between two writes, never during one.
   void setPatchRouting(PatchRouting routing);
+  // Main thread. The playing cue's place in the room, moved without a new
+  // snapshot of the whole cue: a glide calls this every frame. Does nothing
+  // out of the patch, where there is no room.
+  void moveAudioObject(const Cue::AudioObject& object);
   bool patchRoutingActive() const {
     return patchRoutingActive_.load(std::memory_order_relaxed);
   }
@@ -1743,9 +1755,47 @@ class MediaEngine {
   void capturePatchBuffer(int dest, const std::int16_t* data, std::size_t frames, int channels);
   void publishPatchGains(const Cue* cue);    // main thread: routing + cue matrix -> the atomics
   void queuePatched(const std::vector<std::int16_t>& stereo, int sourceChannels = 2);   // audio thread, under the lock
+  // `applied`, when given, is what the last buffer ended on (the same layout
+  // as the gains): each gain glides from there to its new value across this
+  // buffer and is left there, so a moving sound or a changed crosspoint never
+  // steps -- a step in a gain is a click.
   static void mixThroughGains(const std::int16_t* stereo, std::size_t frames, int channels,
                               const std::atomic<float>* gainL, const std::atomic<float>* gainR,
-                              std::int16_t* out, int sourceChannels = 2);
+                              std::int16_t* out, int sourceChannels = 2, float* applied = nullptr);
+  // PER-SPEAKER DELAY, for object audio: each destination channel held back
+  // by how much further its speaker is from the sound than the nearest one,
+  // so the nearest is heard first and the ear places the sound there (the
+  // precedence effect). The main thread publishes a target in samples per
+  // channel; the audio thread, under the lock, crossfades from the old delay
+  // to the new one over kSpeakerDelayFadeSeconds rather than sliding it, so a
+  // moving sound never clicks and never bends in pitch.
+  static constexpr double kSpeakerDelayMaxSeconds = 0.1;     // 34 metres of extra path
+  static constexpr double kSpeakerDelayFadeSeconds = 0.03;
+  static constexpr double kSpeedOfSound = 343.0;             // metres a second, at 20 C
+  struct SpeakerDelayLine {
+    std::vector<float> ring;
+    std::size_t write = 0;
+    int current = 0;      // samples
+    int from = 0;         // the delay being faded out
+    int fadeLeft = 0;     // samples of the crossfade still to go
+    int silentRun = 0;    // samples of silence in a row just written
+  };
+  std::array<std::array<std::atomic<int>, kMaxAudioMatrixOuts>, kMaxAudioDestinations> speakerDelayTarget_ {};
+  std::array<std::vector<SpeakerDelayLine>, kMaxAudioDestinations> speakerDelayLines_;   // audio thread
+  std::atomic<bool> speakerDelayOn_ {false};
+  void applySpeakerDelays(int dest, std::int16_t* data, std::size_t frames, int channels);
+public:
+  // The delay a destination channel is set to now, in samples (tests, reports).
+  int speakerDelaySamples(int dest, int channel) const {
+    if (dest < 0 || dest >= kMaxAudioDestinations || channel < 0 || channel >= kMaxAudioMatrixOuts) return 0;
+    return speakerDelayTarget_[static_cast<std::size_t>(dest)][static_cast<std::size_t>(channel)].load(
+      std::memory_order_relaxed);
+  }
+private:
+  // The gains each buffer last ended on: the audio thread's own, under the lock.
+  std::array<float, kAudioMatrixSources * kMaxAudioMatrixOuts> appliedMatrixGain_ {};
+  std::array<std::array<float, kAudioMatrixSources * kMaxExtraMatrixChannels>, kMaxExtraAudioOuts>
+    appliedExtraGain_ {};
   // The monitor, and the two gates. Muted by default both ways round: a deck
   // that has never been told it is monitored must not arrive in somebody's
   // headphones, and a deck that has never been muted must still reach the

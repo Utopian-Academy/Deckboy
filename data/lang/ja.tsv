@@ -6545,3 +6545,13 @@ your colours	自分の色
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	色のセット:クラブ、アイス、夕焼け、アシッド、モノ、キャンディ、または下で1色ずつ選ぶ自分の色
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	飛んでいくもの:すべて、形、光、おもちゃ、または自分の映像・ロゴ・モデルだけ
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	映像が映る場所:専用パネル、さらにキューブのスクリーン、ランタンの窓、リボンにも
+spread	広がり
+lay out speakers	スピーカーを配置
+0 a point; 100 fills a side of the room	0 で一点、100 でルームの片側全体
+Place this cue in the room the named outputs make, and move it across it	このキューを名前付き出力が作るルームに置き、その中で動かします
+cue audio: placed in the room	キューの音声：ルームに配置
+cue audio: the patch's own pairs	キューの音声：パッチ本来のペア
+no speakers placed	配置されたスピーカーはありません
+speakers: laid out round the room	スピーカー：ルームの周りに配置しました
+Put every named output round the room: the first pair in front, the rest behind	名前付き出力をすべてルームの周りに配置：最初のペアを前に、残りを後ろに
+Where this cue stands in the room, the stage at the top: drag to move it	このキューのルーム内の位置（上がステージ）：ドラッグで移動

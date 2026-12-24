@@ -6538,3 +6538,13 @@ your colours	你的颜色
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	颜色组:夜店、冰、日落、迷幻、单色、糖果,或在下方逐个挑选的你的颜色
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	飞过的东西:全部、形状、灯光、玩具,或只有你自己的画面、标志和模型
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	你的画面出现在哪里:自己的面板上,还有立方体的屏幕、灯笼的窗格和彩带上
+spread	扩散
+lay out speakers	布置扬声器
+0 a point; 100 fills a side of the room	0 为一个点；100 铺满房间一侧
+Place this cue in the room the named outputs make, and move it across it	把这个 cue 放进命名输出组成的房间，并在其中移动
+cue audio: placed in the room	cue 音频：已放进房间
+cue audio: the patch's own pairs	cue 音频：跳线自己的成对输出
+no speakers placed	没有放置扬声器
+speakers: laid out round the room	扬声器：已布置在房间四周
+Put every named output round the room: the first pair in front, the rest behind	把所有命名输出布置在房间四周：第一对在前，其余在后
+Where this cue stands in the room, the stage at the top: drag to move it	这个 cue 在房间中的位置，舞台在上方：拖动来移动

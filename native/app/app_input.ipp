@@ -1141,6 +1141,18 @@
       return;
     }
 
+    // The object audio room (app_object_audio.ipp): where you press is where
+    // the cue goes, and the drag after it carries it.
+    for (size_t i = 0; i < quickButtons_.size(); ++i) {
+      const auto& qb = quickButtons_[i];
+      if (qb.action != QuickAction::AudioObjectPad || !pointInRect(x, y, qb.rect)) continue;
+      if (i >= cueSettingsQuickButtonStartIndex_ && !pointInRect(x, y, cueSettingsViewportRect_)) continue;
+      objectPadRect_ = qb.rect;
+      objectPadDragging_ = true;
+      objectPadDragTo(x, y);
+      return;
+    }
+
     // The LFO scribble pad, for the same reason as the driver bar above: WHERE
     // you pressed is the value, and a quick button only knows that it was hit.
     // Claimed before the button list so the first touch already draws.
@@ -1634,6 +1646,7 @@
   void handleMouseMotion(int x, int y) {
     if (proSliderDragging_ >= 0) { proSliderAt(x); return; }
     if (proScrubDragging_) { proScrubAt(x); return; }
+    if (objectPadDragging_) { objectPadDragTo(x, y); return; }
     if (patchScrub_.active) {
       updatePatchScrub(x, y);
       return;

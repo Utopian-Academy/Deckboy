@@ -1560,6 +1560,9 @@
     if (!plan.routing.active) {
       return plan;
     }
+    plan.routing.roomWidthM = project_.audioRoomWidthM;
+    plan.routing.roomDepthM = project_.audioRoomDepthM;
+    plan.routing.speakerDelays = project_.audioRoomDelays;
 #if defined(DECKBOY_HAS_ASIO)
     const bool viaAsio = asioArmed();
 #else
@@ -1570,6 +1573,9 @@
       out.name = named.name;
       out.firstChannel = named.firstChannel - 1;
       out.width = named.width;
+      out.placed = named.placed;
+      out.speakerX = named.speakerX;
+      out.speakerY = named.speakerY;
       if (const AudioPatchPoint* point = audioPatchPoint(deck, named.name)) {
         out.on = true;
         out.gainDb = point->gainDb;
@@ -1710,8 +1716,15 @@
     for (const NamedAudioOutput& named : project_.namedAudioOutputs) {
       // Tabs and line breaks: the one thing a name cannot hold.
       key += named.name + '\t' + named.deviceName + '\t' + std::to_string(named.firstChannel) + ':' +
-             std::to_string(named.width) + '\n';
+             std::to_string(named.width);
+      if (named.placed) {   // a speaker moved in the room: the same streams, new gains
+        key += '@' + std::to_string(named.speakerX[0]) + ',' + std::to_string(named.speakerY[0]) + ',' +
+               std::to_string(named.speakerX[1]) + ',' + std::to_string(named.speakerY[1]);
+      }
+      key += '\n';
     }
+    key += "room " + std::to_string(project_.audioRoomWidthM) + 'x' + std::to_string(project_.audioRoomDepthM) +
+           (project_.audioRoomDelays ? " delays" : "") + '\n';
     for (const Deck& deck : project_.decks) {
       key += '|';
       for (const AudioPatchPoint& point : deck.audioPatch) {

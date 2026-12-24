@@ -300,7 +300,24 @@ void writeProjectScalars(std::ostream& output, const Project& project) {
   output << "monitor_deck\t" << project.monitorDeckIndex << '\n';
   for (const NamedAudioOutput& named : project.namedAudioOutputs) {
     output << "audio_output\t" << escapeField(named.name) << '\t' << escapeField(named.deviceName) << '\t'
-           << named.firstChannel << '\t' << named.width << '\n';
+           << named.firstChannel << '\t' << named.width;
+    // Field 5: where its speakers stand in the room, "x,y" for each channel
+    // and ';' between, or nothing when it is not placed.
+    if (named.placed) {
+      output << '\t';
+      for (int c = 0; c < named.width; ++c) {
+        output << (c ? ";" : "") << named.speakerX[static_cast<std::size_t>(c)] << ','
+               << named.speakerY[static_cast<std::size_t>(c)];
+      }
+    }
+    output << '\n';
+  }
+  // The room the named outputs' speakers stand in, in metres, and whether
+  // each speaker is delayed by its distance: only when it is not the square
+  // of ten with delays on that every show without it opens as.
+  if (project.audioRoomWidthM != 10.0f || project.audioRoomDepthM != 10.0f || !project.audioRoomDelays) {
+    output << "audio_room\t" << project.audioRoomWidthM << '\t' << project.audioRoomDepthM << '\t'
+           << (project.audioRoomDelays ? 1 : 0) << '\n';
   }
   for (const OutputLimiterSetting& limiter : project.outputLimiters) {
     output << "output_limiter\t" << (limiter.enabled ? 1 : 0) << '\t' << limiter.ceilingDb << '\t'
@@ -1329,6 +1346,13 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
         << '\t' << escapeField(cue.kind == CueKind::Pattern && normalizePatternTypeId(cue.path) == "neondrift"
                                    ? serializeNeonDrift(cue.neonDrift) : std::string())
         << '\n';
+      // WHERE IT STANDS IN THE ROOM, on a line of its own so the cue record
+      // above keeps its length: "cue_object <x> <y> <spread>", for the cue
+      // just written, only when its object is on.
+      if (cue.audioObject.on) {
+        output << "cue_object\t" << cue.audioObject.x << '\t' << cue.audioObject.y << '\t'
+               << cue.audioObject.spread << '\n';
+      }
   };
   for (size_t deckIndex = 0; deckIndex < project.decks.size(); ++deckIndex) {
     const auto& deck = project.decks[deckIndex];
@@ -1682,10 +1706,33 @@ bool applyProjectScalarLine(Project& project, const std::vector<std::string>& fi
     named.deviceName = safeString(fields, 2);
     named.firstChannel = std::clamp(safeInt(fields, 3, 1), 1, kMaxAudioOutputs);
     named.width = safeInt(fields, 4, 2) == 1 ? 1 : 2;
+    const std::string room = safeString(fields, 5);
+    if (!room.empty()) {
+      std::size_t at = 0;
+      for (int c = 0; c < named.width && at <= room.size(); ++c) {
+        const std::size_t semi = room.find(';', at);
+        const std::string point = room.substr(at, semi == std::string::npos ? std::string::npos : semi - at);
+        const std::size_t comma = point.find(',');
+        if (comma == std::string::npos) break;
+        std::vector<std::string> xy {point.substr(0, comma), point.substr(comma + 1)};
+        named.speakerX[static_cast<std::size_t>(c)] =
+          deckboy::objectaudio::clampRoom(static_cast<float>(safeDouble(xy, 0, 0.0)));
+        named.speakerY[static_cast<std::size_t>(c)] =
+          deckboy::objectaudio::clampRoom(static_cast<float>(safeDouble(xy, 1, 0.0)));
+        named.placed = true;
+        if (semi == std::string::npos) break;
+        at = semi + 1;
+      }
+    }
     if (!named.name.empty() &&
         static_cast<int>(project.namedAudioOutputs.size()) < kMaxNamedAudioOutputs) {
       project.namedAudioOutputs.push_back(named);
     }
+  } else if (fields[0] == "audio_room") {
+    const double w = safeDouble(fields, 1, 10.0), d = safeDouble(fields, 2, 10.0);
+    project.audioRoomWidthM = std::isfinite(w) ? static_cast<float>(std::clamp(w, 1.0, 1000.0)) : 10.0f;
+    project.audioRoomDepthM = std::isfinite(d) ? static_cast<float>(std::clamp(d, 1.0, 1000.0)) : 10.0f;
+    project.audioRoomDelays = safeBool(fields, 3, true);
   } else if (fields[0] == "output_limiter") {
     OutputLimiterSetting limiter;
     limiter.enabled = safeBool(fields, 1, false);
@@ -2645,6 +2692,9 @@ Project loadProject(const fs::path& projectFile,
     return project.decks[normalizedIndex];
   };
 
+  // The cue a cue_object line belongs to: the last one read (-1: a tracker step).
+  int lastCueDeck = -2;
+  std::size_t lastCueIndex = 0;
   std::string line;
   while (std::getline(input, line)) {
     // A LINE THAT IS NOT UTF-8 IS MADE UTF-8 BEFORE ANYTHING READS IT. A show
@@ -3587,9 +3637,29 @@ Project loadProject(const fs::path& projectFile,
         }
         if (deckIndex == -1 && cue.kind == CueKind::Master) {
           project.trackerSteps.push_back(cue);   // the tracker's own step
+          lastCueDeck = -1;
+          lastCueIndex = project.trackerSteps.size() - 1;
         } else {
           ensureDeck(deckIndex).cues.push_back(cue);
+          lastCueDeck = deckIndex;
+          lastCueIndex = ensureDeck(deckIndex).cues.size() - 1;
         }
+      }
+    } else if (fields[0] == "cue_object") {
+      // The cue on the line before it: its place in the room.
+      Cue* cue = nullptr;
+      if (lastCueDeck == -1 && lastCueIndex < project.trackerSteps.size()) {
+        cue = &project.trackerSteps[lastCueIndex];
+      } else if (lastCueDeck >= 0 && lastCueDeck < static_cast<int>(project.decks.size()) &&
+                 lastCueIndex < project.decks[static_cast<std::size_t>(lastCueDeck)].cues.size()) {
+        cue = &project.decks[static_cast<std::size_t>(lastCueDeck)].cues[lastCueIndex];
+      }
+      if (cue) {
+        cue->audioObject.on = true;
+        cue->audioObject.x = deckboy::objectaudio::clampRoom(static_cast<float>(safeDouble(fields, 1, 0.0)));
+        cue->audioObject.y = deckboy::objectaudio::clampRoom(static_cast<float>(safeDouble(fields, 2, 0.0)));
+        cue->audioObject.spread = std::clamp(static_cast<float>(safeDouble(fields, 3, 0.0)), 0.0f, 1.0f);
+        if (!std::isfinite(cue->audioObject.spread)) cue->audioObject.spread = 0.0f;
       }
     } else {
       // A LINE WE DO NOT UNDERSTAND.

@@ -3017,3 +3017,12 @@ haw	Tracker
 fr	INSTRUMENTS
 *	demos
 *	tracker-demo.poop
+*	a pair takes <x> <y> for both, or <xL> <yL> <xR> <yR>
+*	expected <name> AT <x> <y>, <name> OFF or LAYOUT
+*	expected ON, OFF, AT <x> <y> [<seconds>], X, Y, AED, AZIM, DIST, SPREAD <0-100> or STOP
+*	no deck
+*	no named outputs (OUTPUTS ADD makes one)
+*	no named outputs to make a room of (OUTPUTS ADD makes one)
+*	one channel takes <x> <y>
+*	the room is 1 to 1000 metres each way
+*	expected DELAY ON or OFF
