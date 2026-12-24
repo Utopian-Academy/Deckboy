@@ -6550,3 +6550,12 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	tämä grafiikkakortti ei tarjoa skaalainta, jota Deckboy osaa pyytää (se kysyy NVIDIA- ja Intel-korteilta)
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	kuva ei muuttunut: kytke Video Super Resolution päälle NVIDIA-sovelluksessa (Järjestelmä > Video). Se vaatii RTX-grafiikkakortin
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Kun kuva piirretään omaa kokoaan suuremmaksi, se kulkee soittaessaan grafiikkakortin oman skaalaimen läpi: NVIDIAn RTX Video Super Resolution tai Intelin vastaava, Windowsissa. 8-bittinen SDR-video ilman tehosteita
+on: {1} x{2}	päällä: {1} x{2}
+on: not offered	päällä: ei saatavilla
+on: not needed	päällä: ei tarpeen
+on: see NVIDIA app	päällä: katso NVIDIA-sovellus
+on: not with effects	päällä: ei tehosteiden kanssa
+on: 8-bit SDR only	päällä: vain 8-bittinen SDR
+on: failed	päällä: epäonnistui
+on: too slow here	päällä: liian hidas täällä
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} toistetaan ilman suoraa skaalausta seuraavaan käynnistykseen asti: liian hidas tälle näytönohjaimelle

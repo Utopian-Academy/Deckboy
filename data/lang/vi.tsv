@@ -6536,3 +6536,12 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	card đồ họa này không có bộ phóng to nào Deckboy hỏi được (Deckboy hỏi card NVIDIA và Intel)
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	hình ảnh không đổi: hãy bật Video Super Resolution trong ứng dụng NVIDIA (System > Video). Cần card đồ họa RTX
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Khi được vẽ lớn hơn kích thước gốc, hình ảnh đi qua bộ phóng to riêng của card đồ họa trong lúc phát: RTX Video Super Resolution của NVIDIA hoặc của Intel, trên Windows. Video SDR 8-bit không có hiệu ứng
+on: {1} x{2}	bật: {1} x{2}
+on: not offered	bật: không có sẵn
+on: not needed	bật: không cần
+on: see NVIDIA app	bật: xem ứng dụng NVIDIA
+on: not with effects	bật: không dùng cùng hiệu ứng
+on: 8-bit SDR only	bật: chỉ SDR 8-bit
+on: failed	bật: thất bại
+on: too slow here	bật: quá chậm ở đây
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} phát mà không phóng to trực tiếp cho đến lần phát tiếp theo: quá chậm với card đồ họa này

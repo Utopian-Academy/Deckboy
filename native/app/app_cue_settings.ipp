@@ -1193,6 +1193,13 @@
     markProjectDirty();
     playUiSound(UiSoundEffect::Toggle);
     if (!on) return;
+    // Switched on by hand: an output that found it too slow measures again.
+    for (auto& runtime : outputRuntimes_) {
+      for (auto& [deck, off] : runtime.liveUpscaleOff) {
+        const auto seen = liveUpscaleSeen_.find(deck);
+        if (seen != liveUpscaleSeen_.end() && seen->second.cueId == cue->id) off.take = {};
+      }
+    }
     // Asked afresh, so a setting turned on since (the NVIDIA app's) counts.
     const deckboy::gpu::LiveUpscaleReport report = liveUpscaleReport(true);
     if (!report.works && !outputRuntimes_.empty()) {

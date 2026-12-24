@@ -6570,3 +6570,12 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	این کارت گرافیک بزرگ‌نمایی ندارد که Deckboy بتواند درخواست کند (از کارت‌های NVIDIA و Intel می‌پرسد)
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	تصویر تغییر نکرد: Video Super Resolution را در برنامهٔ NVIDIA روشن کن (سیستم > ویدیو). به کارت گرافیک RTX نیاز دارد
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	وقتی تصویر بزرگ‌تر از اندازهٔ خودش ترسیم شود، هنگام پخش از بزرگ‌نمای خودِ کارت گرافیک می‌گذرد: RTX Video Super Resolution از NVIDIA یا نمونهٔ Intel، روی Windows. ویدیوی SDR هشت‌بیتی بدون افکت
+on: {1} x{2}	روشن: {1} x{2}
+on: not offered	روشن: ارائه نمی‌شود
+on: not needed	روشن: لازم نیست
+on: see NVIDIA app	روشن: برنامهٔ NVIDIA را ببینید
+on: not with effects	روشن: نه با جلوه‌ها
+on: 8-bit SDR only	روشن: فقط 8-bit SDR
+on: failed	روشن: ناموفق بود
+on: too slow here	روشن: اینجا خیلی کند است
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} تا پخش بعدی بدون بزرگ‌نمایی زنده پخش می‌شود: برای این کارت گرافیک خیلی کند است

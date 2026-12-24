@@ -6505,3 +6505,12 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	diese Grafikkarte bietet keinen Hochskalierer, den Deckboy anfragen kann (es fragt NVIDIA- und Intel-Karten)
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	das Bild hat sich nicht geändert: schalte Video Super Resolution in der NVIDIA-App ein (System > Video). Es braucht eine RTX-Grafikkarte
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Größer als seine eigene Größe gezeichnet, läuft das Bild, während es spielt, durch den eigenen Hochskalierer der Grafikkarte: NVIDIAs RTX Video Super Resolution oder den von Intel, unter Windows. 8-Bit-SDR-Video ohne Effekte
+on: {1} x{2}	an: {1} x{2}
+on: not offered	an: nicht angeboten
+on: not needed	an: nicht nötig
+on: see NVIDIA app	an: siehe NVIDIA-App
+on: not with effects	an: nicht mit Effekten
+on: 8-bit SDR only	an: nur 8-Bit-SDR
+on: failed	an: fehlgeschlagen
+on: too slow here	an: hier zu langsam
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} läuft bis zum nächsten Start ohne Live-Hochskalierung: zu langsam für diese Grafikkarte

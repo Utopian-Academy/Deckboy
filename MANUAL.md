@@ -684,6 +684,8 @@ The row says what the output is doing:
 | `on: not offered` | This card or computer has no upscaler Deckboy can ask for |
 | `on: not with effects` | The cue has effects; they win |
 | `on: 8-bit SDR only` | A 10-bit or HDR clip plays as before |
+| `on: too slow here` | Upscaling took more than half of a frame's time on this graphics card, so the clip plays without it until its next take. It never comes back by itself while the clip is on air. Switching the row off and on tries again at once |
+| `on: failed` | The card refused a frame; the cue plays as before |
 | `on` | No output is showing the cue now |
 
 When you switch the row on, Deckboy scales a test picture with the upscaler

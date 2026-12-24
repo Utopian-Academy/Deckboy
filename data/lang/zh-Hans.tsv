@@ -6551,3 +6551,12 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	此图形卡没有 Deckboy 可调用的放大器（它询问 NVIDIA 和 Intel 卡）
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	画面未改变：请在 NVIDIA 应用中打开 Video Super Resolution（System > Video）。需要 RTX 图形卡
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	画面以大于原尺寸显示时，会在播放中经过图形卡自带的放大器：NVIDIA 的 RTX Video Super Resolution 或 Intel 的，仅限 Windows。8-bit SDR 视频，无效果
+on: {1} x{2}	开：{1} x{2}
+on: not offered	开：不可用
+on: not needed	开：不需要
+on: see NVIDIA app	开：请查看 NVIDIA 应用
+on: not with effects	开：不能与效果同用
+on: 8-bit SDR only	开：仅限 8-bit SDR
+on: failed	开：失败
+on: too slow here	开：在此处太慢
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} 在下次播放前不使用实时放大：对此显卡来说太慢

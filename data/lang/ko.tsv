@@ -6556,3 +6556,12 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	이 그래픽 카드에는 Deckboy가 요청할 수 있는 업스케일러가 없음 (NVIDIA와 Intel 카드에 요청함)
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	영상이 바뀌지 않음: NVIDIA 앱에서 Video Super Resolution을 켜세요 (System > Video). RTX 그래픽 카드가 필요합니다
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	원래 크기보다 크게 그리기: 영상이 재생되는 동안 그래픽 카드 자체 업스케일러를 거칩니다. Windows의 NVIDIA RTX Video Super Resolution 또는 Intel 업스케일러. 효과 없는 8-bit SDR 비디오
+on: {1} x{2}	켜짐: {1} x{2}
+on: not offered	켜짐: 지원 안 됨
+on: not needed	켜짐: 필요 없음
+on: see NVIDIA app	켜짐: NVIDIA 앱 확인
+on: not with effects	켜짐: 효과와 함께 사용 불가
+on: 8-bit SDR only	켜짐: 8-bit SDR만
+on: failed	켜짐: 실패
+on: too slow here	켜짐: 여기서는 너무 느림
+{1} plays without live upscale until its next take: too slow for this graphics card	{1}은(는) 다음에 재생할 때까지 라이브 업스케일 없이 재생됩니다: 이 그래픽 카드에는 너무 느림

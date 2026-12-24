@@ -6462,3 +6462,12 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	ກາດກຣາຟິກນີ້ບໍ່ມີຕົວຂະຫຍາຍທີ່ Deckboy ຂໍໃຊ້ໄດ້ (ມັນຖາມກາດ NVIDIA ແລະ Intel)
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	ຮູບບໍ່ປ່ຽນ: ເປີດ Video Super Resolution ໃນແອັບ NVIDIA (System > Video). ຕ້ອງມີກາດກຣາຟິກ RTX
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	ເມື່ອແຕ້ມໃຫຍ່ກວ່າຂະໜາດຂອງມັນເອງ, ຮູບຈະຜ່ານຕົວຂະຫຍາຍຂອງກາດກຣາຟິກເອງຂະນະຫຼິ້ນ: RTX Video Super Resolution ຂອງ NVIDIA ຫຼື ຂອງ Intel, ເທິງ Windows. ວິດີໂອ 8-bit SDR ທີ່ບໍ່ມີເອັບເຟັກ
+on: {1} x{2}	ເປີດ: {1} x{2}
+on: not offered	ເປີດ: ບໍ່ມີໃຫ້ໃຊ້
+on: not needed	ເປີດ: ບໍ່ຈຳເປັນ
+on: see NVIDIA app	ເປີດ: ເບິ່ງແອັບ NVIDIA
+on: not with effects	ເປີດ: ໃຊ້ກັບເອັບເຟັກບໍ່ໄດ້
+on: 8-bit SDR only	ເປີດ: ສະເພາະ 8-bit SDR
+on: failed	ເປີດ: ບໍ່ສຳເລັດ
+on: too slow here	ເປີດ: ຊ້າເກີນໄປຢູ່ນີ້
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} ຫຼິ້ນໂດຍບໍ່ມີຂະຫຍາຍສົດຈົນກວ່າຈະເລີ່ມໃໝ່: ຊ້າເກີນໄປສຳລັບການ໌ດຈໍນີ້

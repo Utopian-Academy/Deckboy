@@ -6552,3 +6552,12 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	тази графична карта не предлага мащабиране, което Deckboy може да поиска (пита карти на NVIDIA и Intel)
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	картината не се промени: включете Video Super Resolution в приложението на NVIDIA (Система > Видео). Нужна е графична карта RTX
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Рисувана по-голяма от собствения си размер, картината минава през мащабирането на самата графична карта, докато свири: RTX Video Super Resolution на NVIDIA или това на Intel, под Windows. 8-битово SDR видео без ефекти
+on: {1} x{2}	вкл.: {1} x{2}
+on: not offered	вкл.: не се предлага
+on: not needed	вкл.: не е нужно
+on: see NVIDIA app	вкл.: вижте NVIDIA app
+on: not with effects	вкл.: не с ефекти
+on: 8-bit SDR only	вкл.: само 8-bit SDR
+on: failed	вкл.: неуспешно
+on: too slow here	вкл.: твърде бавно тук
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} се пуска без мащабиране на живо до следващото пускане: твърде бавно за тази видеокарта

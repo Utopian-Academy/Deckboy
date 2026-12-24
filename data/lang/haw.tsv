@@ -6450,3 +6450,12 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	ʻaʻohe mea hoʻonui ma kēia kāleka kiʻi e hiki ai iā Deckboy ke noi (nīnau ʻo ia i nā kāleka NVIDIA a me Intel)
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	ʻaʻole i loli ke kiʻi: e hoʻā iā Video Super Resolution ma ka polokalamu NVIDIA (ʻŌnaehana > Wikiō). Pono he kāleka kiʻi RTX
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Ke kahakiʻi ʻia ma mua o kona nui ponoʻī, hele ke kiʻi ma o ka mea hoʻonui ponoʻī o ke kāleka kiʻi i kona hoʻokani ʻana: ka RTX Video Super Resolution o NVIDIA a i ʻole ko Intel, ma Windows. Wikiō 8-bit SDR me ka ʻole o nā hopena
+on: {1} x{2}	ʻā: {1} x{2}
+on: not offered	ʻā: ʻaʻole i hāʻawi ʻia
+on: not needed	ʻā: ʻaʻole pono
+on: see NVIDIA app	ʻā: e nānā i ka polokalamu NVIDIA
+on: not with effects	ʻā: ʻaʻole me nā hopena
+on: 8-bit SDR only	ʻā: 8-bit SDR wale nō
+on: failed	ʻā: ua hāʻule
+on: too slow here	ʻā: lohi loa ma ʻaneʻi
+{1} plays without live upscale until its next take: too slow for this graphics card	Hoʻokani ʻia ʻo {1} me ka hoʻonui ola ʻole a hiki i ka hoʻomaka hou ʻana: lohi loa no kēia kāleka kiʻi

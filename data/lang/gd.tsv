@@ -6547,3 +6547,12 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	chan eil meudachair aig a' chairt grafaigs seo as urrainn do Deckboy iarraidh (faighnichidh e de chairtean NVIDIA is Intel)
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	cha do dh'atharraich an dealbh: cuir Video Super Resolution air ann an aplacaid NVIDIA (Siostam > Bhideo). Feumaidh e cairt grafaigs RTX
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Nuair a thèid a tharraing nas motha na a mheud fhèin, thèid an dealbh tro mheudachair na cairt grafaigs fhèin fhad 's a chluicheas e: RTX Video Super Resolution aig NVIDIA no fear Intel, air Windows. Bhideo SDR 8-bit gun èifeachdan
+on: {1} x{2}	air: {1} x{2}
+on: not offered	air: chan eil e ri fhaighinn
+on: not needed	air: chan eil feum air
+on: see NVIDIA app	air: faic aplacaid NVIDIA
+on: not with effects	air: chan ann le èifeachdan
+on: 8-bit SDR only	air: SDR 8-bit a-mhàin
+on: failed	air: dh'fhàillig e
+on: too slow here	air: ro shlaodach an-seo
+{1} plays without live upscale until its next take: too slow for this graphics card	Tha {1} a' cluich gun mheudachadh beò gus an tòisichear a-rithist e: ro shlaodach dhan chairt ghrafaigean seo

@@ -6559,3 +6559,12 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	यह ग्राफ़िक्स कार्ड ऐसा कोई अपस्केलर नहीं देता जिसे Deckboy माँग सके (यह NVIDIA और Intel कार्ड से पूछता है)
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	चित्र नहीं बदला: NVIDIA ऐप में Video Super Resolution चालू करो (सिस्टम > वीडियो)। इसे RTX ग्राफ़िक्स कार्ड चाहिए
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	अपने आकार से बड़ा खींचा गया चित्र बजते समय ग्राफ़िक्स कार्ड के अपने अपस्केलर से गुज़रता है: Windows पर NVIDIA का RTX Video Super Resolution या Intel का। प्रभावों के बिना 8-bit SDR वीडियो
+on: {1} x{2}	चालू: {1} x{2}
+on: not offered	चालू: उपलब्ध नहीं
+on: not needed	चालू: ज़रूरत नहीं
+on: see NVIDIA app	चालू: NVIDIA ऐप देखें
+on: not with effects	चालू: इफ़ेक्ट के साथ नहीं
+on: 8-bit SDR only	चालू: केवल 8-bit SDR
+on: failed	चालू: विफल
+on: too slow here	चालू: यहाँ बहुत धीमा
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} अगली बार चलाने तक लाइव अपस्केल के बिना चलेगा: इस ग्राफ़िक्स कार्ड के लिए बहुत धीमा

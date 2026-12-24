@@ -197,6 +197,59 @@ def app_run(exe, port, root, clip, keep, label, extra_env):
     return status, off_ppm, on_ppm
 
 
+def slow_run(exe, port, root, clip):
+    """A card that cannot keep up (DECKBOY_LIVE_UPSCALE_SLOW=1): the output
+    drops the upscaler once and leaves it off, through the clip's loops, until
+    the cue is taken again or the row is switched off and on."""
+    env = dict(os.environ, DECKBOY_ROOT=root, DECKBOY_COMPANION_PORT=str(port), DECKBOY_HIDE_WINDOWS="1",
+               DECKBOY_LIVE_UPSCALE_ASSUME="1", DECKBOY_LIVE_UPSCALE_SLOW="1")
+    path = os.path.join(root, "log-slow.txt")
+    log = open(path, "w")
+    proc = subprocess.Popen([exe, "--import", clip], env=env, cwd=os.path.dirname(exe), stdout=log,
+                            stderr=subprocess.STDOUT)
+
+    def drops():
+        with open(path, encoding="utf-8", errors="replace") as text:
+            return text.read().count("off on this output until the next take")
+
+    def dropped(count, seconds=10.0):
+        end = time.time() + seconds
+        while time.time() < end:
+            if drops() == count and field(send(port, "LIVEUPSCALE STATUS"), "state") == "too_slow":
+                return True
+            time.sleep(0.5)
+        return False
+
+    try:
+        for _ in range(120):
+            try:
+                send(port, "HELP", timeout=1.0)
+                break
+            except OSError:
+                time.sleep(0.5)
+        for line in ("MASTERVOL 0", "SELECT 1", "VIDEO 1920x1080", "OUTPUT ON", "LOOP ON", "LIVEUPSCALE ON", "TAKE"):
+            send(port, line)
+        check(dropped(1), "slow: the output drops the upscaler and says too_slow", send(port, "LIVEUPSCALE STATUS"))
+        time.sleep(35.0)   # it used to come back by itself after 30 s; the clip loops every 6
+        check(drops() == 1 and field(send(port, "LIVEUPSCALE STATUS"), "state") == "too_slow",
+              "slow: 35 s on, it has not come back by itself", (drops(), send(port, "LIVEUPSCALE STATUS")))
+        send(port, "TAKE")
+        check(dropped(2), "slow: the next take measures again", drops())
+        send(port, "LIVEUPSCALE OFF")
+        send(port, "LIVEUPSCALE ON")
+        check(dropped(3), "slow: and so does switching the row off and on", drops())
+    finally:
+        try:
+            send(port, "QUIT", timeout=2.0)
+        except OSError:
+            pass
+        try:
+            proc.wait(timeout=15)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+        log.close()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--exe", default=os.path.join(HERE, "..", "build", "windows", "Release", "Deckboy.exe"))
@@ -254,6 +307,9 @@ def main():
                 check(diff < 4.0, "assumed: the picture is in the same place and the same size", diff)
             except ImportError:
                 print("      (numpy missing: placement not compared)")
+    if status and field(status, "state") == "upscaling":
+        print("-- a card that cannot keep up (DECKBOY_LIVE_UPSCALE_SLOW=1)")
+        slow_run(exe, args.port, root, clip)
     shutil.rmtree(root, ignore_errors=True)   # --keep's folder is outside it
     print("%s: %d failure(s)" % ("PASS" if failures == 0 else "FAIL", failures))
     return 1 if failures else 0

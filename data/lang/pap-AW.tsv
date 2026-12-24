@@ -6517,3 +6517,12 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	e carchi grafico aki no ta ofrece un upscaler cu Deckboy por pidi (e ta puntra carchi di NVIDIA i Intel)
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	e portret no a cambia: cende Video Super Resolution den e app di NVIDIA (Sistema > Video). E mester un carchi grafico RTX
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Dibuha mas grandi cu su tamaño mes, e portret ta pasa door di e upscaler di e carchi grafico mes mientras e ta toca: RTX Video Super Resolution di NVIDIA of esun di Intel, riba Windows. Video SDR 8-bit sin efectonan
+on: {1} x{2}	cendi: {1} x{2}
+on: not offered	cendi: no disponibel
+on: not needed	cendi: no ta necesario
+on: see NVIDIA app	cendi: wak e app di NVIDIA
+on: not with effects	cendi: no cu efecto
+on: 8-bit SDR only	cendi: solamente 8-bit SDR
+on: failed	cendi: a faya
+on: too slow here	cendi: mucho slow aki
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} ta toca sin agrandamento bibu te ora cu bo start e atrobe: mucho slow pa e tarheta grafico aki

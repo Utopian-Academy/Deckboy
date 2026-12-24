@@ -6544,3 +6544,12 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	αυτή η κάρτα γραφικών δεν προσφέρει κλιμάκωση που να μπορεί να ζητήσει το Deckboy (ρωτά κάρτες NVIDIA και Intel)
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	η εικόνα δεν άλλαξε: ενεργοποιήστε το Video Super Resolution στην εφαρμογή NVIDIA (Σύστημα > Βίντεο). Χρειάζεται κάρτα γραφικών RTX
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Σχεδιασμένη μεγαλύτερη από το δικό της μέγεθος, η εικόνα περνά από την κλιμάκωση της ίδιας της κάρτας γραφικών καθώς παίζει: το RTX Video Super Resolution της NVIDIA ή της Intel, στα Windows. Βίντεο 8-bit SDR χωρίς εφέ
+on: {1} x{2}	ναι: {1} x{2}
+on: not offered	ναι: δεν προσφέρεται
+on: not needed	ναι: δεν χρειάζεται
+on: see NVIDIA app	ναι: δείτε το NVIDIA app
+on: not with effects	ναι: όχι με εφέ
+on: 8-bit SDR only	ναι: μόνο 8-bit SDR
+on: failed	ναι: απέτυχε
+on: too slow here	ναι: πολύ αργό εδώ
+{1} plays without live upscale until its next take: too slow for this graphics card	Το {1} παίζει χωρίς ζωντανή κλιμάκωση ως την επόμενη εκκίνηση: πολύ αργή για αυτή την κάρτα γραφικών

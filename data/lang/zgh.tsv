@@ -6489,3 +6489,12 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	ⵜⴰⴽⴰⵔⴹⴰ ⴰⴷ ⵏ ⵜⵉⵡⵍⴰⴼⵉⵏ ⵓⵔ ⵖⵓⵔⵙ ⴰⵙⵙⵎⵖⵔ ⵏⵏⴰ ⵉⵣⵎⵔ Deckboy ⴰⴷ ⵜ ⵉⵙⵇⵙⴰ (ⵉⵙⵇⵙⴰ ⵜⵉⴽⴰⵔⴹⵉⵡⵉⵏ ⵏ NVIDIA ⴷ Intel)
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	ⵜⴰⵡⵍⴰⴼⵜ ⵓⵔ ⵜⵏⴼⵍ: ⵙⵙⵔⵎⴷ Video Super Resolution ⵖ ⵓⵙⵏⵙ ⵏ NVIDIA (System > Video). ⵉⵃⵡⴰⵊ ⵜⴰⴽⴰⵔⴹⴰ ⵏ ⵜⵉⵡⵍⴰⴼⵉⵏ RTX
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	ⵎⵍⵎⵉ ⵜⵜⵓⵙⵓⵏⵖ ⵙ ⵜⵉⴷⴷⵉ ⵢⵓⴳⵔⵏ ⵜⵉⵏⵏⵙ, ⵜⴰⵡⵍⴰⴼⵜ ⵜⵜⵣⵔⵉ ⵙⴳ ⵓⵙⵙⵎⵖⵔ ⵏ ⵜⴽⴰⵔⴹⴰ ⵏ ⵜⵉⵡⵍⴰⴼⵉⵏ ⵎⵍⵎⵉ ⵜⵜⵖⵔⴰ: RTX Video Super Resolution ⵏ NVIDIA ⵏⵖ ⵡⵉⵏ Intel, ⵖ Windows. ⴰⴱⵉⴷⵢⵓ SDR 8-bit ⴱⵍⴰ ⵉⵙⵏⴼⴰⵍⵏ
+on: {1} x{2}	ⵉⵔⵎⴷ: {1} x{2}
+on: not offered	ⵉⵔⵎⴷ: ⵓⵔ ⵉⵍⵍⵉ
+on: not needed	ⵉⵔⵎⴷ: ⵓⵔ ⵉⵅⵚⵚⴰ
+on: see NVIDIA app	ⵉⵔⵎⴷ: ⵥⵕ ⵜⴰⵙⵏⵙⵉ NVIDIA
+on: not with effects	ⵉⵔⵎⴷ: ⵓⵔ ⴷ ⵉⵎⵉⵙⵏ
+on: 8-bit SDR only	ⵉⵔⵎⴷ: 8-bit SDR ⴽⴰⵏ
+on: failed	ⵉⵔⵎⴷ: ⵉⵣⴳⵍ
+on: too slow here	ⵉⵔⵎⴷ: ⵉⵣⴹⴰⵢ ⴱⴰⵀⵔⴰ ⴷⴰ
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} ⴰⵔ ⵉⵜⵜⵓⵔⴰⵔ ⴱⵍⴰ ⴰⵙⵙⵎⵖⵔ ⵙ ⵜⵓⴷⵔⵜ: ⵉⵣⴹⴰⵢ ⴱⴰⵀⵔⴰ

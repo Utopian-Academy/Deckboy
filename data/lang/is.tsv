@@ -6545,3 +6545,12 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	þetta grafíkkort býður enga uppskölun sem Deckboy getur beðið um (það spyr NVIDIA- og Intel-kort)
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	myndin breyttist ekki: kveiktu á Video Super Resolution í NVIDIA-appinu (Kerfi > Vídeó). Það þarf RTX-grafíkkort
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Teiknuð stærri en eigin stærð fer myndin gegnum uppskölun grafíkkortsins meðan hún spilar: RTX Video Super Resolution frá NVIDIA eða frá Intel, á Windows. 8-bit SDR vídeó án áhrifa
+on: {1} x{2}	kveikt: {1} x{2}
+on: not offered	kveikt: ekki í boði
+on: not needed	kveikt: ekki þörf á
+on: see NVIDIA app	kveikt: sjá NVIDIA-forritið
+on: not with effects	kveikt: ekki með brellum
+on: 8-bit SDR only	kveikt: aðeins 8-bita SDR
+on: failed	kveikt: mistókst
+on: too slow here	kveikt: of hægt hér
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} spilast án uppskölunar í beinni þar til það er ræst næst: of hægt fyrir þetta skjákort

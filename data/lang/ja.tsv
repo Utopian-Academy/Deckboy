@@ -6558,3 +6558,12 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	このグラフィックスカードには Deckboy が使えるアップスケーラーがありません (NVIDIA と Intel のカードに問い合わせます)
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	映像は変わりませんでした: NVIDIA アプリ (システム > ビデオ) で Video Super Resolution をオンにしてください。RTX グラフィックスカードが必要です
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	元のサイズより大きく描くと、映像は演奏中にグラフィックスカード自身のアップスケーラーを通ります: Windows の NVIDIA RTX Video Super Resolution または Intel のもの。エフェクトなしの 8-bit SDR ビデオ
+on: {1} x{2}	オン: {1} x{2}
+on: not offered	オン: 利用不可
+on: not needed	オン: 不要
+on: see NVIDIA app	オン: NVIDIAアプリを確認
+on: not with effects	オン: エフェクト使用中は不可
+on: 8-bit SDR only	オン: 8-bit SDRのみ
+on: failed	オン: 失敗
+on: too slow here	オン: ここでは遅すぎます
+{1} plays without live upscale until its next take: too slow for this graphics card	{1}は次に再生するまでライブアップスケールなしで再生します: このグラフィックスカードでは遅すぎます

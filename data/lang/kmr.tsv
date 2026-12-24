@@ -6545,3 +6545,12 @@ not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Wi
 this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	ev karta grafîkê tu mezinkerê ku Deckboy bikare bixwaze pêşkêş nake (ew ji kartên NVIDIA û Intel dipirse)
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	wêne neguherî: di sepana NVIDIA de Video Super Resolution veke (System > Video). Karta grafîkê ya RTX pêwîst e
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Xêzkirî ji mezinahiya xwe mezintir, wêne dema lê dide di mezinkera karta grafîkê bi xwe re derbas dibe: RTX Video Super Resolution a NVIDIA an ya Intel, li ser Windows. Vîdyoya 8-bit SDR bê efekt
+on: {1} x{2}	vekirî: {1} x{2}
+on: not offered	vekirî: nayê pêşkêşkirin
+on: not needed	vekirî: ne pêwîst e
+on: see NVIDIA app	vekirî: li sepana NVIDIA binêre
+on: not with effects	vekirî: ne bi bandoran re
+on: 8-bit SDR only	vekirî: tenê 8-bit SDR
+on: failed	vekirî: bi ser neket
+on: too slow here	vekirî: li vir pir hêdî ye
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} heta destpêka din bê mezinkirina zindî dilîze: ji bo vê karta grafîkê pir hêdî ye

@@ -6285,3 +6285,4 @@ this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and In
 the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	vaizdas nepasikeitė: įjunk Video Super Resolution NVIDIA programėlėje (System > Video). Reikia RTX grafikos kortelės
 Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Pieštas didesnis nei savo dydis, vaizdas grojant eina per pačios grafikos kortelės didinimo funkciją: NVIDIA RTX Video Super Resolution arba Intel, sistemoje Windows. 8-bit SDR vaizdas be efektų
 on: too slow here	įjungta: čia per lėtai
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} iki kito paleidimo groja be tiesioginio didinimo: per lėta šiai vaizdo plokštei

@@ -2669,7 +2669,11 @@ double liveUpscaleGpuMs(GpuEffects* g, int slot) {
   if (!g) return 0.0;
   auto it = g->d3dSlots.find(slot);
   // Judged from the eighth frame measured: five after the setup's three.
-  return it == g->d3dSlots.end() || it->second.upscaleGpuSamples < 8 ? 0.0 : it->second.upscaleGpuMs;
+  if (it == g->d3dSlots.end() || it->second.upscaleGpuSamples < 8) return 0.0;
+  // For a test on a fast card: DECKBOY_LIVE_UPSCALE_SLOW=1 reports a cost no
+  // output can afford (tools/check_live_upscale.py).
+  static const char* const slow = std::getenv("DECKBOY_LIVE_UPSCALE_SLOW");
+  return slow && *slow == '1' ? 1000.0 : it->second.upscaleGpuMs;
 #else
   (void) g;
   (void) slot;
