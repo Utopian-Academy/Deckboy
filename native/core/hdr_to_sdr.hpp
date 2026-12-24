@@ -22,8 +22,9 @@
 //    (hue kept: all three channels scaled together)
 //  - BT.1886 (gamma 2.4) for the SDR display
 //
-// SDL-free. Input: 4:4:4 Y'CbCr at 16 bits per sample (the decoder's swscale
-// brings any 10/12-bit layout there first). Output: 8-bit RGBA -- and, for an
+// SDL-free. Input: 4:2:0 Y'CbCr at 10 to 12 bits as a decoder makes it
+// (convert420), or 4:4:4 at 16 bits a sample, where swscale brings any other
+// layout first (convert). Output: 8-bit RGBA -- and, for an
 // HDR output, the same picture as LINEAR LIGHT too (half floats, BT.709
 // primaries, 1.0 = the 203-nit reference white, highlights kept above it: the
 // units an HDR output's float compositor holds), made in the same pass.
@@ -363,25 +364,92 @@ class Converter {
   void convert(const std::uint16_t* yPlane, const std::uint16_t* cbPlane, const std::uint16_t* crPlane,
                int strideSamples, int width, int height, std::uint8_t* rgba, int rgbaStride,
                std::uint16_t* linear = nullptr) const {
+    inBands(height, [=, this](int y0, int y1) {
+      for (int y = y0; y < y1; ++y) {
+        const std::size_t at = static_cast<std::size_t>(y) * strideSamples;
+        std::uint8_t* out = rgba + static_cast<std::size_t>(y) * rgbaStride;
+        std::uint16_t* lin = linear ? linear + static_cast<std::size_t>(y) * width * 4 : nullptr;
+        row(yPlane + at, cbPlane + at, crPlane + at, width, out, lin);
+      }
+    });
+  }
+
+  // 4:2:0 as a decoder makes it. `step` is 1 for a chroma plane each and 2 for
+  // one plane with the two side by side (P010: cr is cb + 1); `down` is how far
+  // the sample sits above bit 0 (P010: 16 less the depth). Strides in samples.
+  struct Planes420 {
+    const std::uint16_t* y = nullptr;
+    const std::uint16_t* cb = nullptr;
+    const std::uint16_t* cr = nullptr;
+    int yStride = 0, cStride = 0, step = 1, down = 0;
+  };
+  bool takes420() const { return s_.bitDepth >= 10 && s_.bitDepth <= 12; }
+
+  // The same picture from 4:2:0, 10 to 12 bits. The chroma is brought up here,
+  // on the bands' threads, instead of by swscale on one: a 4K frame comes
+  // through a pipe as 25 MB and not 50, and one from the decoder in this
+  // process skips a whole pass. Each chroma sample stands
+  // in the middle of its 2x2 and its neighbours weigh in by distance (9, 3, 3
+  // and 1 sixteenths). Width and height even.
+  void convert420(const Planes420& in, int width, int height, std::uint8_t* rgba, int rgbaStride,
+                  std::uint16_t* linear = nullptr) const {
+    inBands(height, [=, this](int y0, int y1) {
+      const int half = width / 2, up = 16 - s_.bitDepth, over = 2 * s_.bitDepth - 16;
+      std::vector<std::uint16_t> full(static_cast<std::size_t>(width) * 3), blend(static_cast<std::size_t>(half) + 2);
+      std::uint16_t* const luma = full.data();
+      // To 16 bits with the sample's top bits again below it, so that full
+      // scale stays full scale and the middle stays the middle.
+      for (int y = y0; y < y1; ++y) {
+        const std::uint16_t* const yRow = in.y + static_cast<std::ptrdiff_t>(y) * in.yStride;
+        for (int x = 0; x < width; ++x) {
+          const unsigned v = static_cast<unsigned>(yRow[x]) >> in.down;
+          luma[x] = static_cast<std::uint16_t>((v << up) | (v >> over));
+        }
+        const int close = y / 2;
+        const int next = std::clamp(close + ((y & 1) != 0 ? 1 : -1), 0, height / 2 - 1);
+        for (int c = 0; c < 2; ++c) {
+          const std::uint16_t* const plane = c == 0 ? in.cb : in.cr;
+          const std::uint16_t* const a = plane + static_cast<std::ptrdiff_t>(close) * in.cStride;
+          const std::uint16_t* const b = plane + static_cast<std::ptrdiff_t>(next) * in.cStride;
+          std::uint16_t* const t = blend.data() + 1;   // four times the sample
+          if (in.step == 1) {
+            for (int x = 0; x < half; ++x) t[x] = static_cast<std::uint16_t>((a[x] >> in.down) * 3 + (b[x] >> in.down));
+          } else {
+            for (int x = 0; x < half; ++x) {
+              t[x] = static_cast<std::uint16_t>((a[x * 2] >> in.down) * 3 + (b[x * 2] >> in.down));
+            }
+          }
+          t[-1] = t[0];
+          t[half] = t[half - 1];
+          std::uint16_t* const out = luma + static_cast<std::size_t>(width) * (c + 1);
+          const int lift = 12 - s_.bitDepth, low = over + 4;
+          for (int x = 0; x < half; ++x) {
+            const unsigned left = t[x] * 3u + t[x - 1], right = t[x] * 3u + t[x + 1];   // sixteen times
+            out[x * 2] = static_cast<std::uint16_t>((left << lift) + (left >> low));
+            out[x * 2 + 1] = static_cast<std::uint16_t>((right << lift) + (right >> low));
+          }
+        }
+        row(luma, luma + width, luma + static_cast<std::size_t>(width) * 2, width,
+            rgba + static_cast<std::size_t>(y) * rgbaStride,
+            linear ? linear + static_cast<std::size_t>(y) * width * 4 : nullptr);
+      }
+    });
+  }
+
+ private:
+  // Rows 0 to `height` in stretches, one a core, but for two cores.
+  template <class Work>
+  static void inBands(int height, Work band) {
     const unsigned cores = std::max(1u, std::thread::hardware_concurrency());
     const int bands = std::clamp(static_cast<int>(cores) - 2, 1, 12);
     const int rows = (height + bands - 1) / bands;
     std::vector<std::future<void>> work;
     for (int y0 = 0; y0 < height; y0 += rows) {
-      const int y1 = std::min(height, y0 + rows);
-      work.push_back(std::async(std::launch::async, [=, this] {
-        for (int y = y0; y < y1; ++y) {
-          const std::size_t at = static_cast<std::size_t>(y) * strideSamples;
-          std::uint8_t* out = rgba + static_cast<std::size_t>(y) * rgbaStride;
-          std::uint16_t* lin = linear ? linear + static_cast<std::size_t>(y) * width * 4 : nullptr;
-          row(yPlane + at, cbPlane + at, crPlane + at, width, out, lin);
-        }
-      }));
+      work.push_back(std::async(std::launch::async, band, y0, std::min(height, y0 + rows)));
     }
     for (auto& w : work) w.get();
   }
 
- private:
   static constexpr int kLut = 4096;
   static constexpr int kEncode = 65536;
   static constexpr float kRollSpan = 2.0f;
