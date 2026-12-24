@@ -758,6 +758,9 @@
       return;
     }
     if (musicClipV1_ <= musicClipV0_) musicClipFitRegion();
+    // Opened before the file was read, the view was set without its length and
+    // ran past the end: empty room, and a frame drawn outside the strip.
+    if (musicClipV1_ > ov->seconds) musicClipSetView(musicClipV0_, musicClipV1_);
 
     // -- the picture, at the right: where the tile looks ------------------------------
     const bool hasPicture = !ov->thumbs.empty();
