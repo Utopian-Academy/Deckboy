@@ -31,6 +31,7 @@ import subprocess
 import struct
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 
@@ -365,13 +366,33 @@ def main():
         note("a take on the desk sends no new copy of the show", pocket.status()["sync"].get("show") == rev, rev)
         time.sleep(1.0)
         before = pocket.status()["deck"]
+        # The system takes a while to clear away a killed desk (0.3 s on one
+        # machine) and closes its connections only then. The phone cannot know
+        # before that, so a connection of this check's own says when it was.
+        watch = socket.create_connection(("127.0.0.1", db.port), 5)
+        gone = []
+
+        def until_closed():
+            try:
+                while watch.recv(4096):
+                    pass
+            except OSError:
+                pass
+            gone.append(time.monotonic())
+
+        watcher = threading.Thread(target=until_closed)
+        watcher.start()
         db.proc.send_signal(signal.SIGKILL)
         killed = time.monotonic()
         st = pocket.wait(lambda s: s["sync"].get("backup") == "live", 5)
-        took = time.monotonic() - killed
+        seen = time.monotonic()
+        watcher.join(5)
+        watch.close()
+        took = seen - (gone[0] if gone else killed)
         frame = 1.0 / max(1.0, float(st["deck"].get("fps", "60")))
         note("the desk killed: the phone takes over at once", st["sync"].get("backup") == "live" and took <= 0.3 + 4 * frame,
-             "%.2f s, frames of %.0f ms: %s" % (took, frame * 1000, st["sync"].get("why")))
+             "%.2f s after the connection closed, %.2f s after the kill, frames of %.0f ms: %s"
+             % (took, seen - killed, frame * 1000, st["sync"].get("why")))
         note("picture and sound up", st["output"].get("dark") == "off" and st["output"].get("sound") == "80", st["output"])
         note("on the same cue, still playing", st["deck"].get("cue") == before.get("cue") and st["deck"].get("status") == "Playing",
              (before.get("cue"), st["deck"].get("cue"), st["deck"].get("status")))

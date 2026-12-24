@@ -221,8 +221,7 @@
   // after the whole wait, and the show plays on.
   std::optional<std::vector<deckboy::core::media::AudioStreamInfo>> audioStreamsNow(const std::string& path) {
     fileLook_.refresh({path}, nowSeconds(), 0.25);
-    const auto answer = fileLook_.look(path, nowSeconds());
-    if (answer == deckboy::core::FileLook::Answer::Silent || answer == deckboy::core::FileLook::Answer::Waiting) {
+    if (!fileLook_.answered(path)) {
       triggerToast("the drive stopped answering", ToastKind::Warning, kToastReadableMs);
       return std::nullopt;
     }

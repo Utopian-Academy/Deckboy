@@ -112,6 +112,13 @@ class FileLook {
     }
   }
 
+  // After a refresh(): did the drive answer it, or is what look() says from before?
+  bool answered(const std::string& path) {
+    Drive& drive = drives_[driveOf(path)];
+    collect(drive);
+    return !drive.round;
+  }
+
   // The room on the path's drive, as of the last answer; 0 while not known.
   std::uint64_t room(const std::string& path, double now) {
     if (look(path, now) == Answer::Silent) return 0;
