@@ -27,6 +27,10 @@
 #define DECKBOY_PLATFORM_ARTNET_BRIDGE_HPP
 
 #include <array>
+#include <chrono>
+#include <memory>
+#include <mutex>
+#include <span>
 #include <atomic>
 #include <cstdint>
 #include <cstring>
@@ -39,6 +43,7 @@
 #include <thread>
 
 #include "platform/network.hpp"
+#include "core/dmx_pixels.hpp"
 
 namespace deckboy::platform {
 
@@ -239,7 +244,7 @@ class ArtNetBridge {
   // standing kDmxTriggerThreshold, kept exactly. The comparison is `>=`, so a
   // desk sitting at precisely 127 DOES fire -- writing 128 here instead would
   // have moved the edge by one step and quietly stopped that desk working.
-  static constexpr std::uint8_t kTriggerThreshold = 127;
+  static constexpr std::uint8_t kTriggerThreshold = deckboy::dmx::kTriggerThreshold;
 
   ArtNetBridge() = default;
   ~ArtNetBridge() { stop(); }
@@ -251,14 +256,22 @@ class ArtNetBridge {
     sink_ = std::move(sink);
   }
 
-  bool start(int port, bool localOnly) {
+  bool start(int port, bool localOnly, const deckboy::dmx::RouteConfig& routes = {}) {
     stop();
+    if (!ingress_.configure(routes)) return false;
     port_ = port;
     socket_ = createBoundSocket(SOCK_DGRAM, port_, false, localOnly);
-    if (socket_ == kInvalidSocket) {
-      return false;
+    if (socket_ == kInvalidSocket) return false;
+    if (port == 0) {
+      sockaddr_in bound {};
+      socklen_t size = sizeof(bound);
+      if (getsockname(socket_, reinterpret_cast<sockaddr*>(&bound), &size) != 0) {
+        closeSocket(socket_);
+        socket_ = kInvalidSocket;
+        return false;
+      }
+      port_ = ntohs(bound.sin_port);
     }
-    lastDmx_.fill(0);
     stopFlag_.store(false);
     thread_ = std::thread([this]() { loop(); });
     return true;
@@ -266,20 +279,28 @@ class ArtNetBridge {
 
   void stop() {
     stopFlag_.store(true);
+    // The select timeout wakes the sole reader; don't close and reuse a
+    // socket descriptor while the listener still reads it.
+    if (thread_.joinable()) {
+      thread_.join();
+    }
     if (socket_ != kInvalidSocket) {
       closeSocket(socket_);
       socket_ = kInvalidSocket;
     }
-    if (thread_.joinable()) {
-      thread_.join();
-    }
+    publishPixels({});
   }
 
-  // Stop and start again. A bare start() would already do that, but the
-  // not-currently-running case is worth naming: restarting something that was
-  // never up is how a bridge ends up with two threads.
-  bool restart(int port, bool localOnly) { return start(port, localOnly); }
+  bool restart(int port, bool localOnly, const deckboy::dmx::RouteConfig& routes = {}) {
+    return start(port, localOnly, routes);
+  }
 
+  // Render consumers obtain a complete immutable snapshot; no channel event
+  // or per-pixel callback reaches the app's remote-command queue.
+  std::shared_ptr<const deckboy::dmx::PixelFrame> latestPixels() const {
+    std::lock_guard<std::mutex> lock(pixelsMutex_);
+    return latestPixels_;
+  }
   bool running() const { return socket_ != kInvalidSocket; }
   int port() const { return port_; }
 
@@ -293,7 +314,7 @@ class ArtNetBridge {
       timeout.tv_sec = 0;
       timeout.tv_usec = 200000;
       const int ready = select(selectNfds(socket_), &readFds, nullptr, nullptr, &timeout);
-      if (ready <= 0 || !readyFd(socket_, &readFds)) {
+      if (stopFlag_.load() || ready <= 0 || !readyFd(socket_, &readFds)) {
         continue;
       }
       std::array<std::uint8_t, 1024> packet {};
@@ -302,36 +323,24 @@ class ArtNetBridge {
       const int bytes = recvfrom(socket_, reinterpret_cast<char*>(packet.data()),
                                  static_cast<int>(packet.size()), 0,
                                  reinterpret_cast<sockaddr*>(&sourceAddr), &sourceLen);
-      // 18 bytes is the ArtDMX header; anything shorter cannot carry a slot.
-      if (bytes < 18 || std::memcmp(packet.data(), "Art-Net\0", 8) != 0) {
-        continue;
-      }
-      const std::uint16_t opCode = static_cast<std::uint16_t>(packet[8]) |
-                                   (static_cast<std::uint16_t>(packet[9]) << 8);
-      if (opCode != 0x5000) {   // ArtDMX
-        continue;
-      }
-      int length = (static_cast<int>(packet[16]) << 8) | static_cast<int>(packet[17]);
-      length = std::clamp(length, 0, std::min(512, bytes - 18));
-      const std::uint8_t* data = packet.data() + 18;
-
-      for (int ch = 0; ch < 8; ++ch) {          // triggers: rising edge only
-        const std::uint8_t previous = lastDmx_[static_cast<std::size_t>(ch)];
-        const std::uint8_t current = ch < length ? data[ch] : 0;
-        if (previous < kTriggerThreshold && current >= kTriggerThreshold) {
-          emit(ch, current);
-        }
-        lastDmx_[static_cast<std::size_t>(ch)] = current;
-      }
-      for (int ch = 8; ch < 10; ++ch) {         // values: any change, non-zero
-        const std::uint8_t previous = lastDmx_[static_cast<std::size_t>(ch)];
-        const std::uint8_t current = ch < length ? data[ch] : 0;
-        if (current > 0 && current != previous) {
-          emit(ch, current);
-        }
-        lastDmx_[static_cast<std::size_t>(ch)] = current;
+      if (bytes <= 0 || stopFlag_.load()) continue;
+      const auto nowMs = static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(
+          std::chrono::steady_clock::now().time_since_epoch()).count());
+      const std::uint32_t source = ntohl(sourceAddr.sin_addr.s_addr);
+      if (ingress_.ingest(std::span<const std::uint8_t>(packet.data(), static_cast<std::size_t>(bytes)),
+                          source, nowMs, [this](const deckboy::dmx::Trigger& t) {
+                            emit(t.channel - 1, t.value);
+                          })) {
+        publishPixels(ingress_.latest());
       }
     }
+  }
+
+  void publishPixels(std::shared_ptr<const deckboy::dmx::PixelFrame> frame) {
+    // Only swap the reference under the lock; the old picture's allocation
+    // is released outside it. No mapping or network operation holds it.
+    std::lock_guard<std::mutex> lock(pixelsMutex_);
+    latestPixels_.swap(frame);
   }
 
   void emit(int channelIndex, std::uint8_t value) {
@@ -346,7 +355,9 @@ class ArtNetBridge {
   std::thread thread_;
   std::atomic<bool> stopFlag_ {false};
   int port_ = 0;
-  std::array<std::uint8_t, 512> lastDmx_ {};
+  deckboy::dmx::ArtNetIngress ingress_;
+  mutable std::mutex pixelsMutex_;
+  std::shared_ptr<const deckboy::dmx::PixelFrame> latestPixels_;
 };
 
 }  // namespace deckboy::platform

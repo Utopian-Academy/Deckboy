@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Internal: Art-Net ingress validates packet length and version and supports disjoint transport-trigger and pixel routes, with complete, bounded pixel snapshots. Legacy trigger-only shows keep their existing valid channel behaviour. This is receiver groundwork, not a new source cue yet.
+
 - Better: 4K HDR clips play at more of their frame rate where they are turned into SDR on the processor (every phone HLG clip): the next frame is decoded and brought off the graphics card while the one before it is converted, instead of in turn, and the big buffers are used again rather than made new for each frame.
 
 - Better: a 60 fps HDR clip that the computer cannot convert whole settles on every second frame, an even 30, instead of whichever frames were ready. On a 30 Hz output nothing is lost by it.
