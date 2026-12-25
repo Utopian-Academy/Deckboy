@@ -687,6 +687,10 @@
       }
       return;
     }
+    if (command == "CHECK" && parts.size() == 2 && toUpper(parts[1]) == "DISPLAYS") {
+      remoteCommandDetail_ = displayIdentityReport();
+      return;
+    }
     if (command == "CHECK" || command == "BROKEN") {
       // CHECK        -> list everything wrong with the show
       // CHECK <n>    -> jump to the nth problem

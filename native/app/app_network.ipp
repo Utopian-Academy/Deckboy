@@ -3813,6 +3813,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "spine:     PREWAIT <s> POSTWAIT <s> CONTINUE OFF|AUTO|FOLLOW - AUTO counts from the cue STARTING, FOLLOW from it ENDING\n"
         "           PENDING - what each deck is about to take, and in how long\n"
         "check:     CHECK [<n>] - everything wrong with the show, before doors rather than at take; <n> jumps to one\n"
+        "           CHECK DISPLAYS - inspect display name identity/fallback without moving outputs\n"
         "target:    TARGET NEW|CUE <deck> <cue>|VERB start/stop/pause/resume/load/arm/disarm|CLEAR|FIRE - a cue that acts on another cue\n"
         "arm:       ARM|DISARM [<n>|ALL] - a disarmed cue stays in the list and does nothing; GO steps over it\n"
         "audition:  AUDITION [OFF|END|STATUS] (PFL) - play the selected cue to the preview only; outputs keep what they have\n"

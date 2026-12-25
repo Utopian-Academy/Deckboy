@@ -6232,3 +6232,43 @@ do GO, BACK or TAKE. Remote: `PADS`.
 A cue with layer styles shows them on Pocket and on its HDMI screen. Pocket's
 language list has the desk's cyphers: ROT13, Atbash, 1337, Morse, Alienese II
 and Backwards.
+
+### Backup media and display preflight (read-only)
+
+Before rehearsing a primary/backup desk, build the standalone
+`deckboy-show-parity-check` CMake target (with testing enabled). Run it on
+two saved copies of a show that reference the primary and backup media,
+respectively:
+
+```
+deckboy-show-parity-check PRIMARY.deckboy BACKUP.deckboy
+```
+
+This runs outside the playback app. It reads the actual show-file codec,
+checks deck/cue count and ordered stable IDs, and streams SHA-256 of primary
+local file-media bytes (video, image, audio and file-backed PIP). MIDI file
+cues and prepared reverse/bounce/datamosh derivatives are unverified here.
+Different path roots are fine when the bytes match. It then compares the
+actual saved configuration in memory, with only verified equal media paths
+normalized. It never changes a show, copies files, opens a live source or
+authorizes a takeover. Exit 0 means **the checked scope matched**, 1 a
+confirmed mismatch, and 2 unverified/partial, including absent media,
+generated/control/live cues, shared underlying files, differing configuration
+or an unreadable/changing show. Device-specific configuration differences can
+be intentional; review them rather than copying them automatically. Save both
+shows before checking and repeat after changes. Hashing may take time on large
+shows or a NAS: do it before doors, not during playback.
+
+The utility does not verify auxiliary assets, plugins, fonts or live sources,
+separate physical storage, GPU capacity, actual frame output, or an ATEM
+cut. Those still need a timed rehearsal. The existing sync protocol and
+automatic takeover policy are unchanged.
+
+On each desk run `CHECK DISPLAYS` from the command line (press `:`) or TCP.
+It reports each window output's saved display name/index, the index the
+existing resolver would use, desktop bounds if available, and distinguishes
+a unique name from duplicated names, a missing name, index-only legacy
+configuration and no connected displays. Duplicate model names are not a
+physical display identity. The command does not enable or move any outputs;
+confirm the actual screen, EDID/connector where available, and cabling during
+rehearsal. Stream and no-screen outputs do not use this check.

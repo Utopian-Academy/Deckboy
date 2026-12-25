@@ -70,6 +70,7 @@
 #include "render/layer_style_draw.hpp"
 #include "core/face.hpp"
 #include "core/show_control.hpp"
+#include "core/display_identity.hpp"
 #include "core/midi_map.hpp"
 #include "core/bugswat.hpp"
 #include "core/types.hpp"

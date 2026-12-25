@@ -41,6 +41,11 @@ bool save(const std::string& path, const Project& project) {
 Project load(const std::string& path) {
   return loadProject(fs::path(path));
 }
+std::string serializedProject(const Project& project) {
+  std::ostringstream out;
+  writeProjectRecords(out, project);
+  return out.str();
+}
 std::vector<std::string> deskSettingKeys() {
   return ::deskSettingKeyList();
 }
