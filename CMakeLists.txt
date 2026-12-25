@@ -1534,6 +1534,15 @@ if(BUILD_TESTING)
     target_compile_options(deckboy-render-budget-check PRIVATE -Wall -Wextra -Wshadow -Werror)
   endif()
   add_test(NAME render-budget COMMAND deckboy-render-budget-check)
+  # The queued Linux MIDI wire path and shared MSC/MMC parser, no MIDI device.
+  add_executable(deckboy-show-control-check tools/show_control_check.cpp)
+  target_include_directories(deckboy-show-control-check PRIVATE native)
+  if(MSVC)
+    target_compile_options(deckboy-show-control-check PRIVATE /W4 /WX)
+  else()
+    target_compile_options(deckboy-show-control-check PRIVATE -Wall -Wextra -Wshadow -Werror)
+  endif()
+  add_test(NAME show-control COMMAND deckboy-show-control-check)
   # Standalone show codec: deliberately no main.cpp or engine sources.
   add_executable(deckboy-show-file-check tools/show_file_check.cpp
     native/core/show_file.cpp native/core/utils.cpp native/core/paths.cpp)

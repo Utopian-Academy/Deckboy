@@ -220,6 +220,36 @@ def main():
     text = show.read_text(encoding="utf8", errors="replace")
     print("show rows in file:", text.count("midimap_row"))
 
+    # SysEx uses the identical main-thread handler for ALSA, RtMidi and this
+    # local fixture. Keep the fixture isolated from all learned MIDI rows.
+    sysex_folder = work / "sysex"
+    sysex_folder.mkdir()
+    sysex_show = sysex_folder / "show.deckboy"
+    sysex_show.write_text("update_check\t0\nui_sounds\t0\nshow_control_device\t3\n", encoding="utf8")
+    with Runtime(Path(args.exe), sysex_folder / "run", sysex_show) as db:
+        db.commands("PATTERN ADD full-white", "PATTERN ADD full-black",
+                    "SELECT 1", "STILLDUR 60", "SELECT 2", "STILLDUR 60", "SELECT 1", "TAKE")
+
+        def sys_ex(*values):
+            db.send("MIDIIN SYSEX " + bytes(values).hex())
+            frame()
+            return status(db)["decks"][0]
+
+        before = status(db)["decks"][0]
+        expect(before["active"] == 1, "SysEx fixture has cue 1 live")
+        lighting = sys_ex(0xF0, 0x7F, 3, 2, 1, 1, ord("2"), 0xF7)
+        expect(lighting["active"] == 1, "lighting-only MSC GO cannot take cue 2")
+        foreign = sys_ex(0xF0, 0x7F, 9, 2, 0x30, 1, ord("2"), 0xF7)
+        expect(foreign["active"] == 1, "MSC GO addressed to another device cannot take cue 2")
+        valid = sys_ex(0xF0, 0x7F, 3, 2, 0x30, 1, ord("2"), 0xF7)
+        expect(valid["active"] == 2 and valid["status"] == "Playing",
+               "addressed video MSC GO takes textual cue 2 and plays it")
+        foreign_stop = sys_ex(0xF0, 0x7F, 9, 6, 1, 0xF7)
+        expect(foreign_stop["active"] == 2 and foreign_stop["status"] == valid["status"],
+               "MMC STOP for another device leaves cue 2 and its transport alone")
+        stopped = sys_ex(0xF0, 0x7F, 3, 6, 1, 0xF7)
+        expect(stopped["status"] == "Stopped", "addressed MMC STOP really stops the deck")
+
     print("check_midi_map: %d failure%s" % (failures, "" if failures == 1 else "s"))
     return 1 if failures else 0
 

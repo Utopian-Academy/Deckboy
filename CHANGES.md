@@ -22,6 +22,7 @@
 
 - New: shader cues can load local standalone Shadertoy Image-tab code (`.frag` or `.glsl`) through the existing Shader file picker or `SHADER LOAD`. This first subset supplies resolution and time/frame/date uniforms; channel textures, mouse input, multipass and custom vertex shaders are not yet supported. Shader import also rejects oversized, excessively nested, malformed or ambiguous input metadata before compiling.
 - Fixed: a take waiting for the beat keeps the cue and playlist originally asked for. Looking at a different cue, moving a playlist or deleting the waiting cue no longer takes an unrelated picture, and STOP cancels the waiting take.
+- Fixed: Linux listens to MIDI Show Control and MIDI Machine Control through the same parser as Windows and macOS. A lighting desk's cue or another device's STOP no longer changes the video; numbered cues keep their text, and the timecode in a locate command is read at its specified frame rate.
 
 - Better: 4K HDR clips play at more of their frame rate where they are turned into SDR on the processor (every phone HLG clip): the next frame is decoded and brought off the graphics card while the one before it is converted, instead of in turn, and the big buffers are used again rather than made new for each frame.
 

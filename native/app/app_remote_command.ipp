@@ -1290,6 +1290,20 @@
     //   each optionally followed by CH <1-16> (channel 1 otherwise).
     if (command == "MIDIIN") {
       const std::string kind = parts.size() > 1 ? toUpper(parts[1]) : std::string();
+      if (kind == "SYSEX") {
+        // The same local-only command carries ALSA's raw frame from its
+        // input thread and lets CI exercise the real show-control handler.
+        const auto data = parts.size() == 3
+          ? deckboy::showcontrol::decodeSysExToken(parts[2])
+          : std::nullopt;
+        if (!data) {
+          failRemoteCommand("MIDIIN SYSEX <hex>");
+          return;
+        }
+        onMidiSysEx(*data);
+        remoteCommandDetail_ = "SysEx received";
+        return;
+      }
       if (kind == "OSC") {
         if (parts.size() < 3) {
           failRemoteCommand("MIDIIN OSC: an address, and optionally a number");

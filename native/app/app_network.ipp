@@ -5745,11 +5745,9 @@ html,body{width:100%;height:100%;overflow:hidden}
     // and 0xF1 was simply being dropped one layer below, which is why the
     // catalog used to report mtc as a stub off Linux and blame ALSA for it.
     //
-    // MMC and MSC are not ALSA-only either, and have not been since this path
-    // gained onSysEx: they arrive here and go through showcontrol::parse. What
-    // IS still true is that the ALSA loop parses them a second time, inline and
-    // by hand, so the two platforms can disagree about the same desk -- see the
-    // SysEx case in midiLoop().
+    // MMC and MSC use the same parser on every platform. ALSA preserves the
+    // raw frame through the command queue; RtMidi dispatches here from
+    // pumpMidiInput on the main thread.
     stopMidiInput();
     auto devices = deckboy::platform::midi::MidiInput::listDevices();
     if (devices.empty()) {
@@ -6078,30 +6076,14 @@ html,body{width:100%;height:100%;overflow:hidden}
           cmd = mtcCommandFromQuarterFrame(ev->data.control.value);
           break;
         case SND_SEQ_EVENT_SYSEX: {
-          // Check for MMC (F0 7F <dev> 06 <cmd> F7)
-          auto* data = static_cast<unsigned char*>(ev->data.ext.ptr);
-          size_t len = ev->data.ext.len;
-          if (len >= 6 && data[0] == 0xF0 && data[1] == 0x7F && data[3] == 0x06) {
-            switch (data[4]) {
-              case 0x01: cmd = "STOP"; break;   // MMC Stop
-              case 0x02: cmd = "PLAY"; break;   // MMC Play
-              case 0x03: cmd = "PLAY"; break;   // MMC Deferred Play
-              case 0x05: cmd = "STOP"; break;   // MMC Record Exit (treat as stop)
-              case 0x44: {                        // MMC Goto
-                if (len >= 12 && data[5] == 0x06) {
-                  // Timecode target: data[7]=hr, data[8]=min, data[9]=sec, data[10]=fr
-                  double secs = data[7] * 3600.0 + data[8] * 60.0 + data[9] + data[10] / 30.0;
-                  cmd = "SEEKPOS " + std::to_string(secs);
-                }
-                break;
-              }
-              default: break;
-            }
-          }
-          // Check for MSC (F0 7F <dev> 02 <cmdFmt> 01 <cueNum> F7)
-          if (len >= 7 && data[0] == 0xF0 && data[1] == 0x7F && data[3] == 0x02 && data[5] == 0x01) {
-            int cueNum = data[6]; // cue number
-            cmd = "GOTO " + std::to_string(cueNum);
+          // Do not interpret device, format, and cue numbers a second way.
+          // The raw frame is copied before ALSA releases the event, then
+          // the normal command queue runs the same main-thread parser that
+          // RtMidi uses. In particular a lighting GO or another device's
+          // STOP must not change the video.
+          const auto* data = static_cast<const std::uint8_t*>(ev->data.ext.ptr);
+          if (auto queued = deckboy::showcontrol::queuedSysExCommand(data, ev->data.ext.len)) {
+            cmd = std::move(*queued);
           }
           break;
         }

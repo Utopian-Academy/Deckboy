@@ -15,6 +15,7 @@
 *	INCIDENT ON
 *	INCIDENT ON|OFF|STATUS|MARK|CLEAR|READ [after] [limit]
 *	INCIDENT READ [after-sequence] [1-64]
+*	MIDIIN SYSEX <hex>
 *	Motion JPEG / AVI
 *	PgDn/Up
 *	QuickTime RLE / MOV
