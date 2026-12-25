@@ -15,6 +15,8 @@ from 127.0.0.1 (this computer).
 import argparse
 import json
 import os
+import socket
+import struct
 from pathlib import Path
 import subprocess
 import sys
@@ -141,6 +143,100 @@ def main():
         expect(reply.startswith("OK"), "and still answers", reply)
         expect(local("DASH SET 4 Ok | DECK 1 MASTERVOL 90").startswith("OK") and local("DASH 4").startswith("OK"),
                "a slot wrapping DECK still works")
+
+        # A locally configured control and the data plane must not become
+        # disabled just because text edits from peers are locked.
+        def wait_for(predicate, timeout=5):
+            deadline = time.monotonic() + timeout
+            while time.monotonic() < deadline:
+                if predicate():
+                    return True
+                time.sleep(0.05)
+            return predicate()
+
+        def osc_string(value):
+            raw = value.encode() + b"\0"
+            return raw + b"\0" * ((-len(raw)) % 4)
+
+        def send_osc(value):
+            raw = osc_string("/lock/learn") + osc_string(",f") + struct.pack(">f", value)
+            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as udp:
+                udp.sendto(raw, (lan, port))
+
+        expect(local("MIDIMAP ADD SHOW src=osc | osc=/lock/learn | read=knob | cmd=MASTERVOL {value} | from=0 | to=200").startswith("OK"),
+               "configure mapped OSC from this desk")
+        send_osc(0.25)
+        expect(wait_for(lambda: state()["masterVolume"] == 50), "authorized remote OSC works by default")
+        expect(local("SHOWLOCK ON").startswith("OK"), "lock for learning test")
+        expect(local("MIDIMAP LEARN").startswith("OK"), "local operator may arm learn")
+        send_osc(0.75)
+        time.sleep(0.3)
+        expect("waiting" in local("MIDIMAP LEARNED"), "peer OSC may not become the learned mapping")
+        for value in (65, 66, 65):
+            expect(local(f"MIDIIN CC 21 {value} CH 3").startswith("OK"), "local MIDI sample accepted")
+        expect(wait_for(lambda: all(token in local("MIDIMAP LEARNED")
+                                    for token in ("src=cc", "num=21", "ch=3"))),
+               "local MIDI learning remains available while locked")
+        expect(local("MIDIMAP LEARN OFF").startswith("OK") and local("SHOWLOCK OFF").startswith("OK"),
+               "return to unlocked state")
+
+        # Real wire-format ArtDMX on the configured fixture port. Channel 5
+        # NEXT uses the existing bridge event sink, not remote text privilege.
+        art_port = free_port()
+        for cmd in ("DECK 1", "PATTERN ADD full-white", "PATTERN ADD checker", "SELECT 1",
+                    f"ARTNETPORT {art_port}", "ARTNET ON"):
+            expect(local(cmd).startswith("OK"), "prepare hardware fixture: " + cmd)
+
+        def send_dmx(value, sequence):
+            packet = (b"Art-Net\0" + struct.pack("<H", 0x5000) + struct.pack(">H", 14) +
+                      bytes((sequence, 0, 0, 0)) + struct.pack(">H", 6) +
+                      bytes((0, 0, 0, 0, value, 0)))
+            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as udp:
+                udp.sendto(packet, ("127.0.0.1", art_port))
+
+        send_dmx(127, 1)
+        expect(wait_for(lambda: state()["decks"][0]["selected"] == 2),
+               "configured Art-Net NEXT operates by default")
+        send_dmx(0, 2)
+        time.sleep(0.1)
+        expect(local("SELECT 1").startswith("OK") and local("SHOWLOCK ON").startswith("OK"),
+               "re-arm hardware test with lock enabled")
+        expect(peer("ARTNETEVENT 5 127").startswith("ERR"), "peer text cannot impersonate a hardware command")
+        send_dmx(127, 3)
+        expect(wait_for(lambda: state()["decks"][0]["selected"] == 2),
+               "actual configured Art-Net event still works with text lock on")
+        expect(local("ARTNET OFF").startswith("OK") and local("SHOWLOCK OFF").startswith("OK"),
+               "stop isolated fixture Art-Net listener")
+
+        # An authorized phone-owned playlist is a configured data source.
+        # Keep its socket alive while it sends the list and the desk processes
+        # it on the main thread, just as an actual Pocket follower does.
+        with socket.create_connection((lan, port), timeout=4) as phone:
+            phone.settimeout(4)
+            phone.sendall(b"FOLLOW LockFixturePhone pocket fleet\n")
+            greeting = b""
+            until = time.monotonic() + 5
+            while b"OK FOLLOW" not in greeting and time.monotonic() < until and len(greeting) < 65536:
+                try:
+                    chunk = phone.recv(4096)
+                except socket.timeout:
+                    break
+                if not chunk:
+                    break
+                greeting += chunk
+            expect(b"OK FOLLOW" in greeting, "authorized Pocket socket joins by default")
+            expect(local("OUTPUT PHONE LockFixturePhone PLAYS OWN").startswith("OK"),
+                   "configure own-list feed locally")
+            phone.sendall(b'SYNC LIST BEGIN\nSYNC CUE id=lock-a name="Lock A" kind=pattern dur=1\nSYNC LIST END\n')
+            expect(wait_for(lambda: "cues=1" in local("OUTPUT PHONES")),
+                   "authorized phone-owned data feed updates by default")
+            expect(local("SHOWLOCK ON").startswith("OK"), "lock text edits while feed is connected")
+            phone.sendall(b'SYNC LIST BEGIN\nSYNC CUE id=lock-a name="Lock A" kind=pattern dur=1\n'
+                          b'SYNC CUE id=lock-b name="Lock B" kind=pattern dur=1\nSYNC LIST END\n')
+            expect(wait_for(lambda: "cues=2" in local("OUTPUT PHONES")),
+                   "configured phone-owned data feed remains active, as documented")
+            expect(local("SHOWLOCK OFF").startswith("OK"), "local recovery after data feed")
+            phone.sendall(b"UNFOLLOW\n")
     finally:
         if proc.poll() is None:
             proc.terminate()

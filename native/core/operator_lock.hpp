@@ -83,6 +83,13 @@ inline bool allowed(std::string_view raw) {
   if (!word.empty()) words.push_back(std::move(word));
   return allowedWords(words, 0, 0);
 }
+// Learning is an explicit local editing operation. Network samples may
+// characterize a learned control as before when unlocked; when locked,
+// neither the first sample nor subsequent samples may come from a peer.
+// This does not disable the local MIDI devices or ordinary mapped actions.
+inline bool learnSampleAllowed(bool enabled, bool peer) {
+  return !enabled || !peer;
+}
 inline bool denied(bool enabled, bool peer, std::string_view command) {
   return enabled && peer && !allowed(command);
 }
