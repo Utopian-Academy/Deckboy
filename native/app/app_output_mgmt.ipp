@@ -1128,6 +1128,9 @@
     runtime.fpsFrameCount = 0;
     runtime.fpsMeasured = 0.0;
     runtime.lastPresentNs = 0;
+    runtime.prePresentWall.clear();
+    runtime.budgetRasterW = runtime.budgetRasterH = 0;
+    runtime.budgetLastNs = 0;
     runtime.presentsCounted = 0;
     runtime.presentHitches = 0;
     runtime.presentsMissed = 0;

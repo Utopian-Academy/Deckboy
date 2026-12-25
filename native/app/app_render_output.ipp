@@ -3400,6 +3400,9 @@
     shutdownOutputDeckLink(runtime);
     shutdownOutputSpout(runtime);
     shutdownOutputSt2110(runtime);
+    if (deckboy::budget::telemetryEnabled()) {
+      recordOutputBudgetWall(runtime, width, height, outputPassStartNs, SDL_GetTicksNS());
+    }
     recordOutputFramePresented(outputIndex);
     if (uiProfileEnabled_) {
       const Uint64 endNs = SDL_GetTicksNS();
@@ -3940,6 +3943,7 @@
       shutdownOutputSt2110(*runtime);
     }
     const Uint64 afterTapNs = SDL_GetTicksNS();
+    if (!monitorOnly) recordOutputBudgetWall(*runtime, renderW, renderH, outputPassStartNs, afterTapNs);
     if (!outputSnapPath_.empty() && outputIndex == outputSnapIndex_ && !screenless && !monitorOnly) {
       if (SDL_Surface* shot = SDL_RenderReadPixels(runtime->outputRenderer, nullptr)) {
         const std::string& path = outputSnapPath_;

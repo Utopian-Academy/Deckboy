@@ -38,6 +38,9 @@ bool gpuEffectsSupportStack(const std::vector<deckboy::effects::CueEffect>& stac
 GpuEffects* createGpuEffects(SDL_Renderer* renderer);
 void destroyGpuEffects(GpuEffects* g);
 std::string gpuEffectsBackend(const GpuEffects* g);
+// Opt-in DECKBOY_GPU_TIMING=1 diagnostic, true D3D11 GPU pass spans only.
+// Empty by default, explicit partial/unsupported/unavailable coverage.
+std::string gpuEffectsPassTimingStatus(const GpuEffects* g);
 
 // Runs `stack` over an RGBA picture (w x h) for `slot` (one per playlist) and
 // returns a texture holding the result, owned by `g` and valid until the next
