@@ -693,7 +693,14 @@ struct VideoPipeline::Impl {
       quarterTurns = streamQuarterTurns(stream);
       if (quarterTurns < 0) return false;
 #else
-      return false;  // CLI autorotates; we don't — fall back
+      // An HDR clip is turned as it is converted (Converter::convert420).
+      // Through the program every 4K frame was brought off the card, turned by
+      // it and sent here as 25 MB before one could be let go, which left a
+      // 60 fps portrait clip short of even 30. Everything else, a mirrored
+      // picture and a turn that is not a quarter stay with the program, which
+      // turns whatever it is given.
+      if (!turnsHere(stream)) return false;
+      quarterTurns = streamQuarterTurns(stream);
 #endif
     }
     timeBase = stream->time_base;
@@ -1007,10 +1014,28 @@ struct VideoPipeline::Impl {
   }
   AVPixelFormat downloadFormat = AV_PIX_FMT_NONE;
 
+  // A rotated file that convertHdrFrame takes straight, whatever decodes it:
+  // 4:2:0 HDR, a plain quarter turn, at its own size.
+  bool turnsHere(const AVStream* stream) const {
+    const AVCodecParameters* par = stream->codecpar;
+    const int turns = streamQuarterTurns(stream);
+    if (turns <= 0 || (par->color_trc != AVCOL_TRC_SMPTE2084 && par->color_trc != AVCOL_TRC_ARIB_STD_B67)) return false;
+    if (par->format != AV_PIX_FMT_YUV420P10LE && par->format != AV_PIX_FMT_YUV420P12LE) return false;
+    const AVPacketSideData* sd = av_packet_side_data_get(par->coded_side_data, par->nb_coded_side_data,
+                                                         AV_PKT_DATA_DISPLAYMATRIX);
+    const auto* m = reinterpret_cast<const std::int32_t*>(sd->data);
+    if (static_cast<double>(m[0]) * m[4] - static_cast<double>(m[1]) * m[3] < 0.0) return false;   // mirrored
+    const int upW = turns % 2 == 1 ? par->height : par->width, upH = turns % 2 == 1 ? par->width : par->height;
+    return upW % 2 == 0 && upH % 2 == 0 && (params.targetWidth <= 0 || params.targetWidth == upW) &&
+           (params.targetHeight <= 0 || params.targetHeight == upH);
+  }
+
   // An HDR frame (already in system memory) to SDR RGBA at dstW x dstH:
   // swscale only reshapes it to 16-bit 4:4:4 Y'CbCr (no matrix, no range
   // change), then core/hdr_to_sdr.hpp does the colour.
-  bool convertHdrFrame(AVFrame* src, DecodedFrame& out, int dstW, int dstH) {
+  // `turns` (clockwise quarters) is taken only where the frame goes straight in;
+  // `turned` says whether it was, and dstW x dstH is the size before the turn.
+  bool convertHdrFrame(AVFrame* src, DecodedFrame& out, int dstW, int dstH, int turns = 0, bool* turned = nullptr) {
     namespace h = deckboy::core::hdr;
     const auto srcFormat = static_cast<AVPixelFormat>(src->format);
     const std::size_t plane = static_cast<std::size_t>(dstW) * dstH;
@@ -1038,6 +1063,7 @@ struct VideoPipeline::Impl {
     const bool straight = (card || srcFormat == AV_PIX_FMT_YUV420P10LE || srcFormat == AV_PIX_FMT_YUV420P12LE) &&
                           src->width == dstW && src->height == dstH && src->linesize[0] > 0 && src->linesize[1] > 0 &&
                           hdrConverter->takes420();
+    if (turned) *turned = straight;
     if (!straight) {
       hdrSwsCtx = sws_getCachedContext(hdrSwsCtx, src->width, src->height, srcFormat,
                                        dstW, dstH, AV_PIX_FMT_YUV444P16LE, SWS_FAST_BILINEAR,
@@ -1076,10 +1102,10 @@ struct VideoPipeline::Impl {
       if (mayRunAhead) {
         if (AVFrame* held = av_frame_clone(src)) {   // the same samples, kept until they are read
           out.hdrLinear = linear;
-          ahead.push_back(std::async(std::launch::async, [held, in, dstW, dstH, linear, converter = hdrConverter,
+          ahead.push_back(std::async(std::launch::async, [held, in, dstW, dstH, linear, turns, converter = hdrConverter,
                                                           made = std::move(out)]() mutable {
             AVFrame* done = held;
-            converter->convert420(in, dstW, dstH, made.pixels.data(), dstW * 4, linear ? linear->data() : nullptr);
+            converter->convert420(in, dstW, dstH, made.pixels.data(), (turns % 2 == 1 ? dstH : dstW) * 4, linear ? linear->data() : nullptr, turns);
             av_frame_free(&done);
             return std::move(made);
           }));
@@ -1087,7 +1113,7 @@ struct VideoPipeline::Impl {
           return true;
         }
       }
-      hdrConverter->convert420(in, dstW, dstH, out.pixels.data(), dstW * 4, linear ? linear->data() : nullptr);
+      hdrConverter->convert420(in, dstW, dstH, out.pixels.data(), (turns % 2 == 1 ? dstH : dstW) * 4, linear ? linear->data() : nullptr, turns);
     } else {
       hdrConverter->convert(hdrPlanes.data(), hdrPlanes.data() + plane, hdrPlanes.data() + plane * 2,
                             dstW, dstW, dstH, out.pixels.data(), dstW * 4, linear ? linear->data() : nullptr);
@@ -1194,7 +1220,7 @@ struct VideoPipeline::Impl {
     // the extra depth by converting down to 8-bit NV12 on the way through.
     //
     // Anything that is neither still falls through to the CPU transfer below.
-    if ((!hdrSource || sdlHandlesHdr) && frame->format == AV_PIX_FMT_D3D11 && zeroCopy && frame->hw_frames_ctx) {
+    if ((!hdrSource || sdlHandlesHdr) && quarterTurns == 0 && frame->format == AV_PIX_FMT_D3D11 && zeroCopy && frame->hw_frames_ctx) {
       auto* framesCtx = reinterpret_cast<AVHWFramesContext*>(frame->hw_frames_ctx->data);
       const bool wrappable = framesCtx &&
                              (framesCtx->sw_format == AV_PIX_FMT_NV12 ||
@@ -1334,8 +1360,10 @@ struct VideoPipeline::Impl {
     if (src->format == AV_PIX_FMT_DRM_PRIME) {
       return false;
     }
-    int dstW = params.targetWidth > 0 ? params.targetWidth : src->width;
-    int dstH = params.targetHeight > 0 ? params.targetHeight : src->height;
+    // Upright: a quarter turn swaps the sides the file is stored with.
+    const bool swapped = (quarterTurns % 2) == 1;
+    int dstW = params.targetWidth > 0 ? params.targetWidth : swapped ? src->height : src->width;
+    int dstH = params.targetHeight > 0 ? params.targetHeight : swapped ? src->width : src->height;
     dstW &= ~1;
     dstH &= ~1;
     const std::size_t bytes = frameBufferSize(params.format, dstW, dstH);
@@ -1361,10 +1389,19 @@ struct VideoPipeline::Impl {
       // squashed into the upright frame.
       const bool sideways = (quarterTurns % 2) == 1;
       const int sw = sideways ? dstH : dstW, sh = sideways ? dstW : dstH;
-      DecodedFrame flat;
-      const bool wasAhead = std::exchange(mayRunAhead, false);   // it is turned below, here
-      const auto putBack = [&](bool ok) { mayRunAhead = wasAhead; return ok; };
-      if (!putBack(convertHdrFrame(src, flat, sw, sh)) || flat.pixels.size() < static_cast<std::size_t>(sw) * sh * 4) return false;
+      // Straight in, it is turned on the way out; only what swscale has had to
+      // reshape first (4:4:4, another size) is turned below. That one is not
+      // converted beside the next frame: convertHdrFrame does so only straight.
+      bool turned = false;
+      const std::size_t here = ahead.size();
+      if (!convertHdrFrame(src, out, sw, sh, quarterTurns, &turned)) return false;
+      if (turned || ahead.size() != here) return true;
+      DecodedFrame flat = std::move(out);
+      out = DecodedFrame{};
+      out.width = dstW;
+      out.height = dstH;
+      out.presentationSeconds = ptsSeconds;
+      if (flat.pixels.size() < static_cast<std::size_t>(sw) * sh * 4) return false;
       out.format = flat.format;
       out.colorspace = flat.colorspace;
       out.pixels.assign(static_cast<std::size_t>(dstW) * dstH * 4, 0);

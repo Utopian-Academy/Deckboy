@@ -3735,6 +3735,7 @@
     // An output with a transition of its own needs the outgoing picture (and
     // a playing clip to keep moving) for ITS time too, even when the cue's
     // is a cut. The sound still follows the cue (handOffToOutgoingTail).
+    lastTakeNs_ = SDL_GetTicksNS();
     if (DeckRuntime* takeRt = runtimeForDeck(deckIndex)) takeRt->lastTakeCut = !useTransition;
     const double ownFloor = useTransition ? outputTransitionFloor(deckIndex) : 0.0;
     MediaEngine* outgoingTail = handOffToOutgoingTail(deckIndex, transSecs, transStyle, ownFloor);

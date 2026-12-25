@@ -637,6 +637,8 @@
                                   ? runtimeForOutput(outputIndex)->presentHitches : 0)
              << " missed=" << (runtimeForOutput(outputIndex)
                                  ? runtimeForOutput(outputIndex)->presentsMissed : 0)
+             << " switch_missed=" << (runtimeForOutput(outputIndex)
+                                        ? runtimeForOutput(outputIndex)->presentsInSwitch : 0)
              << " target_hz=" << (runtimeForOutput(outputIndex)
                                     ? runtimeForOutput(outputIndex)->presentTargetHz : 0.0)
              << " worst_gap_ms=" << static_cast<int>(std::lround(runtimeForOutput(outputIndex)

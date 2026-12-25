@@ -6,6 +6,10 @@
 
 - Better: a 60 fps HDR clip that the computer cannot convert whole settles on every second frame, an even 30, instead of whichever frames were ready. On a 30 Hz output nothing is lost by it.
 
+- Better: portrait HDR clips from a phone are turned upright inside Deckboy, as they are converted, and play as smoothly as landscape ones. A second program used to turn every frame first, which left a 4K 60 fps clip short of an even 30. A mirrored clip, or one that is not a plain quarter turn, still goes through it.
+
+- Fixed: the second or two that a screen is dark while it changes its refresh rate (`VIDEO HZ`) no longer counts as frames the output missed, and no longer brings up the missing frames warning. STATUS has those as `switch_missed`. Any gap of a quarter second or more in what an output shows is written to the log with what was going on: the screen changing mode, a take, or neither.
+
 - Better: a clip being converted on the processor (H.264, H.265, ProRes and the rest) keeps to half of the processor while a deck plays, and has all of it again when the deck stops. At a low priority alone it still cost a laptop's output frames.
 
 - Fixed: reverse/bounce copies and scratch copies preserve the original picture's matrix and video range. A 709 clip no longer gets 601 colours by mistake, a same-sized limited-range 601 clip no longer loses its dark levels, and the JPEG scaler is reused rather than rebuilt for each frame.

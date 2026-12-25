@@ -142,14 +142,32 @@ bool same420(const char* name, const Source& source, int width, int height, bool
   in.step = 2;
   in.down = down;
   converter.convert420(in, width, height, card.data(), width * 4, cardLinear.data());
+  // A phone's portrait clip, turned on the way out: the same pixels, moved.
+  bool turnedOk = true;
+  for (int turns = 1; turns < 4; ++turns) {
+    std::vector<std::uint8_t> turned(n * 4);
+    std::vector<std::uint16_t> turnedLinear(n * 4);
+    converter.convert420(in, width, height, turned.data(), (turns == 2 ? width : height) * 4, turnedLinear.data(), turns);
+    for (int row = 0; row < height && turnedOk; ++row) {
+      for (int x = 0; x < width && turnedOk; ++x) {
+        const int ox = turns == 1 ? height - 1 - row : turns == 2 ? width - 1 - x : row;
+        const int oy = turns == 1 ? x : turns == 2 ? height - 1 - row : width - 1 - x;
+        const std::size_t to = (static_cast<std::size_t>(oy) * (turns == 2 ? width : height) + ox) * 4;
+        const std::size_t from4 = (static_cast<std::size_t>(row) * width + x) * 4;
+        for (int c = 0; c < 4; ++c) {
+          turnedOk = turnedOk && turned[to + c] == planar[from4 + c] && turnedLinear[to + c] == planarLinear[from4 + c];
+        }
+      }
+    }
+  }
   int worst = 0;
   for (std::size_t i = 0; i < n * 4; ++i) {
     const int off = std::abs(want[i] - planar[i]);
     worst = std::max(worst, std::max(want[i], planar[i]) > 6 ? off : std::min(off, 1));
   }
   // Noise in every sample is two codes out where the curve is steepest.
-  const bool ok = worst <= (wild ? 2 : 1) && planar == card && planarLinear == cardLinear;
-  std::printf("  %-58s %s  (8-bit within %d)\n", name, ok ? "ok" : "FAIL", worst);
+  const bool ok = worst <= (wild ? 2 : 1) && planar == card && planarLinear == cardLinear && turnedOk;
+  std::printf("  %-58s %s  (8-bit within %d)%s\n", name, ok ? "ok" : "FAIL", worst, turnedOk ? "" : " turned wrong");
   return ok;
 }
 
@@ -205,6 +223,9 @@ int main() {
   const auto again = std::chrono::steady_clock::now();
   for (int i = 0; i < 5; ++i) converter.convert420(in, p.width, p.height, out.data(), p.width * 4);
   std::printf("  the same from 4:2:0, as a phone makes it: %.1f ms\n", since(again));
+  const auto third = std::chrono::steady_clock::now();
+  for (int i = 0; i < 5; ++i) converter.convert420(in, p.width, p.height, out.data(), p.height * 4, nullptr, 1);
+  std::printf("  and turned upright on the way: %.1f ms\n", since(third));
   std::printf(ok ? "hdr convert: all pass\n" : "hdr convert: FAILED\n");
   return ok ? 0 : 1;
 }

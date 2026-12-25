@@ -587,6 +587,8 @@
     return "";
   }
 
+  Uint64 lastTakeNs_ = 0;   // when a cue was last taken, on any deck
+
   void recordOutputFramePresented(int outputIndex) {
     OutputRuntime* runtime = runtimeForOutput(outputIndex);
     if (!runtime) {
@@ -610,16 +612,37 @@
       const double frameMs = 1000.0 / runtime->presentTargetHz;
       runtime->presentsCounted += 1;
       if (gapMs > frameMs * 1.5) {
-        runtime->presentHitches += 1;
         const long missed = std::max(1L, std::lround(gapMs / frameMs) - 1);
-        runtime->presentsMissed += static_cast<std::uint64_t>(missed);
-        runtime->lastMissNs = nowNs;
-        noteOutputFramesMissed(outputIndex, *runtime, static_cast<int>(missed), nowNs);
+        // From the switch until the screen has settled, as the warm-up below.
+        const bool switching = runtime->screenSwitchNs != 0 &&
+                               runtime->lastPresentNs < runtime->screenSwitchNs + 3000000000ULL;
+        // A gap anyone in the room sees is named with what was going on, so a
+        // show's log says whether it was the screen, a take or something else.
+        if (gapMs > 250.0 && !windowsHiddenForMeasurement()) {
+          const double sinceTake = lastTakeNs_ != 0 ? static_cast<double>(nowNs - lastTakeNs_) / 1.0e6 : 1.0e12;
+          SDL_Log("output %d: no new frame for %.0f ms (%s)", outputIndex + 1, gapMs,
+                  switching ? "its screen was changing mode"
+                            : sinceTake < gapMs + 3000.0 ? "within 3 s of a take" : "no take or screen change near it");
+        }
+        if (switching) {
+          runtime->presentsInSwitch += static_cast<std::uint64_t>(missed);
+          runtime->pacedWindowStartNs = 0;   // the clock is measured afresh on the new mode
+          runtime->pacedSumMs = 0.0;
+          runtime->pacedCount = 0;
+        } else {
+          runtime->presentHitches += 1;
+          runtime->presentsMissed += static_cast<std::uint64_t>(missed);
+          runtime->lastMissNs = nowNs;
+          runtime->worstPresentGapMs = std::max(runtime->worstPresentGapMs, gapMs);
+          noteOutputFramesMissed(outputIndex, *runtime, static_cast<int>(missed), nowNs);
+        }
+        // Judged by the new rate from the next frame on.
+        if (switching) runtime->presentTargetHz = outputPresentTargetHz(outputIndex, *runtime);
       } else {
+        runtime->worstPresentGapMs = std::max(runtime->worstPresentGapMs, gapMs);
         runtime->pacedSumMs += gapMs;
         runtime->pacedCount += 1;
       }
-      runtime->worstPresentGapMs = std::max(runtime->worstPresentGapMs, gapMs);
       if (runtime->pacedWindowStartNs == 0) {
         runtime->pacedWindowStartNs = nowNs;
       } else if (nowNs - runtime->pacedWindowStartNs >= 10000000000ULL) {

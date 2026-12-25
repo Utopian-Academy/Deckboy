@@ -382,6 +382,7 @@ class Converter {
     const std::uint16_t* cb = nullptr;
     const std::uint16_t* cr = nullptr;
     int yStride = 0, cStride = 0, step = 1, down = 0;
+    int firstRow = 0, firstChromaRow = 0;   // which rows y and the chroma begin with
   };
   bool takes420() const { return s_.bitDepth >= 10 && s_.bitDepth <= 12; }
 
@@ -391,52 +392,123 @@ class Converter {
   // process skips a whole pass. Each chroma sample stands
   // in the middle of its 2x2 and its neighbours weigh in by distance (9, 3, 3
   // and 1 sixteenths). Width and height even.
+  //
+  // `turns` clockwise quarter turns make a phone's portrait clip upright on the
+  // way (`width` and `height` are the size it is stored at; a quarter swaps them
+  // in the result). THE SAMPLES are turned, 64 rows of the result at a time,
+  // and then converted: 3 bytes a pixel where the finished picture is 4 and an
+  // HDR output's copy 8 more, which are then written in order.
   void convert420(const Planes420& in, int width, int height, std::uint8_t* rgba, int rgbaStride,
-                  std::uint16_t* linear = nullptr) const {
-    inBands(height, [=, this](int y0, int y1) {
-      const int half = width / 2, up = 16 - s_.bitDepth, over = 2 * s_.bitDepth - 16;
-      std::vector<std::uint16_t> full(static_cast<std::size_t>(width) * 3), blend(static_cast<std::size_t>(half) + 2);
-      std::uint16_t* const luma = full.data();
-      // To 16 bits with the sample's top bits again below it, so that full
-      // scale stays full scale and the middle stays the middle.
-      for (int y = y0; y < y1; ++y) {
-        const std::uint16_t* const yRow = in.y + static_cast<std::ptrdiff_t>(y) * in.yStride;
-        for (int x = 0; x < width; ++x) {
-          const unsigned v = static_cast<unsigned>(yRow[x]) >> in.down;
-          luma[x] = static_cast<std::uint16_t>((v << up) | (v >> over));
-        }
-        const int close = y / 2;
-        const int next = std::clamp(close + ((y & 1) != 0 ? 1 : -1), 0, height / 2 - 1);
-        for (int c = 0; c < 2; ++c) {
-          const std::uint16_t* const plane = c == 0 ? in.cb : in.cr;
-          const std::uint16_t* const a = plane + static_cast<std::ptrdiff_t>(close) * in.cStride;
-          const std::uint16_t* const b = plane + static_cast<std::ptrdiff_t>(next) * in.cStride;
-          std::uint16_t* const t = blend.data() + 1;   // four times the sample
-          if (in.step == 1) {
-            for (int x = 0; x < half; ++x) t[x] = static_cast<std::uint16_t>((a[x] >> in.down) * 3 + (b[x] >> in.down));
-          } else {
-            for (int x = 0; x < half; ++x) {
-              t[x] = static_cast<std::uint16_t>((a[x * 2] >> in.down) * 3 + (b[x * 2] >> in.down));
-            }
-          }
-          t[-1] = t[0];
-          t[half] = t[half - 1];
-          std::uint16_t* const out = luma + static_cast<std::size_t>(width) * (c + 1);
-          const int lift = 12 - s_.bitDepth, low = over + 4;
-          for (int x = 0; x < half; ++x) {
-            const unsigned left = t[x] * 3u + t[x - 1], right = t[x] * 3u + t[x + 1];   // sixteen times
-            out[x * 2] = static_cast<std::uint16_t>((left << lift) + (left >> low));
-            out[x * 2 + 1] = static_cast<std::uint16_t>((right << lift) + (right >> low));
-          }
-        }
-        row(luma, luma + width, luma + static_cast<std::size_t>(width) * 2, width,
-            rgba + static_cast<std::size_t>(y) * rgbaStride,
-            linear ? linear + static_cast<std::size_t>(y) * width * 4 : nullptr);
+                  std::uint16_t* linear = nullptr, int turns = 0) const {
+    if (turns == 0) {
+      inBands(height, [=, this](int y0, int y1) {
+        rows420(in, width, height, y0, y1, rgba, rgbaStride, linear);
+      });
+      return;
+    }
+    const int outW = turns == 2 ? width : height, outH = turns == 2 ? height : width;
+    inBands(outH, [=, this](int from, int to) {
+      constexpr int kBlock = 64;
+      const int halfW = outW / 2, halfH = outH / 2;
+      std::vector<std::uint16_t> luma(static_cast<std::size_t>(outW) * kBlock);
+      // The chroma rows of the block and one more on either side, which its
+      // first and last rows are blended with.
+      std::vector<std::uint16_t> cb(static_cast<std::size_t>(halfW) * (kBlock / 2 + 3)), cr = cb;
+      for (int y0 = from; y0 < to; y0 += kBlock) {
+        const int y1 = std::min(to, y0 + kBlock);
+        const int c0 = std::max(0, y0 / 2 - 1), c1 = std::min(halfH, (y1 - 1) / 2 + 2);
+        turnPlane(in.y, in.yStride, 1, in.down, width, height, turns, y0, y1, luma.data());
+        turnPlane(in.cb, in.cStride, in.step, in.down, width / 2, height / 2, turns, c0, c1, cb.data());
+        turnPlane(in.cr, in.cStride, in.step, in.down, width / 2, height / 2, turns, c0, c1, cr.data());
+        Planes420 upright;
+        upright.y = luma.data();
+        upright.cb = cb.data();
+        upright.cr = cr.data();
+        upright.yStride = outW;
+        upright.cStride = halfW;
+        upright.firstRow = y0;
+        upright.firstChromaRow = c0;
+        rows420(upright, outW, outH, y0, y1, rgba, rgbaStride, linear);
       }
     });
   }
 
  private:
+  // Rows `y0` to `y1` of a plane turned `turns` clockwise quarters, tightly
+  // packed. `width` and `height` are the plane's own.
+  static void turnPlane(const std::uint16_t* plane, int stride, int step, int down, int width, int height, int turns,
+                        int y0, int y1, std::uint16_t* out) {
+    const int rows = y1 - y0;
+    if (turns == 2) {
+      for (int r = 0; r < rows; ++r) {
+        const std::uint16_t* const in = plane + static_cast<std::ptrdiff_t>(height - 1 - y0 - r) * stride;
+        std::uint16_t* const to = out + static_cast<std::size_t>(r) * width;
+        for (int x = 0; x < width; ++x) to[x] = static_cast<std::uint16_t>(in[(width - 1 - x) * step] >> down);
+      }
+      return;
+    }
+    // Down the plane's rows, a few samples of each: they become a column of
+    // every row asked for.
+    for (int y = 0; y < height; ++y) {
+      const std::uint16_t* const in = plane + static_cast<std::ptrdiff_t>(y) * stride;
+      if (turns == 1) {
+        std::uint16_t* const to = out + (height - 1 - y);
+        for (int r = 0; r < rows; ++r) {
+          to[static_cast<std::size_t>(r) * height] = static_cast<std::uint16_t>(in[(y0 + r) * step] >> down);
+        }
+      } else {
+        std::uint16_t* const to = out + y;
+        for (int r = 0; r < rows; ++r) {
+          to[static_cast<std::size_t>(r) * height] = static_cast<std::uint16_t>(in[(width - 1 - y0 - r) * step] >> down);
+        }
+      }
+    }
+  }
+
+  // Rows `y0` to `y1` of a 4:2:0 picture, to where they go in the result.
+  void rows420(const Planes420& in, int width, int height, int y0, int y1, std::uint8_t* rgba, int rgbaStride,
+               std::uint16_t* linear) const {
+    const int half = width / 2, up = 16 - s_.bitDepth, over = 2 * s_.bitDepth - 16;
+    std::vector<std::uint16_t> full(static_cast<std::size_t>(width) * 3), blend(static_cast<std::size_t>(half) + 2);
+    std::uint16_t* const luma = full.data();
+    // To 16 bits with the sample's top bits again below it, so that full
+    // scale stays full scale and the middle stays the middle.
+    for (int y = y0; y < y1; ++y) {
+      const std::uint16_t* const yRow = in.y + static_cast<std::ptrdiff_t>(y - in.firstRow) * in.yStride;
+      for (int x = 0; x < width; ++x) {
+        const unsigned v = static_cast<unsigned>(yRow[x]) >> in.down;
+        luma[x] = static_cast<std::uint16_t>((v << up) | (v >> over));
+      }
+      const int close = y / 2;
+      const int next = std::clamp(close + ((y & 1) != 0 ? 1 : -1), 0, height / 2 - 1);
+      for (int c = 0; c < 2; ++c) {
+        const std::uint16_t* const plane = c == 0 ? in.cb : in.cr;
+        const std::uint16_t* const a = plane + static_cast<std::ptrdiff_t>(close - in.firstChromaRow) * in.cStride;
+        const std::uint16_t* const b = plane + static_cast<std::ptrdiff_t>(next - in.firstChromaRow) * in.cStride;
+        std::uint16_t* const t = blend.data() + 1;   // four times the sample
+        if (in.step == 1) {
+          for (int x = 0; x < half; ++x) t[x] = static_cast<std::uint16_t>((a[x] >> in.down) * 3 + (b[x] >> in.down));
+        } else {
+          for (int x = 0; x < half; ++x) {
+            t[x] = static_cast<std::uint16_t>((a[x * 2] >> in.down) * 3 + (b[x * 2] >> in.down));
+          }
+        }
+        t[-1] = t[0];
+        t[half] = t[half - 1];
+        std::uint16_t* const out = luma + static_cast<std::size_t>(width) * (c + 1);
+        const int lift = 12 - s_.bitDepth, low = over + 4;
+        for (int x = 0; x < half; ++x) {
+          const unsigned left = t[x] * 3u + t[x - 1], right = t[x] * 3u + t[x + 1];   // sixteen times
+          out[x * 2] = static_cast<std::uint16_t>((left << lift) + (left >> low));
+          out[x * 2 + 1] = static_cast<std::uint16_t>((right << lift) + (right >> low));
+        }
+      }
+      row(luma, luma + width, luma + static_cast<std::size_t>(width) * 2, width,
+          rgba + static_cast<std::size_t>(y) * rgbaStride,
+          linear ? linear + static_cast<std::size_t>(y) * width * 4 : nullptr);
+    }
+  }
+
   // Rows 0 to `height` in stretches, one a core, but for two cores.
   template <class Work>
   static void inBands(int height, Work band) {

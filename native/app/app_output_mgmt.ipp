@@ -1131,6 +1131,7 @@
     runtime.presentsCounted = 0;
     runtime.presentHitches = 0;
     runtime.presentsMissed = 0;
+    runtime.presentsInSwitch = 0;
     runtime.presentTargetHz = 0.0;
     runtime.worstPresentGapMs = 0.0;
     runtime.lastMissNs = 0;
@@ -2953,7 +2954,9 @@
     if (wantsExclusiveMode && selectDisplayModeForOutput(outputIndex, selectedMode, &sizeAvailable)) {
       // SDL3: exclusive fullscreen = set an explicit mode, then fullscreen.
       SDL_SetWindowFullscreenMode(runtime->outputWindow, &selectedMode);
-      if (SDL_SetWindowFullscreen(runtime->outputWindow, true)) {
+      const bool switched = SDL_SetWindowFullscreen(runtime->outputWindow, true);
+      runtime->screenSwitchNs = SDL_GetTicksNS();   // after the call: the switch happens inside it
+      if (switched) {
         runtime->lastRecoveryAttemptMs = runtime->lastFullscreenRequestMs;
         setOutputHealthState(outputIndex, OutputHealthState::Live);
         if (withToast) {
@@ -2975,9 +2978,13 @@
                    ToastKind::Warning, kToastReadableMs);
     }
 
-    // SDL3: borderless fullscreen desktop = NULL mode, then fullscreen.
+    // SDL3: borderless fullscreen desktop = NULL mode, then fullscreen. Out of
+    // a mode of its own, the screen changes back.
+    const bool hadOwnMode = SDL_GetWindowFullscreenMode(runtime->outputWindow) != nullptr;
     SDL_SetWindowFullscreenMode(runtime->outputWindow, nullptr);
-    if (SDL_SetWindowFullscreen(runtime->outputWindow, true)) {
+    const bool filled = SDL_SetWindowFullscreen(runtime->outputWindow, true);
+    if (hadOwnMode) runtime->screenSwitchNs = SDL_GetTicksNS();
+    if (filled) {
       runtime->lastRecoveryAttemptMs = runtime->lastFullscreenRequestMs;
       setOutputHealthState(outputIndex, OutputHealthState::Live);
       if (withToast) {

@@ -781,6 +781,11 @@ struct OutputRuntime {
   std::uint64_t presentsCounted = 0;
   std::uint64_t presentHitches = 0;
   std::uint64_t presentsMissed = 0;
+  // THE SCREEN ITSELF GOES DARK while it changes mode (VIDEO HZ puts a 60 Hz
+  // screen at 30), for a second or two that no player can fill. The frames of
+  // that gap are counted here (STATUS switch_missed=) and not as missed ones.
+  Uint64 screenSwitchNs = 0;
+  std::uint64_t presentsInSwitch = 0;
   double presentTargetHz = 0.0;
   double worstPresentGapMs = 0.0;
   Uint64 lastMissNs = 0;
