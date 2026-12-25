@@ -4048,6 +4048,11 @@
             << '|' << il.size << '|' << il.count << '|' << il.edge << '|' << il.speed << '|' << il.centreX
             << '|' << il.centreY << '|' << il.tone << '|' << il.hue1 << '|' << il.hue2 << '|'
             << serializeMoireInks(il.themeInks) << '|' << serializeGeometryLfos(il.lfo);
+      } else if (type == "optical-lab") {
+        const auto s = deckboy::optical::normalized(cue.opticalLab);
+        key << '|' << s.mode << '|' << s.motion << '|' << s.seed << '|' << s.period
+            << '|' << s.density << '|' << s.thickness << '|' << s.wavelength
+            << '|' << s.angle << '|' << s.brightness;
       } else if (type == "lumia") {
         const LumiaSettings& l = cue.lumia;
         key << '|' << l.palette << '|' << l.mode << '|' << l.topBottom << '|' << l.listens << '|'

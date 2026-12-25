@@ -3337,3 +3337,6 @@ pl	Preset
 *	NDI: {1}
 *	NDI® is a registered trademark of Vizrt NDI AB.
 *	That library is not for this computer (x86-64).
+
+# Optical Laboratory is the named experimental Deckboy generator.
+*	Optical Laboratory

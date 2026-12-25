@@ -3393,6 +3393,8 @@
       {0, 0, 0, 0},
       [this]() { addLumiaCue(); }
     });
+    contextItems_.push_back({"  Optical Laboratory", {0, 0, 0, 0},
+                            [this]() { addGeneratorCue("optical-lab"); }});
     // A build's own generators (core/private_extras.hpp).
     for (const auto& extra : deckboy::extras::generators()) {
       if (!generatorAvailable(extra)) continue;
@@ -3732,6 +3734,7 @@
       list.emplace_back("surf",           "Surf (a sea to throw things into)");
       list.emplace_back("tracker",        "Tracker (the music tracker's song)");
       list.emplace_back("lumia",          "Lumia (laser light and mirrors)");
+      list.emplace_back("optical-lab",    "Optical Laboratory");
       list.emplace_back("sutekh",         "Sutekh Time Tunneller (video synths, 1962 to 2026)");
       list.emplace_back("neondrift",      "Neon Drift (a flight through neon space, flat or 360)");
       list.emplace_back("isf",            "Shader (an ISF .fs file)");

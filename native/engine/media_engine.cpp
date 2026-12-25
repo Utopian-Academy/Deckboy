@@ -407,6 +407,11 @@ void MediaEngine::loadCue(const Cue* cue, bool autoplay, double transitionSecond
   if (cue->kind == CueKind::Pattern) {
     loadPatternFrame(*cue);
     initStillTimer(*cue, autoplay);
+    if (normalizePatternTypeId(cue->path) == "optical-lab") {
+      playbackClockStart_ = std::chrono::steady_clock::now();
+      playbackStartPosition_ = pausedPosition_ = currentPosition_ = 0.0;
+      state_ = autoplay ? TransportState::Playing : TransportState::Paused;
+    }
     return;
   }
 
@@ -1056,7 +1061,8 @@ void MediaEngine::play() {
   }
   bool isTimedStill = activeCue_->kind != CueKind::Video && duration_ > 0.0;
   const bool isTone = activeCue_->kind == CueKind::Tone;
-  if (activeCue_->kind != CueKind::Video && activeCue_->kind != CueKind::Text && !isTimedStill && !isTone) return;
+  const bool optical = activeCue_->kind == CueKind::Pattern && normalizePatternTypeId(activeCue_->path) == "optical-lab";
+  if (activeCue_->kind != CueKind::Video && activeCue_->kind != CueKind::Text && !isTimedStill && !isTone && !optical) return;
   if (state_ == TransportState::Playing) return;
   if (isTone) {
     // Its device was held by PAUSE or STOP; the update loop refills it once
@@ -1082,6 +1088,7 @@ void MediaEngine::play() {
   // the fault being hunted shows up just after a resume.
   avJumpExpected_ = true;
   state_ = TransportState::Playing;
+  if (optical && !hasPictureToShow()) loadPatternFrame(*activeCue_);
   if (audioStream_ != nullptr && (activeCue_->kind == CueKind::Video || activeCue_->kind == CueKind::Audio)) {
     setOutputPaused(false);
   }
@@ -1114,7 +1121,8 @@ void MediaEngine::pause() {
   // A TONE PAUSES TOO. It used to return here, so PAUSE on a line-up tone
   // said "paused" and the tone went on; its device is the one thing to hold.
   const bool isTone = activeCue_->kind == CueKind::Tone;
-  if (!isAV && activeCue_->kind != CueKind::Text && !isTimedStill && !isTone) return;
+  if (!isAV && activeCue_->kind != CueKind::Text && !isTimedStill && !isTone &&
+      !(activeCue_->kind == CueKind::Pattern && normalizePatternTypeId(activeCue_->path) == "optical-lab")) return;
   if (state_ != TransportState::Playing) {
     state_ = TransportState::Paused;
     return;
@@ -1140,7 +1148,8 @@ void MediaEngine::toggle() {
   }
   bool isTimedStill = activeCue_->kind != CueKind::Video && duration_ > 0.0;
   if (activeCue_->kind != CueKind::Video && activeCue_->kind != CueKind::Text && !isTimedStill &&
-      activeCue_->kind != CueKind::Tone) return;
+      activeCue_->kind != CueKind::Tone &&
+      !(activeCue_->kind == CueKind::Pattern && normalizePatternTypeId(activeCue_->path) == "optical-lab")) return;
   if (state_ == TransportState::Playing) { pause(); } else { play(); }
 }
 
@@ -1230,6 +1239,8 @@ void MediaEngine::stop(bool clearVisual) {
     pausedPosition_ = 0.0;
     currentPosition_ = 0.0;
     applyVisualClear();
+    if (!clearVisual && activeCue_->kind == CueKind::Pattern &&
+        normalizePatternTypeId(activeCue_->path) == "optical-lab") loadPatternFrame(*activeCue_);
     // A TONE STOPS SOUNDING. Paused alone left its device running, and the
     // update loop topping it up, so a line-up tone went on through STOP.
     // The fifth of a second already queued goes too: STOP means now.
@@ -1286,7 +1297,8 @@ void MediaEngine::seek(double seconds, bool clearVisualFrame) {
   }
   // A held text cue has a clock but no end. Treating zero duration as its
   // upper bound made every seek return to the start of the entrance.
-  const double clamped = activeCue_->kind == CueKind::Text && duration_ <= 0.0
+  const bool optical = activeCue_->kind == CueKind::Pattern && normalizePatternTypeId(activeCue_->path) == "optical-lab";
+  const double clamped = (activeCue_->kind == CueKind::Text || optical) && duration_ <= 0.0
     ? std::max(0.0, seconds) : std::clamp(seconds, 0.0, duration_);
   pausedPosition_ = clamped;
   currentPosition_ = clamped;
@@ -1326,7 +1338,8 @@ void MediaEngine::seek(double seconds, bool clearVisualFrame) {
   }
   if (activeCue_->kind == CueKind::Pattern) {
     loadPatternFrame(*activeCue_);
-    state_ = TransportState::Paused;
+    if (!optical) state_ = TransportState::Paused;
+    if (optical) lastPatternRebuildSeconds_ = -1.0;
     return;
   }
   if (activeCue_->kind == CueKind::Browser) {
@@ -1600,7 +1613,8 @@ void MediaEngine::update() {
       else if (type == "tracker") queueTrackerMusic();
     }
     serviceLoopSeam();
-    if (duration_ > 0.0 && state_ == TransportState::Playing) {
+    const bool optical = activeCue_->kind == CueKind::Pattern && normalizePatternTypeId(activeCue_->path) == "optical-lab";
+    if ((duration_ > 0.0 || optical) && state_ == TransportState::Playing) {
       currentPosition_ = position();
       if (nextPausePointIdx_ < pausePoints_.size() &&
           currentPosition_ >= pausePoints_[nextPausePointIdx_]) {
@@ -1608,7 +1622,7 @@ void MediaEngine::update() {
         pause();
         return;
       }
-      if (!liveSourceNoEnd_ && currentPosition_ >= duration_ - 0.01) {
+      if (duration_ > 0 && !liveSourceNoEnd_ && currentPosition_ >= duration_ - 0.01) {
         handlePlaybackEnd();
       }
     } else {
@@ -5156,7 +5170,7 @@ void MediaEngine::rebuildPatternFrame(const Cue& cue, double wallSeconds) {
   // rebuild + texture upload per loop tick pegs a core and lags the app.
   // A source with its own slower clock (9 steps a second) rebuilds at that.
   const std::string slowBase = stripPatternMotionSuffix(normalizePatternTypeId(cue.path));
-  const bool slowClock = slowBase == "vat" || slowBase == "vat-pico";
+  const bool slowClock = slowBase == "vat" || slowBase == "vat-pico" || slowBase == "optical-lab";
   double refreshHz = 60.0;
   if (outputSizeProvider_) {
     OutputModeHint mode = outputSizeProvider_();
@@ -5177,7 +5191,7 @@ void MediaEngine::rebuildPatternFrame(const Cue& cue, double wallSeconds) {
   // A DRAWING plays on its own clock -- the cue's position, so a replay
   // starts when the cue is taken -- and only rebuilds when what it shows
   // has changed.
-  double animTime = wallSeconds;
+  double animTime = slowBase == "optical-lab" ? position() : wallSeconds;
   if (slowBase == "draw") {
     // Every rebuild advances it, like every other generator's clock: a held
     // generator never reaches the Playing state, so that cannot gate it.
@@ -7930,7 +7944,8 @@ void MediaEngine::loadStillFrame(const Cue& cue) {
 // animTime=0.0 gives the initial static state of the pattern.
 bool MediaEngine::patternBuiltOnWorker(const Cue& cue) {
   if (cue.kind != CueKind::Pattern || !patternTypeIsAnimated(cue.path)) return false;
-  return stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) != "draw";
+  const auto type = stripPatternMotionSuffix(normalizePatternTypeId(cue.path));
+  return type != "draw" && type != "optical-lab";
 }
 
 void MediaEngine::loadPatternFrame(const Cue& cue) {
@@ -7956,7 +7971,7 @@ void MediaEngine::loadPatternFrame(const Cue& cue) {
     uploadFrame(*displayFrame_);
     return;
   }
-  auto frame = buildPatternFrame(cue, 0.0, fallbackW, fallbackH);
+  auto frame = buildPatternFrame(cue, normalizePatternTypeId(cue.path) == "optical-lab" ? currentPosition_ : 0.0, fallbackW, fallbackH);
   if (frame) {
     frame->index = ++displayFrameSerial_;
     displayFrame_ = std::move(frame);
@@ -14413,6 +14428,11 @@ void MediaEngine::buildPatternFrameInto(DecodedFrame& frame, const Cue& cue, dou
   // buffer is reused.
   frame.width  = codeProgram ? std::clamp(sourceW, 64, 3840) : std::max(320, sourceW);
   frame.height = codeProgram ? std::clamp(sourceH, 64, 2160) : std::max(180, sourceH);
+  if (basePatternType == "optical-lab") {
+    const auto raster = deckboy::optical::boundedRaster(std::max(1, sourceW), std::max(1, sourceH));
+    frame.width = raster.first;
+    frame.height = raster.second;
+  }
   frame.index  = 0;
   frame.pixels.assign(static_cast<size_t>(frame.width) * static_cast<size_t>(frame.height) * 4u, 255);
 
@@ -14646,6 +14666,18 @@ void MediaEngine::buildPatternFrameInto(DecodedFrame& frame, const Cue& cue, dou
   } else if (basePatternType == "neondrift") {
     // Always animated: it flies.
     buildNeonDrift(frame, animTime, cue.neonDrift, cue.id);
+  } else if (basePatternType == "optical-lab") {
+    const deckboy::optical::Moment moment(cue.opticalLab, animTime);
+    const int w = frame.width, h = frame.height;
+    deckboy::effects::detail::parallelRows(h, w * 4, [&](int first, int last) {
+      for (int y = first; y < last; ++y) {
+        for (int x = 0; x < w; ++x) {
+          const auto rgba = moment.pixel(x, y, w, h);
+          const auto at = (static_cast<size_t>(y) * w + x) * 4u;
+          std::copy(rgba.begin(), rgba.end(), frame.pixels.begin() + at);
+        }
+      }
+    });
   } else if (basePatternType == "lumia") {
     // Always animated: the water flows.
     buildLumia(frame, animTime, cue.lumia, cue.id);

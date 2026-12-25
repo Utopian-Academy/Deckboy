@@ -2092,6 +2092,26 @@
         finishInspectorSection(luSection, luY);
         ry = luY + kInspectorSectionGap;
       }
+      if (selectedCue->kind == CueKind::Pattern &&
+          normalizePatternTypeId(selectedCue->path) == "optical-lab") {
+        auto section = beginInspectorSection(ry, "Optical Laboratory", cueSectionMoireOpen_,
+          QuickAction::CueSectionMoireToggle, "");
+        int y = section.bodyStartY;
+        if (cueSectionMoireOpen_) {
+          for (const auto& row : deckboy::params::paramRowsForCue(*selectedCue)) {
+            double value = 0;
+            if (!readNumericParam(*selectedCue, row.id, value)) continue;
+            char text[24];
+            std::snprintf(text, sizeof(text), "%.0f", value);
+            y += inspDrawQuickRow(ix, y, row.key, QuickAction::NumericParamDec, text,
+              QuickAction::NumericParamInc, QuickAction::ToggleLoop, false, false,
+              row.tip, true, QuickAction::EditNumericParam, static_cast<int>(row.id));
+            y += kInspectorRowStep;
+          }
+        }
+        finishInspectorSection(section, y);
+        ry = y + kInspectorSectionGap;
+      }
       // A SHADER (ISF): the file's own inputs as rows. Shares the Moire
       // section's open flag: a cue is only ever one of them.
       if (selectedCue && isShaderCue(*selectedCue)) {

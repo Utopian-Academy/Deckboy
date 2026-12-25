@@ -30,6 +30,7 @@
 #include "fixtures.hpp"
 #include "audio_effects.hpp"
 #include "vj_clock.hpp"
+#include "optical_lab.hpp"
 #include "sampler.hpp"
 #include "music_tracker.hpp"
 #include "masks.hpp"
@@ -2369,6 +2370,7 @@ struct Cue {
   // A Moire source's controls. Only meaningful on a "moire-field" pattern cue.
   MoireSettings moire;
   LumiaSettings lumia;
+  deckboy::optical::Settings opticalLab;
   // An Illusion source's controls. Only meaningful on an "illusion" pattern cue.
   IllusionSettings illusion;
   // A Surf source's controls and what it throws in by itself (core/surf.hpp).

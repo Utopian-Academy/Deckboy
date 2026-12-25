@@ -2,6 +2,7 @@
 #include "core/numeric_params.hpp"
 #include <iostream>
 #include <set>
+#include <limits>
 using namespace deckboy::params;
 namespace {
 int failures = 0, rowsChecked = 0, choicesChecked = 0, cuesChecked = 0;
@@ -72,7 +73,7 @@ int main() {
     if (cue.tone.waveform == ToneWaveform::Fds) { cue.tone.synth.chip = SynthChip::Nes; check(cue); }
   }
   cue.kind = CueKind::Pattern;
-  for (const char* type : {"swirl", "moire-field", "lumia", "illusion", "fireside", "portal", "panel-map", "panel-map-motion", "code", "code-motion", "isf:fixture.fs"}) {
+  for (const char* type : {"swirl", "moire-field", "lumia", "optical-lab", "illusion", "fireside", "portal", "panel-map", "panel-map-motion", "code", "code-motion", "isf:fixture.fs"}) {
     cue.path = std::string("pattern://") + type;
     check(cue);
   }
@@ -87,9 +88,15 @@ int main() {
   for (int palette = 0; palette < kMoirePaletteCount; ++palette) { cue.moire.palette = palette; check(cue); }
   cue.path = "pattern://lumia";
   for (int mode = 0; mode < kLumiaModeCount; ++mode) { cue.lumia.mode = mode; check(cue); }
+  cue.path = "pattern://optical-lab";
+  for (int mode=0; mode<3; ++mode) { cue.opticalLab.mode = mode; check(cue); }
+  const auto oldSeed = cue.opticalLab.seed;
+  writeNumericParam(cue, NumericParam::OpticalSeed, std::numeric_limits<double>::quiet_NaN());
+  require(cue.opticalLab.seed == oldSeed, "nonfinite optical seed changed");
   cue.path = "pattern://smpte-bars"; check(cue, false);
   require(paramRowsForCue(cue).empty(), "unrelated pattern exposes controls");
   double value = 0;
+  require(!readNumericParam(cue, NumericParam::OpticalMode, value), "stale optical row accepted");
   require(!readNumericParam(cue, NumericParam::SwirlSpeed, value), "stale source row accepted");
   std::cout << "numeric params: " << cuesChecked << " cues, " << rowsChecked << " rows, " << choicesChecked << " choices, failures: " << failures << '\n';
   return failures ? 1 : 0;

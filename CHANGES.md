@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Experimental: Optical Laboratory adds repeatable thin-film, interference and polarizer looks on a deliberately limited CPU reference raster, with cue-time playback, reverse and ping-pong. GPU rendering and real-output validation are still required.
+
 - Better: 4K HDR clips play at more of their frame rate where they are turned into SDR on the processor (every phone HLG clip): the next frame is decoded and brought off the graphics card while the one before it is converted, instead of in turn, and the big buffers are used again rather than made new for each frame.
 
 - Better: a 60 fps HDR clip that the computer cannot convert whole settles on every second frame, an even 30, instead of whichever frames were ready. On a 30 Hz output nothing is lost by it.

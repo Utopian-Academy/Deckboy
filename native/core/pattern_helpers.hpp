@@ -143,7 +143,7 @@ inline bool patternTypeSupportsMotion(const std::string& typeId) {
 // which made the desk look like nobody had decided what either one was.
 inline bool patternTypeIsGenerator(const std::string& typeId) {
   const std::string t = normalizePatternTypeId(typeId);
-  return t == "fireside" || t == "portal" || t == "swirl" || t == "code" || t == "moire-field" || t == "illusion" || t == "lumia" || t == "isf" || t == "draw" || t == "surf" ||
+  return t == "fireside" || t == "portal" || t == "swirl" || t == "code" || t == "moire-field" || t == "illusion" || t == "lumia" || t == "optical-lab" || t == "isf" || t == "draw" || t == "surf" ||
          t == "tracker" ||
          t == "sutekh" || t == "neondrift" || deckboy::extras::findGenerator(t) != nullptr;
 }
@@ -203,6 +203,7 @@ inline std::string generatorPatternName(const std::string& typeId) {
   if (t == "surf") return "Surf";
   if (t == "tracker") return "Tracker";
   if (t == "lumia") return "Lumia";
+  if (t == "optical-lab") return "Optical Laboratory";
   if (t == "sutekh") return "Sutekh Time Tunneller";
   if (t == "neondrift") return "Neon Drift";
   if (t == "isf") return "Shader";
@@ -244,6 +245,7 @@ inline bool patternTypeIsAnimated(const std::string& typeId) {
          normalized == "code" ||
          normalized == "swirl" ||                      // turning, melting greens
          normalized == "moire-field" ||                // scrolling interference bands
+         normalized == "optical-lab" ||
          normalized == "lumia" ||                      // moving water, lasers and mirrors
          normalized == "sutekh" ||                     // sixty years of video synthesisers, travelling
          normalized == "neondrift" ||                  // a flight through neon space

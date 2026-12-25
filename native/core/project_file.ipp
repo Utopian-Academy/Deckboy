@@ -1369,6 +1369,12 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
         // vs + 251: HARD PIXELS, square pixels when drawn bigger or smaller
         << '\t' << (cue.hardPixels ? 1 : 0)
         << '\n';
+      if (cue.kind == CueKind::Pattern && normalizePatternTypeId(cue.path) == "optical-lab") {
+        const auto s = deckboy::optical::normalized(cue.opticalLab);
+        output << "cue_optical\t" << s.mode << '\t' << s.motion << '\t' << s.seed
+               << '\t' << s.period << '\t' << s.density << '\t' << s.thickness
+               << '\t' << s.wavelength << '\t' << s.angle << '\t' << s.brightness << '\n';
+      }
       // WHERE IT STANDS IN THE ROOM, on a line of its own so the cue record
       // above keeps its length: "cue_object <x> <y> <spread>", for the cue
       // just written, only when its object is on.
@@ -3765,6 +3771,27 @@ Project loadProject(const fs::path& projectFile,
           lastCueDeck = deckIndex;
           lastCueIndex = ensureDeck(deckIndex).cues.size() - 1;
         }
+      }
+    } else if (fields[0] == "cue_optical") {
+      Cue* cue = nullptr;
+      if (lastCueDeck == -1 && lastCueIndex < project.trackerSteps.size()) {
+        cue = &project.trackerSteps[lastCueIndex];
+      } else if (lastCueDeck >= 0 && lastCueDeck < static_cast<int>(project.decks.size()) &&
+                 lastCueIndex < project.decks[static_cast<std::size_t>(lastCueDeck)].cues.size()) {
+        cue = &project.decks[static_cast<std::size_t>(lastCueDeck)].cues[lastCueIndex];
+      }
+      if (cue && cue->kind == CueKind::Pattern && normalizePatternTypeId(cue->path) == "optical-lab") {
+        auto s = deckboy::optical::Settings{};
+        s.mode = safeInt(fields, 1, s.mode);
+        s.motion = safeInt(fields, 2, s.motion);
+        s.seed = static_cast<unsigned>(std::max(0, safeInt(fields, 3, static_cast<int>(s.seed))));
+        s.period = safeDouble(fields, 4, s.period);
+        s.density = safeDouble(fields, 5, s.density);
+        s.thickness = safeDouble(fields, 6, s.thickness);
+        s.wavelength = safeDouble(fields, 7, s.wavelength);
+        s.angle = safeDouble(fields, 8, s.angle);
+        s.brightness = safeDouble(fields, 9, s.brightness);
+        cue->opticalLab = deckboy::optical::normalized(s);
       }
     } else if (fields[0] == "cue_object") {
       // The cue on the line before it: its place in the room.

@@ -226,6 +226,7 @@ enum class NumericParam : int {
   NeonMixCubes, NeonMixFrames, NeonMixTriangles, NeonMixLanterns, NeonMixDiscs, NeonMixBalls,
   NeonMixArrows, NeonMixLamps, NeonMixRings, NeonMixCrystals, NeonMixCages, NeonMixPills,
   NeonMixStars, NeonMixDrums, NeonMixPictures, NeonMixLogos, NeonMixModels,
+  OpticalMode, OpticalMotion, OpticalPeriod, OpticalSeed, OpticalDensity, OpticalThickness, OpticalLambda, OpticalAngle, OpticalBrightness,
 };
 static_assert(static_cast<int>(NumericParam::NeonMixModels) - static_cast<int>(NumericParam::NeonMixCubes) + 1 ==
               kNeonDriftMixKinds, "one MIX row a kind");
@@ -688,6 +689,42 @@ inline const NumericParamSpec* numericParamSpec(NumericParam id, const Cue* cue 
     }
     case NumericParam::IllusionHue2: {
       static const NumericParamSpec s {"illusion.hue2", "Colour 2", "Degrees round the colour wheel, 0-360", 0, 360, 0, false, 5};
+      return &s;
+    }
+    case NumericParam::OpticalMode: {
+      static const NumericParamSpec s {"optical.mode", "Mode", "0-2", 0, 2, 0, true, 1};
+      return &s;
+    }
+    case NumericParam::OpticalMotion: {
+      static const NumericParamSpec s {"optical.motion", "Direction", "0-2", 0, 2, 0, true, 1};
+      return &s;
+    }
+    case NumericParam::OpticalPeriod: {
+      static const NumericParamSpec s {"optical.period", "Period", "1-120 s", 1, 120, 0, true, 1};
+      return &s;
+    }
+    case NumericParam::OpticalSeed: {
+      static const NumericParamSpec s {"optical.seed", "Seed", "0-65535", 0, 65535, 0, true, 1};
+      return &s;
+    }
+    case NumericParam::OpticalDensity: {
+      static const NumericParamSpec s {"optical.density", "Density", "0-100%", 0, 100, 0, true, 5};
+      return &s;
+    }
+    case NumericParam::OpticalThickness: {
+      static const NumericParamSpec s {"optical.thickness", "Thickness", "0-1500 nm", 0, 1500, 0, true, 25};
+      return &s;
+    }
+    case NumericParam::OpticalLambda: {
+      static const NumericParamSpec s {"optical.wavelength", "Wavelength", "400-700 nm", 400, 700, 0, true, 5};
+      return &s;
+    }
+    case NumericParam::OpticalAngle: {
+      static const NumericParamSpec s {"optical.angle", "angle", "0-180°", 0, 180, 0, true, 5};
+      return &s;
+    }
+    case NumericParam::OpticalBrightness: {
+      static const NumericParamSpec s {"optical.brightness", "brightness", "0-100%", 0, 100, 0, true, 5};
       return &s;
     }
     case NumericParam::LumiaPalette: {
@@ -1279,6 +1316,33 @@ inline bool readNumericParam(const Cue& cue, NumericParam id, double& out) {
       }
       return true;
     }
+    case NumericParam::OpticalMode:
+      if (cue.kind != CueKind::Pattern || normalizePatternTypeId(cue.path) != "optical-lab") return false;
+      out = cue.opticalLab.mode; return true;
+    case NumericParam::OpticalMotion:
+      if (cue.kind != CueKind::Pattern || normalizePatternTypeId(cue.path) != "optical-lab") return false;
+      out = cue.opticalLab.motion; return true;
+    case NumericParam::OpticalPeriod:
+      if (cue.kind != CueKind::Pattern || normalizePatternTypeId(cue.path) != "optical-lab") return false;
+      out = cue.opticalLab.period; return true;
+    case NumericParam::OpticalSeed:
+      if (cue.kind != CueKind::Pattern || normalizePatternTypeId(cue.path) != "optical-lab") return false;
+      out = cue.opticalLab.seed; return true;
+    case NumericParam::OpticalDensity:
+      if (cue.kind != CueKind::Pattern || normalizePatternTypeId(cue.path) != "optical-lab") return false;
+      out = cue.opticalLab.density; return true;
+    case NumericParam::OpticalThickness:
+      if (cue.kind != CueKind::Pattern || normalizePatternTypeId(cue.path) != "optical-lab") return false;
+      out = cue.opticalLab.thickness; return true;
+    case NumericParam::OpticalLambda:
+      if (cue.kind != CueKind::Pattern || normalizePatternTypeId(cue.path) != "optical-lab") return false;
+      out = cue.opticalLab.wavelength; return true;
+    case NumericParam::OpticalAngle:
+      if (cue.kind != CueKind::Pattern || normalizePatternTypeId(cue.path) != "optical-lab") return false;
+      out = cue.opticalLab.angle; return true;
+    case NumericParam::OpticalBrightness:
+      if (cue.kind != CueKind::Pattern || normalizePatternTypeId(cue.path) != "optical-lab") return false;
+      out = cue.opticalLab.brightness; return true;
     case NumericParam::LumiaPalette:
     case NumericParam::LumiaMode:
     case NumericParam::LumiaTopBottom:
@@ -1569,6 +1633,42 @@ inline void writeNumericParam(Cue& cue, NumericParam id, double value) {
     case NumericParam::IllusionHue1: cue.illusion.hue1 = std::clamp(value / 360.0, 0.0, 1.0); break;
     case NumericParam::IllusionHue2: cue.illusion.hue2 = std::clamp(value / 360.0, 0.0, 1.0); break;
     case NumericParam::IllusionAngle: cue.illusion.angle = std::clamp(value, 0.0, 360.0) / 360.0; break;
+    case NumericParam::OpticalMode:
+      if (cue.kind == CueKind::Pattern && normalizePatternTypeId(cue.path) == "optical-lab" && std::isfinite(value))
+        cue.opticalLab.mode = static_cast<int>(std::lround(std::clamp(value, 0.0, 2.0)));
+      break;
+    case NumericParam::OpticalMotion:
+      if (cue.kind == CueKind::Pattern && normalizePatternTypeId(cue.path) == "optical-lab" && std::isfinite(value))
+        cue.opticalLab.motion = static_cast<int>(std::lround(std::clamp(value, 0.0, 2.0)));
+      break;
+    case NumericParam::OpticalPeriod:
+      if (cue.kind == CueKind::Pattern && normalizePatternTypeId(cue.path) == "optical-lab" && std::isfinite(value))
+        cue.opticalLab.period = std::clamp(value, 1.0, 120.0);
+      break;
+    case NumericParam::OpticalSeed:
+      if (cue.kind == CueKind::Pattern && normalizePatternTypeId(cue.path) == "optical-lab" && std::isfinite(value))
+        cue.opticalLab.seed = static_cast<unsigned>(std::lround(std::clamp(value, 0.0, 65535.0)));
+      break;
+    case NumericParam::OpticalDensity:
+      if (cue.kind == CueKind::Pattern && normalizePatternTypeId(cue.path) == "optical-lab" && std::isfinite(value))
+        cue.opticalLab.density = std::clamp(value, 0.0, 100.0);
+      break;
+    case NumericParam::OpticalThickness:
+      if (cue.kind == CueKind::Pattern && normalizePatternTypeId(cue.path) == "optical-lab" && std::isfinite(value))
+        cue.opticalLab.thickness = std::clamp(value, 0.0, 1500.0);
+      break;
+    case NumericParam::OpticalLambda:
+      if (cue.kind == CueKind::Pattern && normalizePatternTypeId(cue.path) == "optical-lab" && std::isfinite(value))
+        cue.opticalLab.wavelength = std::clamp(value, 400.0, 700.0);
+      break;
+    case NumericParam::OpticalAngle:
+      if (cue.kind == CueKind::Pattern && normalizePatternTypeId(cue.path) == "optical-lab" && std::isfinite(value))
+        cue.opticalLab.angle = std::clamp(value, 0.0, 180.0);
+      break;
+    case NumericParam::OpticalBrightness:
+      if (cue.kind == CueKind::Pattern && normalizePatternTypeId(cue.path) == "optical-lab" && std::isfinite(value))
+        cue.opticalLab.brightness = std::clamp(value, 0.0, 100.0);
+      break;
     case NumericParam::LumiaPalette: cue.lumia.palette = std::clamp(static_cast<int>(std::lround(value)), 0, kLumiaPaletteCount - 1); break;
     case NumericParam::LumiaMode: cue.lumia.mode = std::clamp(static_cast<int>(std::lround(value)), 0, kLumiaModeCount - 1); break;
     case NumericParam::LumiaTopBottom: cue.lumia.topBottom = value >= 0.5; break;
@@ -1838,6 +1938,18 @@ inline std::vector<ParamRow> paramRowsForCue(const Cue& cue, bool includeHeading
             rows.push_back({il.shape == 0 ? "ground colour" : il.shape == 3 ? "cross colour" : "colour 2",
                             NumericParam::IllusionHue2, "The second colour, round the colour wheel"});
           }
+    return rows;
+  }
+  if (cue.kind == CueKind::Pattern && type == "optical-lab") {
+    rows.push_back({"Mode", NumericParam::OpticalMode, "0-2"});
+    rows.push_back({"Direction", NumericParam::OpticalMotion, "0-2"});
+    rows.push_back({"Period", NumericParam::OpticalPeriod, "1-120 s"});
+    rows.push_back({"Seed", NumericParam::OpticalSeed, "0-65535"});
+    rows.push_back({"Density", NumericParam::OpticalDensity, "0-100%"});
+    rows.push_back({"Thickness", NumericParam::OpticalThickness, "0-1500 nm"});
+    rows.push_back({"Wavelength", NumericParam::OpticalLambda, "400-700 nm"});
+    rows.push_back({"angle", NumericParam::OpticalAngle, "0-180°"});
+    rows.push_back({"brightness", NumericParam::OpticalBrightness, "0-100%"});
     return rows;
   }
   if (cue.kind == CueKind::Pattern && type == "lumia") {
