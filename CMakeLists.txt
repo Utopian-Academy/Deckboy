@@ -1992,6 +1992,11 @@ if(BUILD_TESTING)
   add_test(NAME isf-parser COMMAND deckboy-isf-parser-check "${CMAKE_CURRENT_BINARY_DIR}/isf-parser-oversize.fs"
     "${CMAKE_CURRENT_SOURCE_DIR}/tools/isf_tests/imported_texture.fs")
   set_tests_properties(isf-parser PROPERTIES TIMEOUT 15)
+  add_executable(deckboy-isf-cache-check tools/isf_cache_check.cpp)
+  target_include_directories(deckboy-isf-cache-check PRIVATE native)
+  target_link_libraries(deckboy-isf-cache-check PRIVATE Threads::Threads)
+  add_test(NAME isf-cache COMMAND deckboy-isf-cache-check)
+  set_tests_properties(isf-cache PROPERTIES TIMEOUT 15)
 endif()
 
 # Silent multitrack fixture runner, also usable by CI without an audio device.

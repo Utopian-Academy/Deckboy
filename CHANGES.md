@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed: overlapping shader loads and explicit shader reload/LOAD no longer publish stale assets or assign multiple IDs to the same revision. A slow older load may finish its own already-planned frame but cannot replace a newer cached shader, reset another deck's clock, or revive an evicted revision.
+
 - New: single-pass ISF shader cues can sample up to four file-local `IMPORTED` PNG/JPEG still images using the standard image helpers. Imports are limited to 2048 × 2048 and 16 MiB per file, and 256 MiB of imported textures per graphics device; local assets are refreshed on explicit Shader LOAD. Parent/absolute/network paths, live image inputs and persistent buffers are not supported by this first texture implementation.
 
 - Fixed: each shader cue activation owns its frame clock. Redrawing a frame or drawing the desk's copy no longer changes its frame/date, another deck cannot advance it, and a re-take, rewind or new shader revision starts its frame count again. The existing TIME origin is unchanged.

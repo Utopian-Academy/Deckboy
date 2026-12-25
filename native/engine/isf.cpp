@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Deckboy Contributors
 #include "isf.hpp"
+#include "isf_cache.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -52,7 +53,6 @@ constexpr int kMaxHeaderDepth = 64;
 constexpr std::size_t kMaxInputCount = 32;  // Cue::isf / kIsfMaxInputs
 constexpr std::size_t kMaxImportedFileBytes = 16 * 1024 * 1024;
 constexpr int kMaxImportedDimension = 2048;
-constexpr std::size_t kImportedCacheBytes = 128 * 1024 * 1024;
 
 // ---------------------------------------------------------------------------
 // A small tolerant JSON reader: ISF headers are written by hand, so a
@@ -282,35 +282,7 @@ bool validAssetPath(const std::string& name) {
   return true;
 }
 
-struct CachedShader {
-  std::string stamp;
-  std::shared_ptr<const Shader> shader;
-  std::uint64_t used = 0;
-  std::size_t imageBytes = 0;
-};
-std::mutex gLock;
-std::map<std::string, CachedShader> gCache;
-std::uint64_t gNextId = 1, gUse = 0;
-std::size_t imageBytes(const Shader& sh) {
-  std::size_t result = 0;
-  for (const auto& image : sh.imported) result += image.rgba.size();
-  return result;
-}
-void trimImportedCache() {
-  std::size_t total = 0;
-  for (const auto& kv : gCache) total += kv.second.imageBytes;
-  while (total > kImportedCacheBytes) {
-    auto oldest = gCache.end();
-    for (auto it = gCache.begin(); it != gCache.end(); ++it) {
-      // An on-air frame must keep its exact asset/program revision.
-      if (it->second.imageBytes && it->second.shader.use_count() == 1 &&
-          (oldest == gCache.end() || it->second.used < oldest->second.used)) oldest = it;
-    }
-    if (oldest == gCache.end()) break;
-    total -= oldest->second.imageBytes;
-    gCache.erase(oldest);
-  }
-}
+detail::ShaderCache gShaderCache;
 
 }  // namespace
 
@@ -859,16 +831,8 @@ std::shared_ptr<const Shader> loadShader(const std::string& path) {
   const auto when = ec ? fs::file_time_type() : fs::last_write_time(fsPath, ec);
   const std::string stamp = std::to_string(static_cast<long long>(size)) + ":" +
                             std::to_string(static_cast<long long>(when.time_since_epoch().count()));
-  {
-    std::lock_guard<std::mutex> hold(gLock);
-    auto it = gCache.find(path);
-    if (it != gCache.end() && it->second.stamp == stamp) {
-      it->second.used = ++gUse;
-      auto cached = it->second.shader;
-      trimImportedCache();
-      return cached;
-    }
-  }
+  auto ticket = gShaderCache.begin(path, stamp);
+  if (auto cached = ticket.cachedShader()) return cached;
   std::shared_ptr<Shader> sh;
   std::ifstream in(fsPath, std::ios::binary);
   if (!ec && size > kMaxShaderBytes) {
@@ -893,24 +857,11 @@ std::shared_ptr<const Shader> loadShader(const std::string& path) {
       if (sh->problem.empty() && compileShader(*sh)) loadImportedImages(*sh);
     }
   }
-  {
-    std::lock_guard<std::mutex> hold(gLock);
-    sh->id = gNextId++;
-    gCache[path] = {stamp, sh, ++gUse, imageBytes(*sh)};
-    trimImportedCache();
-  }
-  return sh;
+  return gShaderCache.finish(ticket, std::move(sh));
 }
 
-void forgetShaders() {
-  std::lock_guard<std::mutex> hold(gLock);
-  gCache.clear();
-}
-
-void forgetShader(const std::string& path) {
-  std::lock_guard<std::mutex> hold(gLock);
-  gCache.erase(path);
-}
+void forgetShaders() { gShaderCache.clear(); }
+void forgetShader(const std::string& path) { gShaderCache.forget(path); }
 
 void defaultsFor(const Shader& shader, std::vector<float>& flat) {
   flat.assign(shader.inputs.size() * 4, 0.0f);
