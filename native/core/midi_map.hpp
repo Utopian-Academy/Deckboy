@@ -104,6 +104,7 @@ struct Message {
   bool hasOscValue = false;
   double oscValue = 0.0;       // the first numeric argument
   int device = -1;             // a controller's SDL instance id (rumble answers it), else -1
+  bool operatorPeer = false;   // capture origin for delayed hold/repeat
 };
 
 // ── Text forms ────────────────────────────────────────────────────────────
@@ -1111,6 +1112,7 @@ struct Action {
   double value = 0.0;          // continuous rows: the number sent
   bool continuous = false;
   int steps = 0;               // a jog wheel's: how far it turned this frame
+  bool operatorPeer = false;   // origin of delayed action
 };
 
 // What a row's target is worth right now, in the command's own units, when
@@ -1222,6 +1224,7 @@ class Engine {
         Action a;
         a.origin = o;
         a.row = key.second;
+        a.operatorPeer = st.holdMessage.operatorPeer;
         a.command = expandCommand(r.command, st.holdMessage, "");
         out.push_back(a);
       }
@@ -1231,6 +1234,7 @@ class Engine {
         Action a;
         a.origin = o;
         a.row = key.second;
+        a.operatorPeer = st.holdMessage.operatorPeer;
         a.command = expandCommand(r.command, st.holdMessage, "");
         a.note = "held " + formatNumber(r.holdSeconds) + " s";
         out.push_back(a);

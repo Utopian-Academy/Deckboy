@@ -70,6 +70,7 @@
 #include "render/layer_style_draw.hpp"
 #include "core/face.hpp"
 #include "core/show_control.hpp"
+#include "core/operator_lock.hpp"
 #include "core/midi_map.hpp"
 #include "core/bugswat.hpp"
 #include "core/types.hpp"
@@ -11354,6 +11355,7 @@ class App {
     std::shared_ptr<WebRemoteReply> webReply;
     // Sent by another machine (not loopback). Some verbs only this computer may use.
     bool fromNetworkPeer = false;
+    bool fromOperatorPeer = false; // adapter provenance, not its trust policy
     // Where it came from, for the MIDI and OSC monitor; empty for commands
     // Deckboy queues for itself, which the monitor leaves out.
     std::string monitorKind;
@@ -11394,6 +11396,8 @@ class App {
   // another machine worked, and a DASH slot that reached itself through DECK
   // overflowed the stack and closed the app.
   bool remoteCallerIsNetwork_ = false;
+  bool remoteOperatorPeer_ = false;
+  std::atomic<bool> networkOperatorLock_{false};
   int remoteDispatchDepth_ = 0;
   // Each level costs about 195 KB of stack (handleRemoteCommand is one very
   // large function; measured 2026-10-21), so 12 levels is ~2.3 MB: inside the

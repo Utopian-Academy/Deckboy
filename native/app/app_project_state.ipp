@@ -413,6 +413,7 @@
   std::string buildStatusSnapshot() const {
     std::ostringstream output;
     output << "DECKBOY_0.01"
+           << " showlock=" << (networkOperatorLock_.load() ? "on" : "off")
            << " focus=" << (project_.focusedDeckIndex + 1)
            << " decks=" << project_.decks.size()
            << " focused_output=" << (project_.focusedOutputIndex + 1)
@@ -799,6 +800,7 @@
     std::ostringstream output;
     output << "{"
            << "\"app\":\"DECKBOY_0.01\","
+           << "\"networkOperatorLock\":" << (networkOperatorLock_.load() ? "true" : "false") << ","
            << "\"focusedDeck\":" << (project_.focusedDeckIndex + 1) << ","
            // What the desk's window says, and where the programme's OUTPUT
            // chip is, for the checks that read the title and click the chip.
@@ -4935,13 +4937,14 @@
   bool enqueueRemoteCommand(std::string command, SocketHandle replyTo = kInvalidSocket,
                             std::uint64_t replyGeneration = 0,
                             std::shared_ptr<WebRemoteReply> webReply = {},
-                            bool fromNetworkPeer = false) {
+                            bool fromNetworkPeer = false, bool fromOperatorPeer = false) {
     PendingRemoteCommand pending;
     pending.text = std::move(command);
     pending.replyTo = replyTo;
     pending.replyGeneration = replyGeneration;
     pending.webReply = std::move(webReply);
     pending.fromNetworkPeer = fromNetworkPeer;
+    pending.fromOperatorPeer = fromOperatorPeer;
     std::lock_guard<std::mutex> lock(remoteCommandMutex_);
     if (remoteCommands_.size() >= 512 || pending.text.size() > 65536) return false;
     remoteCommands_.push_back(std::move(pending));

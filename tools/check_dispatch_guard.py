@@ -13,6 +13,7 @@ from 127.0.0.1 (this computer).
     python tools/check_dispatch_guard.py [--exe build/windows/Release/Deckboy.exe]
 """
 import argparse
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -99,6 +100,34 @@ def main():
             reply = peer(command)
             expect(reply.startswith("OK"), f"another machine may still: {command}", reply)
 
+        # Operator lock is additional and opt-in, not an alternative to trust.
+        def state():
+            return json.loads(local("STATUS JSON"))
+        expect(state()["networkOperatorLock"] is False, "lock defaults OFF")
+        expect(peer("NAME before-lock").startswith("OK"), "ordinary trusted peer edits still work while off")
+        expect(peer("SHOWLOCK ON").startswith("ERR"), "remote cannot enable lock")
+        expect(local("DECKADD").startswith("OK"), "second deck")
+        expect(local("DECK 1").startswith("OK"), "first deck focused")
+        expect(local("DASH SET 5 Edit | DECK 2 NAME blocked").startswith("OK"), "local macro defined")
+        expect(peer("SEQ WAIT 1; DECK 2 NAME delayed-edit").startswith("OK"), "peer sequence scheduled before opt-in")
+        expect(local("SYNC LEAD ON").startswith("OK"), "local sync leader enabled")
+        expect(local("SHOWLOCK ON").startswith("OK"), "local lock activation")
+        expect(peer("FOLLOW Backup desk backup").startswith("OK"), "backup registration is not locked out")
+        expect(peer("SYNC LEAD OFF").startswith("ERR"), "remote cannot disable leader")
+        expect("ON" in peer("SHOWLOCK STATUS"), "authorized peer can read lock state")
+        for command in ["NAME blocked", "DECK 2 NAME blocked", "DECK 2 DECK 1 SHOWLOCK OFF",
+                        "DASH 5", "SEQ WAIT 0; NAME blocked", "SHOWLOCK OFF", "UNKNOWN_NEW_VERB"]:
+            reply = peer(command)
+            expect(reply.startswith("ERR"), f"locked peer refused: {command}", reply)
+        time.sleep(1.3)
+        snapshot = state()
+        expect(snapshot["networkOperatorLock"] is True and snapshot["focusedDeck"] == 1,
+               "blocked nested command and pre-lock delayed edit did not change focus or unlock", snapshot)
+        expect(peer("DECK 1 MASTERVOL 80").startswith("OK"), "transport level still available")
+        expect(local("NAME local-edit").startswith("OK"), "desk remains editable")
+        expect(local("SHOWLOCK OFF").startswith("OK"), "local recovery")
+        expect(peer("NAME after-lock").startswith("OK"), "previous trusted peer rights restored")
+        expect(state()["networkOperatorLock"] is False, "status confirms unlocked")
         # F2: loops are an error the app survives.
         reply = local("DASH SET 3 Loop | DASH 3")
         expect(reply.startswith("ERR"), "a slot that fires the dashboard directly is refused", reply)
