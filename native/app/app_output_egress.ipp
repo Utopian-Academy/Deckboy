@@ -197,43 +197,10 @@
   // prores_ks: 0 proxy, 1 LT, 2 standard(422), 3 HQ, 4 4444.
   std::vector<std::string> recordingCodecArgs() const {
     const std::string c = normalizeRecordingCodec(project_.recordingCodec);
-    if (recordingCodecIsProRes(c)) {
-      const char* profile = c == "prores_proxy" ? "0"
-                          : c == "prores_lt"    ? "1"
-                          : c == "prores_422"   ? "2"
-                          : c == "prores_4444"  ? "4"
-                                                : "3";   // hq
-      // 4444 carries alpha and needs a 4:4:4 pixel format; everything else is
-      // 10-bit 4:2:2, which is what ProRes actually is -- feeding it 8-bit
-      // yuv420p would throw away the reason for choosing it.
-      return {"-c:v", "prores_ks", "-profile:v", profile,
-              "-pix_fmt", (c == "prores_4444") ? "yuva444p10le" : "yuv422p10le",
-              "-vendor", "apl0"};
-    }
-    if (recordingCodecIsDnx(c)) {
-      const std::string profile =
-        c == "dnxhr_lb"  ? "dnxhr_lb"  :
-        c == "dnxhr_sq"  ? "dnxhr_sq"  :
-        c == "dnxhr_hqx" ? "dnxhr_hqx" : "dnxhr_hq";
-      // HQX is the 10-bit rung; LB/SQ/HQ are 8-bit 4:2:2.
-      return {"-c:v", "dnxhd", "-profile:v", profile,
-              "-pix_fmt", (c == "dnxhr_hqx") ? "yuv422p10le" : "yuv422p"};
-    }
-    // H.264 and HEVC go to the graphics card when it has a working encoder,
-    // in nv12 (which NVENC, QuickSync and AMF all take; QuickSync refuses
-    // yuv420p). An encoder that passed the Main10 test makes 8-bit Main too.
-    const bool hevc = c == "hevc";
-    const std::string hardware = hardwareEncoderFor(hevc ? HardwareCodec::Hevc10 : HardwareCodec::H264);
-    if (!hardware.empty()) {
-      std::vector<std::string> args {"-c:v", hardware, "-pix_fmt", "nv12"};
-      if (hevc) args.insert(args.end(), {"-profile:v", "main"});
-      addHardwareEncoderPreset(args, hardware);
-      return args;
-    }
-    if (hevc) {
-      return {"-c:v", "libx265", "-preset", "veryfast", "-pix_fmt", "yuv420p"};
-    }
-    return {"-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p"};
+    // Keep mezzanine codecs off the hardware-query path altogether.
+    if (recordingCodecIsProRes(c) || recordingCodecIsDnx(c)) return deckboy::egress_codec::recordingArgs(c, {});
+    const std::string hardware = hardwareEncoderFor(c == "hevc" ? HardwareCodec::Hevc10 : HardwareCodec::H264);
+    return deckboy::egress_codec::recordingArgs(c, hardware);
   }
 
   // HDR recording: a 10-bit codec carrying HDR10. ProRes (10-bit 4:2:2 or
@@ -259,19 +226,8 @@
     return answer.ready ? answer.name : std::string();
   }
 
-  // The settings a hardware encoder gets beyond the codec's own. NVENC's p4 is
-  // its balanced preset; QuickSync and AMF keep their defaults.
-  static void addHardwareEncoderPreset(std::vector<std::string>& args, const std::string& encoder) {
-    if (encoder.find("_nvenc") != std::string::npos) {
-      args.insert(args.end(), {"-preset", "p4"});
-    }
-  }
-
   static bool encoderIsHardware(const std::string& encoder) {
-    return encoder.find("_nvenc") != std::string::npos ||
-           encoder.find("_qsv") != std::string::npos ||
-           encoder.find("_amf") != std::string::npos ||
-           encoder.find("_videotoolbox") != std::string::npos;
+    return deckboy::egress_codec::isHardware(encoder);
   }
 
   std::vector<std::string> hdrRecordingCodecArgs(bool hlg, bool stream = false) const {
@@ -284,23 +240,7 @@
     // The colour tags go into the VUI from the -color_* options the caller
     // adds; HDR10's mastering metadata is x265's alone, and optional.
     const std::string hardware = hardwareEncoderFor(HardwareCodec::Hevc10);
-    if (!hardware.empty()) {
-      std::vector<std::string> args {"-c:v", hardware, "-profile:v", "main10", "-pix_fmt", "p010le", "-tag:v", "hvc1"};
-      addHardwareEncoderPreset(args, hardware);
-      if (stream && hardware == "hevc_nvenc") args.insert(args.end(), {"-tune", "ll"});
-      return args;
-    }
-    if (hlg) {
-      return {"-c:v", "libx265", "-preset", "veryfast", "-pix_fmt", "yuv420p10le", "-tag:v", "hvc1",
-              "-x265-params",
-              "log-level=error:repeat-headers=1:colorprim=bt2020:transfer=arib-std-b67:"
-              "colormatrix=bt2020nc:range=limited"};
-    }
-    return {"-c:v", "libx265", "-preset", "veryfast", "-pix_fmt", "yuv420p10le", "-tag:v", "hvc1",
-            "-x265-params",
-            "log-level=error:hdr10=1:repeat-headers=1:colorprim=bt2020:transfer=smpte2084:"
-            "colormatrix=bt2020nc:range=limited:"
-            "master-display=G(8500,39850)B(6550,2300)R(35400,14600)WP(15635,16450)L(10000000,50):max-cll=0,0"};
+    return deckboy::egress_codec::hdrArgs(hlg, stream, hardware);
   }
 
   // Mezzanine codecs are CONSTANT quality by profile -- a bitrate ceiling is
@@ -1145,9 +1085,8 @@
         hdrRecordingCodecArgs(hdrSignalHlg(hdrRecordingSource(outputIndex)), true);
       args.insert(args.end(), codecArgs.begin(), codecArgs.end());
     } else {
-      args.insert(args.end(),
-                  {"-c:v", "libx264", "-preset",
-                   toWeb && webEncodeEase_ >= 1 ? "ultrafast" : "veryfast", "-pix_fmt", "yuv420p"});
+      const auto codecArgs = deckboy::egress_codec::sdrStreamArgs(toWeb && webEncodeEase_ >= 1);
+      args.insert(args.end(), codecArgs.begin(), codecArgs.end());
       if (toWeb) {
         // A fixed profile and level, so the page can name the codec to the
         // browser's MediaSource without parsing the stream: avc1.4D4029.

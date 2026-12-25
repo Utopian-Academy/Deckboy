@@ -100,6 +100,7 @@ const bool paramsShaderLookupInstalled = [] {
 #include "deckboy_version.hpp"
 #include "core/paths.hpp"
 #include "core/subprocess.hpp"
+#include "core/encode_capacity.hpp"
 #include "core/score_feed.hpp"
 #include "core/web_tls.hpp"
 #include "core/palette.hpp"
@@ -12658,6 +12659,8 @@ constexpr CliFlagHelp kCliModeHelp[] = {
   {"--help, -h", "print this help and exit"},
   {"--version", "print the version and exit"},
   {"--self-check", "report ffmpeg / SDK / runtime availability and exit"},
+  {"--encode-capacity-check record|stream codec WxH fps kbps [encoder|auto] [seconds] [gopSeconds]",
+   "OFF-AIR ONLY: two synthetic egress video encoder trials; show capacity stays unknown"},
   {"--smoke", "run the built-in smoke suite and exit"},
   {"--autosave-check <dir>", "check retry, quit and recovery headlessly; use a new directory and set DECKBOY_STATE_DIR=<dir>/state"},
   {"--sync-pop-test", "run the A/V sync pop test and exit"},
@@ -12711,7 +12714,7 @@ constexpr CliFlagHelp kCliOptionHelp[] = {
 };
 
 constexpr const char* kCliModeFlags[] = {
-  "--version", "--self-check", "--smoke", "--autosave-check", "--sync-pop-test",
+  "--version", "--self-check", "--encode-capacity-check", "--smoke", "--autosave-check", "--sync-pop-test",
   "--pattern-bench", "--pattern-dump", "--code-dump", "--code-check",
   "--effect-dump", "--gpu-effect-dump", "--effect-bench", "--tracker-picture-bench", "--image-check", "--transition-dump", "--gpu-transition-dump", "--gpu-source-dump",
   "--lower-third-bench",
@@ -12818,6 +12821,9 @@ int runDeckboyCliMode(const std::string& mode, const std::vector<std::string>& o
   }
   if (mode == "--self-check") {
     return App::runSelfCheck();
+  }
+  if (mode == "--encode-capacity-check") {
+    return deckboy::encode_preflight::runCli(ops, std::cout, std::cerr);
   }
   if (mode == "--smoke") {
     try {

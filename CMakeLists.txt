@@ -1897,6 +1897,16 @@ if(BUILD_TESTING)
     target_compile_definitions(deckboy-spawn-race-check PRIVATE NOMINMAX)
   endif()
   add_test(NAME spawn-race COMMAND deckboy-spawn-race-check)
+  # Headless encode-capacity decision/progress regression; no encoder load in CTest.
+  add_executable(deckboy-encode-capacity-check tools/encode_capacity_check.cpp native/core/subprocess.cpp native/core/paths.cpp)
+  target_include_directories(deckboy-encode-capacity-check PRIVATE native)
+  target_link_libraries(deckboy-encode-capacity-check PRIVATE Threads::Threads)
+  if(WIN32)
+    target_compile_definitions(deckboy-encode-capacity-check PRIVATE NOMINMAX)
+  endif()
+  add_test(NAME encode-capacity COMMAND deckboy-encode-capacity-check)
+  set_tests_properties(encode-capacity PROPERTIES TIMEOUT 15)
+
 
   add_executable(deckboy-bidi-check tools/bidi_check.cpp native/core/bidi.cpp)
   target_include_directories(deckboy-bidi-check PRIVATE native)
