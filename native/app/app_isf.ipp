@@ -45,7 +45,9 @@
     for (const dbfs::path& folder : {shippedShaderFolder(), userShaderFolder()}) {
       std::error_code ec;
       for (dbfs::directory_iterator it(folder, ec), end; !ec && it != end; it.increment(ec)) {
-        if (!it->is_regular_file(ec) || it->path().extension() != ".fs") continue;
+        if (!it->is_regular_file(ec)) continue;
+        const std::string ext = toLower(it->path().extension().string());
+        if (ext != ".fs" && ext != ".frag" && ext != ".glsl") continue;
         out.push_back({it->path().stem().string(), it->path().string()});
       }
     }
@@ -92,7 +94,7 @@
 
   void chooseShaderFile() {
     static const std::vector<SDL_DialogFileFilter> kFilters = {
-      {"ISF shaders", "fs;vs;frag"},
+      {"ISF shaders", "fs;vs;frag;glsl"},
       {"All files", "*"},
     };
     showOpenFileDialog(kFilters, /*allowMany=*/false, [this](std::vector<std::string> files) {

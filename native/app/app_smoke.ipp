@@ -6108,6 +6108,18 @@
           expect(sh->ok() && !sh->description.empty(), "shader " + name + " says what it is");
         }
         expect(shipped >= 4, "Deckboy ships at least four shaders");
+        auto toy = isfns::parseShader(
+          "void mainImage(out vec4 col, in vec2 pos) { col = vec4(pos / iResolution.xy, iTime, 1.0); }\n",
+          "image.frag");
+        const bool toyOk = isfns::compileShader(*toy);
+        expect(toyOk && !toy->spirv.empty() && toy->hlsl.find("RWTexture2D") != std::string::npos &&
+               toy->msl.find("kernel") != std::string::npos,
+               "standalone Shadertoy Image cross-compiles" + (toyOk ? "" : ": " + toy->problem));
+        auto unsupportedToy = isfns::parseShader(
+          "void mainImage(out vec4 col, in vec2 pos) { col = texture(iChannel0, pos / iResolution.xy); }\n",
+          "channel.frag");
+        expect(!isfns::compileShader(*unsupportedToy) && !unsupportedToy->problem.empty(),
+               "a Shadertoy channel texture is not silently replaced");
         const auto image = isfns::parseShader(
           "/*{ \"INPUTS\": [ { \"NAME\": \"inputImage\", \"TYPE\": \"image\" } ] }*/\nvoid main() { gl_FragColor = IMG_THIS_PIXEL(inputImage); }\n",
           "image.fs");

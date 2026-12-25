@@ -1,0 +1,70 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Deckboy Contributors
+#include "engine/isf.hpp"
+#include "core/fs.hpp"
+#include <iostream>
+#include <fstream>
+#include <string>
+
+namespace isf = deckboy::isf;
+int main(int argc, char** argv) {
+  unsigned fails = 0, checks = 0;
+  auto expect = [&](bool result, const std::string& label) {
+    ++checks;
+    if (!result) ++fails;
+    std::cout << (result ? "ok    " : "FAIL  ") << label << '\n';
+  };
+  const std::string main = "\nvoid main() { gl_FragColor=vec4(1.0); }\n";
+  auto parse = [&](const std::string& header) { return isf::parseShader("/*" + header + "*/" + main, "test.fs"); };
+  auto reject = [&](const std::string& header, const std::string& label) {
+    expect(!parse(header)->problem.empty(), label);
+  };
+  const auto good = parse("{\"INPUTS\":[{\"NAME\":\"speed\",\"TYPE\":\"float\",\"DEFAULT\":0.5,},], // trailing comma and comment\n}");
+  expect(good->problem.empty() && good->inputs.size() == 1 && good->inputs[0].def[0] == 0.5f,
+         "ISF accepts valid headers with comments and trailing commas");
+  expect(good->glsl.find("isf_shader_main();") != std::string::npos &&
+         good->glsl.find("#define iTime") == std::string::npos, "old ISF wrapper is retained");
+  reject("{} true", "trailing JSON content is refused");
+  reject("{\"DESCRIPTION\":\"a\" \"CREDIT\":\"b\"}", "object requires a comma");
+  reject("{\"CATEGORIES\":[\"a\" \"b\"]}", "array requires a comma");
+  reject("{\"DESCRIPTION\":\"a\",\"DESCRIPTION\":\"b\"}", "duplicate JSON key refused");
+  reject("{\"nested\":" + std::string(100, '[') + "0" + std::string(100, ']') + "}", "deep JSON refused");
+  reject("{\"INPUTS\":[{\"NAME\":\"speed\",\"TYPE\":\"float\",\"DEFAULT\":NaN}]}", "nonfinite number refused");
+  reject("{\"INPUTS\":[{\"NAME\":\"speed\",\"TYPE\":\"float\",\"DEFAULT\":1e100}]}", "float overflow refused");
+  reject("{\"INPUTS\":[{\"NAME\":\"k\",\"TYPE\":\"long\",\"VALUES\":[2147483648]}]}", "oversized choice refused");
+  reject("{\"INPUTS\":[{\"NAME\":\"k\",\"TYPE\":\"long\",\"VALUES\":[2147483647]}]}", "choice not representable in float settings refused");
+  reject("{\"INPUTS\":[{\"NAME\":\"k\",\"TYPE\":\"long\",\"VALUES\":[1,3],\"DEFAULT\":2}]}", "choice default outside choices refused");
+  reject("{\"INPUTS\":[{\"NAME\":\"TIME\",\"TYPE\":\"float\"}]}", "reserved input name refused");
+  reject("{\"INPUTS\":[{\"NAME\":\"n\",\"TYPE\":\"float\"},{\"NAME\":\"n\",\"TYPE\":\"bool\"}]}", "duplicate input name refused");
+  std::string many = "{\"INPUTS\":[";
+  for (unsigned i = 0; i < 32; ++i) {
+    if (i) many += ',';
+    many += "{\"NAME\":\"n" + std::to_string(i) + "\",\"TYPE\":\"float\"}";
+  }
+  expect(parse(many + "]}")->inputs.size() == 32, "32 inputs accepted");
+  reject(many + ",{\"NAME\":\"n32\",\"TYPE\":\"float\"}]}", "33 inputs refused");
+  expect(!isf::parseShader("/*{}*/" + std::string(1024 * 1024, ' '), "large.fs")->problem.empty(), "oversize source refused");
+  expect(!isf::parseShader(std::string("/*{}*/\0", 7) + main, "nul.fs")->problem.empty(), "NUL source refused");
+  const std::string toy = "// User-provided Image tab\nvoid mainImage(out vec4 col, in vec2 pos) {\n  col = vec4(pos / iResolution.xy, iTime + float(iFrame) + iFrameRate + iTimeDelta, 1.0);\n}\n";
+  const auto raw = isf::parseShader(toy, "user.frag");
+  expect(raw->problem.empty() && raw->glsl.find("mainImage(isf_FragColor, isf_FragCoord.xy)") != std::string::npos &&
+         raw->glsl.find("#define iResolution vec3(RENDERSIZE, 1.0)") != std::string::npos &&
+         raw->glsl.find("#line 1\n" + toy) != std::string::npos, "raw Shadertoy Image wrapper and original line positions");
+  expect(isf::parseShader(toy, "user.GLSL")->problem.empty(), "uppercase GLSL extension accepts Image code");
+  expect(!isf::parseShader(toy, "user.fs")->problem.empty(), "ISF file still requires header");
+  expect(isf::parseShader("/*{}*/" + main, "user.frag")->glsl.find("isf_shader_main();") != std::string::npos,
+         "ISF header retains ISF in frag file");
+  expect(!isf::parseShader("/*{malformed}*/" + toy, "user.frag")->problem.empty(), "bad ISF header is not disguised as Shadertoy");
+  if (argc >= 2) {
+    const dbfs::path large = dbfs::u8path(argv[1]);
+    { std::ofstream out(large, std::ios::binary); out << std::string(1024 * 1024 + 1, ' '); }
+    expect(isf::loadShader(large.string())->problem.find("1 MiB") != std::string::npos, "actual oversized file rejected");
+    expect(isf::loadShader(large.parent_path().string())->problem.find("cannot open") != std::string::npos, "directory shader path rejected");
+    std::error_code ec;
+    dbfs::remove(large, ec);
+  }
+  // The compiler-enabled app smoke/GPU check cover actual SPIR-V/HLSL/MSL and
+  // pixels; this target intentionally needs no GPU, SDL or shader compiler.
+  std::cout << checks - fails << '/' << checks << " checks passed\n";
+  return fails ? 1 : 0;
+}

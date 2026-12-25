@@ -1981,6 +1981,16 @@ if(BUILD_TESTING)
     target_compile_options(deckboy-numeric-params-check PRIVATE -Wall -Wextra -Wshadow)
   endif()
   add_test(NAME numeric_params COMMAND deckboy-numeric-params-check)
+
+  # The shader import boundary works with compiler support off, too. No SDL or GPU.
+  add_executable(deckboy-isf-parser-check tools/isf_parser_check.cpp native/engine/isf.cpp)
+  target_include_directories(deckboy-isf-parser-check PRIVATE native)
+  target_link_libraries(deckboy-isf-parser-check PRIVATE Threads::Threads)
+  if(MSVC)
+    target_compile_definitions(deckboy-isf-parser-check PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN _CRT_SECURE_NO_WARNINGS)
+  endif()
+  add_test(NAME isf-parser COMMAND deckboy-isf-parser-check "${CMAKE_CURRENT_BINARY_DIR}/isf-parser-oversize.fs")
+  set_tests_properties(isf-parser PROPERTIES TIMEOUT 15)
 endif()
 
 # Silent multitrack fixture runner, also usable by CI without an audio device.

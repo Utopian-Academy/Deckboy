@@ -8,8 +8,9 @@
 // compiled at run time: glslang makes SPIR-V (Vulkan takes it as it is) and
 // SPIRV-Cross turns that into HLSL (Direct3D 11) and MSL (Metal).
 //
-// Version 1: ONE pass and NO image inputs (generators). Anything else is
-// refused, with a reason a cue can show.
+// One pass and no image inputs (generators). Raw .frag/.glsl Shadertoy
+// Image code can use time, date, frame and resolution without channel inputs.
+// Unsupported shaders are refused with a reason a cue can show.
 #include <cstdint>
 #include <memory>
 #include <string>

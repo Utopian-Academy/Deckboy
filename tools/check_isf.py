@@ -93,6 +93,14 @@ def main():
                "green on top, blue below, a red first column", "%s %s %s" % (at(32, 2), at(32, h - 3), at(0, 5)))
     else:
         expect(False, "the orientation shader ran", r.stderr.strip()[-200:])
+    # Standalone Shadertoy Image pass: exact corners and built-in clock values.
+    r, _ = dump(exe, ROOT / "tools/isf_tests/shadertoy_corners.frag", work / "toy.ppm", "64x48")
+    expect(r.returncode == 0, "the standalone Shadertoy Image pass ran", r.stderr.strip()[-200:])
+    if r.returncode == 0:
+        w, h, px = read_ppm(work / "toy.ppm")
+        at = lambda x, y: tuple(px[(y * w + x) * 3:(y * w + x) * 3 + 3])
+        expect(at(32, 2) == (0, 255, 0) and at(32, h - 3) == (0, 0, 255) and at(0, 5) == (255, 0, 0),
+               "Shadertoy pixel coordinates and built-in clock values are correct")
     # 3. the shipped shaders
     shipped = sorted((ROOT / "data/shaders").glob("*.fs"))
     expect(len(shipped) >= 4, "Deckboy ships shaders", str(len(shipped)))
@@ -161,6 +169,31 @@ def main():
             time.sleep(1.5)
             inputs = db.snapshot(work / "inspector-inputs.bmp")
             expect(inputs.exists(), "the shader's input rows were captured: " + str(inputs))
+        # The same entry point the operator uses: load a raw Image file, take it
+        # on air and inspect its actual pixels instead of merely parsing GLSL.
+        toy = ROOT / "tools/isf_tests/shadertoy_corners.frag"
+        toy_show = work / "toy-show.deckboy"
+        toy_show.write_text("update_check\t0\nui_sounds\t0\nui_scale\t1.5\n", encoding="utf-8")
+        with Runtime(exe, work / "run-toy", toy_show) as db:
+            db.send("MASTERVOL 0")
+            db.send("DECK 1")
+            db.send("SHADER LOAD " + str(toy))
+            db.send("SELECT 1")
+            status = db.send("SHADER STATUS")
+            expect("ok inputs=0" in status, "SHADER LOAD accepts a standalone Image tab", status)
+            db.send("OUTPUT SELECT 1")
+            db.send("OUTPUT ON")
+            db.send("VIDEO 1920X1080")
+            time.sleep(1.5)
+            db.send("DECK 1")
+            db.send("SELECT 1")
+            db.send("TAKE")
+            time.sleep(3)
+            out = db.snapshot(work / "toy-output.bmp", output=True)
+            w, h, px = read_bmp(out)
+            at = lambda x, y: tuple(px[(y * w + x) * 3:(y * w + x) * 3 + 3])
+            expect(w == 1920 and h == 1080 and at(w // 2, h // 4) == (0, 255, 0) and
+                   at(w // 2, 3 * h // 4) == (0, 0, 255), "the real output shows the Image pass at 1080p")
     print("shaders: %s" % ("FAIL (%d)" % failures if failures else "ok"))
     return 1 if failures else 0
 

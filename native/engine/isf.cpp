@@ -10,6 +10,8 @@
 #include <ctime>
 #include "core/fs.hpp"   // dbfs: the Intel Mac build runs on 10.13, before std::filesystem
 #include <fstream>
+#include <limits>
+#include <set>
 #include <map>
 #include <mutex>
 #include <sstream>
@@ -26,6 +28,11 @@
 
 namespace deckboy::isf {
 namespace {
+
+// Bound untrusted shader text before reading or recursing through its header.
+constexpr std::size_t kMaxShaderBytes = 1024 * 1024;
+constexpr int kMaxHeaderDepth = 64;
+constexpr std::size_t kMaxInputCount = 32;  // Cue::isf / kIsfMaxInputs
 
 // ---------------------------------------------------------------------------
 // A small tolerant JSON reader: ISF headers are written by hand, so a
@@ -50,7 +57,7 @@ class JsonReader {
   bool parse(Json& out) {
     if (!value(out)) return false;
     ws();
-    return true;
+    return i_ == t_.size() || fail("trailing text");
   }
   std::string error;
 
@@ -98,13 +105,15 @@ class JsonReader {
     ++i_;
     return true;
   }
-  bool value(Json& v) {
+  bool value(Json& v, int depth = 0) {
+    if (depth > kMaxHeaderDepth) return fail("header nested too deeply");
     ws();
     if (i_ >= t_.size()) return fail("unexpected end");
     const char c = t_[i_];
     if (c == '{') {
       v.type = Json::Obj;
       ++i_;
+      std::set<std::string> keys;
       for (;;) {
         ws();
         if (i_ < t_.size() && t_[i_] == '}') { ++i_; return true; }
@@ -115,10 +124,12 @@ class JsonReader {
         if (i_ >= t_.size() || t_[i_] != ':') return fail("expected ':'");
         ++i_;
         Json child;
-        if (!value(child)) return false;
+        if (!value(child, depth + 1)) return false;
+        if (!keys.insert(key).second) return fail("duplicate name");
         v.o.emplace_back(std::move(key), std::move(child));
         ws();
         if (i_ < t_.size() && t_[i_] == ',') ++i_;
+        else if (i_ >= t_.size() || t_[i_] != '}') return fail("expected comma or closing brace");
       }
     }
     if (c == '[') {
@@ -128,10 +139,11 @@ class JsonReader {
         ws();
         if (i_ < t_.size() && t_[i_] == ']') { ++i_; return true; }
         Json child;
-        if (!value(child)) return false;
+        if (!value(child, depth + 1)) return false;
         v.a.push_back(std::move(child));
         ws();
         if (i_ < t_.size() && t_[i_] == ',') ++i_;
+        else if (i_ >= t_.size() || t_[i_] != ']') return fail("expected comma or closing bracket");
       }
     }
     if (c == '"') {
@@ -144,6 +156,8 @@ class JsonReader {
     char* end = nullptr;
     v.n = std::strtod(t_.c_str() + i_, &end);
     if (end == t_.c_str() + i_) return fail("unexpected character");
+    if (!std::isfinite(v.n) || std::abs(v.n) > std::numeric_limits<float>::max())
+      return fail("number is not finite or exceeds float range");
     v.type = Json::Num;
     i_ = static_cast<std::size_t>(end - t_.c_str());
     return true;
@@ -216,6 +230,14 @@ std::string cuePathFor(const std::string& path) { return "pattern://isf:" + path
 std::shared_ptr<Shader> parseShader(const std::string& text, const std::string& path) {
   auto sh = std::make_shared<Shader>();
   sh->path = path;
+  if (text.size() > kMaxShaderBytes) {
+    sh->problem = "shader exceeds the 1 MiB source limit";
+    return sh;
+  }
+  if (text.find('\0') != std::string::npos) {
+    sh->problem = "shader source contains a NUL byte";
+    return sh;
+  }
   // The header: the first /* { ... } */ comment, blanked (newlines kept) so
   // the GLSL's line numbers are the file's.
   std::string body = text;
@@ -223,22 +245,38 @@ std::shared_ptr<Shader> parseShader(const std::string& text, const std::string& 
   const auto open = text.find("/*");
   std::size_t at = open == std::string::npos ? std::string::npos : open + 2;
   while (at != std::string::npos && at < text.size() && std::isspace(static_cast<unsigned char>(text[at]))) ++at;
-  if (open == std::string::npos || at >= text.size() || text[at] != '{') {
-    sh->problem = "no /*{ ... }*/ header at the top of the file";
-    return sh;
-  }
-  const auto close = text.find("*/", open + 2);
-  if (close == std::string::npos) {
-    sh->problem = "the header comment is never closed";
-    return sh;
-  }
-  header = text.substr(at, close - at);
-  for (std::size_t k = open; k < close + 2; ++k)
-    if (body[k] != '\n') body[k] = ' ';
+  const bool hasHeader = open != std::string::npos && at < text.size() && text[at] == '{';
+  // A file with an ISF header keeps ISF semantics whatever its extension.
+  // Raw .frag/.glsl is an explicitly limited Shadertoy Image pass, with no
+  // channel textures yet. Leave a malformed ISF header an ISF error.
+  const auto dot = path.find_last_of('.');
+  const auto separator = path.find_last_of("/\\");
+  std::string extension = dot != std::string::npos && (separator == std::string::npos || dot > separator)
+                            ? path.substr(dot) : std::string();
+  std::transform(extension.begin(), extension.end(), extension.begin(),
+                 [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+  const bool toy = !hasHeader && (extension == ".frag" || extension == ".glsl");
   Json root;
-  JsonReader reader(header);
-  if (!reader.parse(root) || root.type != Json::Obj) {
-    sh->problem = "the header is not valid JSON: " + (reader.error.empty() ? std::string("not an object") : reader.error);
+  if (hasHeader) {
+    const auto close = text.find("*/", open + 2);
+    if (close == std::string::npos) {
+      sh->problem = "the header comment is never closed";
+      return sh;
+    }
+    header = text.substr(at, close - at);
+    for (std::size_t k = open; k < close + 2; ++k) {
+      if (body[k] != '\n') body[k] = ' ';
+    }
+    JsonReader reader(header);
+    if (!reader.parse(root) || root.type != Json::Obj) {
+      sh->problem = "the header is not valid JSON: " + (reader.error.empty() ? std::string("not an object") : reader.error);
+      return sh;
+    }
+  } else if (toy) {
+    root.type = Json::Obj;
+    sh->description = "Shadertoy Image pass (no channel textures or mouse yet)";
+  } else {
+    sh->problem = "no /*{ ... }*/ header at the top of the file";
     return sh;
   }
   if (const Json* d = root.get("DESCRIPTION"); d && d->type == Json::Str) sh->description = d->s;
@@ -258,6 +296,11 @@ std::shared_ptr<Shader> parseShader(const std::string& text, const std::string& 
     }
   }
   if (const Json* in = root.get("INPUTS"); in && in->type == Json::Arr) {
+    if (in->a.size() > kMaxInputCount) {
+      sh->problem = "shader has more than 32 inputs";
+      return sh;
+    }
+    std::set<std::string> names = {"TIME", "TIMEDELTA", "FRAMEINDEX", "PASSINDEX", "RENDERSIZE", "DATE", "vv_FragNormCoord"};
     for (const auto& e : in->a) {
       Input input;
       const Json* name = e.get("NAME");
@@ -269,6 +312,10 @@ std::shared_ptr<Shader> parseShader(const std::string& text, const std::string& 
       input.name = name->s;
       if (!validName(input.name)) {
         sh->problem = "the input name \"" + input.name + "\" cannot be used in GLSL";
+        return sh;
+      }
+      if (!names.insert(input.name).second) {
+        sh->problem = "duplicate or reserved input name: " + input.name;
         return sh;
       }
       if (const Json* l = e.get("LABEL"); l && l->type == Json::Str) input.label = l->s;
@@ -310,7 +357,15 @@ std::shared_ptr<Shader> parseShader(const std::string& text, const std::string& 
           for (int c = 0; c < 2 && c < static_cast<int>(def->a.size()); ++c) input.def[c] = numOf(&def->a[static_cast<std::size_t>(c)], 0);
       } else if (input.type == InputType::Long) {
         if (const Json* v = e.get("VALUES"); v && v->type == Json::Arr)
-          for (const auto& x : v->a) input.values.push_back(static_cast<int>(numOf(&x, 0)));
+          for (const auto& x : v->a) {
+            const double number = x.type == Json::Num ? x.n : numOf(&x, 0);
+            if (number < std::numeric_limits<int>::min() || number > std::numeric_limits<int>::max() ||
+                std::trunc(number) != number || static_cast<double>(static_cast<float>(number)) != number) {
+              sh->problem = "choice value is not a representable integer: " + input.name;
+              return sh;
+            }
+            input.values.push_back(static_cast<int>(number));
+          }
         if (const Json* l = e.get("LABELS"); l && l->type == Json::Arr)
           for (const auto& x : l->a) input.labels.push_back(x.type == Json::Str ? x.s : std::string());
         if (input.values.empty()) {
@@ -319,6 +374,12 @@ std::shared_ptr<Shader> parseShader(const std::string& text, const std::string& 
         }
         while (input.labels.size() < input.values.size()) input.labels.push_back(std::to_string(input.values[input.labels.size()]));
         input.def[0] = numOf(def, static_cast<float>(input.values[0]));
+        if (std::none_of(input.values.begin(), input.values.end(), [&](int n) {
+              return static_cast<float>(n) == input.def[0];
+            })) {
+          sh->problem = "choice default is not one of its values: " + input.name;
+          return sh;
+        }
       } else {   // bool, event
         input.def[0] = numOf(def, 0.0f) != 0.0f ? 1.0f : 0.0f;
       }
@@ -352,6 +413,15 @@ std::shared_ptr<Shader> parseShader(const std::string& text, const std::string& 
        "vec4 isf_FragCoord = vec4(0.0);\n"
        "vec2 isf_FragNormCoord = vec2(0.0);\n"
        "vec2 vv_FragNormCoord = vec2(0.0);\n";
+  if (toy) {
+    // The source is pasted from Shadertoy, which supplies these globals and
+    // calls mainImage. Do not manufacture channel/mouse/audio data: references
+    // to those unsupported inputs get a compiler diagnostic instead.
+    g << "#define iResolution vec3(RENDERSIZE, 1.0)\n"
+         "#define iTime TIME\n#define iTimeDelta TIMEDELTA\n"
+         "#define iFrame FRAMEINDEX\n#define iDate DATE\n"
+         "#define iFrameRate (TIMEDELTA > 0.0 ? 1.0 / TIMEDELTA : 0.0)\n";
+  }
   std::string shaderText = body;
   shaderText = replaceToken(shaderText, "gl_FragColor", "isf_FragColor");
   shaderText = replaceToken(shaderText, "gl_FragCoord", "isf_FragCoord");
@@ -365,7 +435,7 @@ std::shared_ptr<Shader> parseShader(const std::string& text, const std::string& 
        "  isf_FragCoord = vec4(float(p.x) + 0.5, RENDERSIZE.y - float(p.y) - 0.5, 0.0, 1.0);\n"
        "  isf_FragNormCoord = isf_FragCoord.xy / RENDERSIZE;\n"
        "  vv_FragNormCoord = isf_FragNormCoord;\n"
-       "  isf_shader_main();\n"
+       << (toy ? "  mainImage(isf_FragColor, isf_FragCoord.xy);\n" : "  isf_shader_main();\n") <<
        "  imageStore(isf_out, p, clamp(isf_FragColor, 0.0, 1.0));\n"
        "}\n";
   sh->glsl = g.str();
@@ -519,8 +589,16 @@ bool compileShader(Shader& sh) {
 std::shared_ptr<const Shader> loadShader(const std::string& path) {
   namespace fs = dbfs;
   std::error_code ec;
-  const auto size = fs::file_size(fs::u8path(path), ec);
-  const auto when = ec ? fs::file_time_type() : fs::last_write_time(fs::u8path(path), ec);
+  const auto fsPath = fs::u8path(path);
+  // Do not open devices, directories or named pipes from a show path.
+  if (!fs::is_regular_file(fsPath, ec) || ec) {
+    auto sh = std::make_shared<Shader>();
+    sh->path = path;
+    sh->problem = "cannot open " + path;
+    return sh;
+  }
+  const auto size = fs::file_size(fsPath, ec);
+  const auto when = ec ? fs::file_time_type() : fs::last_write_time(fsPath, ec);
   const std::string stamp = std::to_string(static_cast<long long>(size)) + ":" +
                             std::to_string(static_cast<long long>(when.time_since_epoch().count()));
   {
@@ -529,16 +607,28 @@ std::shared_ptr<const Shader> loadShader(const std::string& path) {
     if (it != gCache.end() && it->second.first == stamp) return it->second.second;
   }
   std::shared_ptr<Shader> sh;
-  std::ifstream in(fs::u8path(path), std::ios::binary);
-  if (!in) {
+  std::ifstream in(fsPath, std::ios::binary);
+  if (!ec && size > kMaxShaderBytes) {
+    sh = std::make_shared<Shader>();
+    sh->path = path;
+    sh->problem = "shader exceeds the 1 MiB source limit";
+  } else if (!in) {
     sh = std::make_shared<Shader>();
     sh->path = path;
     sh->problem = "cannot open " + path;
   } else {
-    std::stringstream ss;
-    ss << in.rdbuf();
-    sh = parseShader(ss.str(), path);
-    if (sh->problem.empty()) compileShader(*sh);
+    // Bound the actual read too: the file can grow after the size lookup.
+    std::string source(kMaxShaderBytes + 1, '\0');
+    in.read(source.data(), static_cast<std::streamsize>(source.size()));
+    source.resize(static_cast<std::size_t>(in.gcount()));
+    if (in.bad()) {
+      sh = std::make_shared<Shader>();
+      sh->path = path;
+      sh->problem = "cannot read " + path;
+    } else {
+      sh = parseShader(source, path);
+      if (sh->problem.empty()) compileShader(*sh);
+    }
   }
   {
     std::lock_guard<std::mutex> hold(gLock);
