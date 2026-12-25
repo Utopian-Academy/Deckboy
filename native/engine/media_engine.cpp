@@ -5267,6 +5267,7 @@ void MediaEngine::rebuildPatternFrame(const Cue& cue, double wallSeconds) {
           displayFrame_->gpuSource->isfValues == plan->isfValues;
       if (sameProgram) plan->moment = displayFrame_->gpuSource->moment;
       if (optical && firstOpticalGpuMoment_ == 0) firstOpticalGpuMoment_ = plan->moment;
+      if (optical) plan->opticalGeneration = firstOpticalGpuMoment_;
       // Program stays entirely on the graphics device; only the little desk
       // preview needs a CPU-readable copy. Request it at most nine times a
       // second, independently of the program raster / screen refresh.

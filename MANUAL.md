@@ -4488,7 +4488,12 @@ inspector says "made by Deckboy" in place of a pattern picker.
   raster stays on the card when supported; only the small desk preview is read
   back, asynchronously and no more than nine times a second. The native
   pipeline is cached at device initialization, and Direct3D 11 bytecode is
-  prepared on the startup worker. Line the cue up before taking it on air.
+  prepared on the startup worker. SDL GPU optical submissions are bounded to
+  eight per output device: if the card falls behind, the source drops a
+  procedural moment, never displays a previous TAKE/seek generation, and
+  retries when the queue recovers. STATUS reports optical submissions,
+  drops, current in-flight and peak; the guard is explicitly off on the
+  Direct3D 11 route. Line the cue up before taking it on air.
   The colour bands approximate visible spectral response rather than calibrated
   photometry. No video/audio modulation or polarized input model yet. The
   shader has been cross-compiled, but validate colour agreement and sustained

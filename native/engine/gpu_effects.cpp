@@ -16,6 +16,7 @@
 #include <mutex>
 #include <string>
 #include <vector>
+#include <deque>
 
 #include "../core/sdl_compat.hpp"
 #include "../core/music_engine.hpp"
@@ -1226,10 +1227,20 @@ struct GpuEffects {
     int deskW = 0, deskH = 0;
     SDL_GPUTransferBuffer* deskDown[2] = {};
     SDL_GPUFence* deskFence[2] = {};
+    // Optical submissions are tracked per output device, not a per-layer
+    // unbounded queue. A desk copy and queue may share the same fence.
+    std::shared_ptr<SDL_GPUFence> opticalDeskFence[2];
+    std::uint64_t opticalGeneration = 0, opticalMoment = 0;
+    std::uint64_t opticalRetryGeneration = 0, opticalRetryMoment = 0;
     std::uint64_t deskMoment[2] = {};
     int deskNext = 0;
   };
   std::map<int, SdlSlot> sdlSlots;
+  std::deque<std::shared_ptr<SDL_GPUFence>> opticalInFlight;
+  std::vector<SDL_GPUFence*> retiredDeskFences;
+  OpticalGpuStats opticalStats;
+  bool opticalBacklogged = false;
+  std::chrono::steady_clock::time_point opticalLastLog {};
 #endif
 };
 
@@ -1738,13 +1749,56 @@ bool sdlCreate(GpuEffects* g) {
   return true;
 }
 
+constexpr unsigned kOpticalMaxInFlight = 8;
+constexpr std::size_t kMaxRetiredDeskFences = 16;
+// Query alone does not reclaim completed command buffers on SDL Vulkan
+// when a renderer has claimed a window but no swapchain present happens.
+// Wait ONLY on a fence already proven signaled and still owned by us:
+// no GPU work can be waited on now, but SDL can recycle its descriptors
+// and command buffers before the fence itself is released/reused.
+bool reclaimSignaledGpuFence(GpuEffects* g, SDL_GPUFence* fence) {
+  return fence && SDL_QueryGPUFence(g->gpu, fence) &&
+      SDL_WaitForGPUFences(g->gpu, true, &fence, 1);
+}
+void reapRetiredDeskFences(GpuEffects* g) {
+  for (auto it = g->retiredDeskFences.begin(); it != g->retiredDeskFences.end();) {
+    if (!reclaimSignaledGpuFence(g, *it)) { ++it; continue; }
+    SDL_ReleaseGPUFence(g->gpu, *it);
+    it = g->retiredDeskFences.erase(it);
+  }
+}
+void reapOpticalFences(GpuEffects* g) {
+  while (!g->opticalInFlight.empty() && reclaimSignaledGpuFence(g, g->opticalInFlight.front().get()))
+    g->opticalInFlight.pop_front();
+  reapRetiredDeskFences(g);
+  if (g->opticalBacklogged && g->opticalInFlight.size() < kOpticalMaxInFlight) {
+    g->opticalBacklogged = false;
+    const auto now = std::chrono::steady_clock::now();
+    if (now - g->opticalLastLog >= std::chrono::seconds(1)) {
+      g->opticalLastLog = now;
+      std::cerr << "gpu-optical: queue recovered; submitted=" << g->opticalStats.submitted
+                << " dropped=" << g->opticalStats.dropped << '\n';
+    }
+  }
+}
+void forgetOpticalResult(GpuEffects::SdlSlot& slot) {
+  slot.opticalGeneration = slot.opticalMoment = 0;
+  slot.opticalRetryGeneration = slot.opticalRetryMoment = 0;
+}
+void releaseSdlDeskFence(GpuEffects* g, GpuEffects::SdlSlot& slot, int k) {
+  if (slot.opticalDeskFence[k]) slot.opticalDeskFence[k].reset();
+  else if (slot.deskFence[k]) {
+    if (reclaimSignaledGpuFence(g, slot.deskFence[k])) SDL_ReleaseGPUFence(g->gpu, slot.deskFence[k]);
+    else g->retiredDeskFences.push_back(slot.deskFence[k]); // retain ownership until its command is reclaimed
+  }
+  slot.deskFence[k] = nullptr;
+}
 // A preview resize invalidates every submitted readback of the old raster.
 // SDL defers GPU-side resource destruction until safe; release our fence
 // references before transfer-buffer references. No wait on the program path.
 void sdlReleaseDesk(GpuEffects* g, GpuEffects::SdlSlot& s) {
   for (int k = 0; k < 2; ++k) {
-    if (s.deskFence[k]) SDL_ReleaseGPUFence(g->gpu, s.deskFence[k]);
-    s.deskFence[k] = nullptr;
+    releaseSdlDeskFence(g, s, k);
     if (s.deskDown[k]) SDL_ReleaseGPUTransferBuffer(g->gpu, s.deskDown[k]);
     s.deskDown[k] = nullptr;
     s.deskMoment[k] = 0;
@@ -1801,6 +1855,10 @@ void sdlDestroy(GpuEffects* g) {
   SDL_WaitForGPUIdle(g->gpu);
   for (auto& [slot, s] : g->sdlSlots) sdlReleaseSlot(g, s);
   g->sdlSlots.clear();
+  g->opticalInFlight.clear();  // device is idle and all desk references are gone
+  reapRetiredDeskFences(g);
+  for (auto* retired : g->retiredDeskFences) SDL_ReleaseGPUFence(g->gpu, retired);
+  g->retiredDeskFences.clear();
   for (auto& [id, p] : g->isfPipes) {
     (void) id;
     if (p) SDL_ReleaseGPUComputePipeline(g->gpu, p);
@@ -1817,6 +1875,7 @@ void sdlDestroy(GpuEffects* g) {
 SDL_Texture* sdlRun(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, int w, int h,
                     const std::vector<Pass>& plan) {
   GpuEffects::SdlSlot& slot = g->sdlSlots[slotIndex];
+  forgetOpticalResult(slot);
   const bool wantKept = std::any_of(plan.begin(), plan.end(), [](const Pass& p) { return p.kept != 0; });
   for (int b = 0; b < BUF_COUNT; ++b) {
     if ((b == K0 || b == K1) && !wantKept) continue;
@@ -2941,6 +3000,7 @@ SDL_Texture* sdlTransition(GpuEffects* g, int slotIndex, const TransitionSource&
   const int w = plan.width;
   const int h = plan.height;
   GpuEffects::SdlSlot& slot = g->sdlSlots[slotIndex];
+  forgetOpticalResult(slot);
   for (int b : {static_cast<int>(CUR), static_cast<int>(ALT)}) {
     if (slot.buf[b] && slot.bw[b] == w && slot.bh[b] == h) continue;
     if (slot.buf[b]) SDL_ReleaseGPUTexture(g->gpu, slot.buf[b]);
@@ -3619,6 +3679,7 @@ SDL_Texture* sdlSource(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
   const int h = plan.height;
   if (plan.kind == SourcePlan::NeonDrift && !g->pipelines[E_NEON]) return nullptr;   // its march did not build
   GpuEffects::SdlSlot& slot = g->sdlSlots[slotIndex];
+  forgetOpticalResult(slot);
   if (!slot.buf[ALT] || slot.bw[ALT] != w || slot.bh[ALT] != h) {
     if (slot.buf[ALT]) SDL_ReleaseGPUTexture(g->gpu, slot.buf[ALT]);
     SDL_GPUTextureCreateInfo info {};
@@ -3789,6 +3850,11 @@ SDL_Texture* sdlSource(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
   }
   // The desk's copy: the draw again, small, then downloaded behind a fence.
   bool desk = plan.deskW >= 2 && plan.deskH >= 2;
+  reapRetiredDeskFences(g);
+  if (desk && (!slot.deskTex || slot.deskW != plan.deskW || slot.deskH != plan.deskH) &&
+      g->retiredDeskFences.size() + 2 > kMaxRetiredDeskFences) {
+    desk = false;  // never interrupt the program for a backed-up preview resize
+  }
   if (desk && (!slot.deskTex || slot.deskW != plan.deskW || slot.deskH != plan.deskH)) {
     sdlReleaseDesk(g, slot);
     SDL_GPUTextureCreateInfo info {};
@@ -3912,6 +3978,32 @@ SDL_Texture* sdlIsf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
                       plan.deskH, deskBytes);
   }
   GpuEffects::SdlSlot& slot = g->sdlSlots[slotIndex];
+  const bool optical = plan.shader->id == deckboy::optical::gpuShaderId;
+  if (optical) {
+    reapOpticalFences(g);
+    if (g->opticalInFlight.size() >= kOpticalMaxInFlight) {
+      ++g->opticalStats.dropped;
+      if (!g->opticalBacklogged) {
+        g->opticalBacklogged = true;
+        const auto now = std::chrono::steady_clock::now();
+        if (g->opticalStats.dropped == 1 || now - g->opticalLastLog >= std::chrono::seconds(1)) {
+          g->opticalLastLog = now;
+          std::cerr << "gpu-optical: bounded queue full; dropping a procedural moment (submitted="
+                    << g->opticalStats.submitted << " dropped=" << g->opticalStats.dropped << ")\n";
+        }
+      }
+      slot.opticalRetryGeneration = plan.opticalGeneration;
+      slot.opticalRetryMoment = plan.moment;
+      // Reuse only a valid image from the very same TAKE/seek generation and
+      // raster. A new cue must fall back to its own CPU preview, not old pixels.
+      if (plan.opticalGeneration != 0 && slot.opticalGeneration == plan.opticalGeneration &&
+          slot.opticalMoment != 0 && slot.display && slot.w == w && slot.h == h) return slot.display;
+      return nullptr;
+    }
+    slot.opticalRetryGeneration = slot.opticalRetryMoment = 0;
+    if (slot.opticalGeneration != plan.opticalGeneration || slot.w != w || slot.h != h)
+      forgetOpticalResult(slot);
+  } else forgetOpticalResult(slot);
   auto makeTex = [&](int tw, int th) {
     SDL_GPUTextureCreateInfo info {};
     info.type = SDL_GPU_TEXTURETYPE_2D;
@@ -3949,6 +4041,11 @@ SDL_Texture* sdlIsf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
   };
   pass(slot.buf[ALT], w, h, fullBytes);
   bool desk = plan.deskW >= 2 && plan.deskH >= 2 && !deskBytes.empty();
+  reapRetiredDeskFences(g);
+  if (desk && (!slot.deskTex || slot.deskW != plan.deskW || slot.deskH != plan.deskH) &&
+      g->retiredDeskFences.size() + 2 > kMaxRetiredDeskFences) {
+    desk = false;  // never interrupt the program for a backed-up preview resize
+  }
   if (desk && (!slot.deskTex || slot.deskW != plan.deskW || slot.deskH != plan.deskH)) {
     sdlReleaseDesk(g, slot);
     slot.deskTex = makeTex(plan.deskW, plan.deskH);
@@ -3982,12 +4079,26 @@ SDL_Texture* sdlIsf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
     SDL_DownloadFromGPUTexture(copy, &region, &into);
   }
   SDL_EndGPUCopyPass(copy);
-  if (desk) {
+  if (desk || optical) {
     SDL_GPUFence* fence = SDL_SubmitGPUCommandBufferAndAcquireFence(cmd);
     if (!fence) return nullptr;
-    slot.deskFence[k] = fence;
-    slot.deskMoment[k] = plan.moment;
-    slot.deskNext ^= 1;
+    if (optical) {
+      auto owned = std::shared_ptr<SDL_GPUFence>(fence, [device=g->gpu](SDL_GPUFence* f) {
+        SDL_ReleaseGPUFence(device, f);
+      });
+      g->opticalInFlight.push_back(owned);
+      ++g->opticalStats.submitted;
+      g->opticalStats.peakInFlight = std::max(g->opticalStats.peakInFlight,
+          static_cast<unsigned>(g->opticalInFlight.size()));
+      slot.opticalGeneration = plan.opticalGeneration;
+      slot.opticalMoment = plan.moment;
+      if (desk) slot.opticalDeskFence[k] = std::move(owned);
+    }
+    if (desk) {
+      slot.deskFence[k] = fence;
+      slot.deskMoment[k] = plan.moment;
+      slot.deskNext ^= 1;
+    }
   } else if (!SDL_SubmitGPUCommandBuffer(cmd)) {
     return nullptr;
   }
@@ -4100,8 +4211,11 @@ bool readGpuSourceDesk(GpuEffects* g, int slotIndex, std::vector<std::uint8_t>& 
     GpuEffects::SdlSlot& slot = it->second;
     bool got = false;
     for (const int k : {slot.deskNext, slot.deskNext ^ 1}) {   // oldest first; the newer wins
-      if (!slot.deskFence[k] || !SDL_QueryGPUFence(g->gpu, slot.deskFence[k])) continue;
-      SDL_ReleaseGPUFence(g->gpu, slot.deskFence[k]);
+      if (!reclaimSignaledGpuFence(g, slot.deskFence[k])) continue;
+      // The query+cleanup above completed this transfer. Retire ownership only
+      // after SDL has reclaimed the command that refers to the fence.
+      if (slot.opticalDeskFence[k]) slot.opticalDeskFence[k].reset();
+      else SDL_ReleaseGPUFence(g->gpu, slot.deskFence[k]);
       slot.deskFence[k] = nullptr;
       // Defensive: a retired preview must never map a released transfer.
       if (!slot.deskDown[k] || slot.deskW <= 0 || slot.deskH <= 0) continue;
@@ -4340,8 +4454,42 @@ SDL_Texture* drawTrackerOnCard(GpuEffects* g, int slot, const SourcePlan& plan) 
 }
 }  // namespace
 
+bool gpuOpticalSourceCanRetry(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+  if (g && g->gpu && plan.shader && plan.shader->id == deckboy::optical::gpuShaderId) {
+    const auto it = g->sdlSlots.find(slotIndex);
+    if (it == g->sdlSlots.end()) return false;
+    const auto& slot = it->second;
+    if (slot.opticalRetryMoment == 0 || slot.opticalRetryMoment != plan.moment || slot.opticalRetryGeneration != plan.opticalGeneration)
+      return false;
+    reapOpticalFences(g);
+    return g->opticalInFlight.size() < kOpticalMaxInFlight;
+  }
+#else
+  (void)g; (void)slotIndex; (void)plan;
+#endif
+  return false;
+}
+OpticalGpuStats gpuOpticalSourceStats(GpuEffects* g) {
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+  if (g && g->gpu) {
+    reapOpticalFences(g);
+    auto stats = g->opticalStats;
+    stats.bounded = true;
+    stats.inFlight = static_cast<unsigned>(g->opticalInFlight.size());
+    return stats;
+  }
+#else
+  (void)g;
+#endif
+  return {};
+}
+
 SDL_Texture* runGpuSource(GpuEffects* g, int slot, const SourcePlan& plan) {
   if (g && plan.kind == SourcePlan::Tracker && plan.width >= 2 && plan.height >= 2) {
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+    if (auto it = g->sdlSlots.find(slot); it != g->sdlSlots.end()) forgetOpticalResult(it->second);
+#endif
     return drawTrackerOnCard(g, slot, plan);
   }
   dropTrackerSlot(g, slot);

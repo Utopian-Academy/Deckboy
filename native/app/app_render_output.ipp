@@ -2177,7 +2177,9 @@
       cueIt->second != cueKey ||
       newPixels ||
       stackAnimates ||
-      shrinkChanged;
+      shrinkChanged ||
+      (sourceFrame->gpuSource && outputRuntime->gpuEffects &&
+       deckboy::gpu::gpuOpticalSourceCanRetry(outputRuntime->gpuEffects, sourceDeckIndex, *sourceFrame->gpuSource));
     bool drewOnGpu = false;
     // WHERE A LAYER'S TIME GOES, under DECKBOY_UI_PROFILE: preparing the
     // picture (reduce, grade), the effects, the upload. Logged per playlist
@@ -3988,6 +3990,14 @@
       }
       outputSnapPath_.clear();
     }
+    // Reap only already-signaled source fences, including after the optical
+    // cue has gone off air. Keep STATUS independent of graphics-device access.
+    const auto opticalStats = deckboy::gpu::gpuOpticalSourceStats(runtime->gpuEffects);
+    runtime->opticalQueueBounded = opticalStats.bounded;
+    runtime->opticalGpuSubmitted = opticalStats.submitted;
+    runtime->opticalGpuDropped = opticalStats.dropped;
+    runtime->opticalGpuInFlight = opticalStats.inFlight;
+    runtime->opticalGpuPeak = opticalStats.peakInFlight;
     // A window output presents to its screen; an offscreen one (a stream
     // output on the GPU renderer, createOffscreenGpuRenderer) presents only
     // to hand its frame to the GPU. Either way the frame is on the GPU after

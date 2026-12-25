@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Experimental Optical Laboratory: cap pending SDL GPU submissions, retain only same-TAKE/seek program images on overload, retry after recovery and recycle descriptors from already-completed fences even without swapchain presents. STATUS exposes the optical queue counters.
+
 - Fixed: resizing a generated source's desk preview while the old GPU download was in flight no longer maps a retired transfer buffer. The program stays on the card while the old preview fence and storage are discarded.
 
 - Experimental: Optical Laboratory adds repeatable thin-film, interference and polarizer looks, with cue-time playback, reverse and ping-pong. The built-in native shader ships DXIL/SPIR-V and generated HLSL/MSL for native-size output on supported renderers, with a deliberately limited CPU preview otherwise. Actual graphics-device agreement and live performance validation remain required.

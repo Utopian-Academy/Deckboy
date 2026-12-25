@@ -3098,6 +3098,7 @@ bool MediaEngine::planGpuSource(const Cue& cue, double animTime, int width, int 
     plan.width = plan.srcW = width;
     plan.height = plan.srcH = height;
     plan.moment = ++moments;
+    plan.opticalGeneration = plan.moment;  // independent offline plan; live engine assigns the take generation
     plan.shader = shader;
     plan.isfValues = deckboy::optical::gpuValues(deckboy::optical::Moment(cue.opticalLab, animTime));
     plan.isfTime = plan.isfDelta = 0;

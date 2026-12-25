@@ -499,6 +499,11 @@ struct OutputRuntime {
   // A source made on the card: its desk copy as it comes back (runGpuSource,
   // readGpuSourceDesk), handed to the deck's engine for the desk.
   std::vector<std::uint8_t> gpuSourceDesk;
+  // Cached on the rendering thread for STATUS; querying status never touches a
+  // live device. Counters refer only to the bounded optical SDL source path.
+  bool opticalQueueBounded = false;
+  std::uint64_t opticalGpuSubmitted = 0, opticalGpuDropped = 0;
+  unsigned opticalGpuInFlight = 0, opticalGpuPeak = 0;
   // What that result was of. A transition needs the outgoing look as PIXELS,
   // so when the cue changes it is read back once (layerLookFrames' job on the
   // CPU path, which keeps the pixels every frame).
