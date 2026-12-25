@@ -567,9 +567,12 @@
     }
     const double now = SDL_GetTicks() / 1000.0;
     // Remote traffic must not become a new learned mapping while locked.
-    if (networkOperatorLock_.load() && midiMapLearnArmed_) {
+    const bool lockOn = networkOperatorLock_.load();
+    if (lockOn && midiMapLearnArmed_) {
       batch.erase(std::remove_if(batch.begin(), batch.end(),
-                    [](const MidiMapQueued& entry) { return entry.fromPeer; }), batch.end());
+                    [lockOn](const MidiMapQueued& entry) {
+                      return !deckboy::operator_lock::learnSampleAllowed(lockOn, entry.fromPeer);
+                    }), batch.end());
     }
     if (!batch.empty()) {
       // LEARN: the next real message is the answer, and nothing else happens
@@ -592,7 +595,8 @@
         // The turns that follow tell an encoder from a knob.
         if (!midiMapLearnArmed_ && midiMapLearned_) {
           for (const auto& q : batch) {
-            if (q.msg.source == midiMapLearned_->source && q.msg.number == midiMapLearned_->number &&
+            if (deckboy::operator_lock::learnSampleAllowed(lockOn, q.fromPeer) &&
+                q.msg.source == midiMapLearned_->source && q.msg.number == midiMapLearned_->number &&
                 midiMapLearnedValues_.size() < 16) {
               midiMapLearnedValues_.push_back(q.msg.value);
             }
@@ -602,7 +606,8 @@
       }
       if (midiMapLearned_ && midiMapLearnedValues_.size() < 16) {
         for (const auto& q : batch) {
-          if (q.msg.source == midiMapLearned_->source && q.msg.number == midiMapLearned_->number) {
+          if (deckboy::operator_lock::learnSampleAllowed(lockOn, q.fromPeer) &&
+              q.msg.source == midiMapLearned_->source && q.msg.number == midiMapLearned_->number) {
             midiMapLearnedValues_.push_back(q.msg.value);
           }
         }

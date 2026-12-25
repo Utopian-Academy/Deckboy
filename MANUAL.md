@@ -6250,9 +6250,14 @@ ordinary TCP `STATUS` / `STATUS JSON` still reports `showlock` /
 Recover or disable it from the desk's command line with `SHOWLOCK OFF`.
 It starts **off** on every app launch, is not part of a show file, and does not
 replace the existing trust, Companion passphrase or phone pairing checks.
-The desk and loopback clients remain fully editable. It is not a screen lock,
-a firewall, or a lock on authored show behaviour: physical MIDI, configured
-hardware triggers and local cue/automatic show automation remain active.
+The desk and loopback clients remain fully editable. It is a guard on
+network-issued text commands, not a screen lock, firewall, or global
+authorization/security boundary. Physical MIDI, configured hardware
+triggers, local cue/automatic show automation, and configured external
+data feeds (including authorized phone-owned playlists and their sync
+list/picture/status updates) remain active. Their data is not a new
+permission to issue arbitrary text commands. Local MIDI learn is available
+while locked; external peers cannot supply its learning samples.
 Network-origin mapped OSC commands and delayed sequences are checked when
 they execute, not only when queued. Remote vMix/HyperDeck transport adapters
 also obey the allowlist. Output routing, test cards, and timeline timecode
