@@ -2732,6 +2732,15 @@ void buildLumia(DecodedFrame& frame, double animTime, const LumiaSettings& base,
 
 void MediaEngine::offerGpuSourceDesk(const std::vector<std::uint8_t>& rgba, int w, int h, std::uint64_t moment) {
   std::lock_guard<std::mutex> lock(gpuDeskMutex_);
+  if ((moment & deckboy::optical::gpuMomentBase) != 0) {
+    if (moment >= opticalDeskMoment_) {
+      opticalDeskPixels_ = rgba;
+      opticalDeskW_ = w;
+      opticalDeskH_ = h;
+      opticalDeskMoment_ = moment;
+    }
+    return;
+  }
   if (moment < gpuDeskMoment_ && gpuDeskW_ == w && gpuDeskH_ == h) return;   // an older copy, late
   gpuDeskPixels_ = rgba;
   gpuDeskW_ = w;
@@ -2828,6 +2837,10 @@ void MediaEngine::buildGpuSourceDeskPicture(DecodedFrame& frame, const Cue& cue,
     buildSwirl(frame, swirlTime, swirl);
     return;
   }
+  if (normalizePatternTypeId(cue.path) == "optical-lab") {
+    buildPatternFrameInto(frame, cue, animTime, frame.width, frame.height);
+    return;
+  }
   if (normalizePatternTypeId(cue.path) == "illusion") {
     // Every size is a share of the short side: this is the card's picture, small.
     buildIllusion(frame, animTime, cue.illusion, cue.id);
@@ -2849,7 +2862,7 @@ void MediaEngine::buildGpuSourceDeskPicture(DecodedFrame& frame, const Cue& cue,
 bool MediaEngine::patternMadeOnGpu(const std::string& patternPath) {
   const std::string base = stripPatternMotionSuffix(normalizePatternTypeId(patternPath));
   return base == "lumia" || base == "isf" || base == "illusion" || base == "sutekh" || base == "tracker" ||
-         base == "neondrift";
+         base == "neondrift" || base == "optical-lab";
 }
 
 bool MediaEngine::cueMadeOnGpu(const Cue& cue) {
@@ -3076,6 +3089,20 @@ bool MediaEngine::planGpuSource(const Cue& cue, double animTime, int width, int 
     if (cue.swirl.mode == 1) return planSwirlStrataSource(cue, animTime, width, height, plan);
     if (cue.swirl.mode == 2) return planSwirlPaintSource(cue, animTime, width, height, plan);
     return planSwirlEchoSource(cue, animTime, width, height, plan);
+  }
+  if (stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) == "optical-lab") {
+    const auto shader = deckboy::optical::readyGpuShader();
+    if (!shader) return false;
+    static std::atomic<std::uint64_t> moments {deckboy::optical::gpuMomentBase};
+    plan.kind = deckboy::gpu::SourcePlan::Isf;
+    plan.width = plan.srcW = width;
+    plan.height = plan.srcH = height;
+    plan.moment = ++moments;
+    plan.shader = shader;
+    plan.isfValues = deckboy::optical::gpuValues(deckboy::optical::Moment(cue.opticalLab, animTime));
+    plan.isfTime = plan.isfDelta = 0;
+    plan.isfFrame = 0;
+    return true;
   }
   if (stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) == "isf") {
     return planIsfSource(cue, animTime, width, height, plan);

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Deckboy Contributors
 #include "gpu_effects.hpp"
+#include "optical_lab_gpu.hpp"
 
 #include <algorithm>
 #include <memory>
@@ -1033,6 +1034,19 @@ std::vector<char> d3d11CompileText(const std::string& hlsl, const char* entry, s
   return out;
 }
 
+// The optical source carries immutable SM5 text. Compile it once on the
+// existing startup worker, not once per device/take or on the live thread.
+std::once_flag opticalDx11CompileOnce;
+std::atomic<bool> opticalDx11Ready {false};
+std::vector<char> opticalDx11Code;
+std::string opticalDx11Problem;
+void warmOpticalDx11(const isf::Shader& shader) {
+  std::call_once(opticalDx11CompileOnce, [&] {
+    opticalDx11Code = d3d11CompileText(shader.hlsl, "main", opticalDx11Problem);
+    if (opticalDx11Code.empty()) std::cerr << "gpu-optical: Direct3D 11 stays on CPU: " << opticalDx11Problem << '\n';
+    opticalDx11Ready.store(true, std::memory_order_release);
+  });
+}
 // One shader cue's program on this device.
 struct IsfD3D {
   ID3D11ComputeShader* shader = nullptr;
@@ -2002,6 +2016,11 @@ bool sdlRead(GpuEffects* g, int slotIndex, std::vector<std::uint8_t>& rgba, int&
 #endif
 
 // ---------------------------------------------------------------------------
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+namespace {
+SDL_GPUComputePipeline* sdlIsfPipeline(GpuEffects* g, const isf::Shader& sh);
+}
+#endif
 GpuEffects* createGpuEffects(SDL_Renderer* renderer) {
   if (!renderer || cpuForced()) return nullptr;
   auto* g = new GpuEffects();
@@ -2021,6 +2040,14 @@ GpuEffects* createGpuEffects(SDL_Renderer* renderer) {
     delete g;
     return nullptr;
   }
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+  // An immutable generator's pipeline belongs with device initialization,
+  // rather than the first TAKE. Failure parks only Optical Laboratory.
+  if (g->gpu) {
+    deckboy::optical::warmGpuShader();
+    if (const auto optical = deckboy::optical::readyGpuShader()) sdlIsfPipeline(g, *optical);
+  }
+#endif
   std::cerr << "gpu-effects: on " << g->backend << std::endl;
   return g;
 }
@@ -3469,7 +3496,15 @@ IsfD3D& d3d11IsfProgram(GpuEffects* g, const isf::Shader& sh) {
   IsfD3D& p = g->isfD3d[sh.id];
   if (p.shader || !p.problem.empty()) return p;
   std::string error;
-  const std::vector<char> code = d3d11CompileText(sh.hlsl, "main", error);
+  std::vector<char> localCode;
+  const bool optical = sh.id == deckboy::optical::gpuShaderId;
+  if (optical) {
+    warmOpticalDx11(sh);   // already finished in the live path; direct CLI dumps may prepare here
+    error = opticalDx11Problem;
+  } else {
+    localCode = d3d11CompileText(sh.hlsl, "main", error);
+  }
+  const auto& code = optical ? opticalDx11Code : localCode;
   if (code.empty()) {
     p.problem = "Direct3D 11 would not build it: " + error;
     std::cerr << "gpu-isf: " << sh.path << ": " << p.problem << std::endl;
@@ -3835,6 +3870,11 @@ SDL_GPUComputePipeline* sdlIsfPipeline(GpuEffects* g, const isf::Shader& sh) {
     info.code = reinterpret_cast<const Uint8*>(sh.spirv.data());
     info.code_size = sh.spirv.size() * sizeof(std::uint32_t);
     info.entrypoint = "main";
+  } else if ((formats & SDL_GPU_SHADERFORMAT_DXIL) != 0 && !sh.dxil.empty()) {
+    info.format = SDL_GPU_SHADERFORMAT_DXIL;
+    info.code = sh.dxil.data();
+    info.code_size = sh.dxil.size();
+    info.entrypoint = "main";
   } else {
     g->isfProblems[sh.id] =
       "this graphics device (Direct3D 12) needs DXIL, which shaders do not make yet: use a Direct3D 11 output";
@@ -3969,6 +4009,34 @@ bool gpuEffectsRunIsf(const GpuEffects* g, std::string* why) {
   }
 #endif
   if (why) *why = "this output has no graphics-card path";
+  return false;
+}
+
+bool gpuEffectsRunPrecompiledShader(const GpuEffects* g, const isf::Shader& sh, std::string* why) {
+  if (!g || !sh.ok()) return false;
+#ifdef _WIN32
+  if (g->device && !sh.hlsl.empty()) {
+    if (sh.id != deckboy::optical::gpuShaderId) return true;
+    if (!opticalDx11Ready.load(std::memory_order_acquire)) {
+      if (why) *why = "the optical Direct3D 11 bytecode is preparing";
+      return false;
+    }
+    if (opticalDx11Code.empty()) {
+      if (why) *why = opticalDx11Problem;
+      return false;
+    }
+    return true;
+  }
+#endif
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+  if (g->gpu) {
+    const auto formats = SDL_GetGPUShaderFormats(g->gpu);
+    if (((formats & SDL_GPU_SHADERFORMAT_MSL) != 0 && !sh.msl.empty()) ||
+        ((formats & SDL_GPU_SHADERFORMAT_SPIRV) != 0 && !sh.spirv.empty()) ||
+        ((formats & SDL_GPU_SHADERFORMAT_DXIL) != 0 && !sh.dxil.empty())) return true;
+  }
+#endif
+  if (why) *why = "this output has no supported precompiled shader format";
   return false;
 }
 
@@ -4575,6 +4643,7 @@ void releaseGpuEffectsSlot(GpuEffects* g, int slot) {
 }
 
 void warmGpuEffectsShaders() {
+  deckboy::optical::warmGpuShader();
 #ifdef _WIN32
   // Everything but the Tunneller: the outputs wait for these. Its eight are
   // compiled only when a Tunneller first asks for the card (gpuSutekhReady):
@@ -4582,6 +4651,7 @@ void warmGpuEffectsShaders() {
   // first seconds and a dissolve taken then stalled (check_output_edges).
   for (int e = 0; e < kSutekhFirst; ++e) d3d11Bytecode(kEntryNames[e]);
   gCodeWarmComplete.store(true, std::memory_order_release);
+  if (const auto optical = deckboy::optical::readyGpuShader()) warmOpticalDx11(*optical);
 #endif
 }
 

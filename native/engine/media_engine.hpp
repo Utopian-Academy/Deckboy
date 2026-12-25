@@ -2509,6 +2509,12 @@ private:
   // keep time here.
   double drawClock_ = 0.0;
   double drawClockWall_ = -1.0;
+  double lastOpticalCpuPreviewSeconds_ = -1.0;
+  std::uint64_t lastOpticalCpuPreviewMoment_ = 0;
+  double lastOpticalDeskRequestSeconds_ = -1.0;
+  std::uint64_t lastOpticalDeskShownMoment_ = 0;
+  std::uint64_t lastOpticalDeskRequestedMoment_ = 0;
+  std::uint64_t firstOpticalGpuMoment_ = 0;
   double lastPatternRebuildSeconds_ = -1.0;  // animated-pattern rebuild throttle (30 fps; a slow source 9)
   // Persistent workers for the synth's row loops. Creating a pool per frame
   // is what ran the machine out of committed memory: 31 threads a rebuild on
@@ -2525,6 +2531,11 @@ private:
   std::vector<std::uint8_t> gpuDeskPixels_;
   int gpuDeskW_ = 0, gpuDeskH_ = 0;
   std::uint64_t gpuDeskMoment_ = 0;
+  // Optical moments have a reserved counter namespace: keep their GPU
+  // readback separate so a late optical frame cannot block other sources.
+  std::vector<std::uint8_t> opticalDeskPixels_;
+  int opticalDeskW_ = 0, opticalDeskH_ = 0;
+  std::uint64_t opticalDeskMoment_ = 0;
   int gpuDeskFromCard_ = -1;   // last frame's source of the desk picture, logged when it changes
 
   // -- State: browser capture --------------------------------------------------

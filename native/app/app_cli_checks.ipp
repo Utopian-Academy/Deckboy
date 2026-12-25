@@ -448,6 +448,27 @@
           else if (key == "bright") tun.bright = v;
           else if (key == "detail") tun.detail = std::clamp(static_cast<int>(v), 0, 2);
         }
+      } else if (id == "optical-lab") {
+        std::istringstream parts(variant);
+        std::string part;
+        while (std::getline(parts, part, ',')) {
+          const auto eq = part.find('=');
+          if (eq == std::string::npos) continue;
+          const auto key = part.substr(0, eq);
+          const double v = std::atof(part.substr(eq + 1).c_str());
+          if (!std::isfinite(v)) continue;
+          auto& s = cue.opticalLab;
+          if (key == "mode") s.mode = static_cast<int>(std::clamp(v, 0.0, 2.0));
+          else if (key == "motion") s.motion = static_cast<int>(std::clamp(v, 0.0, 2.0));
+          else if (key == "seed") s.seed = static_cast<unsigned>(std::clamp(v, 0.0, 65535.0));
+          else if (key == "period") s.period = v;
+          else if (key == "density") s.density = v;
+          else if (key == "thickness") s.thickness = v;
+          else if (key == "wavelength") s.wavelength = v;
+          else if (key == "angle") s.angle = v;
+          else if (key == "brightness") s.brightness = v;
+        }
+        cue.opticalLab = deckboy::optical::normalized(cue.opticalLab);
       } else if (id == "lumia") {
         // `lumia:mandala,palette=3,flow=0.8` -- a mode by name, and any
         // control as its stored 0-1 value.
@@ -508,6 +529,14 @@
       }
     }
     if (gpu) {
+      if (id == "optical-lab") {
+        deckboy::optical::warmGpuShader();
+        if (!deckboy::optical::readyGpuShader()) {
+          std::cerr << "gpu-source-dump: built-in optical shader unavailable: "
+                    << (deckboy::optical::gpuProgram ? deckboy::optical::gpuProgram->problem : "not compiled") << '\n';
+          return 6;
+        }
+      }
       if (!MediaEngine::cueMadeOnGpu(cue)) {
         std::cerr << "gpu-source-dump: " << id << " has no GPU version\n";
         return 2;
@@ -588,10 +617,13 @@
                     id.c_str(), w, h, ms[ms.size() / 2], ms.front(), ms.back(), runs, planMs[planMs.size() / 2],
                     deskMs[deskMs.size() / 2]);
       }
-      if (!ok && !isfFile.empty()) {
+      if (!ok && (!isfFile.empty() || id == "optical-lab")) {
         std::string why;
-        if (!deckboy::gpu::gpuEffectsRunIsf(g, &why)) std::cerr << "gpu-source-dump: " << why << std::endl;
-        else if (const auto sh = deckboy::isf::loadShader(isfFile)) {
+        const auto sh = id == "optical-lab" ? deckboy::optical::readyGpuShader() : deckboy::isf::loadShader(isfFile);
+        const bool supported = id == "optical-lab" && sh
+            ? deckboy::gpu::gpuEffectsRunPrecompiledShader(g, *sh, &why) : deckboy::gpu::gpuEffectsRunIsf(g, &why);
+        if (!supported) std::cerr << "gpu-source-dump: " << why << std::endl;
+        else if (sh) {
           const std::string device = deckboy::gpu::gpuIsfProblem(g, *sh);
           if (!device.empty()) std::cerr << "gpu-source-dump: " << device << std::endl;
         }

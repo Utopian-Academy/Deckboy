@@ -41,6 +41,8 @@ struct Shader {
   std::string problem;
   std::string glsl;              // the wrapped compute shader
   std::vector<std::uint32_t> spirv;
+  // Optional offline-compiled native payload (built-in sources only).
+  std::vector<std::uint8_t> dxil;
   std::string hlsl;              // Direct3D 11 (entry "main", cs_5_0)
   std::string msl;               // Metal (entry "main0")
   int uniformBytes = 0;

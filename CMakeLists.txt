@@ -1579,6 +1579,37 @@ if(BUILD_TESTING)
     target_compile_options(deckboy-optical-lab-check PRIVATE -O2 -Wall -Wextra -Wshadow -Werror)
   endif()
   add_test(NAME optical_lab COMMAND deckboy-optical-lab-check)
+  if(DECKBOY_ISF)
+    add_executable(deckboy-optical-lab-gpu-check tools/optical_lab_gpu_check.cpp native/engine/isf.cpp)
+    target_include_directories(deckboy-optical-lab-gpu-check PRIVATE native)
+    target_compile_definitions(deckboy-optical-lab-gpu-check PRIVATE DECKBOY_ISF=1)
+    target_link_libraries(deckboy-optical-lab-gpu-check PRIVATE Threads::Threads glslang SPIRV
+        spirv-cross-hlsl spirv-cross-msl spirv-cross-glsl spirv-cross-core)
+    if(TARGET glslang-default-resource-limits)
+      target_link_libraries(deckboy-optical-lab-gpu-check PRIVATE glslang-default-resource-limits)
+      target_compile_definitions(deckboy-optical-lab-gpu-check PRIVATE DECKBOY_ISF_RESOURCE_LIMITS=1)
+    endif()
+    add_test(NAME optical_lab_gpu COMMAND deckboy-optical-lab-gpu-check)
+  endif()
+  # Opt-in actual device regression: a headless/unsupported backend must fail,
+  # not pretend to have proved graphics correctness. Works with the software
+  # Vulkan driver as well, but physical show-rate acceptance is separate.
+  option(DECKBOY_OPTICAL_DEVICE_CHECK "Build the actual Optical Laboratory GPU-source regression" OFF)
+  if(DECKBOY_OPTICAL_DEVICE_CHECK)
+    add_executable(deckboy-optical-lab-device-check tools/optical_lab_device_check.cpp
+      native/engine/gpu_effects.cpp native/engine/isf.cpp native/core/utils.cpp)
+    target_include_directories(deckboy-optical-lab-device-check PRIVATE native
+      "${CMAKE_CURRENT_BINARY_DIR}/generated" ${DECKBOY_SDL_INCLUDE_DIRS})
+    target_link_libraries(deckboy-optical-lab-device-check PRIVATE Threads::Threads
+      ${DECKBOY_SDL_TARGET} ${DECKBOY_SDL_LINK_LIBS})
+    target_link_directories(deckboy-optical-lab-device-check PRIVATE ${DECKBOY_SDL_LINK_DIRS})
+    add_dependencies(deckboy-optical-lab-device-check deckboy_generate_version)
+    if(WIN32)
+      target_compile_definitions(deckboy-optical-lab-device-check PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN _CRT_SECURE_NO_WARNINGS)
+      target_link_libraries(deckboy-optical-lab-device-check PRIVATE d3d11 dxgi advapi32)
+    endif()
+    add_test(NAME optical_lab_device COMMAND deckboy-optical-lab-device-check)
+  endif()
   # A program that never answers, for check_stuck_media_tool.py.
   add_executable(deckboy-silent-tool tools/silent_tool.cpp)
   target_link_libraries(deckboy-silent-tool PRIVATE Threads::Threads)

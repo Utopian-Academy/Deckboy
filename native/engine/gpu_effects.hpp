@@ -227,6 +227,9 @@ struct SourcePlan {
 
 // Whether this device can run a shader (ISF) and, when it cannot, why.
 bool gpuEffectsRunIsf(const GpuEffects* g, std::string* why);
+// A precompiled built-in also has a DXIL payload; check its actual formats
+// without claiming that arbitrary editable ISF files run on D3D12.
+bool gpuEffectsRunPrecompiledShader(const GpuEffects* g, const deckboy::isf::Shader& shader, std::string* why);
 // The reason a shader's own pipeline failed on this device, or empty.
 std::string gpuIsfProblem(const GpuEffects* g, const deckboy::isf::Shader& shader);
 

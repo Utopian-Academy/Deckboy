@@ -4477,11 +4477,22 @@ inspector says "made by Deckboy" in place of a pattern picker.
   time always samples the same field. The cue can hold indefinitely or have
   a normal still duration. A zero brightness frame is opaque black.
 
-  This CPU-only reference is intentionally limited to a 480-pixel longest edge
-  and 9 updates per second for evaluation, not a live 4K production source.
+  The built-in shader ships precompiled SPIR-V and DXIL plus generated HLSL
+  and MSL, running the same native single-pass GPU source path on Direct3D 11,
+  Direct3D 12, Vulkan and Metal. It needs no run-time ISF compiler, draws at
+  the output's raster and follows its chosen refresh; this is not a measured
+  frame-rate guarantee. A GPU path that is unavailable or incompatible with
+  the cue's grade, key, effect or audio-picture chain falls
+  back to the CPU preview: at most 480 pixels on its longest edge and nine
+  updates a second. Offline file rendering uses that reference too. Program
+  raster stays on the card when supported; only the small desk preview is read
+  back, asynchronously and no more than nine times a second. The native
+  pipeline is cached at device initialization, and Direct3D 11 bytecode is
+  prepared on the startup worker. Line the cue up before taking it on air.
   The colour bands approximate visible spectral response rather than calibrated
-  photometry. No video/audio modulation, polarized input model, or GPU shader
-  is included yet. Validate on real outputs before taking it on air.
+  photometry. No video/audio modulation or polarized input model yet. The
+  shader has been cross-compiled, but validate colour agreement and sustained
+  playback on real displays before using it on air.
 - **Surf** — the sea from the side. Sets of waves roll in, stand up over the
   shallows and break into white water on the sand. Each Surf starts on a beach
   of its own; **NEW BEACH** makes another. Its numbers are **wave height**,

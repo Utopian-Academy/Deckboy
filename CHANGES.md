@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Experimental: Optical Laboratory adds repeatable thin-film, interference and polarizer looks on a deliberately limited CPU reference raster, with cue-time playback, reverse and ping-pong. GPU rendering and real-output validation are still required.
+- Experimental: Optical Laboratory adds repeatable thin-film, interference and polarizer looks, with cue-time playback, reverse and ping-pong. The built-in native shader ships DXIL/SPIR-V and generated HLSL/MSL for native-size output on supported renderers, with a deliberately limited CPU preview otherwise. Actual graphics-device agreement and live performance validation remain required.
 
 - Better: 4K HDR clips play at more of their frame rate where they are turned into SDR on the processor (every phone HLG clip): the next frame is decoded and brought off the graphics card while the one before it is converted, instead of in turn, and the big buffers are used again rather than made new for each frame.
 

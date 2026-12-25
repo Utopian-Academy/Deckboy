@@ -74,6 +74,7 @@
 #include "core/bugswat.hpp"
 #include "core/types.hpp"
 #include "core/numeric_params.hpp"
+#include "engine/optical_lab_gpu.hpp"
 
 namespace {
 const bool paramsShaderLookupInstalled = [] {
