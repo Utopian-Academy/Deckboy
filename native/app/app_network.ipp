@@ -8306,8 +8306,9 @@ bool looksLikeHttpRequestLine(const std::string& line) {
       "CLICK", "MOUSE", "WHEEL", "SCROLL", "RECORD", "REC", "AVSYNC", "TALLY", "AUTH", "FOLLOW",
       "TIME", "SYNC", "TESTAUDIOSTALL", "INPUTMONITOR", "LESSON", "TOUR", "SAVE", "OPEN", "NEW",
       "PROPLAYER", "AUDITION", "PRELOAD", "SHUFFLE", "MONITOR", "UIASSETS", "DEVICES", "COMPANIONPASS",
-      "TRUST", "FIND", "SFX", "LOCATE", "IDENTIFY", "INCIDENT"};
+      "TRUST", "FIND", "SFX", "LOCATE", "IDENTIFY", "INCIDENT", "SHOWLOCK"};
     if (kNotEdits.count(verb)) return {};
+    if (verb == "CHECK" && second == "DISPLAYS") return {};
     if (verb == "OUTPUT" && (second == "ON" || second == "OFF" || second == "SELECT" || second == "TOGGLE" ||
                              second.empty())) {
       return {};
@@ -8380,13 +8381,13 @@ bool looksLikeHttpRequestLine(const std::string& line) {
         // True only for this direct, loopback TCP request; never carry this
         // capability into future sequence ticks or hardware-triggered commands.
         incidentDirectLocal_ = deckboy::incident::directLocal(
-          command.replyTo != kInvalidSocket, command.fromNetworkPeer, command.webReply != nullptr,
+          command.replyTo != kInvalidSocket, remoteOperatorPeer_, command.webReply != nullptr,
           remoteDispatchDepth_ + 1);
         handleRemoteCommand(command.text);
         incidentDirectLocal_ = false;
       }
       if (!remoteCommandError_.empty() || !remoteCommandRecognized_)
-        noteIncident(deckboy::incident::Kind::ControlRejected, remoteCallerIsNetwork_ ? 1 : 0);
+        noteIncident(deckboy::incident::Kind::ControlRejected, remoteOperatorPeer_ ? 1 : 0);
       if (!undoVerb.empty() && remoteCommandError_.empty() && projectEditSerial_ != serialBefore &&
           undoStack_.size() == undoDepthBefore && remoteUndoBaseSerial_ == serialBefore) {
         // A fader on a controller sends a run of the same command: one step

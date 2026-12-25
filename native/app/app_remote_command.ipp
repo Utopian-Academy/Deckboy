@@ -275,7 +275,8 @@
       // as network" (a queued hardware command or delayed macro isn't local
       // operator authorization for the recorder).
       if (!incidentDirectLocal_ || remoteDispatchDepth_ != 1) {
-        failRemoteCommand("INCIDENT requires a direct loopback TCP connection");
+        failRemoteCommand("only accepted from this computer");
+        remoteCommandError_ = "INCIDENT requires a direct loopback TCP connection";
         return;
       }
       const auto sub = parts.size() > 1 ? toUpper(parts[1]) : std::string("STATUS");
@@ -311,10 +312,18 @@
       } else if (sub == "OFF") {
         if (incidentTrail_) incidentTrail_->freeze(SDL_GetTicks());
       } else if (sub == "MARK") {
-        if (!incidentTrail_ || !incidentTrail_->enabled()) { failRemoteCommand("INCIDENT is off"); return; }
+        if (!incidentTrail_ || !incidentTrail_->enabled()) {
+          failRemoteCommand("INCIDENT ON");
+          remoteCommandError_ = "INCIDENT is off";
+          return;
+        }
         noteIncident(deckboy::incident::Kind::Mark);
       } else if (sub == "CLEAR") {
-        if (incidentTrail_ && !incidentTrail_->clear()) { failRemoteCommand("freeze INCIDENT before clearing"); return; }
+        if (incidentTrail_ && !incidentTrail_->clear()) {
+          failRemoteCommand("INCIDENT OFF");
+          remoteCommandError_ = "freeze INCIDENT before clearing";
+          return;
+        }
       } else if (sub != "STATUS") {
         failRemoteCommand("INCIDENT ON|OFF|STATUS|MARK|CLEAR|READ [after] [limit]");
         return;

@@ -11,6 +11,10 @@
 *	HAP / MOV
 *	HAP Alpha / MOV
 *	HAP Q / MOV
+*	INCIDENT OFF
+*	INCIDENT ON
+*	INCIDENT ON|OFF|STATUS|MARK|CLEAR|READ [after] [limit]
+*	INCIDENT READ [after-sequence] [1-64]
 *	Motion JPEG / AVI
 *	PgDn/Up
 *	QuickTime RLE / MOV
