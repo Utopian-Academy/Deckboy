@@ -487,6 +487,9 @@
       runtime->streamFailureReason = normalizedReason;
     }
     bool changed = runtime->healthState != state || runtime->healthReason != normalizedReason;
+    if (runtime->healthState != state)
+      noteIncident(deckboy::incident::Kind::OutputHealth, outputIndex + 1,
+                   static_cast<int>(runtime->healthState), static_cast<int>(state));
     runtime->healthState = state;
     runtime->healthReason = normalizedReason;
     if (changed) {
@@ -968,6 +971,7 @@
   void noteOutputFramesMissed(int outputIndex, OutputRuntime& runtime, int missed, Uint64 nowNs) {
     if (windowsHiddenForMeasurement()) return;
     if (runtime.firstPresentNs != 0 && nowNs - runtime.firstPresentNs < 3000000000ULL) return;
+    noteIncident(deckboy::incident::Kind::OutputMissed, outputIndex + 1, missed);
     if (nowNs - runtime.missWindowStartNs > 5000000000ULL) {
       runtime.missWindowStartNs = nowNs;
       runtime.missedInWindow = 0;

@@ -370,6 +370,8 @@
       sendToPhoneDeck(project_.focusedDeckIndex, "STOP");
       return;
     }
+    noteIncident(deckboy::incident::Kind::StopRequested, project_.focusedDeckIndex + 1,
+                 focusedDeck().activeIndex + 1);
     showLog("STOP", showLogCueRef(project_.focusedDeckIndex, focusedDeck().activeIndex));
     // An audition or a preload is not on any output: nothing to fade.
     fade = fade && !deckIsAuditioning(project_.focusedDeckIndex) && !deckIsPreloading(project_.focusedDeckIndex);
@@ -3653,6 +3655,7 @@
       restartMotionDriver(deckIndex);
     }
     if (!cueMediaAvailableForTake(deck.cues[deck.selectedIndex])) {
+      noteIncident(deckboy::incident::Kind::TakeBlockedMedia, deckIndex + 1, deck.selectedIndex + 1);
       showLog("TAKE-BLOCKED", showLogCueRef(deckIndex, deck.selectedIndex) + " media missing");
       triggerToast("MEDIA MISSING: " + deck.cues[deck.selectedIndex].name + " — take blocked");
       playUiSound(UiSoundEffect::Error);
@@ -3678,6 +3681,7 @@
     // Overlay cues go to the overlay slot, not the main slot.
     if (cue.kind == CueKind::LowerThird || cue.kind == CueKind::Pip) {
       activateOverlayCueIndex(deck, deckIndex, deck.selectedIndex);
+      noteIncident(deckboy::incident::Kind::OverlayAccepted, deckIndex + 1, deck.selectedIndex + 1);
       syncPipOverlayRuntimesForDeck(deckIndex, SDL_GetTicks());
       triggerToast(cue.kind == CueKind::Pip ? ("pip live: " + cue.name) : ("overlay live: " + cue.name));
       playUiSound(UiSoundEffect::Take);
@@ -3692,6 +3696,7 @@
       clearVuMeterState(false);
     }
 
+    noteIncident(deckboy::incident::Kind::TakeAccepted, deckIndex + 1, deck.selectedIndex + 1);
     showLog("TAKE", showLogCueRef(deckIndex, deck.selectedIndex));
     // Before it moves: the cue leaving the screen is what the presenter view
     // shows as PREVIOUS, and the incoming one starts at the top of its notes.

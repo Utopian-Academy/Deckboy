@@ -1587,7 +1587,7 @@
       "CLICK", "HOVER", "PRESS", "KEY", "TYPE", "SCROLL", "SCROLLBAR", "DROPTEST", "TESTTHROW", "TESTAUDIOSTALL",
       "UISNAP", "OUTSNAP", "OUTPROBE", "TRUST", "COMPANIONPASS", "MIDIIN",
       // Pairing a phone or raising what phones may do widens access.
-      "PHONE", "CREW"};
+      "PHONE", "CREW", "INCIDENT"};
     if (kLocalOnly.count(verb)) return true;
     if (verb == "SUBTITLE" && parts.size() > 1 && toUpper(parts[1]) == "CONVERT") return true;
     // Writes a file at a path the caller names.
@@ -3795,6 +3795,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "TRANSITION TRANSITIONSTYLE TRANSITIONTONEXT TRIM TRIMIN TRIMOUT\n"
         "TUTORIAL TRACKER SEQUENCE MUSIC GEOLFO UNDO REDO TRIGGER MIDINOTE MIDIMAP MIDIIN OSCTRIGGER MEMOCUE MEMO DEVAMP CAPTIONS MEDIAMTX SCOREFEED AUDIOTRACK MIC FIXTURE VIDEODIP\n"
         "TEMPO UPDATE VIDEO VIEW VJ VMIX VOICE VOLUME WARP WATCH WEBMONITOR WHEEL WIDTH WIGGLE WINDOWSOURCE XFADE UPSCALE FACE\n"
+        "incident:  INCIDENT ON|OFF|STATUS|MARK|CLEAR|READ [after-seq] [1-64] (direct loopback TCP only, RAM only)\n"
         "cue indices are 1-based; every command answers OK or ERR.\n"
       );
       return true;
@@ -4064,6 +4065,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "        RECFORMAT <WxH|program> [fps|program]  (recording standard + rate)\n"
         "        RECCODEC <h264|hevc|prores_lt|prores_422|prores_hq|prores_4444|dnxhr_lb|dnxhr_sq|dnxhr_hq|dnxhr_hqx>\n"
         "        RECTC <hh:mm:ss:ff|timeofday> [df|ndf|auto]   RECSEGMENT <minutes> [megabytes]\n"
+        "incident:  INCIDENT ON|OFF|STATUS|MARK|CLEAR|READ [after-seq] [1-64] (direct loopback TCP only, RAM only)\n"
         "cue indices are 1-based; every command answers 'OK <VERB>' or 'ERR unknown command: <VERB>'\n");
       return true;
     }
@@ -8141,6 +8143,7 @@ bool looksLikeHttpRequestLine(const std::string& line) {
   void backupTakeOver(const std::string& why, bool drill) {
     if (backupLive_ || !followingAsBackup()) return;
     backupLive_ = true;
+    noteIncident(deckboy::incident::Kind::BackupTakeover, drill ? 1 : 0);
     backupDrill_ = drill;
     backupLiveWhy_ = why;
     backupLiveAt_ = SDL_GetTicks();
@@ -8158,6 +8161,7 @@ bool looksLikeHttpRequestLine(const std::string& line) {
   void backupRearm() {
     if (!backupLive_) return;
     atemSwitcher_.cancelProgramCut();   // a takeover cut still waiting must not land on the primary
+    noteIncident(deckboy::incident::Kind::BackupRearm);
     backupLive_ = false;
     backupDrill_ = false;
     backupLiveWhy_.clear();
@@ -8277,7 +8281,7 @@ bool looksLikeHttpRequestLine(const std::string& line) {
       "CLICK", "MOUSE", "WHEEL", "SCROLL", "RECORD", "REC", "AVSYNC", "TALLY", "AUTH", "FOLLOW",
       "TIME", "SYNC", "TESTAUDIOSTALL", "INPUTMONITOR", "LESSON", "TOUR", "SAVE", "OPEN", "NEW",
       "PROPLAYER", "AUDITION", "PRELOAD", "SHUFFLE", "MONITOR", "UIASSETS", "DEVICES", "COMPANIONPASS",
-      "TRUST", "FIND", "SFX", "LOCATE", "IDENTIFY"};
+      "TRUST", "FIND", "SFX", "LOCATE", "IDENTIFY", "INCIDENT"};
     if (kNotEdits.count(verb)) return {};
     if (verb == "OUTPUT" && (second == "ON" || second == "OFF" || second == "SELECT" || second == "TOGGLE" ||
                              second.empty())) {
@@ -8343,7 +8347,17 @@ bool looksLikeHttpRequestLine(const std::string& line) {
       }
       const std::uint64_t serialBefore = projectEditSerial_;
       const std::size_t undoDepthBefore = undoStack_.size();
-      if (remoteCommandError_.empty()) handleRemoteCommand(command.text);
+      if (remoteCommandError_.empty()) {
+        // True only for this direct, loopback TCP request; never carry this
+        // capability into future sequence ticks or hardware-triggered commands.
+        incidentDirectLocal_ = deckboy::incident::directLocal(
+          command.replyTo != kInvalidSocket, command.fromNetworkPeer, command.webReply != nullptr,
+          remoteDispatchDepth_ + 1);
+        handleRemoteCommand(command.text);
+        incidentDirectLocal_ = false;
+      }
+      if (!remoteCommandError_.empty() || !remoteCommandRecognized_)
+        noteIncident(deckboy::incident::Kind::ControlRejected, remoteCallerIsNetwork_ ? 1 : 0);
       if (!undoVerb.empty() && remoteCommandError_.empty() && projectEditSerial_ != serialBefore &&
           undoStack_.size() == undoDepthBefore && remoteUndoBaseSerial_ == serialBefore) {
         // A fader on a controller sends a run of the same command: one step

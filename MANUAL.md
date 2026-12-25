@@ -6232,3 +6232,71 @@ do GO, BACK or TAKE. Remote: `PADS`.
 A cue with layer styles shows them on Pocket and on its HDMI screen. Pocket's
 language list has the desk's cyphers: ROT13, Atbash, 1337, Morse, Alienese II
 and Backwards.
+
+### Opt-in incident event trail
+
+The full Deckboy desk includes a separate, **RAM-only diagnostic trail**.
+It is off on every launch; there is no incident file, media capture, audio
+recording, background export or network collection. The existing show log
+continues to work as before; this does not replace it or change its settings.
+
+Use a direct local TCP Companion connection to `127.0.0.1` on the desk's
+configured control port. Incident commands are refused from LAN/phone/OSC,
+hardware callbacks, scripts, delayed sequences and nested wrappers. (They are
+not Mini's `:` command prompt.) The command set:
+
+- `INCIDENT ON` arms capture; `OFF` freezes it. Arming again resumes without
+  clearing earlier records; the fixed 4096-entry ring allocates once when
+  first armed. No allocation, file I/O, formatting or producer lock is used
+  in the event capture path.
+- `INCIDENT STATUS` reports enabled/frozen, retained/capacity, overwritten
+  count and oldest/newest retained sequence.
+- `INCIDENT MARK` adds a numeric timeline marker; no free-form text.
+- `INCIDENT READ [after-sequence] [1-64]` reads a bounded page of chronological
+  records, starting after sequence 0 (or the oldest retained if overwritten).
+  The response identifies a sequence gap and the number returned. Read
+  subsequent pages with the last sequence read. No record is popped by reading.
+- `INCIDENT CLEAR` discards retained entries only when frozen. Sequence numbers
+  stay monotonic through clears while the app runs. High event activity can
+  overwrite older entries; the overwrite/gap indicators make that explicit.
+
+Each record has a process-monotonic millisecond timestamp, sequence, known
+event kind, and three numeric fields. No cue names, file paths, URLs, host
+addresses, command text, credentials, plugin names, free-form notes, or
+media content enter this recorder. A zero cue number means no active cue.
+The event payloads are:
+
+| Event | Numeric fields a,b,c |
+|---|---|
+| TAKE_ACCEPTED / OVERLAY_ACCEPTED / TAKE_BLOCKED_MEDIA / STOP_REQUESTED | deck number, cue number, 0 |
+| AUDIO_START_FAILURE / STILL_DECODE_FAILURE / CAPTURE_BACKEND_FALLBACK / MISSING_AUDIO_PLUGIN / AUDIO_PLUGIN_OVERRUN | deck, cue, 0 |
+| DECODE_STALL | deck, cue, media missing flag |
+| OUTPUT_MISSED | output number, missed frames in this measured interval, 0 |
+| OUTPUT_HEALTH | output number, previous state, new state (0 off, 1 armed, 2 live, 3 recovering, 4 error) |
+| SHOW_CHANGED | deck count, parser clean flag, 0 |
+| BACKUP_TAKEOVER | drill flag, 0, 0 |
+| CONTROL_REJECTED | peer flag, 0, 0 |
+| PANIC_OUTPUTS_OFF / PANIC_ARMED / PANIC_DECK_ACTION / BACKUP_REARM / ENABLED / FROZEN / MARK | 0,0,0 |
+
+These are observed application transitions/accepted actions, not proof an
+audience saw a frame or a command finished successfully. CONTROL_REJECTED
+means a queued text command was rejected; this is not an authentication or
+connection-level audit. Misses use the
+existing display-miss measurement with hidden-window/warm-up exclusions;
+they are not inferred from silence or black content. The process must
+remain running to recover its RAM trail: **there is no crash persistence**.
+Freeze and read after an incident; use the existing show log and platform
+crash reports for crash investigation.
+
+#### Input failover: advisory first, no new automatic switch
+
+The trail reports proven existing decoder-stall and capture-backend-
+fallback signals. It does not treat a black frame, quiet audio, paused cue
+or transient decoder delay as signal loss. A future per-input fallback
+requires a deliberately assigned standby input/cue, validated raster/audio
+compatibility, actual backend-specific health proof (NDI/SRT/camera/browser
+and decoder signals differ), a sustained fault/debounce window, a defined
+hold-last/black/transition policy, and stable recovery confirmation before
+an operator-authorized failback. None of those automatic routing changes
+are implemented here; the existing decoder recovery and desk backup
+policy are unchanged.

@@ -247,6 +247,62 @@
     }
 
     std::string command = toUpper(parts[0]);
+    if (command == "INCIDENT") {
+      // Require the actual top-level local request, not merely "not marked
+      // as network" (a queued hardware command or delayed macro isn't local
+      // operator authorization for the recorder).
+      if (!incidentDirectLocal_ || remoteDispatchDepth_ != 1) {
+        failRemoteCommand("INCIDENT requires a direct loopback TCP connection");
+        return;
+      }
+      const auto sub = parts.size() > 1 ? toUpper(parts[1]) : std::string("STATUS");
+      if (sub == "READ" && parts.size() <= 4) {
+        std::uint64_t after = 0, limit = 32;
+        if ((parts.size() > 2 && !deckboy::incident::parseUnsigned(parts[2], after)) ||
+            (parts.size() > 3 && !deckboy::incident::parseUnsigned(parts[3], limit)) ||
+            limit == 0 || limit > deckboy::incident::Trail<>::kReadMax) {
+          failRemoteCommand("INCIDENT READ [after-sequence] [1-64]");
+          return;
+        }
+        const auto status = incidentStatus();
+        std::ostringstream out;
+        out << "oldest=" << status.oldest << " newest=" << status.newest
+            << " overwritten=" << status.overwritten
+            << " gap=" << (status.oldest && after < status.oldest - 1 ? "yes" : "no");
+        const auto read = incidentTrail_ ? incidentTrail_->readAfter(after, static_cast<std::size_t>(limit),
+          [&](const deckboy::incident::Event& event) {
+            out << " | " << event.sequence << " +" << event.monotonicMs << "ms "
+                << deckboy::incident::token(event.kind) << " " << event.a << "," << event.b << "," << event.c;
+          }) : 0;
+        out << " | count=" << read;
+        remoteCommandDetail_ = out.str();
+        return;
+      }
+      if (parts.size() > 2) {
+        failRemoteCommand("INCIDENT ON|OFF|STATUS|MARK|CLEAR|READ [after] [limit]");
+        return;
+      }
+      if (sub == "ON") {
+        if (!incidentTrail_) incidentTrail_ = std::make_unique<deckboy::incident::Trail<>>();
+        incidentTrail_->start(SDL_GetTicks());
+      } else if (sub == "OFF") {
+        if (incidentTrail_) incidentTrail_->freeze(SDL_GetTicks());
+      } else if (sub == "MARK") {
+        if (!incidentTrail_ || !incidentTrail_->enabled()) { failRemoteCommand("INCIDENT is off"); return; }
+        noteIncident(deckboy::incident::Kind::Mark);
+      } else if (sub == "CLEAR") {
+        if (incidentTrail_ && !incidentTrail_->clear()) { failRemoteCommand("freeze INCIDENT before clearing"); return; }
+      } else if (sub != "STATUS") {
+        failRemoteCommand("INCIDENT ON|OFF|STATUS|MARK|CLEAR|READ [after] [limit]");
+        return;
+      }
+      const auto status = incidentStatus();
+      remoteCommandDetail_ = std::string("enabled=") + (status.enabled ? "yes" : "no") +
+          " retained=" + std::to_string(status.size) + "/" + std::to_string(status.capacity) +
+          " overwritten=" + std::to_string(status.overwritten) + " oldest=" + std::to_string(status.oldest) +
+          " newest=" + std::to_string(status.newest) + " RAM-only";
+      return;
+    }
     // The sync conductor's verbs (app_network.ipp, SYNC_DESIGN.md). Four
     // different verbs, one branch each; handleSyncCommand tells them apart.
     if (command == "FOLLOW") {
