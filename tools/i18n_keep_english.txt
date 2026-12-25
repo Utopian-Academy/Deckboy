@@ -15,6 +15,7 @@
 *	PgDn/Up
 *	QuickTime RLE / MOV
 *	RTMP / RTMPS
+*	SHOWLOCK ON|OFF|STATUS
 *	SUPER DECKBOY!
 *	Space
 *	TESTAUDIOSTALL: expected 1-5000 ms

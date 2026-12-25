@@ -243,7 +243,10 @@
     }
     const bool operatorPeer = remoteCallerIsNetwork_ || remoteOperatorPeer_;
     if (deckboy::operator_lock::denied(networkOperatorLock_.load(), operatorPeer, rawCommand)) {
-      failRemoteCommand("network operator lock is on");
+      // Reuse the fully translated local-only warning; the control protocol
+      // keeps the precise lock reason without translating command replies.
+      failRemoteCommand("only accepted from this computer");
+      remoteCommandError_ = "network operator lock is on";
       return;
     }
     auto parts = splitWhitespace(rawCommand);
@@ -257,7 +260,7 @@
       if (parts.size() == 1 || action == "STATUS") {
         remoteCommandDetail_ = networkOperatorLock_.load() ? "network operator lock ON" : "network operator lock OFF";
       } else if (operatorPeer) {
-        failRemoteCommand("SHOWLOCK can only be changed from this computer");
+        failRemoteCommand("only accepted from this computer");
       } else if (action == "ON" || action == "OFF") {
         networkOperatorLock_.store(action == "ON");
         remoteCommandDetail_ = "network operator lock " + action;
