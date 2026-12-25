@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed: each shader cue activation owns its frame clock. Redrawing a frame or drawing the desk's copy no longer changes its frame/date, another deck cannot advance it, and a re-take, rewind or new shader revision starts its frame count again. The existing TIME origin is unchanged.
+
 - New: shader cues can load local standalone Shadertoy Image-tab code (`.frag` or `.glsl`) through the existing Shader file picker or `SHADER LOAD`. This first subset supplies resolution and time/frame/date uniforms; channel textures, mouse input, multipass and custom vertex shaders are not yet supported. Shader import also rejects oversized, excessively nested, malformed or ambiguous input metadata before compiling.
 
 - Better: 4K HDR clips play at more of their frame rate where they are turned into SDR on the processor (every phone HLG clip): the next frame is decoded and brought off the graphics card while the one before it is converted, instead of in turn, and the big buffers are used again rather than made new for each frame.

@@ -534,6 +534,7 @@
       made.height = h;
       int rw = 0, rh = 0;
       double at = t;
+      deckboy::isf::FrameClock isfClock;
       // DECKBOY_SOURCE_WARM=<n>: n frames a 60th of a second apart before the
       // one written, ending at `seconds`, so a source with a history (the
       // Tunneller's feedback and echoes) is dumped with one. The CPU dump
@@ -542,7 +543,7 @@
       // The card's picture may be drawn smaller than asked (the Tunneller's,
       // as its CPU picture is): read back whatever size it made.
       const auto run = [&]() {
-        return MediaEngine::planGpuSource(cue, at, w, h, plan) && deckboy::gpu::runGpuSource(g, 0, plan) &&
+        return MediaEngine::planGpuSource(cue, at, w, h, plan, &isfClock) && deckboy::gpu::runGpuSource(g, 0, plan) &&
                deckboy::gpu::readGpuEffectsResult(g, 0, made.pixels, rw, rh) && rw == plan.width && rh == plan.height;
       };
       for (int k = warm; k > 0; --k) {
@@ -574,7 +575,7 @@
         for (int i = 0; i < runs; ++i) {
           at += 1.0 / 60.0;
           auto t0 = std::chrono::steady_clock::now();
-          MediaEngine::planGpuSource(cue, at, w, h, plan);
+          MediaEngine::planGpuSource(cue, at, w, h, plan, &isfClock);
           planMs.push_back(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
           t0 = std::chrono::steady_clock::now();
           MediaEngine::buildGpuSourceDeskPicture(desk, cue, at);

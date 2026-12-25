@@ -649,8 +649,49 @@ void defaultsFor(const Shader& shader, std::vector<float>& flat) {
     for (int c = 0; c < 4; ++c) flat[i * 4 + static_cast<std::size_t>(c)] = shader.inputs[i].def[c];
 }
 
+Date dateAt(std::time_t timestamp) {
+  std::tm local {};
+#ifdef _WIN32
+  if (localtime_s(&local, &timestamp) != 0) return {};
+#else
+  if (!localtime_r(&timestamp, &local)) return {};
+#endif
+  return { static_cast<float>(local.tm_year + 1900), static_cast<float>(local.tm_mon + 1),
+           static_cast<float>(local.tm_mday),
+           static_cast<float>(local.tm_hour * 3600 + local.tm_min * 60 + local.tm_sec) };
+}
+
+void FrameClock::reset() {
+  started_ = false;
+  cueId_.clear();
+  shaderId_ = 0;
+  moment_ = {};
+}
+
+FrameMoment FrameClock::sample(const std::string& cueId, std::uint64_t shaderId,
+                               double time, std::time_t timestamp) {
+  if (!std::isfinite(time)) {
+    reset();
+    return {};
+  }
+  if (!started_ || cueId_ != cueId || shaderId_ != shaderId || time < moment_.time) {
+    reset();
+    started_ = true;
+    cueId_ = cueId;
+    shaderId_ = shaderId;
+    moment_.time = time;
+    moment_.date = dateAt(timestamp);
+  } else if (time > moment_.time) {
+    moment_.delta = time - moment_.time;
+    moment_.time = time;
+    ++moment_.frame;
+    moment_.date = dateAt(timestamp);
+  }
+  return moment_;
+}
+
 void packUniforms(const Shader& shader, const std::vector<float>& value, double time, double delta,
-                  std::int64_t frame, int width, int height, std::vector<std::uint8_t>& out) {
+                  std::int64_t frame, int width, int height, const Date& date, std::vector<std::uint8_t>& out) {
   out.assign(static_cast<std::size_t>(std::max(shader.uniformBytes, 48)), 0);
   auto putF = [&](int off, float v) { if (off >= 0 && off + 4 <= static_cast<int>(out.size())) std::memcpy(out.data() + off, &v, 4); };
   auto putI = [&](int off, std::int32_t v) { if (off >= 0 && off + 4 <= static_cast<int>(out.size())) std::memcpy(out.data() + off, &v, 4); };
@@ -660,17 +701,7 @@ void packUniforms(const Shader& shader, const std::vector<float>& value, double 
   putI(12, 0);
   putF(16, static_cast<float>(width));
   putF(20, static_cast<float>(height));
-  const std::time_t now = std::time(nullptr);
-  std::tm local {};
-#ifdef _WIN32
-  localtime_s(&local, &now);
-#else
-  localtime_r(&now, &local);
-#endif
-  putF(32, static_cast<float>(local.tm_year + 1900));
-  putF(36, static_cast<float>(local.tm_mon + 1));
-  putF(40, static_cast<float>(local.tm_mday));
-  putF(44, static_cast<float>(local.tm_hour * 3600 + local.tm_min * 60 + local.tm_sec));
+  for (int c = 0; c < 4; ++c) putF(32 + c * 4, date[static_cast<std::size_t>(c)]);
   for (std::size_t i = 0; i < shader.inputs.size(); ++i) {
     const Input& in = shader.inputs[i];
     if (in.offset < 0) continue;

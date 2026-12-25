@@ -11,6 +11,8 @@
 // One pass and no image inputs (generators). Raw .frag/.glsl Shadertoy
 // Image code can use time, date, frame and resolution without channel inputs.
 // Unsupported shaders are refused with a reason a cue can show.
+#include <array>
+#include <ctime>
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -77,9 +79,32 @@ struct Setting {
 // The starting value of every input.
 void defaultsFor(const Shader& shader, std::vector<float>& flat);   // 4 floats per input
 
+// One cue activation's logical frame clock. It is owned by the playing
+// MediaEngine (or a dump), not a global cue-id map shared by decks. A redraw
+// of the same moment, even on another output or at a different desk size,
+// must see the same timing and date. TIME retains Deckboy's existing time origin.
+using Date = std::array<float, 4>;
+Date dateAt(std::time_t timestamp);
+struct FrameMoment {
+  double time = 0, delta = 0;
+  std::int64_t frame = 0;
+  Date date {};
+};
+class FrameClock {
+ public:
+  void reset();
+  FrameMoment sample(const std::string& cueId, std::uint64_t shaderId,
+                     double time, std::time_t timestamp);
+ private:
+  bool started_ = false;
+  std::string cueId_;
+  std::uint64_t shaderId_ = 0;
+  FrameMoment moment_;
+};
+
 // The uniform block's bytes for one moment. `value` holds four floats per
 // input, in the shader's order (already modulated by any LFO).
 void packUniforms(const Shader& shader, const std::vector<float>& value, double time, double delta,
-                  std::int64_t frame, int width, int height, std::vector<std::uint8_t>& out);
+                  std::int64_t frame, int width, int height, const Date& date, std::vector<std::uint8_t>& out);
 
 }  // namespace deckboy::isf

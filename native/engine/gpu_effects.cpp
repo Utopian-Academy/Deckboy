@@ -3499,10 +3499,10 @@ SDL_Texture* d3d11Isf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
   const int w = plan.width;
   const int h = plan.height;
   std::vector<std::uint8_t> fullBytes, deskBytes;
-  isf::packUniforms(*plan.shader, plan.isfValues, plan.isfTime, plan.isfDelta, plan.isfFrame, w, h, fullBytes);
+  isf::packUniforms(*plan.shader, plan.isfValues, plan.isfTime, plan.isfDelta, plan.isfFrame, w, h, plan.isfDate, fullBytes);
   if (plan.deskW >= 2 && plan.deskH >= 2) {
     isf::packUniforms(*plan.shader, plan.isfValues, plan.isfTime, plan.isfDelta, plan.isfFrame, plan.deskW,
-                      plan.deskH, deskBytes);
+                      plan.deskH, plan.isfDate, deskBytes);
   }
   D3DSlot& slot = g->d3dSlots[slotIndex];
   if (!makeBuf(g->device, slot.buf[ALT], w, h)) return nullptr;
@@ -3861,10 +3861,10 @@ SDL_Texture* sdlIsf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
   const int w = plan.width;
   const int h = plan.height;
   std::vector<std::uint8_t> fullBytes, deskBytes;
-  isf::packUniforms(*plan.shader, plan.isfValues, plan.isfTime, plan.isfDelta, plan.isfFrame, w, h, fullBytes);
+  isf::packUniforms(*plan.shader, plan.isfValues, plan.isfTime, plan.isfDelta, plan.isfFrame, w, h, plan.isfDate, fullBytes);
   if (plan.deskW >= 2 && plan.deskH >= 2) {
     isf::packUniforms(*plan.shader, plan.isfValues, plan.isfTime, plan.isfDelta, plan.isfFrame, plan.deskW,
-                      plan.deskH, deskBytes);
+                      plan.deskH, plan.isfDate, deskBytes);
   }
   GpuEffects::SdlSlot& slot = g->sdlSlots[slotIndex];
   auto makeTex = [&](int tw, int th) {

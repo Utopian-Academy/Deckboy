@@ -2,6 +2,9 @@
 // Copyright (C) 2026 Deckboy Contributors
 #include "engine/isf.hpp"
 #include "core/fs.hpp"
+#include <cmath>
+#include <cstring>
+#include <limits>
 #include <iostream>
 #include <fstream>
 #include <string>
@@ -55,6 +58,39 @@ int main(int argc, char** argv) {
   expect(isf::parseShader("/*{}*/" + main, "user.frag")->glsl.find("isf_shader_main();") != std::string::npos,
          "ISF header retains ISF in frag file");
   expect(!isf::parseShader("/*{malformed}*/" + toy, "user.frag")->problem.empty(), "bad ISF header is not disguised as Shadertoy");
+  isf::FrameClock clock, other;
+  const std::time_t stamp = 1798233600;
+  const auto first = clock.sample("shared-id", 1, 23.0, stamp);
+  const auto second = clock.sample("shared-id", 1, 23.016, stamp + 1);
+  const auto redraw = clock.sample("shared-id", 1, 23.016, stamp + 2);
+  const auto independent = other.sample("shared-id", 1, 23.016, stamp + 2);
+  expect(first.time == 23.0 && first.frame == 0 && first.delta == 0 && first.date == isf::dateAt(stamp),
+         "first frame has zero delta, stable DATE, and preserves existing TIME origin");
+  expect(second.frame == 1 && std::abs(second.delta - 0.016) < 1e-10,
+         "frame advances once at a new time");
+  expect(redraw.frame == second.frame && redraw.delta == second.delta && redraw.date == second.date,
+         "same logical moment repeats its timing and date, even after wall clock changes");
+  expect(independent.frame == 0 && independent.delta == 0, "different engines sharing cue id do not share clocks");
+  const auto rewind = clock.sample("shared-id", 1, 20.0, stamp + 3);
+  expect(rewind.frame == 0 && rewind.delta == 0 && rewind.time == 20.0, "rewind resets frame state");
+  clock.sample("shared-id", 1, 21.0, stamp + 3);
+  const auto reloaded = clock.sample("shared-id", 2, 22.0, stamp + 4);
+  expect(reloaded.frame == 0 && reloaded.delta == 0, "shader revision starts a new clock");
+  clock.sample("shared-id", 2, 23.0, stamp + 4);
+  expect(clock.sample("different-cue", 2, 24.0, stamp + 5).frame == 0, "cue change starts a new clock");
+  clock.sample("different-cue", 2, 25.0, stamp + 5);
+  clock.reset();
+  expect(clock.sample("different-cue", 2, 26.0, stamp + 5).frame == 0, "same cue re-take resets explicit activation");
+  clock.sample("different-cue", 2, std::numeric_limits<double>::quiet_NaN(), stamp);
+  expect(clock.sample("different-cue", 2, 27.0, stamp).frame == 0, "invalid time cannot poison later cue moments");
+  std::vector<std::uint8_t> full, desk;
+  isf::packUniforms(*raw, {}, second.time, second.delta, second.frame, 1920, 1080, second.date, full);
+  isf::packUniforms(*raw, {}, redraw.time, redraw.delta, redraw.frame, 640, 360, redraw.date, desk);
+  expect(full.size() >= 48 && desk.size() >= 48 && std::memcmp(full.data(), desk.data(), 16) == 0 &&
+         std::memcmp(full.data() + 32, desk.data() + 32, 16) == 0 &&
+         std::memcmp(full.data() + 32, second.date.data(), 16) == 0 &&
+         std::memcmp(full.data() + 16, desk.data() + 16, 8) != 0,
+         "full and desk uniforms carry identical timing/DATE and their own raster sizes");
   if (argc >= 2) {
     const dbfs::path large = dbfs::u8path(argv[1]);
     { std::ofstream out(large, std::ios::binary); out << std::string(1024 * 1024 + 1, ' '); }

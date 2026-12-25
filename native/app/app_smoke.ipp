@@ -6120,6 +6120,27 @@
           "channel.frag");
         expect(!isfns::compileShader(*unsupportedToy) && !unsupportedToy->problem.empty(),
                "a Shadertoy channel texture is not silently replaced");
+        // The same loaded shader on two independent engines, with a redraw
+        // before the next time and an explicit re-take. Test the actual source
+        // plan, not just the clock helper.
+        Cue clockCue;
+        clockCue.kind = CueKind::Pattern;
+        clockCue.id = "shader-clock-smoke";
+        clockCue.path = isfns::cuePathFor((shippedShaderFolder() / "deckboy_plasma.fs").string());
+        isfns::FrameClock firstClock, secondClock;
+        deckboy::gpu::SourcePlan firstPlan, nextPlan, redrawPlan, otherPlan, resetPlan;
+        const bool clockPlanned =
+          MediaEngine::planGpuSource(clockCue, 10.0, 1920, 1080, firstPlan, &firstClock) &&
+          MediaEngine::planGpuSource(clockCue, 10.25, 1920, 1080, nextPlan, &firstClock) &&
+          MediaEngine::planGpuSource(clockCue, 10.25, 640, 360, redrawPlan, &firstClock) &&
+          MediaEngine::planGpuSource(clockCue, 10.25, 1920, 1080, otherPlan, &secondClock);
+        firstClock.reset();
+        const bool clockRetaken = MediaEngine::planGpuSource(clockCue, 11.0, 1920, 1080, resetPlan, &firstClock);
+        expect(clockPlanned && clockRetaken && firstPlan.isfTime == 10.0 && firstPlan.isfFrame == 0 &&
+               nextPlan.isfFrame == 1 && nextPlan.isfDelta == 0.25 && redrawPlan.isfFrame == nextPlan.isfFrame &&
+               redrawPlan.isfDelta == nextPlan.isfDelta && redrawPlan.isfDate == nextPlan.isfDate &&
+               otherPlan.isfFrame == 0 && resetPlan.isfFrame == 0,
+               "shader source plans pin frame/date across redraws and independent activations");
         const auto image = isfns::parseShader(
           "/*{ \"INPUTS\": [ { \"NAME\": \"inputImage\", \"TYPE\": \"image\" } ] }*/\nvoid main() { gl_FragColor = IMG_THIS_PIXEL(inputImage); }\n",
           "image.fs");
@@ -6142,7 +6163,7 @@
         std::vector<float> values;
         isfns::defaultsFor(*solid, values);
         std::vector<std::uint8_t> block;
-        isfns::packUniforms(*solid, values, 1.5, 0.016, 7, 640, 360, block);
+        isfns::packUniforms(*solid, values, 1.5, 0.016, 7, 640, 360, isfns::Date {2026, 12, 25, 0}, block);
         float timeBack = 0.0f;
         std::memcpy(&timeBack, block.data(), 4);
         std::int32_t onBack = 0;

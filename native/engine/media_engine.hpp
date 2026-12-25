@@ -70,6 +70,7 @@
 #include "core/code_source.hpp"
 #include "core/types.hpp"
 #include "engine/scratch_deck.hpp"
+#include "engine/isf.hpp"
 
 namespace deckboy::gpu { struct TransitionPlan; struct SourcePlan; }
 #if DECKBOY_INPROC_DECODE
@@ -135,7 +136,10 @@ class MediaEngine {
   // when every live output can draw them (the app asks each tick, as for the
   // effects): rebuildPatternFrame then makes a small picture for the desk and
   // a plan the outputs draw at full size (DecodedFrame::gpuSource).
-  void setSourcesOnGpu(bool on) { sourcesOnGpu_ = on; }
+  void setSourcesOnGpu(bool on) {
+    if (sourcesOnGpu_ && !on) isfClock_.reset();
+    sourcesOnGpu_ = on;
+  }
   bool sourcesOnGpu() const { return sourcesOnGpu_; }
   static bool patternMadeOnGpu(const std::string& patternPath);
   // The same for one cue, which also knows its settings: a Swirl is made on
@@ -145,7 +149,7 @@ class MediaEngine {
   // runs, for a picture `width` x `height`. False for a source with no GPU
   // version.
   static bool planGpuSource(const Cue& cue, double animTime, int width, int height,
-                            deckboy::gpu::SourcePlan& plan);
+                            deckboy::gpu::SourcePlan& plan, deckboy::isf::FrameClock* isfClock = nullptr);
   // A Neon Drift cue's own files (its picture, logo and models) start loading
   // in the background the first time they are drawn; this waits, up to
   // timeoutMs, until every one has loaded or failed (a dump and a test, which
@@ -2509,6 +2513,7 @@ private:
   // keep time here.
   double drawClock_ = 0.0;
   double drawClockWall_ = -1.0;
+  deckboy::isf::FrameClock isfClock_;  // owned by this cue activation
   double lastPatternRebuildSeconds_ = -1.0;  // animated-pattern rebuild throttle (30 fps; a slow source 9)
   // Persistent workers for the synth's row loops. Creating a pool per frame
   // is what ran the machine out of committed memory: 31 threads a rebuild on
