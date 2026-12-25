@@ -102,6 +102,50 @@ int main() {
     expect(other->ok() && old->description == "old" && !tiny.begin("a", "old").cachedShader(),
            "older stamp cannot resurrect even after newer cache entry was evicted");
   }
+  {
+    ShaderCache tiny(128, 2);
+    auto a = tiny.begin("plain-a", "1");
+    tiny.finish(a, make("a"));
+    auto b = tiny.begin("plain-b", "1");
+    auto active = tiny.finish(b, make("b"));
+    auto c = tiny.begin("plain-c", "1");
+    auto latest = tiny.finish(c, make("c"));
+    expect(!tiny.begin("plain-a", "1").cachedShader() && tiny.begin("plain-b", "1").cachedShader() == active &&
+           tiny.begin("plain-c", "1").cachedShader() == latest, "plain compiled shader cache evicts idle entries by count");
+  }
+  {
+    ShaderCache tiny(4, 8);
+    auto a = tiny.begin("replace", "1");
+    tiny.finish(a, make("old", 4));
+    auto revised = tiny.begin("replace", "2");
+    auto current = tiny.finish(revised, make("new", 2));
+    auto b = tiny.begin("another", "1");
+    auto another = tiny.finish(b, make("another", 2));
+    expect(tiny.begin("replace", "2").cachedShader() == current && tiny.begin("another", "1").cachedShader() == another,
+           "replacing an image shader subtracts prior cache bytes");
+    tiny.forget("another");
+    another.reset();
+    auto c = tiny.begin("next", "1");
+    auto next = tiny.finish(c, make("next", 2));
+    expect(tiny.begin("replace", "2").cachedShader() == current && tiny.begin("next", "1").cachedShader() == next,
+           "forget and replacement account only retained cache bytes");
+  }
+  {
+    struct Program { std::uint64_t used; };
+    std::map<std::uint64_t, Program> programs {{1,{1}}, {2,{2}}, {3,{3}}, {4,{4}}};
+    std::vector<std::uint64_t> released;
+    auto active = [](std::uint64_t id) { return id == 1 || id == 3; };
+    isf::detail::trimInactivePrograms(programs, 4, active, [&](const Program& p) { released.push_back(p.used); }, 2);
+    expect(programs.size() == 3 && programs.count(1) && programs.count(3) && programs.count(4) &&
+           released == std::vector<std::uint64_t> {2}, "program LRU never evicts active or in-flight newly selected program");
+    isf::detail::trimInactivePrograms(programs, 0, [](std::uint64_t id) {return id == 3;},
+                                     [&](const Program& p) { released.push_back(p.used); }, 2);
+    expect(programs.size() == 2 && programs.count(3) && programs.count(4) &&
+           released == std::vector<std::uint64_t>({2,1}), "released slot permits oldest inactive program eviction once");
+    isf::detail::trimInactivePrograms(programs, 0, [](std::uint64_t) {return true;},
+                                     [&](const Program& p) { released.push_back(p.used); }, 1);
+    expect(programs.size() == 2 && released.size() == 2, "simultaneously active programs may exceed idle cap without churn");
+  }
   std::cout << checks - fails << '/' << checks << " cache checks passed\n";
   return fails ? 1 : 0;
 }

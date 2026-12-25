@@ -18,7 +18,8 @@ class ShaderCache {
     std::size_t imageBytes = 0;
   };
  public:
-  explicit ShaderCache(std::size_t imageBudget = 128u * 1024u * 1024u) : imageBudget_(imageBudget) {}
+  explicit ShaderCache(std::size_t imageBudget = 128u * 1024u * 1024u, std::size_t maxEntries = 64)
+    : imageBudget_(imageBudget), maxEntries_(maxEntries) {}
   ShaderCache(const ShaderCache&) = delete;
   ShaderCache& operator=(const ShaderCache&) = delete;
   // C++17 guaranteed return-value elision: tickets cannot be copied or moved,
@@ -80,7 +81,10 @@ class ShaderCache {
           (it == entries_.end() || sameStamp || it->second.order <= ticket.order_)) {
         // A different newer stamp already committed by another load must
         // not be replaced by the older slow compile finishing afterwards.
-        entries_[ticket.path_] = {ticket.stamp_, shader, ++used_, ticket.order_, imageBytes(*shader)};
+        const std::size_t previousBytes = it == entries_.end() ? 0 : it->second.imageBytes;
+        const std::size_t bytes = imageBytes(*shader);
+        entries_.insert_or_assign(ticket.path_, Entry {ticket.stamp_, shader, ++used_, ticket.order_, bytes});
+        imageBytes_ = imageBytes_ - previousBytes + bytes;
         if (ticket.pending_->published < ticket.order_) ticket.pending_->published = ticket.order_;
       }
     }
@@ -91,13 +95,17 @@ class ShaderCache {
 
   void forget(const std::string& path) {
     std::lock_guard<std::mutex> hold(lock_);
-    entries_.erase(path);
+    if (auto it = entries_.find(path); it != entries_.end()) {
+      imageBytes_ -= it->second.imageBytes;
+      entries_.erase(it);
+    }
     pending_.erase(path);
   }
   void clear() {
     std::lock_guard<std::mutex> hold(lock_);
     entries_.clear();
     pending_.clear();
+    imageBytes_ = 0;
   }
 
  private:
@@ -105,7 +113,8 @@ class ShaderCache {
   std::map<std::string, Entry> entries_;
   std::map<std::string, std::shared_ptr<Pending>> pending_;
   std::uint64_t nextId_ = 1, used_ = 0, order_ = 0;
-  std::size_t imageBudget_;
+  std::size_t imageBudget_, maxEntries_;
+  std::size_t imageBytes_ = 0;
 
   void releaseLocked(Ticket& ticket) {
     if (ticket.owner_ != this || !ticket.pending_) return;
@@ -124,19 +133,38 @@ class ShaderCache {
     return result;
   }
   void trimLocked() {
-    std::size_t total = 0;
-    for (const auto& kv : entries_) total += kv.second.imageBytes;
-    while (total > imageBudget_) {
+    // O(1) on an ordinary cache hit: only walk entries if an idle cache
+    // resource budget is actually exceeded. Live frames remain pinned.
+    while (imageBytes_ > imageBudget_ || entries_.size() > maxEntries_) {
+      const bool countExceeded = entries_.size() > maxEntries_;
       auto oldest = entries_.end();
       for (auto it = entries_.begin(); it != entries_.end(); ++it) {
-        // An on-air frame must keep its exact asset/program revision.
-        if (it->second.imageBytes && it->second.shader.use_count() == 1 &&
+        if ((countExceeded || it->second.imageBytes) && it->second.shader.use_count() == 1 &&
             (oldest == entries_.end() || it->second.used < oldest->second.used)) oldest = it;
       }
       if (oldest == entries_.end()) break;
-      total -= oldest->second.imageBytes;
+      imageBytes_ -= oldest->second.imageBytes;
       entries_.erase(oldest);
     }
   }
 };
+// Device-side compiled programs own native pipelines and constant buffers.
+// Caller marks active slots, and releases only the selected inactive program.
+// Called on new revisions or a slot release, not every shader dispatch.
+inline constexpr std::size_t kProgramCacheLimit = 32;
+template<class Programs, class IsActive, class Release>
+void trimInactivePrograms(Programs& programs, std::uint64_t keep, IsActive active, Release release,
+                          std::size_t limit = kProgramCacheLimit) {
+  while (programs.size() > limit) {
+    auto oldest = programs.end();
+    for (auto it = programs.begin(); it != programs.end(); ++it) {
+      if (it->first == keep || active(it->first)) continue;
+      if (oldest == programs.end() || it->second.used < oldest->second.used) oldest = it;
+    }
+    if (oldest == programs.end()) break;  // active slots can exceed the idle limit
+    release(oldest->second);
+    programs.erase(oldest);
+  }
+}
+
 }  // namespace deckboy::isf::detail

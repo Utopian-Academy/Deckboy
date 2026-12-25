@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed: inactive shader revisions no longer accumulate indefinitely in the CPU compiler cache or native graphics program caches. Keep the active slots, retire least recently used inactive revisions past the cache limits, and leave the ordinary per-frame cache hit allocation-free.
+
 - Fixed: overlapping shader loads and explicit shader reload/LOAD no longer publish stale assets or assign multiple IDs to the same revision. A slow older load may finish its own already-planned frame but cannot replace a newer cached shader, reset another deck's clock, or revive an evicted revision.
 
 - New: single-pass ISF shader cues can sample up to four file-local `IMPORTED` PNG/JPEG still images using the standard image helpers. Imports are limited to 2048 × 2048 and 16 MiB per file, and 256 MiB of imported textures per graphics device; local assets are refreshed on explicit Shader LOAD. Parent/absolute/network paths, live image inputs and persistent buffers are not supported by this first texture implementation.

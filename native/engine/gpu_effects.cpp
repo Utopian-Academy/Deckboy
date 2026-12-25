@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Deckboy Contributors
 #include "gpu_effects.hpp"
+#include "isf_cache.hpp"
 
 #include <algorithm>
 #include <memory>
@@ -1039,6 +1040,7 @@ struct IsfD3D {
   ID3D11Buffer* constants = nullptr;
   UINT bytes = 0;
   std::string problem;
+  std::uint64_t used = 0;
 };
 
 struct D3DBuf {
@@ -1163,6 +1165,7 @@ struct GpuEffects {
   std::map<int, SDL_Texture*> trackerTiles;
   std::map<int, deckboy::music::PictureMemory> trackerMemory;
   std::uint64_t trackerClock = 0;
+  std::uint64_t isfProgramUse = 0;
 #ifdef _WIN32
   ID3D11Device* device = nullptr;
   ID3D11DeviceContext* context = nullptr;
@@ -1179,9 +1182,13 @@ struct GpuEffects {
 #if SDL_VERSION_ATLEAST(3, 4, 0)
   SDL_GPUDevice* gpu = nullptr;
   SDL_GPUComputePipeline* pipelines[E_COUNT] = {};
-  // A shader cue's pipelines by shader id (null: it did not build; see isfProblems).
-  std::map<std::uint64_t, SDL_GPUComputePipeline*> isfPipes;
-  std::map<std::uint64_t, std::string> isfProblems;
+  // Program and any failure diagnostic have the same cache lifetime.
+  struct IsfSdlProgram {
+    SDL_GPUComputePipeline* pipeline = nullptr;
+    std::string problem;
+    std::uint64_t used = 0;
+  };
+  std::map<std::uint64_t, IsfSdlProgram> isfPipes;
   SDL_GPUSampler* sampler = nullptr;
   SDL_GPUSampler* isfSampler = nullptr;
   struct SdlSlot : SlotBase {
@@ -1256,14 +1263,39 @@ static std::size_t isfImageBytes(const isf::Shader& sh) {
   return total;
 }
 #endif
+#ifdef _WIN32
+static void trimD3dIsfPrograms(GpuEffects* g, std::uint64_t keep = 0) {
+  isf::detail::trimInactivePrograms(g->isfD3d, keep, [&](std::uint64_t id) {
+    return std::any_of(g->d3dSlots.begin(), g->d3dSlots.end(), [&](const auto& s) { return s.second.isfImportId == id; });
+  }, [](IsfD3D& program) {
+    releaseCom(program.shader);
+    releaseCom(program.constants);
+  });
+}
+#endif
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+static void trimSdlIsfPrograms(GpuEffects* g, std::uint64_t keep = 0) {
+  isf::detail::trimInactivePrograms(g->isfPipes, keep, [&](std::uint64_t id) {
+    return std::any_of(g->sdlSlots.begin(), g->sdlSlots.end(), [&](const auto& s) { return s.second.isfImportId == id; });
+  }, [&](GpuEffects::IsfSdlProgram& program) {
+    if (program.pipeline) SDL_ReleaseGPUComputePipeline(g->gpu, program.pipeline);
+  });
+}
+#endif
 static void dropIsfSlot(GpuEffects* g, int slot) {
   if (!g) return;
   (void)slot;
 #ifdef _WIN32
-  if (auto it = g->d3dSlots.find(slot); it != g->d3dSlots.end()) dropD3dIsfImports(it->second);
+  if (auto it = g->d3dSlots.find(slot); it != g->d3dSlots.end() && it->second.isfImportId) {
+    dropD3dIsfImports(it->second);
+    trimD3dIsfPrograms(g);
+  }
 #endif
 #if SDL_VERSION_ATLEAST(3, 4, 0)
-  if (auto it = g->sdlSlots.find(slot); it != g->sdlSlots.end()) dropSdlIsfImports(g, it->second);
+  if (auto it = g->sdlSlots.find(slot); it != g->sdlSlots.end() && it->second.isfImportId) {
+    dropSdlIsfImports(g, it->second);
+    trimSdlIsfPrograms(g);
+  }
 #endif
 }
 
@@ -1833,7 +1865,7 @@ void sdlDestroy(GpuEffects* g) {
   g->sdlSlots.clear();
   for (auto& [id, p] : g->isfPipes) {
     (void) id;
-    if (p) SDL_ReleaseGPUComputePipeline(g->gpu, p);
+    if (p.pipeline) SDL_ReleaseGPUComputePipeline(g->gpu, p.pipeline);
   }
   g->isfPipes.clear();
   for (auto*& p : g->pipelines) {
@@ -3525,8 +3557,11 @@ SDL_Texture* d3d11Source(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
 // A shader cue (ISF): its compute shader, from the HLSL SPIRV-Cross wrote,
 // built once per device and kept by the shader's id.
 IsfD3D& d3d11IsfProgram(GpuEffects* g, const isf::Shader& sh) {
-  IsfD3D& p = g->isfD3d[sh.id];
-  if (p.shader || !p.problem.empty()) return p;
+  const auto [it, inserted] = g->isfD3d.try_emplace(sh.id);
+  IsfD3D& p = it->second;
+  p.used = ++g->isfProgramUse;
+  if (!inserted) return p;
+  trimD3dIsfPrograms(g, sh.id);
   std::string error;
   const std::vector<char> code = d3d11CompileText(sh.hlsl, "main", error);
   if (code.empty()) {
@@ -3607,10 +3642,13 @@ SDL_Texture* d3d11Isf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
                       plan.deskH, plan.isfDate, deskBytes);
   }
   D3DSlot& slot = g->d3dSlots[slotIndex];
+  const bool switching = slot.isfImportId != plan.shader->id;
   if (!d3d11IsfImages(g, slot, *plan.shader)) {
+    if (switching) trimD3dIsfPrograms(g, plan.shader->id);
     prog.problem = "Direct3D 11 could not upload an imported image (device or 256 MiB texture budget)";
     return nullptr;
   }
+  if (switching) trimD3dIsfPrograms(g, plan.shader->id);
   prog.problem.clear();
   std::array<ID3D11ShaderResourceView*, isf::kMaxImportedImages> images {};
   std::array<ID3D11SamplerState*, isf::kMaxImportedImages> samplers {};
@@ -3943,10 +3981,13 @@ SDL_Texture* sdlSource(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
 }
 // A shader cue's pipeline on SDL_GPU: MSL on Metal, SPIR-V on Vulkan. Direct3D
 // 12 would need DXIL, which is not made at run time (ISF v1 skips it).
-SDL_GPUComputePipeline* sdlIsfPipeline(GpuEffects* g, const isf::Shader& sh) {
-  auto found = g->isfPipes.find(sh.id);
-  if (found != g->isfPipes.end()) return found->second;
-  SDL_GPUComputePipeline*& slotPipe = g->isfPipes[sh.id];
+GpuEffects::IsfSdlProgram& sdlIsfPipeline(GpuEffects* g, const isf::Shader& sh) {
+  const auto [it, inserted] = g->isfPipes.try_emplace(sh.id);
+  auto& program = it->second;
+  program.used = ++g->isfProgramUse;
+  if (!inserted) return program;
+  trimSdlIsfPrograms(g, sh.id);
+  auto& slotPipe = program.pipeline;
   const SDL_GPUShaderFormat formats = SDL_GetGPUShaderFormats(g->gpu);
   SDL_GPUComputePipelineCreateInfo info {};
   if ((formats & SDL_GPU_SHADERFORMAT_MSL) != 0) {
@@ -3960,9 +4001,9 @@ SDL_GPUComputePipeline* sdlIsfPipeline(GpuEffects* g, const isf::Shader& sh) {
     info.code_size = sh.spirv.size() * sizeof(std::uint32_t);
     info.entrypoint = "main";
   } else {
-    g->isfProblems[sh.id] =
+    program.problem =
       "this graphics device (Direct3D 12) needs DXIL, which shaders do not make yet: use a Direct3D 11 output";
-    return slotPipe;
+    return program;
   }
   info.num_samplers = static_cast<Uint32>(sh.imported.size());
   info.num_readwrite_storage_textures = 1;
@@ -3972,10 +4013,10 @@ SDL_GPUComputePipeline* sdlIsfPipeline(GpuEffects* g, const isf::Shader& sh) {
   info.threadcount_z = 1;
   slotPipe = SDL_CreateGPUComputePipeline(g->gpu, &info);
   if (!slotPipe) {
-    g->isfProblems[sh.id] = std::string("the graphics device would not build it: ") + SDL_GetError();
-    std::cerr << "gpu-isf: " << sh.path << ": " << g->isfProblems[sh.id] << std::endl;
+    program.problem = std::string("the graphics device would not build it: ") + SDL_GetError();
+    std::cerr << "gpu-isf: " << sh.path << ": " << program.problem << std::endl;
   }
-  return slotPipe;
+  return program;
 }
 
 bool sdlIsfImages(GpuEffects* g, GpuEffects::SdlSlot& slot, const isf::Shader& sh) {
@@ -4047,8 +4088,8 @@ bool sdlIsfImages(GpuEffects* g, GpuEffects::SdlSlot& slot, const isf::Shader& s
 
 SDL_Texture* sdlIsf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
   if (!plan.shader || !plan.shader->ok()) return nullptr;
-  SDL_GPUComputePipeline* pipe = sdlIsfPipeline(g, *plan.shader);
-  if (!pipe) return nullptr;
+  auto& prog = sdlIsfPipeline(g, *plan.shader);
+  if (!prog.pipeline) return nullptr;
   const int w = plan.width;
   const int h = plan.height;
   std::vector<std::uint8_t> fullBytes, deskBytes;
@@ -4058,11 +4099,14 @@ SDL_Texture* sdlIsf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
                       plan.deskH, plan.isfDate, deskBytes);
   }
   GpuEffects::SdlSlot& slot = g->sdlSlots[slotIndex];
+  const bool switching = slot.isfImportId != plan.shader->id;
   if (!sdlIsfImages(g, slot, *plan.shader)) {
-    g->isfProblems[plan.shader->id] = std::string("could not upload an imported image (device or 256 MiB texture budget): ") + SDL_GetError();
+    if (switching) trimSdlIsfPrograms(g, plan.shader->id);
+    prog.problem = std::string("could not upload an imported image (device or 256 MiB texture budget): ") + SDL_GetError();
     return nullptr;
   }
-  g->isfProblems.erase(plan.shader->id);
+  if (switching) trimSdlIsfPrograms(g, plan.shader->id);
+  prog.problem.clear();
   std::array<SDL_GPUTextureSamplerBinding, isf::kMaxImportedImages> images {};
   for (std::size_t i = 0; i < slot.isfImports.size(); ++i) images[i] = {slot.isfImports[i], g->isfSampler};
   const Uint32 imageCount = static_cast<Uint32>(slot.isfImports.size());
@@ -4096,7 +4140,7 @@ SDL_Texture* sdlIsf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
     out.texture = target;
     out.cycle = false;
     SDL_GPUComputePass* cp = SDL_BeginGPUComputePass(cmd, &out, 1, nullptr, 0);
-    SDL_BindGPUComputePipeline(cp, pipe);
+    SDL_BindGPUComputePipeline(cp, prog.pipeline);
     if (imageCount) SDL_BindGPUComputeSamplers(cp, 0, images.data(), imageCount);
     SDL_PushGPUComputeUniformData(cmd, 0, bytes.data(), static_cast<Uint32>(bytes.size()));
     SDL_DispatchGPUCompute(cp, static_cast<Uint32>((dw + 7) / 8), static_cast<Uint32>((dh + 7) / 8), 1);
@@ -4182,8 +4226,8 @@ std::string gpuIsfProblem(const GpuEffects* g, const isf::Shader& sh) {
 #endif
 #if SDL_VERSION_ATLEAST(3, 4, 0)
   if (g->gpu) {
-    auto it = g->isfProblems.find(sh.id);
-    return it == g->isfProblems.end() ? std::string() : it->second;
+    auto it = g->isfPipes.find(sh.id);
+    return it == g->isfPipes.end() ? std::string() : it->second.problem;
   }
 #endif
   return {};
