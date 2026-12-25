@@ -3792,6 +3792,55 @@
     }
   }
 
+  // Opt-in inspection only. This shows why the name-first resolver would
+  // pick a particular screen; it never rehomes, enables or recreates one.
+  std::string displayIdentityReport() const {
+    std::vector<std::string> names;
+    const int count = deckboyGetNumVideoDisplays();
+    for (int i = 0; i < count; ++i) {
+      const char* name = deckboyGetDisplayName(i);
+      names.emplace_back(name ? name : "");
+    }
+    auto clean = [](std::string value) {
+      std::replace(value.begin(), value.end(), '\n', ' ');
+      std::replace(value.begin(), value.end(), '\r', ' ');
+      return value;
+    };
+    std::ostringstream o;
+    o << "displays=" << names.size() << " (name check only; no physical ID)";
+    int inspected = 0, warnings = 0;
+    for (std::size_t i = 0; i < project_.outputs.size(); ++i) {
+      const OutputTarget& output = project_.outputs[i];
+      if (normalizeOutputType(output.outputType) != "window" || output.noScreen) continue;
+      const auto result = deckboy::display_identity::assess(output.displayName, output.displayIndex, names);
+      ++inspected;
+      if (result.state != deckboy::display_identity::State::Match) ++warnings;
+      o << " | output " << i + 1 << " " << clean(output.name)
+        << (output.enabled ? " [enabled]" : " [disabled]")
+        << " " << deckboy::display_identity::token(result.state)
+        << " wanted=\"" << clean(output.displayName) << "\" saved=" << output.displayIndex + 1;
+      if (result.resolvedIndex >= 0) {
+        o << " resolves=" << result.resolvedIndex + 1 << " \""
+          << clean(names[static_cast<std::size_t>(result.resolvedIndex)]) << "\"";
+        SDL_Rect bounds{};
+        if (deckboyGetDisplayBounds(result.resolvedIndex, &bounds))
+          o << " bounds=" << bounds.x << "," << bounds.y << "," << bounds.w << "," << bounds.h;
+      }
+      if (result.state == deckboy::display_identity::State::Ambiguous) {
+        o << " matching_names=" << result.matches << " indices=";
+        bool first = true;
+        for (std::size_t n = 0; n < names.size(); ++n) {
+          if (names[n] != output.displayName) continue;
+          if (!first) o << ",";
+          o << n + 1;
+          first = false;
+        }
+      }
+    }
+    o << " | inspected=" << inspected << " warnings=" << warnings;
+    return o.str();
+  }
+
   int resolveOutputDisplayIndex(const OutputTarget& output, int displayCount) const {
     if (displayCount <= 0) {
       return 0;
