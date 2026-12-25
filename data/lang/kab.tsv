@@ -4247,6 +4247,7 @@ Space under it, as a fraction of the frame, 0-0.8	Tallunt ddaw-as, d amur n tugn
 0 rgb, 1 rainbow, 2 floyd, 3 warm, 4 cool, 5 green	0 rgb, 1 arc-en-ciel, 2 floyd, 3 aḥmayan, 4 asemmaḍ, 5 azegzaw
 Edge out (+) or in (-), % of the height, -25 to 25	Iri ɣer berra (+) neɣ s daxel (-), % n teɣzi, -25 ar 25
 SCREENS STAGE: STATUS, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, SET <what> <value> neɣ APPLY
+SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> neɣ APPLY
 0 zone, 1 twin, 2 flow, 3 saddle, 4 ripple, 5 shear	0 tamnaḍt, 1 akniw, 2 azzel, 3 tabarda, 4 tamwajt, 5 azlag
 Seconds before it leaves by itself; 0 waits for OUT	Tasinin uqbel ad yeffeɣ iman-is; 0 yettraǧu OUT
 0-100%: how far each panel tilts from the one before	0-100%: acḥal teẓẓel yal tafelwit ɣef tin yezrin

@@ -4537,6 +4537,7 @@ Space under it, as a fraction of the frame, 0-0.8	Espacio bou di dje, como fracc
 0 rgb, 1 rainbow, 2 floyd, 3 warm, 4 cool, 5 green	0 rgb, 1 arco iris, 2 floyd, 3 cayente, 4 friu, 5 berde
 Edge out (+) or in (-), % of the height, -25 to 25	Rand pafo (+) of paden (-), % di haltura, -25 te 25
 SCREENS STAGE: STATUS, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, SET <what> <value> of APPLY
+SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> of APPLY
 0 zone, 1 twin, 2 flow, 3 saddle, 4 ripple, 5 shear	0 zona, 1 dobel, 2 flujo, 3 siya, 4 ola, 5 sesga
 Seconds before it leaves by itself; 0 waits for OUT	Seconde prome cu e sali su so; 0 ta warda OUT
 0-100%: how far each panel tilts from the one before	0-100%: con leu cada panel ta inclina di esun anterior

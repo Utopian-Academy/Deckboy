@@ -4114,6 +4114,7 @@ Space under it, as a fraction of the frame, 0-0.8	ຊ່ອງວ່າງລຸ
 0 rgb, 1 rainbow, 2 floyd, 3 warm, 4 cool, 5 green	0 rgb, 1 ຮຸ້ງ, 2 floyd, 3 ອຸ່ນ, 4 ເຢັນ, 5 ຂຽວ
 Edge out (+) or in (-), % of the height, -25 to 25	ຂອບອອກ (+) ຫຼື ເຂົ້າ (-), % ຂອງຄວາມສູງ, -25 ຫາ 25
 SCREENS STAGE: STATUS, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, SET <what> <value> ຫຼື APPLY
+SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> ຫຼື APPLY
 0 zone, 1 twin, 2 flow, 3 saddle, 4 ripple, 5 shear	0 ເຂດ, 1 ຄູ່, 2 ໄຫຼ, 3 ອານ, 4 ຄື້ນ, 5 ບິດສະຫຼຽງ
 Seconds before it leaves by itself; 0 waits for OUT	ວິນາທີກ່ອນອອກເອງ; 0 ລໍຖ້າ OUT
 0-100%: how far each panel tilts from the one before	0-100%: ມຸມອຽງແຕ່ລະແຜ່ນຈາກແຜ່ນກ່ອນ

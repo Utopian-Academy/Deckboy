@@ -4545,6 +4545,7 @@ Space under it, as a fraction of the frame, 0-0.8	Platz darunter als Bruchteil d
 0 rgb, 1 rainbow, 2 floyd, 3 warm, 4 cool, 5 green	0 rgb, 1 Regenbogen, 2 Floyd, 3 warm, 4 kühl, 5 grün
 Edge out (+) or in (-), % of the height, -25 to 25	Rand nach außen (+) oder innen (-), % der Höhe, -25 bis 25
 SCREENS STAGE: STATUS, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, SET <what> <value> oder APPLY
+SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> oder APPLY
 0 zone, 1 twin, 2 flow, 3 saddle, 4 ripple, 5 shear	0 Zone, 1 Zwilling, 2 Fluss, 3 Sattel, 4 Wellen, 5 Scherung
 Seconds before it leaves by itself; 0 waits for OUT	Sekunden bis zum automatischen Abgang; 0 wartet auf OUT
 0-100%: how far each panel tilts from the one before	0-100%: Neigung jedes Paneels gegenüber dem vorigen

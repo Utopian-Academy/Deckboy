@@ -4140,6 +4140,7 @@ Space under it, as a fraction of the frame, 0-0.8	Wā ma lalo, he māhele o ke k
 0 rgb, 1 rainbow, 2 floyd, 3 warm, 4 cool, 5 green	0 rgb, 1 ānuenue, 2 floyd, 3 mehana, 4 anuanu, 5 ʻōmaʻomaʻo
 Edge out (+) or in (-), % of the height, -25 to 25	Kaʻe i waho (+) a i loko (-), % o ke kiʻekiʻe, -25 a 25
 SCREENS STAGE: STATUS, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, SET <what> <value> a i ʻole APPLY
+SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> a i ʻole APPLY
 0 zone, 1 twin, 2 flow, 3 saddle, 4 ripple, 5 shear	0 ʻāpana, 1 māhoe, 2 kahe, 3 noho lio, 4 ʻale, 5 ʻālapa
 Seconds before it leaves by itself; 0 waits for OUT	Kekona ma mua o ka puka iho; kali ʻo 0 iā OUT
 0-100%: how far each panel tilts from the one before	0-100%: kihi o kēlā papa mai ka mua

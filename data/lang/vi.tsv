@@ -4529,6 +4529,7 @@ Space under it, as a fraction of the frame, 0-0.8	Khoảng dưới, theo phần 
 0 rgb, 1 rainbow, 2 floyd, 3 warm, 4 cool, 5 green	0 rgb, 1 cầu vồng, 2 floyd, 3 ấm, 4 lạnh, 5 lục
 Edge out (+) or in (-), % of the height, -25 to 25	Viền ra (+) hoặc vào (-), % chiều cao, -25 đến 25
 SCREENS STAGE: STATUS, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, SET <what> <value> hoặc APPLY
+SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> hoặc APPLY
 0 zone, 1 twin, 2 flow, 3 saddle, 4 ripple, 5 shear	0 vùng, 1 đôi, 2 dòng chảy, 3 yên ngựa, 4 gợn, 5 trượt
 Seconds before it leaves by itself; 0 waits for OUT	Giây trước khi tự rời; 0 chờ OUT
 0-100%: how far each panel tilts from the one before	0-100%: độ nghiêng mỗi tấm so với tấm trước

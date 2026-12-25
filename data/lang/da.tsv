@@ -4526,6 +4526,7 @@ Space under it, as a fraction of the frame, 0-0.8	Plads nedenunder som andel af 
 0 rgb, 1 rainbow, 2 floyd, 3 warm, 4 cool, 5 green	0 rgb, 1 regnbue, 2 floyd, 3 varm, 4 kold, 5 grøn
 Edge out (+) or in (-), % of the height, -25 to 25	Kant ud (+) eller ind (-), % af højden, -25 til 25
 SCREENS STAGE: STATUS, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, SET <what> <value> eller APPLY
+SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> eller APPLY
 0 zone, 1 twin, 2 flow, 3 saddle, 4 ripple, 5 shear	0 zone, 1 tvilling, 2 strøm, 3 saddel, 4 bølge, 5 forskydning
 Seconds before it leaves by itself; 0 waits for OUT	Sekunder før det forlader selv; 0 venter på OUT
 0-100%: how far each panel tilts from the one before	0-100%: hvert panels hældning i forhold til det forrige
