@@ -6232,3 +6232,29 @@ do GO, BACK or TAKE. Remote: `PADS`.
 A cue with layer styles shows them on Pocket and on its HDMI screen. Pocket's
 language list has the desk's cyphers: ROT13, Atbash, 1337, Morse, Alienese II
 and Backwards.
+
+### Network operator lock (session only)
+
+From the Deckboy desk's command line (press `:`) or Companion on **this
+computer**, enter `SHOWLOCK ON`. While on, already-authorized remote control
+peers can operate transport, select/take cues, arm standby, operate the tracker,
+set playback levels/seek/crossfade, record, blackout and panic. Known text
+commands are allowed by exact shape; edits, configuration, arbitrary macros
+(DASH/SEQ), script commands and unrecognized commands are refused. Configured
+sync followers may still join/leave; changing the sync leader or takeover
+settings requires the desk. The
+ordinary TCP `STATUS` / `STATUS JSON` still reports `showlock` /
+`networkOperatorLock`; the existing authenticated phone-state JSON also includes
+`networkOperatorLock`. `SHOWLOCK STATUS` reports the state over TCP explicitly.
+
+Recover or disable it from the desk's command line with `SHOWLOCK OFF`.
+It starts **off** on every app launch, is not part of a show file, and does not
+replace the existing trust, Companion passphrase or phone pairing checks.
+The desk and loopback clients remain fully editable. It is not a screen lock,
+a firewall, or a lock on authored show behaviour: physical MIDI, configured
+hardware triggers and local cue/automatic show automation remain active.
+Network-origin mapped OSC commands and delayed sequences are checked when
+they execute, not only when queued. Remote vMix/HyperDeck transport adapters
+also obey the allowlist. Output routing, test cards, and timeline timecode
+changes require the desk while locked. Check your control surfaces in
+rehearsal before enabling it on air.

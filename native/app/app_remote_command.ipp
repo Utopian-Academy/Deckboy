@@ -241,12 +241,32 @@
                                  (words.empty() ? std::string() : toUpper(words[0])));
       return;
     }
+    const bool operatorPeer = remoteCallerIsNetwork_ || remoteOperatorPeer_;
+    if (deckboy::operator_lock::denied(networkOperatorLock_.load(), operatorPeer, rawCommand)) {
+      failRemoteCommand("network operator lock is on");
+      return;
+    }
     auto parts = splitWhitespace(rawCommand);
     if (parts.empty()) {
       return;
     }
 
     std::string command = toUpper(parts[0]);
+    if (command == "SHOWLOCK") {
+      const auto action = parts.size() == 2 ? toUpper(parts[1]) : std::string();
+      if (parts.size() == 1 || action == "STATUS") {
+        remoteCommandDetail_ = networkOperatorLock_.load() ? "network operator lock ON" : "network operator lock OFF";
+      } else if (operatorPeer) {
+        failRemoteCommand("SHOWLOCK can only be changed from this computer");
+      } else if (action == "ON" || action == "OFF") {
+        networkOperatorLock_.store(action == "ON");
+        remoteCommandDetail_ = "network operator lock " + action;
+        showLog("CONTROL", remoteCommandDetail_);
+      } else {
+        failRemoteCommand("SHOWLOCK ON|OFF|STATUS");
+      }
+      return;
+    }
     // The sync conductor's verbs (app_network.ipp, SYNC_DESIGN.md). Four
     // different verbs, one branch each; handleSyncCommand tells them apart.
     if (command == "FOLLOW") {

@@ -703,7 +703,7 @@
   // One TCP command. Replies follow vMix's shape: "<COMMAND> OK ..." or
   // "<COMMAND> ER <reason>", which is what the panels parse.
   void vmixHandleTcpCommand(SocketHandle client, const std::string& raw,
-                            bool& disconnect) {
+                            bool& disconnect, bool operatorPeer) {
     const std::string line = trim(raw);
     if (line.empty()) return;
     std::string verb = line;
@@ -793,7 +793,14 @@
         vmixSendLine(client, "FUNCTION ER Function not supported: " + function);
         return;
       }
-      enqueueRemoteCommand(command);
+      if (deckboy::operator_lock::denied(networkOperatorLock_.load(), operatorPeer, command)) {
+        vmixSendLine(client, "FUNCTION ER Network operator lock");
+        return;
+      }
+      if (!enqueueRemoteCommand(command, kInvalidSocket, 0, {}, false, operatorPeer)) {
+        vmixSendLine(client, "FUNCTION ER Command queue full");
+        return;
+      }
       vmixSendLine(client, "FUNCTION OK Completed");
       return;
     }
@@ -824,7 +831,7 @@
     vmixSendLine(client, "ER Unknown command: " + verb);
   }
 
-  void vmixHandleHttpClient(SocketHandle client) {
+  void vmixHandleHttpClient(SocketHandle client, bool operatorPeer) {
     std::string request;
     std::array<char, 2048> buffer {};
     // The same five-second deadline the OSC query server uses, for the same
@@ -890,7 +897,14 @@
                        "Function not supported: " + functionArg->second + "\n");
       return;
     }
-    enqueueRemoteCommand(command);
+    if (deckboy::operator_lock::denied(networkOperatorLock_.load(), operatorPeer, command)) {
+      sendHttpResponse(client, "403 Forbidden", "text/plain", "Network operator lock");
+      return;
+    }
+    if (!enqueueRemoteCommand(command, kInvalidSocket, 0, {}, false, operatorPeer)) {
+      sendHttpResponse(client, "503 Service Unavailable", "text/plain", "Command queue full");
+      return;
+    }
     std::string xml;
     {
       std::lock_guard<std::mutex> lock(vmixSnapshotMutex_);
@@ -901,6 +915,7 @@
 
   void vmixLoop() {
     std::map<SocketHandle, std::string> buffers;
+    std::map<SocketHandle, bool> operatorPeers;
     while (!vmixStop_.load()) {
       fd_set readFds;
       FD_ZERO(&readFds);
@@ -942,7 +957,7 @@
           // HTTP here is one request per connection, answered inline, exactly
           // like the OSC query server. The TCP surface is the one that holds
           // connections open.
-          vmixHandleHttpClient(client);
+          vmixHandleHttpClient(client, !peerIsLoopback(address));
           closeSocket(client);
         }
       }
@@ -966,6 +981,7 @@
           } else {
             vmixClients_.push_back(client);
             buffers[client] = "";
+            operatorPeers[client] = !peerIsLoopback(address);
           }
         }
       }
@@ -1000,7 +1016,7 @@
           if (nl == std::string::npos) break;
           const std::string line = pending.substr(at, nl - at);
           at = nl + 1;
-          vmixHandleTcpCommand(client, line, disconnect);
+          vmixHandleTcpCommand(client, line, disconnect, operatorPeers.count(client) == 0 || operatorPeers.at(client));
           if (vmixSendFailed_.count(client)) disconnect = true;
           if (disconnect) break;
         }
@@ -1019,6 +1035,7 @@
                              vmixClients_.end());
           vmixSubscribers_.erase(client);
           buffers.erase(client);
+          operatorPeers.erase(client);
           closeSocket(client);
         }
       }
@@ -1589,6 +1606,8 @@
       // Pairing a phone or raising what phones may do widens access.
       "PHONE", "CREW"};
     if (kLocalOnly.count(verb)) return true;
+    if (verb == "SHOWLOCK" && parts.size() > 1 &&
+        !(parts.size() == 2 && toUpper(parts[1]) == "STATUS")) return true;
     if (verb == "SUBTITLE" && parts.size() > 1 && toUpper(parts[1]) == "CONVERT") return true;
     // Writes a file at a path the caller names.
     if (verb == "MASK" && parts.size() > 1 && toUpper(parts[1]) == "EXPORT") return true;
@@ -1751,7 +1770,8 @@
   // are exposed to the phone; the HTTP threads read this immutable snapshot.
   std::string buildWebRemoteState() const {
     std::ostringstream out;
-    out << "{\"focus\":" << project_.focusedDeckIndex + 1 << ",\"decks\":[";
+    out << "{\"networkOperatorLock\":" << (networkOperatorLock_.load() ? "true" : "false")
+        << ",\"focus\":" << project_.focusedDeckIndex + 1 << ",\"decks\":[";
     for (std::size_t d = 0; d < project_.decks.size(); ++d) {
       const Deck& deck = project_.decks[d];
       if (d) out << ',';
@@ -3795,6 +3815,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "TRANSITION TRANSITIONSTYLE TRANSITIONTONEXT TRIM TRIMIN TRIMOUT\n"
         "TUTORIAL TRACKER SEQUENCE MUSIC GEOLFO UNDO REDO TRIGGER MIDINOTE MIDIMAP MIDIIN OSCTRIGGER MEMOCUE MEMO DEVAMP CAPTIONS MEDIAMTX SCOREFEED AUDIOTRACK MIC FIXTURE VIDEODIP\n"
         "TEMPO UPDATE VIDEO VIEW VJ VMIX VOICE VOLUME WARP WATCH WEBMONITOR WHEEL WIDTH WIGGLE WINDOWSOURCE XFADE UPSCALE FACE\n"
+        "network operator lock: SHOWLOCK [STATUS|ON|OFF] (only local machine changes it)\n"
         "cue indices are 1-based; every command answers OK or ERR.\n"
       );
       return true;
@@ -4064,6 +4085,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "        RECFORMAT <WxH|program> [fps|program]  (recording standard + rate)\n"
         "        RECCODEC <h264|hevc|prores_lt|prores_422|prores_hq|prores_4444|dnxhr_lb|dnxhr_sq|dnxhr_hq|dnxhr_hqx>\n"
         "        RECTC <hh:mm:ss:ff|timeofday> [df|ndf|auto]   RECSEGMENT <minutes> [megabytes]\n"
+        "network operator lock: SHOWLOCK [STATUS|ON|OFF] (only local machine changes it)\n"
         "cue indices are 1-based; every command answers 'OK <VERB>' or 'ERR unknown command: <VERB>'\n");
       return true;
     }
@@ -6138,7 +6160,7 @@ html,body{width:100%;height:100%;overflow:hidden}
           while (!line.empty() && (line.back() == '\r' || line.back() == '\n')) line.pop_back();
           if (line.empty()) continue;
 
-          std::string resp = hyperDeckHandleCommand(line);
+          std::string resp = hyperDeckHandleCommand(line, !peerIsLoopback(clientAddr));
           if (!resp.empty()) {
             send(clientFd, resp.c_str(), static_cast<int>(resp.size()), kSocketSendFlags);
           }
@@ -6148,23 +6170,25 @@ html,body{width:100%;height:100%;overflow:hidden}
     }
   }
 
-  std::string hyperDeckHandleCommand(const std::string& line) {
+  std::string hyperDeckHandleCommand(const std::string& line, bool operatorPeer) {
     // Parse "verb: key: val" style
     std::string cmd = line;
     // Lowercase for matching
     std::string cmdL;
     for (char ch : cmd) cmdL += static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
 
-    auto enqueueAndWait = [this](const std::string& rc) {
-      enqueueRemoteCommand(rc);
+    auto enqueueAndWait = [this, operatorPeer](const std::string& rc) {
+      if (deckboy::operator_lock::denied(networkOperatorLock_.load(), operatorPeer, rc))
+        return false;
+      return enqueueRemoteCommand(rc, kInvalidSocket, 0, {}, false, operatorPeer);
     };
 
     if (cmdL == "play") {
-      enqueueAndWait("PLAY");
+      if (!enqueueAndWait("PLAY")) return "100 syntax error\r\n\r\n";
       return "200 ok\r\n\r\n";
     }
     if (cmdL == "stop") {
-      enqueueAndWait("STOP");
+      if (!enqueueAndWait("STOP")) return "100 syntax error\r\n\r\n";
       return "200 ok\r\n\r\n";
     }
     if (cmdL.rfind("goto:", 0) == 0) {
@@ -6173,14 +6197,14 @@ html,body{width:100%;height:100%;overflow:hidden}
       if (ci != std::string::npos) {
         std::string numStr = cmd.substr(ci + 8);
         while (!numStr.empty() && (numStr[0] == ' ' || numStr[0] == '\t')) numStr.erase(0, 1);
-        enqueueAndWait("GOTO " + numStr);
+        if (!enqueueAndWait("GOTO " + numStr)) return "100 syntax error\r\n\r\n";
         return "200 ok\r\n\r\n";
       }
       size_t ti = cmdL.find("timeline:");
       if (ti != std::string::npos) {
         std::string tcStr = cmd.substr(ti + 9);
         while (!tcStr.empty() && (tcStr[0] == ' ' || tcStr[0] == '\t')) tcStr.erase(0, 1);
-        enqueueAndWait("TC SET " + tcStr);
+        if (!enqueueAndWait("TC SET " + tcStr)) return "100 syntax error\r\n\r\n";
         return "200 ok\r\n\r\n";
       }
       return "200 ok\r\n\r\n";
@@ -6190,8 +6214,8 @@ html,body{width:100%;height:100%;overflow:hidden}
       if (ci != std::string::npos) {
         std::string numStr = cmd.substr(ci + 8);
         while (!numStr.empty() && (numStr[0] == ' ' || numStr[0] == '\t')) numStr.erase(0, 1);
-        enqueueAndWait("GOTO " + numStr);
-        enqueueAndWait("PLAY");
+        if (!enqueueAndWait("GOTO " + numStr)) return "100 syntax error\r\n\r\n";
+        if (!enqueueAndWait("PLAY")) return "100 syntax error\r\n\r\n";
         return "200 ok\r\n\r\n";
       }
       return "200 ok\r\n\r\n";
@@ -8327,6 +8351,10 @@ bool looksLikeHttpRequestLine(const std::string& line) {
       // The phone counts as another machine too. Every level of a nested
       // command is checked against this in handleRemoteCommand.
       remoteCallerIsNetwork_ = command.fromNetworkPeer || command.webReply != nullptr;
+      remoteOperatorPeer_ = command.fromOperatorPeer || remoteCallerIsNetwork_;
+      if (remoteCommandError_.empty() &&
+          deckboy::operator_lock::denied(networkOperatorLock_.load(), remoteOperatorPeer_, command.text))
+        remoteCommandError_ = "network operator lock is on";
       remoteReplyTo_ = command.replyTo;          // FOLLOW keeps the caller's socket
       remoteReplyGeneration_ = command.replyGeneration;
       const bool refusedBeforeRunning = !remoteCommandError_.empty();
@@ -8335,7 +8363,7 @@ bool looksLikeHttpRequestLine(const std::string& line) {
       // Most remote setters made no undo step (OUT, SCALE, CROP, FX ADD,
       // AUDIOGAIN, CUEAUDIO, SPEED...), so UNDO from Companion undid whatever
       // came before -- in the live-edit sweep, the import itself (audit F11).
-      const std::string undoVerb = remoteVerbEditsShow(command.text);
+      const std::string undoVerb = remoteCommandError_.empty() ? remoteVerbEditsShow(command.text) : std::string();
       if (!undoVerb.empty() && remoteUndoBaseSerial_ != projectEditSerial_) {
         remoteUndoBase_ = project_;
         remoteUndoBaseFile_ = currentProjectFile_;
@@ -8382,6 +8410,7 @@ bool looksLikeHttpRequestLine(const std::string& line) {
         }
       }
       remoteCallerIsNetwork_ = false;
+      remoteOperatorPeer_ = false;
       if (!command.monitorKind.empty()) recordInputMonitorOutcome(command, refusedBeforeRunning);
       // A phone reads the state straight after its command answers; refresh
       // it now rather than at the next once-a-second sync, so a press is seen
