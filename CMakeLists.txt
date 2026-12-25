@@ -2066,6 +2066,13 @@ if(BUILD_TESTING)
 endif()
 
 if(BUILD_TESTING)
+  # Beat-held TAKE identity and cancellation without an SDL clock or media.
+  add_executable(deckboy-quantised-take-check tools/quantised_take_check.cpp)
+  target_include_directories(deckboy-quantised-take-check PRIVATE native)
+  add_test(NAME quantised-take COMMAND deckboy-quantised-take-check)
+endif()
+
+if(BUILD_TESTING)
   # A scoreboard feed's shapes (JSON, XML, CSV, lines) read into named fields,
   # and {{...}} filled in a lower third's words: core/score_feed.hpp alone.
   add_executable(deckboy-score-feed-check tools/score_feed_check.cpp)

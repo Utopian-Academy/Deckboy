@@ -2274,10 +2274,10 @@
 
   // A column: clip `col` of every playlist that has one, together. With
   // QUANTISE on, the first take is held for the beat and the rest are held
-  // with it (vjSceneDecks_), so the whole scene lands on one beat.
+  // with it (stable cue/deck identities), so the whole scene lands on one beat.
   void layoutFireColumn(int col) {
     const int restore = project_.focusedDeckIndex;
-    vjSceneDecks_.clear();
+    vjTake_.clear();
     bool first = true, held = false;
     for (int d = 0; d < static_cast<int>(project_.decks.size()); ++d) {
       if (col < 0 || col >= static_cast<int>(project_.decks[static_cast<std::size_t>(d)].cues.size())) continue;
@@ -2285,10 +2285,10 @@
       selectCueInDeck(d, col, false, false);
       if (first) {
         jumpSelectedCue();
-        held = vjTakePending_;
+        held = vjTake_.pending();
         first = false;
       } else if (held) {
-        vjSceneDecks_.push_back(d);
+        vjTake_.append(quantisedTarget(d));
       } else {
         jumpSelectedCue();
       }
@@ -2601,8 +2601,7 @@
           }
           const Cue& cue = dk.cues[static_cast<std::size_t>(i)];
           const bool live = i == dk.activeIndex;
-          const bool queued = vjTakePending_ && i == dk.selectedIndex && !live &&
-                              (vjTakeDeck_ == d || std::find(vjSceneDecks_.begin(), vjSceneDecks_.end(), d) != vjSceneDecks_.end());
+          const bool queued = !live && vjTake_.contains(dk.runtimeKey, cue.id);
           Primitives::fillRect(controlRenderer_, cell, pal.deep);
           const int nameH = labelH + uiScaled(4);
           drawClipStill(cue, d, i, SDL_Rect {cell.x, cell.y, cell.w, cell.h - nameH},

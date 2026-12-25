@@ -504,6 +504,9 @@ jobs:
       - name: DJ tempo and sync
         run: python3 tools/check_dj_tempo.py --exe ./build/Deckboy
 
+      - name: Beat-quantised TAKE identity and STOP cancellation
+        run: python3 tools/check_quantised_take.py --exe ./build/Deckboy
+
       # The bidi algorithm against Unicode's own conformance files, for the
       # Unicode version its tables were generated from: about 860,000 cases,
       # every one of which must pass. Fetched rather than kept in the repo --

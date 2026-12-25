@@ -2000,7 +2000,7 @@
 
         // While a take is held: how long until it goes.
         const double waitLeft = vjTakeWaitSeconds();
-        if (vjTakePending_ && x2 + uiScaled(60) <= rowRight) {
+        if (vjTake_.pending() && x2 + uiScaled(60) <= rowRight) {
           std::ostringstream secs;
           secs << std::fixed << std::setprecision(1) << waitLeft;
           const std::string text = deckboy::core::i18n::format(

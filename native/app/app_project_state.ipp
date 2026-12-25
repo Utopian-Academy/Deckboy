@@ -1438,7 +1438,6 @@
     // sound running against a dark program — the operator hit panic to kill
     // everything AV.
     cancelAllPendingTakes();
-    vjTakePending_ = false;
     fadeRuns_.clear();
     clearPreload();
     endAudition(false);
