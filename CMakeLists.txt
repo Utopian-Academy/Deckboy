@@ -1501,6 +1501,16 @@ include(CTest)
 option(DECKBOY_SANITIZE_BROADCAST_CHECK "Instrument the transport regression target with ASan and UBSan" OFF)
 if(BUILD_TESTING)
   find_package(Threads REQUIRED)
+  # Real GPU timestamp ring policy and render headroom model, with a fake
+  # asynchronous backend: no graphics device is required for these checks.
+  add_executable(deckboy-render-budget-check tools/render_budget_check.cpp)
+  target_include_directories(deckboy-render-budget-check PRIVATE native)
+  if(MSVC)
+    target_compile_options(deckboy-render-budget-check PRIVATE /W4 /WX)
+  else()
+    target_compile_options(deckboy-render-budget-check PRIVATE -Wall -Wextra -Wshadow -Werror)
+  endif()
+  add_test(NAME render-budget COMMAND deckboy-render-budget-check)
   # Standalone show codec: deliberately no main.cpp or engine sources.
   add_executable(deckboy-show-file-check tools/show_file_check.cpp
     native/core/show_file.cpp native/core/utils.cpp native/core/paths.cpp)

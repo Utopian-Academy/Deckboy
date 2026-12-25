@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Deckboy Contributors
 #include "gpu_effects.hpp"
+#include "d3d11_timing.hpp"
+#include "gpu_timing.hpp"
 
 #include <algorithm>
 #include <memory>
@@ -1166,6 +1168,7 @@ struct GpuEffects {
   ID3D11ComputeShader* shaders[E_COUNT] = {};
   ID3D11Buffer* constants = nullptr;
   std::map<int, D3DSlot> d3dSlots;
+  timing::D3D11Ring passTiming;   // opt-in, partial GPU command spans, never waits
   std::map<std::uint64_t, IsfD3D> isfD3d;   // by shader id
   // LIVE UPSCALE: what liveUpscaleProbe found on this device (probed once,
   // and again when asked).
@@ -1315,6 +1318,8 @@ bool d3d11Create(GpuEffects* g) {
   cb.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
   if (FAILED(g->device->CreateBuffer(&cb, nullptr, &g->constants))) return false;
   g->backend = "direct3d11";
+  g->passTiming.backend().attach(g->device, g->context);
+  g->passTiming.setEnabled(deckboy::budget::telemetryEnabled());
   return true;
 }
 
@@ -1354,6 +1359,7 @@ void releaseNv12Views(D3DSlot& s) {
 }
 
 void d3d11Destroy(GpuEffects* g) {
+  g->passTiming.reset();
   for (auto& [slot, s] : g->d3dSlots) {
     releaseVp(s);
     releaseUpscaleTimers(s);
@@ -1388,7 +1394,8 @@ void d3d11Destroy(GpuEffects* g) {
 // NV12 texture, converted and reduced into CUR by the first pass.
 SDL_Texture* d3d11Run(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, int w, int h,
                       const std::vector<Pass>& plan, ID3D11Texture2D* nv12 = nullptr,
-                      const Params* nv12Params = nullptr, ID3D11Texture2D* rgbaOnCard = nullptr) {
+                      const Params* nv12Params = nullptr, ID3D11Texture2D* rgbaOnCard = nullptr,
+                      bool measurePass = true) {
   D3DSlot& slot = g->d3dSlots[slotIndex];
   const bool wantKept = std::any_of(plan.begin(), plan.end(), [](const Pass& p) { return p.kept != 0; });
   for (int b = 0; b < BUF_COUNT; ++b) {
@@ -1406,6 +1413,8 @@ SDL_Texture* d3d11Run(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, in
   if (!slot.displayTex) return nullptr;
   // SDL batches its draws: anything it has queued runs before this, in order.
   SDL_FlushRenderer(g->renderer);
+  timing::D3D11Ring::Scope timingScope(g->passTiming,
+    {timing::PassKind::Effects, slotIndex, w, h}, measurePass);
   g->context->CSSetConstantBuffers(0, 1, &g->constants);
   if (nv12 && nv12Params) {
     if (slot.nv12 != nv12) {
@@ -1568,6 +1577,7 @@ SDL_Texture* d3d11Run(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, in
   g->context->CSSetShader(nullptr, nullptr, 0);
   slot.result = physical(CUR, swapped);
   g->context->CopyResource(slot.displayTex, slot.buf[slot.result].tex);
+  timingScope.complete();
   return display;
 }
 
@@ -2049,6 +2059,34 @@ void destroyGpuEffects(GpuEffects* g) {
 }
 
 std::string gpuEffectsBackend(const GpuEffects* g) { return g ? g->backend : std::string(); }
+
+// Read-only cached snapshot from the render thread; no D3D11 calls on STATUS.
+// Samples are mixed pass spans (not an entire output or a GPU occupancy
+// percentage), so expose coverage and counts explicitly.
+std::string gpuEffectsPassTimingStatus(const GpuEffects* g) {
+  if (!deckboy::budget::telemetryEnabled()) return {};
+  if (!g) return " gpu_pass_timing=unavailable";
+#ifdef _WIN32
+  if (g->backend == "direct3d11" && g->device && g->context) {
+    const auto snapshot = g->passTiming.cachedSnapshot();
+    std::string text = " gpu_pass_timing=partial gpu_pass_samples=" + std::to_string(snapshot.accepted) +
+      " gpu_pass_dropped=" + std::to_string(snapshot.dropped) +
+      " gpu_pass_invalid=" + std::to_string(snapshot.invalid);
+    const char* names[] = {"effects", "source", "transition"};
+    for (std::size_t i = 0; i < snapshot.passes.size(); ++i) {
+      const auto& p = snapshot.passes[i];
+      const std::string key = std::string(" gpu_") + names[i];
+      text += key + "_span_samples=" + std::to_string(p.ms.samples);
+      if (p.ms.samples != 0) {
+        text += key + "_span_p95_ms=" + std::to_string(p.ms.p95Ms) +
+                key + "_span_p99_ms=" + std::to_string(p.ms.p99Ms);
+      }
+    }
+    return text;
+  }
+#endif
+  return " gpu_pass_timing=unsupported";
+}
 
 SDL_Texture* runGpuEffects(GpuEffects* g, int slot, const std::uint8_t* rgba, int w, int h,
                            const std::vector<fx::CueEffect>& stack, const fx::CueEffectContext& ctx) {
@@ -2665,7 +2703,7 @@ SDL_Texture* runGpuUpscaleDecoded(GpuEffects* g, int slot, void* texture2D, int 
     }
     return nullptr;
   }
-  SDL_Texture* done = d3d11Run(g, slot, nullptr, w, h, plan, nullptr, nullptr, s.vpOut);
+  SDL_Texture* done = d3d11Run(g, slot, nullptr, w, h, plan, nullptr, nullptr, s.vpOut, false);
   if (timer) {
     g->context->End(timer->end);
     g->context->End(timer->disjoint);
@@ -2817,6 +2855,8 @@ SDL_Texture* d3d11Transition(GpuEffects* g, int slotIndex, const TransitionSourc
     SDL_GetPointerProperty(SDL_GetTextureProperties(display), SDL_PROP_TEXTURE_D3D11_TEXTURE_POINTER, nullptr));
   if (!slot.displayTex) return nullptr;
   SDL_FlushRenderer(g->renderer);   // SDL's queued draws first, in order
+  timing::D3D11Ring::Scope timingScope(g->passTiming,
+    {timing::PassKind::Transition, slotIndex, w, h});
 
   if (source.stamp == 0 || source.stamp != slot.srcStamp) {
     slot.srcStamp = 0;
@@ -2895,6 +2935,7 @@ SDL_Texture* d3d11Transition(GpuEffects* g, int slotIndex, const TransitionSourc
   g->context->CSSetShader(nullptr, nullptr, 0);
   slot.result = ALT;
   g->context->CopyResource(slot.displayTex, slot.buf[ALT].tex);
+  timingScope.complete();
   return display;
 }
 #endif
@@ -3350,6 +3391,8 @@ SDL_Texture* d3d11Source(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
   slot.sourceKind = plan.kind;
   const bool trace = fresh || plan.moment != slot.lumiaMoment;
   SDL_FlushRenderer(g->renderer);   // SDL's queued draws first, in order
+  timing::D3D11Ring::Scope timingScope(g->passTiming,
+    {timing::PassKind::Source, slotIndex, w, h});
   // A Tunneller's beam, drawn on the CPU: into lumiaA after the two feedback
   // pictures, four floats an element (gpu_effects.hlsl).
   if (trace && plan.kind == SourcePlan::Sutekh && !plan.beam.empty()) {
@@ -3458,6 +3501,7 @@ SDL_Texture* d3d11Source(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
   if (trace) slot.lumiaMoment = plan.moment;
   slot.result = ALT;
   g->context->CopyResource(slot.displayTex, slot.buf[ALT].tex);
+  timingScope.complete();
   return display;
 }
 #endif
@@ -3512,6 +3556,8 @@ SDL_Texture* d3d11Isf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
     SDL_GetPointerProperty(SDL_GetTextureProperties(display), SDL_PROP_TEXTURE_D3D11_TEXTURE_POINTER, nullptr));
   if (!slot.displayTex) return nullptr;
   SDL_FlushRenderer(g->renderer);
+  timing::D3D11Ring::Scope timingScope(g->passTiming,
+    {timing::PassKind::Source, slotIndex, w, h});
   const auto dispatch = [&](ID3D11UnorderedAccessView* uav, int dw, int dh, const std::vector<std::uint8_t>& bytes) {
     D3D11_MAPPED_SUBRESOURCE mapped {};
     if (FAILED(g->context->Map(prog.constants, 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped))) return false;
@@ -3555,6 +3601,7 @@ SDL_Texture* d3d11Isf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
   g->context->CSSetShader(nullptr, nullptr, 0);
   slot.result = ALT;
   g->context->CopyResource(slot.displayTex, slot.buf[ALT].tex);
+  timingScope.complete();
   return display;
 }
 #endif

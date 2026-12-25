@@ -410,6 +410,16 @@
   void handleScreensStageCommand(const std::vector<std::string>& parts) {
     StagePlan& p = project_.stagePlan;
     const std::string what = parts.size() > 2 ? toUpper(parts[2]) : std::string("STATUS");
+    if (what == "PERFORMANCE") {
+      const StageFit fit = stageFitFor(p, p.count);
+      // Blended overlap still draws on both projectors, not just once on
+      // the unique canvas. This is geometry only, not an FPS prediction.
+      const auto pixels = static_cast<std::uint64_t>(fit.count) * p.projW * p.projH;
+      remoteCommandDetail_ = "planned_output_pixels=" + std::to_string(pixels) +
+        " unique_canvas=" + std::to_string(fit.canvasW) + "x" + std::to_string(fit.canvasH) +
+        " | " + performanceCheckStatus();
+      return;
+    }
     if (what == "SET" && parts.size() >= 5) {
       const std::string key = toUpper(parts[3]);
       const double v = deckboy::core::utils::finiteAtofD(parts[4].c_str());
@@ -433,7 +443,7 @@
       stageApply();
       return;
     } else if (what != "STATUS") {
-      failRemoteCommand("SCREENS STAGE: STATUS, SET <what> <value> or APPLY");
+      failRemoteCommand("SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY");
       return;
     }
     const StageFit f = stageFitFor(p, p.count);

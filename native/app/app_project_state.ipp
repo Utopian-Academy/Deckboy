@@ -644,6 +644,7 @@
              << " worst_gap_ms=" << static_cast<int>(std::lround(runtimeForOutput(outputIndex)
                                   ? runtimeForOutput(outputIndex)->worstPresentGapMs : 0.0))
              << outputPresentGeometryStatus(outputIndex)
+             << outputBudgetStatus(outputIndex)
              << " stream_fps=" << streamFps
              << " stream_q=" << streamQueued
              << " stream_sent=" << streamWritten

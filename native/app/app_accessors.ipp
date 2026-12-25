@@ -589,6 +589,53 @@
 
   Uint64 lastTakeNs_ = 0;   // when a cue was last taken, on any deck
 
+  void recordOutputBudgetWall(OutputRuntime& rt, int w, int h, Uint64 start, Uint64 end) {
+    if (!deckboy::budget::telemetryEnabled() || end < start) return;
+    if (rt.budgetRasterW != w || rt.budgetRasterH != h) {
+      rt.prePresentWall.clear();
+      rt.budgetRasterW = w;
+      rt.budgetRasterH = h;
+    }
+    rt.prePresentWall.push(static_cast<double>(end - start) / 1.0e6);
+    rt.budgetLastNs = end;
+  }
+
+  std::string outputBudgetStatus(int outputIndex) const {
+    if (!deckboy::budget::telemetryEnabled()) return {};
+    const OutputRuntime* rt = runtimeForOutput(outputIndex);
+    if (!rt) return " render_wall_samples=0 gpu_pass_timing=unavailable headroom=unknown";
+    const auto work = rt->prePresentWall.summarize();
+    std::string result = " render_wall_samples=" + std::to_string(work.samples);
+    if (work.samples) {
+      result += " render_wall_p95_ms=" + std::to_string(work.p95Ms) +
+                " render_wall_p99_ms=" + std::to_string(work.p99Ms) +
+                " render_wall_raster=" + std::to_string(rt->budgetRasterW) + "x" +
+                std::to_string(rt->budgetRasterH);
+      const Uint64 now = SDL_GetTicksNS();
+      if (now >= rt->budgetLastNs) result += " render_wall_age_ms=" + std::to_string((now-rt->budgetLastNs)/1000000);
+    }
+    result += deckboy::gpu::gpuEffectsPassTimingStatus(rt->gpuEffects);
+    // Neither metric is a measured whole-device GPU/CPU critical path.
+    // Only a full calibrated rehearsal (not present in this draft) may
+    // feed the capacity model and make a prediction.
+    return result + " headroom=unknown";
+  }
+
+  std::string performanceCheckStatus() const {
+    if (!deckboy::budget::telemetryEnabled()) return "headroom=unknown (start with DECKBOY_GPU_TIMING=1)";
+    std::string report = "headroom=unknown coverage=partial";
+    for (int i = 0; i < static_cast<int>(project_.outputs.size()); ++i) {
+      if (!project_.outputs[static_cast<std::size_t>(i)].enabled) continue;
+      report += " | OUTPUT " + std::to_string(i+1);
+      if (const OutputRuntime* rt = runtimeForOutput(i)) {
+        report += " target_hz=" + std::to_string(rt->presentTargetHz) +
+                  " missed=" + std::to_string(rt->presentsMissed);
+      }
+      report += outputBudgetStatus(i);
+    }
+    return report;
+  }
+
   void recordOutputFramePresented(int outputIndex) {
     OutputRuntime* runtime = runtimeForOutput(outputIndex);
     if (!runtime) {

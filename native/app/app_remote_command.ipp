@@ -688,6 +688,10 @@
       return;
     }
     if (command == "CHECK" || command == "BROKEN") {
+      if (parts.size() == 2 && toUpper(parts[1]) == "PERFORMANCE") {
+        remoteCommandDetail_ = performanceCheckStatus();
+        return;
+      }
       // CHECK        -> list everything wrong with the show
       // CHECK <n>    -> jump to the nth problem
       //
