@@ -1738,6 +1738,23 @@ bool sdlCreate(GpuEffects* g) {
   return true;
 }
 
+// A preview resize invalidates every submitted readback of the old raster.
+// SDL defers GPU-side resource destruction until safe; release our fence
+// references before transfer-buffer references. No wait on the program path.
+void sdlReleaseDesk(GpuEffects* g, GpuEffects::SdlSlot& s) {
+  for (int k = 0; k < 2; ++k) {
+    if (s.deskFence[k]) SDL_ReleaseGPUFence(g->gpu, s.deskFence[k]);
+    s.deskFence[k] = nullptr;
+    if (s.deskDown[k]) SDL_ReleaseGPUTransferBuffer(g->gpu, s.deskDown[k]);
+    s.deskDown[k] = nullptr;
+    s.deskMoment[k] = 0;
+  }
+  if (s.deskTex) SDL_ReleaseGPUTexture(g->gpu, s.deskTex);
+  s.deskTex = nullptr;
+  s.deskW = s.deskH = 0;
+  s.deskNext = 0;
+}
+
 void sdlReleaseSlot(GpuEffects* g, GpuEffects::SdlSlot& s) {
   for (auto*& t : s.buf) {
     if (t) SDL_ReleaseGPUTexture(g->gpu, t);
@@ -1774,15 +1791,7 @@ void sdlReleaseSlot(GpuEffects* g, GpuEffects::SdlSlot& s) {
   s.neonUpBytes = 0;
   s.neonWordsKey = s.neonFloatsKey = 0;
   s.sutekhUpBytes = 0;
-  if (s.deskTex) SDL_ReleaseGPUTexture(g->gpu, s.deskTex);
-  s.deskTex = nullptr;
-  s.deskW = s.deskH = 0;
-  for (int k = 0; k < 2; ++k) {
-    if (s.deskFence[k]) SDL_ReleaseGPUFence(g->gpu, s.deskFence[k]);
-    s.deskFence[k] = nullptr;
-    if (s.deskDown[k]) SDL_ReleaseGPUTransferBuffer(g->gpu, s.deskDown[k]);
-    s.deskDown[k] = nullptr;
-  }
+  sdlReleaseDesk(g, s);
   if (s.display) SDL_DestroyTexture(s.display);
   s.display = nullptr;
 }
@@ -3780,13 +3789,8 @@ SDL_Texture* sdlSource(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
   }
   // The desk's copy: the draw again, small, then downloaded behind a fence.
   bool desk = plan.deskW >= 2 && plan.deskH >= 2;
-  const int k = slot.deskNext;
   if (desk && (!slot.deskTex || slot.deskW != plan.deskW || slot.deskH != plan.deskH)) {
-    if (slot.deskTex) SDL_ReleaseGPUTexture(g->gpu, slot.deskTex);
-    for (auto*& d : slot.deskDown) {
-      if (d) SDL_ReleaseGPUTransferBuffer(g->gpu, d);
-      d = nullptr;
-    }
+    sdlReleaseDesk(g, slot);
     SDL_GPUTextureCreateInfo info {};
     info.type = SDL_GPU_TEXTURETYPE_2D;
     info.format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
@@ -3799,6 +3803,7 @@ SDL_Texture* sdlSource(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
     slot.deskW = slot.deskTex ? plan.deskW : 0;
     slot.deskH = slot.deskTex ? plan.deskH : 0;
   }
+  const int k = slot.deskNext;
   // A read-back still in flight in this buffer: skip the copy this frame.
   if (desk && slot.deskFence[k]) desk = false;
   if (desk && slot.deskTex && !slot.deskDown[k]) {
@@ -3944,17 +3949,13 @@ SDL_Texture* sdlIsf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
   };
   pass(slot.buf[ALT], w, h, fullBytes);
   bool desk = plan.deskW >= 2 && plan.deskH >= 2 && !deskBytes.empty();
-  const int k = slot.deskNext;
   if (desk && (!slot.deskTex || slot.deskW != plan.deskW || slot.deskH != plan.deskH)) {
-    if (slot.deskTex) SDL_ReleaseGPUTexture(g->gpu, slot.deskTex);
-    for (auto*& d : slot.deskDown) {
-      if (d) SDL_ReleaseGPUTransferBuffer(g->gpu, d);
-      d = nullptr;
-    }
+    sdlReleaseDesk(g, slot);
     slot.deskTex = makeTex(plan.deskW, plan.deskH);
     slot.deskW = slot.deskTex ? plan.deskW : 0;
     slot.deskH = slot.deskTex ? plan.deskH : 0;
   }
+  const int k = slot.deskNext;
   if (desk && slot.deskFence[k]) desk = false;   // a read-back still in flight here
   if (desk && slot.deskTex && !slot.deskDown[k]) {
     SDL_GPUTransferBufferCreateInfo info {};
@@ -4084,7 +4085,9 @@ bool readGpuSourceDesk(GpuEffects* g, int slotIndex, std::vector<std::uint8_t>& 
       }
       g->context->Unmap(slot.deskStaging[k], 0);
       moment = slot.deskMoment[k];
-      slot.deskBusy[0] = slot.deskBusy[1] = false;   // the older one is stale now
+      slot.deskBusy[k] = false;
+      if (k == (slot.deskNext ^ 1)) slot.deskBusy[slot.deskNext] = false;
+      // If the older copy completed first, keep the newer pending copy alive.
       return true;
     }
     return false;
@@ -4100,6 +4103,8 @@ bool readGpuSourceDesk(GpuEffects* g, int slotIndex, std::vector<std::uint8_t>& 
       if (!slot.deskFence[k] || !SDL_QueryGPUFence(g->gpu, slot.deskFence[k])) continue;
       SDL_ReleaseGPUFence(g->gpu, slot.deskFence[k]);
       slot.deskFence[k] = nullptr;
+      // Defensive: a retired preview must never map a released transfer.
+      if (!slot.deskDown[k] || slot.deskW <= 0 || slot.deskH <= 0) continue;
       const void* mapped = SDL_MapGPUTransferBuffer(g->gpu, slot.deskDown[k], false);
       if (!mapped) continue;
       w = slot.deskW;

@@ -5250,8 +5250,12 @@ void MediaEngine::rebuildPatternFrame(const Cue& cue, double wallSeconds) {
     auto plan = std::make_shared<deckboy::gpu::SourcePlan>();
     if (planGpuSource(cue, animTime, fallbackW, fallbackH, *plan)) {
       // Its desk copy has the same modest raster as the bounded CPU preview.
-      const int sw = optical ? opticalPreviewRaster.first : std::min(fallbackW, 640);
-      const int sh = optical ? opticalPreviewRaster.second : std::max(1, static_cast<int>(std::lround(static_cast<double>(fallbackH) * sw / fallbackW)));
+      const bool keepOldOpticalPreview = optical && displayFrame_->width >= 2 && displayFrame_->height >= 2 &&
+          displayFrame_->pixels.size() == static_cast<std::size_t>(displayFrame_->width) * displayFrame_->height * 4u &&
+          lastOpticalDeskRequestSeconds_ >= 0.0 && wallSeconds - lastOpticalDeskRequestSeconds_ < 1.0 / 9.0;
+      const int sw = optical ? (keepOldOpticalPreview ? displayFrame_->width : opticalPreviewRaster.first) : std::min(fallbackW, 640);
+      const int sh = optical ? (keepOldOpticalPreview ? displayFrame_->height : opticalPreviewRaster.second) :
+          std::max(1, static_cast<int>(std::lround(static_cast<double>(fallbackH) * sw / fallbackW)));
       const bool sameDeskSize = displayFrame_->width == sw && displayFrame_->height == sh &&
           displayFrame_->pixels.size() == static_cast<std::size_t>(sw) * sh * 4u;
       // The same phase and settings are the same picture. A paused source

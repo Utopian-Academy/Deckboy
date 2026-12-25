@@ -69,6 +69,37 @@ int main() {
     p.moment=++moment;p.deskW=p.deskH=0;
     req(gpu::runGpuSource(g,0,p)==first,"native program result texture reused");++checks;
     req(!gpu::readGpuSourceDesk(g,0,desk,dw,dh,got),"no desk readback without request");++checks;
+    // A preview can change aspect before its last transfer completed. Test
+    // both runners; the old implementation mapped a released/null buffer.
+    for(const bool nativeSource : {false,true}) {
+      auto resizePlan=p;
+      if(nativeSource) {
+        resizePlan.kind=gpu::SourcePlan::Illusion;
+        resizePlan.shader.reset();resizePlan.srcW=resizePlan.srcH=2;
+        resizePlan.i[0]=0;
+        resizePlan.tab[12]=resizePlan.tab[13]=resizePlan.tab[14]=resizePlan.tab[15]=resizePlan.tab[16]=0.5f;
+      }
+      resizePlan.width=640;resizePlan.height=360;
+      resizePlan.deskW=480;resizePlan.deskH=270;
+      resizePlan.moment=++moment;
+      const auto oldMoment=resizePlan.moment;
+      req(gpu::runGpuSource(g,1,resizePlan),"old preview queued");
+      resizePlan.deskW=270;resizePlan.deskH=480;resizePlan.moment=++moment;
+      req(gpu::runGpuSource(g,1,resizePlan),"new preview queued before old readback");
+      SDL_ClearError();
+      const auto limit=std::chrono::steady_clock::now()+std::chrono::seconds(5);
+      bool latest=false;
+      while(std::chrono::steady_clock::now()<limit&&!latest){
+        if(gpu::readGpuSourceDesk(g,1,desk,dw,dh,got)){
+          if(got==oldMoment)req(dw==480&&dh==270,"old preview retains original dimensions");
+          if(got==resizePlan.moment)latest=dw==270&&dh==480&&desk.size()==270u*480u*4u;
+        }
+        if(!latest)std::this_thread::sleep_for(std::chrono::milliseconds(2));
+      }
+      req(latest,"latest resized preview identity");
+      req(std::string(SDL_GetError()).empty(),"no invalid stale transfer map");++checks;
+      gpu::releaseGpuEffectsSlot(g,1);
+    }
     gpu::destroyGpuEffects(g);SDL_DestroyRenderer(renderer);SDL_DestroyWindow(window);SDL_Quit();
     std::cout<<checks<<" actual GPU source checks passed (no sustained-output timing claim)\n";
   }catch(const std::exception&e){std::cerr<<e.what()<<'\n';return 1;}
