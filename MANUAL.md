@@ -6264,7 +6264,8 @@ separate physical storage, GPU capacity, actual frame output, or an ATEM
 cut. Those still need a timed rehearsal. The existing sync protocol and
 automatic takeover policy are unchanged.
 
-On each desk run `CHECK DISPLAYS` from the command line (press `:`) or TCP.
+On each full Deckboy desk, send `CHECK DISPLAYS` over its local loopback TCP
+Companion control connection (host `127.0.0.1`, configured control port).
 It reports each window output's saved display name/index, the index the
 existing resolver would use, desktop bounds if available, and distinguishes
 a unique name from duplicated names, a missing name, index-only legacy
