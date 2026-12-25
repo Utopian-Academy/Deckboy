@@ -1407,6 +1407,7 @@
     if (requireSafetyContext && !fromOutputWindow && !anyWindowOutputEnabled) {
       return false;
     }
+    noteIncident(deckboy::incident::Kind::PanicOutputsOff);
 
     bool anyEnabled = false;
     for (int outputIndex = 0; outputIndex < static_cast<int>(project_.outputs.size()); ++outputIndex) {
@@ -1456,6 +1457,7 @@
   }
 
   void executePanicDeckAction(const std::string& token) {
+    noteIncident(deckboy::incident::Kind::PanicDeckAction);
     std::string profile = normalizePanicProfileToken(token);
     int savedFocus = project_.focusedDeckIndex;
     bool changed = false;
@@ -1518,6 +1520,7 @@
       runPanicOutputsOff(false, 0);
       return;
     }
+    noteIncident(deckboy::incident::Kind::PanicArmed);
     pendingPanicProfileToken_ = profile;
     panicProfilePending_ = true;
     panicProfileRequestedAt_ = SDL_GetTicks();

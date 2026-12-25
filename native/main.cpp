@@ -72,6 +72,7 @@
 #include "core/show_control.hpp"
 #include "core/operator_lock.hpp"
 #include "core/display_identity.hpp"
+#include "core/incident_trail.hpp"
 #include "core/midi_map.hpp"
 #include "core/bugswat.hpp"
 #include "core/types.hpp"
@@ -3528,6 +3529,15 @@ class App {
     settingsOpen_ = true;
     settingsTab_ = std::clamp(tab, 0, 6);   // 6: Control
     settingsVideoSubTab_ = std::clamp(videoSubTab, 0, 4);
+  }
+
+  void noteIncident(deckboy::incident::Kind kind, int a = 0, int b = 0, int c = 0) noexcept {
+    if (incidentTrail_ && incidentTrail_->enabled()) incidentTrail_->record(SDL_GetTicks(), kind, a, b, c);
+  }
+
+  deckboy::incident::Status incidentStatus() const noexcept {
+    return incidentTrail_ ? incidentTrail_->status() :
+      deckboy::incident::Status{false, 0, deckboy::incident::Trail<>::kCapacity, 0, 0, 0};
   }
 
   // ---- Show log ------------------------------------------------------------
@@ -10745,6 +10755,11 @@ class App {
   std::map<std::string, TimerRuntime> timerRuntimes_;
   Uint64 lastTimerPruneSec_ = 0;
   // Show log: append-only record of what fired and when. See showLog().
+  // Independent opt-in, RAM-only incident recorder. Main-thread owner;
+  // no show log text, file I/O or producer locks.
+  // Allocate the fixed ring only when a local operator explicitly arms it.
+  std::unique_ptr<deckboy::incident::Trail<>> incidentTrail_;
+  bool incidentDirectLocal_ = false;
   std::ofstream showLogFile_;
   bool showLogEnabled_ = true;
   deckboy::schedule::ScheduleClock scheduleClock_;  // see processScheduledStarts()

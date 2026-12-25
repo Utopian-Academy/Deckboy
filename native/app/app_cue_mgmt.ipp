@@ -2260,6 +2260,8 @@
     if (!rebuildOutputRuntimes()) {
       std::cerr << "Output runtime creation failed: " << SDL_GetError() << '\n';
     }
+    noteIncident(deckboy::incident::Kind::ShowChanged, static_cast<int>(project_.decks.size()),
+                 project_.loadedCleanly ? 1 : 0);
   }
 
   // Re-point every per-show network service at what the open show asks for.
