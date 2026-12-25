@@ -76,6 +76,7 @@
   bool loadShaderFile(const std::string& file) {
     std::error_code ec;
     if (!dbfs::is_regular_file(dbfs::u8path(file), ec)) return false;
+    deckboy::isf::forgetShader(file);   // explicit LOAD refreshes this file's imported assets, too
     Cue* cue = selectedCueMutable();
     if (cue && isShaderCue(*cue)) {
       // A name the cue got from its old file follows the new one; a name
@@ -112,7 +113,7 @@
     const Cue* cue = selectedCueMutable();
     if (!cue || !isShaderCue(*cue)) return;
     const std::string file = deckboy::isf::pathFromCuePath(cue->path);
-    deckboy::isf::forgetShaders();   // the next look reads what the editor saved
+    deckboy::isf::forgetShader(file);   // only this shader is reloaded
     if (!deckboy::platform::openExternalUrl(file)) deckboy::platform::revealFileInFileManager(file);
   }
 

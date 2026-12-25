@@ -101,6 +101,15 @@ def main():
         at = lambda x, y: tuple(px[(y * w + x) * 3:(y * w + x) * 3 + 3])
         expect(at(32, 2) == (0, 255, 0) and at(32, h - 3) == (0, 0, 255) and at(0, 5) == (255, 0, 0),
                "Shadertoy pixel coordinates and built-in clock values are correct")
+    # Two imported stills: the asymmetric original 3x2 texture tests orientation,
+    # alpha and pixel helpers; a distinct 1x1 sentinel catches swapped sampler slots.
+    r, _ = dump(exe, ROOT / "tools/isf_tests/imported_texture.fs", work / "imported.ppm", "96x64")
+    expect(r.returncode == 0, "ISF imported images ran", r.stderr.strip()[-200:])
+    if r.returncode == 0:
+        w, h, px = read_ppm(work / "imported.ppm")
+        colours = ((255, 0, 0), (0, 255, 0), (0, 0, 255), (0, 255, 255), (255, 0, 255), (255, 255, 0))
+        expected = bytes(c for y in range(h) for x in range(w) for c in colours[(y * 2 // h) * 3 + x * 3 // w])
+        expect(px == expected, "every imported pixel, orientation, alpha check and sampler binding matches")
     # 3. the shipped shaders
     shipped = sorted((ROOT / "data/shaders").glob("*.fs"))
     expect(len(shipped) >= 4, "Deckboy ships shaders", str(len(shipped)))
@@ -194,6 +203,30 @@ def main():
             at = lambda x, y: tuple(px[(y * w + x) * 3:(y * w + x) * 3 + 3])
             expect(w == 1920 and h == 1080 and at(w // 2, h // 4) == (0, 255, 0) and
                    at(w // 2, 3 * h // 4) == (0, 0, 255), "the real output shows the Image pass at 1080p")
+        imported = ROOT / "tools/isf_tests/imported_texture.fs"
+        imported_show = work / "imported-show.deckboy"
+        imported_show.write_text("update_check\t0\nui_sounds\t0\nui_scale\t1.5\n", encoding="utf-8")
+        with Runtime(exe, work / "run-imported", imported_show) as db:
+            db.send("MASTERVOL 0")
+            db.send("DECK 1")
+            db.send("SHADER LOAD " + str(imported))
+            db.send("SELECT 1")
+            status = db.send("SHADER STATUS")
+            expect("ok inputs=0" in status, "SHADER LOAD resolves local imported textures", status)
+            db.send("OUTPUT SELECT 1")
+            db.send("OUTPUT ON")
+            db.send("VIDEO 1920X1080")
+            time.sleep(1.5)
+            db.send("DECK 1")
+            db.send("SELECT 1")
+            db.send("TAKE")
+            time.sleep(3)
+            out = db.snapshot(work / "imported-output.bmp", output=True)
+            w, h, px = read_bmp(out)
+            at = lambda x, y: tuple(px[(y * w + x) * 3:(y * w + x) * 3 + 3])
+            expected = ((255, 0, 0), (0, 255, 0), (0, 0, 255), (0, 255, 255), (255, 0, 255), (255, 255, 0))
+            actual = tuple(at(w * (2 * x + 1) // 6, h * (2 * y + 1) // 4) for y in range(2) for x in range(3))
+            expect(w == 1920 and h == 1080 and actual == expected, "the real output shows both imported samplers at 1080p")
     print("shaders: %s" % ("FAIL (%d)" % failures if failures else "ok"))
     return 1 if failures else 0
 

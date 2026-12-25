@@ -6120,6 +6120,21 @@
           "channel.frag");
         expect(!isfns::compileShader(*unsupportedToy) && !unsupportedToy->problem.empty(),
                "a Shadertoy channel texture is not silently replaced");
+        auto imageBindings = isfns::parseShader(
+          "/*{ \"IMPORTED\": { \"plate\": { \"PATH\": \"plate.png\" }, \"sentinel\": { \"PATH\": \"sentinel.png\" } } }*/\n"
+          "void main() { gl_FragColor = IMG_THIS_NORM_PIXEL(plate) + IMG_THIS_NORM_PIXEL(sentinel); }\n", "bindings.fs");
+        const bool bindingsOk = isfns::compileShader(*imageBindings);
+        expect(bindingsOk && imageBindings->hlsl.find("plate : register(t0)") != std::string::npos &&
+               imageBindings->hlsl.find("sentinel : register(t1)") != std::string::npos &&
+               imageBindings->msl.find("plate [[texture(0)]]") != std::string::npos &&
+               imageBindings->msl.find("sentinel [[texture(1)]]") != std::string::npos &&
+               imageBindings->msl.find("isf_out [[texture(2)]]") != std::string::npos,
+               "two imported sampler bindings and the storage output cross-compile in SDL slot order");
+        auto rogueResource = isfns::parseShader(
+          "/*{}*/\nlayout(set=0,binding=0) uniform sampler2D rogue;\n"
+          "void main() { gl_FragColor = textureLod(rogue, vec2(0.5), 0.0); }\n", "rogue.fs");
+        expect(!isfns::compileShader(*rogueResource) && !rogueResource->problem.empty(),
+               "unbound extra shader resources are refused");
         // The same loaded shader on two independent engines, with a redraw
         // before the next time and an explicit re-take. Test the actual source
         // plan, not just the clock helper.

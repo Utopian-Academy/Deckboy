@@ -1050,6 +1050,9 @@ struct D3DBuf {
 
 struct D3DSlot : SlotBase {
   D3DBuf buf[BUF_COUNT];
+  std::vector<D3DBuf> isfImports;
+  std::uint64_t isfImportId = 0;
+  std::size_t isfImportBytes = 0;
   ID3D11Texture2D* nv12 = nullptr;          // the input the two views below are of (borrowed)
   ID3D11Texture2D* decoded = nullptr;       // our copy of a decoder slice (owned; unused now)
   // The decoder's frame through Direct3D 11's VIDEO PROCESSOR (runGpuEffectsDecoded).
@@ -1167,6 +1170,7 @@ struct GpuEffects {
   ID3D11Buffer* constants = nullptr;
   std::map<int, D3DSlot> d3dSlots;
   std::map<std::uint64_t, IsfD3D> isfD3d;   // by shader id
+  ID3D11SamplerState* isfSampler = nullptr;
   // LIVE UPSCALE: what liveUpscaleProbe found on this device (probed once,
   // and again when asked).
   bool upscaleProbed = false;
@@ -1179,7 +1183,11 @@ struct GpuEffects {
   std::map<std::uint64_t, SDL_GPUComputePipeline*> isfPipes;
   std::map<std::uint64_t, std::string> isfProblems;
   SDL_GPUSampler* sampler = nullptr;
+  SDL_GPUSampler* isfSampler = nullptr;
   struct SdlSlot : SlotBase {
+    std::vector<SDL_GPUTexture*> isfImports;
+    std::uint64_t isfImportId = 0;
+    std::size_t isfImportBytes = 0;
     SDL_GPUTexture* buf[BUF_COUNT] = {};
     int bw[BUF_COUNT] = {}, bh[BUF_COUNT] = {};
     SDL_GPUTransferBuffer* upload = nullptr;
@@ -1218,6 +1226,48 @@ struct GpuEffects {
   std::map<int, SdlSlot> sdlSlots;
 #endif
 };
+
+// Immutable imported textures are uploaded once per shader revision and slot,
+// and released when the slot changes source or is removed. Do not retain a
+// copy for every edited shader id for the lifetime of the graphics device.
+#ifdef _WIN32
+static void dropD3dIsfImports(D3DSlot& slot) {
+  for (auto& image : slot.isfImports) releaseBuf(image);
+  slot.isfImports.clear();
+  slot.isfImportId = 0;
+  slot.isfImportBytes = 0;
+}
+#endif
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+static void dropSdlIsfImports(GpuEffects* g, GpuEffects::SdlSlot& slot) {
+  for (auto* image : slot.isfImports) {
+    if (image) SDL_ReleaseGPUTexture(g->gpu, image);
+  }
+  slot.isfImports.clear();
+  slot.isfImportId = 0;
+  slot.isfImportBytes = 0;
+}
+#endif
+#if defined(_WIN32) || SDL_VERSION_ATLEAST(3, 4, 0)
+constexpr std::size_t kIsfGpuImportBudget = 256 * 1024 * 1024;
+static std::size_t isfImageBytes(const isf::Shader& sh) {
+  std::size_t total = 0;
+  for (const auto& image : sh.imported) total += image.rgba.size();
+  return total;
+}
+#endif
+static void dropIsfSlot(GpuEffects* g, int slot) {
+  if (!g) return;
+  (void)slot;
+#ifdef _WIN32
+  if (auto it = g->d3dSlots.find(slot); it != g->d3dSlots.end()) dropD3dIsfImports(it->second);
+#endif
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+  if (auto it = g->sdlSlots.find(slot); it != g->sdlSlots.end()) dropSdlIsfImports(g, it->second);
+#endif
+}
+
+void releaseGpuSourceImports(GpuEffects* g, int slot) { dropIsfSlot(g, slot); }
 
 // A slot whose picture now comes from elsewhere lets go of the tracker's, so
 // a copy or a read of the slot (copyGpuEffectsResult) takes the right one.
@@ -1355,6 +1405,7 @@ void releaseNv12Views(D3DSlot& s) {
 
 void d3d11Destroy(GpuEffects* g) {
   for (auto& [slot, s] : g->d3dSlots) {
+    dropD3dIsfImports(s);
     releaseVp(s);
     releaseUpscaleTimers(s);
     releaseNv12Views(s);
@@ -1379,6 +1430,7 @@ void d3d11Destroy(GpuEffects* g) {
     releaseCom(p.constants);
   }
   g->isfD3d.clear();
+  releaseCom(g->isfSampler);
   releaseCom(g->constants);
   for (auto*& s : g->shaders) releaseCom(s);
   releaseCom(g->context);
@@ -1725,6 +1777,7 @@ bool sdlCreate(GpuEffects* g) {
 }
 
 void sdlReleaseSlot(GpuEffects* g, GpuEffects::SdlSlot& s) {
+  dropSdlIsfImports(g, s);
   for (auto*& t : s.buf) {
     if (t) SDL_ReleaseGPUTexture(g->gpu, t);
     t = nullptr;
@@ -1789,6 +1842,8 @@ void sdlDestroy(GpuEffects* g) {
   }
   if (g->sampler) SDL_ReleaseGPUSampler(g->gpu, g->sampler);
   g->sampler = nullptr;
+  if (g->isfSampler) SDL_ReleaseGPUSampler(g->gpu, g->isfSampler);
+  g->isfSampler = nullptr;
 }
 
 SDL_Texture* sdlRun(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, int w, int h,
@@ -2054,6 +2109,7 @@ SDL_Texture* runGpuEffects(GpuEffects* g, int slot, const std::uint8_t* rgba, in
                            const std::vector<fx::CueEffect>& stack, const fx::CueEffectContext& ctx) {
   if (!g || !rgba || w < 2 || h < 2) return nullptr;
   dropTrackerSlot(g, slot);   // this slot's picture is no longer the tracker's
+  dropIsfSlot(g, slot);
   // A SEE-THROUGH PICTURE'S BLUR OR GLOW runs on the CPU (applyCueEffectStack
   // carries its alpha; the card's kernels work on the colour alone), so every
   // card and every system draws it the same. An opaque one stays here.
@@ -2089,6 +2145,7 @@ SDL_Texture* runGpuEffectsNv12(GpuEffects* g, int slot, SDL_Texture* nv12, int s
                                const fx::CueEffectContext& ctx) {
   if (!gpuEffectsTakeNv12(g) || !nv12 || srcW < 4 || srcH < 4) return nullptr;
   dropTrackerSlot(g, slot);   // this slot's picture is no longer the tracker's
+  dropIsfSlot(g, slot);
 #ifdef _WIN32
   shrink = std::clamp(shrink, 1, 8);
   const int w = std::max(2, srcW / shrink);
@@ -2331,6 +2388,7 @@ SDL_Texture* runGpuEffectsDecoded(GpuEffects* g, int slot, void* texture2D, int 
                                   const fx::CueEffectContext& ctx) {
   if (!gpuEffectsTakeNv12(g) || !texture2D || srcW < 4 || srcH < 4) return nullptr;
   dropTrackerSlot(g, slot);   // this slot's picture is no longer the tracker's
+  dropIsfSlot(g, slot);
 #ifdef _WIN32
   auto* source = static_cast<ID3D11Texture2D*>(texture2D);
   ID3D11Device* sourceDevice = nullptr;
@@ -2612,6 +2670,7 @@ SDL_Texture* runGpuUpscaleDecoded(GpuEffects* g, int slot, void* texture2D, int 
   w = std::clamp(w & ~1, cw, 3840);
   h = std::clamp(h & ~1, ch, 2160);
   dropTrackerSlot(g, slot);   // this slot's picture is no longer the tracker's
+  dropIsfSlot(g, slot);
   bool ok = true;
   fx::CueEffectContext ctx;
   ctx.width = w;
@@ -3492,6 +3551,49 @@ IsfD3D& d3d11IsfProgram(GpuEffects* g, const isf::Shader& sh) {
   return p;
 }
 
+bool d3d11IsfImages(GpuEffects* g, D3DSlot& slot, const isf::Shader& sh) {
+  if (slot.isfImportId == sh.id && slot.isfImports.size() == sh.imported.size()) return true;
+  dropD3dIsfImports(slot);
+  const std::size_t bytes = isfImageBytes(sh);
+  std::size_t used = 0;
+  for (const auto& entry : g->d3dSlots) used += entry.second.isfImportBytes;
+  if (bytes > kIsfGpuImportBudget || used > kIsfGpuImportBudget - bytes) return false;
+  if (!sh.imported.empty() && !g->isfSampler) {
+    D3D11_SAMPLER_DESC info {};
+    info.Filter = D3D11_FILTER_MIN_MAG_LINEAR_MIP_POINT;
+    info.AddressU = info.AddressV = info.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
+    info.MaxAnisotropy = 1;
+    info.ComparisonFunc = D3D11_COMPARISON_NEVER;
+    info.MaxLOD = D3D11_FLOAT32_MAX;
+    if (FAILED(g->device->CreateSamplerState(&info, &g->isfSampler))) return false;
+  }
+  for (const auto& image : sh.imported) {
+    slot.isfImports.emplace_back();
+    auto& b = slot.isfImports.back();
+    D3D11_TEXTURE2D_DESC desc {};
+    desc.Width = static_cast<UINT>(image.width);
+    desc.Height = static_cast<UINT>(image.height);
+    desc.MipLevels = desc.ArraySize = 1;
+    desc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+    desc.SampleDesc.Count = 1;
+    desc.Usage = D3D11_USAGE_IMMUTABLE;
+    desc.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+    D3D11_SUBRESOURCE_DATA data {};
+    data.pSysMem = image.rgba.data();
+    data.SysMemPitch = static_cast<UINT>(image.width * 4);
+    if (FAILED(g->device->CreateTexture2D(&desc, &data, &b.tex)) ||
+        FAILED(g->device->CreateShaderResourceView(b.tex, nullptr, &b.srv))) {
+      dropD3dIsfImports(slot);
+      return false;
+    }
+    b.w = image.width;
+    b.h = image.height;
+  }
+  slot.isfImportId = sh.id;
+  slot.isfImportBytes = bytes;
+  return true;
+}
+
 SDL_Texture* d3d11Isf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
   if (!plan.shader || !plan.shader->ok()) return nullptr;
   IsfD3D& prog = d3d11IsfProgram(g, *plan.shader);
@@ -3505,6 +3607,18 @@ SDL_Texture* d3d11Isf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
                       plan.deskH, plan.isfDate, deskBytes);
   }
   D3DSlot& slot = g->d3dSlots[slotIndex];
+  if (!d3d11IsfImages(g, slot, *plan.shader)) {
+    prog.problem = "Direct3D 11 could not upload an imported image (device or 256 MiB texture budget)";
+    return nullptr;
+  }
+  prog.problem.clear();
+  std::array<ID3D11ShaderResourceView*, isf::kMaxImportedImages> images {};
+  std::array<ID3D11SamplerState*, isf::kMaxImportedImages> samplers {};
+  for (std::size_t i = 0; i < slot.isfImports.size(); ++i) {
+    images[i] = slot.isfImports[i].srv;
+    samplers[i] = g->isfSampler;
+  }
+  const UINT imageCount = static_cast<UINT>(slot.isfImports.size());
   if (!makeBuf(g->device, slot.buf[ALT], w, h)) return nullptr;
   SDL_Texture* display = ensureDisplay(g, slot, w, h);
   if (!display) return nullptr;
@@ -3520,6 +3634,10 @@ SDL_Texture* d3d11Isf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
     g->context->Unmap(prog.constants, 0);
     g->context->CSSetUnorderedAccessViews(0, 1, &uav, nullptr);
     g->context->CSSetConstantBuffers(0, 1, &prog.constants);
+    if (imageCount) {
+      g->context->CSSetShaderResources(0, imageCount, images.data());
+      g->context->CSSetSamplers(0, imageCount, samplers.data());
+    }
     g->context->CSSetShader(prog.shader, nullptr, 0);
     g->context->Dispatch(static_cast<UINT>((dw + 7) / 8), static_cast<UINT>((dh + 7) / 8), 1);
     return true;
@@ -3549,6 +3667,12 @@ SDL_Texture* d3d11Isf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
       slot.deskBusy[slot.deskNext] = true;
       slot.deskNext ^= 1;
     }
+  }
+  if (imageCount) {
+    images.fill(nullptr);
+    samplers.fill(nullptr);
+    g->context->CSSetShaderResources(0, imageCount, images.data());
+    g->context->CSSetSamplers(0, imageCount, samplers.data());
   }
   ID3D11UnorderedAccessView* none[1] = {};
   g->context->CSSetUnorderedAccessViews(0, 1, none, nullptr);
@@ -3840,7 +3964,7 @@ SDL_GPUComputePipeline* sdlIsfPipeline(GpuEffects* g, const isf::Shader& sh) {
       "this graphics device (Direct3D 12) needs DXIL, which shaders do not make yet: use a Direct3D 11 output";
     return slotPipe;
   }
-  info.num_samplers = 0;
+  info.num_samplers = static_cast<Uint32>(sh.imported.size());
   info.num_readwrite_storage_textures = 1;
   info.num_uniform_buffers = 1;
   info.threadcount_x = 8;
@@ -3852,6 +3976,73 @@ SDL_GPUComputePipeline* sdlIsfPipeline(GpuEffects* g, const isf::Shader& sh) {
     std::cerr << "gpu-isf: " << sh.path << ": " << g->isfProblems[sh.id] << std::endl;
   }
   return slotPipe;
+}
+
+bool sdlIsfImages(GpuEffects* g, GpuEffects::SdlSlot& slot, const isf::Shader& sh) {
+  if (slot.isfImportId == sh.id && slot.isfImports.size() == sh.imported.size()) return true;
+  dropSdlIsfImports(g, slot);
+  const std::size_t bytes = isfImageBytes(sh);
+  std::size_t used = 0;
+  for (const auto& entry : g->sdlSlots) used += entry.second.isfImportBytes;
+  if (bytes > kIsfGpuImportBudget || used > kIsfGpuImportBudget - bytes) return false;
+  if (sh.imported.empty()) { slot.isfImportId = sh.id; return true; }
+  if (!g->isfSampler) {
+    SDL_GPUSamplerCreateInfo info {};
+    info.min_filter = info.mag_filter = SDL_GPU_FILTER_LINEAR;
+    info.mipmap_mode = SDL_GPU_SAMPLERMIPMAPMODE_NEAREST;
+    info.address_mode_u = info.address_mode_v = info.address_mode_w = SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE;
+    g->isfSampler = SDL_CreateGPUSampler(g->gpu, &info);
+    if (!g->isfSampler) return false;
+  }
+  std::vector<SDL_GPUTransferBuffer*> uploads;
+  const auto finish = [&](bool success) {
+    for (auto* upload : uploads) {
+      if (upload) SDL_ReleaseGPUTransferBuffer(g->gpu, upload);
+    }
+    if (success) {
+      slot.isfImportId = sh.id;
+      slot.isfImportBytes = bytes;
+    } else {
+      dropSdlIsfImports(g, slot);
+    }
+    return success;
+  };
+  for (const auto& image : sh.imported) {
+    SDL_GPUTextureCreateInfo texture {};
+    texture.type = SDL_GPU_TEXTURETYPE_2D;
+    texture.format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
+    texture.usage = SDL_GPU_TEXTUREUSAGE_SAMPLER;
+    texture.width = static_cast<Uint32>(image.width);
+    texture.height = static_cast<Uint32>(image.height);
+    texture.layer_count_or_depth = texture.num_levels = 1;
+    slot.isfImports.push_back(SDL_CreateGPUTexture(g->gpu, &texture));
+    if (!slot.isfImports.back()) return finish(false);
+    SDL_GPUTransferBufferCreateInfo info {};
+    info.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
+    info.size = static_cast<Uint32>(image.rgba.size());
+    uploads.push_back(SDL_CreateGPUTransferBuffer(g->gpu, &info));
+    if (!uploads.back()) return finish(false);
+    void* mapped = SDL_MapGPUTransferBuffer(g->gpu, uploads.back(), false);
+    if (!mapped) return finish(false);
+    std::memcpy(mapped, image.rgba.data(), image.rgba.size());
+    SDL_UnmapGPUTransferBuffer(g->gpu, uploads.back());
+  }
+  SDL_GPUCommandBuffer* cmd = SDL_AcquireGPUCommandBuffer(g->gpu);
+  if (!cmd) return finish(false);
+  SDL_GPUCopyPass* copy = SDL_BeginGPUCopyPass(cmd);
+  if (!copy) { SDL_CancelGPUCommandBuffer(cmd); return finish(false); }
+  for (std::size_t i = 0; i < sh.imported.size(); ++i) {
+    const auto& image = sh.imported[i];
+    SDL_GPUTextureTransferInfo from {uploads[i], 0, static_cast<Uint32>(image.width), static_cast<Uint32>(image.height)};
+    SDL_GPUTextureRegion to {};
+    to.texture = slot.isfImports[i];
+    to.w = static_cast<Uint32>(image.width);
+    to.h = static_cast<Uint32>(image.height);
+    to.d = 1;
+    SDL_UploadToGPUTexture(copy, &from, &to, false);
+  }
+  SDL_EndGPUCopyPass(copy);
+  return finish(SDL_SubmitGPUCommandBuffer(cmd));
 }
 
 SDL_Texture* sdlIsf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
@@ -3867,6 +4058,14 @@ SDL_Texture* sdlIsf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
                       plan.deskH, plan.isfDate, deskBytes);
   }
   GpuEffects::SdlSlot& slot = g->sdlSlots[slotIndex];
+  if (!sdlIsfImages(g, slot, *plan.shader)) {
+    g->isfProblems[plan.shader->id] = std::string("could not upload an imported image (device or 256 MiB texture budget): ") + SDL_GetError();
+    return nullptr;
+  }
+  g->isfProblems.erase(plan.shader->id);
+  std::array<SDL_GPUTextureSamplerBinding, isf::kMaxImportedImages> images {};
+  for (std::size_t i = 0; i < slot.isfImports.size(); ++i) images[i] = {slot.isfImports[i], g->isfSampler};
+  const Uint32 imageCount = static_cast<Uint32>(slot.isfImports.size());
   auto makeTex = [&](int tw, int th) {
     SDL_GPUTextureCreateInfo info {};
     info.type = SDL_GPU_TEXTURETYPE_2D;
@@ -3898,6 +4097,7 @@ SDL_Texture* sdlIsf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
     out.cycle = false;
     SDL_GPUComputePass* cp = SDL_BeginGPUComputePass(cmd, &out, 1, nullptr, 0);
     SDL_BindGPUComputePipeline(cp, pipe);
+    if (imageCount) SDL_BindGPUComputeSamplers(cp, 0, images.data(), imageCount);
     SDL_PushGPUComputeUniformData(cmd, 0, bytes.data(), static_cast<Uint32>(bytes.size()));
     SDL_DispatchGPUCompute(cp, static_cast<Uint32>((dw + 7) / 8), static_cast<Uint32>((dh + 7) / 8), 1);
     SDL_EndGPUComputePass(cp);
@@ -4268,6 +4468,7 @@ SDL_Texture* drawTrackerOnCard(GpuEffects* g, int slot, const SourcePlan& plan) 
 }  // namespace
 
 SDL_Texture* runGpuSource(GpuEffects* g, int slot, const SourcePlan& plan) {
+  if (plan.kind != SourcePlan::Isf) dropIsfSlot(g, slot);
   if (g && plan.kind == SourcePlan::Tracker && plan.width >= 2 && plan.height >= 2) {
     return drawTrackerOnCard(g, slot, plan);
   }
@@ -4542,6 +4743,7 @@ bool moveGpuEffectsSlot(GpuEffects* g, int from, int to) {
 
 void releaseGpuEffectsSlot(GpuEffects* g, int slot) {
   if (!g) return;
+  dropIsfSlot(g, slot);
   if (auto it = g->trackerTargets.find(slot); it != g->trackerTargets.end()) {
     if (it->second) SDL_DestroyTexture(it->second);
     g->trackerTargets.erase(it);

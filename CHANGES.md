@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- New: single-pass ISF shader cues can sample up to four file-local `IMPORTED` PNG/JPEG still images using the standard image helpers. Imports are limited to 2048 × 2048 and 16 MiB per file, and 256 MiB of imported textures per graphics device; local assets are refreshed on explicit Shader LOAD. Parent/absolute/network paths, live image inputs and persistent buffers are not supported by this first texture implementation.
+
 - Fixed: each shader cue activation owns its frame clock. Redrawing a frame or drawing the desk's copy no longer changes its frame/date, another deck cannot advance it, and a re-take, rewind or new shader revision starts its frame count again. The existing TIME origin is unchanged.
 
 - New: shader cues can load local standalone Shadertoy Image-tab code (`.frag` or `.glsl`) through the existing Shader file picker or `SHADER LOAD`. This first subset supplies resolution and time/frame/date uniforms; channel textures, mouse input, multipass and custom vertex shaders are not yet supported. Shader import also rejects oversized, excessively nested, malformed or ambiguous input metadata before compiling.

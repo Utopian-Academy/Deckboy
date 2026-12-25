@@ -234,6 +234,9 @@ std::string gpuIsfProblem(const GpuEffects* g, const deckboy::isf::Shader& shade
 // The picture, in a texture owned by `g` and valid until the next run for the
 // same slot. Null on any failure: the caller then draws the CPU picture.
 SDL_Texture* runGpuSource(GpuEffects* g, int slot, const SourcePlan& plan);
+// A slot no longer draws a shader source (even if it goes straight to video
+// with no GPU effect). Release its immutable imported image textures.
+void releaseGpuSourceImports(GpuEffects* g, int slot);
 // The newest desk copy whose read-back has finished, RGBA w x h, and the
 // moment it shows. Never waits: false when none has finished since the last
 // call.

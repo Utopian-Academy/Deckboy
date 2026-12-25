@@ -1989,7 +1989,8 @@ if(BUILD_TESTING)
   if(MSVC)
     target_compile_definitions(deckboy-isf-parser-check PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN _CRT_SECURE_NO_WARNINGS)
   endif()
-  add_test(NAME isf-parser COMMAND deckboy-isf-parser-check "${CMAKE_CURRENT_BINARY_DIR}/isf-parser-oversize.fs")
+  add_test(NAME isf-parser COMMAND deckboy-isf-parser-check "${CMAKE_CURRENT_BINARY_DIR}/isf-parser-oversize.fs"
+    "${CMAKE_CURRENT_SOURCE_DIR}/tools/isf_tests/imported_texture.fs")
   set_tests_properties(isf-parser PROPERTIES TIMEOUT 15)
 endif()
 

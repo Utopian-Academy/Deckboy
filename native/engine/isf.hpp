@@ -8,10 +8,12 @@
 // compiled at run time: glslang makes SPIR-V (Vulkan takes it as it is) and
 // SPIRV-Cross turns that into HLSL (Direct3D 11) and MSL (Metal).
 //
-// One pass and no image inputs (generators). Raw .frag/.glsl Shadertoy
+// One pass with bounded local IMPORTED still images (no live image inputs yet).
+// Raw .frag/.glsl Shadertoy
 // Image code can use time, date, frame and resolution without channel inputs.
 // Unsupported shaders are refused with a reason a cue can show.
 #include <array>
+#include <cstddef>
 #include <ctime>
 #include <cstdint>
 #include <memory>
@@ -34,11 +36,22 @@ struct Input {
   int offset = -1;               // byte offset in the uniform block (from the SPIR-V)
 };
 
+// Imported PNG/JPEG is immutable for this shader revision. Rows are stored
+// bottom-first to give ISF/GLSL its own texture coordinate convention on all
+// backends, even though Deckboy's decoded video surfaces are top-first.
+inline constexpr std::size_t kMaxImportedImages = 4;
+struct ImportedImage {
+  std::string name, relativePath;
+  int width = 0, height = 0;
+  std::vector<std::uint8_t> rgba;
+};
+
 struct Shader {
   std::string path;
   std::string description, credit;
   std::vector<std::string> categories;
   std::vector<Input> inputs;
+  std::vector<ImportedImage> imported;
   // Empty when the shader can run; otherwise why not (refused, parse error,
   // compile error with its line).
   std::string problem;
@@ -49,7 +62,8 @@ struct Shader {
   int uniformBytes = 0;
   std::uint64_t id = 0;          // new for every load of changed text
   bool compiled = false;
-  bool ok() const { return problem.empty() && compiled; }
+  bool assetsReady = true;
+  bool ok() const { return problem.empty() && compiled && assetsReady; }
 };
 
 // Whether this build can compile shaders at all (DECKBOY_ISF); `why` says so
@@ -61,11 +75,14 @@ std::shared_ptr<Shader> parseShader(const std::string& text, const std::string& 
 // Compile a parsed shader (SPIR-V, HLSL, MSL) and read the block's offsets.
 // Returns false and sets `problem` on failure. Thread-safe.
 bool compileShader(Shader& shader);
+// Decode and validate this parsed shader's immutable file-local assets.
+bool loadImportedImages(Shader& shader);
 // Read, parse and compile a file; cached by path, size and modified time.
 // Never null: a shader that cannot run carries its `problem`.
 std::shared_ptr<const Shader> loadShader(const std::string& path);
 // Forget the cache (the EDIT button's next load reads the file again).
 void forgetShaders();
+void forgetShader(const std::string& path);
 
 // The path a cue names ("pattern://isf:<path>" or "isf:<path>"), or empty.
 std::string pathFromCuePath(const std::string& cuePath);

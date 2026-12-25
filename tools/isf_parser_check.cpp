@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstring>
 #include <limits>
+#include <iterator>
 #include <iostream>
 #include <fstream>
 #include <string>
@@ -58,6 +59,22 @@ int main(int argc, char** argv) {
   expect(isf::parseShader("/*{}*/" + main, "user.frag")->glsl.find("isf_shader_main();") != std::string::npos,
          "ISF header retains ISF in frag file");
   expect(!isf::parseShader("/*{malformed}*/" + toy, "user.frag")->problem.empty(), "bad ISF header is not disguised as Shadertoy");
+  expect(parse("{\"DESCRIPTION\":\"\\u0416 \\uD83D\\uDE00\"}")->description == "\xD0\x96 \xF0\x9F\x98\x80",
+         "JSON Unicode escapes preserve UTF-8 metadata and filenames");
+  reject("{\"DESCRIPTION\":\"\\uD800x\"}", "invalid surrogate pair is refused");
+  reject("{\"DESCRIPTION\":\"\\u12xy\"}", "invalid Unicode hex is refused");
+  reject("{\"DESCRIPTION\":\"\\q\"}", "unknown JSON escape is refused");
+  const auto imported = parse("{\"IMPORTED\":{\"plate\":{\"PATH\":\"images/plate.png\"}}}");
+  expect(imported->problem.empty() && !imported->assetsReady && imported->imported.size() == 1 &&
+         imported->glsl.find("layout(set = 0, binding = 0) uniform sampler2D plate;") != std::string::npos &&
+         imported->glsl.find("#define IMG_PIXEL") != std::string::npos, "ISF imported image becomes a declared sampler, not a float");
+  reject("{\"IMPORTED\":{\"plate\":{\"PATH\":\"../secret.png\"}}}", "parent directory imports refused");
+  reject("{\"IMPORTED\":{\"plate\":{\"PATH\":\"/absolute.png\"}}}", "absolute imports refused");
+  reject("{\"IMPORTED\":{\"plate\":{\"PATH\":\"https://example.invalid/image.png\"}}}", "network imports refused");
+  reject("{\"INPUTS\":[{\"NAME\":\"plate\",\"TYPE\":\"float\"}],\"IMPORTED\":{\"plate\":{\"PATH\":\"plate.png\"}}}",
+         "texture/scalar binding collision refused");
+  reject("{\"IMPORTED\":{\"a\":{\"PATH\":\"a.png\"},\"b\":{\"PATH\":\"b.png\"},\"c\":{\"PATH\":\"c.png\"},\"d\":{\"PATH\":\"d.png\"},\"e\":{\"PATH\":\"e.png\"}}}",
+         "import count bound enforced");
   isf::FrameClock clock, other;
   const std::time_t stamp = 1798233600;
   const auto first = clock.sample("shared-id", 1, 23.0, stamp);
@@ -98,6 +115,47 @@ int main(int argc, char** argv) {
     expect(isf::loadShader(large.parent_path().string())->problem.find("cannot open") != std::string::npos, "directory shader path rejected");
     std::error_code ec;
     dbfs::remove(large, ec);
+  }
+  if (argc >= 3) {
+    const dbfs::path shaderPath = dbfs::u8path(argv[2]);
+    std::ifstream fixture(shaderPath, std::ios::binary);
+    const std::string text((std::istreambuf_iterator<char>(fixture)), std::istreambuf_iterator<char>());
+    auto asset = isf::parseShader(text, shaderPath.string());
+    const bool ready = isf::loadImportedImages(*asset);
+    const std::vector<std::uint8_t> expected {
+      0,255,255,255, 255,0,255,128, 255,255,0,255,
+      255,0,0,255, 0,255,0,255, 0,0,255,255
+    };
+    expect(ready && asset->assetsReady && asset->imported.size() == 2 && asset->imported[0].width == 3 &&
+           asset->imported[0].height == 2 && asset->imported[0].rgba == expected &&
+           asset->imported[1].width == 1 && asset->imported[1].height == 1 &&
+           asset->imported[1].rgba == std::vector<std::uint8_t>({17,79,203,255}),
+           "real PNG decode preserves every exact bottom-first RGBA pixel, including alpha");
+    auto absent = isf::parseShader("/*{\"IMPORTED\":{\"plate\":{\"PATH\":\"absent.png\"}}}*/" + main, shaderPath.string());
+    expect(!isf::loadImportedImages(*absent) && !absent->assetsReady && absent->problem.find("plate") != std::string::npos,
+           "missing asset fails with a named problem, not a black sampler");
+    const auto scratch = dbfs::u8path(argv[1]).parent_path() / "isf-parser-import-scratch";
+    const auto link = scratch / "isf-parser-escape.png";
+    std::error_code ec;
+    dbfs::create_directories(scratch, ec);
+    dbfs::remove(link, ec);
+    dbfs::create_symlink(dbfs::canonical(shaderPath.parent_path() / "imported_texture.png", ec), link, ec);
+    if (!ec) {
+      auto escaped = isf::parseShader("/*{\"IMPORTED\":{\"plate\":{\"PATH\":\"isf-parser-escape.png\"}}}*/" + main,
+                                      (scratch / "shader.fs").string());
+      expect(!isf::loadImportedImages(*escaped) && escaped->problem.find("escapes") != std::string::npos,
+             "symlink outside shader folder is rejected");
+      dbfs::remove(link, ec);
+    } else {
+      std::cout << "SKIP  symlink creation not permitted on this test filesystem\n";
+    }
+    const auto malformed = scratch / "isf-parser-malformed.png";
+    { std::ofstream out(malformed, std::ios::binary); out << "not an image"; }
+    auto invalid = isf::parseShader("/*{\"IMPORTED\":{\"plate\":{\"PATH\":\"isf-parser-malformed.png\"}}}*/" + main,
+                                    (scratch / "shader.fs").string());
+    expect(!isf::loadImportedImages(*invalid) && !invalid->assetsReady, "malformed image is refused");
+    dbfs::remove(malformed, ec);
+    dbfs::remove(scratch, ec);
   }
   // The compiler-enabled app smoke/GPU check cover actual SPIR-V/HLSL/MSL and
   // pixels; this target intentionally needs no GPU, SDL or shader compiler.

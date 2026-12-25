@@ -1832,6 +1832,7 @@
     // A TEXT CUE HAS NO DECODED FRAME, so it must be drawn before the frame
     // check below returns. It is the deck's picture, not an overlay on one.
     if (sourceCue->kind == CueKind::Text) {
+      if (outputRuntime->gpuEffects) deckboy::gpu::releaseGpuSourceImports(outputRuntime->gpuEffects, sourceDeckIndex);
       // A STOPPED text cue is off. Its deck keeps the cue as its active one
       // after STOP, and nothing here asked whether it was still playing --
       // which went unnoticed only because a text cue's engine never left
@@ -1855,6 +1856,10 @@
     // raises the opacity and briefly restores the wrong cue's look/geometry.
     if (sourceFrame == sourceRuntime->mediaEngine->outgoingFrame() &&
         outputTransitionView(outputIndex, sourceDeckIndex, *sourceRuntime->mediaEngine).active) return;
+    if (outputRuntime->gpuEffects && (!sourceFrame || !sourceFrame->gpuSource ||
+        sourceFrame->gpuSource->kind != deckboy::gpu::SourcePlan::Isf)) {
+      deckboy::gpu::releaseGpuSourceImports(outputRuntime->gpuEffects, sourceDeckIndex);
+    }
     DecodedFrame cachedGpuDescriptor;
     if (!sourceFrame || sourceFrame->width <= 0 || sourceFrame->height <= 0 ||
         (sourceFrame->pixels.empty() && !sourceFrame->isGpu())) {
