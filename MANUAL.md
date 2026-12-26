@@ -1379,6 +1379,34 @@ remotely. **blackout** zeroes every channel on every
 universe the session has touched. Deckboy is not a lighting console: this is
 for house lights and practicals, not a rig.
 
+### Experimental draft: Art-Net Pixels live video source
+
+The draft includes a separate **Source → Art-Net Pixels** cue (or
+`PATTERN ADD artnet-pixels`). Full linked-app acceptance is still required
+before treating it as a released source. Intended local commissioning:
+
+```
+ARTNET OFF
+ARTNET PIXELS SET 127.0.0.1 8 8 10 1 RGB LINEAR UNSYNC
+ARTNET PIXELS STATUS
+```
+
+The operands are sender IPv4, width and height (1–64), first Art-Net
+Port-Address (0–32767), first channel (1–512), `RGB|GRB|RGBW`,
+`LINEAR|SERPENTINE`, `SYNC|UNSYNC`. Use `SYNC` only with ArtSync packets.
+Pixels never split across universes; RGB leaves two unused slots on a full
+universe. RGBW saturates additive white, not calibrated fixture colour.
+The existing `ARTNETPORT` applies; remote sender requires remote networking.
+Only the pinned sender's complete raster becomes picture. No frame starts
+black; lost/incomplete input holds the last complete frame with `stale_hold`
+after one second. Route replacement clears the old frame. PAUSE holds the
+already displayed image; STOP removes it.
+
+Pixel input is exclusive with legacy transport triggers. `ARTNET PIXELS OFF`
+(or `ARTNET OFF`) clears and stops input without re-arming triggers; explicitly
+use `ARTNET ON` again only when it is safe. The cue is saved, but mapping is
+session-local and must be commissioned again after restart. No sACN input.
+
 **The fixture patch.** `Settings → Network → FIXTURES` names the lights once:
 a row each with its name, type, universe and first address, then **FIND**
 (full white for two seconds, so you can see which light it is) and **X**

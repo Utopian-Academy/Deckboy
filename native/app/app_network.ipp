@@ -3863,6 +3863,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "           BUGSWAT [START|SHOWME [PAW]|SKIP|PLAY|EXIT|STATUS] the Motion lesson's game\n"
         "           LESSONS [OPEN|CLOSE|START id|TRACK PIXEL|VIDEO|LIST] part two of learning; TUTORIAL drives the running one\n"
         "dmx out:   DMXCUE NEW|SET <1=255,10-14=64>|FADE <s>|UNIVERSE <n>|HOST <ipv4>|PORT <n>|FIRE|BLACKOUT - Art-Net levels on GO\n"
+        "pixel in:  ARTNET PIXELS SET <ip> <w> <h> <universe> <channel> RGB|GRB|RGBW LINEAR|SERPENTINE SYNC|UNSYNC; STATUS or OFF; local commissioning, triggers off\n"
         "matrix:    MATRIX [SET <src 1-2> <dest 1-128> <0-100>|SEED|CLEAR] - per-cue audio crosspoints; empty means the plain stereo pair\n"
         "           MATRIX SET <src 1-2> <output> [L|R] <0-100> - by name, on a playlist in the PATCH\n"
         "object:    OBJECT [PLAYLIST <n>] [ON|OFF|AT <x> <y> [<seconds>]|X|Y <v>|AED <az> <el> <dist>|SPREAD <0-100>|STOP] - the cue's place in the room the named outputs make, -100..100; OSC /adm/obj/<n>/xyz (ADM-OSC)\n"

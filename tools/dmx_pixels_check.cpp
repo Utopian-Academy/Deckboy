@@ -50,6 +50,37 @@ bool pixel(const std::shared_ptr<const PixelFrame>& f, std::size_t at, int r, in
 }
 
 void pure() {
+  const std::array<std::string_view,8> operands {"127.0.0.1","3","2","12","1","GRB","SERPENTINE","SYNC"};
+  const auto config = parsePixelRoute(operands);
+  check(config && config->source == kLoop && config->width == 3 && config->height == 2 &&
+        config->firstUniverse == 12 && config->order == PixelOrder::GRB &&
+        config->serpentine && config->synchronized, "local commissioning parses exact bounded route");
+  auto bad = operands; bad[0] = "127.0.0.1/24";
+  check(!parsePixelRoute(bad), "source pin must be literal unicast, not a subnet");
+  bad=operands; bad[0]="239.1.1.1"; check(!parsePixelRoute(bad), "multicast source pin refused");
+  bad=operands; bad[1]="3garbage"; check(!parsePixelRoute(bad), "partial numeric input refused");
+  bad=operands; bad[1]="65"; check(!parsePixelRoute(bad), "unbounded raster refused");
+  bad=operands; bad[3]="32768"; check(!parsePixelRoute(bad), "invalid universe refused");
+  bad=operands; bad[4]="511"; check(!parsePixelRoute(bad), "partial first pixel refused");
+  bad=operands; bad[5]="BGR"; check(!parsePixelRoute(bad), "unsupported pixel order refused");
+  bad=operands; bad[6]="AUTO"; check(!parsePixelRoute(bad), "unknown raster order refused");
+  bad=operands; bad[7]="AUTO"; check(!parsePixelRoute(bad), "unknown sync policy refused");
+  PixelSourceMailbox mailbox;
+  int w=0,h=0; std::vector<std::uint8_t> pixels;
+  mailbox.raster(w,h,pixels);
+  check(w==2 && h==2 && pixels==std::vector<std::uint8_t>{0,0,0,255,0,0,0,255,0,0,0,255,0,0,0,255}, "uncommissioned pixel source has opaque black fallback");
+  auto frame=std::make_shared<PixelFrame>(); frame->width=2;frame->height=1;frame->generation=1;frame->publishedAtMs=100;
+  frame->rgba={255,0,0,255,0,255,0,255};
+  mailbox.publish(frame); mailbox.raster(w,h,pixels);
+  check(w==2 && h==1 && pixels==frame->rgba, "render mailbox preserves native raster and exact colours");
+  check(pixelSourceStatus(config,true,frame,1100).find("signal=fresh")!=std::string::npos &&
+        pixelSourceStatus(config,true,frame,1101).find("signal=stale_hold")!=std::string::npos,
+        "status distinguishes stale hold from fresh signal");
+  check(pixelSourceStatus(config,false,{},1101).find("receiver=unavailable")!=std::string::npos &&
+        pixelSourceStatus(config,true,{},1101).find("signal=waiting")!=std::string::npos,
+        "status distinguishes unavailable receiver from no packets");
+  mailbox.publish({}); mailbox.raster(w,h,pixels);
+  check(!mailbox.latest() && w==2 && h==2 && pixels[0]==0 && pixels[3]==255, "OFF clears source snapshot");
   auto bytes = buildArtDmxPacket(0x0102, {1,2,3}, 255);
   const auto parsed = parseArtPacket(bytes);
   check(parsed && parsed->universe == 0x0102 && parsed->sequence == 255 && parsed->slots.size() == 4 &&
@@ -197,6 +228,8 @@ void realSocket() {
     if (s == "ARTNETEVENT 1 127") sawTake.store(true);
     ++events;
   });
+  PixelSourceMailbox render;
+  bridge.setPixelSink([&](std::shared_ptr<const PixelFrame> frame) { render.publish(std::move(frame)); });
   RouteConfig cfg;
   cfg.triggerUniverse = 9;
   cfg.triggerSource = kLoop;
@@ -218,10 +251,13 @@ void realSocket() {
     check(send(10, fill(12,255), 1) && until([&] { return bool(bridge.latestPixels()); }),
           "actual UDP all-white pixel input reaches renderer mailbox");
     check(pixel(bridge.latestPixels(),3,255,255,255) && events.load() == 0, "actual white picture triggers no commands");
+    check(until([&] {return pixel(render.latest(),3,255,255,255);}) && render.latest()->publishedAtMs>0,
+          "actual UDP publishes a timestamped immutable program snapshot");
     check(send(9, {127,0}, 1) && until([&] { return sawTake.load(); }), "actual disjoint trigger packet reaches transport sink");
     check(events.load() == 1, "no extra command from either packet");
     bridge.stop();
     check(!bridge.running() && !bridge.latestPixels(), "stop clears renderer mailbox and listener");
+    check(!render.latest(), "stop also clears the actual program source sink");
     check(bridge.start(0,true,{}), "legacy start works after stop");
     destination.sin_port = htons(static_cast<std::uint16_t>(bridge.port()));
     check(send(7, {127,0}, 1) && until([&] { return events.load() == 2; }), "legacy any-universe trigger still works on wire");
