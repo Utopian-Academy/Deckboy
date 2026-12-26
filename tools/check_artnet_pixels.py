@@ -131,8 +131,17 @@ def main():
             reject(db, ROUTE.replace("2 2", "65 2"), "Invalid Art-Net pixel mapping")
             send_pixels(port, 11, 2, sum(WHITE, ()))
             send_pixels(port, 10, 2, (255, 255))
+            # A second loopback address is supported on Linux and many hosts.
+            # If unavailable, report the precise omission rather than silently
+            # pretending a packet from the commissioned sender was rejected.
+            try:
+                send_pixels(port, 10, 2, sum(WHITE, ()), sender="127.0.0.2")
+                print("wrong-source UDP sent from 127.0.0.2", flush=True)
+            except OSError as exc:
+                print(f"wrong-source wire check unavailable: {exc}", flush=True)
             time.sleep(1.2)
             check_status(db, "signal=stale_hold frames=1")
+            reject(db, "ARTNET ON", "Turn Art-Net pixels off first")
             check_picture(db, work, "hold", COLORS)
             check_cue(db)
             send_pixels(port, 10, 2, sum(WHITE, ()))
@@ -150,6 +159,54 @@ def main():
             send_pixels(port, 11, 2, sum(WHITE, ()))
             check_picture(db, work, "off remains black", BLACK)
             check_cue(db)
+
+            # Re-arm legacy triggers only by an explicit local command.
+            # Legacy channel 5 is NEXT, and uses any universe only in legacy mode.
+            db.send("SELECT 1")
+            send_pixels(port, 123, 1, (0,0,0,0,127,0))
+            time.sleep(.2)
+            if not any("selected=1" in line.split() for line in db.send("STATUS").splitlines()):
+                raise AssertionError("pixel OFF silently re-armed legacy trigger")
+            db.send("ARTNET ON")
+            send_pixels(port, 123, 1, (0,0,0,0,127,0))
+            deadline = time.monotonic()+5
+            while time.monotonic()<deadline:
+                if any("selected=2" in line.split() for line in db.send("STATUS").splitlines()):
+                    break
+                time.sleep(.05)
+            else:
+                raise AssertionError("legacy NEXT did not return after explicit re-arm")
+            print("explicit legacy any-universe NEXT recovered", flush=True)
+            db.send("ARTNET OFF")
+
+            # Odd first channel alignment: one ignored slot then four RGB cells
+            # and an even packet length. Verify real output, not only mapper.
+            db.send("ARTNET PIXELS SET 127.0.0.1 2 2 12 2 RGB LINEAR UNSYNC")
+            check_status(db, "signal=waiting frames=0")
+            send_pixels(port, 12, 1, (127,)+sum(COLORS, ())+(0,))
+            check_status(db, "frames=1")
+            check_picture(db, work, "offset channel", COLORS)
+            check_cue(db)
+            # Like a live generator, the source continues receiving and drawing
+            # even with its transport paused. STOP must remove the picture;
+            # retaking racks the latest complete frame, not the stale one.
+            db.send("PAUSE")
+            send_pixels(port, 12, 2, (127,)+sum(WHITE, ())+(0,))
+            check_status(db, "frames=2")
+            check_picture(db, work, "paused live input", WHITE)
+            if not any("status=Paused" in line.split() and "active=2" in line.split()
+                       for line in db.send("STATUS").splitlines()):
+                raise AssertionError("PAUSE did not pause the cue transport")
+            db.send("STOP")
+            send_pixels(port, 12, 3, (127,)+sum(COLORS, ())+(0,))
+            check_status(db, "frames=3")
+            check_picture(db, work, "stopped new packet", BLACK)
+            db.send("TAKE")
+            check_picture(db, work, "retake latest frame", COLORS)
+            check_cue(db)
+            db.send("ARTNET OFF")
+            check_status(db, "pixel_mode=off")
+            check_picture(db, work, "legacy off alias black", BLACK)
             if "artnet-pixels" not in db.saved():
                 raise AssertionError("pixel source cue failed to persist")
         with Runtime(args.exe, work / "reopen", show, env=env) as db:

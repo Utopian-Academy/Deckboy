@@ -1382,8 +1382,9 @@ for house lights and practicals, not a rig.
 ### Experimental draft: Art-Net Pixels live video source
 
 The draft includes a separate **Source → Art-Net Pixels** cue (or
-`PATTERN ADD artnet-pixels`). Full linked-app acceptance is still required
-before treating it as a released source. Intended local commissioning:
+`PATTERN ADD artnet-pixels`). Linked Desk commissioning has been verified on
+Linux with the software renderer; qualify the actual lighting network and
+target platform before a show. Local commissioning:
 
 ```
 ARTNET OFF
@@ -1399,8 +1400,9 @@ universe. RGBW saturates additive white, not calibrated fixture colour.
 The existing `ARTNETPORT` applies; remote sender requires remote networking.
 Only the pinned sender's complete raster becomes picture. No frame starts
 black; lost/incomplete input holds the last complete frame with `stale_hold`
-after one second. Route replacement clears the old frame. PAUSE holds the
-already displayed image; STOP removes it.
+after one second. Route replacement clears the old frame. Like a live
+generator, the picture keeps updating while cue transport is paused. STOP
+removes it; retaking the cue displays the latest complete input.
 
 Pixel input is exclusive with legacy transport triggers. `ARTNET PIXELS OFF`
 (or `ARTNET OFF`) clears and stops input without re-arming triggers; explicitly
