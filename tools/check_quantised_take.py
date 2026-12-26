@@ -61,20 +61,48 @@ def main():
             check(landed["active"] == 2 and landed["selected"] == 3,
                   "at the beat: the originally requested cue 2 takes, not cue 3", landed)
 
+            # STOP on a generated picture clears it and reracks its engine,
+            # which deliberately reports Paused (MediaEngine::stop). Measure
+            # the immediate STOP control first, then assert the beat-held STOP
+            # leaves the exact same cue/transport/position rather than taking
+            # a different cue. This also covers the original pattern fixture.
+            db.commands("VJ QUANTISE off", "SELECT 2", "TAKE", "STOP")
+            direct = state()
+            check(direct["status"] == "Paused" and direct["active"] == 2 and
+                  direct["position"] == "00:00.0", "direct pattern STOP reracks at zero", direct)
+            db.send("VJ QUANTISE 1")
+            start = beat_reset()
+            db.commands("SELECT 3", "TAKE", "STOP")
+            after_beat(start)
+            pattern_stop = state()
+            keys = ("status", "activeCueId", "active", "position")
+            check(all(pattern_stop[k] == direct[k] for k in keys),
+                  "beat-held pattern STOP matches the direct rerack exactly", pattern_stop)
+
+            # A text cue, like AV media, really enters Stopped on STOP. Keep
+            # the strict original Stopped acceptance with this true-stop
+            # fixture and assert the original cue wasn't replaced.
+            db.commands("VJ QUANTISE off", "TEXTCUE NEW", "TEXTCUE BODY Stop fixture",
+                        "SELECT 4", "TAKE", "VJ QUANTISE 1")
+            text_live = state()
+            check(text_live["active"] == 4 and text_live["status"] == "Playing",
+                  "true-stop text fixture is live", text_live)
             start = beat_reset()
             db.commands("SELECT 3", "TAKE", "STOP")
             after_beat(start)
             stopped = state()
-            check(stopped["status"] == "Stopped",
+            check(stopped["status"] == "Stopped" and stopped["active"] == 4 and
+                  stopped["position"] == "00:00.0",
                   "STOP cancels an outstanding beat-held TAKE", stopped)
 
-            # A desk with no live engine can still have a beat-held TAKE. A
-            # STOP ALL which just skipped the stopped deck would miss it.
+            # A genuinely stopped deck can still have a beat-held TAKE. A
+            # STOP ALL which just skipped that engine would miss it.
             start = beat_reset()
             db.commands("SELECT 1", "TAKE", "STOPALL")
             after_beat(start)
             stopped_all = state()
-            check(stopped_all["status"] == "Stopped",
+            check(stopped_all["status"] == "Stopped" and stopped_all["active"] == 4 and
+                  stopped_all["position"] == "00:00.0",
                   "STOPALL cancels a queued TAKE even on an already stopped deck", stopped_all)
 
     print(f"{len(failures)} failures")
