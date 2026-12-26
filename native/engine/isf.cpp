@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Deckboy Contributors
 #include "isf.hpp"
 #include "isf_cache.hpp"
+#include "isf_project_assets.hpp"
 
 #include <algorithm>
 #include <atomic>
@@ -916,6 +917,138 @@ std::shared_ptr<const Shader> loadShader(const std::string& path) {
   }
   return gShaderCache.finish(ticket, std::move(sh));
 }
+
+namespace project_assets {
+namespace {
+constexpr const char* kProjectPrefix = "project://";
+
+std::string asciiFold(std::string name) {
+  for (char& c : name) if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+  return name;
+}
+
+bool relativeName(const std::string& name) {
+  if (!validAssetPath(name) || name.back() == '/') return false;
+  std::istringstream parts(name);
+  std::string component;
+  while (std::getline(parts, component, '/')) {
+    if (component == "." || component.empty() ||
+        component.back() == '.' || component.back() == ' ') return false;
+    for (unsigned char c : component)
+      if (c < 32 || c == 127 || c == '<' || c == '>' || c == '"' ||
+          c == '|' || c == '?' || c == '*') return false;
+    const auto stem = asciiFold(component.substr(0, component.find('.')));
+    if (stem == "con" || stem == "prn" || stem == "aux" || stem == "nul" ||
+        (stem.size() == 4 && (stem.rfind("com", 0) == 0 || stem.rfind("lpt", 0) == 0) &&
+         stem[3] >= '1' && stem[3] <= '9')) return false;
+  }
+  return true;
+}
+
+bool below(const dbfs::path& root, const dbfs::path& path) {
+  auto r = root.begin(), p = path.begin();
+  for (; r != root.end() && p != path.end() && *r == *p; ++r, ++p) {}
+  return r == root.end() && p != path.end();
+}
+} // namespace
+
+std::string cuePathForProjectAsset(const std::string& relative) {
+  return relativeName(relative) ? cuePathFor(std::string(kProjectPrefix) + relative) : std::string();
+}
+
+Resolution resolve(const std::string& cuePath, const std::string& projectFile) {
+  Resolution out;
+  out.path = pathFromCuePath(cuePath);
+  if (out.path.empty()) { out.problem = "cue has no shader path"; return out; }
+  if (out.path.rfind(kProjectPrefix, 0) != 0) return out;
+  out.projectRelative = true;
+  const std::string relative = out.path.substr(std::strlen(kProjectPrefix));
+  out.path.clear();
+  if (!relativeName(relative) || projectFile.empty()) {
+    out.problem = "invalid project-relative shader path";
+    return out;
+  }
+  namespace fs = dbfs;
+  try {
+    std::error_code ec;
+    const auto parent = fs::u8path(projectFile).parent_path();
+    const auto folder = fs::canonical(parent.empty() ? fs::path(".") : parent, ec);
+    if (ec) { out.problem = "cannot resolve project folder"; return out; }
+    const auto lexical = folder / fs::u8path(relative);
+    // The lexical parent's canonical directory is also the scope for imported
+    // textures. A link chain that returns the file itself into the project
+    // must not leave its asset directory outside it.
+    const auto assetFolder = fs::canonical(lexical.parent_path(), ec);
+    if (ec || (assetFolder != folder && !below(folder, assetFolder))) {
+      out.problem = "project shader's asset folder is outside project folder";
+      return out;
+    }
+    const auto target = fs::canonical(lexical, ec);
+    if (ec || !below(folder, target) || !fs::is_regular_file(target, ec) || ec) {
+      out.problem = "project shader is missing or outside project folder";
+      return out;
+    }
+    // Preserve the shader's lexical filename: relative imports are scoped to
+    // its containing directory even when the shader itself is a local link.
+    out.path = lexical.string();
+  } catch (const std::exception&) {
+    out.problem = "cannot resolve project-relative shader";
+  }
+  return out;
+}
+
+Manifest inspect(const std::string& shaderFile) {
+  Manifest out;
+  const auto bad = [&](const std::string& why) {
+    out.problem = why;
+    out.files.clear();
+    return out;
+  };
+  namespace fs = dbfs;
+  try {
+    std::error_code ec;
+    const auto path = fs::u8path(shaderFile);
+    const auto parent = path.parent_path();
+    const auto folder = fs::canonical(parent.empty() ? fs::path(".") : parent, ec);
+    if (ec) return bad("cannot resolve shader folder");
+    const auto source = fs::canonical(path, ec);
+    if (ec || !fs::is_regular_file(source, ec) || ec) return bad("shader is not a regular file");
+    const auto bytes = fs::file_size(source, ec);
+    if (ec || bytes > kMaxShaderBytes) return bad("shader is unreadable or exceeds the source limit");
+    std::ifstream in(source, std::ios::binary);
+    if (!in) return bad("cannot read shader");
+    std::string text(static_cast<std::size_t>(bytes) + 1, '\0');
+    in.read(text.data(), static_cast<std::streamsize>(text.size()));
+    if (in.bad() || static_cast<std::uintmax_t>(in.gcount()) != bytes) return bad("shader changed while reading");
+    text.resize(static_cast<std::size_t>(bytes));
+    const auto shader = parseShader(text, shaderFile);
+    if (!shader->problem.empty() || !loadImportedImages(*shader)) return bad(shader->problem);
+    const auto filename = path.filename().generic_string();
+    if (!relativeName(filename)) return bad("shader filename is not portable");
+    out.files.push_back({filename, source.string()});
+    std::set<std::string> seen {filename};
+    std::set<std::string> folded {asciiFold(filename)};
+    for (const auto& image : shader->imported) {
+      // Existing shaders may use ./ prefixes. Normalize them, but never
+      // change their actual relative destination after joining the folder.
+      const auto relative = fs::u8path(image.relativePath).lexically_normal().generic_string();
+      if (!relativeName(relative)) return bad("imported image path is not portable: " + image.name);
+      const auto asset = fs::canonical(folder / fs::u8path(relative), ec);
+      if (ec || !below(folder, asset) || !fs::is_regular_file(asset, ec) || ec)
+        return bad("imported image escapes shader folder: " + image.name);
+      if (seen.insert(relative).second) {
+        if (!folded.insert(asciiFold(relative)).second)
+          return bad("case-insensitive asset destination collision: " + relative);
+        out.files.push_back({relative, asset.string()});
+      } else if (relative == filename)
+        return bad("imported image collides with shader filename");
+    }
+  } catch (const std::exception&) {
+    return bad("could not inspect shader assets");
+  }
+  return out;
+}
+} // namespace project_assets
 
 void forgetShaders() { gShaderCache.clear(); }
 void forgetShader(const std::string& path) { gShaderCache.forget(path); }
