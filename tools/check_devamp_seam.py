@@ -9,6 +9,7 @@ only the agreed pass plays, even when the requested pass was already queued.
 The linked native loop-region decoder test checks exact PCM and pixels.
 """
 import argparse
+from contextlib import nullcontext
 from pathlib import Path
 import re
 import subprocess
@@ -101,8 +102,12 @@ def finished_on(db, expected):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--exe", required=True, type=Path)
+    ap.add_argument("--work-dir", type=Path, help="new folder to keep actual BMPs and app logs")
     args = ap.parse_args()
-    with tempfile.TemporaryDirectory(prefix="deckboy-devamp-seam-") as folder:
+    if args.work_dir:
+        args.work_dir.mkdir(parents=True, exist_ok=False)
+    context = nullcontext(str(args.work_dir.resolve())) if args.work_dir else tempfile.TemporaryDirectory(prefix="deckboy-devamp-seam-")
+    with context as folder:
         work = Path(folder)
         early, late, sound = work / "early.mkv", work / "late.mkv", work / "sound.wav"
         make_clip(early, 3)
