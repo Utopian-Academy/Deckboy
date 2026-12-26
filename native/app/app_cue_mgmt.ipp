@@ -2370,6 +2370,10 @@
                          if (chosen.extension() != ".deckboy") {
                            chosen += ".deckboy";
                          }
+                         if (!canSaveProjectShadersAs(chosen)) {
+                           triggerToast("save as: keep this show beside its project-relative shaders", ToastKind::Warning, kToastReadableMs);
+                           return;
+                         }
                          currentProjectFile_ = chosen;
                          saveProjectNow(true);
                        });

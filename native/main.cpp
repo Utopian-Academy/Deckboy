@@ -79,6 +79,7 @@
 #include "core/types.hpp"
 #include "core/numeric_params.hpp"
 #include "engine/optical_lab_gpu.hpp"
+#include "engine/isf_project_assets.hpp"
 
 namespace {
 const bool paramsShaderLookupInstalled = [] {

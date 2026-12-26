@@ -2976,9 +2976,8 @@ static bool planSwirlPaintSource(const Cue& cue, double animTime, int width, int
 // the file cannot run, which leaves the cue its card (buildShaderCard).
 static bool planIsfSource(const Cue& cue, double animTime, int width, int height,
                           deckboy::gpu::SourcePlan& plan, deckboy::isf::FrameClock* clock) {
-  const std::string file = deckboy::isf::pathFromCuePath(cue.path);
-  if (file.empty() || !std::isfinite(animTime)) return false;
-  const auto shader = deckboy::isf::loadShader(file);
+  if (!std::isfinite(animTime)) return false;
+  const auto shader = deckboy::isf::project_assets::loadBoundShader(cue.path, cue.isfProjectBinding);
   if (!shader || !shader->ok()) {
     if (clock) clock->reset();
     return false;

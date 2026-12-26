@@ -68,6 +68,7 @@ void deckboy::engine::DrmPrimeImporterDeleter::operator()(DrmPrimeImporter* impo
 
 #include "core/cue_effects.hpp"     // detail::parallelRows
 #include "core/isf_cue.hpp"
+#include "engine/isf_project_assets.hpp"
 #include "engine/gpu_effects.hpp"   // gpuEffectsSupportStack
 #include "core/cue_helpers.hpp"       // isSourceCueKind, resolvedCueEndAction
 #include "core/io_utils.hpp"          // readExact, readSome (pipe I/O)
@@ -14859,7 +14860,7 @@ void MediaEngine::buildPatternFrameInto(DecodedFrame& frame, const Cue& cue, dou
     buildLumia(frame, animTime, cue.lumia, cue.id);
   } else if (basePatternType == "isf") {
     // A shader runs on the graphics card only. This card says why it does not.
-    const auto shader = deckboy::isf::loadShader(deckboy::isf::pathFromCuePath(cue.path));
+    const auto shader = deckboy::isf::project_assets::loadBoundShader(cue.path, cue.isfProjectBinding);
     std::string why = shader && !shader->problem.empty()
                         ? shader->problem
                         : (shader && !shader->ok() ? std::string("this build cannot run shaders") : std::string());

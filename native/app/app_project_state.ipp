@@ -1640,7 +1640,31 @@
   int bundlesWritten_ = 0;   // this session, for the "on the road" lesson
   int takesMade_ = 0;        // TAKEs this session, for lessons that ask for one "again"
 
+  bool projectHasRelativeShaderAssets() const {
+    for (const auto& deck : project_.decks)
+      for (const auto& cue : deck.cues)
+        if (cue.kind == CueKind::Pattern && deckboy::isf::project_assets::isProjectRelative(cue.path)) return true;
+    return false;
+  }
+
+  bool canSaveProjectShadersAs(const fs::path& destination) const {
+    if (!projectHasRelativeShaderAssets()) return true;
+    std::error_code a, b;
+    const auto currentDir = currentProjectFile_.parent_path();
+    const auto destinationDir = destination.parent_path();
+    const auto source = fs::canonical(currentDir.empty() ? fs::path(".") : currentDir, a);
+    const auto target = fs::canonical(destinationDir.empty() ? fs::path(".") : destinationDir, b);
+    // Read-side portability does not yet export or rebase asset directories.
+    // Saving a file with the same relative URI in another folder could bind
+    // to a different shader, or nothing. Refuse rather than imply success.
+    return !a && !b && source == target;
+  }
+
   bool exportProjectBundleTo(const fs::path& destinationFile, bool withToast = true) {
+    if (projectHasRelativeShaderAssets()) {
+      if (withToast) triggerToast("bundle: project-relative shader export is not supported yet", ToastKind::Warning, kToastReadableMs);
+      return false;
+    }
     normalizeProject(project_);
 
     fs::path bundleProjectFile = normalizeProjectPath(destinationFile);

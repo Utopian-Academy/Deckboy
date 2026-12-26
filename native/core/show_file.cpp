@@ -9,6 +9,7 @@
 #include "core/fs.hpp"
 #include "core/paths.hpp"
 #include "core/sha256.hpp"
+#include "engine/isf_project_assets.hpp"
 #include <chrono>
 #include <functional>
 #include <mutex>

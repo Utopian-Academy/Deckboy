@@ -1502,6 +1502,25 @@ bool saveProject(const fs::path& projectFile, const Project& project, bool patie
   static std::mutex saving;
   std::lock_guard<std::mutex> oneAtATime(saving);
   fs::path resolved = projectFile.empty() ? Paths::defaultProjectFile() : projectFile;
+  // A loaded portable shader's URI is relative to the directory it came
+  // from. Until the bundle exporter copies/rebases assets transactionally,
+  // a save of this bound show to another folder would be misleading.
+  std::string destinationFolder;
+  for (const auto& deck : project.decks) {
+    for (const auto& cue : deck.cues) {
+      if (!cue.isfProjectBinding ||
+          cue.isfProjectBinding->cuePath != cue.path ||
+          !cue.isfProjectBinding->projectRelative) continue;
+      if (destinationFolder.empty()) {
+        std::error_code ec;
+        const auto parent = resolved.parent_path();
+        const auto target = fs::canonical(parent.empty() ? fs::path(".") : parent, ec);
+        if (ec) return false;
+        destinationFolder = target.string();
+      }
+      if (cue.isfProjectBinding->projectFolder != destinationFolder) return false;
+    }
+  }
   if (resolved.has_parent_path()) {
     std::error_code ec;
     fs::create_directories(resolved.parent_path(), ec);
@@ -3761,6 +3780,10 @@ Project loadProject(const fs::path& projectFile,
           cue.name = cue.kind == CueKind::Master
             ? std::string("Master")
             : fs::path(cue.path).stem().string();
+        }
+        if (cue.kind == CueKind::Pattern && deckboy::isf::project_assets::isProjectRelative(cue.path)) {
+          cue.isfProjectBinding = std::make_shared<const deckboy::isf::project_assets::Resolution>(
+              deckboy::isf::project_assets::resolve(cue.path, resolved.string()));
         }
         if (deckIndex == -1 && cue.kind == CueKind::Master) {
           project.trackerSteps.push_back(cue);   // the tracker's own step

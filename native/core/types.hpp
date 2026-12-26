@@ -1927,6 +1927,8 @@ inline constexpr int kDatamoshLookCount   = 3;
 //
 // Fields are grouped by alignment to minimize struct padding.
 // ---------------------------------------------------------------------------
+namespace deckboy::isf::project_assets { struct Resolution; }
+
 struct Cue {
   // -- 8-byte aligned: strings -----------------------------------------------
   std::string id;                          // internal UUID (generated on import)
@@ -2450,6 +2452,9 @@ struct Cue {
   // file-backed cue's media can't be found on disk. Drives the MISSING row
   // badge and the toolbar RELINK button.
   bool mediaMissing = false;
+  // Runtime-only: explicit project-relative ISF URI binding, resolved on show open.
+  // Persist only Cue::path so moving the whole show resolves against its new folder.
+  std::shared_ptr<const deckboy::isf::project_assets::Resolution> isfProjectBinding;
 };
 
 // Is any of this cue's geometry on an oscillator? Asked per frame by the

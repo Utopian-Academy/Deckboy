@@ -25,7 +25,7 @@
   }
 
   static std::shared_ptr<const deckboy::isf::Shader> shaderOfCue(const Cue& cue) {
-    return deckboy::isf::loadShader(deckboy::isf::pathFromCuePath(cue.path));
+    return deckboy::isf::project_assets::loadBoundShader(cue.path, cue.isfProjectBinding);
   }
 
   // Shaders shipped with Deckboy, and the folder the operator's own live in.
@@ -83,6 +83,7 @@
       // the operator typed stays.
       const std::string oldStem = dbfs::u8path(deckboy::isf::pathFromCuePath(cue->path)).stem().string();
       cue->path = deckboy::isf::cuePathFor(file);
+      cue->isfProjectBinding.reset();
       if (cue->name.empty() || cue->name == "Shader" || cue->name == oldStem) {
         cue->name = dbfs::path(file).stem().string();
       }
@@ -112,7 +113,11 @@
   void editShaderFile() {
     const Cue* cue = selectedCueMutable();
     if (!cue || !isShaderCue(*cue)) return;
-    const std::string file = deckboy::isf::pathFromCuePath(cue->path);
+    const std::string file = deckboy::isf::project_assets::boundPath(cue->path, cue->isfProjectBinding);
+    if (file.empty()) {
+      triggerToast("shader: reopen the show after restoring its shader file", ToastKind::Warning, kToastReadableMs);
+      return;
+    }
     deckboy::isf::forgetShader(file);   // only this shader is reloaded
     if (!deckboy::platform::openExternalUrl(file)) deckboy::platform::revealFileInFileManager(file);
   }

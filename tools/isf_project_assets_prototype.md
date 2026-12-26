@@ -1,4 +1,4 @@
-# Read-only project-relative ISF asset prototype (not integrated)
+# Project-relative ISF asset prototype and read-side integration
 
 The existing shader cue stores `pattern://isf:<filesystem path>`. Existing
 relative paths historically resolve against the process CWD; they are not
@@ -18,14 +18,27 @@ copy files, update show files, or guarantee immutable snapshots of source files
 while another process is modifying them. Actual platform filesystem collision
 and staged read/decode checks are still required.
 
-## Integration requirements
+## Current read-side draft
 
-- Have one shader-aware project-relative resolver with an explicit project file
-  context, including inspector `shaderOfCue` / editing, all engine source plans
-  (including offline workers), and project missing-media/relink.
-- Keep saved raw legacy paths unchanged. Resolve the explicit marker at the
-  application boundary before passing a real filesystem path to the compiler
-  and engine. Never fall back to an unrelated CWD file when a portable URI fails.
+The shared show codec now creates a runtime-only binding for each explicit URI
+when deserializing the show. The plain serialized URI never changes. Numeric
+parameter lookup, inspector/edit, live engine and generated fallback share it.
+A missing or invalid binding fails closed; it can be retried by reopening the
+show after its assets are restored. Ordinary legacy absolute and CWD-relative
+paths remain unchanged. Cross-folder saves of a bound show and desk bundle
+export with a project-relative shader are intentionally refused until asset
+copy/rebase is transactional. Moving the whole saved directory with its assets
+and reopening is the supported portable read path.
+
+`tools/check_isf_project_read.py --exe ... --work <new-directory>` runs
+the actual desk legacy, moved-bundle, save and missing-file cases. Native
+show codec checks separately exercise serialization and cross-folder guard.
+
+## Remaining export integration requirements
+
+- Keep read-side binding context coherent during future asset relink, missing
+  media scan and explicit exporter-created cues. Existing raw legacy paths
+  must remain unchanged. No CWD fallback for an explicit marker.
 - In `exportProjectBundleTo`, before the existing filesystem-media exclusion,
   recognize shader cues and prepare a collision-free dedicated asset directory
   per unique shader source. Copy every validated import preserving its relative
@@ -57,4 +70,5 @@ The fixture intentionally copies only test data, deletes its own temporary
 originals, moves its own bundle, and leaves the relocated fixture/pixels
 available for inspection. It prints the resolved path for the actual native
 `--gpu-source-dump isf:<resolved-path> ... 96x64 2` command. The prototype
-does not wire the nested URI into that CLI or production show open yet.
+does not wire the nested URI into that CLI (which accepts a physical source
+path rather than a show context). The desk show-open path uses the binding.

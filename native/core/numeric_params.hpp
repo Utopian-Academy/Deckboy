@@ -4,6 +4,7 @@
 #include "types.hpp"
 #include "pattern_helpers.hpp"
 #include "isf_cue.hpp"
+#include "engine/isf_project_assets.hpp"
 #include "cue_helpers.hpp"
 #include "../engine/sutekh_tunneller.hpp"   // each machine's own controls (sutekh::knobs)
 #include <cstdio>
@@ -319,10 +320,10 @@ inline bool isShaderCue(const Cue& cue) {
   return cue.kind == CueKind::Pattern && normalizePatternTypeId(cue.path) == "isf";
 }
 inline std::shared_ptr<const deckboy::isf::Shader> shaderOfCue(const Cue& cue) {
-  // Keep path parsing local: metadata consumers need not link the engine.
-  auto path = cue.path;
-  if (path.rfind("pattern://", 0) == 0) path.erase(0, 10);
-  return shaderLookup ? shaderLookup(path.substr(4)) : nullptr;
+  // The metadata lookup is supplied by the host, but uses the exact same
+  // runtime binding as the renderer. An invalid URI cannot reach the loader.
+  const auto path = deckboy::isf::project_assets::boundPath(cue.path, cue.isfProjectBinding);
+  return shaderLookup && !path.empty() ? shaderLookup(path) : nullptr;
 }
 inline bool cueIsCodeSource(const Cue& cue) {
   return cue.kind == CueKind::Pattern && stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) == "code";

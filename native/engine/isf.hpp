@@ -13,6 +13,7 @@
 // Raw .frag/.glsl Shadertoy
 // Image code can use time, date, frame and resolution without channel inputs.
 // Unsupported shaders are refused with a reason a cue can show.
+#include "isf_path.hpp"
 #include <array>
 #include <cstddef>
 #include <ctime>
@@ -100,9 +101,6 @@ std::shared_ptr<const Shader> loadShader(const std::string& path);
 void forgetShaders();
 void forgetShader(const std::string& path);
 
-// The path a cue names ("pattern://isf:<path>" or "isf:<path>"), or empty.
-std::string pathFromCuePath(const std::string& cuePath);
-std::string cuePathFor(const std::string& path);
 
 // What a cue keeps for one input.
 struct Setting {
