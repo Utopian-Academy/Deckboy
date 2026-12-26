@@ -1442,11 +1442,13 @@
       if (parts.size() > 1) {
         deckIndex = std::atoi(parts[1].c_str()) - 1;
       }
-      if (!devampDeck(deckIndex)) {
-        failRemoteCommand("DEVAMP: nothing is playing on that deck");
+      bool deferred = false;
+      std::uint64_t exitPass = 0;
+      if (!devampDeck(deckIndex, &deferred, &exitPass)) {
+        failRemoteCommand("DEVAMP: no active looping cue on that deck");
         return;
       }
-      remoteCommandDetail_ = "ends after this pass";
+      remoteCommandDetail_ = deferred ? "exit deferred to already reserved pass " + std::to_string(exitPass) : "ends after this pass";
       return;
     }
     // AUDIOTRACK [NEXT|<n>]: which of the selected cue's sound tracks plays.

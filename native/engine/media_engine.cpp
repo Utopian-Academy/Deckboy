@@ -245,6 +245,7 @@ void MediaEngine::loadCue(const Cue* cue, bool autoplay, double transitionSecond
   nextStartOffset_ = 0.0;
   sourceAwaiting_ = false;    // set again below if this cue is a source taken on air
   devampRequested_ = false;   // a devamp belonged to the cue it was aimed at
+  devampExitAfterPass_ = 0;
   externalAudioTime_ = 0.0;   // outside sound's fades count from this take
   drawClock_ = 0.0;           // a drawing replays from its start at every TAKE
   drawClockWall_ = -1.0;
@@ -254,6 +255,7 @@ void MediaEngine::loadCue(const Cue* cue, bool autoplay, double transitionSecond
   float outgoingGain = transitionSourceGainForLoadCue(activeCue_, state_, visualFadeGainAt(position()));
   outgoingCueSnapshot_ = activeCueSnapshot_;
   stopDecoderThreads();
+  loopSeamCommit_.reset(); // patterns/stills need no decoder restart to clear an old pass claim
   beginTransition(transitionSeconds, transitionStyle, outgoingGain);
   clearTexture();
   clearAudio();
@@ -964,7 +966,8 @@ void MediaEngine::applyActiveCueTrimEdit(const Cue& cue) {
   // decoder went on to the old one -- content past the new out kept playing
   // (audit 2026-12-12, F1; the ffmpeg path was fine). Re-planned the way an
   // in-point move is: the decode restarts where it is, the picture held.
-  const bool seamlessPassPlanned = loopAtPassEnd_.load() && decodersRunning_ && loopPassSeconds_ > 0.0;
+  const bool seamlessPassPlanned = (loopAtPassEnd_.load() || loopSeamCommit_.armed()) &&
+      decodersRunning_ && loopPassSeconds_ > 0.0;
   if (inMoved || (outMoved && seamlessPassPlanned) || vinylEngaged_) {
     refreshActiveCueRuntime(&cue);
     return;
@@ -2051,6 +2054,19 @@ void MediaEngine::update() {
         }
       }
       targetFrame = static_cast<std::uint64_t>(std::max(0.0, std::floor(cadencePhase_)));
+    }
+  }
+  // A file cue's out point is exclusive. At an exact CFR boundary the
+  // ordinary clock/phase can otherwise select the first frame outside the
+  // trim, while a DEVAMP worker correctly stops on the preceding frame.
+  // Clamp in the current pass's index space, never the previous pass.
+  // This also prevents the cadence scheduler from revealing the next pass
+  // early, before the transport has agreed to wrap.
+  if (activeCue_ && activeCue_->kind == CueKind::Video && !liveSourceNoEnd_ &&
+      duration_ > 0.0 && frameRate_ > 0.0) {
+    const double passFrames = std::ceil(duration_ * frameRate_ - 1e-6);
+    if (std::isfinite(passFrames) && passFrames >= 1.0 && passFrames < static_cast<double>(UINT64_MAX - indexBase_)) {
+      targetFrame = std::min(targetFrame, indexBase_ + static_cast<std::uint64_t>(passFrames) - 1);
     }
   }
   bool advancedDisplayFrame = false;
@@ -7300,26 +7316,48 @@ bool MediaEngine::drawGeometricTransition(const SDL_Rect& target) {
 // on after the decoder had finished, the subprocess decode) goes round the
 // old way, restartLoopFromTop().
 // ---------------------------------------------------------------------------
+bool MediaEngine::devamp() {
+  if (!devampRequested_) {
+    const auto localExit = inprocDecodeActive_ && decodersRunning_ && loopPassSeconds_ > 0.0
+        ? loopSeamCommit_.armExit(passesWrapped_) : passesWrapped_;
+    const auto queued = localExit > passesWrapped_ ? localExit - passesWrapped_ : 0;
+    devampExitAfterPass_ = static_cast<std::uint64_t>(loopPassesPlayed_) + queued;
+    devampRequested_ = true;
+    // Publish the agreed boundary now, not on the next UI/render tick.
+    loopAtPassEnd_.store(seamlessLoopWanted());
+  }
+  return devampExitAfterPass_ > static_cast<std::uint64_t>(loopPassesPlayed_);
+}
+
 bool MediaEngine::seamlessLoopWanted() const {
-  if (!activeCue_ || !inprocDecodeActive_ || loopPassSeconds_ <= 0.0 || liveSourceNoEnd_ ||
-      devampRequested_) {
+  if (!activeCue_ || !inprocDecodeActive_ || loopPassSeconds_ <= 0.0 || liveSourceNoEnd_ || loopSeamCommit_.failed() ||
+      (devampRequested_ && static_cast<std::uint64_t>(loopPassesPlayed_) >= devampExitAfterPass_)) {
     return false;
   }
   if (resolvedCueEndAction(*activeCue_) != CueEndAction::Loop) {
     return false;
   }
+  // A DEVAMP already agreed with the buffered workers takes precedence over
+  // a subsequent count reduction; do not cut one of their committed passes.
+  if (devampRequested_) return true;
   // The last of N repeats ends the cue rather than going round again.
   return activeCue_->loopCount <= 0 || loopPassesPlayed_ + 1 < activeCue_->loopCount;
 }
 
-bool MediaEngine::seamlessLoopInFlight() const {
-  if (!loopAtPassEnd_.load() || !decodersRunning_ || loopPassSeconds_ <= 0.0) {
+bool MediaEngine::seamlessLoopInFlight() {
+  if (!loopAtPassEnd_.load() || !decodersRunning_ || loopPassSeconds_ <= 0.0 || loopSeamCommit_.failed()) {
     return false;
   }
   // A decoder that stopped at the end instead of going round leaves nothing
   // to wrap onto.
   if (loopPassFrames_ > 0 ? decoderEof_.load() : audioDecodeEnded_.load()) {
-    return false;
+    if (loopPassFrames_ == 0) {
+      if (audioPassesStarted_.load() <= passesWrapped_) return false;
+    } else {
+      std::lock_guard<std::mutex> lock(frameMutex_);
+      if ((!displayFrame_ || displayFrame_->index < indexBase_ + loopPassFrames_) &&
+          (frameQueue_.empty() || frameQueue_.back().index < indexBase_ + loopPassFrames_)) return false;
+    }
   }
   // Nor does one that has not got round half a second after the seam.
   return rawPlayingPosition() < loopPassSeconds_ + 0.5;
@@ -7336,9 +7374,15 @@ double MediaEngine::rawPlayingPosition() const {
 }
 
 bool MediaEngine::wrapLoopSeamlessly(double rawPosition) {
+  if (!loopAtPassEnd_.load() || loopSeamCommit_.failed()) return false;  // never wrap beyond agreed exit or failed seek
   const std::uint64_t next = passesWrapped_ + 1;
+  if (loopPassFrames_ == 0 && audioPassesStarted_.load() < next) return false;
   if (loopPassFrames_ > 0 && decoderEof_.load()) {
-    return false;   // the picture stopped instead of going round
+    // A short final pass may be completely decoded before the clock reaches
+    // it. Only EOF with no next-pass picture means the decoder stopped short.
+    std::lock_guard<std::mutex> lock(frameMutex_);
+    if ((!displayFrame_ || displayFrame_->index < indexBase_ + loopPassFrames_) &&
+          (frameQueue_.empty() || frameQueue_.back().index < indexBase_ + loopPassFrames_)) return false;
   }
   // Both halves must already be into the next pass (a sound decoder that has
   // stopped has nothing to wait for).
@@ -7379,6 +7423,13 @@ bool MediaEngine::wrapLoopSeamlessly(double rawPosition) {
 // Every tick: keep the decoders told whether to go round, and wrap the clock
 // at the exact end of a pass once both are into the next one.
 void MediaEngine::serviceLoopSeam() {
+  if (inprocDecodeActive_ && loopPassSeconds_ > 0.0 && activeCue_ &&
+      resolvedCueEndAction(*activeCue_) == CueEndAction::Loop && !devampRequested_) {
+    // The base is fixed for this decode (the two counts advance together).
+    const auto base = static_cast<std::int64_t>(loopPassesPlayed_) - static_cast<std::int64_t>(passesWrapped_);
+    loopSeamCommit_.setLimit(activeCue_->loopCount > 0
+      ? std::optional<std::uint64_t>(std::max<std::int64_t>(0, activeCue_->loopCount - 1 - base)) : std::nullopt);
+  }
   loopAtPassEnd_.store(seamlessLoopWanted());
   if (state_ != TransportState::Playing || loopPassSeconds_ <= 0.0 || !decodersRunning_) {
     return;
@@ -7427,14 +7478,15 @@ void MediaEngine::handlePlaybackEnd() {
   // DEVAMPED: this loop point is the end. What the cue does next is what it
   // would have done with no loop -- hold its last frame, or end and let the
   // transport's continue/advance logic take over.
-  if (act == CueEndAction::Loop && devampRequested_) {
+  if (act == CueEndAction::Loop && devampRequested_ &&
+      static_cast<std::uint64_t>(loopPassesPlayed_) >= devampExitAfterPass_) {
     devampRequested_ = false;
     act = activeCue_->pauseOnLastFrame ? CueEndAction::PauseOnLast : CueEndAction::AutoNext;
   }
   // REPEATS (Cue::loopCount, shown as "3x"): the last of the passes ends the
   // cue the way a devamped loop does. The count was shown and edited but
   // never read, so a cue set to play three times went round for ever.
-  if (act == CueEndAction::Loop && activeCue_->loopCount > 0 &&
+  if (act == CueEndAction::Loop && !devampRequested_ && activeCue_->loopCount > 0 &&
       loopPassesPlayed_ + 1 >= activeCue_->loopCount) {
     act = activeCue_->pauseOnLastFrame ? CueEndAction::PauseOnLast : CueEndAction::AutoNext;
   }
@@ -8822,6 +8874,14 @@ void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, 
   audioPassesStarted_.store(0);
   passesWrapped_ = 0;
   indexBase_ = 0;
+  // A seek/restart starts new local pass numbering, but an explicitly armed
+  // exit still belongs to the same cue activation.
+  if (devampRequested_) {
+    const auto displayed = static_cast<std::uint64_t>(loopPassesPlayed_);
+    loopSeamCommit_.reset(devampExitAfterPass_ > displayed ? devampExitAfterPass_ - displayed : 0);
+  } else {
+    loopSeamCommit_.reset();
+  }
   // Datamosh swaps the FILE, not just the decode flag: the prepared copy is a
   // separate encode (no B-frames, single reference) sitting beside the
   // original. Done here rather than in mediaPathForCue on purpose - that goes
@@ -10761,6 +10821,7 @@ bool MediaEngine::startInprocDecoders(const Cue& cue, const std::string& mediaPa
   if (pending->wantVideo) {
     pending->videoParams.path = mediaPath;
     pending->videoParams.startSeconds = mediaStartSeconds;
+    pending->videoParams.rewindSeconds = cueInPointSeconds_;
     pending->videoParams.targetWidth = decodeW;
     pending->videoParams.targetHeight = decodeH;
     pending->videoParams.format = decodeFormat;
@@ -10789,6 +10850,7 @@ bool MediaEngine::startInprocDecoders(const Cue& cue, const std::string& mediaPa
     pending->audioParams.sampleRate = audioRate_;
     pending->audioParams.path = mediaPath;
     pending->audioParams.startSeconds = mediaStartSeconds;
+    pending->audioParams.rewindSeconds = cueInPointSeconds_;
     pending->audioParams.speed = speed;
     pending->audioParams.tape = playerSpeed_ > 0 && playerTapeMode_;
     pending->audioParams.audioTrack = std::max(0, cue.audioTrack);
@@ -10919,6 +10981,15 @@ bool MediaEngine::finishInprocDecoders(const Cue& cue, const std::string& mediaP
     loopPassAudioFrames_ = static_cast<std::uint64_t>(
       std::llround(loopPassSeconds_ / std::max(0.01, speed) * static_cast<double>(audioRate_)));
   }
+  // An exit may be armed while the helper thread is still opening the file.
+  // Set its exact boundary before starting either worker; finite repeats
+  // cap the initial prefetch even for very short clips.
+  if (devampRequested_) {
+    const auto displayed = static_cast<std::uint64_t>(loopPassesPlayed_);
+    loopSeamCommit_.reset(devampExitAfterPass_ > displayed ? devampExitAfterPass_ - displayed : 0);
+  } else if (resolvedCueEndAction(cue) == CueEndAction::Loop && cue.loopCount > 0) {
+    loopSeamCommit_.setLimit(static_cast<std::uint64_t>(std::max(0, cue.loopCount - 1 - loopPassesPlayed_)));
+  }
   loopAtPassEnd_.store(seamlessLoopWanted());
 
   if (wantVideo) {
@@ -10933,6 +11004,16 @@ bool MediaEngine::finishInprocDecoders(const Cue& cue, const std::string& mediaP
       std::uint64_t passOrigin = startIndex;
       // The first frame's timestamp is the ORIGIN, not zero. See below.
       double firstPresentation = -1.0;
+      const auto goRound = [&]() {
+        if (!loopAtPassEnd_.load() ||
+            !loopSeamCommit_.claim(deckboy::core::loop_seam::Stream::Video, videoPassesStarted_.load()+1)) return false;
+        if (!videoPipeline_->rewind()) {
+          loopSeamCommit_.fail();
+          std::cerr << "loop: video rewind failed after pass reservation; reopening at the seam\n";
+          return false;
+        }
+        return true;
+      };
       while (!decoderStop_.load()) {
         while (!decoderStop_.load()) {
           bool hasRoom = false;
@@ -10955,7 +11036,7 @@ bool MediaEngine::finishInprocDecoders(const Cue& cue, const std::string& mediaP
           // in-point on the same pipeline and carry on, while the engine
           // plays out what is queued. A file shorter than its pass leaves
           // its last frame up for the difference.
-          if (loopAtPassEnd_.load() && loopPassFrames_ > 0 && videoPipeline_->rewind()) {
+          if (loopPassFrames_ > 0 && goRound()) {
             passBase += loopPassFrames_;
             frameIndex = passBase;
             passOrigin = passBase;
@@ -11015,8 +11096,9 @@ bool MediaEngine::finishInprocDecoders(const Cue& cue, const std::string& mediaP
         }
         // PAST THE OUT-POINT on a cue that goes round: this frame belongs to
         // the next pass, which starts from the in-point instead.
-        if (loopAtPassEnd_.load() && loopPassFrames_ > 0 &&
-            frame.index >= passBase + loopPassFrames_ && videoPipeline_->rewind()) {
+        if ((loopAtPassEnd_.load() || loopSeamCommit_.armed()) && loopPassFrames_ > 0 &&
+            frame.index >= passBase + loopPassFrames_) {
+          if (!goRound()) break;
           passBase += loopPassFrames_;
           frameIndex = passBase;
           passOrigin = passBase;
@@ -11085,7 +11167,11 @@ bool MediaEngine::finishInprocDecoders(const Cue& cue, const std::string& mediaP
         // ROUND AGAIN without a gap: back to the in-point on the same
         // pipeline, the pass clock to zero, and no second fade-in.
         auto goRound = [&]() {
+          if (!loopAtPassEnd_.load() ||
+              !loopSeamCommit_.claim(deckboy::core::loop_seam::Stream::Audio, audioPassesStarted_.load()+1)) return false;
           if (!audioPipeline_->rewind()) {
+            loopSeamCommit_.fail();
+            std::cerr << "loop: audio rewind failed after pass reservation; reopening at the seam\n";
             return false;
           }
           passPos = 0;
@@ -11123,7 +11209,7 @@ bool MediaEngine::finishInprocDecoders(const Cue& cue, const std::string& mediaP
             // to exactly its length in samples, so a track shorter than the
             // picture is made up with silence: sound and picture then start
             // every pass together, however many times the clip goes round.
-            if (loopAtPassEnd_.load() && passFrames > 0) {
+            if ((loopAtPassEnd_.load() || loopSeamCommit_.armed()) && passFrames > 0) {
               if (passPos < passFrames) {
                 silenceOwed = passFrames - passPos;
                 continue;
@@ -11140,7 +11226,7 @@ bool MediaEngine::finishInprocDecoders(const Cue& cue, const std::string& mediaP
           // picture) on a cue that goes round: keep exactly what belongs to
           // this pass, then start the next.
           bool cut = false;
-          if (loopAtPassEnd_.load() && passFrames > 0 && passPos + frames >= passFrames) {
+          if ((loopAtPassEnd_.load() || loopSeamCommit_.armed()) && passFrames > 0 && passPos + frames >= passFrames) {
             frames = static_cast<std::size_t>(passFrames > passPos ? passFrames - passPos : 0);
             cut = true;
           }

@@ -57,6 +57,7 @@
 
 #include "core/constants.hpp"
 #include "core/dj_mix.hpp"
+#include "core/loop_seam_commit.hpp"
 #include "platform/audio_plugin.hpp"     // AudioPluginInstance (plugin chain slots)
 #include "platform/capture_backend.hpp"  // SourceCapturePlan (window/camera capture)
 #include "platform/decklink.hpp"
@@ -944,7 +945,13 @@ class MediaEngine {
   bool playedToEnd() const { return playedToEnd_; }
   // Let a looping cue out: it finishes the pass it is on and then ends as if
   // it had not looped. Cleared by the next cue load.
-  void devamp() { devampRequested_ = true; }
+  bool devamp();  // true when an already committed pass defers the exit
+  std::uint64_t loopDisplayPass() const { return static_cast<std::uint64_t>(loopPassesPlayed_) + 1; }
+  std::uint64_t loopBufferedPass() const {
+    const auto committed = inprocDecodeActive_ ? loopSeamCommit_.committedPass() : 0;
+    return loopDisplayPass() + (committed > passesWrapped_ ? committed - passesWrapped_ : 0);
+  }
+  std::uint64_t devampExitPass() const { return devampRequested_ ? devampExitAfterPass_ + 1 : 0; }
   bool isBrowserCapturing() const { return isBrowserCapturing_; }
   bool isSourceCapturing() const { return isSourceCapturing_; }
   const DecodedFrame* currentFrame() const; // pointer to the currently displayed frame
@@ -2415,7 +2422,9 @@ private:
   std::atomic<bool> decoderEof_ {false};     // decode threads have reached EOF
   bool reachedEnd_ = false;                  // cue playback has finished
   bool playedToEnd_ = false;                 // see playedToEnd()
-  bool devampRequested_ = false;             // next loop point ends instead
+  bool devampRequested_ = false;             // let the active loop finish
+  std::uint64_t devampExitAfterPass_ = 0;     // absolute pass since TAKE, includes committed lookahead
+  deckboy::core::loop_seam::CommitFence loopSeamCommit_;
   bool decodersRunning_ = false;             // decode running for the active cue (main thread)
 
   // -- State: seamless loops (see "THE LOOP SEAM" in update()) -----------------
@@ -2434,7 +2443,7 @@ private:
   std::uint64_t indexBase_ = 0;              // frame index of the current pass's first frame
   int loopPassesPlayed_ = 0;                 // passes finished since the cue was taken (Cue::loopCount)
   bool seamlessLoopWanted() const;
-  bool seamlessLoopInFlight() const;
+  bool seamlessLoopInFlight();
   bool wrapLoopSeamlessly(double rawPosition);
   void restartLoopFromTop();
   void serviceLoopSeam();

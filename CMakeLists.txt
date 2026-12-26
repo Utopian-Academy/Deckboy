@@ -2213,3 +2213,45 @@ if(BUILD_TESTING AND DECKBOY_INPROC_DECODE_ACTIVE)
   endif()
   add_test(NAME scratch-deck COMMAND deckboy-scratch-deck-check "${CMAKE_CURRENT_BINARY_DIR}/scratch-deck-check")
 endif()
+
+# Cue-local loop timeline arithmetic, independent of decoder or device.
+if(BUILD_TESTING)
+  add_executable(deckboy-loop-region-check tools/loop_region_check.cpp)
+  target_include_directories(deckboy-loop-region-check PRIVATE native)
+  add_test(NAME loop-region COMMAND deckboy-loop-region-check)
+  add_executable(deckboy-loop-seam-commit-check tools/loop_seam_commit_check.cpp)
+  target_include_directories(deckboy-loop-seam-commit-check PRIVATE native)
+  target_link_libraries(deckboy-loop-seam-commit-check PRIVATE Threads::Threads)
+  add_test(NAME loop-seam-commit COMMAND deckboy-loop-seam-commit-check)
+  set_tests_properties(loop-seam-commit PROPERTIES TIMEOUT 15)
+endif()
+if(BUILD_TESTING AND DECKBOY_INPROC_DECODE_ACTIVE)
+  add_executable(deckboy-loop-region-decode-check tools/loop_region_decode_check.cpp
+    native/engine/libav_decoder.cpp native/engine/hap_decoder.cpp)
+  target_include_directories(deckboy-loop-region-decode-check PRIVATE native
+    "${CMAKE_CURRENT_BINARY_DIR}/generated" ${DECKBOY_AVCODEC_INCLUDE_DIR} ${DECKBOY_SDL_INCLUDE_DIRS})
+  target_compile_definitions(deckboy-loop-region-decode-check PRIVATE DECKBOY_INPROC_DECODE=1)
+  add_dependencies(deckboy-loop-region-decode-check deckboy_generate_version)
+  target_link_libraries(deckboy-loop-region-decode-check PRIVATE Threads::Threads
+    ${DECKBOY_SDL_TARGET} ${DECKBOY_SDL_LINK_LIBS}
+    ${DECKBOY_AVCODEC_LIBRARY} ${DECKBOY_AVFORMAT_LIBRARY} ${DECKBOY_AVUTIL_LIBRARY}
+    ${DECKBOY_AVFILTER_LIBRARY} ${DECKBOY_SWSCALE_LIBRARY} ${DECKBOY_SWRESAMPLE_LIBRARY})
+  if(WIN32)
+    target_compile_definitions(deckboy-loop-region-decode-check PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN _CRT_SECURE_NO_WARNINGS)
+    target_link_libraries(deckboy-loop-region-decode-check PRIVATE d3d11 dxgi)
+  elseif(APPLE)
+    target_link_libraries(deckboy-loop-region-decode-check PRIVATE "-framework CoreVideo")
+  endif()
+  if(MSVC)
+    target_compile_options(deckboy-loop-region-decode-check PRIVATE /EHsc /utf-8)
+  endif()
+  find_program(DECKBOY_REGION_TEST_FFMPEG ffmpeg)
+  if(DECKBOY_REGION_TEST_FFMPEG)
+    add_test(NAME loop-region-decode COMMAND "${CMAKE_COMMAND}"
+      "-DFFMPEG=${DECKBOY_REGION_TEST_FFMPEG}"
+      "-DCHECKER=$<TARGET_FILE:deckboy-loop-region-decode-check>"
+      "-DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/loop-region-decode-fixtures"
+      -P "${CMAKE_CURRENT_SOURCE_DIR}/tools/run_loop_region_decode.cmake")
+    set_tests_properties(loop-region-decode PROPERTIES TIMEOUT 90)
+  endif()
+endif()

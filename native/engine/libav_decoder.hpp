@@ -122,6 +122,9 @@ struct VideoOpenParams {
   // threads inside one frame: frame threads hand a picture over several
   // pictures late, which is no use to a hand.
   bool randomAccess = false;
+  // A playback engine may open at a seek/park point within the cue. Every
+  // subsequent loop still restarts at the cue in-point, not the open point.
+  double rewindSeconds = -1.0;  // negative = startSeconds (legacy callers)
 };
 
 class VideoPipeline {
@@ -145,6 +148,8 @@ class VideoPipeline {
   // starts the clip again. False when the stream cannot seek; the caller
   // reopens instead.
   bool rewind();
+  // Cue-relative seek on decode thread. rewind() still uses the original in-point.
+  bool seekTo(double seconds);
 
   // The frame on screen at `seconds`, wherever the last one was, with
   // VideoOpenParams::randomAccess. False when it cannot be read; the pipeline
@@ -243,6 +248,7 @@ struct AudioOpenParams {
   int audioTrack = 0;                  // the Nth sound track in the file (0 = first)
   bool allMonoTracks = false;          // interleave all mono streams, at most kMaxCueAudioSources
   bool preserveChannels = false;       // keep the selected stream, at most kMaxCueAudioSources
+  double rewindSeconds = -1.0;          // negative = startSeconds (legacy callers)
 };
 
 class AudioPipeline {
@@ -267,6 +273,8 @@ class AudioPipeline {
   // anything decoded past where the caller cut the pass. False when the
   // stream cannot seek.
   bool rewind();
+  // Cue-relative seek on decode thread. rewind() still uses the original in-point.
+  bool seekTo(double seconds);
 
   void requestStop();                  // see VideoPipeline::requestStop
   void close();

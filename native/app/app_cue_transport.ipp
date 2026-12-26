@@ -6008,14 +6008,19 @@
 
   // DEVAMP: the looping cue on this deck plays out the pass it is on and then
   // ends as if it had never looped. False when nothing is playing there.
-  bool devampDeck(int deckIndex) {
+  bool devampDeck(int deckIndex, bool* deferred = nullptr, std::uint64_t* exitPass = nullptr) {
     MediaEngine* engine = mediaEngineForDeck(deckIndex);
     if (!engine || deckIndex < 0 || deckIndex >= static_cast<int>(project_.decks.size()) ||
         project_.decks[deckIndex].activeIndex < 0) {
       return false;
     }
-    engine->devamp();
-    triggerToast("devamp: " + deckLabel(deckIndex) + " ends after this pass");
+    const Cue* active = engine->activeCue();
+    if (!active || engine->state() == TransportState::Stopped || engine->playedToEnd() ||
+        resolvedCueEndAction(*active) != CueEndAction::Loop) return false;
+    const bool queued = engine->devamp();
+    if (deferred) *deferred = queued;
+    if (exitPass) *exitPass = engine->devampExitPass();
+    triggerToast("devamp: " + deckLabel(deckIndex) + (queued ? " ends after reserved pass" : " ends after this pass"));
     return true;
   }
 

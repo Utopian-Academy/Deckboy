@@ -3955,7 +3955,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "scoreboard: SCOREFEED [STATUS | FILE <path> | URL <address> | OFF | SET <field> <value> | CLEAR | FIELDS | TEXT] - live scores for {{Home Score}} in lower thirds\n"
         "face: FACE [STATUS | EYES <style> | MOUTH <style> | SIZE 60-150 | COLOUR THEME|<name> | STARS|MOODS|POKES ON|OFF | MOVEMENT <speed> | TALK TIPS|YOURS|BOTH|QUIET | LINE ADD <text> | LINE CLEAR | LINES | RESET] - the little companion, your way\n"
         "captions: CAPTIONS [STATUS|ON|OFF|GENERATE [model]] - make captions on this computer (first time: a one-off model download)\n"
-        "devamp: DEVAMP [<deck>] - the looping cue plays out this pass, then ends as if it had not looped\n"
+        "devamp: DEVAMP [<deck>] - the looping cue exits at the earliest safe pass; buffered content can defer its exit\n"
         "audio track: AUDIOTRACK [NEXT|<n>] - which of the selected cue's sound tracks plays (a second language, a commentary)\n"
         "memo: MEMOCUE <text> - a note in the running order; GO shows it and changes nothing\n"
         "triggers: TRIGGER [KEY F1-F10|F12|NUM0-9 | MIDI <note> | OSC /addr | AT HH:MM[:SS]] [OFF] - what fires the selected cue\n"

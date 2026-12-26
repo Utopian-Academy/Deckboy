@@ -524,6 +524,10 @@
                << " dur=" << formatSeconds(engine->duration())
                << " vol=" << static_cast<int>(std::round(engine->volume() * 100.0f))
                << " decode_fps=" << decodeFps
+               << " inproc_decode=" << (engine->inprocDecodeActive() ? 1 : 0)
+               << " loop_pass=" << engine->loopDisplayPass()
+               << " loop_buffered_pass=" << engine->loopBufferedPass()
+               << " devamp_exit_pass=" << engine->devampExitPass()
                // The frames the scheduler has skipped or held to stay on the
                // clock, and lock-to-screen's speed trim (1.00000 = none).
                << " cadence_skips=" << engine->cadenceSkips()
