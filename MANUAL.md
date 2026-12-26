@@ -1405,7 +1405,8 @@ already displayed image; STOP removes it.
 Pixel input is exclusive with legacy transport triggers. `ARTNET PIXELS OFF`
 (or `ARTNET OFF`) clears and stops input without re-arming triggers; explicitly
 use `ARTNET ON` again only when it is safe. The cue is saved, but mapping is
-session-local and must be commissioned again after restart. No sACN input.
+session-local and must be commissioned again after restart. No sACN input. New pixel cues default to hard (discrete) cells; select
+`SCALING SMOOTH` for interpolation or `SCALING HARD` for distinct cells.
 
 **The fixture patch.** `Settings → Network → FIXTURES` names the lights once:
 a row each with its name, type, universe and first address, then **FIND**

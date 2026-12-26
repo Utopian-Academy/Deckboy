@@ -5478,6 +5478,10 @@
     // still-duration auto-advance from playlist defaults.
     cue.pauseOnLastFrame = true;
     cue.stillDurationSeconds = 0.0;
+    // A fixture cell is a discrete light, not a smooth video sample. New
+    // pixel-input cues start with exact cells; the usual SCALING control
+    // still lets the operator intentionally interpolate them.
+    if (typeId == "artnet-pixels") cue.hardPixels = true;
 
     // Pocket Test carries the A/V sync pop — it HAS audio (which also makes
     // the inspector's audio controls appear) and defaults audible; mute via

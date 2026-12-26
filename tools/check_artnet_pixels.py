@@ -108,6 +108,12 @@ def main():
             check_status(db, "pixel_mode=on receiver=running triggers=off signal=waiting frames=0")
             db.commands("DECK 1", "PATTERN ADD full-white", "PATTERN ADD artnet-pixels",
                         "SELECT 2", "OUTPUT ON", "VIDEO 640x360", "OUTPUT DECK 1", "TAKE")
+            if "scaling=hard" not in db.send("SCALING STATUS"):
+                raise AssertionError("new pixel cue must default to discrete fixture cells")
+            db.send("SCALING SMOOTH")
+            if "scaling=smooth" not in db.send("SCALING STATUS"):
+                raise AssertionError("operator cannot choose interpolation")
+            db.send("SCALING HARD")
             check_picture(db, work, "waiting", BLACK)
             check_cue(db)
             send_pixels(port, 10, 1, sum(COLORS, ()))
