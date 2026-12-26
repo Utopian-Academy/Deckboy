@@ -284,9 +284,23 @@ class ArtNetBridge {
 
   void stop() {
     stopFlag_.store(true);
-    // The select timeout wakes the sole reader; don't close and reuse a
-    // socket descriptor while the listener still reads it.
+    // Wake the sole reader locally before joining it. Waiting for select's
+    // 200 ms idle timeout can stall the desk during live source remapping.
+    // Never close/reuse the receiving descriptor while the reader owns it.
+    // The stop flag is already set, so the one-byte non-Art-Net datagram
+    // cannot reach the parser or generate a show command.
     if (thread_.joinable()) {
+      const auto wake = createDatagramSocket();
+      if (wake != kInvalidSocket) {
+        sockaddr_in local {};
+        local.sin_family = AF_INET;
+        local.sin_port = htons(static_cast<std::uint16_t>(port_));
+        local.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+        const char byte = 0;
+        (void)sendto(wake, &byte, 1, 0, reinterpret_cast<sockaddr*>(&local), sizeof(local));
+        closeSocket(wake);
+      }
+      // The existing select timeout remains a bounded fallback if wake fails.
       thread_.join();
     }
     if (socket_ != kInvalidSocket) {

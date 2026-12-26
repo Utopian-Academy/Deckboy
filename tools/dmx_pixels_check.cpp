@@ -267,6 +267,25 @@ void realSocket() {
           "actual listener refuses unsafe route, does not bind");
   }
   bridge.stop();
+  // An idle receive thread previously blocked stop/remap for about 175 ms
+  // (200 ms select minus the 25 ms settling delay). Use a median to exclude
+  // an ordinary scheduling outlier, not to change any existing test gate.
+  std::array<double, 5> stops {};
+  bool stopped = true;
+  const int eventsBeforeWake = events.load();
+  for (auto& elapsed : stops) {
+    if (!bridge.start(0,true,{})) { stopped = false; break; }
+    std::this_thread::sleep_for(std::chrono::milliseconds(25));
+    const auto start = std::chrono::steady_clock::now();
+    bridge.stop();
+    elapsed = std::chrono::duration<double, std::milli>(
+        std::chrono::steady_clock::now()-start).count();
+    stopped = stopped && !bridge.running();
+  }
+  std::sort(stops.begin(), stops.end());
+  std::printf("idle stop median %.3f ms\n", stops[2]);
+  check(stopped && stops[2] < 100.0, "idle stop wakes the actual socket before its receive timeout");
+  check(events.load() == eventsBeforeWake, "local stop wake produces no transport events");
   if (tx != kInvalidSocket) closeSocket(tx);
 #ifdef _WIN32
   WSACleanup();
