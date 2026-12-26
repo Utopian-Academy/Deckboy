@@ -1995,6 +1995,10 @@
               std::lock_guard<std::mutex> lock(vuSamplesMutex_);
               vuSamples_ = samples;
               vuSamplesUpdatedAtMs_ = SDL_GetTicks();
+              if (isfSpectrumCaptureWanted_.load(std::memory_order_relaxed)) {
+                isfPlaylistSpectrum_.push(samples.data(), samples.size() / 2,
+                    slot->load(std::memory_order_relaxed), vuSamplesUpdatedAtMs_);
+              }
               // The ~ band shapes read the playlist's last 85 ms.
               if (lfoPlaylistHistoryWanted_.load(std::memory_order_relaxed)) {
                 appendLfoHistory(lfoPlaylistHistory_, samples.data(), samples.size() / 2,

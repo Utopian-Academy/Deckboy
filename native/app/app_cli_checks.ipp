@@ -521,6 +521,19 @@
     }
     std::optional<DecodedFrame> frame;
     if (gpu && !isfFile.empty()) {
+      // Diagnostic only, never in the desk: known bin-centred stereo PCM
+      // lets the real GPU dump check audioFFT orientation and amplitude.
+      if (const char* audio = std::getenv("DECKBOY_ISF_TEST_AUDIO"); audio && std::string_view(audio) == "stereo") {
+        deckboy::isf::SpectrumPcm pcm;
+        pcm.frames = deckboy::isf::kSpectrumFrames;
+        pcm.revision = 1;
+        for (std::size_t i = 0; i < pcm.frames; ++i) {
+          const double phase = 6.283185307179586 * i / pcm.frames;
+          pcm.samples[i * 2] = static_cast<std::int16_t>(std::lround(26214.0 * std::sin(32.0 * phase)));
+          pcm.samples[i * 2 + 1] = static_cast<std::int16_t>(std::lround(16384.0 * std::sin(352.0 * phase)));
+        }
+        deckboy::isf::spectrumHub().publish(pcm, 0);
+      }
       const auto shader = deckboy::isf::loadShader(isfFile);
       if (!shader->ok()) {
         std::cerr << "gpu-source-dump: " << (shader->problem.empty() ? "the shader did not compile" : shader->problem)

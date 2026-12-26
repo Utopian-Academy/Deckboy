@@ -34,6 +34,7 @@
 // ============================================================================
 
 #include "engine/media_engine.hpp"
+#include "engine/isf_audio.hpp"
 #include "core/player_audio_speed.hpp"
 #include "engine/stage_timings.hpp"
 #if defined(__linux__) && DECKBOY_INPROC_DECODE

@@ -857,6 +857,7 @@
       if (!engine || engine->state() != TransportState::Playing) {
         std::lock_guard<std::mutex> lk(vuSamplesMutex_);
         vuSamples_.clear();
+        isfPlaylistSpectrum_.clear();
         lfoPlaylistHistory_.clear();
       }
     }
@@ -1079,6 +1080,14 @@
     // a controller staged since the last tick. Early-outs when NMOS is off.
     syncNmosNode();
 
+    // Demand is sampled once on the desk, before any audio input is pumped.
+    const bool isfSpectrumWanted = deckboy::isf::spectrumHub().begin(now);
+    const bool isfSpectrumWasWanted = isfSpectrumCaptureWanted_.exchange(isfSpectrumWanted, std::memory_order_relaxed);
+    if (isfSpectrumWasWanted && !isfSpectrumWanted) {
+      std::lock_guard<std::mutex> lock(vuSamplesMutex_);
+      isfPlaylistSpectrum_.clear();
+      isfLiveSpectrum_.clear();
+    }
     syncOutputTransitionFloors();   // each output's own transition: how long the outgoing picture stays
     for (int deckIndex = 0; deckIndex < static_cast<int>(project_.decks.size()); ++deckIndex) {
       // Advance browser cue Xvfb startup state machine.
@@ -1356,6 +1365,22 @@
         }
         engine->finalizeReachedEnd(keepEndedFrameVisible);
       }
+    }
+    // One shared FFT per changed PCM history, outside the audio/VU lock.
+    // Existing listening convention: explicit live input wins, otherwise the
+    // focused playlist. A quiet/stale source never replays old audio.
+    if (isfSpectrumWanted) {
+      deckboy::isf::SpectrumPcm pcm;
+      const bool live = audioInputRunning();
+      const int source = live ? std::numeric_limits<int>::max() : project_.focusedDeckIndex;
+      const Uint64 at = SDL_GetTicks();
+      if (live) {
+        pcm = isfLiveSpectrum_.read(0, at);
+      } else {
+        std::lock_guard<std::mutex> lock(vuSamplesMutex_);
+        pcm = isfPlaylistSpectrum_.read(source, at);
+      }
+      deckboy::isf::spectrumHub().publish(pcm, source);
     }
     // Auto-follow: reveal the focused deck's live cue in the playlist when it
     // changes (take / auto-advance / shuffle), only if it scrolled off-screen.

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Deckboy Contributors
 #include "engine/isf.hpp"
+#include "engine/isf_audio.hpp"
 #include "core/fs.hpp"
 #include <cmath>
 #include <cstring>
@@ -40,6 +41,134 @@ int main(int argc, char** argv) {
   reject("{\"INPUTS\":[{\"NAME\":\"k\",\"TYPE\":\"long\",\"VALUES\":[1,3],\"DEFAULT\":2}]}", "choice default outside choices refused");
   reject("{\"INPUTS\":[{\"NAME\":\"TIME\",\"TYPE\":\"float\"}]}", "reserved input name refused");
   reject("{\"INPUTS\":[{\"NAME\":\"n\",\"TYPE\":\"float\"},{\"NAME\":\"n\",\"TYPE\":\"bool\"}]}", "duplicate input name refused");
+  auto fft = parse(R"({"INPUTS":[{"NAME":"fft","TYPE":"audioFFT"},{"NAME":"speed","TYPE":"float"}]})");
+  expect(fft->problem.empty() && fft->audioFftWidth == 512 && fft->samplerCount() == 1 &&
+         fft->inputs.size() == 1 && fft->samplerName(0) == "fft" &&
+         fft->glsl.find("binding = 0) uniform sampler2D fft;") != std::string::npos &&
+         fft->glsl.find("#define IMG_PIXEL") != std::string::npos,
+         "audioFFT is a standard automatic sampler, not a cue scalar");
+  fft = parse(R"({"INPUTS":[{"NAME":"fft","TYPE":"audioFFT","MAX":16}],"IMPORTED":{"other":{"PATH":"image.png"}}})");
+  expect(fft->problem.empty() && fft->audioFftWidth == 16 && fft->samplerCount() == 2 &&
+         fft->samplerName(0) == "other" && fft->samplerName(1) == "fft",
+         "imported still and audioFFT retain distinct ordered bindings");
+  reject(R"({"INPUTS":[{"NAME":"one","TYPE":"audioFFT"},{"NAME":"two","TYPE":"audioFFT"}]})", "second audioFFT refused");
+  reject(R"({"INPUTS":[{"NAME":"fft","TYPE":"audioFFT","MAX":513}]})", "unbounded FFT width refused");
+  reject(R"({"INPUTS":[{"NAME":"fft","TYPE":"audioFFT","MAX":3.5}]})", "fractional FFT width refused");
+  reject(R"({"INPUTS":[{"NAME":"fft","TYPE":"audioFFT","MAX":"16"}]})", "string FFT max refused");
+  reject(R"({"INPUTS":[{"NAME":"fft","TYPE":"audioFFT","MAX":0}]})", "zero FFT max refused");
+  reject(R"({"INPUTS":[{"NAME":"fft","TYPE":"audioFFT"}],"IMPORTED":{"fft":{"PATH":"image.png"}}})", "FFT and imported duplicate name refused");
+  isf::Shader invalidTexture;
+  invalidTexture.compiled = true;
+  invalidTexture.audioFftWidth = 513; invalidTexture.audioFftName = "fft";
+  const bool invalidWidth = !invalidTexture.ok();
+  invalidTexture.audioFftWidth = 16; invalidTexture.audioFftName.clear();
+  expect(invalidWidth && !invalidTexture.ok(), "direct host-created shader cannot bypass sampler bounds");
+
+  isf::SpectrumPcm pcm;
+  pcm.frames = isf::kSpectrumFrames;
+  pcm.revision = 1;
+  for (std::size_t i = 0; i < pcm.frames; ++i) {
+    const double phase = 6.283185307179586 * i / pcm.frames;
+    pcm.samples[i * 2] = static_cast<std::int16_t>(std::lround(26214.0 * std::sin(32.0 * phase)));
+    pcm.samples[i * 2 + 1] = static_cast<std::int16_t>(std::lround(16384.0 * std::sin(352.0 * phase)));
+  }
+  isf::SpectrumFrame bins;
+  std::array<std::complex<double>, isf::kSpectrumFrames> scratch {};
+  isf::calculateSpectrum(pcm, bins, scratch);
+  expect(std::abs(bins.bins[0][32] - 0.8f) < 0.002f && std::abs(bins.bins[1][352] - 0.5f) < 0.002f,
+         "actual Hann FFT follows independent bin-centred stereo amplitudes");
+  expect(bins.bins[0][352] < 0.001f && bins.bins[1][32] < 0.001f,
+         "audioFFT channels never mono-fold or cross-contaminate");
+  std::array<std::uint8_t, isf::kSpectrumTextureBytes> texture {};
+  isf::spectrumTexture(&bins, 16, texture);
+  auto rgba = [&](unsigned x, unsigned y, unsigned c) { return texture[(y * 16 + x) * 4 + c]; };
+  expect(rgba(1, 0, 0) >= 203 && rgba(11, 1, 0) >= 127 && rgba(11, 0, 0) == 0 &&
+         rgba(1, 1, 0) == 0 && rgba(1, 0, 0) == rgba(1, 0, 1) &&
+         rgba(1, 0, 0) == rgba(1, 0, 2) && rgba(1, 0, 3) == 255,
+         "bounded RGBA8 texture retains channel order, grouped peaks and opaque alpha");
+  isf::spectrumTexture(nullptr, 16, texture);
+  bool black = true;
+  for (unsigned i = 0; i < 16 * 2 * 4; ++i) black &= texture[i] == (i % 4 == 3 ? 255 : 0);
+  expect(black, "missing/stale audio is opaque black");
+  isf::SpectrumPcm nyquist;
+  nyquist.frames = isf::kSpectrumFrames;
+  for (std::size_t i = 0; i < nyquist.frames; ++i) {
+    nyquist.samples[i * 2] = 16384;
+    nyquist.samples[i * 2 + 1] = i % 2 ? -16384 : 16384;
+  }
+  isf::calculateSpectrum(nyquist, bins, scratch);
+  expect(std::abs(bins.bins[0][0] - 0.5f) < 0.002f && std::abs(bins.bins[1][512] - 0.5f) < 0.002f,
+         "FFT exposes DC and Nyquist without doubling them");
+  isf::spectrumTexture(&bins, 16, texture);
+  expect(rgba(0, 0, 0) >= 127 && rgba(15, 1, 0) >= 127, "last grouped bin includes Nyquist");
+
+  isf::SpectrumHistory hist;
+  hist.push(pcm.samples.data(), 512, 7, 100);
+  hist.push(pcm.samples.data()+1024, 512, 7, 110);
+  auto kept = hist.read(7, 120);
+  expect(kept.frames == 1024 && kept.samples == pcm.samples, "fixed bounded history assembles short played chunks");
+  hist.push(nyquist.samples.data(), nyquist.frames, 7, 130);
+  expect(hist.read(7, 131).samples == nyquist.samples, "history keeps actual newest 1024 stereo frames");
+  expect(!hist.read(7, 281).frames && !hist.read(8, 131).frames, "stale or different playlist never leaks audio");
+  hist.push(pcm.samples.data(), 3, 8, 132);
+  expect(hist.read(8, 133).frames == 3 && !hist.read(7, 133).frames, "focus/source change resets history");
+  hist.push(pcm.samples.data()+6, 2, 8, 400);
+  expect(hist.read(8, 400).frames == 2, "gap discards old history rather than joining discontinuous PCM");
+  hist.clear();
+  expect(!hist.read(8, 401).frames, "stop clears history");
+
+  isf::SpectrumHub hub;
+  expect(!hub.begin(100), "ordinary show has no FFT demand");
+  expect(!hub.request() && hub.begin(101), "request starts publisher with silence until samples exist");
+  hub.publish(pcm, 1);
+  const auto firstSpectrum = hub.request();
+  expect(firstSpectrum && firstSpectrum->serial == 1, "publisher emits first immutable snapshot");
+  hub.publish(pcm, 1);
+  expect(hub.request() == firstSpectrum, "same PCM revision never recalculates or allocates");
+  pcm.revision++;
+  hub.publish(pcm, 1);
+  auto secondSpectrum = hub.request();
+  expect(secondSpectrum && secondSpectrum->serial == 2 && firstSpectrum->serial == 1, "new PCM never mutates pinned snapshot");
+  isf::FrameClock audioClock;
+  const auto firstMoment = audioClock.sample("audio", 10, 1.0, 100, firstSpectrum);
+  const auto sameMoment = audioClock.sample("audio", 10, 1.0, 101, secondSpectrum);
+  const auto laterMoment = audioClock.sample("audio", 10, 1.01, 101, secondSpectrum);
+  expect(firstMoment.spectrum == firstSpectrum && sameMoment.spectrum == firstSpectrum &&
+         laterMoment.spectrum == secondSpectrum, "logical frame pins its spectrum across outputs and redraws");
+  const auto rewoundMoment = audioClock.sample("audio", 10, 0.0, 101, secondSpectrum);
+  const auto otherMoment = audioClock.sample("other", 10, 0.0, 101, secondSpectrum);
+  expect(firstMoment.generation != 0 && sameMoment.generation == firstMoment.generation &&
+         laterMoment.generation == firstMoment.generation &&
+         rewoundMoment.generation != firstMoment.generation && otherMoment.generation != rewoundMoment.generation,
+         "audio busy-picture reuse is scoped to the same logical activation");
+  expect(isf::retainBusySpectrumImage(true,1,160,80,1,160,80) &&
+         !isf::retainBusySpectrumImage(true,1,160,80,2,160,80) &&
+         !isf::retainBusySpectrumImage(true,1,160,80,1,80,80) &&
+         !isf::retainBusySpectrumImage(false,1,160,80,1,160,80) &&
+         !isf::retainBusySpectrumImage(true,0,160,80,0,160,80),
+         "busy image never crosses TAKE generation, size, or validity boundary");
+  std::vector<std::shared_ptr<const isf::SpectrumFrame>> pinned {firstSpectrum, secondSpectrum};
+  for (int i = 0; i < 14; ++i) {
+    ++pcm.revision;
+    hub.publish(pcm, 1);
+    pinned.push_back(hub.request());
+  }
+  const auto last = hub.request();
+  ++pcm.revision;
+  hub.publish(pcm, 1);
+  expect(hub.request() == last, "all 16 snapshots pinned: skip without allocation or overwriting");
+  ++pcm.revision;
+  hub.publish(pcm, 2);
+  expect(!hub.request(), "exhausted pool clears stale previous source instead of publishing it");
+  pinned.clear();
+  ++pcm.revision;
+  hub.publish(pcm, 2);
+  expect(hub.request() && hub.request()->serial == 17, "bounded publisher recovers after readers release");
+  hub.publish({}, 2);
+  expect(!hub.request(), "no audio clears shared snapshot");
+  hub.begin(2000);
+  expect(!hub.begin(3001), "demand expires: disabled work is idle");
+
   std::string many = "{\"INPUTS\":[";
   for (unsigned i = 0; i < 32; ++i) {
     if (i) many += ',';

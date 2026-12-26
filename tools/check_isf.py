@@ -51,8 +51,11 @@ def read_bmp(path):
     return w, abs(h), b"".join(rows)
 
 
-def dump(exe, shader, out, size, seconds=2):
+def dump(exe, shader, out, size, seconds=2, audio=None):
     env = dict(os.environ, SDL_AUDIODRIVER="dummy")
+    env.pop("DECKBOY_ISF_TEST_AUDIO", None)
+    if audio:
+        env["DECKBOY_ISF_TEST_AUDIO"] = audio
     r = subprocess.run([exe, "--gpu-source-dump", "isf:" + str(shader), str(out), size, str(seconds)], env=env,
                        capture_output=True, text=True, timeout=180)
     backend = next((l.split("on ", 1)[1] for l in r.stdout.splitlines() if "gpu-source-dump: on" in l), "?")
@@ -110,6 +113,30 @@ def main():
         colours = ((255, 0, 0), (0, 255, 0), (0, 0, 255), (0, 255, 255), (255, 0, 255), (255, 255, 0))
         expected = bytes(c for y in range(h) for x in range(w) for c in colours[(y * 2 // h) * 3 + x * 3 // w])
         expect(px == expected, "every imported pixel, orientation, alpha check and sampler binding matches")
+    # Actual GPU spectrum texture, not a CPU colour mock. Left channel is the
+    # lower ISF row, right the upper. The two diagnostic tones occupy disjoint bins.
+    fft = ROOT / "tools/isf_tests/audio_fft.fs"
+    r, _ = dump(exe, fft, work / "fft_silent.ppm", "160x80")
+    expect(r.returncode == 0, "audioFFT shader runs with no audio", r.stderr.strip()[-200:])
+    if r.returncode == 0:
+        w, h, px = read_ppm(work / "fft_silent.ppm")
+        expect(px == bytes(w*h*3), "unavailable FFT is black, not stale audio")
+    r, _ = dump(exe, fft, work / "fft_tone.ppm", "160x80", audio="stereo")
+    expect(r.returncode == 0, "audioFFT shader renders synthetic stereo PCM", r.stderr.strip()[-200:])
+    if r.returncode == 0:
+        w, h, px = read_ppm(work / "fft_tone.ppm")
+        at = lambda x, y: tuple(px[(y*w+x)*3:(y*w+x)*3+3])
+        l, rr = at(15, 60), at(115, 20)
+        expect(l[0] >= 203 and rr[0] >= 127 and l[0] == l[1] == l[2] and rr[0] == rr[1] == rr[2]
+               and at(115, 60) == at(15, 20) == (0, 0, 0),
+               "stereo texture orientation, frequency, amplitude and exact quiet bins", str((l, rr)))
+    r, _ = dump(exe, ROOT / "tools/isf_tests/audio_fft_import.fs", work / "fft_import.ppm", "160x80", audio="stereo")
+    expect(r.returncode == 0, "FFT and imported still share the verified sampler layout", r.stderr.strip()[-200:])
+    if r.returncode == 0:
+        w, h, px = read_ppm(work / "fft_import.ppm")
+        at = lambda x, y: tuple(px[(y*w+x)*3:(y*w+x)*3+3])
+        expect(at(15, 20)[0] >= 203 and at(115, 20) == (0, 0, 0) and at(80, 60) == (17, 79, 203),
+               "mixed sampler never aliases the imported image", str((at(15, 20), at(80, 60))))
     # 3. the shipped shaders
     shipped = sorted((ROOT / "data/shaders").glob("*.fs"))
     expect(len(shipped) >= 4, "Deckboy ships shaders", str(len(shipped)))

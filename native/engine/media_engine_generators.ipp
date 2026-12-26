@@ -2986,7 +2986,12 @@ static bool planIsfSource(const Cue& cue, double animTime, int width, int height
   // One-shot callers without a frame clock have frame zero; the playing
   // engine and dumps explicitly own the state across logical moments.
   deckboy::isf::FrameClock oneShot;
-  const auto moment = (clock ? *clock : oneShot).sample(cue.id, shader->id, animTime, std::time(nullptr));
+  // Offline render workers deliberately do not listen to unrelated live audio.
+  // A plan pins the spectrum for its logical moment and every output/desk copy.
+  auto spectrum = shader->audioFftWidth && !deckboy::effects::lfoClockThreadOverride()
+    ? deckboy::isf::spectrumHub().request() : std::shared_ptr<const deckboy::isf::SpectrumFrame>{};
+  const auto moment = (clock ? *clock : oneShot).sample(cue.id, shader->id, animTime,
+      std::time(nullptr), std::move(spectrum));
   static std::atomic<std::uint64_t> moments {0};
   plan.kind = deckboy::gpu::SourcePlan::Isf;
   plan.width = width;
@@ -2999,7 +3004,9 @@ static bool planIsfSource(const Cue& cue, double animTime, int width, int height
   plan.isfTime = moment.time;
   plan.isfDelta = moment.delta;
   plan.isfFrame = moment.frame;
+  plan.isfGeneration = moment.generation;
   plan.isfDate = moment.date;
+  plan.isfSpectrum = moment.spectrum;
   return true;
 }
 
@@ -3086,6 +3093,7 @@ static bool planSutekhSource(const Cue& cue, double animTime, int width, int hei
 bool MediaEngine::planGpuSource(const Cue& cue, double animTime, int width, int height,
                                 deckboy::gpu::SourcePlan& plan, deckboy::isf::FrameClock* isfClock) {
   if (!cueMadeOnGpu(cue) || width < 2 || height < 2) return false;
+  if (plan.isfSpectrum && stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) != "isf") plan.isfSpectrum.reset();
   if (stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) == "swirl") {
     if (cue.swirl.mode == 1) return planSwirlStrataSource(cue, animTime, width, height, plan);
     if (cue.swirl.mode == 2) return planSwirlPaintSource(cue, animTime, width, height, plan);

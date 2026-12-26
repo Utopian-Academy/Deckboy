@@ -2965,6 +2965,7 @@
   void clearVuMeterState(bool resetDisplay = false) {
     std::lock_guard<std::mutex> lock(vuSamplesMutex_);
     vuSamples_.clear();
+    isfPlaylistSpectrum_.clear();
     vuSamplesUpdatedAtMs_ = 0;
     if (resetDisplay) {
       vuDisplayRmsLeft_ = 0.0f;

@@ -11,6 +11,7 @@
 - Fixed: resizing a generated source's desk preview while the old GPU download was in flight no longer maps a retired transfer buffer. The program stays on the card while the old preview fence and storage are discarded.
 
 - Experimental: Optical Laboratory adds repeatable thin-film, interference and polarizer looks, with cue-time playback, reverse and ping-pong. The built-in native shader ships DXIL/SPIR-V and generated HLSL/MSL for native-size output on supported renderers, with a deliberately limited CPU preview otherwise. Actual graphics-device agreement and live performance validation remain required.
+- Added: standard single-pass ISF audioFFT input (one stereo spectrum, MAX 1–512), using the active live input or focused playlist; Spectrum Prism is an original audio-reactive starter. Spectrum analysis and GPU uploads are bounded and demand-only; silence when no fresh samples, no new audio capture.
 
 - Fixed: inactive shader revisions no longer accumulate indefinitely in the CPU compiler cache or native graphics program caches. Keep the active slots, retire least recently used inactive revisions past the cache limits, and leave the ordinary per-frame cache hit allocation-free.
 

@@ -4,6 +4,7 @@
 #include "isf_cache.hpp"
 
 #include <algorithm>
+#include <atomic>
 #include <cctype>
 #include <cmath>
 #include <cstdlib>
@@ -412,9 +413,24 @@ std::shared_ptr<Shader> parseShader(const std::string& text, const std::string& 
       else if (t == "long") { input.type = InputType::Long; input.comps = 1; }
       else if (t == "point2D") { input.type = InputType::Point2D; input.comps = 2; }
       else if (t == "event") { input.type = InputType::Event; input.comps = 1; }
-      else if (t == "image" || t == "audio" || t == "audioFFT") {
+      else if (t == "audioFFT") {
+        if (sh->audioFftWidth) {
+          sh->problem = "only one audioFFT input is supported";
+          return sh;
+        }
+        const Json* max = e.get("MAX");
+        const double width = max && max->type == Json::Num ? max->n : 0.0;
+        if (max && (width < 1 || width > kMaxAudioFftWidth || std::floor(width) != width)) {
+          sh->problem = "audioFFT MAX must be a whole number from 1 to 512";
+          return sh;
+        }
+        sh->audioFftName = input.name;
+        sh->audioFftWidth = max ? static_cast<unsigned>(width) : kMaxAudioFftWidth;
+        continue;  // sampler, not a uniform or user-editable value
+      }
+      else if (t == "image" || t == "audio") {
         sh->problem = "the input \"" + input.name + "\" is a" + (t == "image" ? "n image" : "n audio") +
-                      " input; only shaders that make a picture on their own (no image inputs) run so far";
+                      " input; only imported images and audioFFT samplers are supported so far";
         return sh;
       } else {
         sh->problem = "the input \"" + input.name + "\" has a type this does not know: " + t;
@@ -497,8 +513,8 @@ std::shared_ptr<Shader> parseShader(const std::string& text, const std::string& 
   g << "#version 450\n"
        "layout(local_size_x = 8, local_size_y = 8, local_size_z = 1) in;\n"
        "layout(set = 1, binding = 0, rgba8) uniform writeonly image2D isf_out;\n";
-  for (std::size_t i = 0; i < sh->imported.size(); ++i) {
-    g << "layout(set = 0, binding = " << i << ") uniform sampler2D " << sh->imported[i].name << ";\n";
+  for (std::size_t i = 0; i < sh->samplerCount(); ++i) {
+    g << "layout(set = 0, binding = " << i << ") uniform sampler2D " << sh->samplerName(i) << ";\n";
   }
   g <<
        "layout(std140, set = 2, binding = 0) uniform ISFBlock {\n"
@@ -521,7 +537,7 @@ std::shared_ptr<Shader> parseShader(const std::string& text, const std::string& 
        "vec4 isf_FragCoord = vec4(0.0);\n"
        "vec2 isf_FragNormCoord = vec2(0.0);\n"
        "vec2 vv_FragNormCoord = vec2(0.0);\n";
-  if (!sh->imported.empty()) {
+  if (sh->samplerCount()) {
     // The asset's bottom-first rows make all sampling helpers (and direct
     // texture() use) follow the ISF/GLSL coordinate system.
     g << "#define IMG_SIZE(i) vec2(textureSize(i, 0))\n"
@@ -688,7 +704,7 @@ bool compileShader(Shader& sh) {
     // shader cannot introduce another buffer/image binding and get undefined
     // device state, even if its source manages to compile.
     if (res.uniform_buffers.size() != 1 || res.storage_images.size() != 1 ||
-        res.sampled_images.size() != sh.imported.size() || !res.storage_buffers.empty() ||
+        res.sampled_images.size() != sh.samplerCount() || !res.storage_buffers.empty() ||
         !res.separate_images.empty() || !res.separate_samplers.empty() || !res.subpass_inputs.empty() ||
         !res.push_constant_buffers.empty() || !res.atomic_counters.empty() || !res.acceleration_structures.empty() ||
         !res.gl_plain_uniforms.empty() || !res.tensors.empty() || !res.shader_record_buffers.empty() ||
@@ -704,12 +720,12 @@ bool compileShader(Shader& sh) {
       sh.problem = "shader changed the host's resource binding layout";
       return false;
     }
-    for (std::size_t i = 0; i < sh.imported.size(); ++i) {
+    for (std::size_t i = 0; i < sh.samplerCount(); ++i) {
       const auto found = std::find_if(res.sampled_images.begin(), res.sampled_images.end(), [&](const auto& r) {
-        return r.name == sh.imported[i].name && hasBinding(r, 0, static_cast<unsigned>(i));
+        return r.name == sh.samplerName(i) && hasBinding(r, 0, static_cast<unsigned>(i));
       });
       if (found == res.sampled_images.end()) {
-        sh.problem = "shader changed an imported image binding";
+        sh.problem = "shader changed a sampled image binding";
         return false;
       }
     }
@@ -724,7 +740,7 @@ bool compileShader(Shader& sh) {
     msl.set_msl_options(mo);
     // SDL_GPU's Metal table puts sampled textures first, then storage.
     // SPIRV-Cross must not choose the slots from declaration order.
-    for (std::size_t i = 0; i < sh.imported.size(); ++i) {
+    for (std::size_t i = 0; i < sh.samplerCount(); ++i) {
       spirv_cross::MSLResourceBinding b {};
       b.stage = spv::ExecutionModelGLCompute;
       b.desc_set = 0;
@@ -737,7 +753,7 @@ bool compileShader(Shader& sh) {
     outBinding.stage = spv::ExecutionModelGLCompute;
     outBinding.desc_set = 1;
     outBinding.binding = 0;
-    outBinding.msl_texture = static_cast<unsigned>(sh.imported.size());
+    outBinding.msl_texture = static_cast<unsigned>(sh.samplerCount());
     msl.add_msl_resource_binding(outBinding);
     sh.msl = msl.compile();
   } catch (const std::exception& e) {
@@ -889,7 +905,8 @@ void FrameClock::reset() {
 }
 
 FrameMoment FrameClock::sample(const std::string& cueId, std::uint64_t shaderId,
-                               double time, std::time_t timestamp) {
+                               double time, std::time_t timestamp,
+                               std::shared_ptr<const SpectrumFrame> spectrum) {
   if (!std::isfinite(time)) {
     reset();
     return {};
@@ -899,13 +916,17 @@ FrameMoment FrameClock::sample(const std::string& cueId, std::uint64_t shaderId,
     started_ = true;
     cueId_ = cueId;
     shaderId_ = shaderId;
+    static std::atomic<std::uint64_t> activation {0};
+    moment_.generation = activation.fetch_add(1, std::memory_order_relaxed) + 1;
     moment_.time = time;
     moment_.date = dateAt(timestamp);
+    moment_.spectrum = std::move(spectrum);
   } else if (time > moment_.time) {
     moment_.delta = time - moment_.time;
     moment_.time = time;
     ++moment_.frame;
     moment_.date = dateAt(timestamp);
+    moment_.spectrum = std::move(spectrum);
   }
   return moment_;
 }

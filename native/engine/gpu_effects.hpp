@@ -205,7 +205,9 @@ struct SourcePlan {
   std::vector<float> isfValues;
   double isfTime = 0.0, isfDelta = 0.0;
   std::int64_t isfFrame = 0;
+  std::uint64_t isfGeneration = 0;
   deckboy::isf::Date isfDate {};  // same date snapshot for every dispatch of this moment
+  std::shared_ptr<const deckboy::isf::SpectrumFrame> isfSpectrum;
   // THE SUTEKH TIME TUNNELLER (kind Sutekh): tab holds the frame's numbers
   // (sutekh::packForCard), srcW x srcH/4 is its internal raster (the buffers
   // are four rasters each), i the stages it runs (i[0]: 1 scan lines, 2 glow,
@@ -234,6 +236,9 @@ struct SourcePlan {
 };
 
 // Whether this device can run a shader (ISF) and, when it cannot, why.
+// Read-only queue counters for the native audioFFT stress diagnostic.
+struct IsfAudioQueueStats { std::size_t pending = 0, peak = 0, retired = 0, cap = 0; };
+IsfAudioQueueStats gpuIsfAudioQueueStats(const GpuEffects* g);
 bool gpuEffectsRunIsf(const GpuEffects* g, std::string* why);
 // A precompiled built-in also has a DXIL payload; check its actual formats
 // without claiming that arbitrary editable ISF files run on D3D12.

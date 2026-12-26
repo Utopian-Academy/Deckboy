@@ -705,6 +705,7 @@
     SDL_DestroyAudioStream(audioInputStream_);
     audioInputStream_ = nullptr;
     audioInputActiveDevice_.clear();
+    isfLiveSpectrum_.clear();
     audioInputPeak_ = 0.0;
     // Drop anything captured but not yet muxed, or the next recording would
     // open with audio from the previous session.
@@ -753,6 +754,9 @@
         audioInputScratch_[i] = m;
         audioInputScratch_[i + 1] = m;
       }
+    }
+    if (isfSpectrumCaptureWanted_.load(std::memory_order_relaxed)) {
+      isfLiveSpectrum_.push(audioInputScratch_.data(), n / 2, 0, SDL_GetTicks());
     }
     // Live captions listening to the input need it too, programme or not.
     if (project_.audioInputToProgram || liveCaptionsListensToInput()) {

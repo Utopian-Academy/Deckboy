@@ -136,6 +136,7 @@ const bool paramsShaderLookupInstalled = [] {
 #include "core/test_card.hpp"
 #include "core/system_browser.hpp"
 #include "engine/media_engine.hpp"
+#include "engine/isf_audio.hpp"
 #include "engine/record_input.hpp"
 #include "core/isf_cue.hpp"
 #include "core/sha256.hpp"
@@ -11464,6 +11465,10 @@ class App {
   std::vector<SDL_Rect> deckOpacityFaderRects_;
   std::vector<std::int16_t> vuSamples_;
   std::mutex vuSamplesMutex_;
+  // Only requested by a playing audioFFT shader; the playlist history uses
+  // the existing VU lock, the live-input history is desk-thread-only.
+  std::atomic<bool> isfSpectrumCaptureWanted_ {false};
+  deckboy::isf::SpectrumHistory isfPlaylistSpectrum_, isfLiveSpectrum_;
   std::atomic<int> vuFocusedDeck_ {0};
   Uint64 vuSamplesUpdatedAtMs_ = 0;
   Uint64 vuDisplayUpdatedAtMs_ = 0;

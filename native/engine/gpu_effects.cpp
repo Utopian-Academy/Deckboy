@@ -6,6 +6,7 @@
 #include "d3d11_timing.hpp"
 #include "gpu_timing.hpp"
 #include "optical_lab_gpu.hpp"
+#include "engine/isf_audio.hpp"
 #include "isf_cache.hpp"
 
 #include <algorithm>
@@ -1072,6 +1073,9 @@ struct D3DBuf {
 struct D3DSlot : SlotBase {
   D3DBuf buf[BUF_COUNT];
   std::vector<D3DBuf> isfImports;
+  D3DBuf isfAudio;
+  std::uint64_t isfAudioSerial = 0;
+  bool isfAudioValid = false;
   std::uint64_t isfImportId = 0;
   std::size_t isfImportBytes = 0;
   ID3D11Texture2D* nv12 = nullptr;          // the input the two views below are of (borrowed)
@@ -1211,8 +1215,18 @@ struct GpuEffects {
   std::map<std::uint64_t, IsfSdlProgram> isfPipes;
   SDL_GPUSampler* sampler = nullptr;
   SDL_GPUSampler* isfSampler = nullptr;
+  // Active and retiring audio upload fences share one fixed device budget.
+  // Retiring/reloading a source does not mint extra pending work indefinitely.
+  static constexpr std::size_t kIsfAudioFenceCap = 16;
+  std::array<SDL_GPUFence*, kIsfAudioFenceCap> retiredIsfAudioFences {};
+  std::size_t isfAudioInFlight = 0, isfAudioPeakInFlight = 0;
   struct SdlSlot : SlotBase {
     std::vector<SDL_GPUTexture*> isfImports;
+    SDL_GPUTexture* isfAudio = nullptr;
+    SDL_GPUTransferBuffer* isfAudioUpload = nullptr;
+    SDL_GPUFence* isfAudioFence = nullptr;
+    std::uint64_t isfAudioSerial = 0, isfAudioDisplayGeneration = 0;
+    bool isfAudioValid = false, isfAudioDisplayValid = false;
     std::uint64_t isfImportId = 0;
     std::size_t isfImportBytes = 0;
     SDL_GPUTexture* buf[BUF_COUNT] = {};
@@ -1270,16 +1284,59 @@ struct GpuEffects {
 #ifdef _WIN32
 static void dropD3dIsfImports(D3DSlot& slot) {
   for (auto& image : slot.isfImports) releaseBuf(image);
+  releaseBuf(slot.isfAudio);
+  slot.isfAudioValid = false;
+  slot.isfAudioSerial = 0;
   slot.isfImports.clear();
   slot.isfImportId = 0;
   slot.isfImportBytes = 0;
 }
 #endif
 #if SDL_VERSION_ATLEAST(3, 4, 0)
+// Query alone does not recycle completed command buffers on SDL Vulkan with
+// no swapchain present. Reclaim ONLY an already-signaled fence; no GPU work
+// can be waited on after that query. Same mechanism as the optical lane.
+static bool reclaimIsfAudioFence(GpuEffects* g, SDL_GPUFence*& fence) {
+  if (!fence || !SDL_QueryGPUFence(g->gpu, fence) ||
+      !SDL_WaitForGPUFences(g->gpu, true, &fence, 1)) return false;
+  SDL_ReleaseGPUFence(g->gpu, fence);
+  fence = nullptr;
+  --g->isfAudioInFlight;
+  return true;
+}
+static void reapRetiredIsfAudio(GpuEffects* g) {
+  for (auto*& fence : g->retiredIsfAudioFences) {
+    if (fence) reclaimIsfAudioFence(g, fence);
+  }
+}
+static void retireIsfAudioFence(GpuEffects* g, SDL_GPUFence*& fence) {
+  if (!fence || reclaimIsfAudioFence(g, fence)) return;
+  reapRetiredIsfAudio(g);
+  for (auto*& retired : g->retiredIsfAudioFences) {
+    if (!retired) {
+      retired = fence;
+      fence = nullptr;
+      return;
+    }
+  }
+  // Defensive only: submission cap ensures that an active fence implies
+  // at least one free retired slot. SDL still defers its resource lifetime.
+  SDL_ReleaseGPUFence(g->gpu, fence);
+  fence = nullptr;
+  --g->isfAudioInFlight;
+}
 static void dropSdlIsfImports(GpuEffects* g, GpuEffects::SdlSlot& slot) {
   for (auto* image : slot.isfImports) {
     if (image) SDL_ReleaseGPUTexture(g->gpu, image);
   }
+  retireIsfAudioFence(g, slot.isfAudioFence);
+  if (slot.isfAudioUpload) SDL_ReleaseGPUTransferBuffer(g->gpu, slot.isfAudioUpload);
+  if (slot.isfAudio) SDL_ReleaseGPUTexture(g->gpu, slot.isfAudio);
+  slot.isfAudioFence = nullptr;
+  slot.isfAudioUpload = nullptr;
+  slot.isfAudio = nullptr;
+  slot.isfAudioValid = slot.isfAudioDisplayValid = false;
+  slot.isfAudioSerial = slot.isfAudioDisplayGeneration = 0;
   slot.isfImports.clear();
   slot.isfImportId = 0;
   slot.isfImportBytes = 0;
@@ -1290,6 +1347,7 @@ constexpr std::size_t kIsfGpuImportBudget = 256 * 1024 * 1024;
 static std::size_t isfImageBytes(const isf::Shader& sh) {
   std::size_t total = 0;
   for (const auto& image : sh.imported) total += image.rgba.size();
+  total += static_cast<std::size_t>(sh.audioFftWidth) * 2 * 4;
   return total;
 }
 #endif
@@ -1962,6 +2020,11 @@ void sdlDestroy(GpuEffects* g) {
   reapRetiredDeskFences(g);
   for (auto* retired : g->retiredDeskFences) SDL_ReleaseGPUFence(g->gpu, retired);
   g->retiredDeskFences.clear();
+  for (auto*& fence : g->retiredIsfAudioFences) {
+    if (fence) SDL_ReleaseGPUFence(g->gpu, fence);
+    fence = nullptr;
+  }
+  g->isfAudioInFlight = 0;
   for (auto& [id, p] : g->isfPipes) {
     (void) id;
     if (p.pipeline) SDL_ReleaseGPUComputePipeline(g->gpu, p.pipeline);
@@ -3749,7 +3812,7 @@ bool d3d11IsfImages(GpuEffects* g, D3DSlot& slot, const isf::Shader& sh) {
   std::size_t used = 0;
   for (const auto& entry : g->d3dSlots) used += entry.second.isfImportBytes;
   if (bytes > kIsfGpuImportBudget || used > kIsfGpuImportBudget - bytes) return false;
-  if (!sh.imported.empty() && !g->isfSampler) {
+  if (sh.samplerCount() && !g->isfSampler) {
     D3D11_SAMPLER_DESC info {};
     info.Filter = D3D11_FILTER_MIN_MAG_LINEAR_MIP_POINT;
     info.AddressU = info.AddressV = info.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
@@ -3780,9 +3843,39 @@ bool d3d11IsfImages(GpuEffects* g, D3DSlot& slot, const isf::Shader& sh) {
     b.w = image.width;
     b.h = image.height;
   }
+  if (sh.audioFftWidth) {
+    D3D11_TEXTURE2D_DESC desc {};
+    desc.Width = sh.audioFftWidth;
+    desc.Height = 2;
+    desc.MipLevels = desc.ArraySize = 1;
+    desc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+    desc.SampleDesc.Count = 1;
+    desc.Usage = D3D11_USAGE_DEFAULT;
+    desc.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+    auto& audio = slot.isfAudio;
+    if (FAILED(g->device->CreateTexture2D(&desc, nullptr, &audio.tex)) ||
+        FAILED(g->device->CreateShaderResourceView(audio.tex, nullptr, &audio.srv))) {
+      dropD3dIsfImports(slot);
+      return false;
+    }
+    audio.w = static_cast<int>(sh.audioFftWidth);
+    audio.h = 2;
+  }
   slot.isfImportId = sh.id;
   slot.isfImportBytes = bytes;
   return true;
+}
+
+static void d3d11IsfAudio(GpuEffects* g, D3DSlot& slot, const SourcePlan& plan) {
+  const unsigned width = plan.shader->audioFftWidth;
+  if (!width) return;
+  const auto serial = plan.isfSpectrum ? plan.isfSpectrum->serial : 0;
+  if (slot.isfAudioValid && slot.isfAudioSerial == serial) return;
+  std::array<std::uint8_t, isf::kSpectrumTextureBytes> pixels;
+  isf::spectrumTexture(plan.isfSpectrum.get(), width, pixels);
+  g->context->UpdateSubresource(slot.isfAudio.tex, 0, nullptr, pixels.data(), width * 4, 0);
+  slot.isfAudioSerial = serial;
+  slot.isfAudioValid = true;
 }
 
 SDL_Texture* d3d11Isf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
@@ -3806,13 +3899,19 @@ SDL_Texture* d3d11Isf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
   }
   if (switching) trimD3dIsfPrograms(g, plan.shader->id);
   prog.problem.clear();
-  std::array<ID3D11ShaderResourceView*, isf::kMaxImportedImages> images {};
-  std::array<ID3D11SamplerState*, isf::kMaxImportedImages> samplers {};
+  std::array<ID3D11ShaderResourceView*, isf::kMaxSamplers> images {};
+  std::array<ID3D11SamplerState*, isf::kMaxSamplers> samplers {};
   for (std::size_t i = 0; i < slot.isfImports.size(); ++i) {
     images[i] = slot.isfImports[i].srv;
     samplers[i] = g->isfSampler;
   }
-  const UINT imageCount = static_cast<UINT>(slot.isfImports.size());
+  // A texture updated before either dispatch; both copies see the same spectrum.
+  if (plan.shader->audioFftWidth) {
+    d3d11IsfAudio(g, slot, plan);
+    images[slot.isfImports.size()] = slot.isfAudio.srv;
+    samplers[slot.isfImports.size()] = g->isfSampler;
+  }
+  const UINT imageCount = static_cast<UINT>(plan.shader->samplerCount());
   if (!makeBuf(g->device, slot.buf[ALT], w, h)) return nullptr;
   SDL_Texture* display = ensureDisplay(g, slot, w, h);
   if (!display) return nullptr;
@@ -4171,7 +4270,7 @@ GpuEffects::IsfSdlProgram& sdlIsfPipeline(GpuEffects* g, const isf::Shader& sh) 
       "this graphics device (Direct3D 12) needs DXIL, which shaders do not make yet: use a Direct3D 11 output";
     return program;
   }
-  info.num_samplers = static_cast<Uint32>(sh.imported.size());
+  info.num_samplers = static_cast<Uint32>(sh.samplerCount());
   info.num_readwrite_storage_textures = 1;
   info.num_uniform_buffers = 1;
   info.threadcount_x = 8;
@@ -4192,7 +4291,7 @@ bool sdlIsfImages(GpuEffects* g, GpuEffects::SdlSlot& slot, const isf::Shader& s
   std::size_t used = 0;
   for (const auto& entry : g->sdlSlots) used += entry.second.isfImportBytes;
   if (bytes > kIsfGpuImportBudget || used > kIsfGpuImportBudget - bytes) return false;
-  if (sh.imported.empty()) { slot.isfImportId = sh.id; return true; }
+  if (!sh.samplerCount()) { slot.isfImportId = sh.id; return true; }
   if (!g->isfSampler) {
     SDL_GPUSamplerCreateInfo info {};
     info.min_filter = info.mag_filter = SDL_GPU_FILTER_LINEAR;
@@ -4214,6 +4313,22 @@ bool sdlIsfImages(GpuEffects* g, GpuEffects::SdlSlot& slot, const isf::Shader& s
     }
     return success;
   };
+  if (sh.audioFftWidth) {
+    SDL_GPUTextureCreateInfo texture {};
+    texture.type = SDL_GPU_TEXTURETYPE_2D;
+    texture.format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
+    texture.usage = SDL_GPU_TEXTUREUSAGE_SAMPLER;
+    texture.width = sh.audioFftWidth;
+    texture.height = 2;
+    texture.layer_count_or_depth = texture.num_levels = 1;
+    slot.isfAudio = SDL_CreateGPUTexture(g->gpu, &texture);
+    if (!slot.isfAudio) return finish(false);
+    SDL_GPUTransferBufferCreateInfo upload {};
+    upload.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
+    upload.size = sh.audioFftWidth * 2 * 4;
+    slot.isfAudioUpload = SDL_CreateGPUTransferBuffer(g->gpu, &upload);
+    if (!slot.isfAudioUpload) return finish(false);
+  }
   for (const auto& image : sh.imported) {
     SDL_GPUTextureCreateInfo texture {};
     texture.type = SDL_GPU_TEXTURETYPE_2D;
@@ -4234,6 +4349,7 @@ bool sdlIsfImages(GpuEffects* g, GpuEffects::SdlSlot& slot, const isf::Shader& s
     std::memcpy(mapped, image.rgba.data(), image.rgba.size());
     SDL_UnmapGPUTransferBuffer(g->gpu, uploads.back());
   }
+  if (sh.imported.empty()) return finish(true);
   SDL_GPUCommandBuffer* cmd = SDL_AcquireGPUCommandBuffer(g->gpu);
   if (!cmd) return finish(false);
   SDL_GPUCopyPass* copy = SDL_BeginGPUCopyPass(cmd);
@@ -4250,6 +4366,54 @@ bool sdlIsfImages(GpuEffects* g, GpuEffects::SdlSlot& slot, const isf::Shader& s
   }
   SDL_EndGPUCopyPass(copy);
   return finish(SDL_SubmitGPUCommandBuffer(cmd));
+}
+
+// The upload texture and transfer buffer are retained for this slot. Never
+// cycle in a new backing allocation if the card falls behind. One pending
+// upload fence per slot is the maximum; a busy upload keeps the preceding
+// visual snapshot rather than blocking the render thread.
+enum class IsfAudioUpload { Ready, Busy, Failed };
+static IsfAudioUpload sdlIsfAudio(GpuEffects* g, GpuEffects::SdlSlot& slot, const SourcePlan& plan) {
+  const unsigned width = plan.shader->audioFftWidth;
+  if (!width) return IsfAudioUpload::Ready;
+  const auto serial = plan.isfSpectrum ? plan.isfSpectrum->serial : 0;
+  if (slot.isfAudioFence) reclaimIsfAudioFence(g, slot.isfAudioFence);
+  if (slot.isfAudioValid && slot.isfAudioSerial == serial) return IsfAudioUpload::Ready;
+  if (slot.isfAudioFence) {
+    return IsfAudioUpload::Busy;  // no new dispatch with mismatched PCM; no wait or cycling
+  }
+  reapRetiredIsfAudio(g);
+  if (g->isfAudioInFlight >= GpuEffects::kIsfAudioFenceCap) {
+    for (auto& entry : g->sdlSlots) {
+      if (entry.second.isfAudioFence) reclaimIsfAudioFence(g, entry.second.isfAudioFence);
+    }
+    if (g->isfAudioInFlight >= GpuEffects::kIsfAudioFenceCap) return IsfAudioUpload::Busy;
+  }
+  std::array<std::uint8_t, isf::kSpectrumTextureBytes> pixels;
+  isf::spectrumTexture(plan.isfSpectrum.get(), width, pixels);
+  void* mapped = SDL_MapGPUTransferBuffer(g->gpu, slot.isfAudioUpload, false);
+  if (!mapped) return IsfAudioUpload::Failed;
+  std::memcpy(mapped, pixels.data(), static_cast<std::size_t>(width) * 2 * 4);
+  SDL_UnmapGPUTransferBuffer(g->gpu, slot.isfAudioUpload);
+  SDL_GPUCommandBuffer* cmd = SDL_AcquireGPUCommandBuffer(g->gpu);
+  if (!cmd) return IsfAudioUpload::Failed;
+  SDL_GPUCopyPass* copy = SDL_BeginGPUCopyPass(cmd);
+  if (!copy) { SDL_CancelGPUCommandBuffer(cmd); return IsfAudioUpload::Failed; }
+  SDL_GPUTextureTransferInfo from {slot.isfAudioUpload, 0, width, 2};
+  SDL_GPUTextureRegion to {};
+  to.texture = slot.isfAudio;
+  to.w = width;
+  to.h = 2;
+  to.d = 1;
+  SDL_UploadToGPUTexture(copy, &from, &to, false);
+  SDL_EndGPUCopyPass(copy);
+  slot.isfAudioFence = SDL_SubmitGPUCommandBufferAndAcquireFence(cmd);
+  if (!slot.isfAudioFence) return IsfAudioUpload::Failed;
+  ++g->isfAudioInFlight;
+  g->isfAudioPeakInFlight = std::max(g->isfAudioPeakInFlight, g->isfAudioInFlight);
+  slot.isfAudioSerial = serial;
+  slot.isfAudioValid = true;
+  return IsfAudioUpload::Ready;
 }
 
 SDL_Texture* sdlIsf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
@@ -4299,9 +4463,24 @@ SDL_Texture* sdlIsf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
   }
   if (switching) trimSdlIsfPrograms(g, plan.shader->id);
   prog.problem.clear();
-  std::array<SDL_GPUTextureSamplerBinding, isf::kMaxImportedImages> images {};
+  std::array<SDL_GPUTextureSamplerBinding, isf::kMaxSamplers> images {};
   for (std::size_t i = 0; i < slot.isfImports.size(); ++i) images[i] = {slot.isfImports[i], g->isfSampler};
-  const Uint32 imageCount = static_cast<Uint32>(slot.isfImports.size());
+  if (plan.shader->audioFftWidth) {
+    const auto uploaded = sdlIsfAudio(g, slot, plan);
+    if (uploaded == IsfAudioUpload::Busy) {
+      // Never flash the cue card simply because the tiny transfer has not
+      // signalled. Only a completed same-shader/raster picture may be kept.
+      return isf::retainBusySpectrumImage(slot.isfAudioDisplayValid && slot.display,
+              slot.isfAudioDisplayGeneration, slot.w, slot.h, plan.isfGeneration, w, h)
+        ? slot.display : nullptr;
+    }
+    if (uploaded == IsfAudioUpload::Failed) {
+      prog.problem = std::string("could not upload audioFFT spectrum: ") + SDL_GetError();
+      return nullptr;
+    }
+    images[slot.isfImports.size()] = {slot.isfAudio, g->isfSampler};
+  }
+  const Uint32 imageCount = static_cast<Uint32>(plan.shader->samplerCount());
   auto makeTex = [&](int tw, int th) {
     SDL_GPUTextureCreateInfo info {};
     info.type = SDL_GPU_TEXTURETYPE_2D;
@@ -4320,6 +4499,7 @@ SDL_Texture* sdlIsf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
     slot.bw[ALT] = w;
     slot.bh[ALT] = h;
   }
+  if (slot.w != w || slot.h != h) slot.isfAudioDisplayValid = false;
   SDL_Texture* display = ensureDisplay(g, slot, w, h);
   if (!display) return nullptr;
   auto* displayTex = static_cast<SDL_GPUTexture*>(
@@ -4401,10 +4581,30 @@ SDL_Texture* sdlIsf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
   } else if (!SDL_SubmitGPUCommandBuffer(cmd)) {
     return nullptr;
   }
+  if (plan.shader->audioFftWidth) {
+    slot.isfAudioDisplayValid = true;
+    slot.isfAudioDisplayGeneration = plan.isfGeneration;
+  }
   return display;
 }
 #endif
 }  // namespace
+
+IsfAudioQueueStats gpuIsfAudioQueueStats(const GpuEffects* g) {
+  IsfAudioQueueStats out {};
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+  if (g && g->gpu) {
+    out.pending = g->isfAudioInFlight;
+    out.peak = g->isfAudioPeakInFlight;
+    out.retired = static_cast<std::size_t>(std::count_if(g->retiredIsfAudioFences.begin(),
+        g->retiredIsfAudioFences.end(), [](const auto* p) { return p != nullptr; }));
+    out.cap = GpuEffects::kIsfAudioFenceCap;
+  }
+#else
+  (void)g;
+#endif
+  return out;
+}
 
 bool gpuEffectsRunIsf(const GpuEffects* g, std::string* why) {
   if (!g) return false;

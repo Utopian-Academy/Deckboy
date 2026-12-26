@@ -8,7 +8,8 @@
 // compiled at run time: glslang makes SPIR-V (Vulkan takes it as it is) and
 // SPIRV-Cross turns that into HLSL (Direct3D 11) and MSL (Metal).
 //
-// One pass with bounded local IMPORTED still images (no live image inputs yet).
+// One pass with bounded local IMPORTED still images and one audioFFT spectrum.
+// General live image inputs are not supported yet.
 // Raw .frag/.glsl Shadertoy
 // Image code can use time, date, frame and resolution without channel inputs.
 // Unsupported shaders are refused with a reason a cue can show.
@@ -40,6 +41,9 @@ struct Input {
 // bottom-first to give ISF/GLSL its own texture coordinate convention on all
 // backends, even though Deckboy's decoded video surfaces are top-first.
 inline constexpr std::size_t kMaxImportedImages = 4;
+inline constexpr std::size_t kMaxSamplers = kMaxImportedImages + 1;
+inline constexpr unsigned kMaxAudioFftWidth = 512;
+struct SpectrumFrame;
 struct ImportedImage {
   std::string name, relativePath;
   int width = 0, height = 0;
@@ -52,6 +56,12 @@ struct Shader {
   std::vector<std::string> categories;
   std::vector<Input> inputs;
   std::vector<ImportedImage> imported;
+  // Automatic ISF audioFFT input, following the desk's existing input/focused
+  // playlist listener. It is a texture, not a saved numerical cue control.
+  std::string audioFftName;
+  unsigned audioFftWidth = 0;
+  std::size_t samplerCount() const { return imported.size() + (audioFftWidth ? 1 : 0); }
+  const std::string& samplerName(std::size_t n) const { return n < imported.size() ? imported[n].name : audioFftName; }
   // Empty when the shader can run; otherwise why not (refused, parse error,
   // compile error with its line).
   std::string problem;
@@ -65,7 +75,11 @@ struct Shader {
   std::uint64_t id = 0;          // new for every load of changed text
   bool compiled = false;
   bool assetsReady = true;
-  bool ok() const { return problem.empty() && compiled && assetsReady; }
+  bool ok() const {
+    return problem.empty() && compiled && assetsReady &&
+           imported.size() <= kMaxImportedImages && audioFftWidth <= kMaxAudioFftWidth &&
+           ((audioFftWidth == 0) == audioFftName.empty());
+  }
 };
 
 // Whether this build can compile shaders at all (DECKBOY_ISF); `why` says so
@@ -107,13 +121,16 @@ Date dateAt(std::time_t timestamp);
 struct FrameMoment {
   double time = 0, delta = 0;
   std::int64_t frame = 0;
+  std::uint64_t generation = 0;  // globally distinct logical activations
   Date date {};
+  std::shared_ptr<const SpectrumFrame> spectrum;
 };
 class FrameClock {
  public:
   void reset();
   FrameMoment sample(const std::string& cueId, std::uint64_t shaderId,
-                     double time, std::time_t timestamp);
+                     double time, std::time_t timestamp,
+                     std::shared_ptr<const SpectrumFrame> spectrum = {});
  private:
   bool started_ = false;
   std::string cueId_;
