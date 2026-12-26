@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Deckboy Contributors
 #pragma once
+#include <map>
 // PICTURE EFFECTS ON THE GRAPHICS CARD.
 //
 // The CPU effects (core/cue_effects.hpp) stay the reference and the fallback:
@@ -116,6 +117,8 @@ std::vector<LiveUpscaleReport> liveUpscaleProbeEveryAdapter(const std::string& o
 // needs the outgoing picture's pixels). Waits for the GPU; once per cue change.
 bool readGpuEffectsResult(GpuEffects* g, int slot, std::vector<std::uint8_t>& rgba, int& w, int& h);
 void releaseGpuEffectsSlot(GpuEffects* g, int slot);
+// Simultaneous injective remap: negative destinations retire; unlisted slots stay.
+bool remapGpuEffectsSlots(GpuEffects* g, const std::map<int, int>& slots);
 // Everything `from` holds (its buffers, Melt's kept picture, its last result)
 // moved to `to`, which is released first; `from` is then empty. For a cue
 // that leaves a playlist's slot but keeps playing (the outgoing tail).

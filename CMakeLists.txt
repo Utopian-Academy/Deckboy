@@ -1674,6 +1674,20 @@ if(BUILD_TESTING)
       target_link_libraries(deckboy-optical-lab-device-check PRIVATE d3d11 dxgi advapi32)
     endif()
     add_test(NAME optical_lab_device COMMAND deckboy-optical-lab-device-check)
+    add_executable(deckboy-gpu-output-lifecycle-check tools/gpu_output_lifecycle_check.cpp
+      native/engine/gpu_effects.cpp native/engine/isf.cpp native/core/utils.cpp)
+    target_include_directories(deckboy-gpu-output-lifecycle-check PRIVATE native
+      "${CMAKE_CURRENT_BINARY_DIR}/generated" ${DECKBOY_SDL_INCLUDE_DIRS})
+    target_link_libraries(deckboy-gpu-output-lifecycle-check PRIVATE Threads::Threads
+      ${DECKBOY_SDL_TARGET} ${DECKBOY_SDL_LINK_LIBS})
+    target_link_directories(deckboy-gpu-output-lifecycle-check PRIVATE ${DECKBOY_SDL_LINK_DIRS})
+    add_dependencies(deckboy-gpu-output-lifecycle-check deckboy_generate_version)
+    if(WIN32)
+      target_compile_definitions(deckboy-gpu-output-lifecycle-check PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN _CRT_SECURE_NO_WARNINGS)
+      target_link_libraries(deckboy-gpu-output-lifecycle-check PRIVATE d3d11 dxgi advapi32)
+    endif()
+    add_test(NAME gpu-output-lifecycle COMMAND deckboy-gpu-output-lifecycle-check)
+    set_tests_properties(gpu-output-lifecycle PROPERTIES TIMEOUT 90)
   endif()
   # A program that never answers, for check_stuck_media_tool.py.
   add_executable(deckboy-silent-tool tools/silent_tool.cpp)
@@ -1842,6 +1856,25 @@ if(BUILD_TESTING)
   endif()
   add_test(NAME control-record COMMAND deckboy-control-record-check)
   set_tests_properties(scopes PROPERTIES TIMEOUT 30)
+  # Per-output owner identity and resource retirement without a GPU/window.
+  add_executable(deckboy-output-cache-lifecycle-check tools/output_cache_lifecycle_check.cpp
+    native/platform/st2110_output.cpp native/platform/ptp_client.cpp)
+  target_include_directories(deckboy-output-cache-lifecycle-check PRIVATE native "${CMAKE_CURRENT_BINARY_DIR}/generated")
+  add_dependencies(deckboy-output-cache-lifecycle-check deckboy_generate_version)
+  target_compile_definitions(deckboy-output-cache-lifecycle-check PRIVATE DECKBOY_INPROC_DECODE=1)
+  target_link_libraries(deckboy-output-cache-lifecycle-check PRIVATE Threads::Threads)
+  if(DECKBOY_SDL_TARGET)
+    target_link_libraries(deckboy-output-cache-lifecycle-check PRIVATE ${DECKBOY_SDL_TARGET})
+  else()
+    target_include_directories(deckboy-output-cache-lifecycle-check PRIVATE ${DECKBOY_SDL_INCLUDE_DIRS})
+    target_link_libraries(deckboy-output-cache-lifecycle-check PRIVATE ${DECKBOY_SDL_LINK_LIBS})
+  endif()
+  if(WIN32)
+    target_compile_definitions(deckboy-output-cache-lifecycle-check PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+    target_link_libraries(deckboy-output-cache-lifecycle-check PRIVATE ws2_32 iphlpapi)
+  endif()
+  add_test(NAME output-cache-lifecycle COMMAND deckboy-output-cache-lifecycle-check)
+  set_tests_properties(output-cache-lifecycle PROPERTIES TIMEOUT 15)
   # The GPU analyser against the CPU one, bin for bin, on a real renderer.
   # Needs a GPU (or WARP) and a window, so CI runs it as a step, not a CTest.
   add_executable(deckboy-scopes-gpu-check tools/scopes_gpu_check.cpp native/engine/gpu_scopes.cpp

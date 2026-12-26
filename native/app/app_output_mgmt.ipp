@@ -692,12 +692,46 @@
 
 #include "app_output_audio.ipp"
 
-  void destroyDeckRuntime(DeckRuntime& runtime) {
+  void remapOutputOwners(const deckboy::core::outputcache::SlotMap& slots) {
+    namespace cache = deckboy::core::outputcache;
+    auto apply = [&](OutputRuntime& output) {
+      auto texture = [](SDL_Texture* t) { if (t) SDL_DestroyTexture(t); };
+      auto backing = [](void* t) {
+#if DECKBOY_INPROC_DECODE
+        if (t) deckboy::libav::releaseD3D11Texture(t);
+#else
+        (void)t;
+#endif
+      };
+      // A malformed collision must discard affected owner pictures, never show the wrong deck.
+      if (!deckboy::gpu::remapGpuEffectsSlots(output.gpuEffects, slots)) {
+        auto purge = slots;
+        for (auto& entry : purge) entry.second = -1;
+        deckboy::gpu::remapGpuEffectsSlots(output.gpuEffects, purge);
+        cache::remapOutput(output, purge, texture, backing);
+      } else cache::remapOutput(output, slots, texture, backing);
+    };
+    for (auto& output : outputRuntimes_) apply(output);
+    if (previewTransitionRuntime_) apply(*previewTransitionRuntime_);
+    cache::remapStrings(pipOverlayRuntimes_, slots, [](auto& runtime) {
+      if (runtime.mediaEngine) runtime.mediaEngine->stopAll();
+    });
+    cache::remapPairs(overlayShownAtMs_, slots);
+    cache::remapPairs(overlayLeavingAtMs_, slots);
+    cache::remap(effectStateBuffers_, slots);
+    cache::remap(previewEffectStateBuffers_, slots);
+    cache::remap(effectChainCostMs_, slots);
+    cache::remap(feedbackAdvancedFrame_, slots);
+    cache::remap(deckAudioTraceBuffers_, slots);
+    cache::remap(layerFxShrink_, slots);
+    cache::remap(layerFxShrinkFrame_, slots);
+  }
+  void destroyDeckRuntime(DeckRuntime& runtime, bool retireOutputCaches = true) {
     // Its LANES first: their engines' textures live on this runtime's hidden
     // renderer, which a lane shares and must never destroy (destroyLane).
-    for (auto& entry : runtime.lanes) destroyLane(entry.second);
+    for (auto& entry : runtime.lanes) destroyLane(entry.second, retireOutputCaches);
     runtime.lanes.clear();
-    finishOutgoingTail(runtime);   // its engine and streams first, same rules
+    finishOutgoingTail(runtime, retireOutputCaches);   // its engine and streams first, same rules
     if (runtime.mediaEngine) {
       // Take the device back BEFORE tearing the engine down. Without this the
       // engine still holds the stream through stopAll() and again through
@@ -722,6 +756,15 @@
     if (runtime.monitorAudioStream) {
       SDL_DestroyAudioStream(runtime.monitorAudioStream);
       runtime.monitorAudioStream = nullptr;
+    }
+    const int retired = runtime.slot->load(std::memory_order_relaxed);
+    if (retired >= 0) {
+      if (retireOutputCaches) {
+        deckboy::core::outputcache::SlotMap slots;
+        deckboy::core::outputcache::addOwner(slots, retired, -1, kTailIndexBase, kGpuTransitionSlotBase);
+        remapOutputOwners(slots);
+      }
+      runtime.slot->store(-1, std::memory_order_relaxed);
     }
     if (runtime.outputRenderer) {
       releaseEgressGpuOn(runtime.outputRenderer);
@@ -3341,7 +3384,7 @@
     // GONE: only these stop.
     for (std::size_t o = 0; o < had; ++o) {
       if (oldToNew[o] < 0) {
-        destroyDeckRuntime(deckRuntimes_[o]);
+        destroyDeckRuntime(deckRuntimes_[o], false);  // retire GPU caches together below
       }
     }
     // KEPT: still running, into their playlists' places.
@@ -3359,6 +3402,7 @@
         return false;
       }
     }
+    refreshOutputSoundLists(); // final routing after the new engine IDs
     applyAudioMonitorSelection();
     return true;
   }
@@ -3395,7 +3439,10 @@
   void permuteDeckIndexedState(const std::vector<int>& oldToNew, std::size_t deckCount) {
     // Lanes end when the playlists change shape: their indices name a
     // playlist by number, and the ring below is cut to the new count.
-    endAllLanes();
+    endAllLanes(false); // one bulk retirement, no per-lane idle wait
+    const auto slots = deckboy::core::outputcache::deckPermutation(oldToNew, kMaxDecks,
+      kLaneIndexBase, kMaxDecks * kLaneKeys, kTailIndexBase, kGpuTransitionSlotBase);
+    remapOutputOwners(slots);
     // The sound the recorders, streams and NDI mix: each playlist's buffer and
     // every reader's place in it, with the engines' slots moved in the same
     // lock so no block lands between the two.
@@ -3404,19 +3451,7 @@
         deckRuntimes_[d].slot->store(static_cast<int>(d), std::memory_order_relaxed);
       }
     });
-    for (OutputRuntime& output : outputRuntimes_) {
-      remapDeckKeys(output.streamAudioReadSamplesByDeck, oldToNew);
-      remapDeckKeys(output.ndiAudioReadSamplesByDeck, oldToNew);
-      std::vector<int> decks;
-      for (const int o : output.streamAudioDecks) {
-        if (o >= 0 && o < static_cast<int>(oldToNew.size()) && oldToNew[static_cast<std::size_t>(o)] >= 0) {
-          decks.push_back(oldToNew[static_cast<std::size_t>(o)]);
-        }
-      }
-      output.streamAudioDecks.swap(decks);
-    }
     remapDeckKeys(liveCaptionsRead_, oldToNew);
-    remapDeckKeys(deckAudioTraceBuffers_, oldToNew);
     // A playlist's picture memory (feedback, motion puppet, the preview's own
     // copy), its effect cost, its timecode triggers and its presenter notes
     // are its own: left keyed by number, a playlist that moved up would read
@@ -3432,12 +3467,6 @@
       }
     }
     remapDeckKeys(motionDrivers_, oldToNew);
-    remapDeckKeys(effectStateBuffers_, oldToNew);
-    remapDeckKeys(previewEffectStateBuffers_, oldToNew);
-    remapDeckKeys(effectChainCostMs_, oldToNew);
-    remapDeckKeys(layerFxShrink_, oldToNew);
-    remapDeckKeys(layerFxShrinkFrame_, oldToNew);
-    remapDeckKeys(feedbackAdvancedFrame_, oldToNew);
     remapDeckKeys(timecodeTriggeredCueIds_, oldToNew);
     remapDeckKeys(presenterNoteStep_, oldToNew);
     remapDeckKeys(presenterPreviousCue_, oldToNew);

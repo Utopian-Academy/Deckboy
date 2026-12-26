@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Deckboy Contributors
 #include "gpu_effects.hpp"
+#include "core/output_cache_lifecycle.hpp"
+#include <set>
 #include "d3d11_timing.hpp"
 #include "gpu_timing.hpp"
 #include "optical_lab_gpu.hpp"
@@ -1342,14 +1344,14 @@ static void dropTrackerSlot(GpuEffects* g, int slot) {
   if (auto it = g->trackerTargets.find(slot); it != g->trackerTargets.end()) {
     if (it->second) SDL_DestroyTexture(it->second);
     g->trackerTargets.erase(it);
-    for (int ch = 0; ch < deckboy::music::kMaxChannels; ++ch) {
-      if (auto tile = g->trackerTiles.find(slot * 16 + ch); tile != g->trackerTiles.end()) {
-        if (tile->second) SDL_DestroyTexture(tile->second);
-        g->trackerTiles.erase(tile);
-      }
-    }
-    g->trackerMemory.erase(slot);
   }
+  // Tiles/memory may exist even when a target allocation failed.
+  auto tile = g->trackerTiles.lower_bound(slot * 16);
+  while (tile != g->trackerTiles.end() && tile->first < slot * 16 + deckboy::music::kMaxChannels) {
+    if (tile->second) SDL_DestroyTexture(tile->second);
+    tile = g->trackerTiles.erase(tile);
+  }
+  g->trackerMemory.erase(slot);
 }
 
 namespace {
@@ -5024,48 +5026,23 @@ bool readGpuEffectsTexture(GpuEffects* g, SDL_Texture* texture, std::vector<std:
 }
 
 bool moveGpuEffectsSlot(GpuEffects* g, int from, int to) {
-  if (!g || from == to) return false;
-  bool moved = false;
-  // The tracker's picture is moved last, by hand: releasing `to` would undo
-  // a move made above.
-  SDL_Texture* trackerFrom = nullptr;
-  if (auto it = g->trackerTargets.find(from); it != g->trackerTargets.end()) {
-    trackerFrom = it->second;
-    g->trackerTargets.erase(it);
-  }
+  if (!g || from == to || from < 0 || to < 0) return false;
+  const auto tile = g->trackerTiles.lower_bound(from * 16);
+  bool exists = g->trackerTargets.count(from) || g->trackerMemory.count(from) ||
+    (tile != g->trackerTiles.end() && tile->first / 16 == from);
 #ifdef _WIN32
-  if (g->d3dSlots.count(from) != 0) {
-    releaseGpuEffectsSlot(g, to);
-    auto node = g->d3dSlots.extract(from);
-    node.key() = to;
-    g->d3dSlots.insert(std::move(node));
-    moved = true;
-  }
+  exists = exists || g->d3dSlots.count(from);
 #endif
 #if SDL_VERSION_ATLEAST(3, 4, 0)
-  if (g->sdlSlots.count(from) != 0) {
-    if (!moved) releaseGpuEffectsSlot(g, to);
-    auto node = g->sdlSlots.extract(from);
-    node.key() = to;
-    g->sdlSlots.insert(std::move(node));
-    moved = true;
-  }
+  exists = exists || g->sdlSlots.count(from);
 #endif
-  if (trackerFrom) {
-    if (auto it = g->trackerTargets.find(to); it != g->trackerTargets.end() && it->second) SDL_DestroyTexture(it->second);
-    g->trackerTargets[to] = trackerFrom;
-    moved = true;
-  }
-  return moved;
+  return exists && remapGpuEffectsSlots(g, {{from, to}, {to, -1}});
 }
 
-void releaseGpuEffectsSlot(GpuEffects* g, int slot) {
+static void releaseGpuEffectsSlotImpl(GpuEffects* g, int slot, bool wait) {
   if (!g) return;
   dropIsfSlot(g, slot);
-  if (auto it = g->trackerTargets.find(slot); it != g->trackerTargets.end()) {
-    if (it->second) SDL_DestroyTexture(it->second);
-    g->trackerTargets.erase(it);
-  }
+  dropTrackerSlot(g, slot);
 #ifdef _WIN32
   if (auto it = g->d3dSlots.find(slot); it != g->d3dSlots.end()) {
     releaseVp(it->second);
@@ -5087,11 +5064,65 @@ void releaseGpuEffectsSlot(GpuEffects* g, int slot) {
 #endif
 #if SDL_VERSION_ATLEAST(3, 4, 0)
   if (auto it = g->sdlSlots.find(slot); it != g->sdlSlots.end()) {
-    SDL_WaitForGPUIdle(g->gpu);
+    if (wait) {
+      SDL_WaitForGPUIdle(g->gpu);
+      reapOpticalFences(g);
+    }
     sdlReleaseSlot(g, it->second);
     g->sdlSlots.erase(it);
   }
 #endif
+}
+
+void releaseGpuEffectsSlot(GpuEffects* g, int slot) { releaseGpuEffectsSlotImpl(g, slot, true); }
+
+bool remapGpuEffectsSlots(GpuEffects* g, const std::map<int, int>& slots) {
+  if (!g) return true;
+  using namespace deckboy::core::outputcache;
+  std::set<int> keys;
+  const auto collect = [&](const auto& bySlot) { for (const auto& entry : bySlot) keys.insert(entry.first); };
+  collect(g->trackerTargets);
+  collect(g->trackerMemory);
+  for (const auto& entry : g->trackerTiles) keys.insert(entry.first / 16);
+#ifdef _WIN32
+  collect(g->d3dSlots);
+#endif
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+  collect(g->sdlSlots);
+#endif
+  std::set<int> targets;
+  for (int old : keys) {
+    const int next = destination(slots, old);
+    if (next >= 0 && !targets.insert(next).second) return false;
+  }
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+  // One wait per affected output, and none for a pure owner permutation.
+  for (const auto& entry : g->sdlSlots) {
+    if (destination(slots, entry.first) < 0) {
+      SDL_WaitForGPUIdle(g->gpu);
+      reapOpticalFences(g);
+      break;
+    }
+  }
+#endif
+  for (int old : keys) {
+    if (destination(slots, old) < 0) releaseGpuEffectsSlotImpl(g, old, false);
+  }
+  remap(g->trackerTargets, slots);
+  remap(g->trackerMemory, slots);
+  SlotMap tileSlots;
+  for (const auto& entry : g->trackerTiles) {
+    const int next = destination(slots, entry.first / 16);
+    tileSlots[entry.first] = next < 0 ? -1 : next * 16 + entry.first % 16;
+  }
+  remap(g->trackerTiles, tileSlots);
+#ifdef _WIN32
+  remap(g->d3dSlots, slots);
+#endif
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+  remap(g->sdlSlots, slots);
+#endif
+  return true;
 }
 
 void warmGpuEffectsShaders() {

@@ -3453,7 +3453,7 @@
     return true;
   }
 
-  void finishOutgoingTail(DeckRuntime& rt) {
+  void finishOutgoingTail(DeckRuntime& rt, bool releaseOutputGpu = true) {
     DeckRuntime::OutgoingTail& tail = rt.outgoingTail;
     if (tail.engine) {
       // The device back BEFORE the engine goes, for the reason
@@ -3483,7 +3483,7 @@
       if (owner >= 0) {
         effectStateBuffers_.erase(tailIndexFor(owner));
         deckAudioTraceBuffers_.erase(tailIndexFor(owner));
-        for (const int o : tail.gpuOutputs) {
+        if (releaseOutputGpu) for (const int o : tail.gpuOutputs) {
           if (OutputRuntime* output = runtimeForOutput(o); output && output->gpuEffects) {
             deckboy::gpu::releaseGpuEffectsSlot(output->gpuEffects, tailIndexFor(owner));
           }

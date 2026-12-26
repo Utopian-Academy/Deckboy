@@ -88,6 +88,7 @@ const bool paramsShaderLookupInstalled = [] {
 }
 
 #include "core/output_runtime.hpp"
+#include "core/output_cache_lifecycle.hpp"
 #include "core/scopes.hpp"
 #include "platform/mac_audio_default.hpp"
 #include "platform/mac_output_level.hpp"
