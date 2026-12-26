@@ -6,10 +6,12 @@
 using namespace deckboy::params;
 namespace {
 int failures = 0, rowsChecked = 0, choicesChecked = 0, cuesChecked = 0;
+std::string lastShaderLookup;
 void require(bool ok, const std::string& message) {
   if (!ok) { ++failures; std::cerr << message << '\n'; }
 }
-std::shared_ptr<const deckboy::isf::Shader> fixture(const std::string&) {
+std::shared_ptr<const deckboy::isf::Shader> fixture(const std::string& path) {
+  lastShaderLookup = path;
   static auto shader = [] {
     auto result = std::make_shared<deckboy::isf::Shader>();
     deckboy::isf::Input scalar;
@@ -76,6 +78,25 @@ int main() {
   for (const char* type : {"swirl", "moire-field", "lumia", "optical-lab", "illusion", "fireside", "portal", "panel-map", "panel-map-motion", "code", "code-motion", "isf:fixture.fs"}) {
     cue.path = std::string("pattern://") + type;
     check(cue);
+  }
+  // The portable URI must reach the same metadata lookup through its
+  // resolved path, and a mismatched/unbound URI must expose no controls.
+  {
+    Cue portable;
+    portable.kind = CueKind::Pattern;
+    portable.path = deckboy::isf::project_assets::cuePathForProjectAsset("shaders/card.fs");
+    auto bound = std::make_shared<deckboy::isf::project_assets::Resolution>();
+    bound->cuePath = portable.path;
+    bound->path = "/fixture/project/shaders/card.fs";
+    bound->projectRelative = true;
+    portable.isfProjectBinding = bound;
+    check(portable);
+    require(lastShaderLookup == bound->path, "portable numeric lookup did not use the resolved path");
+    portable.path = deckboy::isf::project_assets::cuePathForProjectAsset("shaders/another.fs");
+    lastShaderLookup.clear();
+    require(paramRowsForCue(portable).empty() && lastShaderLookup.empty(), "mismatched portable URI reached metadata lookup");
+    portable.isfProjectBinding.reset();
+    require(paramRowsForCue(portable).empty() && lastShaderLookup.empty(), "unbound portable URI reached metadata lookup");
   }
   cue.path = "pattern://draw";
   cue.drawing.playback = deckboy::draw::Playback::Flipbook; check(cue);
