@@ -8290,6 +8290,9 @@ bool looksLikeHttpRequestLine(const std::string& line) {
       "PROPLAYER", "AUDITION", "PRELOAD", "SHUFFLE", "MONITOR", "UIASSETS", "DEVICES", "COMPANIONPASS",
       "TRUST", "FIND", "SFX", "LOCATE", "IDENTIFY", "INCIDENT", "SHOWLOCK"};
     if (kNotEdits.count(verb)) return {};
+    // Raw show-control input only changes transport/selection, never a show
+    // parameter. Unlike generic MIDIIN mappings it needs no undo snapshot.
+    if (verb == "MIDIIN" && second == "SYSEX" && words.size() == 3) return {};
     if (words.size() == 2 && ((verb == "CHECK" && second == "DISPLAYS") ||
         ((verb == "CHECK" || verb == "BROKEN") && second == "PERFORMANCE"))) return {};
     if (verb == "SCREENS" && second == "STAGE" && words.size() == 3 &&

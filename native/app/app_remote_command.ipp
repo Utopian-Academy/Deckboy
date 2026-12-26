@@ -1291,6 +1291,12 @@
     if (command == "MIDIIN") {
       const std::string kind = parts.size() > 1 ? toUpper(parts[1]) : std::string();
       if (kind == "SYSEX") {
+        // Network adapters keep separate provenance from TCP/web. Even with
+        // SHOWLOCK off, a remote adapter cannot impersonate the MIDI wire.
+        if (operatorPeer) {
+          failRemoteCommand("only accepted from this computer");
+          return;
+        }
         // The same local-only command carries ALSA's raw frame from its
         // input thread and lets CI exercise the real show-control handler.
         const auto data = parts.size() == 3

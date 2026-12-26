@@ -3939,15 +3939,17 @@
       vjTake_.clear();
       return;
     }
-    // Consume before firing: a target cue can execute further commands.
-    const auto ready = vjTake_.consume(static_cast<double>(SDL_GetTicks()) / 1000.0);
-    if (ready.empty()) {
+    const double now = static_cast<double>(SDL_GetTicks()) / 1000.0;
+    if (now < vjTake_.due) {
       return;
     }
     const std::uint64_t restoreKey = focusedDeck().runtimeKey;
     vjTakeFiring_ = true;
     const bool beforeAdvance = operatorTakeAdvances_;
-    for (const auto& wanted : ready) {
+    // A target/script cue can synchronously issue STOP ALL or PANIC. Keep
+    // the remaining scene entries in the cancellable queue while each runs.
+    while (const auto next = vjTake_.popReady(now)) {
+      const auto& wanted = *next;
       const auto where = deckboy::core::resolveQuantisedTarget(project_.decks, wanted);
       if (!where) {
         continue;   // its playlist or cue has gone: never take the neighbour
@@ -3991,6 +3993,10 @@
             onSelectionChanged();
           }
         }
+      }
+      if (!project_.vjModeEnabled || !project_.vjQuantiseTakes) {
+        vjTake_.clear();
+        break;
       }
     }
     operatorTakeAdvances_ = beforeAdvance;

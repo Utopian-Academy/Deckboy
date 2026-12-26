@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <cmath>
 #include <optional>
 #include <string>
 #include <utility>
@@ -28,7 +29,7 @@ struct QuantisedTake {
   void begin(double at, QuantisedTarget target) {
     clear();
     due = at;
-    if (target.valid()) {
+    if (std::isfinite(at) && target.valid()) {
       targets.push_back(std::move(target));
     }
   }
@@ -52,12 +53,16 @@ struct QuantisedTake {
       return t.deckKey == key;
     }), targets.end());
   }
-  std::vector<QuantisedTarget> consume(double now) {
-    if (!pending() || now < due) {
-      return {};
+  // Dequeue only the target about to run: a STOP ALL, PANIC or per-deck
+  // STOP issued synchronously by that cue must still see and cancel every
+  // remaining target in the scene. Never drain the whole scene into a local
+  // vector before executing cues that may themselves run transport commands.
+  std::optional<QuantisedTarget> popReady(double now) {
+    if (!pending() || !std::isfinite(now) || now < due) {
+      return std::nullopt;
     }
-    std::vector<QuantisedTarget> ready;
-    ready.swap(targets);
+    QuantisedTarget ready = std::move(targets.front());
+    targets.erase(targets.begin());
     return ready;
   }
 };
