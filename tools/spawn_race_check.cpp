@@ -35,6 +35,26 @@ int main(int argc, char** argv) {
     std::this_thread::sleep_for(std::chrono::milliseconds(3000));
     return 0;
   }
+  if (argc > 1 && std::strcmp(argv[1], "--close-and-sleep") == 0) {
+    // EOF on the captured pipe must not disarm the timeout while the helper
+    // itself is still alive.
+    std::fclose(stdout);
+    std::fclose(stderr);
+    std::this_thread::sleep_for(std::chrono::milliseconds(3000));
+    return 0;
+  }
+  if (argc > 1 && std::strcmp(argv[1], "--inherited-pipe") == 0) {
+    // A converter may start its own helper with the captured stdout/stderr.
+    // Even if the converter is stopped, the helper can hold the pipe open.
+    ChildProcess helper;
+    SpawnOptions inherited;
+    inherited.stdoutMode = StdioMode::Inherit;
+    inherited.stderrMode = StdioMode::Inherit;
+    if (!spawnProcess(helper, {deckboy::core::Paths::executablePath().string(), "--sleep"}, inherited)) return 1;
+    helper.release();
+    std::this_thread::sleep_for(std::chrono::milliseconds(3000));
+    return 0;
+  }
   if (argc > 1 && std::strcmp(argv[1], "--echo") == 0) {
     std::puts("echo");
     return 0;
@@ -75,5 +95,31 @@ int main(int argc, char** argv) {
   done.store(true);
   sleepers.join();
   std::printf("spawn-race: %d of %d captured reads stalled\n", slow, runs);
-  return slow ? 1 : 0;
+
+  // Both the timeout and cancel must remain live after EOF. A quiet window
+  // is not a finished process: the child deliberately closes stdout/stderr
+  // immediately and stays alive for three seconds.
+  const auto timedStart = std::chrono::steady_clock::now();
+  const ProcessCapture timed = runCaptured({self, "--close-and-sleep"}, 250);
+  const double timedMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - timedStart).count();
+  const bool timeoutOk = timed.timedOut && !timed.ok() && timedMs < 1500.0;
+  std::printf("closed pipe, timeout: %.0f ms (%s)\n", timedMs, timeoutOk ? "ok" : "FAIL");
+
+  std::atomic<bool> cancel {false};
+  std::thread cancelSoon([&] {
+    std::this_thread::sleep_for(std::chrono::milliseconds(250));
+    cancel.store(true);
+  });
+  const auto cancelStart = std::chrono::steady_clock::now();
+  const ProcessCapture cancelled = runCaptured({self, "--close-and-sleep"}, 0, &cancel);
+  const double cancelMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - cancelStart).count();
+  cancelSoon.join();
+  const bool cancelOk = cancelled.timedOut && !cancelled.ok() && cancelMs < 1500.0;
+  std::printf("closed pipe, cancel: %.0f ms (%s)\n", cancelMs, cancelOk ? "ok" : "FAIL");
+  const auto inheritedStart = std::chrono::steady_clock::now();
+  const ProcessCapture inherited = runCaptured({self, "--inherited-pipe"}, 250);
+  const double inheritedMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - inheritedStart).count();
+  const bool inheritedOk = inherited.timedOut && !inherited.ok() && inheritedMs < 1500.0;
+  std::printf("inherited pipe, timeout: %.0f ms (%s)\n", inheritedMs, inheritedOk ? "ok" : "FAIL");
+  return slow || !timeoutOk || !cancelOk || !inheritedOk ? 1 : 0;
 }
