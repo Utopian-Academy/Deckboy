@@ -775,11 +775,11 @@
       }
       return;
     }
-    if (command == "CHECK" && parts.size() == 2 && toUpper(parts[1]) == "DISPLAYS") {
-      remoteCommandDetail_ = displayIdentityReport();
-      return;
-    }
     if (command == "CHECK" || command == "BROKEN") {
+      if (command == "CHECK" && parts.size() == 2 && toUpper(parts[1]) == "DISPLAYS") {
+        remoteCommandDetail_ = displayIdentityReport();
+        return;
+      }
       if (parts.size() == 2 && toUpper(parts[1]) == "PERFORMANCE") {
         remoteCommandDetail_ = performanceCheckStatus();
         return;

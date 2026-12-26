@@ -3769,7 +3769,7 @@ html,body{width:100%;height:100%;overflow:hidden}
     // without something saying so.
     if (upper == "HELP ALL" || upper == "HELP FULL" || upper == "?? ") {
       sendSnapshot(
-        "DECKBOY_0.01 every verb (454)\n"
+        "DECKBOY_0.01 every verb (456)\n"
         "ADDTIMER ALLGO ALLPAUSE ALLPLAY ALLSTOP ALLTAKE ANIM ANIMATION ARM AUDITION\n"
         "ARTNET ARTNETEVENT ARTNETPORT ART_NET_PORT ASCII ATEM ATEMEVENT\n"
         "ATEMTRIGGER AUDIO AUDIOCUE AUDIOENABLED AUDIOFX AUDIOGAIN AUDIOMONO\n"
@@ -3815,8 +3815,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "TRANSITION TRANSITIONSTYLE TRANSITIONTONEXT TRIM TRIMIN TRIMOUT\n"
         "TUTORIAL TRACKER SEQUENCE MUSIC GEOLFO UNDO REDO TRIGGER MIDINOTE MIDIMAP MIDIIN OSCTRIGGER MEMOCUE MEMO DEVAMP CAPTIONS MEDIAMTX SCOREFEED AUDIOTRACK MIC FIXTURE VIDEODIP\n"
         "TEMPO UPDATE VIDEO VIEW VJ VMIX VOICE VOLUME WARP WATCH WEBMONITOR WHEEL WIDTH WIGGLE WINDOWSOURCE XFADE UPSCALE FACE\n"
-        "network operator lock: SHOWLOCK [STATUS|ON|OFF] (only local machine changes it)\n"
-        "incident:  INCIDENT ON|OFF|STATUS|MARK|CLEAR|READ [after-seq] [1-64] (direct loopback TCP only, RAM only)\n"
+        "SHOWLOCK INCIDENT\n"
         "cue indices are 1-based; every command answers OK or ERR.\n"
       );
       return true;
@@ -3836,6 +3835,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "           PENDING - what each deck is about to take, and in how long\n"
         "check:     CHECK [<n>] - everything wrong with the show, before doors rather than at take; <n> jumps to one\n"
         "           CHECK DISPLAYS - inspect display name identity/fallback without moving outputs\n"
+        "           CHECK PERFORMANCE; SCREENS STAGE PERFORMANCE - opt-in partial diagnostics, headroom unknown\n"
         "target:    TARGET NEW|CUE <deck> <cue>|VERB start/stop/pause/resume/load/arm/disarm|CLEAR|FIRE - a cue that acts on another cue\n"
         "arm:       ARM|DISARM [<n>|ALL] - a disarmed cue stays in the list and does nothing; GO steps over it\n"
         "audition:  AUDITION [OFF|END|STATUS] (PFL) - play the selected cue to the preview only; outputs keep what they have\n"
@@ -8308,7 +8308,10 @@ bool looksLikeHttpRequestLine(const std::string& line) {
       "PROPLAYER", "AUDITION", "PRELOAD", "SHUFFLE", "MONITOR", "UIASSETS", "DEVICES", "COMPANIONPASS",
       "TRUST", "FIND", "SFX", "LOCATE", "IDENTIFY", "INCIDENT", "SHOWLOCK"};
     if (kNotEdits.count(verb)) return {};
-    if (verb == "CHECK" && second == "DISPLAYS") return {};
+    if (words.size() == 2 && ((verb == "CHECK" && second == "DISPLAYS") ||
+        ((verb == "CHECK" || verb == "BROKEN") && second == "PERFORMANCE"))) return {};
+    if (verb == "SCREENS" && second == "STAGE" && words.size() == 3 &&
+        toUpper(words[2]) == "PERFORMANCE") return {};
     if (verb == "OUTPUT" && (second == "ON" || second == "OFF" || second == "SELECT" || second == "TOGGLE" ||
                              second.empty())) {
       return {};
