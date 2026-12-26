@@ -7009,3 +7009,4 @@ Thickness	Dicke
 Wavelength	Wellenlänge
 Art-Net Pixels	Art-Net-Pixel
 Invalid Art-Net pixel mapping	Ungültige Art-Net-Pixelzuordnung
+shader: reopen the show after restoring its shader file	shader: Show nach Wiederherstellung der Shader-Datei erneut öffnen

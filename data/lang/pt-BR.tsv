@@ -7012,3 +7012,4 @@ Thickness	Espessura
 Wavelength	Comprimento de onda
 Art-Net Pixels	Pixels Art-Net
 Invalid Art-Net pixel mapping	Mapeamento de pixels Art-Net inválido
+shader: reopen the show after restoring its shader file	shader: reabra o show depois de restaurar o arquivo do shader

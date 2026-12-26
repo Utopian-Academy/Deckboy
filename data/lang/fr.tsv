@@ -6982,3 +6982,4 @@ Thickness	Épaisseur
 Wavelength	Longueur d’onde
 Art-Net Pixels	Pixels Art-Net
 Invalid Art-Net pixel mapping	Correspondance des pixels Art-Net invalide
+shader: reopen the show after restoring its shader file	shader : rouvrez le show après avoir restauré son fichier de shader

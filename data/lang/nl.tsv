@@ -6983,3 +6983,4 @@ Thickness	Dikte
 Wavelength	Golflengte
 Art-Net Pixels	Art-Net-pixels
 Invalid Art-Net pixel mapping	Ongeldige Art-Net-pixeltoewijzing
+shader: reopen the show after restoring its shader file	shader: open de show opnieuw nadat het shaderbestand is hersteld

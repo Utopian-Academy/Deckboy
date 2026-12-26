@@ -7019,3 +7019,4 @@ Thickness	Grosor
 Wavelength	Longitud de onda
 Art-Net Pixels	Píxeles Art-Net
 Invalid Art-Net pixel mapping	Asignación de píxeles Art-Net no válida
+shader: reopen the show after restoring its shader file	shader: vuelve a abrir el show después de restaurar su archivo de shader

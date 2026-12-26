@@ -7033,3 +7033,4 @@ Thickness	Grubość
 Wavelength	Długość fali
 Art-Net Pixels	Piksele Art-Net
 Invalid Art-Net pixel mapping	Nieprawidłowe mapowanie pikseli Art-Net
+shader: reopen the show after restoring its shader file	shader: otwórz ponownie spektakl po przywróceniu pliku shadera

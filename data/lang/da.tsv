@@ -6988,3 +6988,4 @@ Thickness	Tykkelse
 Wavelength	Bølgelængde
 Art-Net Pixels	Art-Net-pixel
 Invalid Art-Net pixel mapping	Ugyldig Art-Net-pixeltilknytning
+shader: reopen the show after restoring its shader file	shader: åbn showet igen, når du har gendannet shaderfilen
