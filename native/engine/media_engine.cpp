@@ -75,6 +75,7 @@ void deckboy::engine::DrmPrimeImporterDeleter::operator()(DrmPrimeImporter* impo
 #include <future>
 #include <thread>
 #include "core/pattern_helpers.hpp"   // normalizePatternTypeId, patternTypeIsAnimated
+#include "core/dmx_pixel_source.hpp"
 #include "core/numeric_params.hpp"    // applyParamLfos: oscillators on any number
 #include "engine/sutekh_tunneller.hpp"  // the Sutekh Time Tunneller source
 #include "engine/neon_drift.hpp"        // the Neon Drift source
@@ -8013,7 +8014,8 @@ void MediaEngine::loadStillFrame(const Cue& cue) {
 bool MediaEngine::patternBuiltOnWorker(const Cue& cue) {
   if (cue.kind != CueKind::Pattern || !patternTypeIsAnimated(cue.path)) return false;
   const auto type = stripPatternMotionSuffix(normalizePatternTypeId(cue.path));
-  return type != "draw" && type != "optical-lab";
+  // Never accept an older worker image after a route is replaced or OFF.
+  return type != "draw" && type != "optical-lab" && type != "artnet-pixels";
 }
 
 void MediaEngine::loadPatternFrame(const Cue& cue) {
@@ -14502,6 +14504,13 @@ void MediaEngine::buildPatternFrameInto(DecodedFrame& frame, const Cue& cue, dou
   frame.colorspace = SDL_COLORSPACE_SRGB;
   frame.presentationSeconds = -1.0;
   frame.index = 0;
+
+  if (basePatternType == "artnet-pixels") {
+    frame.gpuSource.reset();
+    frame.logicalWidth = frame.logicalHeight = 0;
+    deckboy::dmx::programPixelSource().raster(frame.width, frame.height, frame.pixels);
+    return;
+  }
 
   // Size + clear. Every pattern is drawn over an opaque white ground, so this
   // also guarantees no stale pixels survive from the previous frame when the

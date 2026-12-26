@@ -43,7 +43,7 @@
 #include <thread>
 
 #include "platform/network.hpp"
-#include "core/dmx_pixels.hpp"
+#include "core/dmx_pixel_source.hpp"
 
 namespace deckboy::platform {
 
@@ -256,6 +256,11 @@ class ArtNetBridge {
     sink_ = std::move(sink);
   }
 
+  // Configure once before start. The consumer only takes an immutable frame
+  // reference, never performs UI work on the listener thread.
+  void setPixelSink(std::function<void(std::shared_ptr<const deckboy::dmx::PixelFrame>)> sink) {
+    pixelSink_ = std::move(sink);
+  }
   bool start(int port, bool localOnly, const deckboy::dmx::RouteConfig& routes = {}) {
     stop();
     if (!ingress_.configure(routes)) return false;
@@ -339,8 +344,12 @@ class ArtNetBridge {
   void publishPixels(std::shared_ptr<const deckboy::dmx::PixelFrame> frame) {
     // Only swap the reference under the lock; the old picture's allocation
     // is released outside it. No mapping or network operation holds it.
-    std::lock_guard<std::mutex> lock(pixelsMutex_);
-    latestPixels_.swap(frame);
+    const auto next = frame;
+    {
+      std::lock_guard<std::mutex> lock(pixelsMutex_);
+      latestPixels_.swap(frame);
+    }
+    if (pixelSink_) pixelSink_(next);
   }
 
   void emit(int channelIndex, std::uint8_t value) {
@@ -351,6 +360,7 @@ class ArtNetBridge {
   }
 
   std::function<void(const std::string&)> sink_;
+  std::function<void(std::shared_ptr<const deckboy::dmx::PixelFrame>)> pixelSink_;
   SocketHandle socket_ = kInvalidSocket;
   std::thread thread_;
   std::atomic<bool> stopFlag_ {false};

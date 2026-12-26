@@ -1332,6 +1332,17 @@
     if (!target) {
       return;
     }
+    if (backendId == "dmx-artnet" && artNetPixels_) {
+      if (enabled) {
+        triggerToast(deckboy::core::i18n::translate("TURN OFF") + ": " +
+                     deckboy::core::i18n::translate("Art-Net Pixels"));
+      } else {
+        disableArtNetPixelRoute();
+        triggerToast(deckboy::core::i18n::translate("Art-Net / DMX") + ": " +
+                     deckboy::core::i18n::translate("OFF"));
+      }
+      return;
+    }
     if (*target == enabled) {
       bool supported = isIntegrationBackendSupported(backendId);
       triggerToast(label + ": " + (enabled ? "on" : "off") + (enabled && !supported ? " (stub)" : ""));
@@ -1358,6 +1369,7 @@
 
   void setAllIntegrationAdaptersEnabled(bool enabled) {
     normalizeProject(project_);
+    if (!enabled && artNetPixels_) disableArtNetPixelRoute();
     bool changed = false;
     auto apply = [&](bool& value) {
       if (value != enabled) {
@@ -1370,7 +1382,12 @@
     apply(project_.nmcSyncEnabled);
     apply(project_.mtcIngestEnabled);
     apply(project_.ltcIngestEnabled);
-    apply(project_.dmxArtNetEnabled);
+    if (!artNetPixels_) {
+      apply(project_.dmxArtNetEnabled);
+    } else if (project_.dmxArtNetEnabled) {
+      project_.dmxArtNetEnabled = false;
+      changed = true;
+    }
     if (enabled && project_.atemTriggerEnabled && !atemTallyBridge_.running()) {
       startAtemBridgeListener();
     }

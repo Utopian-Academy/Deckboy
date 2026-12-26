@@ -109,6 +109,7 @@ inline std::optional<Mapping> makeMapping(const PixelMap& cfg) {
 struct PixelFrame {
   int width = 0, height = 0;
   std::uint64_t generation = 0;
+  std::uint64_t publishedAtMs = 0;
   std::vector<std::uint8_t> rgba;
 };
 
@@ -133,7 +134,7 @@ class PixelAssembler {
     if (source != map_.config.source) return false;
     if (packet.kind == ArtPacketKind::Sync) {
       if (!map_.config.synchronized) return false;
-      const bool published = completeWithin(nowMs) && publish();
+      const bool published = completeWithin(nowMs) && publish(nowMs);
       // A lost universe in this sync epoch cannot be borrowed by the next.
       clearCohort();
       return published;
@@ -151,7 +152,7 @@ class PixelAssembler {
     u.atMs = nowMs;
     u.seen = true;
     u.fresh = true;
-    return !map_.config.synchronized && completeWithin(nowMs) && publish();
+    return !map_.config.synchronized && completeWithin(nowMs) && publish(nowMs);
   }
 
  private:
@@ -173,11 +174,12 @@ class PixelAssembler {
     for (auto& u : data_) u.fresh = false;
     cohortStart_.reset();
   }
-  bool publish() {
+  bool publish(std::uint64_t nowMs) {
     auto f = std::make_shared<PixelFrame>();
     f->width = map_.config.width;
     f->height = map_.config.height;
     f->generation = ++generation_;
+    f->publishedAtMs = nowMs;
     f->rgba.resize(map_.pixels.size() * 4);
     for (std::size_t p = 0; p < map_.pixels.size(); ++p) {
       const auto& a = map_.pixels[p];

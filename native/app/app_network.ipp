@@ -1608,6 +1608,8 @@
     if (kLocalOnly.count(verb)) return true;
     if (verb == "SHOWLOCK" && parts.size() > 1 &&
         !(parts.size() == 2 && toUpper(parts[1]) == "STATUS")) return true;
+    if (verb == "ARTNET" && parts.size() > 1 && toUpper(parts[1]) == "PIXELS" &&
+        !(parts.size() == 3 && toUpper(parts[2]) == "STATUS")) return true;
     if (verb == "SUBTITLE" && parts.size() > 1 && toUpper(parts[1]) == "CONVERT") return true;
     // Writes a file at a path the caller names.
     if (verb == "MASK" && parts.size() > 1 && toUpper(parts[1]) == "EXPORT") return true;
@@ -4303,11 +4305,31 @@ html,body{width:100%;height:100%;overflow:hidden}
     artNetHooked_ = true;
     artNetBridge_.setEventSink(
       [this](const std::string& line) { enqueueRemoteCommand(line); });
+    artNetBridge_.setPixelSink([](std::shared_ptr<const deckboy::dmx::PixelFrame> frame) {
+      deckboy::dmx::programPixelSource().publish(std::move(frame));
+    });
   }
 
-  void startArtNetBridgeListener() {
+  bool startArtNetBridgeListener() {
     ensureArtNetHooked();
-    artNetBridge_.start(resolvedArtNetBridgePort(), !project_.allowRemoteNetwork);
+    deckboy::dmx::RouteConfig route;
+    route.triggers = project_.dmxArtNetEnabled && !artNetPixels_;
+    route.pixels = artNetPixels_;
+    return artNetBridge_.start(resolvedArtNetBridgePort(), !project_.allowRemoteNetwork, route);
+  }
+  std::string artNetPixelStatus() const {
+    return deckboy::dmx::pixelSourceStatus(artNetPixels_, artNetBridge_.running(),
+      artNetBridge_.latestPixels(), deckboy::dmx::pixelNowMs());
+  }
+  void disableArtNetPixelRoute() {
+    if (!artNetPixels_) return;
+    artNetPixels_.reset();
+    stopArtNetBridgeListener();
+    // Never silently fall back to any-universe triggers after a pixel feed.
+    if (project_.dmxArtNetEnabled) {
+      project_.dmxArtNetEnabled = false;
+      markProjectDirty();
+    }
   }
 
   void stopArtNetBridgeListener() { artNetBridge_.stop(); }
@@ -8293,6 +8315,7 @@ bool looksLikeHttpRequestLine(const std::string& line) {
     // Raw show-control input only changes transport/selection, never a show
     // parameter. Unlike generic MIDIIN mappings it needs no undo snapshot.
     if (verb == "MIDIIN" && second == "SYSEX" && words.size() == 3) return {};
+    if (verb == "ARTNET" && second == "PIXELS") return {}; // session commissioning
     if (words.size() == 2 && ((verb == "CHECK" && second == "DISPLAYS") ||
         ((verb == "CHECK" || verb == "BROKEN") && second == "PERFORMANCE"))) return {};
     if (verb == "SCREENS" && second == "STAGE" && words.size() == 3 &&

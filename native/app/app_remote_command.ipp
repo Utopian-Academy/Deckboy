@@ -5006,8 +5006,67 @@
       return;
     }
     if (command == "ARTNET" || command == "DMXARTNET" || command == "DMX_ARTNET" || command == "DMX") {
+      if (command == "ARTNET" && parts.size() > 1 && toUpper(parts[1]) == "PIXELS") {
+        const std::string sub = parts.size() > 2 ? toUpper(parts[2]) : std::string("STATUS");
+        if (sub == "STATUS" && parts.size() <= 3) {
+          remoteCommandDetail_ = artNetPixelStatus();
+          return;
+        }
+        if (operatorPeer) {
+          failRemoteCommand("only accepted from this computer");
+          return;
+        }
+        if (sub == "OFF" && parts.size() == 3) {
+          disableArtNetPixelRoute();
+          remoteCommandDetail_ = artNetPixelStatus();
+          return;
+        }
+        if (sub != "SET" || parts.size() != 11) {
+          failRemoteCommand("Invalid Art-Net pixel mapping");
+          remoteCommandError_ = "ARTNET PIXELS SET <ip> <width> <height> <universe> <channel> RGB|GRB|RGBW LINEAR|SERPENTINE SYNC|UNSYNC";
+          return;
+        }
+        if (project_.dmxArtNetEnabled) {
+          failRemoteCommand(deckboy::core::i18n::translate("TURN OFF") + ": " +
+                            deckboy::core::i18n::translate("Art-Net / DMX"));
+          remoteCommandError_ = "Turn Art-Net triggers off first";
+          return;
+        }
+        std::array<std::string,8> tokens;
+        std::array<std::string_view,8> fields;
+        for (std::size_t i=0; i<fields.size(); ++i) {
+          tokens[i] = toUpper(parts[i+3]); fields[i] = tokens[i];
+        }
+        const auto config = deckboy::dmx::parsePixelRoute(fields);
+        if (!config) {
+          failRemoteCommand("Invalid Art-Net pixel mapping");
+          return;
+        }
+        // Validate first. Bind failure stays explicitly pixel-only, with
+        // the old picture cleared rather than surprise legacy triggers.
+        artNetPixels_ = *config;
+        if (!startArtNetBridgeListener()) {
+          failRemoteCommand("source unavailable");
+          remoteCommandError_ = "Art-Net pixel receiver unavailable";
+          return;
+        }
+        remoteCommandDetail_ = artNetPixelStatus();
+        return;
+      }
       auto state = parseToggleWord(1);
       if (toggleWordIsBad(1)) return;
+      if (artNetPixels_) {
+        if (operatorPeer) {
+          failRemoteCommand("only accepted from this computer");
+          return;
+        }
+        if (state.value_or(!project_.dmxArtNetEnabled)) {
+          failRemoteCommand(deckboy::core::i18n::translate("TURN OFF") + ": " +
+                            deckboy::core::i18n::translate("Art-Net Pixels"));
+          remoteCommandError_ = "Turn Art-Net pixels off first";
+          return;
+        }
+      }
       if (!state) {
         setIntegrationAdapterEnabled("ARTNET", !project_.dmxArtNetEnabled);
       } else {
@@ -5016,6 +5075,10 @@
       return;
     }
     if (command == "ARTNETPORT" || command == "DMXPORT" || command == "ART_NET_PORT") {
+      if (artNetPixels_ && parts.size() > 1 && operatorPeer) {
+        failRemoteCommand("only accepted from this computer");
+        return;
+      }
       if (parts.size() < 2) {
         triggerToast("artnet port: " + std::to_string(project_.artNetPort));
         // The answer goes to the CALLER as well as the screen: a query
@@ -5034,6 +5097,10 @@
         if (mode == "ON") {
           setAllIntegrationAdaptersEnabled(true);
         } else if (mode == "OFF") {
+          if (artNetPixels_ && operatorPeer) {
+            failRemoteCommand("only accepted from this computer");
+            return;
+          }
           setAllIntegrationAdaptersEnabled(false);
         } else {
           triggerToast("integrations: " + integrationBackendRouteSummary());

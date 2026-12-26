@@ -12194,6 +12194,8 @@ class App {
   // see platform/nmc_sync.hpp for why that is not sixteen members here.
   deckboy::platform::NmcSync nmcSync_;
   deckboy::platform::ArtNetBridge artNetBridge_;
+  // Session-local: never infer a receiver config from taking a cue.
+  std::optional<deckboy::dmx::PixelMap> artNetPixels_;
   deckboy::platform::AtemTallyBridge atemTallyBridge_;
   deckboy::platform::AtemSwitcherClient atemSwitcher_;
   bool atemSwitcherHooked_ = false;
