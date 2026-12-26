@@ -31,16 +31,34 @@ def frame_number(bmp):
     # 64x48 source fitted into a 640x360 output. Eight equal-width binary
     # luminance bars across its top identify every frame; sample their
     # centers, away from scale-filter edges and the left/right letterbox.
-    offset = struct.unpack_from("<I", bmp, 10)[0]
+    if len(bmp) < 54 or bmp[:2] != b"BM":
+        raise AssertionError("truncated or non-BMP output")
+    offset, dib_size = struct.unpack_from("<II", bmp, 10)
     width, height, planes, bpp, comp = struct.unpack_from("<iiHHI", bmp, 18)
-    if (width, height, planes, bpp, comp) != (640, 360, 1, 24, 0):
+    invalid = (width, height, planes) != (640, 360, 1) or dib_size < 40 or offset < 14 + dib_size
+    # SDL's Vulkan-capable renderer saves an exact 32-bit BGRA BI_BITFIELDS
+    # raster instead of the old 24-bit BGR BI_RGB. Accept only those known
+    # byte layouts, not an arbitrary mask/colour conversion. The marker and
+    # whole-picture equality gates below are unchanged.
+    if (bpp, comp) == (24, 0):
+        step = 3
+    elif (bpp, comp) == (32, 3) and offset >= 66 and len(bmp) >= 66 and \
+            struct.unpack_from("<III", bmp, 54) == (0x00ff0000, 0x0000ff00, 0x000000ff):
+        step = 4
+    else:
+        invalid = True
+        step = 0
+    if invalid:
         raise AssertionError(f"unexpected output BMP layout: {width} {height} {planes} {bpp} {comp}")
-    stride = (width * 3 + 3) & ~3
+    stride = (width * step + 3) & ~3
+    if len(bmp) < offset + height * stride:
+        raise AssertionError("truncated output raster")
     sample_y = height - 1 - 30
     result = 0
     for bit in range(8):
         x = 80 + 60 * bit + 30
-        px = bmp[offset + sample_y * stride + x * 3:offset + sample_y * stride + x * 3 + 3]
+        at = offset + sample_y * stride + x * step
+        px = bmp[at:at + 3]
         level = sum(px) / 3
         if 40 < level < 215:
             raise AssertionError(f"unreadable frame-ID bit {bit} with level {level}")
