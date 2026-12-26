@@ -6,6 +6,7 @@ Uses only loopback UDP, an isolated hidden Desk and actual OUTSNAP images.
 This is an acceptance fixture; native parser tests cannot substitute for it.
 """
 import argparse
+from contextlib import nullcontext
 from pathlib import Path
 import socket
 import struct
@@ -92,8 +93,15 @@ def check_cue(db):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--exe", type=Path, required=True)
+    parser.add_argument("--work-dir", type=Path,
+                        help="new directory to retain actual snapshots and logs")
     args = parser.parse_args()
-    with tempfile.TemporaryDirectory(prefix="deckboy-artnet-") as temp:
+    if args.work_dir:
+        # Never overwrite a previous show or recording.
+        args.work_dir.mkdir(parents=True, exist_ok=False)
+    work_context = (nullcontext(str(args.work_dir.resolve())) if args.work_dir
+                    else tempfile.TemporaryDirectory(prefix="deckboy-artnet-"))
+    with work_context as temp:
         work = Path(temp)
         show = work / "artnet.deckboy"
         show.write_text("title\tArt-Net commissioning\nupdate_check\t0\nui_sounds\t0\n", encoding="utf8")
