@@ -41,6 +41,20 @@ int main(int argc, char** argv) {
   reject("{\"INPUTS\":[{\"NAME\":\"k\",\"TYPE\":\"long\",\"VALUES\":[1,3],\"DEFAULT\":2}]}", "choice default outside choices refused");
   reject("{\"INPUTS\":[{\"NAME\":\"TIME\",\"TYPE\":\"float\"}]}", "reserved input name refused");
   reject("{\"INPUTS\":[{\"NAME\":\"n\",\"TYPE\":\"float\"},{\"NAME\":\"n\",\"TYPE\":\"bool\"}]}", "duplicate input name refused");
+  expect(parse(R"({"PASSES":[{}]})")->problem.empty(), "explicit single default pass remains supported");
+  expect(parse(R"({"PASSES":[{"PERSISTENT":false,"FLOAT":0,"WIDTH":"$WIDTH","HEIGHT":"$HEIGHT"}]})")->problem.empty(),
+         "normal precision/full-size single pass remains supported");
+  reject(R"({"PASSES":[{"PERSISTENT":1}]})", "numeric persistent flag is refused");
+  reject(R"({"PASSES":[{"PERSISTENT":true}]})", "boolean persistent flag is refused");
+  reject(R"({"PASSES":[{"FLOAT":1}]})", "numeric float target is refused");
+  reject(R"({"PASSES":[{"FLOAT":true}]})", "boolean float target is refused");
+  reject(R"({"PASSES":[{"WIDTH":"$WIDTH/2.0"}]})", "non-default pass width is refused");
+  reject(R"({"PASSES":[{"HEIGHT":"$HEIGHT/2.0"}]})", "non-default pass height is refused");
+  reject(R"({"PASSES":[{"FLOAT":"true"}]})", "malformed precision flag is refused");
+  reject(R"({"PASSES":[{"PERSISTENT":"true"}]})", "malformed persistent flag is refused");
+  reject(R"({"PASSES":{}})", "malformed passes metadata is refused");
+  reject(R"({"PASSES":[7]})", "pass must be an object");
+  reject(R"({"PASSES":[{},{}]})", "multiple passes remain refused");
   auto fft = parse(R"({"INPUTS":[{"NAME":"fft","TYPE":"audioFFT"},{"NAME":"speed","TYPE":"float"}]})");
   expect(fft->problem.empty() && fft->audioFftWidth == 512 && fft->samplerCount() == 1 &&
          fft->inputs.size() == 1 && fft->samplerName(0) == "fft" &&

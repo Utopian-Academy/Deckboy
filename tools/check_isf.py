@@ -137,6 +137,29 @@ def main():
         at = lambda x, y: tuple(px[(y*w+x)*3:(y*w+x)*3+3])
         expect(at(15, 20)[0] >= 203 and at(115, 20) == (0, 0, 0) and at(80, 60) == (17, 79, 203),
                "mixed sampler never aliases the imported image", str((at(15, 20), at(80, 60))))
+    # A normal explicit pass must look exactly like the implied default.
+    # Unsupported framebuffer requests must fail, never produce a plausible
+    # but semantically wrong full-size RGBA8 picture.
+    passes = (
+        ("normal", '{"PASSES":[{"PERSISTENT":false,"FLOAT":0,"WIDTH":"$WIDTH","HEIGHT":"$HEIGHT"}]}', None),
+        ("persistent", '{"PASSES":[{"PERSISTENT":1}]}', "keeps a picture"),
+        ("float", '{"PASSES":[{"FLOAT":true}]}', "floating-point pass targets"),
+        ("half_width", '{"PASSES":[{"WIDTH":"$WIDTH/2.0"}]}', "unsupported WIDTH"),
+    )
+    for name, header, reason in passes:
+        shader = work / ("pass_" + name + ".fs")
+        out = work / ("pass_" + name + ".ppm")
+        shader.write_text("/*" + header + "*/\nvoid main(){gl_FragColor=vec4(1.,0.,0.,1.);}\n", encoding="utf-8")
+        if out.exists():
+            out.unlink()
+        r, _ = dump(exe, shader, out, "64x48")
+        if reason is None:
+            expect(r.returncode == 0 and out.exists() and
+                   read_ppm(out) == (64, 48, bytes([255, 0, 0]) * (64 * 48)),
+                   "explicit normal pass renders exact red")
+        else:
+            expect(r.returncode == 6 and reason in (r.stdout + r.stderr) and not out.exists(),
+                   "unsupported " + name + " pass fails with its reason, without a misleading picture", r.stdout + r.stderr)
     # 3. the shipped shaders
     shipped = sorted((ROOT / "data/shaders").glob("*.fs"))
     expect(len(shipped) >= 4, "Deckboy ships shaders", str(len(shipped)))

@@ -369,15 +369,56 @@ std::shared_ptr<Shader> parseShader(const std::string& text, const std::string& 
   if (const Json* c = root.get("CATEGORIES"); c && c->type == Json::Arr)
     for (const auto& e : c->a)
       if (e.type == Json::Str) sh->categories.push_back(e.s);
-  if (const Json* p = root.get("PASSES"); p && p->type == Json::Arr && p->a.size() > 1) {
-    sh->problem = "this shader has " + std::to_string(p->a.size()) +
-                  " passes; only single-pass shaders run so far";
-    return sh;
-  }
-  if (const Json* p = root.get("PASSES"); p && p->type == Json::Arr && !p->a.empty()) {
-    if (const Json* per = p->a[0].get("PERSISTENT"); per && per->type == Json::Bool && per->b) {
-      sh->problem = "this shader keeps a picture from frame to frame; that does not run yet";
+  // Our renderer is a single, full-size RGBA8 output. Do not compile a
+  // shader that requests different framebuffer semantics and quietly show
+  // the wrong picture. ISF allows boolean or numeric pass flags, and
+  // WIDTH/HEIGHT expressions; the identity expressions need no extra buffer.
+  if (const Json* p = root.get("PASSES")) {
+    if (p->type != Json::Arr) {
+      sh->problem = "PASSES must be an array";
       return sh;
+    }
+    if (p->a.size() > 1) {
+      sh->problem = "this shader has " + std::to_string(p->a.size()) +
+                    " passes; only single-pass shaders run so far";
+      return sh;
+    }
+    if (!p->a.empty()) {
+      const Json& pass = p->a[0];
+      if (pass.type != Json::Obj) {
+        sh->problem = "a pass must be an object";
+        return sh;
+      }
+      const auto flag = [&](const char* key, bool positiveOnly, const char* unsupported) {
+        const Json* v = pass.get(key);
+        if (!v) return true;
+        if (v->type != Json::Bool && v->type != Json::Num) {
+          sh->problem = std::string(key) + " must be boolean or numeric";
+          return false;
+        }
+        const bool enabled = v->type == Json::Bool ? v->b :
+                             (positiveOnly ? v->n > 0 : v->n != 0);
+        if (enabled) {
+          sh->problem = unsupported;
+          return false;
+        }
+        return true;
+      };
+      if (!flag("PERSISTENT", true, "this shader keeps a picture from frame to frame; that does not run yet") ||
+          !flag("FLOAT", false, "floating-point pass targets are not supported yet")) return sh;
+      const auto dimension = [&](const char* key, const char* identity) {
+        const Json* v = pass.get(key);
+        if (!v) return true;
+        if (v->type == Json::Str) {
+          const auto first = v->s.find_first_not_of(" \t\r\n");
+          const auto last = v->s.find_last_not_of(" \t\r\n");
+          if (first != std::string::npos && v->s.compare(first, last - first + 1, identity) == 0)
+            return true;
+        }
+        sh->problem = std::string("only full-size pass targets are supported; unsupported ") + key;
+        return false;
+      };
+      if (!dimension("WIDTH", "$WIDTH") || !dimension("HEIGHT", "$HEIGHT")) return sh;
     }
   }
   std::set<std::string> names = {"TIME", "TIMEDELTA", "FRAMEINDEX", "PASSINDEX", "RENDERSIZE", "DATE", "vv_FragNormCoord",
