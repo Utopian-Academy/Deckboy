@@ -6,6 +6,21 @@
 - New: explicit off-air `--encode-capacity-check record|stream codec WxH fps kbps [encoder|auto] [seconds] [gopSeconds]` makes two bounded synthetic video encode trials in the actual recording/streaming codec, preset and format, verifies both complete frame counts and reports the slower measured throughput and encode-only reserve. No normal show probes, no network/file output, no automatic fallback for an explicitly requested encoder and no whole-show capacity claim.
 
 - Internal performance diagnostic: start with `DECKBOY_GPU_TIMING=1` and use `CHECK PERFORMANCE` or `SCREENS STAGE PERFORMANCE` to inspect pre-present wall work, sampled Direct3D 11 GPU compute/copy spans and output missed-frame counters. Stage reports every projector’s raster work, including blended overlap. Coverage is partial; headroom remains unknown until a full calibrated rehearsal can measure it. The regular show path does not issue these queries.
+- Experimental Optical Laboratory: cap pending SDL GPU submissions, retain only same-TAKE/seek program images on overload, retry after recovery and recycle descriptors from already-completed fences even without swapchain presents. STATUS exposes the optical queue counters.
+
+- Fixed: resizing a generated source's desk preview while the old GPU download was in flight no longer maps a retired transfer buffer. The program stays on the card while the old preview fence and storage are discarded.
+
+- Experimental: Optical Laboratory adds repeatable thin-film, interference and polarizer looks, with cue-time playback, reverse and ping-pong. The built-in native shader ships DXIL/SPIR-V and generated HLSL/MSL for native-size output on supported renderers, with a deliberately limited CPU preview otherwise. Actual graphics-device agreement and live performance validation remain required.
+
+- Fixed: inactive shader revisions no longer accumulate indefinitely in the CPU compiler cache or native graphics program caches. Keep the active slots, retire least recently used inactive revisions past the cache limits, and leave the ordinary per-frame cache hit allocation-free.
+
+- Fixed: overlapping shader loads and explicit shader reload/LOAD no longer publish stale assets or assign multiple IDs to the same revision. A slow older load may finish its own already-planned frame but cannot replace a newer cached shader, reset another deck's clock, or revive an evicted revision.
+
+- New: single-pass ISF shader cues can sample up to four file-local `IMPORTED` PNG/JPEG still images using the standard image helpers. Imports are limited to 2048 × 2048 and 16 MiB per file, and 256 MiB of imported textures per graphics device; local assets are refreshed on explicit Shader LOAD. Parent/absolute/network paths, live image inputs and persistent buffers are not supported by this first texture implementation.
+
+- Fixed: each shader cue activation owns its frame clock. Redrawing a frame or drawing the desk's copy no longer changes its frame/date, another deck cannot advance it, and a re-take, rewind or new shader revision starts its frame count again. The existing TIME origin is unchanged.
+
+- New: shader cues can load local standalone Shadertoy Image-tab code (`.frag` or `.glsl`) through the existing Shader file picker or `SHADER LOAD`. This first subset supplies resolution and time/frame/date uniforms; channel textures, mouse input, multipass and custom vertex shaders are not yet supported. Shader import also rejects oversized, excessively nested, malformed or ambiguous input metadata before compiling.
 
 - Better: 4K HDR clips play at more of their frame rate where they are turned into SDR on the processor (every phone HLG clip): the next frame is decoded and brought off the graphics card while the one before it is converted, instead of in turn, and the big buffers are used again rather than made new for each frame.
 

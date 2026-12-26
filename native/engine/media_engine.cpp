@@ -46,6 +46,7 @@ void deckboy::engine::DrmPrimeImporterDeleter::operator()(DrmPrimeImporter* impo
 #include "core/sdl_compat.hpp"
 #include "core/media_probe.hpp"
 #include <SDL3_ttf/SDL_ttf.h>
+#include "optical_lab_gpu.hpp"
 #include "core/code_source.hpp"
 #include "core/music_live.hpp"
 #include "core/critter_card.hpp"
@@ -184,6 +185,7 @@ MediaEngine::~MediaEngine() {
 // clear audio queue, and reset all state to defaults. Called by destructor
 // and when the deck is cleared (no cue loaded).
 void MediaEngine::stopAll() {
+  isfClock_.reset();
   stopDecoderThreads();
   // Native captures too -- they run on their own threads and
   // stopDecoderThreads knows nothing about them.
@@ -244,6 +246,7 @@ void MediaEngine::loadCue(const Cue* cue, bool autoplay, double transitionSecond
   externalAudioTime_ = 0.0;   // outside sound's fades count from this take
   drawClock_ = 0.0;           // a drawing replays from its start at every TAKE
   drawClockWall_ = -1.0;
+  isfClock_.reset();         // same cue taken again is a new shader activation
   loopPassesPlayed_ = 0;      // and so do the repeats it has played
   liveOutgoing_ = false;      // a held frame from here on is this engine's own, frozen
   float outgoingGain = transitionSourceGainForLoadCue(activeCue_, state_, visualFadeGainAt(position()));
@@ -407,6 +410,11 @@ void MediaEngine::loadCue(const Cue* cue, bool autoplay, double transitionSecond
   if (cue->kind == CueKind::Pattern) {
     loadPatternFrame(*cue);
     initStillTimer(*cue, autoplay);
+    if (normalizePatternTypeId(cue->path) == "optical-lab") {
+      playbackClockStart_ = std::chrono::steady_clock::now();
+      playbackStartPosition_ = pausedPosition_ = currentPosition_ = 0.0;
+      state_ = autoplay ? TransportState::Playing : TransportState::Paused;
+    }
     return;
   }
 
@@ -1056,7 +1064,8 @@ void MediaEngine::play() {
   }
   bool isTimedStill = activeCue_->kind != CueKind::Video && duration_ > 0.0;
   const bool isTone = activeCue_->kind == CueKind::Tone;
-  if (activeCue_->kind != CueKind::Video && activeCue_->kind != CueKind::Text && !isTimedStill && !isTone) return;
+  const bool optical = activeCue_->kind == CueKind::Pattern && normalizePatternTypeId(activeCue_->path) == "optical-lab";
+  if (activeCue_->kind != CueKind::Video && activeCue_->kind != CueKind::Text && !isTimedStill && !isTone && !optical) return;
   if (state_ == TransportState::Playing) return;
   if (isTone) {
     // Its device was held by PAUSE or STOP; the update loop refills it once
@@ -1082,6 +1091,7 @@ void MediaEngine::play() {
   // the fault being hunted shows up just after a resume.
   avJumpExpected_ = true;
   state_ = TransportState::Playing;
+  if (optical && !hasPictureToShow()) loadPatternFrame(*activeCue_);
   if (audioStream_ != nullptr && (activeCue_->kind == CueKind::Video || activeCue_->kind == CueKind::Audio)) {
     setOutputPaused(false);
   }
@@ -1114,7 +1124,8 @@ void MediaEngine::pause() {
   // A TONE PAUSES TOO. It used to return here, so PAUSE on a line-up tone
   // said "paused" and the tone went on; its device is the one thing to hold.
   const bool isTone = activeCue_->kind == CueKind::Tone;
-  if (!isAV && activeCue_->kind != CueKind::Text && !isTimedStill && !isTone) return;
+  if (!isAV && activeCue_->kind != CueKind::Text && !isTimedStill && !isTone &&
+      !(activeCue_->kind == CueKind::Pattern && normalizePatternTypeId(activeCue_->path) == "optical-lab")) return;
   if (state_ != TransportState::Playing) {
     state_ = TransportState::Paused;
     return;
@@ -1140,7 +1151,8 @@ void MediaEngine::toggle() {
   }
   bool isTimedStill = activeCue_->kind != CueKind::Video && duration_ > 0.0;
   if (activeCue_->kind != CueKind::Video && activeCue_->kind != CueKind::Text && !isTimedStill &&
-      activeCue_->kind != CueKind::Tone) return;
+      activeCue_->kind != CueKind::Tone &&
+      !(activeCue_->kind == CueKind::Pattern && normalizePatternTypeId(activeCue_->path) == "optical-lab")) return;
   if (state_ == TransportState::Playing) { pause(); } else { play(); }
 }
 
@@ -1230,6 +1242,8 @@ void MediaEngine::stop(bool clearVisual) {
     pausedPosition_ = 0.0;
     currentPosition_ = 0.0;
     applyVisualClear();
+    if (!clearVisual && activeCue_->kind == CueKind::Pattern &&
+        normalizePatternTypeId(activeCue_->path) == "optical-lab") loadPatternFrame(*activeCue_);
     // A TONE STOPS SOUNDING. Paused alone left its device running, and the
     // update loop topping it up, so a line-up tone went on through STOP.
     // The fifth of a second already queued goes too: STOP means now.
@@ -1286,7 +1300,8 @@ void MediaEngine::seek(double seconds, bool clearVisualFrame) {
   }
   // A held text cue has a clock but no end. Treating zero duration as its
   // upper bound made every seek return to the start of the entrance.
-  const double clamped = activeCue_->kind == CueKind::Text && duration_ <= 0.0
+  const bool optical = activeCue_->kind == CueKind::Pattern && normalizePatternTypeId(activeCue_->path) == "optical-lab";
+  const double clamped = (activeCue_->kind == CueKind::Text || optical) && duration_ <= 0.0
     ? std::max(0.0, seconds) : std::clamp(seconds, 0.0, duration_);
   pausedPosition_ = clamped;
   currentPosition_ = clamped;
@@ -1326,7 +1341,8 @@ void MediaEngine::seek(double seconds, bool clearVisualFrame) {
   }
   if (activeCue_->kind == CueKind::Pattern) {
     loadPatternFrame(*activeCue_);
-    state_ = TransportState::Paused;
+    if (!optical) state_ = TransportState::Paused;
+    if (optical) lastPatternRebuildSeconds_ = -1.0;
     return;
   }
   if (activeCue_->kind == CueKind::Browser) {
@@ -1600,7 +1616,8 @@ void MediaEngine::update() {
       else if (type == "tracker") queueTrackerMusic();
     }
     serviceLoopSeam();
-    if (duration_ > 0.0 && state_ == TransportState::Playing) {
+    const bool optical = activeCue_->kind == CueKind::Pattern && normalizePatternTypeId(activeCue_->path) == "optical-lab";
+    if ((duration_ > 0.0 || optical) && state_ == TransportState::Playing) {
       currentPosition_ = position();
       if (nextPausePointIdx_ < pausePoints_.size() &&
           currentPosition_ >= pausePoints_[nextPausePointIdx_]) {
@@ -1608,7 +1625,7 @@ void MediaEngine::update() {
         pause();
         return;
       }
-      if (!liveSourceNoEnd_ && currentPosition_ >= duration_ - 0.01) {
+      if (duration_ > 0 && !liveSourceNoEnd_ && currentPosition_ >= duration_ - 0.01) {
         handlePlaybackEnd();
       }
     } else {
@@ -5156,7 +5173,18 @@ void MediaEngine::rebuildPatternFrame(const Cue& cue, double wallSeconds) {
   // rebuild + texture upload per loop tick pegs a core and lags the app.
   // A source with its own slower clock (9 steps a second) rebuilds at that.
   const std::string slowBase = stripPatternMotionSuffix(normalizePatternTypeId(cue.path));
-  const bool slowClock = slowBase == "vat" || slowBase == "vat-pico";
+  const bool optical = slowBase == "optical-lab";
+  // A ready GPU plan can run on the display clock. A CPU-only preview keeps
+  // its deliberately low rate, even if a shader is unsupported or still compiling.
+  const bool opticalGpu = optical && sourcesOnGpu_ && deckboy::optical::readyGpuShader() &&
+      !cue.chromaKeyEnabled && !colorControlsActive(cue.brightness, cue.contrast, cue.saturation, cue.hueShift) &&
+      !deckboy::effects::cueEffectStackActive(cue.effects) &&
+      !deckboy::audiofx::audioChainNeedsPicture(cue.audioEffects) && !forcePixelFrames_;
+  const auto opticalHint = opticalGpu ? currentOutputSizeHint() : std::pair<int,int>{0,0};
+  const auto opticalPreviewRaster = opticalGpu ? deckboy::optical::boundedRaster(opticalHint.first, opticalHint.second) : std::pair<int,int>{0,0};
+  const bool opticalCanPlan = opticalGpu && opticalHint.first >= 2 && opticalHint.second >= 2 &&
+      opticalPreviewRaster.first >= 2 && opticalPreviewRaster.second >= 2;
+  const bool slowClock = slowBase == "vat" || slowBase == "vat-pico" || (optical && !opticalCanPlan);
   double refreshHz = 60.0;
   if (outputSizeProvider_) {
     OutputModeHint mode = outputSizeProvider_();
@@ -5173,11 +5201,11 @@ void MediaEngine::rebuildPatternFrame(const Cue& cue, double wallSeconds) {
     patternFrameInterval_.store(std::min(0.25, wallSeconds - lastPatternRebuildSeconds_), std::memory_order_relaxed);
   }
   lastPatternRebuildSeconds_ = wallSeconds;
-  auto [fallbackW, fallbackH] = currentOutputSizeHint();
+  auto [fallbackW, fallbackH] = opticalCanPlan ? opticalHint : currentOutputSizeHint();
   // A DRAWING plays on its own clock -- the cue's position, so a replay
   // starts when the cue is taken -- and only rebuilds when what it shows
   // has changed.
-  double animTime = wallSeconds;
+  double animTime = slowBase == "optical-lab" ? position() : wallSeconds;
   if (slowBase == "draw") {
     // Every rebuild advances it, like every other generator's clock: a held
     // generator never reaches the Playing state, so that cannot gate it.
@@ -5218,47 +5246,101 @@ void MediaEngine::rebuildPatternFrame(const Cue& cue, double wallSeconds) {
   // (gpuSutekhReady): a plan the card cannot draw would show the small picture.
   // Neon Drift's march waits the same way (gpuNeonReady).
   const std::string madeType = stripPatternMotionSuffix(normalizePatternTypeId(cue.path));
-  const bool cardCanDraw = (madeType != "sutekh" || deckboy::gpu::gpuSutekhReady()) &&
+  const bool cardCanDraw = (!optical || opticalCanPlan) && (madeType != "sutekh" || deckboy::gpu::gpuSutekhReady()) &&
                            (madeType != "neondrift" || deckboy::gpu::gpuNeonReady());
   if (sourcesOnGpu_ && !lookOnCpu && cardCanDraw && cueMadeOnGpu(cue) && fallbackW >= 2 && fallbackH >= 2) {
     auto plan = std::make_shared<deckboy::gpu::SourcePlan>();
-    if (planGpuSource(cue, animTime, fallbackW, fallbackH, *plan)) {
-      const int sw = std::min(fallbackW, 640);
-      const int sh = std::max(1, static_cast<int>(std::lround(static_cast<double>(fallbackH) * sw / fallbackW)));
-      plan->deskW = sw;
-      plan->deskH = sh;
+    if (planGpuSource(cue, animTime, fallbackW, fallbackH, *plan, &isfClock_)) {
+      // Its desk copy has the same modest raster as the bounded CPU preview.
+      const bool keepOldOpticalPreview = optical && displayFrame_->width >= 2 && displayFrame_->height >= 2 &&
+          displayFrame_->pixels.size() == static_cast<std::size_t>(displayFrame_->width) * displayFrame_->height * 4u &&
+          lastOpticalDeskRequestSeconds_ >= 0.0 && wallSeconds - lastOpticalDeskRequestSeconds_ < 1.0 / 9.0;
+      const int sw = optical ? (keepOldOpticalPreview ? displayFrame_->width : opticalPreviewRaster.first) : std::min(fallbackW, 640);
+      const int sh = optical ? (keepOldOpticalPreview ? displayFrame_->height : opticalPreviewRaster.second) :
+          std::max(1, static_cast<int>(std::lround(static_cast<double>(fallbackH) * sw / fallbackW)));
+      const bool sameDeskSize = displayFrame_->width == sw && displayFrame_->height == sh &&
+          displayFrame_->pixels.size() == static_cast<std::size_t>(sw) * sh * 4u;
+      // The same phase and settings are the same picture. A paused source
+      // should not continually dispatch a full 4K kernel merely because the
+      // application's clock keeps ticking.
+      const bool sameProgram = optical && displayFrame_->gpuSource && displayFrame_->gpuSource->shader &&
+          displayFrame_->gpuSource->shader->id == deckboy::optical::gpuShaderId &&
+          displayFrame_->gpuSource->width == plan->width && displayFrame_->gpuSource->height == plan->height &&
+          displayFrame_->gpuSource->isfValues == plan->isfValues;
+      if (sameProgram) plan->moment = displayFrame_->gpuSource->moment;
+      if (optical && firstOpticalGpuMoment_ == 0) firstOpticalGpuMoment_ = plan->moment;
+      if (optical) plan->opticalGeneration = firstOpticalGpuMoment_;
+      // Program stays entirely on the graphics device; only the little desk
+      // preview needs a CPU-readable copy. Request it at most nine times a
+      // second, independently of the program raster / screen refresh.
+      const bool requestDesk = !optical || !sameDeskSize ||
+          (lastOpticalDeskRequestedMoment_ != plan->moment &&
+           (lastOpticalDeskRequestSeconds_ < 0.0 || wallSeconds - lastOpticalDeskRequestSeconds_ >= 1.0 / 9.0));
+      if (requestDesk) {
+        plan->deskW = sw;
+        plan->deskH = sh;
+        if (optical) {
+          lastOpticalDeskRequestSeconds_ = wallSeconds;
+          lastOpticalDeskRequestedMoment_ = plan->moment;
+        }
+      }
+      if (optical && sameDeskSize && lastOpticalCpuPreviewSeconds_ < 0.0)
+        lastOpticalCpuPreviewSeconds_ = wallSeconds;  // the take/seek already drew the CPU preview
       displayFrame_->width = sw;
       displayFrame_->height = sh;
       // The outputs' own copy, read back from the card a frame or two late,
       // while it is recent; the CPU traces one only when none is coming back
       // (no output drawing it yet, or a card that has stopped).
       bool fromCard = false;
+      bool previewChanged = !sameDeskSize;
       {
         std::lock_guard<std::mutex> lock(gpuDeskMutex_);
         // The Tunneller's own CPU picture costs as much as the frame the card
         // took over (tens of milliseconds on this thread), so a card that is
         // a little behind keeps showing its last copy, up to a second's
         // moments, rather than the desk drawing one itself.
-        const std::uint64_t stale =
-          plan->kind == deckboy::gpu::SourcePlan::Sutekh || plan->kind == deckboy::gpu::SourcePlan::NeonDrift ? 60 : 8;
-        if (gpuDeskW_ == sw && gpuDeskH_ == sh && gpuDeskMoment_ != 0 && plan->moment >= gpuDeskMoment_ &&
-            plan->moment - gpuDeskMoment_ <= stale) {
+        const std::uint64_t stale = optical ? static_cast<std::uint64_t>(std::ceil(refreshHz * 0.25)) :
+          (plan->kind == deckboy::gpu::SourcePlan::Sutekh || plan->kind == deckboy::gpu::SourcePlan::NeonDrift ? 60 : 8);
+        if (optical) {
+          if (opticalDeskW_ == sw && opticalDeskH_ == sh && opticalDeskMoment_ >= firstOpticalGpuMoment_ &&
+              plan->moment >= opticalDeskMoment_ && plan->moment - opticalDeskMoment_ <= stale) {
+            if (!sameDeskSize || lastOpticalDeskShownMoment_ != opticalDeskMoment_) {
+              displayFrame_->pixels = opticalDeskPixels_;
+              lastOpticalDeskShownMoment_ = opticalDeskMoment_;
+              previewChanged = true;
+            }
+            fromCard = true;
+          }
+        } else if (gpuDeskW_ == sw && gpuDeskH_ == sh && gpuDeskMoment_ != 0 && plan->moment >= gpuDeskMoment_ &&
+                   plan->moment - gpuDeskMoment_ <= stale) {
           displayFrame_->pixels = gpuDeskPixels_;
           fromCard = true;
         }
       }
-      if (!fromCard) buildGpuSourceDeskPicture(*displayFrame_, cue, animTime);
+      if (!fromCard && (!optical || !sameDeskSize || lastOpticalCpuPreviewSeconds_ < 0.0 ||
+                        (lastOpticalCpuPreviewMoment_ != plan->moment && wallSeconds - lastOpticalCpuPreviewSeconds_ >= 1.0 / 9.0))) {
+        buildGpuSourceDeskPicture(*displayFrame_, cue, animTime);
+        if (optical) {
+          lastOpticalCpuPreviewSeconds_ = wallSeconds;
+          lastOpticalCpuPreviewMoment_ = plan->moment;
+          lastOpticalDeskShownMoment_ = 0;
+        }
+        previewChanged = true;
+      }
       if (gpuDeskFromCard_ != (fromCard ? 1 : 0)) {
         gpuDeskFromCard_ = fromCard ? 1 : 0;
         std::cerr << "gpu-sources: desk picture " << (fromCard ? "from the card" : "traced on the CPU") << std::endl;
       }
+      if (sameProgram && !requestDesk && !previewChanged) return;
       displayFrame_->format = FramePixelFormat::RGBA32;
       displayFrame_->colorspace = SDL_COLORSPACE_SRGB;
       displayFrame_->logicalWidth = fallbackW;
       displayFrame_->logicalHeight = fallbackH;
       displayFrame_->gpuSource = std::move(plan);
       displayFrame_->index = ++displayFrameSerial_;
-      uploadFrame(*displayFrame_);
+      // A new program plan is not a new CPU preview. Avoid uploading the same
+      // pixels again solely to advance the card's procedural moment.
+      if (!optical || previewChanged || (drawsOwnTexture_ && !texture_)) uploadFrame(*displayFrame_);
       return;
     }
   }
@@ -7930,10 +8012,23 @@ void MediaEngine::loadStillFrame(const Cue& cue) {
 // animTime=0.0 gives the initial static state of the pattern.
 bool MediaEngine::patternBuiltOnWorker(const Cue& cue) {
   if (cue.kind != CueKind::Pattern || !patternTypeIsAnimated(cue.path)) return false;
-  return stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) != "draw";
+  const auto type = stripPatternMotionSuffix(normalizePatternTypeId(cue.path));
+  return type != "draw" && type != "optical-lab";
 }
 
 void MediaEngine::loadPatternFrame(const Cue& cue) {
+  if (normalizePatternTypeId(cue.path) == "optical-lab") {
+    // A take or scrub must never accept an older frame still in GPU readback.
+    firstOpticalGpuMoment_ = 0;
+    lastOpticalCpuPreviewSeconds_ = -1.0;
+    lastOpticalCpuPreviewMoment_ = 0;
+    lastOpticalDeskRequestSeconds_ = -1.0;
+    lastOpticalDeskShownMoment_ = 0;
+    lastOpticalDeskRequestedMoment_ = 0;
+    lastPatternRebuildSeconds_ = -1.0;
+    std::lock_guard<std::mutex> lock(gpuDeskMutex_);
+    opticalDeskMoment_ = 0;
+  }
   auto [fallbackW, fallbackH] = currentOutputSizeHint();
   if (animatedPatternTakesHeld_ && patternBuiltOnWorker(cue)) {
     // The player builds this one (setAnimatedPatternTakesHeld): hold the
@@ -7956,7 +8051,7 @@ void MediaEngine::loadPatternFrame(const Cue& cue) {
     uploadFrame(*displayFrame_);
     return;
   }
-  auto frame = buildPatternFrame(cue, 0.0, fallbackW, fallbackH);
+  auto frame = buildPatternFrame(cue, normalizePatternTypeId(cue.path) == "optical-lab" ? currentPosition_ : 0.0, fallbackW, fallbackH);
   if (frame) {
     frame->index = ++displayFrameSerial_;
     displayFrame_ = std::move(frame);
@@ -14413,6 +14508,11 @@ void MediaEngine::buildPatternFrameInto(DecodedFrame& frame, const Cue& cue, dou
   // buffer is reused.
   frame.width  = codeProgram ? std::clamp(sourceW, 64, 3840) : std::max(320, sourceW);
   frame.height = codeProgram ? std::clamp(sourceH, 64, 2160) : std::max(180, sourceH);
+  if (basePatternType == "optical-lab") {
+    const auto raster = deckboy::optical::boundedRaster(std::max(1, sourceW), std::max(1, sourceH));
+    frame.width = raster.first;
+    frame.height = raster.second;
+  }
   frame.index  = 0;
   frame.pixels.assign(static_cast<size_t>(frame.width) * static_cast<size_t>(frame.height) * 4u, 255);
 
@@ -14646,6 +14746,18 @@ void MediaEngine::buildPatternFrameInto(DecodedFrame& frame, const Cue& cue, dou
   } else if (basePatternType == "neondrift") {
     // Always animated: it flies.
     buildNeonDrift(frame, animTime, cue.neonDrift, cue.id);
+  } else if (basePatternType == "optical-lab") {
+    const deckboy::optical::Moment moment(cue.opticalLab, animTime);
+    const int w = frame.width, h = frame.height;
+    deckboy::effects::detail::parallelRows(h, w * 4, [&](int first, int last) {
+      for (int y = first; y < last; ++y) {
+        for (int x = 0; x < w; ++x) {
+          const auto rgba = moment.pixel(x, y, w, h);
+          const auto at = (static_cast<size_t>(y) * w + x) * 4u;
+          std::copy(rgba.begin(), rgba.end(), frame.pixels.begin() + at);
+        }
+      }
+    });
   } else if (basePatternType == "lumia") {
     // Always animated: the water flows.
     buildLumia(frame, animTime, cue.lumia, cue.id);

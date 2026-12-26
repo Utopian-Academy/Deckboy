@@ -177,6 +177,7 @@ struct SourcePlan {
   int width = 0, height = 0;     // the picture to make
   int srcW = 0, srcH = 0;        // the traced source
   std::uint64_t moment = 0;      // a new number for each moment to trace
+  std::uint64_t opticalGeneration = 0;  // unique TAKE/seek, never reuse an older generation
   bool reset = false;            // the trail starts afresh (a new cue, a scrub)
   // The desk's copy (0: none): the same moment drawn again at this size and
   // read back without waiting -- the desk's preview, scopes and Web Monitor
@@ -201,6 +202,7 @@ struct SourcePlan {
   std::vector<float> isfValues;
   double isfTime = 0.0, isfDelta = 0.0;
   std::int64_t isfFrame = 0;
+  deckboy::isf::Date isfDate {};  // same date snapshot for every dispatch of this moment
   // THE SUTEKH TIME TUNNELLER (kind Sutekh): tab holds the frame's numbers
   // (sutekh::packForCard), srcW x srcH/4 is its internal raster (the buffers
   // are four rasters each), i the stages it runs (i[0]: 1 scan lines, 2 glow,
@@ -230,12 +232,27 @@ struct SourcePlan {
 
 // Whether this device can run a shader (ISF) and, when it cannot, why.
 bool gpuEffectsRunIsf(const GpuEffects* g, std::string* why);
+// A precompiled built-in also has a DXIL payload; check its actual formats
+// without claiming that arbitrary editable ISF files run on D3D12.
+bool gpuEffectsRunPrecompiledShader(const GpuEffects* g, const deckboy::isf::Shader& shader, std::string* why);
 // The reason a shader's own pipeline failed on this device, or empty.
 std::string gpuIsfProblem(const GpuEffects* g, const deckboy::isf::Shader& shader);
 
 // The picture, in a texture owned by `g` and valid until the next run for the
 // same slot. Null on any failure: the caller then draws the CPU picture.
 SDL_Texture* runGpuSource(GpuEffects* g, int slot, const SourcePlan& plan);
+// Back-pressure is nonblocking. Retry an overloaded optical plan when the
+// device has retired a submission, even if the cue is paused at that moment.
+bool gpuOpticalSourceCanRetry(GpuEffects* g, int slot, const SourcePlan& plan);
+struct OpticalGpuStats {
+  bool bounded = false;  // SDL GPU path; D3D11 measurements remain separate
+  std::uint64_t submitted = 0, dropped = 0;
+  unsigned inFlight = 0, peakInFlight = 0;
+};
+OpticalGpuStats gpuOpticalSourceStats(GpuEffects* g);
+// A slot no longer draws a shader source (even if it goes straight to video
+// with no GPU effect). Release its immutable imported image textures.
+void releaseGpuSourceImports(GpuEffects* g, int slot);
 // The newest desk copy whose read-back has finished, RGBA w x h, and the
 // moment it shows. Never waits: false when none has finished since the last
 // call.

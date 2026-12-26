@@ -3,6 +3,8 @@
 #include "gpu_effects.hpp"
 #include "d3d11_timing.hpp"
 #include "gpu_timing.hpp"
+#include "optical_lab_gpu.hpp"
+#include "isf_cache.hpp"
 
 #include <algorithm>
 #include <memory>
@@ -17,6 +19,7 @@
 #include <mutex>
 #include <string>
 #include <vector>
+#include <deque>
 
 #include "../core/sdl_compat.hpp"
 #include "../core/music_engine.hpp"
@@ -1035,12 +1038,26 @@ std::vector<char> d3d11CompileText(const std::string& hlsl, const char* entry, s
   return out;
 }
 
+// The optical source carries immutable SM5 text. Compile it once on the
+// existing startup worker, not once per device/take or on the live thread.
+std::once_flag opticalDx11CompileOnce;
+std::atomic<bool> opticalDx11Ready {false};
+std::vector<char> opticalDx11Code;
+std::string opticalDx11Problem;
+void warmOpticalDx11(const isf::Shader& shader) {
+  std::call_once(opticalDx11CompileOnce, [&] {
+    opticalDx11Code = d3d11CompileText(shader.hlsl, "main", opticalDx11Problem);
+    if (opticalDx11Code.empty()) std::cerr << "gpu-optical: Direct3D 11 stays on CPU: " << opticalDx11Problem << '\n';
+    opticalDx11Ready.store(true, std::memory_order_release);
+  });
+}
 // One shader cue's program on this device.
 struct IsfD3D {
   ID3D11ComputeShader* shader = nullptr;
   ID3D11Buffer* constants = nullptr;
   UINT bytes = 0;
   std::string problem;
+  std::uint64_t used = 0;
 };
 
 struct D3DBuf {
@@ -1052,6 +1069,9 @@ struct D3DBuf {
 
 struct D3DSlot : SlotBase {
   D3DBuf buf[BUF_COUNT];
+  std::vector<D3DBuf> isfImports;
+  std::uint64_t isfImportId = 0;
+  std::size_t isfImportBytes = 0;
   ID3D11Texture2D* nv12 = nullptr;          // the input the two views below are of (borrowed)
   ID3D11Texture2D* decoded = nullptr;       // our copy of a decoder slice (owned; unused now)
   // The decoder's frame through Direct3D 11's VIDEO PROCESSOR (runGpuEffectsDecoded).
@@ -1162,6 +1182,7 @@ struct GpuEffects {
   std::map<int, SDL_Texture*> trackerTiles;
   std::map<int, deckboy::music::PictureMemory> trackerMemory;
   std::uint64_t trackerClock = 0;
+  std::uint64_t isfProgramUse = 0;
 #ifdef _WIN32
   ID3D11Device* device = nullptr;
   ID3D11DeviceContext* context = nullptr;
@@ -1170,6 +1191,7 @@ struct GpuEffects {
   std::map<int, D3DSlot> d3dSlots;
   timing::D3D11Ring passTiming;   // opt-in, partial GPU command spans, never waits
   std::map<std::uint64_t, IsfD3D> isfD3d;   // by shader id
+  ID3D11SamplerState* isfSampler = nullptr;
   // LIVE UPSCALE: what liveUpscaleProbe found on this device (probed once,
   // and again when asked).
   bool upscaleProbed = false;
@@ -1178,11 +1200,19 @@ struct GpuEffects {
 #if SDL_VERSION_ATLEAST(3, 4, 0)
   SDL_GPUDevice* gpu = nullptr;
   SDL_GPUComputePipeline* pipelines[E_COUNT] = {};
-  // A shader cue's pipelines by shader id (null: it did not build; see isfProblems).
-  std::map<std::uint64_t, SDL_GPUComputePipeline*> isfPipes;
-  std::map<std::uint64_t, std::string> isfProblems;
+  // Program and any failure diagnostic have the same cache lifetime.
+  struct IsfSdlProgram {
+    SDL_GPUComputePipeline* pipeline = nullptr;
+    std::string problem;
+    std::uint64_t used = 0;
+  };
+  std::map<std::uint64_t, IsfSdlProgram> isfPipes;
   SDL_GPUSampler* sampler = nullptr;
+  SDL_GPUSampler* isfSampler = nullptr;
   struct SdlSlot : SlotBase {
+    std::vector<SDL_GPUTexture*> isfImports;
+    std::uint64_t isfImportId = 0;
+    std::size_t isfImportBytes = 0;
     SDL_GPUTexture* buf[BUF_COUNT] = {};
     int bw[BUF_COUNT] = {}, bh[BUF_COUNT] = {};
     SDL_GPUTransferBuffer* upload = nullptr;
@@ -1215,12 +1245,95 @@ struct GpuEffects {
     int deskW = 0, deskH = 0;
     SDL_GPUTransferBuffer* deskDown[2] = {};
     SDL_GPUFence* deskFence[2] = {};
+    // Optical submissions are tracked per output device, not a per-layer
+    // unbounded queue. A desk copy and queue may share the same fence.
+    std::shared_ptr<SDL_GPUFence> opticalDeskFence[2];
+    std::uint64_t opticalGeneration = 0, opticalMoment = 0;
+    std::uint64_t opticalRetryGeneration = 0, opticalRetryMoment = 0;
     std::uint64_t deskMoment[2] = {};
     int deskNext = 0;
   };
   std::map<int, SdlSlot> sdlSlots;
+  std::deque<std::shared_ptr<SDL_GPUFence>> opticalInFlight;
+  std::vector<SDL_GPUFence*> retiredDeskFences;
+  OpticalGpuStats opticalStats;
+  bool opticalBacklogged = false;
+  std::chrono::steady_clock::time_point opticalLastLog {};
 #endif
 };
+
+// Immutable imported textures are uploaded once per shader revision and slot,
+// and released when the slot changes source or is removed. Do not retain a
+// copy for every edited shader id for the lifetime of the graphics device.
+#ifdef _WIN32
+static void dropD3dIsfImports(D3DSlot& slot) {
+  for (auto& image : slot.isfImports) releaseBuf(image);
+  slot.isfImports.clear();
+  slot.isfImportId = 0;
+  slot.isfImportBytes = 0;
+}
+#endif
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+static void dropSdlIsfImports(GpuEffects* g, GpuEffects::SdlSlot& slot) {
+  for (auto* image : slot.isfImports) {
+    if (image) SDL_ReleaseGPUTexture(g->gpu, image);
+  }
+  slot.isfImports.clear();
+  slot.isfImportId = 0;
+  slot.isfImportBytes = 0;
+}
+#endif
+#if defined(_WIN32) || SDL_VERSION_ATLEAST(3, 4, 0)
+constexpr std::size_t kIsfGpuImportBudget = 256 * 1024 * 1024;
+static std::size_t isfImageBytes(const isf::Shader& sh) {
+  std::size_t total = 0;
+  for (const auto& image : sh.imported) total += image.rgba.size();
+  return total;
+}
+#endif
+#ifdef _WIN32
+static void trimD3dIsfPrograms(GpuEffects* g, std::uint64_t keep = 0) {
+  isf::detail::trimInactivePrograms(g->isfD3d, keep, [&](std::uint64_t id) {
+    return id == deckboy::optical::gpuShaderId || std::any_of(g->d3dSlots.begin(), g->d3dSlots.end(), [&](const auto& s) { return s.second.isfImportId == id; });
+  }, [](IsfD3D& program) {
+    releaseCom(program.shader);
+    releaseCom(program.constants);
+  });
+}
+#endif
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+static void trimSdlIsfPrograms(GpuEffects* g, std::uint64_t keep = 0) {
+  isf::detail::trimInactivePrograms(g->isfPipes, keep, [&](std::uint64_t id) {
+    return id == deckboy::optical::gpuShaderId || std::any_of(g->sdlSlots.begin(), g->sdlSlots.end(), [&](const auto& s) { return s.second.isfImportId == id; });
+  }, [&](GpuEffects::IsfSdlProgram& program) {
+    if (program.pipeline) SDL_ReleaseGPUComputePipeline(g->gpu, program.pipeline);
+  });
+}
+#endif
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+namespace { void forgetOpticalResult(GpuEffects::SdlSlot& slot); }
+#endif
+static void dropIsfSlot(GpuEffects* g, int slot) {
+  if (!g) return;
+  (void)slot;
+#ifdef _WIN32
+  if (auto it = g->d3dSlots.find(slot); it != g->d3dSlots.end() && it->second.isfImportId) {
+    dropD3dIsfImports(it->second);
+    trimD3dIsfPrograms(g);
+  }
+#endif
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+  if (auto it = g->sdlSlots.find(slot); it != g->sdlSlots.end()) {
+    forgetOpticalResult(it->second);
+    if (it->second.isfImportId) {
+      dropSdlIsfImports(g, it->second);
+      trimSdlIsfPrograms(g);
+    }
+  }
+#endif
+}
+
+void releaseGpuSourceImports(GpuEffects* g, int slot) { dropIsfSlot(g, slot); }
 
 // A slot whose picture now comes from elsewhere lets go of the tracker's, so
 // a copy or a read of the slot (copyGpuEffectsResult) takes the right one.
@@ -1361,6 +1474,7 @@ void releaseNv12Views(D3DSlot& s) {
 void d3d11Destroy(GpuEffects* g) {
   g->passTiming.reset();
   for (auto& [slot, s] : g->d3dSlots) {
+    dropD3dIsfImports(s);
     releaseVp(s);
     releaseUpscaleTimers(s);
     releaseNv12Views(s);
@@ -1385,6 +1499,7 @@ void d3d11Destroy(GpuEffects* g) {
     releaseCom(p.constants);
   }
   g->isfD3d.clear();
+  releaseCom(g->isfSampler);
   releaseCom(g->constants);
   for (auto*& s : g->shaders) releaseCom(s);
   releaseCom(g->context);
@@ -1734,7 +1849,68 @@ bool sdlCreate(GpuEffects* g) {
   return true;
 }
 
+constexpr unsigned kOpticalMaxInFlight = 8;
+constexpr std::size_t kMaxRetiredDeskFences = 16;
+// Query alone does not reclaim completed command buffers on SDL Vulkan
+// when a renderer has claimed a window but no swapchain present happens.
+// Wait ONLY on a fence already proven signaled and still owned by us:
+// no GPU work can be waited on now, but SDL can recycle its descriptors
+// and command buffers before the fence itself is released/reused.
+bool reclaimSignaledGpuFence(GpuEffects* g, SDL_GPUFence* fence) {
+  return fence && SDL_QueryGPUFence(g->gpu, fence) &&
+      SDL_WaitForGPUFences(g->gpu, true, &fence, 1);
+}
+void reapRetiredDeskFences(GpuEffects* g) {
+  for (auto it = g->retiredDeskFences.begin(); it != g->retiredDeskFences.end();) {
+    if (!reclaimSignaledGpuFence(g, *it)) { ++it; continue; }
+    SDL_ReleaseGPUFence(g->gpu, *it);
+    it = g->retiredDeskFences.erase(it);
+  }
+}
+void reapOpticalFences(GpuEffects* g) {
+  while (!g->opticalInFlight.empty() && reclaimSignaledGpuFence(g, g->opticalInFlight.front().get()))
+    g->opticalInFlight.pop_front();
+  reapRetiredDeskFences(g);
+  if (g->opticalBacklogged && g->opticalInFlight.size() < kOpticalMaxInFlight) {
+    g->opticalBacklogged = false;
+    const auto now = std::chrono::steady_clock::now();
+    if (now - g->opticalLastLog >= std::chrono::seconds(1)) {
+      g->opticalLastLog = now;
+      std::cerr << "gpu-optical: queue recovered; submitted=" << g->opticalStats.submitted
+                << " dropped=" << g->opticalStats.dropped << '\n';
+    }
+  }
+}
+void forgetOpticalResult(GpuEffects::SdlSlot& slot) {
+  slot.opticalGeneration = slot.opticalMoment = 0;
+  slot.opticalRetryGeneration = slot.opticalRetryMoment = 0;
+}
+void releaseSdlDeskFence(GpuEffects* g, GpuEffects::SdlSlot& slot, int k) {
+  if (slot.opticalDeskFence[k]) slot.opticalDeskFence[k].reset();
+  else if (slot.deskFence[k]) {
+    if (reclaimSignaledGpuFence(g, slot.deskFence[k])) SDL_ReleaseGPUFence(g->gpu, slot.deskFence[k]);
+    else g->retiredDeskFences.push_back(slot.deskFence[k]); // retain ownership until its command is reclaimed
+  }
+  slot.deskFence[k] = nullptr;
+}
+// A preview resize invalidates every submitted readback of the old raster.
+// SDL defers GPU-side resource destruction until safe; release our fence
+// references before transfer-buffer references. No wait on the program path.
+void sdlReleaseDesk(GpuEffects* g, GpuEffects::SdlSlot& s) {
+  for (int k = 0; k < 2; ++k) {
+    releaseSdlDeskFence(g, s, k);
+    if (s.deskDown[k]) SDL_ReleaseGPUTransferBuffer(g->gpu, s.deskDown[k]);
+    s.deskDown[k] = nullptr;
+    s.deskMoment[k] = 0;
+  }
+  if (s.deskTex) SDL_ReleaseGPUTexture(g->gpu, s.deskTex);
+  s.deskTex = nullptr;
+  s.deskW = s.deskH = 0;
+  s.deskNext = 0;
+}
+
 void sdlReleaseSlot(GpuEffects* g, GpuEffects::SdlSlot& s) {
+  dropSdlIsfImports(g, s);
   for (auto*& t : s.buf) {
     if (t) SDL_ReleaseGPUTexture(g->gpu, t);
     t = nullptr;
@@ -1770,15 +1946,7 @@ void sdlReleaseSlot(GpuEffects* g, GpuEffects::SdlSlot& s) {
   s.neonUpBytes = 0;
   s.neonWordsKey = s.neonFloatsKey = 0;
   s.sutekhUpBytes = 0;
-  if (s.deskTex) SDL_ReleaseGPUTexture(g->gpu, s.deskTex);
-  s.deskTex = nullptr;
-  s.deskW = s.deskH = 0;
-  for (int k = 0; k < 2; ++k) {
-    if (s.deskFence[k]) SDL_ReleaseGPUFence(g->gpu, s.deskFence[k]);
-    s.deskFence[k] = nullptr;
-    if (s.deskDown[k]) SDL_ReleaseGPUTransferBuffer(g->gpu, s.deskDown[k]);
-    s.deskDown[k] = nullptr;
-  }
+  sdlReleaseDesk(g, s);
   if (s.display) SDL_DestroyTexture(s.display);
   s.display = nullptr;
 }
@@ -1788,9 +1956,13 @@ void sdlDestroy(GpuEffects* g) {
   SDL_WaitForGPUIdle(g->gpu);
   for (auto& [slot, s] : g->sdlSlots) sdlReleaseSlot(g, s);
   g->sdlSlots.clear();
+  g->opticalInFlight.clear();  // device is idle and all desk references are gone
+  reapRetiredDeskFences(g);
+  for (auto* retired : g->retiredDeskFences) SDL_ReleaseGPUFence(g->gpu, retired);
+  g->retiredDeskFences.clear();
   for (auto& [id, p] : g->isfPipes) {
     (void) id;
-    if (p) SDL_ReleaseGPUComputePipeline(g->gpu, p);
+    if (p.pipeline) SDL_ReleaseGPUComputePipeline(g->gpu, p.pipeline);
   }
   g->isfPipes.clear();
   for (auto*& p : g->pipelines) {
@@ -1799,11 +1971,14 @@ void sdlDestroy(GpuEffects* g) {
   }
   if (g->sampler) SDL_ReleaseGPUSampler(g->gpu, g->sampler);
   g->sampler = nullptr;
+  if (g->isfSampler) SDL_ReleaseGPUSampler(g->gpu, g->isfSampler);
+  g->isfSampler = nullptr;
 }
 
 SDL_Texture* sdlRun(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, int w, int h,
                     const std::vector<Pass>& plan) {
   GpuEffects::SdlSlot& slot = g->sdlSlots[slotIndex];
+  forgetOpticalResult(slot);
   const bool wantKept = std::any_of(plan.begin(), plan.end(), [](const Pass& p) { return p.kept != 0; });
   for (int b = 0; b < BUF_COUNT; ++b) {
     if ((b == K0 || b == K1) && !wantKept) continue;
@@ -2012,6 +2187,11 @@ bool sdlRead(GpuEffects* g, int slotIndex, std::vector<std::uint8_t>& rgba, int&
 #endif
 
 // ---------------------------------------------------------------------------
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+namespace {
+GpuEffects::IsfSdlProgram& sdlIsfPipeline(GpuEffects* g, const isf::Shader& sh);
+}
+#endif
 GpuEffects* createGpuEffects(SDL_Renderer* renderer) {
   if (!renderer || cpuForced()) return nullptr;
   auto* g = new GpuEffects();
@@ -2031,6 +2211,14 @@ GpuEffects* createGpuEffects(SDL_Renderer* renderer) {
     delete g;
     return nullptr;
   }
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+  // An immutable generator's pipeline belongs with device initialization,
+  // rather than the first TAKE. Failure parks only Optical Laboratory.
+  if (g->gpu) {
+    deckboy::optical::warmGpuShader();
+    if (const auto optical = deckboy::optical::readyGpuShader()) sdlIsfPipeline(g, *optical);
+  }
+#endif
   std::cerr << "gpu-effects: on " << g->backend << std::endl;
   return g;
 }
@@ -2092,6 +2280,7 @@ SDL_Texture* runGpuEffects(GpuEffects* g, int slot, const std::uint8_t* rgba, in
                            const std::vector<fx::CueEffect>& stack, const fx::CueEffectContext& ctx) {
   if (!g || !rgba || w < 2 || h < 2) return nullptr;
   dropTrackerSlot(g, slot);   // this slot's picture is no longer the tracker's
+  dropIsfSlot(g, slot);
   // A SEE-THROUGH PICTURE'S BLUR OR GLOW runs on the CPU (applyCueEffectStack
   // carries its alpha; the card's kernels work on the colour alone), so every
   // card and every system draws it the same. An opaque one stays here.
@@ -2127,6 +2316,7 @@ SDL_Texture* runGpuEffectsNv12(GpuEffects* g, int slot, SDL_Texture* nv12, int s
                                const fx::CueEffectContext& ctx) {
   if (!gpuEffectsTakeNv12(g) || !nv12 || srcW < 4 || srcH < 4) return nullptr;
   dropTrackerSlot(g, slot);   // this slot's picture is no longer the tracker's
+  dropIsfSlot(g, slot);
 #ifdef _WIN32
   shrink = std::clamp(shrink, 1, 8);
   const int w = std::max(2, srcW / shrink);
@@ -2369,6 +2559,7 @@ SDL_Texture* runGpuEffectsDecoded(GpuEffects* g, int slot, void* texture2D, int 
                                   const fx::CueEffectContext& ctx) {
   if (!gpuEffectsTakeNv12(g) || !texture2D || srcW < 4 || srcH < 4) return nullptr;
   dropTrackerSlot(g, slot);   // this slot's picture is no longer the tracker's
+  dropIsfSlot(g, slot);
 #ifdef _WIN32
   auto* source = static_cast<ID3D11Texture2D*>(texture2D);
   ID3D11Device* sourceDevice = nullptr;
@@ -2650,6 +2841,7 @@ SDL_Texture* runGpuUpscaleDecoded(GpuEffects* g, int slot, void* texture2D, int 
   w = std::clamp(w & ~1, cw, 3840);
   h = std::clamp(h & ~1, ch, 2160);
   dropTrackerSlot(g, slot);   // this slot's picture is no longer the tracker's
+  dropIsfSlot(g, slot);
   bool ok = true;
   fx::CueEffectContext ctx;
   ctx.width = w;
@@ -2946,6 +3138,7 @@ SDL_Texture* sdlTransition(GpuEffects* g, int slotIndex, const TransitionSource&
   const int w = plan.width;
   const int h = plan.height;
   GpuEffects::SdlSlot& slot = g->sdlSlots[slotIndex];
+  forgetOpticalResult(slot);
   for (int b : {static_cast<int>(CUR), static_cast<int>(ALT)}) {
     if (slot.buf[b] && slot.bw[b] == w && slot.bh[b] == h) continue;
     if (slot.buf[b]) SDL_ReleaseGPUTexture(g->gpu, slot.buf[b]);
@@ -3510,10 +3703,21 @@ SDL_Texture* d3d11Source(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
 // A shader cue (ISF): its compute shader, from the HLSL SPIRV-Cross wrote,
 // built once per device and kept by the shader's id.
 IsfD3D& d3d11IsfProgram(GpuEffects* g, const isf::Shader& sh) {
-  IsfD3D& p = g->isfD3d[sh.id];
-  if (p.shader || !p.problem.empty()) return p;
+  const auto [it, inserted] = g->isfD3d.try_emplace(sh.id);
+  IsfD3D& p = it->second;
+  p.used = ++g->isfProgramUse;
+  if (!inserted) return p;
+  trimD3dIsfPrograms(g, sh.id);
   std::string error;
-  const std::vector<char> code = d3d11CompileText(sh.hlsl, "main", error);
+  std::vector<char> localCode;
+  const bool optical = sh.id == deckboy::optical::gpuShaderId;
+  if (optical) {
+    warmOpticalDx11(sh);   // already finished in the live path; direct CLI dumps may prepare here
+    error = opticalDx11Problem;
+  } else {
+    localCode = d3d11CompileText(sh.hlsl, "main", error);
+  }
+  const auto& code = optical ? opticalDx11Code : localCode;
   if (code.empty()) {
     p.problem = "Direct3D 11 would not build it: " + error;
     std::cerr << "gpu-isf: " << sh.path << ": " << p.problem << std::endl;
@@ -3536,6 +3740,49 @@ IsfD3D& d3d11IsfProgram(GpuEffects* g, const isf::Shader& sh) {
   return p;
 }
 
+bool d3d11IsfImages(GpuEffects* g, D3DSlot& slot, const isf::Shader& sh) {
+  if (slot.isfImportId == sh.id && slot.isfImports.size() == sh.imported.size()) return true;
+  dropD3dIsfImports(slot);
+  const std::size_t bytes = isfImageBytes(sh);
+  std::size_t used = 0;
+  for (const auto& entry : g->d3dSlots) used += entry.second.isfImportBytes;
+  if (bytes > kIsfGpuImportBudget || used > kIsfGpuImportBudget - bytes) return false;
+  if (!sh.imported.empty() && !g->isfSampler) {
+    D3D11_SAMPLER_DESC info {};
+    info.Filter = D3D11_FILTER_MIN_MAG_LINEAR_MIP_POINT;
+    info.AddressU = info.AddressV = info.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
+    info.MaxAnisotropy = 1;
+    info.ComparisonFunc = D3D11_COMPARISON_NEVER;
+    info.MaxLOD = D3D11_FLOAT32_MAX;
+    if (FAILED(g->device->CreateSamplerState(&info, &g->isfSampler))) return false;
+  }
+  for (const auto& image : sh.imported) {
+    slot.isfImports.emplace_back();
+    auto& b = slot.isfImports.back();
+    D3D11_TEXTURE2D_DESC desc {};
+    desc.Width = static_cast<UINT>(image.width);
+    desc.Height = static_cast<UINT>(image.height);
+    desc.MipLevels = desc.ArraySize = 1;
+    desc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+    desc.SampleDesc.Count = 1;
+    desc.Usage = D3D11_USAGE_IMMUTABLE;
+    desc.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+    D3D11_SUBRESOURCE_DATA data {};
+    data.pSysMem = image.rgba.data();
+    data.SysMemPitch = static_cast<UINT>(image.width * 4);
+    if (FAILED(g->device->CreateTexture2D(&desc, &data, &b.tex)) ||
+        FAILED(g->device->CreateShaderResourceView(b.tex, nullptr, &b.srv))) {
+      dropD3dIsfImports(slot);
+      return false;
+    }
+    b.w = image.width;
+    b.h = image.height;
+  }
+  slot.isfImportId = sh.id;
+  slot.isfImportBytes = bytes;
+  return true;
+}
+
 SDL_Texture* d3d11Isf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
   if (!plan.shader || !plan.shader->ok()) return nullptr;
   IsfD3D& prog = d3d11IsfProgram(g, *plan.shader);
@@ -3543,12 +3790,27 @@ SDL_Texture* d3d11Isf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
   const int w = plan.width;
   const int h = plan.height;
   std::vector<std::uint8_t> fullBytes, deskBytes;
-  isf::packUniforms(*plan.shader, plan.isfValues, plan.isfTime, plan.isfDelta, plan.isfFrame, w, h, fullBytes);
+  isf::packUniforms(*plan.shader, plan.isfValues, plan.isfTime, plan.isfDelta, plan.isfFrame, w, h, plan.isfDate, fullBytes);
   if (plan.deskW >= 2 && plan.deskH >= 2) {
     isf::packUniforms(*plan.shader, plan.isfValues, plan.isfTime, plan.isfDelta, plan.isfFrame, plan.deskW,
-                      plan.deskH, deskBytes);
+                      plan.deskH, plan.isfDate, deskBytes);
   }
   D3DSlot& slot = g->d3dSlots[slotIndex];
+  const bool switching = slot.isfImportId != plan.shader->id;
+  if (!d3d11IsfImages(g, slot, *plan.shader)) {
+    if (switching) trimD3dIsfPrograms(g, plan.shader->id);
+    prog.problem = "Direct3D 11 could not upload an imported image (device or 256 MiB texture budget)";
+    return nullptr;
+  }
+  if (switching) trimD3dIsfPrograms(g, plan.shader->id);
+  prog.problem.clear();
+  std::array<ID3D11ShaderResourceView*, isf::kMaxImportedImages> images {};
+  std::array<ID3D11SamplerState*, isf::kMaxImportedImages> samplers {};
+  for (std::size_t i = 0; i < slot.isfImports.size(); ++i) {
+    images[i] = slot.isfImports[i].srv;
+    samplers[i] = g->isfSampler;
+  }
+  const UINT imageCount = static_cast<UINT>(slot.isfImports.size());
   if (!makeBuf(g->device, slot.buf[ALT], w, h)) return nullptr;
   SDL_Texture* display = ensureDisplay(g, slot, w, h);
   if (!display) return nullptr;
@@ -3566,6 +3828,10 @@ SDL_Texture* d3d11Isf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
     g->context->Unmap(prog.constants, 0);
     g->context->CSSetUnorderedAccessViews(0, 1, &uav, nullptr);
     g->context->CSSetConstantBuffers(0, 1, &prog.constants);
+    if (imageCount) {
+      g->context->CSSetShaderResources(0, imageCount, images.data());
+      g->context->CSSetSamplers(0, imageCount, samplers.data());
+    }
     g->context->CSSetShader(prog.shader, nullptr, 0);
     g->context->Dispatch(static_cast<UINT>((dw + 7) / 8), static_cast<UINT>((dh + 7) / 8), 1);
     return true;
@@ -3596,6 +3862,12 @@ SDL_Texture* d3d11Isf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
       slot.deskNext ^= 1;
     }
   }
+  if (imageCount) {
+    images.fill(nullptr);
+    samplers.fill(nullptr);
+    g->context->CSSetShaderResources(0, imageCount, images.data());
+    g->context->CSSetSamplers(0, imageCount, samplers.data());
+  }
   ID3D11UnorderedAccessView* none[1] = {};
   g->context->CSSetUnorderedAccessViews(0, 1, none, nullptr);
   g->context->CSSetShader(nullptr, nullptr, 0);
@@ -3622,6 +3894,7 @@ SDL_Texture* sdlSource(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
   const int h = plan.height;
   if (plan.kind == SourcePlan::NeonDrift && !g->pipelines[E_NEON]) return nullptr;   // its march did not build
   GpuEffects::SdlSlot& slot = g->sdlSlots[slotIndex];
+  forgetOpticalResult(slot);
   if (!slot.buf[ALT] || slot.bw[ALT] != w || slot.bh[ALT] != h) {
     if (slot.buf[ALT]) SDL_ReleaseGPUTexture(g->gpu, slot.buf[ALT]);
     SDL_GPUTextureCreateInfo info {};
@@ -3792,13 +4065,13 @@ SDL_Texture* sdlSource(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
   }
   // The desk's copy: the draw again, small, then downloaded behind a fence.
   bool desk = plan.deskW >= 2 && plan.deskH >= 2;
-  const int k = slot.deskNext;
+  reapRetiredDeskFences(g);
+  if (desk && (!slot.deskTex || slot.deskW != plan.deskW || slot.deskH != plan.deskH) &&
+      g->retiredDeskFences.size() + 2 > kMaxRetiredDeskFences) {
+    desk = false;  // never interrupt the program for a backed-up preview resize
+  }
   if (desk && (!slot.deskTex || slot.deskW != plan.deskW || slot.deskH != plan.deskH)) {
-    if (slot.deskTex) SDL_ReleaseGPUTexture(g->gpu, slot.deskTex);
-    for (auto*& d : slot.deskDown) {
-      if (d) SDL_ReleaseGPUTransferBuffer(g->gpu, d);
-      d = nullptr;
-    }
+    sdlReleaseDesk(g, slot);
     SDL_GPUTextureCreateInfo info {};
     info.type = SDL_GPU_TEXTURETYPE_2D;
     info.format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
@@ -3811,6 +4084,7 @@ SDL_Texture* sdlSource(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
     slot.deskW = slot.deskTex ? plan.deskW : 0;
     slot.deskH = slot.deskTex ? plan.deskH : 0;
   }
+  const int k = slot.deskNext;
   // A read-back still in flight in this buffer: skip the copy this frame.
   if (desk && slot.deskFence[k]) desk = false;
   if (desk && slot.deskTex && !slot.deskDown[k]) {
@@ -3864,12 +4138,15 @@ SDL_Texture* sdlSource(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
   if (trace) slot.lumiaMoment = plan.moment;
   return display;
 }
-// A shader cue's pipeline on SDL_GPU: MSL on Metal, SPIR-V on Vulkan. Direct3D
-// 12 would need DXIL, which is not made at run time (ISF v1 skips it).
-SDL_GPUComputePipeline* sdlIsfPipeline(GpuEffects* g, const isf::Shader& sh) {
-  auto found = g->isfPipes.find(sh.id);
-  if (found != g->isfPipes.end()) return found->second;
-  SDL_GPUComputePipeline*& slotPipe = g->isfPipes[sh.id];
+// MSL on Metal, SPIR-V on Vulkan, offline DXIL for the built-in Optical Lab.
+// Editable ISF has no runtime DXIL compiler.
+GpuEffects::IsfSdlProgram& sdlIsfPipeline(GpuEffects* g, const isf::Shader& sh) {
+  const auto [it, inserted] = g->isfPipes.try_emplace(sh.id);
+  auto& program = it->second;
+  program.used = ++g->isfProgramUse;
+  if (!inserted) return program;
+  trimSdlIsfPrograms(g, sh.id);
+  auto& slotPipe = program.pipeline;
   const SDL_GPUShaderFormat formats = SDL_GetGPUShaderFormats(g->gpu);
   SDL_GPUComputePipelineCreateInfo info {};
   if ((formats & SDL_GPU_SHADERFORMAT_MSL) != 0) {
@@ -3882,12 +4159,17 @@ SDL_GPUComputePipeline* sdlIsfPipeline(GpuEffects* g, const isf::Shader& sh) {
     info.code = reinterpret_cast<const Uint8*>(sh.spirv.data());
     info.code_size = sh.spirv.size() * sizeof(std::uint32_t);
     info.entrypoint = "main";
+  } else if ((formats & SDL_GPU_SHADERFORMAT_DXIL) != 0 && !sh.dxil.empty()) {
+    info.format = SDL_GPU_SHADERFORMAT_DXIL;
+    info.code = sh.dxil.data();
+    info.code_size = sh.dxil.size();
+    info.entrypoint = "main";
   } else {
-    g->isfProblems[sh.id] =
+    program.problem =
       "this graphics device (Direct3D 12) needs DXIL, which shaders do not make yet: use a Direct3D 11 output";
-    return slotPipe;
+    return program;
   }
-  info.num_samplers = 0;
+  info.num_samplers = static_cast<Uint32>(sh.imported.size());
   info.num_readwrite_storage_textures = 1;
   info.num_uniform_buffers = 1;
   info.threadcount_x = 8;
@@ -3895,25 +4177,129 @@ SDL_GPUComputePipeline* sdlIsfPipeline(GpuEffects* g, const isf::Shader& sh) {
   info.threadcount_z = 1;
   slotPipe = SDL_CreateGPUComputePipeline(g->gpu, &info);
   if (!slotPipe) {
-    g->isfProblems[sh.id] = std::string("the graphics device would not build it: ") + SDL_GetError();
-    std::cerr << "gpu-isf: " << sh.path << ": " << g->isfProblems[sh.id] << std::endl;
+    program.problem = std::string("the graphics device would not build it: ") + SDL_GetError();
+    std::cerr << "gpu-isf: " << sh.path << ": " << program.problem << std::endl;
   }
-  return slotPipe;
+  return program;
+}
+
+bool sdlIsfImages(GpuEffects* g, GpuEffects::SdlSlot& slot, const isf::Shader& sh) {
+  if (slot.isfImportId == sh.id && slot.isfImports.size() == sh.imported.size()) return true;
+  dropSdlIsfImports(g, slot);
+  const std::size_t bytes = isfImageBytes(sh);
+  std::size_t used = 0;
+  for (const auto& entry : g->sdlSlots) used += entry.second.isfImportBytes;
+  if (bytes > kIsfGpuImportBudget || used > kIsfGpuImportBudget - bytes) return false;
+  if (sh.imported.empty()) { slot.isfImportId = sh.id; return true; }
+  if (!g->isfSampler) {
+    SDL_GPUSamplerCreateInfo info {};
+    info.min_filter = info.mag_filter = SDL_GPU_FILTER_LINEAR;
+    info.mipmap_mode = SDL_GPU_SAMPLERMIPMAPMODE_NEAREST;
+    info.address_mode_u = info.address_mode_v = info.address_mode_w = SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE;
+    g->isfSampler = SDL_CreateGPUSampler(g->gpu, &info);
+    if (!g->isfSampler) return false;
+  }
+  std::vector<SDL_GPUTransferBuffer*> uploads;
+  const auto finish = [&](bool success) {
+    for (auto* upload : uploads) {
+      if (upload) SDL_ReleaseGPUTransferBuffer(g->gpu, upload);
+    }
+    if (success) {
+      slot.isfImportId = sh.id;
+      slot.isfImportBytes = bytes;
+    } else {
+      dropSdlIsfImports(g, slot);
+    }
+    return success;
+  };
+  for (const auto& image : sh.imported) {
+    SDL_GPUTextureCreateInfo texture {};
+    texture.type = SDL_GPU_TEXTURETYPE_2D;
+    texture.format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
+    texture.usage = SDL_GPU_TEXTUREUSAGE_SAMPLER;
+    texture.width = static_cast<Uint32>(image.width);
+    texture.height = static_cast<Uint32>(image.height);
+    texture.layer_count_or_depth = texture.num_levels = 1;
+    slot.isfImports.push_back(SDL_CreateGPUTexture(g->gpu, &texture));
+    if (!slot.isfImports.back()) return finish(false);
+    SDL_GPUTransferBufferCreateInfo info {};
+    info.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
+    info.size = static_cast<Uint32>(image.rgba.size());
+    uploads.push_back(SDL_CreateGPUTransferBuffer(g->gpu, &info));
+    if (!uploads.back()) return finish(false);
+    void* mapped = SDL_MapGPUTransferBuffer(g->gpu, uploads.back(), false);
+    if (!mapped) return finish(false);
+    std::memcpy(mapped, image.rgba.data(), image.rgba.size());
+    SDL_UnmapGPUTransferBuffer(g->gpu, uploads.back());
+  }
+  SDL_GPUCommandBuffer* cmd = SDL_AcquireGPUCommandBuffer(g->gpu);
+  if (!cmd) return finish(false);
+  SDL_GPUCopyPass* copy = SDL_BeginGPUCopyPass(cmd);
+  if (!copy) { SDL_CancelGPUCommandBuffer(cmd); return finish(false); }
+  for (std::size_t i = 0; i < sh.imported.size(); ++i) {
+    const auto& image = sh.imported[i];
+    SDL_GPUTextureTransferInfo from {uploads[i], 0, static_cast<Uint32>(image.width), static_cast<Uint32>(image.height)};
+    SDL_GPUTextureRegion to {};
+    to.texture = slot.isfImports[i];
+    to.w = static_cast<Uint32>(image.width);
+    to.h = static_cast<Uint32>(image.height);
+    to.d = 1;
+    SDL_UploadToGPUTexture(copy, &from, &to, false);
+  }
+  SDL_EndGPUCopyPass(copy);
+  return finish(SDL_SubmitGPUCommandBuffer(cmd));
 }
 
 SDL_Texture* sdlIsf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
   if (!plan.shader || !plan.shader->ok()) return nullptr;
-  SDL_GPUComputePipeline* pipe = sdlIsfPipeline(g, *plan.shader);
-  if (!pipe) return nullptr;
+  auto& prog = sdlIsfPipeline(g, *plan.shader);
+  if (!prog.pipeline) return nullptr;
   const int w = plan.width;
   const int h = plan.height;
   std::vector<std::uint8_t> fullBytes, deskBytes;
-  isf::packUniforms(*plan.shader, plan.isfValues, plan.isfTime, plan.isfDelta, plan.isfFrame, w, h, fullBytes);
+  isf::packUniforms(*plan.shader, plan.isfValues, plan.isfTime, plan.isfDelta, plan.isfFrame, w, h, plan.isfDate, fullBytes);
   if (plan.deskW >= 2 && plan.deskH >= 2) {
     isf::packUniforms(*plan.shader, plan.isfValues, plan.isfTime, plan.isfDelta, plan.isfFrame, plan.deskW,
-                      plan.deskH, deskBytes);
+                      plan.deskH, plan.isfDate, deskBytes);
   }
   GpuEffects::SdlSlot& slot = g->sdlSlots[slotIndex];
+  const bool optical = plan.shader->id == deckboy::optical::gpuShaderId;
+  if (optical) {
+    reapOpticalFences(g);
+    if (g->opticalInFlight.size() >= kOpticalMaxInFlight) {
+      ++g->opticalStats.dropped;
+      if (!g->opticalBacklogged) {
+        g->opticalBacklogged = true;
+        const auto now = std::chrono::steady_clock::now();
+        if (g->opticalStats.dropped == 1 || now - g->opticalLastLog >= std::chrono::seconds(1)) {
+          g->opticalLastLog = now;
+          std::cerr << "gpu-optical: bounded queue full; dropping a procedural moment (submitted="
+                    << g->opticalStats.submitted << " dropped=" << g->opticalStats.dropped << ")\n";
+        }
+      }
+      slot.opticalRetryGeneration = plan.opticalGeneration;
+      slot.opticalRetryMoment = plan.moment;
+      // Reuse only a valid image from the very same TAKE/seek generation and
+      // raster. A new cue must fall back to its own CPU preview, not old pixels.
+      if (plan.opticalGeneration != 0 && slot.opticalGeneration == plan.opticalGeneration &&
+          slot.opticalMoment != 0 && slot.display && slot.w == w && slot.h == h) return slot.display;
+      return nullptr;
+    }
+    slot.opticalRetryGeneration = slot.opticalRetryMoment = 0;
+    if (slot.opticalGeneration != plan.opticalGeneration || slot.w != w || slot.h != h)
+      forgetOpticalResult(slot);
+  } else forgetOpticalResult(slot);
+  const bool switching = slot.isfImportId != plan.shader->id;
+  if (!sdlIsfImages(g, slot, *plan.shader)) {
+    if (switching) trimSdlIsfPrograms(g, plan.shader->id);
+    prog.problem = std::string("could not upload an imported image (device or 256 MiB texture budget): ") + SDL_GetError();
+    return nullptr;
+  }
+  if (switching) trimSdlIsfPrograms(g, plan.shader->id);
+  prog.problem.clear();
+  std::array<SDL_GPUTextureSamplerBinding, isf::kMaxImportedImages> images {};
+  for (std::size_t i = 0; i < slot.isfImports.size(); ++i) images[i] = {slot.isfImports[i], g->isfSampler};
+  const Uint32 imageCount = static_cast<Uint32>(slot.isfImports.size());
   auto makeTex = [&](int tw, int th) {
     SDL_GPUTextureCreateInfo info {};
     info.type = SDL_GPU_TEXTURETYPE_2D;
@@ -3944,24 +4330,26 @@ SDL_Texture* sdlIsf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
     out.texture = target;
     out.cycle = false;
     SDL_GPUComputePass* cp = SDL_BeginGPUComputePass(cmd, &out, 1, nullptr, 0);
-    SDL_BindGPUComputePipeline(cp, pipe);
+    SDL_BindGPUComputePipeline(cp, prog.pipeline);
+    if (imageCount) SDL_BindGPUComputeSamplers(cp, 0, images.data(), imageCount);
     SDL_PushGPUComputeUniformData(cmd, 0, bytes.data(), static_cast<Uint32>(bytes.size()));
     SDL_DispatchGPUCompute(cp, static_cast<Uint32>((dw + 7) / 8), static_cast<Uint32>((dh + 7) / 8), 1);
     SDL_EndGPUComputePass(cp);
   };
   pass(slot.buf[ALT], w, h, fullBytes);
   bool desk = plan.deskW >= 2 && plan.deskH >= 2 && !deskBytes.empty();
-  const int k = slot.deskNext;
+  reapRetiredDeskFences(g);
+  if (desk && (!slot.deskTex || slot.deskW != plan.deskW || slot.deskH != plan.deskH) &&
+      g->retiredDeskFences.size() + 2 > kMaxRetiredDeskFences) {
+    desk = false;  // never interrupt the program for a backed-up preview resize
+  }
   if (desk && (!slot.deskTex || slot.deskW != plan.deskW || slot.deskH != plan.deskH)) {
-    if (slot.deskTex) SDL_ReleaseGPUTexture(g->gpu, slot.deskTex);
-    for (auto*& d : slot.deskDown) {
-      if (d) SDL_ReleaseGPUTransferBuffer(g->gpu, d);
-      d = nullptr;
-    }
+    sdlReleaseDesk(g, slot);
     slot.deskTex = makeTex(plan.deskW, plan.deskH);
     slot.deskW = slot.deskTex ? plan.deskW : 0;
     slot.deskH = slot.deskTex ? plan.deskH : 0;
   }
+  const int k = slot.deskNext;
   if (desk && slot.deskFence[k]) desk = false;   // a read-back still in flight here
   if (desk && slot.deskTex && !slot.deskDown[k]) {
     SDL_GPUTransferBufferCreateInfo info {};
@@ -3988,12 +4376,26 @@ SDL_Texture* sdlIsf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
     SDL_DownloadFromGPUTexture(copy, &region, &into);
   }
   SDL_EndGPUCopyPass(copy);
-  if (desk) {
+  if (desk || optical) {
     SDL_GPUFence* fence = SDL_SubmitGPUCommandBufferAndAcquireFence(cmd);
     if (!fence) return nullptr;
-    slot.deskFence[k] = fence;
-    slot.deskMoment[k] = plan.moment;
-    slot.deskNext ^= 1;
+    if (optical) {
+      auto owned = std::shared_ptr<SDL_GPUFence>(fence, [device=g->gpu](SDL_GPUFence* f) {
+        SDL_ReleaseGPUFence(device, f);
+      });
+      g->opticalInFlight.push_back(owned);
+      ++g->opticalStats.submitted;
+      g->opticalStats.peakInFlight = std::max(g->opticalStats.peakInFlight,
+          static_cast<unsigned>(g->opticalInFlight.size()));
+      slot.opticalGeneration = plan.opticalGeneration;
+      slot.opticalMoment = plan.moment;
+      if (desk) slot.opticalDeskFence[k] = std::move(owned);
+    }
+    if (desk) {
+      slot.deskFence[k] = fence;
+      slot.deskMoment[k] = plan.moment;
+      slot.deskNext ^= 1;
+    }
   } else if (!SDL_SubmitGPUCommandBuffer(cmd)) {
     return nullptr;
   }
@@ -4019,6 +4421,34 @@ bool gpuEffectsRunIsf(const GpuEffects* g, std::string* why) {
   return false;
 }
 
+bool gpuEffectsRunPrecompiledShader(const GpuEffects* g, const isf::Shader& sh, std::string* why) {
+  if (!g || !sh.ok()) return false;
+#ifdef _WIN32
+  if (g->device && !sh.hlsl.empty()) {
+    if (sh.id != deckboy::optical::gpuShaderId) return true;
+    if (!opticalDx11Ready.load(std::memory_order_acquire)) {
+      if (why) *why = "the optical Direct3D 11 bytecode is preparing";
+      return false;
+    }
+    if (opticalDx11Code.empty()) {
+      if (why) *why = opticalDx11Problem;
+      return false;
+    }
+    return true;
+  }
+#endif
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+  if (g->gpu) {
+    const auto formats = SDL_GetGPUShaderFormats(g->gpu);
+    if (((formats & SDL_GPU_SHADERFORMAT_MSL) != 0 && !sh.msl.empty()) ||
+        ((formats & SDL_GPU_SHADERFORMAT_SPIRV) != 0 && !sh.spirv.empty()) ||
+        ((formats & SDL_GPU_SHADERFORMAT_DXIL) != 0 && !sh.dxil.empty())) return true;
+  }
+#endif
+  if (why) *why = "this output has no supported precompiled shader format";
+  return false;
+}
+
 std::string gpuIsfProblem(const GpuEffects* g, const isf::Shader& sh) {
   if (!g) return {};
 #ifdef _WIN32
@@ -4029,8 +4459,8 @@ std::string gpuIsfProblem(const GpuEffects* g, const isf::Shader& sh) {
 #endif
 #if SDL_VERSION_ATLEAST(3, 4, 0)
   if (g->gpu) {
-    auto it = g->isfProblems.find(sh.id);
-    return it == g->isfProblems.end() ? std::string() : it->second;
+    auto it = g->isfPipes.find(sh.id);
+    return it == g->isfPipes.end() ? std::string() : it->second.problem;
   }
 #endif
   return {};
@@ -4063,7 +4493,9 @@ bool readGpuSourceDesk(GpuEffects* g, int slotIndex, std::vector<std::uint8_t>& 
       }
       g->context->Unmap(slot.deskStaging[k], 0);
       moment = slot.deskMoment[k];
-      slot.deskBusy[0] = slot.deskBusy[1] = false;   // the older one is stale now
+      slot.deskBusy[k] = false;
+      if (k == (slot.deskNext ^ 1)) slot.deskBusy[slot.deskNext] = false;
+      // If the older copy completed first, keep the newer pending copy alive.
       return true;
     }
     return false;
@@ -4076,9 +4508,14 @@ bool readGpuSourceDesk(GpuEffects* g, int slotIndex, std::vector<std::uint8_t>& 
     GpuEffects::SdlSlot& slot = it->second;
     bool got = false;
     for (const int k : {slot.deskNext, slot.deskNext ^ 1}) {   // oldest first; the newer wins
-      if (!slot.deskFence[k] || !SDL_QueryGPUFence(g->gpu, slot.deskFence[k])) continue;
-      SDL_ReleaseGPUFence(g->gpu, slot.deskFence[k]);
+      if (!reclaimSignaledGpuFence(g, slot.deskFence[k])) continue;
+      // The query+cleanup above completed this transfer. Retire ownership only
+      // after SDL has reclaimed the command that refers to the fence.
+      if (slot.opticalDeskFence[k]) slot.opticalDeskFence[k].reset();
+      else SDL_ReleaseGPUFence(g->gpu, slot.deskFence[k]);
       slot.deskFence[k] = nullptr;
+      // Defensive: a retired preview must never map a released transfer.
+      if (!slot.deskDown[k] || slot.deskW <= 0 || slot.deskH <= 0) continue;
       const void* mapped = SDL_MapGPUTransferBuffer(g->gpu, slot.deskDown[k], false);
       if (!mapped) continue;
       w = slot.deskW;
@@ -4314,8 +4751,43 @@ SDL_Texture* drawTrackerOnCard(GpuEffects* g, int slot, const SourcePlan& plan) 
 }
 }  // namespace
 
+bool gpuOpticalSourceCanRetry(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+  if (g && g->gpu && plan.shader && plan.shader->id == deckboy::optical::gpuShaderId) {
+    const auto it = g->sdlSlots.find(slotIndex);
+    if (it == g->sdlSlots.end()) return false;
+    const auto& slot = it->second;
+    if (slot.opticalRetryMoment == 0 || slot.opticalRetryMoment != plan.moment || slot.opticalRetryGeneration != plan.opticalGeneration)
+      return false;
+    reapOpticalFences(g);
+    return g->opticalInFlight.size() < kOpticalMaxInFlight;
+  }
+#else
+  (void)g; (void)slotIndex; (void)plan;
+#endif
+  return false;
+}
+OpticalGpuStats gpuOpticalSourceStats(GpuEffects* g) {
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+  if (g && g->gpu) {
+    reapOpticalFences(g);
+    auto stats = g->opticalStats;
+    stats.bounded = true;
+    stats.inFlight = static_cast<unsigned>(g->opticalInFlight.size());
+    return stats;
+  }
+#else
+  (void)g;
+#endif
+  return {};
+}
+
 SDL_Texture* runGpuSource(GpuEffects* g, int slot, const SourcePlan& plan) {
+  if (plan.kind != SourcePlan::Isf) dropIsfSlot(g, slot);
   if (g && plan.kind == SourcePlan::Tracker && plan.width >= 2 && plan.height >= 2) {
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+    if (auto it = g->sdlSlots.find(slot); it != g->sdlSlots.end()) forgetOpticalResult(it->second);
+#endif
     return drawTrackerOnCard(g, slot, plan);
   }
   dropTrackerSlot(g, slot);
@@ -4589,6 +5061,7 @@ bool moveGpuEffectsSlot(GpuEffects* g, int from, int to) {
 
 void releaseGpuEffectsSlot(GpuEffects* g, int slot) {
   if (!g) return;
+  dropIsfSlot(g, slot);
   if (auto it = g->trackerTargets.find(slot); it != g->trackerTargets.end()) {
     if (it->second) SDL_DestroyTexture(it->second);
     g->trackerTargets.erase(it);
@@ -4622,6 +5095,7 @@ void releaseGpuEffectsSlot(GpuEffects* g, int slot) {
 }
 
 void warmGpuEffectsShaders() {
+  deckboy::optical::warmGpuShader();
 #ifdef _WIN32
   // Everything but the Tunneller: the outputs wait for these. Its eight are
   // compiled only when a Tunneller first asks for the card (gpuSutekhReady):
@@ -4629,6 +5103,7 @@ void warmGpuEffectsShaders() {
   // first seconds and a dissolve taken then stalled (check_output_edges).
   for (int e = 0; e < kSutekhFirst; ++e) d3d11Bytecode(kEntryNames[e]);
   gCodeWarmComplete.store(true, std::memory_order_release);
+  if (const auto optical = deckboy::optical::readyGpuShader()) warmOpticalDx11(*optical);
 #endif
 }
 

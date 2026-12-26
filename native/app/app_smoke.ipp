@@ -6108,6 +6108,54 @@
           expect(sh->ok() && !sh->description.empty(), "shader " + name + " says what it is");
         }
         expect(shipped >= 4, "Deckboy ships at least four shaders");
+        auto toy = isfns::parseShader(
+          "void mainImage(out vec4 col, in vec2 pos) { col = vec4(pos / iResolution.xy, iTime, 1.0); }\n",
+          "image.frag");
+        const bool toyOk = isfns::compileShader(*toy);
+        expect(toyOk && !toy->spirv.empty() && toy->hlsl.find("RWTexture2D") != std::string::npos &&
+               toy->msl.find("kernel") != std::string::npos,
+               "standalone Shadertoy Image cross-compiles" + (toyOk ? "" : ": " + toy->problem));
+        auto unsupportedToy = isfns::parseShader(
+          "void mainImage(out vec4 col, in vec2 pos) { col = texture(iChannel0, pos / iResolution.xy); }\n",
+          "channel.frag");
+        expect(!isfns::compileShader(*unsupportedToy) && !unsupportedToy->problem.empty(),
+               "a Shadertoy channel texture is not silently replaced");
+        auto imageBindings = isfns::parseShader(
+          "/*{ \"IMPORTED\": { \"plate\": { \"PATH\": \"plate.png\" }, \"sentinel\": { \"PATH\": \"sentinel.png\" } } }*/\n"
+          "void main() { gl_FragColor = IMG_THIS_NORM_PIXEL(plate) + IMG_THIS_NORM_PIXEL(sentinel); }\n", "bindings.fs");
+        const bool bindingsOk = isfns::compileShader(*imageBindings);
+        expect(bindingsOk && imageBindings->hlsl.find("plate : register(t0)") != std::string::npos &&
+               imageBindings->hlsl.find("sentinel : register(t1)") != std::string::npos &&
+               imageBindings->msl.find("plate [[texture(0)]]") != std::string::npos &&
+               imageBindings->msl.find("sentinel [[texture(1)]]") != std::string::npos &&
+               imageBindings->msl.find("isf_out [[texture(2)]]") != std::string::npos,
+               "two imported sampler bindings and the storage output cross-compile in SDL slot order");
+        auto rogueResource = isfns::parseShader(
+          "/*{}*/\nlayout(set=0,binding=0) uniform sampler2D rogue;\n"
+          "void main() { gl_FragColor = textureLod(rogue, vec2(0.5), 0.0); }\n", "rogue.fs");
+        expect(!isfns::compileShader(*rogueResource) && !rogueResource->problem.empty(),
+               "unbound extra shader resources are refused");
+        // The same loaded shader on two independent engines, with a redraw
+        // before the next time and an explicit re-take. Test the actual source
+        // plan, not just the clock helper.
+        Cue clockCue;
+        clockCue.kind = CueKind::Pattern;
+        clockCue.id = "shader-clock-smoke";
+        clockCue.path = isfns::cuePathFor((shippedShaderFolder() / "deckboy_plasma.fs").string());
+        isfns::FrameClock firstClock, secondClock;
+        deckboy::gpu::SourcePlan firstPlan, nextPlan, redrawPlan, otherPlan, resetPlan;
+        const bool clockPlanned =
+          MediaEngine::planGpuSource(clockCue, 10.0, 1920, 1080, firstPlan, &firstClock) &&
+          MediaEngine::planGpuSource(clockCue, 10.25, 1920, 1080, nextPlan, &firstClock) &&
+          MediaEngine::planGpuSource(clockCue, 10.25, 640, 360, redrawPlan, &firstClock) &&
+          MediaEngine::planGpuSource(clockCue, 10.25, 1920, 1080, otherPlan, &secondClock);
+        firstClock.reset();
+        const bool clockRetaken = MediaEngine::planGpuSource(clockCue, 11.0, 1920, 1080, resetPlan, &firstClock);
+        expect(clockPlanned && clockRetaken && firstPlan.isfTime == 10.0 && firstPlan.isfFrame == 0 &&
+               nextPlan.isfFrame == 1 && nextPlan.isfDelta == 0.25 && redrawPlan.isfFrame == nextPlan.isfFrame &&
+               redrawPlan.isfDelta == nextPlan.isfDelta && redrawPlan.isfDate == nextPlan.isfDate &&
+               otherPlan.isfFrame == 0 && resetPlan.isfFrame == 0,
+               "shader source plans pin frame/date across redraws and independent activations");
         const auto image = isfns::parseShader(
           "/*{ \"INPUTS\": [ { \"NAME\": \"inputImage\", \"TYPE\": \"image\" } ] }*/\nvoid main() { gl_FragColor = IMG_THIS_PIXEL(inputImage); }\n",
           "image.fs");
@@ -6130,7 +6178,7 @@
         std::vector<float> values;
         isfns::defaultsFor(*solid, values);
         std::vector<std::uint8_t> block;
-        isfns::packUniforms(*solid, values, 1.5, 0.016, 7, 640, 360, block);
+        isfns::packUniforms(*solid, values, 1.5, 0.016, 7, 640, 360, isfns::Date {2026, 12, 25, 0}, block);
         float timeBack = 0.0f;
         std::memcpy(&timeBack, block.data(), 4);
         std::int32_t onBack = 0;

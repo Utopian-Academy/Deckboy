@@ -7066,3 +7066,6 @@ That is not NDI's library ({1}).	これは NDI のライブラリではありま
 NDI could not make the sender	NDI が送信側を作れませんでした
 NDI ON PROGRAM	NDI オンエア
 unknown	不明
+Seed	乱数シード
+Thickness	膜厚
+Wavelength	波長

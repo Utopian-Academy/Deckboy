@@ -1095,6 +1095,9 @@
       deckboy::gpu::destroyGpuEffects(runtime.gpuEffects);
       runtime.gpuEffects = nullptr;
       runtime.gpuEffectsTried = false;
+      runtime.opticalQueueBounded = false;
+      runtime.opticalGpuSubmitted = runtime.opticalGpuDropped = 0;
+      runtime.opticalGpuInFlight = runtime.opticalGpuPeak = 0;
       runtime.layerGpuFxTextures.clear();
       runtime.layerGpuLooks.clear();
       for (auto& [kept, texture] : runtime.heldGpuLookTextures) {

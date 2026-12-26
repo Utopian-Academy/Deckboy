@@ -45,7 +45,9 @@
     for (const dbfs::path& folder : {shippedShaderFolder(), userShaderFolder()}) {
       std::error_code ec;
       for (dbfs::directory_iterator it(folder, ec), end; !ec && it != end; it.increment(ec)) {
-        if (!it->is_regular_file(ec) || it->path().extension() != ".fs") continue;
+        if (!it->is_regular_file(ec)) continue;
+        const std::string ext = toLower(it->path().extension().string());
+        if (ext != ".fs" && ext != ".frag" && ext != ".glsl") continue;
         out.push_back({it->path().stem().string(), it->path().string()});
       }
     }
@@ -74,6 +76,7 @@
   bool loadShaderFile(const std::string& file) {
     std::error_code ec;
     if (!dbfs::is_regular_file(dbfs::u8path(file), ec)) return false;
+    deckboy::isf::forgetShader(file);   // explicit LOAD refreshes this file's imported assets, too
     Cue* cue = selectedCueMutable();
     if (cue && isShaderCue(*cue)) {
       // A name the cue got from its old file follows the new one; a name
@@ -92,7 +95,7 @@
 
   void chooseShaderFile() {
     static const std::vector<SDL_DialogFileFilter> kFilters = {
-      {"ISF shaders", "fs;vs;frag"},
+      {"ISF shaders", "fs;vs;frag;glsl"},
       {"All files", "*"},
     };
     showOpenFileDialog(kFilters, /*allowMany=*/false, [this](std::vector<std::string> files) {
@@ -110,7 +113,7 @@
     const Cue* cue = selectedCueMutable();
     if (!cue || !isShaderCue(*cue)) return;
     const std::string file = deckboy::isf::pathFromCuePath(cue->path);
-    deckboy::isf::forgetShaders();   // the next look reads what the editor saved
+    deckboy::isf::forgetShader(file);   // only this shader is reloaded
     if (!deckboy::platform::openExternalUrl(file)) deckboy::platform::revealFileInFileManager(file);
   }
 

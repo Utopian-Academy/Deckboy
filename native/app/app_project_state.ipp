@@ -640,6 +640,11 @@
                                  ? runtimeForOutput(outputIndex)->presentsMissed : 0)
              << " switch_missed=" << (runtimeForOutput(outputIndex)
                                         ? runtimeForOutput(outputIndex)->presentsInSwitch : 0)
+             << " optical_queue_guard=" << (runtimeForOutput(outputIndex) && runtimeForOutput(outputIndex)->opticalQueueBounded ? "on" : "off")
+             << " optical_submitted=" << (runtimeForOutput(outputIndex) ? runtimeForOutput(outputIndex)->opticalGpuSubmitted : 0)
+             << " optical_dropped=" << (runtimeForOutput(outputIndex) ? runtimeForOutput(outputIndex)->opticalGpuDropped : 0)
+             << " optical_in_flight=" << (runtimeForOutput(outputIndex) ? runtimeForOutput(outputIndex)->opticalGpuInFlight : 0)
+             << " optical_peak=" << (runtimeForOutput(outputIndex) ? runtimeForOutput(outputIndex)->opticalGpuPeak : 0)
              << " target_hz=" << (runtimeForOutput(outputIndex)
                                     ? runtimeForOutput(outputIndex)->presentTargetHz : 0.0)
              << " worst_gap_ms=" << static_cast<int>(std::lround(runtimeForOutput(outputIndex)
@@ -929,6 +934,11 @@
              << "\"fullscreen\":" << (outputWindowIsFullscreen(outputIndex) ? "true" : "false") << ","
              << "\"outputFps\":" << outputFps << ","
              << "\"streamFps\":" << streamFps << ","
+             << "\"opticalQueueGuard\":" << (runtime && runtime->opticalQueueBounded ? "true" : "false") << ","
+             << "\"opticalGpuSubmitted\":" << (runtime ? runtime->opticalGpuSubmitted : 0) << ","
+             << "\"opticalGpuDropped\":" << (runtime ? runtime->opticalGpuDropped : 0) << ","
+             << "\"opticalGpuInFlight\":" << (runtime ? runtime->opticalGpuInFlight : 0) << ","
+             << "\"opticalGpuPeak\":" << (runtime ? runtime->opticalGpuPeak : 0) << ","
              << "\"backendRoute\":\"" << escapeJson(backendRoute) << "\""
              << "}";
     }
@@ -4054,6 +4064,11 @@
             << '|' << il.size << '|' << il.count << '|' << il.edge << '|' << il.speed << '|' << il.centreX
             << '|' << il.centreY << '|' << il.tone << '|' << il.hue1 << '|' << il.hue2 << '|'
             << serializeMoireInks(il.themeInks) << '|' << serializeGeometryLfos(il.lfo);
+      } else if (type == "optical-lab") {
+        const auto s = deckboy::optical::normalized(cue.opticalLab);
+        key << '|' << s.mode << '|' << s.motion << '|' << s.seed << '|' << s.period
+            << '|' << s.density << '|' << s.thickness << '|' << s.wavelength
+            << '|' << s.angle << '|' << s.brightness;
       } else if (type == "lumia") {
         const LumiaSettings& l = cue.lumia;
         key << '|' << l.palette << '|' << l.mode << '|' << l.topBottom << '|' << l.listens << '|'

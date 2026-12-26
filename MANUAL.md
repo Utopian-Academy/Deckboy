@@ -4465,6 +4465,39 @@ inspector says "made by Deckboy" in place of a pattern picker.
   Lumia is drawn on the graphics card when every output can draw it there;
   the desk's preview then shows a smaller copy of the same picture. A grade,
   a key or an effect on the cue keeps it on the CPU.
+- **Optical Laboratory (experimental)** — a procedural light source under
+  SOURCE > MADE BY DECKBOY. **Mode** 0 simulates a soap film with coloured
+  reflection, 1 two coherent beams producing monochromatic interference fringes,
+  and 2 a birefringent sample between polarizers. **Direction** 0 plays forward,
+  1 reverses, 2 goes there and back within one **Period** (seconds). **Seed**
+  chooses a repeatable arrangement; density changes fringe/field detail,
+  thickness and wavelength are in nm, angle is in degrees, brightness is
+  percent. Thickness applies to modes 0 and 2, wavelength to mode 1, angle to
+  modes 1 and 2. PLAY/PAUSE and seek use cue time; a given setting, seed and
+  time always samples the same field. The cue can hold indefinitely or have
+  a normal still duration. A zero brightness frame is opaque black.
+
+  The built-in shader ships precompiled SPIR-V and DXIL plus generated HLSL
+  and MSL, running the same native single-pass GPU source path on Direct3D 11,
+  Direct3D 12, Vulkan and Metal. It needs no run-time ISF compiler, draws at
+  the output's raster and follows its chosen refresh; this is not a measured
+  frame-rate guarantee. A GPU path that is unavailable or incompatible with
+  the cue's grade, key, effect or audio-picture chain falls
+  back to the CPU preview: at most 480 pixels on its longest edge and nine
+  updates a second. Offline file rendering uses that reference too. Program
+  raster stays on the card when supported; only the small desk preview is read
+  back, asynchronously and no more than nine times a second. The native
+  pipeline is cached at device initialization, and Direct3D 11 bytecode is
+  prepared on the startup worker. SDL GPU optical submissions are bounded to
+  eight per output device: if the card falls behind, the source drops a
+  procedural moment, never displays a previous TAKE/seek generation, and
+  retries when the queue recovers. STATUS reports optical submissions,
+  drops, current in-flight and peak; the guard is explicitly off on the
+  Direct3D 11 route. Line the cue up before taking it on air.
+  The colour bands approximate visible spectral response rather than calibrated
+  photometry. No video/audio modulation or polarized input model yet. The
+  shader has been cross-compiled, but validate colour agreement and sustained
+  playback on real displays before using it on air.
 - **Surf** — the sea from the side. Sets of waves roll in, stand up over the
   shallows and break into white water on the sand. Each Surf starts on a beach
   of its own; **NEW BEACH** makes another. Its numbers are **wave height**,

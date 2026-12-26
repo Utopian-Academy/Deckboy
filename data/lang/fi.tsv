@@ -7059,3 +7059,6 @@ That is not NDI's library ({1}).	Tämä ei ole NDI:n kirjasto ({1}).
 NDI could not make the sender	NDI ei voinut luoda lähetintä
 NDI ON PROGRAM	NDI LÄHETYKSESSÄ
 unknown	tuntematon
+Seed	Satunnaissiemen
+Thickness	Paksuus
+Wavelength	Aallonpituus

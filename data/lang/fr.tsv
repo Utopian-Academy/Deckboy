@@ -6977,3 +6977,6 @@ That is not NDI's library ({1}).	Ce n'est pas la bibliothèque de NDI ({1}).
 NDI could not make the sender	NDI n'a pas pu créer l'émetteur
 NDI ON PROGRAM	NDI À L'ANTENNE
 unknown	inconnu
+Seed	Graine aléatoire
+Thickness	Épaisseur
+Wavelength	Longueur d’onde

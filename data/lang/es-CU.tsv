@@ -7014,3 +7014,6 @@ That is not NDI's library ({1}).	Esa no es la biblioteca de NDI ({1}).
 NDI could not make the sender	NDI no pudo crear el emisor
 NDI ON PROGRAM	NDI EN EL AIRE
 unknown	desconocido
+Seed	Semilla aleatoria
+Thickness	Grosor
+Wavelength	Longitud de onda

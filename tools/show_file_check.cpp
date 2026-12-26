@@ -86,6 +86,10 @@ int main(int argc, char** argv) {
     }
     // OBJECT AUDIO: one cue placed in the room (its own line after the cue),
     // and the speakers: a pair placed, one channel placed, one not.
+    // A keyed optical record must round-trip without shifting existing fields.
+    auto& opticalCue = project.decks[1].cues[1];
+    opticalCue.path = "pattern://optical-lab";
+    opticalCue.opticalLab = {2, 1, 54321u, 17.0, 66.0, 875.0, 600.0, 35.0, 72.0};
     project.decks[1].cues[0].audioObject = {true, 0.25f, -0.5f, 0.375f};
     {
       NamedAudioOutput foh;
@@ -149,6 +153,13 @@ int main(int argc, char** argv) {
       std::cout << "Pro Player: escaped metadata round trip and 3-field legacy tail pass\n";
     }
     require(loaded.title == project.title && loaded.decks.size() == 2, "title/decks preserved");
+    const auto optical = loaded.decks[1].cues[1].opticalLab;
+    require(optical.mode == 2 && optical.motion == 1 && optical.seed == 54321u &&
+            optical.period == 17.0 && optical.density == 66.0 && optical.thickness == 875.0 &&
+            optical.wavelength == 600.0 && optical.angle == 35.0 && optical.brightness == 72.0,
+            "optical settings round-trip");
+    require(loaded.decks[0].cues[1].opticalLab.seed == 1u,
+            "optical settings do not leak to another cue");
     {
       const Cue::AudioObject want {true, 0.25f, -0.5f, 0.375f};
       require(loaded.decks[1].cues[0].audioObject == want, "a cue's place in the room preserved");
