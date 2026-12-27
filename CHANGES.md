@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- New shader: **Beam Lab**, an original GPU-only virtual raster generator with independent signed horizontal/vertical deflection, twist, scan density, glow, two colours and reversible oscillator slip. Set speed to zero for a locked picture. It is a procedural generator, not an analogue decoder or live-image effect.
+
 ### The desk
 - Fixed: **an external tool that closes its output but does not exit no longer defeats its timeout or Cancel.** Timed captures stop waiting even if another process has kept their pipe open. Captured tools on macOS and Linux are stopped with the helpers in their own process group.
 

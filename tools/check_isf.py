@@ -19,6 +19,7 @@ values survive a save) is part of `Deckboy --smoke`. This is the card's half:
     DECKBOY_OUTPUT_RENDERER=gpu SDL_GPU_DRIVER=vulkan py -3 tools/check_isf.py --skip-app   (Linux)
 """
 import argparse
+import json
 import os
 import subprocess
 import sys
@@ -57,6 +58,32 @@ def dump(exe, shader, out, size, seconds=2):
                        capture_output=True, text=True, timeout=180)
     backend = next((l.split("on ", 1)[1] for l in r.stdout.splitlines() if "gpu-source-dump: on" in l), "?")
     return r, backend
+
+
+def use_virtual_display():
+    # Explicit Linux offscreen driver owns no physical desktop. Hidden GPU
+    # windows cannot acquire the resized swapchain; their backing texture can
+    # retain the old dimensions even though window-size/readback reports new.
+    return sys.platform.startswith("linux") and os.environ.get("SDL_VIDEODRIVER", "") == "offscreen"
+
+
+def set_output_raster(db, width, height, virtual_display):
+    db.send(f"VIDEO {width}X{height}")
+    time.sleep(1.5)
+    if virtual_display:
+        # SDL offscreen's fake desktop is fixed 1024x768. Use the real window
+        # via the operator's fullscreen toggle, not a pre-window compositor
+        # read or a smaller picture. Other platforms keep private windows.
+        def fullscreen():
+            return json.loads(db.send("STATUS JSON"))["outputs"][0]["fullscreen"]
+        if fullscreen():
+            db.send("FULLSCREEN")
+        until = time.monotonic() + 5
+        while fullscreen() and time.monotonic() < until:
+            time.sleep(.1)
+        if fullscreen():
+            raise RuntimeError("offscreen output did not leave fullscreen")
+        time.sleep(1.5)
 
 
 def main():
@@ -107,12 +134,16 @@ def main():
         spread = max(sample) - min(sample)
         expect(spread > 40 and any(px), shader.name + " draws a picture (not black, not flat)", "spread %d" % spread)
 
+    from check_beam_lab import check as check_beam_lab
+    check_beam_lab(exe, work / "beam_lab", expect)
+
     if not args.skip_app:
         from example_show_runtime import Runtime
+        virtual_display = use_virtual_display()
         show = work / "show.deckboy"
         show.write_text("update_check\t0\nui_sounds\t0\nui_scale\t1.5\n", encoding="utf-8")
         plasma = ROOT / "data/shaders/deckboy_plasma.fs"
-        with Runtime(exe, work / "run", show) as db:
+        with Runtime(exe, work / "run", show, visible=virtual_display) as db:
             db.send("MASTERVOL 0")
             db.send("DECK 1")
             reply = db.send("SHADER LOAD " + str(plasma))
@@ -135,8 +166,7 @@ def main():
                     expect(True, bad + " is refused")
             db.send("OUTPUT SELECT 1")
             db.send("OUTPUT ON")
-            db.send("VIDEO 1920X1080")
-            time.sleep(1.5)
+            set_output_raster(db, 1920, 1080, virtual_display)
             db.send("DECK 1")
             db.send("SELECT 1")
             db.send("TAKE")
@@ -153,7 +183,7 @@ def main():
                    or "colourOne|" in saved, "the shader's values are in the saved show")
         # The inputs, below the fold: scroll the inspector (the lava lamp has
         # a float, a choice and three colours).
-        with Runtime(exe, work / "run-inputs", show, extra=("--inspector-scroll", "560")) as db:
+        with Runtime(exe, work / "run-inputs", show, extra=("--inspector-scroll", "560"), visible=virtual_display) as db:
             db.send("MASTERVOL 0")
             db.send("DECK 1")
             db.send("SHADER LOAD " + str(ROOT / "data/shaders/deckboy_lava_lamp.fs"))
@@ -161,6 +191,8 @@ def main():
             time.sleep(1.5)
             inputs = db.snapshot(work / "inspector-inputs.bmp")
             expect(inputs.exists(), "the shader's input rows were captured: " + str(inputs))
+        from check_beam_lab_app import check_app as check_beam_lab_app
+        check_beam_lab_app(exe, work / "beam_lab_app", expect)
     print("shaders: %s" % ("FAIL (%d)" % failures if failures else "ok"))
     return 1 if failures else 0
 
