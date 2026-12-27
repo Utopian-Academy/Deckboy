@@ -1545,7 +1545,9 @@ through that playlist's outputs, fades and gain, like any other source. While
 a playlist carries it, the desk's own preview sound goes quiet so the song is
 never heard twice. The picture is 9:16 in the middle of the output, as
 PoopTracker's video is; **9:16 / FILL** under the instruments makes it fill
-the output instead. **RENDER** writes the song to an MP4 file.
+the output instead. **RENDER** writes the song to an MP4 file: through its
+order once, then its last notes ring out, where playing it on the desk goes
+round again.
 
 Over the wire: `TRACKER MODE SHOW|MUSIC`, and `MUSIC PLAY [PATTERN]`, `STOP`,
 `BPM <n>`, `SPEED <n>`, `CHANNELS <1-10>`, `TITLE <text>`,

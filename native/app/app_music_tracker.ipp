@@ -1855,7 +1855,7 @@
         return false;
       }
     }
-    if (seconds <= 0.0) seconds = musicSongSeconds() + 1.0;
+    if (seconds <= 0.0) seconds = musicSongSeconds() + 2.0;   // the song once, and its last notes ringing out
     seconds = std::clamp(seconds, 0.5, 600.0);
     w = std::clamp(w, 64, 3840) & ~1;
     h = std::clamp(h, 64, 3840) & ~1;
@@ -1869,6 +1869,7 @@
       const auto makeEngine = [&](deckboy::music::Engine& e) {
         e.setSong(song.get());
         for (std::size_t i = 0; i < media.size(); ++i) e.setMedia(static_cast<int>(i + 1), media[i]);
+        e.playOnce(true);   // the file ends where the song does, not a second into its start
         e.play(deckboy::music::Engine::Mode::Song);
       };
       // the sound
