@@ -857,6 +857,7 @@
       if (!engine || engine->state() != TransportState::Playing) {
         std::lock_guard<std::mutex> lk(vuSamplesMutex_);
         vuSamples_.clear();
+        isfPlaylistSpectrum_.clear();
         lfoPlaylistHistory_.clear();
       }
     }
@@ -1079,6 +1080,14 @@
     // a controller staged since the last tick. Early-outs when NMOS is off.
     syncNmosNode();
 
+    // Demand is sampled once on the desk, before any audio input is pumped.
+    const bool isfSpectrumWanted = deckboy::isf::spectrumHub().begin(now);
+    const bool isfSpectrumWasWanted = isfSpectrumCaptureWanted_.exchange(isfSpectrumWanted, std::memory_order_relaxed);
+    if (isfSpectrumWasWanted && !isfSpectrumWanted) {
+      std::lock_guard<std::mutex> lock(vuSamplesMutex_);
+      isfPlaylistSpectrum_.clear();
+      isfLiveSpectrum_.clear();
+    }
     syncOutputTransitionFloors();   // each output's own transition: how long the outgoing picture stays
     for (int deckIndex = 0; deckIndex < static_cast<int>(project_.decks.size()); ++deckIndex) {
       // Advance browser cue Xvfb startup state machine.
@@ -1179,6 +1188,8 @@
       // clock runs, the waveform is drawn from a peaks file, and nothing on
       // screen is wrong. It used to fail into a bare "run silent" comment.
       if (std::string why = engine->consumeAudioStartFailure(); !why.empty()) {
+        noteIncident(deckboy::incident::Kind::AudioStartFailure, deckIndex + 1,
+                     project_.decks[deckIndex].activeIndex + 1);
         const std::string msg = "no audio: " + why;
         triggerToast(msg);
         showLog("AUDIO", msg);
@@ -1206,6 +1217,8 @@
             mediaLost = !cueMediaAvailableForTake(deck.cues[deck.activeIndex]);
           }
         }
+        noteIncident(deckboy::incident::Kind::DecodeStall, deckIndex + 1,
+                     project_.decks[deckIndex].activeIndex + 1, mediaLost ? 1 : 0);
         triggerToast(mediaLost
           ? "MEDIA LOST — deck " + deckDefaultName(deckIndex) + " reracked (RELINK when restored)"
           : "DECODE STALLED — deck " + deckDefaultName(deckIndex) + " reracked");
@@ -1215,6 +1228,8 @@
       // an ffmpeg without HEIF support) or a corrupt file. Without this the cue
       // just sat blank with no explanation.
       if (engine->consumeStillDecodeFailure()) {
+        noteIncident(deckboy::incident::Kind::StillDecodeFailure, deckIndex + 1,
+                     project_.decks[deckIndex].activeIndex + 1);
         const Cue* failedCue = activeCuePtr(deckIndex);
         std::string cueName = failedCue ? failedCue->name : std::string();
         triggerToast(cueName.empty()
@@ -1230,6 +1245,8 @@
         renderDiagnosticLog("deck " + std::to_string(deckIndex + 1) + " " + note);
       }
       if (engine->consumeSourceCaptureFallback()) {
+        noteIncident(deckboy::incident::Kind::CaptureBackendFallback, deckIndex + 1,
+                     project_.decks[deckIndex].activeIndex + 1);
         triggerToast("window capture fell back to screen grab — update ffmpeg for exact window capture");
       }
 
@@ -1238,6 +1255,8 @@
       // -- which on a strange machine is worth being told once by name rather
       // than discovering during the cue.
       if (std::string missing = engine->consumeMissingAudioPlugin(); !missing.empty()) {
+        noteIncident(deckboy::incident::Kind::MissingAudioPlugin, deckIndex + 1,
+                     project_.decks[deckIndex].activeIndex + 1);
         const std::size_t slash = missing.find_last_of("/\\");
         if (slash != std::string::npos) {
           missing = missing.substr(slash + 1);
@@ -1249,6 +1268,8 @@
       // rather than click through the PA, and the operator is the only one who
       // can decide what to do about it.
       if (engine->consumeAudioPluginOverrun()) {
+        noteIncident(deckboy::incident::Kind::AudioPluginOverrun, deckIndex + 1,
+                     project_.decks[deckIndex].activeIndex + 1);
         triggerToast("a plugin overran the audio thread and was bypassed — "
                      "take it out of the chain");
       }
@@ -1344,6 +1365,22 @@
         }
         engine->finalizeReachedEnd(keepEndedFrameVisible);
       }
+    }
+    // One shared FFT per changed PCM history, outside the audio/VU lock.
+    // Existing listening convention: explicit live input wins, otherwise the
+    // focused playlist. A quiet/stale source never replays old audio.
+    if (isfSpectrumWanted) {
+      deckboy::isf::SpectrumPcm pcm;
+      const bool live = audioInputRunning();
+      const int source = live ? std::numeric_limits<int>::max() : project_.focusedDeckIndex;
+      const Uint64 at = SDL_GetTicks();
+      if (live) {
+        pcm = isfLiveSpectrum_.read(0, at);
+      } else {
+        std::lock_guard<std::mutex> lock(vuSamplesMutex_);
+        pcm = isfPlaylistSpectrum_.read(source, at);
+      }
+      deckboy::isf::spectrumHub().publish(pcm, source);
     }
     // Auto-follow: reveal the focused deck's live cue in the playlist when it
     // changes (take / auto-advance / shuffle), only if it scrolled off-screen.

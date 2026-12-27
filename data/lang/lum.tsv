@@ -4592,6 +4592,7 @@ Space under it, as a fraction of the frame, 0-0.8	Dunkaea, veka lisa, 0-0.8
 0 rgb, 1 rainbow, 2 floyd, 3 warm, 4 cool, 5 green	0 rgb, 1 alaluma, 2 floyd, 3 firo, 4 iso, 5 verdo
 Edge out (+) or in (-), % of the height, -25 to 25	Rana avado (+) o nido (-), % upla, -25 dor 25
 SCREENS STAGE: STATUS, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, SET <what> <value> o APPLY
+SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> o APPLY
 0 zone, 1 twin, 2 flow, 3 saddle, 4 ripple, 5 shear	0 kaea, 1 duaveka, 2 wattira, 3 dunupkara, 4 watrana, 5 rantira
 Seconds before it leaves by itself; 0 waits for OUT	Kistokaku muna avadori solo; 0 peni OUT
 0-100%: how far each panel tilts from the one before	0-100%: una kara ranakora munakara
@@ -7077,3 +7078,9 @@ NDI could not make the sender	NDI no pote fakere mittora
 NDI ON PROGRAM	NDI IN ETERO
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Mirvekata raster kae rano tiriseta e satrano tiriseta, una una, ranaveli, ranamira, lumafesa e lumaku dua. Seti zara 0, hali vekara.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Lumoranaku raster lan altamara, janapatakora grato. Seti dora, ranamiratal, ranaran, tiriseta e lumkar.
+unknown	vamiro
+Seed	Munkisa
+Thickness	Patatala
+Wavelength	Vondatala
+Art-Net Pixels	Art-Net kisvekaku
+Invalid Art-Net pixel mapping	Art-Net kisvekakae vapelo

@@ -4556,6 +4556,7 @@ DASH SET: <n> <label> | <command> [| <glyph>]	DASH SET: <n> <標籤> | <命令> 
 DASH: LIST | <n> | SET <n> <label> | <command> | CLEAR <n>	DASH: LIST | <n> | SET <n> <標籤> | <命令> | CLEAR <n>
 OUTPUT SPOUT: ON | OFF | TOGGLE | NAME <sender name>	OUTPUT SPOUT: ON | OFF | TOGGLE | NAME <傳送端名稱>
 SCREENS STAGE: STATUS, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, SET <項目> <值> 或 APPLY
+SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, PERFORMANCE, SET <項目> <值> 或 APPLY
 LFO: flow, water, ripple, jet, prism, split, focus, shimmer, mirrors, angle, spin, lens, glow, bright or trail	LFO: flow, water, ripple, jet, prism, split, focus, shimmer, mirrors, angle, spin, lens, glow, bright 或 trail
 SCREENS STAGE SET: WIDTH|HEIGHT <m>, LUMENS, THROW, OVERLAP <%>, GAIN, COUNT, PIXELS <w> <h> or UNITS METRES|FEET	SCREENS STAGE SET: WIDTH|HEIGHT <m>, LUMENS, THROW, OVERLAP <%>, GAIN, COUNT, PIXELS <w> <h> 或 UNITS METRES|FEET
 STATUS | SHAPE <0-5> | PALETTE <0-3> | DENSITY|SPEED|WARP|CENTREX|CENTREY|GREY <0-100> | TURN|HUE <0-360> | LFO <control> <setting>	STATUS | SHAPE <0-5> | PALETTE <0-3> | DENSITY|SPEED|WARP|CENTREX|CENTREY|GREY <0-100> | TURN|HUE <0-360> | LFO <控制項> <設定>
@@ -7059,3 +7060,9 @@ NDI could not make the sender	NDI 無法建立傳送端
 NDI ON PROGRAM	NDI 正在播出
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	具有獨立水平和垂直偏轉、扭曲、掃描、發光及兩種顏色的虛擬光柵。將速度設為零即可固定場。
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	將發光的光柵線投影到程序生成的高度場上。調整深度、掃描密度、線條寬度、運動和調色盤。
+unknown	未知
+Seed	隨機種子
+Thickness	厚度
+Wavelength	波長
+Art-Net Pixels	Art-Net 像素
+Invalid Art-Net pixel mapping	Art-Net 像素對應無效

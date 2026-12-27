@@ -10,6 +10,8 @@ namespace deckboy::showfile {
 // Call serially on the consumer's main thread, as the desk does.
 bool save(const std::string& path, const Project& project);
 Project load(const std::string& path);
+// Canonical saved project records in memory, without saving or changing files.
+std::string serializedProject(const Project& project);
 // This computer's own settings (theme, language, sounds...): which keys, their
 // lines as the desk-settings file holds them, and laying such lines over a show.
 std::vector<std::string> deskSettingKeys();

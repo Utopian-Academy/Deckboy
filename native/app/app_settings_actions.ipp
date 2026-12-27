@@ -465,13 +465,13 @@
         stopOscQueryServer();
         stopHyperDeckServer();
         if (project_.atemTriggerEnabled) stopAtemBridgeListener();
-        if (project_.dmxArtNetEnabled) stopArtNetBridgeListener();
+        if (project_.dmxArtNetEnabled || artNetPixels_) stopArtNetBridgeListener();
         if (project_.nmcSyncEnabled) stopNmcSyncBridge();
         startCompanionControl();
         if (project_.oscQueryEnabled) startOscQueryServer();
         startHyperDeckServer();
         if (project_.atemTriggerEnabled) startAtemBridgeListener();
-        if (project_.dmxArtNetEnabled) startArtNetBridgeListener();
+        if (project_.dmxArtNetEnabled || artNetPixels_) startArtNetBridgeListener();
         if (project_.nmcSyncEnabled) startNmcSyncBridge();
         triggerToast(project_.allowRemoteNetwork ? "network: remote connections enabled" : "network: local only");
         markProjectDirty();

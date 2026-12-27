@@ -57,6 +57,7 @@
 
 #include "core/constants.hpp"
 #include "core/dj_mix.hpp"
+#include "core/loop_seam_commit.hpp"
 #include "platform/audio_plugin.hpp"     // AudioPluginInstance (plugin chain slots)
 #include "platform/capture_backend.hpp"  // SourceCapturePlan (window/camera capture)
 #include "platform/decklink.hpp"
@@ -70,6 +71,7 @@
 #include "core/code_source.hpp"
 #include "core/types.hpp"
 #include "engine/scratch_deck.hpp"
+#include "engine/isf.hpp"
 
 namespace deckboy::gpu { struct TransitionPlan; struct SourcePlan; }
 #if DECKBOY_INPROC_DECODE
@@ -135,7 +137,10 @@ class MediaEngine {
   // when every live output can draw them (the app asks each tick, as for the
   // effects): rebuildPatternFrame then makes a small picture for the desk and
   // a plan the outputs draw at full size (DecodedFrame::gpuSource).
-  void setSourcesOnGpu(bool on) { sourcesOnGpu_ = on; }
+  void setSourcesOnGpu(bool on) {
+    if (sourcesOnGpu_ && !on) isfClock_.reset();
+    sourcesOnGpu_ = on;
+  }
   bool sourcesOnGpu() const { return sourcesOnGpu_; }
   static bool patternMadeOnGpu(const std::string& patternPath);
   // The same for one cue, which also knows its settings: a Swirl is made on
@@ -145,7 +150,7 @@ class MediaEngine {
   // runs, for a picture `width` x `height`. False for a source with no GPU
   // version.
   static bool planGpuSource(const Cue& cue, double animTime, int width, int height,
-                            deckboy::gpu::SourcePlan& plan);
+                            deckboy::gpu::SourcePlan& plan, deckboy::isf::FrameClock* isfClock = nullptr);
   // A Neon Drift cue's own files (its picture, logo and models) start loading
   // in the background the first time they are drawn; this waits, up to
   // timeoutMs, until every one has loaded or failed (a dump and a test, which
@@ -940,7 +945,13 @@ class MediaEngine {
   bool playedToEnd() const { return playedToEnd_; }
   // Let a looping cue out: it finishes the pass it is on and then ends as if
   // it had not looped. Cleared by the next cue load.
-  void devamp() { devampRequested_ = true; }
+  bool devamp();  // true when an already committed pass defers the exit
+  std::uint64_t loopDisplayPass() const { return static_cast<std::uint64_t>(loopPassesPlayed_) + 1; }
+  std::uint64_t loopBufferedPass() const {
+    const auto committed = inprocDecodeActive_ ? loopSeamCommit_.committedPass() : 0;
+    return loopDisplayPass() + (committed > passesWrapped_ ? committed - passesWrapped_ : 0);
+  }
+  std::uint64_t devampExitPass() const { return devampRequested_ ? devampExitAfterPass_ + 1 : 0; }
   bool isBrowserCapturing() const { return isBrowserCapturing_; }
   bool isSourceCapturing() const { return isSourceCapturing_; }
   const DecodedFrame* currentFrame() const; // pointer to the currently displayed frame
@@ -2411,7 +2422,9 @@ private:
   std::atomic<bool> decoderEof_ {false};     // decode threads have reached EOF
   bool reachedEnd_ = false;                  // cue playback has finished
   bool playedToEnd_ = false;                 // see playedToEnd()
-  bool devampRequested_ = false;             // next loop point ends instead
+  bool devampRequested_ = false;             // let the active loop finish
+  std::uint64_t devampExitAfterPass_ = 0;     // absolute pass since TAKE, includes committed lookahead
+  deckboy::core::loop_seam::CommitFence loopSeamCommit_;
   bool decodersRunning_ = false;             // decode running for the active cue (main thread)
 
   // -- State: seamless loops (see "THE LOOP SEAM" in update()) -----------------
@@ -2430,7 +2443,7 @@ private:
   std::uint64_t indexBase_ = 0;              // frame index of the current pass's first frame
   int loopPassesPlayed_ = 0;                 // passes finished since the cue was taken (Cue::loopCount)
   bool seamlessLoopWanted() const;
-  bool seamlessLoopInFlight() const;
+  bool seamlessLoopInFlight();
   bool wrapLoopSeamlessly(double rawPosition);
   void restartLoopFromTop();
   void serviceLoopSeam();
@@ -2510,6 +2523,13 @@ private:
   // keep time here.
   double drawClock_ = 0.0;
   double drawClockWall_ = -1.0;
+  double lastOpticalCpuPreviewSeconds_ = -1.0;
+  std::uint64_t lastOpticalCpuPreviewMoment_ = 0;
+  double lastOpticalDeskRequestSeconds_ = -1.0;
+  std::uint64_t lastOpticalDeskShownMoment_ = 0;
+  std::uint64_t lastOpticalDeskRequestedMoment_ = 0;
+  std::uint64_t firstOpticalGpuMoment_ = 0;
+  deckboy::isf::FrameClock isfClock_;  // owned by this cue activation
   double lastPatternRebuildSeconds_ = -1.0;  // animated-pattern rebuild throttle (30 fps; a slow source 9)
   // Persistent workers for the synth's row loops. Creating a pool per frame
   // is what ran the machine out of committed memory: 31 threads a rebuild on
@@ -2526,6 +2546,11 @@ private:
   std::vector<std::uint8_t> gpuDeskPixels_;
   int gpuDeskW_ = 0, gpuDeskH_ = 0;
   std::uint64_t gpuDeskMoment_ = 0;
+  // Optical moments have a reserved counter namespace: keep their GPU
+  // readback separate so a late optical frame cannot block other sources.
+  std::vector<std::uint8_t> opticalDeskPixels_;
+  int opticalDeskW_ = 0, opticalDeskH_ = 0;
+  std::uint64_t opticalDeskMoment_ = 0;
   int gpuDeskFromCard_ = -1;   // last frame's source of the desk picture, logged when it changes
 
   // -- State: browser capture --------------------------------------------------

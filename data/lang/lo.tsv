@@ -4114,6 +4114,7 @@ Space under it, as a fraction of the frame, 0-0.8	ຊ່ອງວ່າງລຸ
 0 rgb, 1 rainbow, 2 floyd, 3 warm, 4 cool, 5 green	0 rgb, 1 ຮຸ້ງ, 2 floyd, 3 ອຸ່ນ, 4 ເຢັນ, 5 ຂຽວ
 Edge out (+) or in (-), % of the height, -25 to 25	ຂອບອອກ (+) ຫຼື ເຂົ້າ (-), % ຂອງຄວາມສູງ, -25 ຫາ 25
 SCREENS STAGE: STATUS, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, SET <what> <value> ຫຼື APPLY
+SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> ຫຼື APPLY
 0 zone, 1 twin, 2 flow, 3 saddle, 4 ripple, 5 shear	0 ເຂດ, 1 ຄູ່, 2 ໄຫຼ, 3 ອານ, 4 ຄື້ນ, 5 ບິດສະຫຼຽງ
 Seconds before it leaves by itself; 0 waits for OUT	ວິນາທີກ່ອນອອກເອງ; 0 ລໍຖ້າ OUT
 0-100%: how far each panel tilts from the one before	0-100%: ມຸມອຽງແຕ່ລະແຜ່ນຈາກແຜ່ນກ່ອນ
@@ -6969,3 +6970,9 @@ NDI could not make the sender	NDI ສ້າງຕົວສົ່ງບໍ່ໄ�
 NDI ON PROGRAM	NDI ກຳລັງອອກອາກາດ
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	ຣາສເຕີຈຳລອງທີ່ມີການບ່ຽງແນວນອນ ແລະແນວຕັ້ງອິດສະຫຼະ, ການບິດ, ສະແກນ, ແສງເຮືອງ ແລະສອງສີ. ຕັ້ງຄວາມໄວເປັນສູນເພື່ອຄ້າງພາບ.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	ເສັ້ນຣາສເຕີສະຫວ່າງທີ່ສາຍລົງເທິງພື້ນຜິວຄວາມສູງທີ່ສ້າງດ້ວຍຂັ້ນຕອນ. ປັບຄວາມເລິກ, ຄວາມໜາແໜ້ນການສະແກນ, ຄວາມກວ້າງເສັ້ນ, ການເຄື່ອນ ແລະຈານສີ.
+unknown	ບໍ່ຮູ້ຈັກ
+Seed	ເມັດສຸ່ມ
+Thickness	ຄວາມໜາ
+Wavelength	ຄວາມຍາວຄື້ນ
+Art-Net Pixels	ພິກເຊວ Art-Net
+Invalid Art-Net pixel mapping	ການຈັບຄູ່ພິກເຊວ Art-Net ບໍ່ຖືກຕ້ອງ

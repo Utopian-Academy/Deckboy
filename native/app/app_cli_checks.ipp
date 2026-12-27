@@ -448,6 +448,27 @@
           else if (key == "bright") tun.bright = v;
           else if (key == "detail") tun.detail = std::clamp(static_cast<int>(v), 0, 2);
         }
+      } else if (id == "optical-lab") {
+        std::istringstream parts(variant);
+        std::string part;
+        while (std::getline(parts, part, ',')) {
+          const auto eq = part.find('=');
+          if (eq == std::string::npos) continue;
+          const auto key = part.substr(0, eq);
+          const double v = std::atof(part.substr(eq + 1).c_str());
+          if (!std::isfinite(v)) continue;
+          auto& s = cue.opticalLab;
+          if (key == "mode") s.mode = static_cast<int>(std::clamp(v, 0.0, 2.0));
+          else if (key == "motion") s.motion = static_cast<int>(std::clamp(v, 0.0, 2.0));
+          else if (key == "seed") s.seed = static_cast<unsigned>(std::clamp(v, 0.0, 65535.0));
+          else if (key == "period") s.period = v;
+          else if (key == "density") s.density = v;
+          else if (key == "thickness") s.thickness = v;
+          else if (key == "wavelength") s.wavelength = v;
+          else if (key == "angle") s.angle = v;
+          else if (key == "brightness") s.brightness = v;
+        }
+        cue.opticalLab = deckboy::optical::normalized(cue.opticalLab);
       } else if (id == "lumia") {
         // `lumia:mandala,palette=3,flow=0.8` -- a mode by name, and any
         // control as its stored 0-1 value.
@@ -500,6 +521,19 @@
     }
     std::optional<DecodedFrame> frame;
     if (gpu && !isfFile.empty()) {
+      // Diagnostic only, never in the desk: known bin-centred stereo PCM
+      // lets the real GPU dump check audioFFT orientation and amplitude.
+      if (const char* audio = std::getenv("DECKBOY_ISF_TEST_AUDIO"); audio && std::string_view(audio) == "stereo") {
+        deckboy::isf::SpectrumPcm pcm;
+        pcm.frames = deckboy::isf::kSpectrumFrames;
+        pcm.revision = 1;
+        for (std::size_t i = 0; i < pcm.frames; ++i) {
+          const double phase = 6.283185307179586 * i / pcm.frames;
+          pcm.samples[i * 2] = static_cast<std::int16_t>(std::lround(26214.0 * std::sin(32.0 * phase)));
+          pcm.samples[i * 2 + 1] = static_cast<std::int16_t>(std::lround(16384.0 * std::sin(352.0 * phase)));
+        }
+        deckboy::isf::spectrumHub().publish(pcm, 0);
+      }
       const auto shader = deckboy::isf::loadShader(isfFile);
       if (!shader->ok()) {
         std::cerr << "gpu-source-dump: " << (shader->problem.empty() ? "the shader did not compile" : shader->problem)
@@ -508,6 +542,14 @@
       }
     }
     if (gpu) {
+      if (id == "optical-lab") {
+        deckboy::optical::warmGpuShader();
+        if (!deckboy::optical::readyGpuShader()) {
+          std::cerr << "gpu-source-dump: built-in optical shader unavailable: "
+                    << (deckboy::optical::gpuProgram ? deckboy::optical::gpuProgram->problem : "not compiled") << '\n';
+          return 6;
+        }
+      }
       if (!MediaEngine::cueMadeOnGpu(cue)) {
         std::cerr << "gpu-source-dump: " << id << " has no GPU version\n";
         return 2;
@@ -534,6 +576,7 @@
       made.height = h;
       int rw = 0, rh = 0;
       double at = t;
+      deckboy::isf::FrameClock isfClock;
       // DECKBOY_SOURCE_WARM=<n>: n frames a 60th of a second apart before the
       // one written, ending at `seconds`, so a source with a history (the
       // Tunneller's feedback and echoes) is dumped with one. The CPU dump
@@ -542,7 +585,7 @@
       // The card's picture may be drawn smaller than asked (the Tunneller's,
       // as its CPU picture is): read back whatever size it made.
       const auto run = [&]() {
-        return MediaEngine::planGpuSource(cue, at, w, h, plan) && deckboy::gpu::runGpuSource(g, 0, plan) &&
+        return MediaEngine::planGpuSource(cue, at, w, h, plan, &isfClock) && deckboy::gpu::runGpuSource(g, 0, plan) &&
                deckboy::gpu::readGpuEffectsResult(g, 0, made.pixels, rw, rh) && rw == plan.width && rh == plan.height;
       };
       for (int k = warm; k > 0; --k) {
@@ -574,7 +617,7 @@
         for (int i = 0; i < runs; ++i) {
           at += 1.0 / 60.0;
           auto t0 = std::chrono::steady_clock::now();
-          MediaEngine::planGpuSource(cue, at, w, h, plan);
+          MediaEngine::planGpuSource(cue, at, w, h, plan, &isfClock);
           planMs.push_back(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
           t0 = std::chrono::steady_clock::now();
           MediaEngine::buildGpuSourceDeskPicture(desk, cue, at);
@@ -588,10 +631,13 @@
                     id.c_str(), w, h, ms[ms.size() / 2], ms.front(), ms.back(), runs, planMs[planMs.size() / 2],
                     deskMs[deskMs.size() / 2]);
       }
-      if (!ok && !isfFile.empty()) {
+      if (!ok && (!isfFile.empty() || id == "optical-lab")) {
         std::string why;
-        if (!deckboy::gpu::gpuEffectsRunIsf(g, &why)) std::cerr << "gpu-source-dump: " << why << std::endl;
-        else if (const auto sh = deckboy::isf::loadShader(isfFile)) {
+        const auto sh = id == "optical-lab" ? deckboy::optical::readyGpuShader() : deckboy::isf::loadShader(isfFile);
+        const bool supported = id == "optical-lab" && sh
+            ? deckboy::gpu::gpuEffectsRunPrecompiledShader(g, *sh, &why) : deckboy::gpu::gpuEffectsRunIsf(g, &why);
+        if (!supported) std::cerr << "gpu-source-dump: " << why << std::endl;
+        else if (sh) {
           const std::string device = deckboy::gpu::gpuIsfProblem(g, *sh);
           if (!device.empty()) std::cerr << "gpu-source-dump: " << device << std::endl;
         }

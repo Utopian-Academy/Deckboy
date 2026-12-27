@@ -1416,13 +1416,23 @@
       return false;
     }
     const bool hasShader = std::any_of(cues.begin(), cues.end(), [](const Cue& c) { return isShaderCue(c); });
+    // Only the active optical cue needs its built-in shader backend. Unlike
+    // editable ISF, it also carries precompiled Direct3D 12 code.
+    const MediaEngine* engine = mediaEngineForDeck(deckIndex);
+    const Cue* active = engine ? engine->activeCue() : nullptr;
+    const bool opticalActive = active && active->kind == CueKind::Pattern &&
+        normalizePatternTypeId(active->path) == "optical-lab";
+    const auto opticalShader = opticalActive ? deckboy::optical::readyGpuShader() : nullptr;
     bool any = false;
     for (int i = 0; i < static_cast<int>(project_.outputs.size()); ++i) {
       OutputRuntime* runtime = runtimeForOutput(i);
       if (!project_.outputs[static_cast<std::size_t>(i)].enabled || !runtime || !runtime->outputRenderer) continue;
       if (!ensureGpuEffects(*runtime)) return false;
       // A shader needs a device that takes SPIR-V, MSL or HLSL (not Direct3D 12).
-      if (hasShader && !deckboy::gpu::gpuEffectsRunIsf(runtime->gpuEffects, nullptr)) return false;
+      if (hasShader && !opticalActive && !deckboy::gpu::gpuEffectsRunIsf(runtime->gpuEffects, nullptr)) return false;
+      if (opticalActive && (!opticalShader ||
+          !deckboy::gpu::gpuEffectsRunPrecompiledShader(runtime->gpuEffects, *opticalShader, nullptr) ||
+          !deckboy::gpu::gpuIsfProblem(runtime->gpuEffects, *opticalShader).empty())) return false;
       any = true;
     }
     return any;
@@ -1832,6 +1842,7 @@
     // A TEXT CUE HAS NO DECODED FRAME, so it must be drawn before the frame
     // check below returns. It is the deck's picture, not an overlay on one.
     if (sourceCue->kind == CueKind::Text) {
+      if (outputRuntime->gpuEffects) deckboy::gpu::releaseGpuSourceImports(outputRuntime->gpuEffects, sourceDeckIndex);
       // A STOPPED text cue is off. Its deck keeps the cue as its active one
       // after STOP, and nothing here asked whether it was still playing --
       // which went unnoticed only because a text cue's engine never left
@@ -1855,6 +1866,10 @@
     // raises the opacity and briefly restores the wrong cue's look/geometry.
     if (sourceFrame == sourceRuntime->mediaEngine->outgoingFrame() &&
         outputTransitionView(outputIndex, sourceDeckIndex, *sourceRuntime->mediaEngine).active) return;
+    if (outputRuntime->gpuEffects && (!sourceFrame || !sourceFrame->gpuSource ||
+        sourceFrame->gpuSource->kind != deckboy::gpu::SourcePlan::Isf)) {
+      deckboy::gpu::releaseGpuSourceImports(outputRuntime->gpuEffects, sourceDeckIndex);
+    }
     DecodedFrame cachedGpuDescriptor;
     if (!sourceFrame || sourceFrame->width <= 0 || sourceFrame->height <= 0 ||
         (sourceFrame->pixels.empty() && !sourceFrame->isGpu())) {
@@ -2167,7 +2182,9 @@
       cueIt->second != cueKey ||
       newPixels ||
       stackAnimates ||
-      shrinkChanged;
+      shrinkChanged ||
+      (sourceFrame->gpuSource && outputRuntime->gpuEffects &&
+       deckboy::gpu::gpuOpticalSourceCanRetry(outputRuntime->gpuEffects, sourceDeckIndex, *sourceFrame->gpuSource));
     bool drewOnGpu = false;
     // WHERE A LAYER'S TIME GOES, under DECKBOY_UI_PROFILE: preparing the
     // picture (reduce, grade), the effects, the upload. Logged per playlist
@@ -2209,7 +2226,9 @@
         // trace on the CPU.
         int deskW = 0, deskH = 0;
         std::uint64_t deskMoment = 0;
-        if (sourceFrame->gpuSource->deskW > 0 && sourceRuntime && sourceRuntime->mediaEngine &&
+        const bool opticalReadback = sourceFrame->gpuSource->shader &&
+            sourceFrame->gpuSource->shader->id == deckboy::optical::gpuShaderId;
+        if (!opticalReadback && sourceFrame->gpuSource->deskW > 0 && sourceRuntime && sourceRuntime->mediaEngine &&
             deckboy::gpu::readGpuSourceDesk(outputRuntime->gpuEffects, sourceDeckIndex, outputRuntime->gpuSourceDesk,
                                             deskW, deskH, deskMoment)) {
           sourceRuntime->mediaEngine->offerGpuSourceDesk(outputRuntime->gpuSourceDesk, deskW, deskH, deskMoment);
@@ -2357,6 +2376,17 @@
       outputRuntime->layerBridgeFrameIndices[sourceDeckIndex] = sourceFrame->index;
       outputRuntime->layerBridgePixelPointers[sourceDeckIndex] = pixelsAddress;
       outputRuntime->layerBridgeCueKeys[sourceDeckIndex] = std::move(cueKey);
+    }
+    // Poll a small optical copy even when PAUSE means the full program
+    // texture needs no new dispatch. Never wait for a fence or staging map.
+    if (sourceFrame->gpuSource && sourceFrame->gpuSource->shader &&
+        sourceFrame->gpuSource->shader->id == deckboy::optical::gpuShaderId &&
+        outputRuntime->gpuEffects && sourceRuntime && sourceRuntime->mediaEngine) {
+      int deskW = 0, deskH = 0;
+      std::uint64_t deskMoment = 0;
+      if (deckboy::gpu::readGpuSourceDesk(outputRuntime->gpuEffects, sourceDeckIndex, outputRuntime->gpuSourceDesk,
+                                         deskW, deskH, deskMoment))
+        sourceRuntime->mediaEngine->offerGpuSourceDesk(outputRuntime->gpuSourceDesk, deskW, deskH, deskMoment);
     }
     float deckOpacity = layerOpacity(sourceDeckIndex);
     float fadeGain = static_cast<float>(sourceRuntime->mediaEngine->currentVisualFadeGain());
@@ -3400,6 +3430,9 @@
     shutdownOutputDeckLink(runtime);
     shutdownOutputSpout(runtime);
     shutdownOutputSt2110(runtime);
+    if (deckboy::budget::telemetryEnabled()) {
+      recordOutputBudgetWall(runtime, width, height, outputPassStartNs, SDL_GetTicksNS());
+    }
     recordOutputFramePresented(outputIndex);
     if (uiProfileEnabled_) {
       const Uint64 endNs = SDL_GetTicksNS();
@@ -3940,6 +3973,7 @@
       shutdownOutputSt2110(*runtime);
     }
     const Uint64 afterTapNs = SDL_GetTicksNS();
+    if (!monitorOnly) recordOutputBudgetWall(*runtime, renderW, renderH, outputPassStartNs, afterTapNs);
     if (!outputSnapPath_.empty() && outputIndex == outputSnapIndex_ && !screenless && !monitorOnly) {
       if (SDL_Surface* shot = SDL_RenderReadPixels(runtime->outputRenderer, nullptr)) {
         const std::string& path = outputSnapPath_;
@@ -3965,6 +3999,14 @@
       }
       outputSnapPath_.clear();
     }
+    // Reap only already-signaled source fences, including after the optical
+    // cue has gone off air. Keep STATUS independent of graphics-device access.
+    const auto opticalStats = deckboy::gpu::gpuOpticalSourceStats(runtime->gpuEffects);
+    runtime->opticalQueueBounded = opticalStats.bounded;
+    runtime->opticalGpuSubmitted = opticalStats.submitted;
+    runtime->opticalGpuDropped = opticalStats.dropped;
+    runtime->opticalGpuInFlight = opticalStats.inFlight;
+    runtime->opticalGpuPeak = opticalStats.peakInFlight;
     // A window output presents to its screen; an offscreen one (a stream
     // output on the GPU renderer, createOffscreenGpuRenderer) presents only
     // to hand its frame to the GPU. Either way the frame is on the GPU after

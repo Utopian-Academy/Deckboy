@@ -3329,6 +3329,7 @@ FX LFO wants <index> <slot> <on|off|shape> [value]	FX LFO tikisi <index> <slot> 
 How long the levels take to arrive; zero is a snap	Per kiek laiko pasiekiami lygiai; nulis – akimirksniu
 MONITOR DECK: expected a playlist number or FOLLOW	MONITOR DECK: tikėtasi grojaraščio numerio arba FOLLOW
 SCREENS STAGE: STATUS, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, SET <what> <value> arba APPLY
+SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> arba APPLY
 SMPTE hh:mm:ss:ff or seconds (blank = 00:00:00:00)	SMPTE hh:mm:ss:ff arba sekundės (tuščia = 00:00:00:00)
 STING: select a tone cue first (TONECUE makes one)	STING: pirma pasirinkite tono įrašą (jį sukuria TONECUE)
 SUBTITLE CONVERT: destination must be .srt or .vtt	SUBTITLE CONVERT: paskirtis turi būti .srt arba .vtt
@@ -6785,3 +6786,10 @@ NDI could not make the sender	NDI nepavyko sukurti siųstuvo
 NDI ON PROGRAM	NDI EFYRE
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Virtualus rastras su nepriklausoma horizontalia ir vertikalia spindulio nuokrypa, sukimu, skenavimu, švytėjimu ir dviem spalvomis. Nustatykite greitį į nulį, kad laukas sustingtų.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Šviečiančios rastro linijos projektuojamos virš procedūriškai sukurto aukščių lauko. Reguliuokite gylį, skenavimo tankį, linijos plotį, judėjimą ir paletę.
+unknown	nežinoma
+Seed	Atsitiktinė sėkla
+Thickness	Storis
+Wavelength	Bangos ilgis
+Art-Net Pixels	Art-Net pikseliai
+Invalid Art-Net pixel mapping	Netinkamas Art-Net pikselių susiejimas
+bundle: project-relative shader export is not supported yet	paketas: šeiderių, kurių keliai santykiniai projekto atžvilgiu, eksportas dar nepalaikomas

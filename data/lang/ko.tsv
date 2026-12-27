@@ -4554,6 +4554,7 @@ DASH SET: <n> <label> | <command> [| <glyph>]	DASH SET: <n> <라벨> | <명령> 
 DASH: LIST | <n> | SET <n> <label> | <command> | CLEAR <n>	DASH: LIST | <n> | SET <n> <라벨> | <명령> | CLEAR <n>
 OUTPUT SPOUT: ON | OFF | TOGGLE | NAME <sender name>	OUTPUT SPOUT: ON | OFF | TOGGLE | NAME <송신자 이름>
 SCREENS STAGE: STATUS, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, SET <항목> <값> 또는 APPLY
+SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, PERFORMANCE, SET <항목> <값> 또는 APPLY
 LFO: flow, water, ripple, jet, prism, split, focus, shimmer, mirrors, angle, spin, lens, glow, bright or trail	LFO: flow, water, ripple, jet, prism, split, focus, shimmer, mirrors, angle, spin, lens, glow, bright 또는 trail
 SCREENS STAGE SET: WIDTH|HEIGHT <m>, LUMENS, THROW, OVERLAP <%>, GAIN, COUNT, PIXELS <w> <h> or UNITS METRES|FEET	SCREENS STAGE SET: WIDTH|HEIGHT <m>, LUMENS, THROW, OVERLAP <%>, GAIN, COUNT, PIXELS <w> <h> 또는 UNITS METRES|FEET
 STATUS | SHAPE <0-5> | PALETTE <0-3> | DENSITY|SPEED|WARP|CENTREX|CENTREY|GREY <0-100> | TURN|HUE <0-360> | LFO <control> <setting>	STATUS | SHAPE <0-5> | PALETTE <0-3> | DENSITY|SPEED|WARP|CENTREX|CENTREY|GREY <0-100> | TURN|HUE <0-360> | LFO <컨트롤> <설정>
@@ -7064,3 +7065,9 @@ NDI could not make the sender	NDI가 송신기를 만들지 못했습니다
 NDI ON PROGRAM	NDI 송출 중
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	수평·수직 편향을 독립적으로 조절하는 가상 래스터로, 비틀림, 주사, 발광 및 두 가지 색상을 지원합니다. 속도를 0으로 설정하면 필드가 고정됩니다.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	절차적으로 생성된 높이 필드 위에 투사되는 빛나는 래스터 선입니다. 깊이, 주사 밀도, 선 너비, 움직임, 색상 팔레트를 조정합니다.
+unknown	알 수 없음
+Seed	난수 시드
+Thickness	두께
+Wavelength	파장
+Art-Net Pixels	Art-Net 픽셀
+Invalid Art-Net pixel mapping	잘못된 Art-Net 픽셀 매핑

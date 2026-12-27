@@ -4508,6 +4508,7 @@ Space under it, as a fraction of the frame, 0-0.8	Espace en dessous, en fraction
 0 rgb, 1 rainbow, 2 floyd, 3 warm, 4 cool, 5 green	0 rgb, 1 arc-en-ciel, 2 floyd, 3 chaud, 4 froid, 5 vert
 Edge out (+) or in (-), % of the height, -25 to 25	Bord vers l'extérieur (+) ou l'intérieur (-), % de la hauteur, de -25 à 25
 SCREENS STAGE: STATUS, SET <what> <value> or APPLY	SCREENS STAGE : STATUS, SET <what> <value> ou APPLY
+SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY	SCREENS STAGE : STATUS, PERFORMANCE, SET <what> <value> ou APPLY
 0 zone, 1 twin, 2 flow, 3 saddle, 4 ripple, 5 shear	0 zone, 1 double, 2 flux, 3 selle, 4 ondes, 5 cisaillement
 Seconds before it leaves by itself; 0 waits for OUT	Secondes avant la sortie automatique ; 0 attend OUT
 0-100%: how far each panel tilts from the one before	0-100% : inclinaison de chaque panneau par rapport au précédent
@@ -6977,3 +6978,10 @@ NDI could not make the sender	NDI n'a pas pu créer l'émetteur
 NDI ON PROGRAM	NDI À L'ANTENNE
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Une trame virtuelle avec déflexions horizontale et verticale indépendantes, torsion, balayage, lueur et deux couleurs. Règle la vitesse sur zéro pour figer le champ.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Des lignes de trame lumineuses projetées sur un champ de hauteurs généré procéduralement. Règle la profondeur, la densité de balayage, la largeur de ligne, le mouvement et la palette.
+unknown	inconnu
+Seed	Graine aléatoire
+Thickness	Épaisseur
+Wavelength	Longueur d’onde
+Art-Net Pixels	Pixels Art-Net
+Invalid Art-Net pixel mapping	Correspondance des pixels Art-Net invalide
+shader: reopen the show after restoring its shader file	shader : rouvrez le show après avoir restauré son fichier de shader

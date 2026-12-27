@@ -30,6 +30,7 @@
 #include "fixtures.hpp"
 #include "audio_effects.hpp"
 #include "vj_clock.hpp"
+#include "optical_lab.hpp"
 #include "sampler.hpp"
 #include "music_tracker.hpp"
 #include "masks.hpp"
@@ -1926,6 +1927,8 @@ inline constexpr int kDatamoshLookCount   = 3;
 //
 // Fields are grouped by alignment to minimize struct padding.
 // ---------------------------------------------------------------------------
+namespace deckboy::isf::project_assets { struct Resolution; }
+
 struct Cue {
   // -- 8-byte aligned: strings -----------------------------------------------
   std::string id;                          // internal UUID (generated on import)
@@ -2369,6 +2372,7 @@ struct Cue {
   // A Moire source's controls. Only meaningful on a "moire-field" pattern cue.
   MoireSettings moire;
   LumiaSettings lumia;
+  deckboy::optical::Settings opticalLab;
   // An Illusion source's controls. Only meaningful on an "illusion" pattern cue.
   IllusionSettings illusion;
   // A Surf source's controls and what it throws in by itself (core/surf.hpp).
@@ -2448,6 +2452,9 @@ struct Cue {
   // file-backed cue's media can't be found on disk. Drives the MISSING row
   // badge and the toolbar RELINK button.
   bool mediaMissing = false;
+  // Runtime-only: explicit project-relative ISF URI binding, resolved on show open.
+  // Persist only Cue::path so moving the whole show resolves against its new folder.
+  std::shared_ptr<const deckboy::isf::project_assets::Resolution> isfProjectBinding;
 };
 
 // Is any of this cue's geometry on an oscillator? Asked per frame by the

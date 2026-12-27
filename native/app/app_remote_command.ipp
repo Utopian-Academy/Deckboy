@@ -241,12 +241,100 @@
                                  (words.empty() ? std::string() : toUpper(words[0])));
       return;
     }
+    const bool operatorPeer = remoteCallerIsNetwork_ || remoteOperatorPeer_;
+    if (deckboy::operator_lock::denied(networkOperatorLock_.load(), operatorPeer, rawCommand)) {
+      // Reuse the fully translated local-only warning; the control protocol
+      // keeps the precise lock reason without translating command replies.
+      failRemoteCommand("only accepted from this computer");
+      remoteCommandError_ = "network operator lock is on";
+      return;
+    }
     auto parts = splitWhitespace(rawCommand);
     if (parts.empty()) {
       return;
     }
 
     std::string command = toUpper(parts[0]);
+    if (command == "SHOWLOCK") {
+      const auto action = parts.size() == 2 ? toUpper(parts[1]) : std::string();
+      if (parts.size() == 1 || action == "STATUS") {
+        remoteCommandDetail_ = networkOperatorLock_.load() ? "network operator lock ON" : "network operator lock OFF";
+      } else if (operatorPeer) {
+        failRemoteCommand("only accepted from this computer");
+      } else if (action == "ON" || action == "OFF") {
+        networkOperatorLock_.store(action == "ON");
+        remoteCommandDetail_ = "network operator lock " + action;
+        showLog("CONTROL", remoteCommandDetail_);
+      } else {
+        failRemoteCommand("SHOWLOCK ON|OFF|STATUS");
+      }
+      return;
+    }
+    if (command == "INCIDENT") {
+      // Require the actual top-level local request, not merely "not marked
+      // as network" (a queued hardware command or delayed macro isn't local
+      // operator authorization for the recorder).
+      if (!incidentDirectLocal_ || remoteDispatchDepth_ != 1) {
+        failRemoteCommand("only accepted from this computer");
+        remoteCommandError_ = "INCIDENT requires a direct loopback TCP connection";
+        return;
+      }
+      const auto sub = parts.size() > 1 ? toUpper(parts[1]) : std::string("STATUS");
+      if (sub == "READ" && parts.size() <= 4) {
+        std::uint64_t after = 0, limit = 32;
+        if ((parts.size() > 2 && !deckboy::incident::parseUnsigned(parts[2], after)) ||
+            (parts.size() > 3 && !deckboy::incident::parseUnsigned(parts[3], limit)) ||
+            limit == 0 || limit > deckboy::incident::Trail<>::kReadMax) {
+          failRemoteCommand("INCIDENT READ [after-sequence] [1-64]");
+          return;
+        }
+        const auto status = incidentStatus();
+        std::ostringstream out;
+        out << "oldest=" << status.oldest << " newest=" << status.newest
+            << " overwritten=" << status.overwritten
+            << " gap=" << (status.oldest && after < status.oldest - 1 ? "yes" : "no");
+        const auto read = incidentTrail_ ? incidentTrail_->readAfter(after, static_cast<std::size_t>(limit),
+          [&](const deckboy::incident::Event& event) {
+            out << " | " << event.sequence << " +" << event.monotonicMs << "ms "
+                << deckboy::incident::token(event.kind) << " " << event.a << "," << event.b << "," << event.c;
+          }) : 0;
+        out << " | count=" << read;
+        remoteCommandDetail_ = out.str();
+        return;
+      }
+      if (parts.size() > 2) {
+        failRemoteCommand("INCIDENT ON|OFF|STATUS|MARK|CLEAR|READ [after] [limit]");
+        return;
+      }
+      if (sub == "ON") {
+        if (!incidentTrail_) incidentTrail_ = std::make_unique<deckboy::incident::Trail<>>();
+        incidentTrail_->start(SDL_GetTicks());
+      } else if (sub == "OFF") {
+        if (incidentTrail_) incidentTrail_->freeze(SDL_GetTicks());
+      } else if (sub == "MARK") {
+        if (!incidentTrail_ || !incidentTrail_->enabled()) {
+          failRemoteCommand("INCIDENT ON");
+          remoteCommandError_ = "INCIDENT is off";
+          return;
+        }
+        noteIncident(deckboy::incident::Kind::Mark);
+      } else if (sub == "CLEAR") {
+        if (incidentTrail_ && !incidentTrail_->clear()) {
+          failRemoteCommand("INCIDENT OFF");
+          remoteCommandError_ = "freeze INCIDENT before clearing";
+          return;
+        }
+      } else if (sub != "STATUS") {
+        failRemoteCommand("INCIDENT ON|OFF|STATUS|MARK|CLEAR|READ [after] [limit]");
+        return;
+      }
+      const auto status = incidentStatus();
+      remoteCommandDetail_ = std::string("enabled=") + (status.enabled ? "yes" : "no") +
+          " retained=" + std::to_string(status.size) + "/" + std::to_string(status.capacity) +
+          " overwritten=" + std::to_string(status.overwritten) + " oldest=" + std::to_string(status.oldest) +
+          " newest=" + std::to_string(status.newest) + " RAM-only";
+      return;
+    }
     // The sync conductor's verbs (app_network.ipp, SYNC_DESIGN.md). Four
     // different verbs, one branch each; handleSyncCommand tells them apart.
     if (command == "FOLLOW") {
@@ -688,6 +776,14 @@
       return;
     }
     if (command == "CHECK" || command == "BROKEN") {
+      if (command == "CHECK" && parts.size() == 2 && toUpper(parts[1]) == "DISPLAYS") {
+        remoteCommandDetail_ = displayIdentityReport();
+        return;
+      }
+      if (parts.size() == 2 && toUpper(parts[1]) == "PERFORMANCE") {
+        remoteCommandDetail_ = performanceCheckStatus();
+        return;
+      }
       // CHECK        -> list everything wrong with the show
       // CHECK <n>    -> jump to the nth problem
       //
@@ -1194,6 +1290,26 @@
     //   each optionally followed by CH <1-16> (channel 1 otherwise).
     if (command == "MIDIIN") {
       const std::string kind = parts.size() > 1 ? toUpper(parts[1]) : std::string();
+      if (kind == "SYSEX") {
+        // Network adapters keep separate provenance from TCP/web. Even with
+        // SHOWLOCK off, a remote adapter cannot impersonate the MIDI wire.
+        if (operatorPeer) {
+          failRemoteCommand("only accepted from this computer");
+          return;
+        }
+        // The same local-only command carries ALSA's raw frame from its
+        // input thread and lets CI exercise the real show-control handler.
+        const auto data = parts.size() == 3
+          ? deckboy::showcontrol::decodeSysExToken(parts[2])
+          : std::nullopt;
+        if (!data) {
+          failRemoteCommand("MIDIIN SYSEX <hex>");
+          return;
+        }
+        onMidiSysEx(*data);
+        remoteCommandDetail_ = "SysEx received";
+        return;
+      }
       if (kind == "OSC") {
         if (parts.size() < 3) {
           failRemoteCommand("MIDIIN OSC: an address, and optionally a number");
@@ -1326,11 +1442,13 @@
       if (parts.size() > 1) {
         deckIndex = std::atoi(parts[1].c_str()) - 1;
       }
-      if (!devampDeck(deckIndex)) {
-        failRemoteCommand("DEVAMP: nothing is playing on that deck");
+      bool deferred = false;
+      std::uint64_t exitPass = 0;
+      if (!devampDeck(deckIndex, &deferred, &exitPass)) {
+        failRemoteCommand("DEVAMP: no active looping cue on that deck");
         return;
       }
-      remoteCommandDetail_ = "ends after this pass";
+      remoteCommandDetail_ = deferred ? "exit deferred to already reserved pass " + std::to_string(exitPass) : "ends after this pass";
       return;
     }
     // AUDIOTRACK [NEXT|<n>]: which of the selected cue's sound tracks plays.
@@ -4890,8 +5008,67 @@
       return;
     }
     if (command == "ARTNET" || command == "DMXARTNET" || command == "DMX_ARTNET" || command == "DMX") {
+      if (command == "ARTNET" && parts.size() > 1 && toUpper(parts[1]) == "PIXELS") {
+        const std::string sub = parts.size() > 2 ? toUpper(parts[2]) : std::string("STATUS");
+        if (sub == "STATUS" && parts.size() <= 3) {
+          remoteCommandDetail_ = artNetPixelStatus();
+          return;
+        }
+        if (operatorPeer) {
+          failRemoteCommand("only accepted from this computer");
+          return;
+        }
+        if (sub == "OFF" && parts.size() == 3) {
+          disableArtNetPixelRoute();
+          remoteCommandDetail_ = artNetPixelStatus();
+          return;
+        }
+        if (sub != "SET" || parts.size() != 11) {
+          failRemoteCommand("Invalid Art-Net pixel mapping");
+          remoteCommandError_ = "ARTNET PIXELS SET <ip> <width> <height> <universe> <channel> RGB|GRB|RGBW LINEAR|SERPENTINE SYNC|UNSYNC";
+          return;
+        }
+        if (project_.dmxArtNetEnabled) {
+          failRemoteCommand(deckboy::core::i18n::translate("TURN OFF") + ": " +
+                            deckboy::core::i18n::translate("Art-Net / DMX"));
+          remoteCommandError_ = "Turn Art-Net triggers off first";
+          return;
+        }
+        std::array<std::string,8> tokens;
+        std::array<std::string_view,8> fields;
+        for (std::size_t i=0; i<fields.size(); ++i) {
+          tokens[i] = toUpper(parts[i+3]); fields[i] = tokens[i];
+        }
+        const auto config = deckboy::dmx::parsePixelRoute(fields);
+        if (!config) {
+          failRemoteCommand("Invalid Art-Net pixel mapping");
+          return;
+        }
+        // Validate first. Bind failure stays explicitly pixel-only, with
+        // the old picture cleared rather than surprise legacy triggers.
+        artNetPixels_ = *config;
+        if (!startArtNetBridgeListener()) {
+          failRemoteCommand("source unavailable");
+          remoteCommandError_ = "Art-Net pixel receiver unavailable";
+          return;
+        }
+        remoteCommandDetail_ = artNetPixelStatus();
+        return;
+      }
       auto state = parseToggleWord(1);
       if (toggleWordIsBad(1)) return;
+      if (artNetPixels_) {
+        if (operatorPeer) {
+          failRemoteCommand("only accepted from this computer");
+          return;
+        }
+        if (state.value_or(!project_.dmxArtNetEnabled)) {
+          failRemoteCommand(deckboy::core::i18n::translate("TURN OFF") + ": " +
+                            deckboy::core::i18n::translate("Art-Net Pixels"));
+          remoteCommandError_ = "Turn Art-Net pixels off first";
+          return;
+        }
+      }
       if (!state) {
         setIntegrationAdapterEnabled("ARTNET", !project_.dmxArtNetEnabled);
       } else {
@@ -4900,6 +5077,10 @@
       return;
     }
     if (command == "ARTNETPORT" || command == "DMXPORT" || command == "ART_NET_PORT") {
+      if (artNetPixels_ && parts.size() > 1 && operatorPeer) {
+        failRemoteCommand("only accepted from this computer");
+        return;
+      }
       if (parts.size() < 2) {
         triggerToast("artnet port: " + std::to_string(project_.artNetPort));
         // The answer goes to the CALLER as well as the screen: a query
@@ -4918,6 +5099,10 @@
         if (mode == "ON") {
           setAllIntegrationAdaptersEnabled(true);
         } else if (mode == "OFF") {
+          if (artNetPixels_ && operatorPeer) {
+            failRemoteCommand("only accepted from this computer");
+            return;
+          }
           setAllIntegrationAdaptersEnabled(false);
         } else {
           triggerToast("integrations: " + integrationBackendRouteSummary());

@@ -4554,6 +4554,7 @@ DASH SET: <n> <label> | <command> [| <glyph>]	DASH SET: <n> <nav> | <ferman> [| 
 DASH: LIST | <n> | SET <n> <label> | <command> | CLEAR <n>	DASH: LIST | <n> | SET <n> <nav> | <ferman> | CLEAR <n>
 OUTPUT SPOUT: ON | OFF | TOGGLE | NAME <sender name>	OUTPUT SPOUT: ON | OFF | TOGGLE | NAME <navê şanderê>
 SCREENS STAGE: STATUS, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, SET <parametre> <nirx> an APPLY
+SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, PERFORMANCE, SET <parametre> <nirx> an APPLY
 LFO: flow, water, ripple, jet, prism, split, focus, shimmer, mirrors, angle, spin, lens, glow, bright or trail	LFO: flow, water, ripple, jet, prism, split, focus, shimmer, mirrors, angle, spin, lens, glow, bright an trail
 SCREENS STAGE SET: WIDTH|HEIGHT <m>, LUMENS, THROW, OVERLAP <%>, GAIN, COUNT, PIXELS <w> <h> or UNITS METRES|FEET	SCREENS STAGE SET: WIDTH|HEIGHT <m>, LUMENS, THROW, OVERLAP <%>, GAIN, COUNT, PIXELS <w> <h> an UNITS METRES|FEET
 STATUS | SHAPE <0-5> | PALETTE <0-3> | DENSITY|SPEED|WARP|CENTREX|CENTREY|GREY <0-100> | TURN|HUE <0-360> | LFO <control> <setting>	STATUS | SHAPE <0-5> | PALETTE <0-3> | DENSITY|SPEED|WARP|CENTREX|CENTREY|GREY <0-100> | TURN|HUE <0-360> | LFO <kontrol> <mîheng>
@@ -7050,3 +7051,9 @@ NDI could not make the sender	NDI nekarî şandêr çêke
 NDI ON PROGRAM	NDI LI WEŞANÊ
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Rasterekî mecazî bi tewandina asoyî û stûnî ya serbixwe, pêçandin, skankirin, biriqîn û du rengan. Lezê bike sifir da ku qad bisekine.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Xêzên rasterê yên ronî li ser qadeke bilindahiyê ya bi pêvajoyê hatî çêkirin tên projeyekirin. Kûrahî, têrbûna skanê, firehiya xêzê, tevger û paletê eyar bike.
+unknown	nenas
+Seed	Tovê tesadufî
+Thickness	Stûrahî
+Wavelength	Dirêjahiya pêlê
+Art-Net Pixels	Pîkselên Art-Net
+Invalid Art-Net pixel mapping	Nexşeya pîkselên Art-Net nederbasdar e

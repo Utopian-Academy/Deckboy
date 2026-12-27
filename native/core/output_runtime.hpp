@@ -48,6 +48,7 @@ struct GpuEffects;
 #include "core/record_file_audio_startup.hpp"
 #include "core/subprocess.hpp"
 #include "core/types.hpp"
+#include "core/render_budget.hpp"
 
 // UNGUARDED, exactly as main.cpp has always included them: each of these
 // headers handles its own disabled build internally, and guarding them here
@@ -504,6 +505,11 @@ struct OutputRuntime {
   // A source made on the card: its desk copy as it comes back (runGpuSource,
   // readGpuSourceDesk), handed to the deck's engine for the desk.
   std::vector<std::uint8_t> gpuSourceDesk;
+  // Cached on the rendering thread for STATUS; querying status never touches a
+  // live device. Counters refer only to the bounded optical SDL source path.
+  bool opticalQueueBounded = false;
+  std::uint64_t opticalGpuSubmitted = 0, opticalGpuDropped = 0;
+  unsigned opticalGpuInFlight = 0, opticalGpuPeak = 0;
   // What that result was of. A transition needs the outgoing look as PIXELS,
   // so when the cue changes it is read back once (layerLookFrames' job on the
   // CPU path, which keeps the pixels every frame).
@@ -783,6 +789,11 @@ struct OutputRuntime {
   Uint64 readyGatePresentNs = 0;
   std::int64_t readyGateWakeQpc = 0;      // when to look again, while skipped
   std::uint64_t readyGateSkips = 0;       // passes skipped (STATUS ready_skips=)
+  // Pre-present WALL work (can include readback/driver stalls); not pure
+  // CPU busy time or GPU occupancy. For the opt-in diagnostic only.
+  deckboy::budget::Window<120> prePresentWall;
+  int budgetRasterW = 0, budgetRasterH = 0;
+  Uint64 budgetLastNs = 0;
   std::uint64_t presentsCounted = 0;
   std::uint64_t presentHitches = 0;
   std::uint64_t presentsMissed = 0;

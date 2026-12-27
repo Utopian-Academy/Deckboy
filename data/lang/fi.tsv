@@ -4571,6 +4571,7 @@ Seconds before it leaves by itself; 0 waits for OUT	Sekuntia automaattiseen pois
 ' -- try ADD, ON, OFF, ASSIGN, UNASSIGN, LAYER, HOST, TYPE, MIRROR or an output number	' -- kokeile ADD, ON, OFF, ASSIGN, UNASSIGN, LAYER, HOST, TYPE, MIRROR tai ulostulon numeroa
 BLEND ROW: expected <first output> <how many, 2 or more> <overlap in pixels>, with that many outputs	BLEND ROW: odotetaan <ensimmäinen ulostulo> <määrä, vähintään 2> <limitys pikseleinä> ja vastaava määrä ulostuloja
 SCREENS STAGE: STATUS, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, SET <kohde> <arvo> tai APPLY
+SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, PERFORMANCE, SET <kohde> <arvo> tai APPLY
 SCREENS STAGE SET: WIDTH|HEIGHT <m>, LUMENS, THROW, OVERLAP <%>, GAIN, COUNT, PIXELS <w> <h> or UNITS METRES|FEET	SCREENS STAGE SET: WIDTH|HEIGHT <m>, LUMENS, THROW, OVERLAP <%>, GAIN, COUNT, PIXELS <w> <h> tai UNITS METRES|FEET
 LFO: flow, water, ripple, jet, prism, split, focus, shimmer, mirrors, angle, spin, lens, glow, bright or trail	LFO: flow, water, ripple, jet, prism, split, focus, shimmer, mirrors, angle, spin, lens, glow, bright tai trail
 STATUS | PALETTE <0-5 or name> | MODE <0-2 or name> | TOPBOTTOM|LISTENS ON|OFF | FLOW|WATER|RIPPLE|JET|PRISM|SPLIT|FOCUS|SHIMMER|ANGLE|SPIN|LENS|GLOW|BRIGHT|TRAIL <0-100> | MIRRORS <0-12> | LFO <control> <setting>	STATUS | PALETTE <0-5 tai nimi> | MODE <0-2 tai nimi> | TOPBOTTOM|LISTENS ON|OFF | FLOW|WATER|RIPPLE|JET|PRISM|SPLIT|FOCUS|SHIMMER|ANGLE|SPIN|LENS|GLOW|BRIGHT|TRAIL <0-100> | MIRRORS <0-12> | LFO <säädin> <asetus>
@@ -7059,3 +7060,9 @@ NDI could not make the sender	NDI ei voinut luoda lähetintä
 NDI ON PROGRAM	NDI LÄHETYKSESSÄ
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Virtuaalinen rasteri, jossa on erilliset vaaka- ja pystypoikkeutukset, kierto, pyyhkäisy, hehku ja kaksi väriä. Pidä kenttä paikallaan asettamalla nopeudeksi nolla.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Valoisat rasteriviivat heijastetaan proseduraaliselle korkeuskentälle. Säädä syvyyttä, pyyhkäisytiheyttä, viivan leveyttä, liikettä ja väripalettia.
+unknown	tuntematon
+Seed	Satunnaissiemen
+Thickness	Paksuus
+Wavelength	Aallonpituus
+Art-Net Pixels	Art-Net-pikselit
+Invalid Art-Net pixel mapping	Virheellinen Art-Net-pikselimääritys

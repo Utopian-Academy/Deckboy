@@ -2,6 +2,7 @@
 // Links the public codec without main.cpp. No windows, audio or media decode.
 #include "core/show_file.hpp"
 #include "core/fs.hpp"
+#include "engine/isf_project_assets.hpp"
 #include <cmath>
 #include <fstream>
 #include <limits>
@@ -86,6 +87,10 @@ int main(int argc, char** argv) {
     }
     // OBJECT AUDIO: one cue placed in the room (its own line after the cue),
     // and the speakers: a pair placed, one channel placed, one not.
+    // A keyed optical record must round-trip without shifting existing fields.
+    auto& opticalCue = project.decks[1].cues[1];
+    opticalCue.path = "pattern://optical-lab";
+    opticalCue.opticalLab = {2, 1, 54321u, 17.0, 66.0, 875.0, 600.0, 35.0, 72.0};
     project.decks[1].cues[0].audioObject = {true, 0.25f, -0.5f, 0.375f};
     {
       NamedAudioOutput foh;
@@ -149,6 +154,13 @@ int main(int argc, char** argv) {
       std::cout << "Pro Player: escaped metadata round trip and 3-field legacy tail pass\n";
     }
     require(loaded.title == project.title && loaded.decks.size() == 2, "title/decks preserved");
+    const auto optical = loaded.decks[1].cues[1].opticalLab;
+    require(optical.mode == 2 && optical.motion == 1 && optical.seed == 54321u &&
+            optical.period == 17.0 && optical.density == 66.0 && optical.thickness == 875.0 &&
+            optical.wavelength == 600.0 && optical.angle == 35.0 && optical.brightness == 72.0,
+            "optical settings round-trip");
+    require(loaded.decks[0].cues[1].opticalLab.seed == 1u,
+            "optical settings do not leak to another cue");
     {
       const Cue::AudioObject want {true, 0.25f, -0.5f, 0.375f};
       require(loaded.decks[1].cues[0].audioObject == want, "a cue's place in the room preserved");
@@ -458,6 +470,60 @@ int main(int argc, char** argv) {
       { std::ofstream out(legacy, std::ios::binary); out << text; }
       check(deckboy::showfile::load(legacy.string()), "a show saved with L<lo>:<hi>");
       std::cout << "codex-roundtrip: effect oscillator limits, LTC routing, tone sweep, an empty pattern's length\n";
+    }
+    // Explicit project-relative shader binding must be runtime-only and
+    // resolve against the show, including when moved to another folder.
+    {
+      namespace assets = deckboy::isf::project_assets;
+      const auto first = dir / "isf-portability-original";
+      const auto moved = dir / "isf-portability-moved";
+      require(!fs::exists(first) && !fs::exists(moved), "fresh shader portability fixtures");
+      fs::create_directories(first / "shaders");
+      { std::ofstream shader(first / "shaders" / "card.fs"); shader << "/*{}*/ void main(){gl_FragColor=vec4(1.);}"; }
+      Project show;
+      show.decks.resize(1);
+      Cue portable;
+      portable.kind = CueKind::Pattern;
+      portable.path = assets::cuePathForProjectAsset("shaders/card.fs");
+      portable.name = "Portable shader";
+      Cue legacy = portable;
+      legacy.path = "pattern://isf:C:/Legacy/Card.fs";
+      legacy.name = "Legacy shader";
+      Cue missing = portable;
+      missing.path = assets::cuePathForProjectAsset("shaders/missing.fs");
+      missing.name = "Missing shader";
+      show.decks[0].cues = {portable, legacy, missing};
+      const auto showPath = first / "show.deckboy";
+      require(deckboy::showfile::save(showPath.string(), show), "portable shader show save");
+      const auto loaded = deckboy::showfile::load(showPath.string());
+      const auto& pc = loaded.decks[0].cues[0];
+      require(pc.path == portable.path && pc.isfProjectBinding && pc.isfProjectBinding->ok() &&
+              assets::boundPath(pc.path, pc.isfProjectBinding) == fs::canonical(first / "shaders" / "card.fs").string(),
+              "portable shader binds to physical project folder");
+      require(!loaded.decks[0].cues[1].isfProjectBinding &&
+              assets::boundPath(legacy.path, {}) == "C:/Legacy/Card.fs", "legacy absolute shader unchanged");
+      require(loaded.decks[0].cues[2].isfProjectBinding && !loaded.decks[0].cues[2].isfProjectBinding->ok() &&
+              assets::boundPath(missing.path, loaded.decks[0].cues[2].isfProjectBinding).empty(),
+              "missing explicit URI has a diagnostic and no fallback");
+      const auto again = first / "saved-again.deckboy";
+      require(deckboy::showfile::save(again.string(), loaded), "save bound portable cue");
+      require(bytes(again).find(portable.path) != std::string::npos &&
+              bytes(again).find(pc.isfProjectBinding->path) == std::string::npos,
+              "runtime-only binding is not written into the serialized show");
+      fs::create_directories(moved);
+      require(!deckboy::showfile::save((moved / "wrong-folder.deckboy").string(), loaded) &&
+              !fs::exists(moved / "wrong-folder.deckboy"), "cross-folder save refuses to orphan bound shader URI");
+      fs::remove(moved);
+      fs::rename(first, moved);
+      const auto reopened = deckboy::showfile::load((moved / "saved-again.deckboy").string());
+      const auto& rc = reopened.decks[0].cues[0];
+      require(rc.path == portable.path && rc.isfProjectBinding && rc.isfProjectBinding->ok() &&
+              rc.isfProjectBinding->path != pc.isfProjectBinding->path &&
+              fs::is_regular_file(fs::path(rc.isfProjectBinding->path)),
+              "moving the entire saved folder and reopening recomputes binding");
+      require(assets::boundPath(missing.path, rc.isfProjectBinding).empty(), "stale runtime binding never reused for another URI");
+      std::cout << "portable shader: project-relative runtime binding survives save and relocation; missing fails closed\n";
+      fs::remove_all(moved);
     }
     if (argc == 3) roundTrip(fs::path(argv[2]), dir / "desk-again.deckboy");
     std::cout << "show-file failures: 0\n";

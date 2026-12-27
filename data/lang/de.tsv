@@ -4545,6 +4545,7 @@ Space under it, as a fraction of the frame, 0-0.8	Platz darunter als Bruchteil d
 0 rgb, 1 rainbow, 2 floyd, 3 warm, 4 cool, 5 green	0 rgb, 1 Regenbogen, 2 Floyd, 3 warm, 4 kühl, 5 grün
 Edge out (+) or in (-), % of the height, -25 to 25	Rand nach außen (+) oder innen (-), % der Höhe, -25 bis 25
 SCREENS STAGE: STATUS, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, SET <what> <value> oder APPLY
+SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> oder APPLY
 0 zone, 1 twin, 2 flow, 3 saddle, 4 ripple, 5 shear	0 Zone, 1 Zwilling, 2 Fluss, 3 Sattel, 4 Wellen, 5 Scherung
 Seconds before it leaves by itself; 0 waits for OUT	Sekunden bis zum automatischen Abgang; 0 wartet auf OUT
 0-100%: how far each panel tilts from the one before	0-100%: Neigung jedes Paneels gegenüber dem vorigen
@@ -7004,3 +7005,10 @@ NDI could not make the sender	NDI konnte den Sender nicht anlegen
 NDI ON PROGRAM	NDI AUF SENDUNG
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Ein virtuelles Raster mit unabhängiger horizontaler und vertikaler Ablenkung, Verdrillung, Abtastung, Leuchten und zwei Farben. Setze die Geschwindigkeit auf null, um das Feld einzufrieren.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Leuchtende Rasterlinien, projiziert über ein prozedurales Höhenfeld. Passe Tiefe, Abtastdichte, Linienbreite, Bewegung und Farbpalette an.
+unknown	unbekannt
+Seed	Zufallsstartwert
+Thickness	Dicke
+Wavelength	Wellenlänge
+Art-Net Pixels	Art-Net-Pixel
+Invalid Art-Net pixel mapping	Ungültige Art-Net-Pixelzuordnung
+shader: reopen the show after restoring its shader file	shader: Show nach Wiederherstellung der Shader-Datei erneut öffnen

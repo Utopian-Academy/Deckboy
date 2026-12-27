@@ -484,6 +484,7 @@ jobs:
         run: |
           python3 tools/build_scopes_shaders.py --check
           python3 tools/build_effects_shaders.py --check
+          python3 tools/build_optical_lab_shader.py --check
           xvfb-run -a ./build/deckboy-scopes-gpu-check
 
       # Slide import renders through pdftoppm here, CoreGraphics on a Mac and
@@ -502,6 +503,9 @@ jobs:
       # The DJ decks' tempo: found from a real song, synced, saved and reopened.
       - name: DJ tempo and sync
         run: python3 tools/check_dj_tempo.py --exe ./build/Deckboy
+
+      - name: Beat-quantised TAKE identity and STOP cancellation
+        run: python3 tools/check_quantised_take.py --exe ./build/Deckboy
 
       # The bidi algorithm against Unicode's own conformance files, for the
       # Unicode version its tables were generated from: about 860,000 cases,
@@ -786,6 +790,7 @@ jobs:
         if: matrix.features == 'all'
         run: |
           python3 tools/check_encode_formats.py --check-exe ./build/deckboy-media-encode-check
+          python3 tools/check_encode_capacity.py --exe ./build/Deckboy
           xvfb-run -a python3 tools/check_media_encoder.py --exe ./build/Deckboy
           xvfb-run -a python3 tools/check_encoder_silent_drive.py --exe ./build/Deckboy
           xvfb-run -a python3 tools/check_silent_drive_on_air.py --exe ./build/Deckboy

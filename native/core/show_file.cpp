@@ -9,6 +9,7 @@
 #include "core/fs.hpp"
 #include "core/paths.hpp"
 #include "core/sha256.hpp"
+#include "engine/isf_project_assets.hpp"
 #include <chrono>
 #include <functional>
 #include <mutex>
@@ -40,6 +41,11 @@ bool save(const std::string& path, const Project& project) {
 }
 Project load(const std::string& path) {
   return loadProject(fs::path(path));
+}
+std::string serializedProject(const Project& project) {
+  std::ostringstream out;
+  writeProjectRecords(out, project);
+  return out.str();
 }
 std::vector<std::string> deskSettingKeys() {
   return ::deskSettingKeyList();

@@ -2732,6 +2732,15 @@ void buildLumia(DecodedFrame& frame, double animTime, const LumiaSettings& base,
 
 void MediaEngine::offerGpuSourceDesk(const std::vector<std::uint8_t>& rgba, int w, int h, std::uint64_t moment) {
   std::lock_guard<std::mutex> lock(gpuDeskMutex_);
+  if ((moment & deckboy::optical::gpuMomentBase) != 0) {
+    if (moment >= opticalDeskMoment_) {
+      opticalDeskPixels_ = rgba;
+      opticalDeskW_ = w;
+      opticalDeskH_ = h;
+      opticalDeskMoment_ = moment;
+    }
+    return;
+  }
   if (moment < gpuDeskMoment_ && gpuDeskW_ == w && gpuDeskH_ == h) return;   // an older copy, late
   gpuDeskPixels_ = rgba;
   gpuDeskW_ = w;
@@ -2828,6 +2837,10 @@ void MediaEngine::buildGpuSourceDeskPicture(DecodedFrame& frame, const Cue& cue,
     buildSwirl(frame, swirlTime, swirl);
     return;
   }
+  if (normalizePatternTypeId(cue.path) == "optical-lab") {
+    buildPatternFrameInto(frame, cue, animTime, frame.width, frame.height);
+    return;
+  }
   if (normalizePatternTypeId(cue.path) == "illusion") {
     // Every size is a share of the short side: this is the card's picture, small.
     buildIllusion(frame, animTime, cue.illusion, cue.id);
@@ -2849,7 +2862,7 @@ void MediaEngine::buildGpuSourceDeskPicture(DecodedFrame& frame, const Cue& cue,
 bool MediaEngine::patternMadeOnGpu(const std::string& patternPath) {
   const std::string base = stripPatternMotionSuffix(normalizePatternTypeId(patternPath));
   return base == "lumia" || base == "isf" || base == "illusion" || base == "sutekh" || base == "tracker" ||
-         base == "neondrift";
+         base == "neondrift" || base == "optical-lab";
 }
 
 bool MediaEngine::cueMadeOnGpu(const Cue& cue) {
@@ -2961,20 +2974,24 @@ static bool planSwirlPaintSource(const Cue& cue, double animTime, int width, int
 // A SHADER's plan (ISF): the compiled program, each input's value for this
 // moment (oscillators applied), the clock and the frame number. False when
 // the file cannot run, which leaves the cue its card (buildShaderCard).
-static bool planIsfSource(const Cue& cue, double animTime, int width, int height, deckboy::gpu::SourcePlan& plan) {
-  const std::string file = deckboy::isf::pathFromCuePath(cue.path);
-  if (file.empty()) return false;
-  const auto shader = deckboy::isf::loadShader(file);
-  if (!shader || !shader->ok()) return false;
-  static std::mutex mutex;
-  static std::map<std::string, std::pair<double, std::int64_t>> clocks;   // last time, frame number
-  static std::uint64_t moments = 0;
-  std::lock_guard<std::mutex> lock(mutex);
-  if (clocks.size() > 32 && clocks.find(cue.id) == clocks.end()) clocks.clear();
-  auto& clock = clocks[cue.id];
-  const double delta = clock.second == 0 ? 0.0 : std::max(0.0, animTime - clock.first);
-  clock.first = animTime;
-  ++clock.second;
+static bool planIsfSource(const Cue& cue, double animTime, int width, int height,
+                          deckboy::gpu::SourcePlan& plan, deckboy::isf::FrameClock* clock) {
+  if (!std::isfinite(animTime)) return false;
+  const auto shader = deckboy::isf::project_assets::loadBoundShader(cue.path, cue.isfProjectBinding);
+  if (!shader || !shader->ok()) {
+    if (clock) clock->reset();
+    return false;
+  }
+  // One-shot callers without a frame clock have frame zero; the playing
+  // engine and dumps explicitly own the state across logical moments.
+  deckboy::isf::FrameClock oneShot;
+  // Offline render workers deliberately do not listen to unrelated live audio.
+  // A plan pins the spectrum for its logical moment and every output/desk copy.
+  auto spectrum = shader->audioFftWidth && !deckboy::effects::lfoClockThreadOverride()
+    ? deckboy::isf::spectrumHub().request() : std::shared_ptr<const deckboy::isf::SpectrumFrame>{};
+  const auto moment = (clock ? *clock : oneShot).sample(cue.id, shader->id, animTime,
+      std::time(nullptr), std::move(spectrum));
+  static std::atomic<std::uint64_t> moments {0};
   plan.kind = deckboy::gpu::SourcePlan::Isf;
   plan.width = width;
   plan.height = height;
@@ -2983,9 +3000,12 @@ static bool planIsfSource(const Cue& cue, double animTime, int width, int height
   plan.moment = ++moments;
   plan.shader = shader;
   deckboy::isf::cueValues(cue, *shader, plan.isfValues);
-  plan.isfTime = animTime;
-  plan.isfDelta = delta;
-  plan.isfFrame = clock.second - 1;
+  plan.isfTime = moment.time;
+  plan.isfDelta = moment.delta;
+  plan.isfFrame = moment.frame;
+  plan.isfGeneration = moment.generation;
+  plan.isfDate = moment.date;
+  plan.isfSpectrum = moment.spectrum;
   return true;
 }
 
@@ -3070,15 +3090,31 @@ static bool planSutekhSource(const Cue& cue, double animTime, int width, int hei
 // Its own clocks, per cue: the CPU trace of the same cue (the desk's picture)
 // keeps its own, stepped by the same moments.
 bool MediaEngine::planGpuSource(const Cue& cue, double animTime, int width, int height,
-                                deckboy::gpu::SourcePlan& plan) {
+                                deckboy::gpu::SourcePlan& plan, deckboy::isf::FrameClock* isfClock) {
   if (!cueMadeOnGpu(cue) || width < 2 || height < 2) return false;
+  if (plan.isfSpectrum && stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) != "isf") plan.isfSpectrum.reset();
   if (stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) == "swirl") {
     if (cue.swirl.mode == 1) return planSwirlStrataSource(cue, animTime, width, height, plan);
     if (cue.swirl.mode == 2) return planSwirlPaintSource(cue, animTime, width, height, plan);
     return planSwirlEchoSource(cue, animTime, width, height, plan);
   }
+  if (stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) == "optical-lab") {
+    const auto shader = deckboy::optical::readyGpuShader();
+    if (!shader) return false;
+    static std::atomic<std::uint64_t> moments {deckboy::optical::gpuMomentBase};
+    plan.kind = deckboy::gpu::SourcePlan::Isf;
+    plan.width = plan.srcW = width;
+    plan.height = plan.srcH = height;
+    plan.moment = ++moments;
+    plan.opticalGeneration = plan.moment;  // independent offline plan; live engine assigns the take generation
+    plan.shader = shader;
+    plan.isfValues = deckboy::optical::gpuValues(deckboy::optical::Moment(cue.opticalLab, animTime));
+    plan.isfTime = plan.isfDelta = 0;
+    plan.isfFrame = 0;
+    return true;
+  }
   if (stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) == "isf") {
-    return planIsfSource(cue, animTime, width, height, plan);
+    return planIsfSource(cue, animTime, width, height, plan, isfClock);
   }
   if (stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) == "illusion") {
     return planIllusionSource(cue, animTime, width, height, plan);

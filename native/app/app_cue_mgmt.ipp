@@ -2260,6 +2260,8 @@
     if (!rebuildOutputRuntimes()) {
       std::cerr << "Output runtime creation failed: " << SDL_GetError() << '\n';
     }
+    noteIncident(deckboy::incident::Kind::ShowChanged, static_cast<int>(project_.decks.size()),
+                 project_.loadedCleanly ? 1 : 0);
   }
 
   // Re-point every per-show network service at what the open show asks for.
@@ -2367,6 +2369,10 @@
                          // saved show is always openable by the .deckboy filter.
                          if (chosen.extension() != ".deckboy") {
                            chosen += ".deckboy";
+                         }
+                         if (!canSaveProjectShadersAs(chosen)) {
+                           triggerToast("save as: keep this show beside its project-relative shaders", ToastKind::Warning, kToastReadableMs);
+                           return;
                          }
                          currentProjectFile_ = chosen;
                          saveProjectNow(true);
@@ -3306,6 +3312,8 @@
       {0, 0, 0, 0},
       [this]() { addNdiSourceCueFromPrompt(); }
     });
+    contextItems_.push_back({"  Art-Net Pixels", {0, 0, 0, 0},
+                            [this]() { addGeneratorCue("artnet-pixels"); }});
     // ONE ENTRY PER CARD, rather than a chooser behind a chooser. NDI has to
     // be typed because its sources are names on a network that come and go; a
     // capture card is hardware in this machine and the SDK will say which ones
@@ -3393,6 +3401,8 @@
       {0, 0, 0, 0},
       [this]() { addLumiaCue(); }
     });
+    contextItems_.push_back({"  Optical Laboratory", {0, 0, 0, 0},
+                            [this]() { addGeneratorCue("optical-lab"); }});
     // A build's own generators (core/private_extras.hpp).
     for (const auto& extra : deckboy::extras::generators()) {
       if (!generatorAvailable(extra)) continue;
@@ -3732,6 +3742,8 @@
       list.emplace_back("surf",           "Surf (a sea to throw things into)");
       list.emplace_back("tracker",        "Tracker (the music tracker's song)");
       list.emplace_back("lumia",          "Lumia (laser light and mirrors)");
+      list.emplace_back("optical-lab",    "Optical Laboratory");
+      list.emplace_back("artnet-pixels",  "Art-Net Pixels");
       list.emplace_back("sutekh",         "Sutekh Time Tunneller (video synths, 1962 to 2026)");
       list.emplace_back("neondrift",      "Neon Drift (a flight through neon space, flat or 360)");
       list.emplace_back("isf",            "Shader (an ISF .fs file)");
@@ -5470,6 +5482,10 @@
     // still-duration auto-advance from playlist defaults.
     cue.pauseOnLastFrame = true;
     cue.stillDurationSeconds = 0.0;
+    // A fixture cell is a discrete light, not a smooth video sample. New
+    // pixel-input cues start with exact cells; the usual SCALING control
+    // still lets the operator intentionally interpolate them.
+    if (typeId == "artnet-pixels") cue.hardPixels = true;
 
     // Pocket Test carries the A/V sync pop — it HAS audio (which also makes
     // the inspector's audio controls appear) and defaults audible; mute via

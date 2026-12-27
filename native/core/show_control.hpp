@@ -27,6 +27,9 @@
 #pragma once
 
 #include <cstdint>
+#include <cstddef>
+#include <optional>
+#include <string_view>
 #include <string>
 #include <vector>
 
@@ -92,6 +95,70 @@ inline std::string readField(const std::vector<std::uint8_t>& data,
 
 }  // namespace detail
 
+// The ALSA driver receives SysEx on its own MIDI thread. Preserve the raw
+// bytes in a single bounded, whitespace-free token for the main-thread
+// command queue. No cue lookup or device filtering is done on the MIDI
+// thread: those use the CURRENT show's settings when the message is drained.
+// A status byte embedded inside a SysEx payload is not valid data.
+inline constexpr std::size_t kMaxQueuedSysEx = 1024;
+
+inline bool validFrame(const std::uint8_t* data, std::size_t size) {
+  if (!data || size < 2 || size > kMaxQueuedSysEx ||
+      data[0] != 0xF0 || data[size - 1] != 0xF7) {
+    return false;
+  }
+  for (std::size_t at = 1; at + 1 < size; ++at) {
+    if (data[at] > 0x7F) {
+      return false;
+    }
+  }
+  return true;
+}
+
+inline std::optional<std::string> queuedSysExCommand(const std::uint8_t* data,
+                                                     std::size_t size) {
+  // Only universal real-time MMC/MSC frames are useful here. An unrelated
+  // hardware dump must not flood the transport command queue.
+  if (size < 6 || !validFrame(data, size) || data[1] != 0x7F ||
+      (data[3] != 0x02 && data[3] != 0x06)) {
+    return std::nullopt;
+  }
+  constexpr char hex[] = "0123456789ABCDEF";
+  std::string command = "MIDIIN SYSEX ";
+  command.reserve(command.size() + size * 2);
+  for (std::size_t at = 0; at < size; ++at) {
+    command += hex[data[at] >> 4];
+    command += hex[data[at] & 0x0F];
+  }
+  return command;
+}
+
+inline std::optional<std::vector<std::uint8_t>> decodeSysExToken(std::string_view token) {
+  if (token.size() < 4 || token.size() > kMaxQueuedSysEx * 2 || token.size() % 2 != 0) {
+    return std::nullopt;
+  }
+  auto digit = [](char c) -> int {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    return -1;
+  };
+  std::vector<std::uint8_t> data;
+  data.reserve(token.size() / 2);
+  for (std::size_t at = 0; at < token.size(); at += 2) {
+    const int hi = digit(token[at]);
+    const int lo = digit(token[at + 1]);
+    if (hi < 0 || lo < 0) {
+      return std::nullopt;
+    }
+    data.push_back(static_cast<std::uint8_t>((hi << 4) | lo));
+  }
+  if (!validFrame(data.data(), data.size())) {
+    return std::nullopt;
+  }
+  return data;
+}
+
 // Parse one complete SysEx message, F0 through F7 inclusive.
 //
 // `myDeviceId` is what this machine answers to. 127 in the message is
@@ -100,7 +167,7 @@ inline Message parse(const std::vector<std::uint8_t>& data, int myDeviceId) {
   Message message;
   // F0 7F <id> <sub-id> <command> ... F7 is the shortest useful shape.
   if (data.size() < 6) return message;
-  if (data.front() != 0xF0 || data.back() != 0xF7) return message;
+  if (!validFrame(data.data(), data.size())) return message;
   if (data[1] != 0x7F) return message;      // 7F is real-time universal
 
   const int deviceId = data[2];

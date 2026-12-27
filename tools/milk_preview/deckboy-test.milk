@@ -1,0 +1,23 @@
+[preset00]
+fRating=3.0
+fGammaAdj=2.0
+fDecay=0.94
+nWaveMode=0
+bAdditiveWaves=1
+bWaveDots=0
+bWaveThick=1
+fWaveAlpha=1.0
+fWaveScale=1.0
+fWaveSmoothing=0.6
+wave_r=0.2
+wave_g=0.8
+wave_b=1.0
+wave_x=0.5
+wave_y=0.5
+zoom=1.015
+rot=0.001
+cx=0.5
+cy=0.5
+sx=1.0
+sy=1.0
+per_frame_1=wave_r=0.4+0.3*sin(time); wave_g=0.5+0.4*cos(time); wave_b=0.8; zoom=1.01+0.008*bass;

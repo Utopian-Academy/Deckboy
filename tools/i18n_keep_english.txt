@@ -11,10 +11,16 @@
 *	HAP / MOV
 *	HAP Alpha / MOV
 *	HAP Q / MOV
+*	INCIDENT OFF
+*	INCIDENT ON
+*	INCIDENT ON|OFF|STATUS|MARK|CLEAR|READ [after] [limit]
+*	INCIDENT READ [after-sequence] [1-64]
+*	MIDIIN SYSEX <hex>
 *	Motion JPEG / AVI
 *	PgDn/Up
 *	QuickTime RLE / MOV
 *	RTMP / RTMPS
+*	SHOWLOCK ON|OFF|STATUS
 *	SUPER DECKBOY!
 *	Space
 *	TESTAUDIOSTALL: expected 1-5000 ms
@@ -3337,3 +3343,11 @@ pl	Preset
 *	NDI: {1}
 *	NDI® is a registered trademark of Vizrt NDI AB.
 *	That library is not for this computer (x86-64).
+
+# Optical Laboratory is the named experimental Deckboy generator.
+*	Optical Laboratory
+
+# Optical parameters use standard SI symbols and invariant numeric ranges.
+*	0-1500 nm
+*	1-120 s
+*	400-700 nm

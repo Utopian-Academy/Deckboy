@@ -4528,6 +4528,7 @@ Space under it, as a fraction of the frame, 0-0.8	Ruimte eronder als deel van he
 0 rgb, 1 rainbow, 2 floyd, 3 warm, 4 cool, 5 green	0 rgb, 1 regenboog, 2 floyd, 3 warm, 4 koel, 5 groen
 Edge out (+) or in (-), % of the height, -25 to 25	Rand naar buiten (+) of binnen (-), % van de hoogte, -25 tot 25
 SCREENS STAGE: STATUS, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, SET <what> <value> of APPLY
+SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> of APPLY
 0 zone, 1 twin, 2 flow, 3 saddle, 4 ripple, 5 shear	0 zone, 1 tweeling, 2 stroming, 3 zadel, 4 rimpel, 5 afschuiving
 Seconds before it leaves by itself; 0 waits for OUT	Seconden tot automatisch vertrek; 0 wacht op OUT
 0-100%: how far each panel tilts from the one before	0-100%: hoe ver elk paneel kantelt ten opzichte van het vorige
@@ -6978,3 +6979,10 @@ NDI could not make the sender	NDI kon de zender niet maken
 NDI ON PROGRAM	NDI IN BEELD
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Een virtueel raster met onafhankelijke horizontale en verticale afbuiging, verdraaiing, scanning, gloed en twee kleuren. Zet de snelheid op nul om het veld vast te zetten.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Lichtgevende rasterlijnen geprojecteerd over een procedureel hoogteveld. Pas diepte, scandichtheid, lijnbreedte, beweging en kleurenpalet aan.
+unknown	onbekend
+Seed	Willekeurig zaad
+Thickness	Dikte
+Wavelength	Golflengte
+Art-Net Pixels	Art-Net-pixels
+Invalid Art-Net pixel mapping	Ongeldige Art-Net-pixeltoewijzing
+shader: reopen the show after restoring its shader file	shader: open de show opnieuw nadat het shaderbestand is hersteld

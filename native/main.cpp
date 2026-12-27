@@ -70,10 +70,16 @@
 #include "render/layer_style_draw.hpp"
 #include "core/face.hpp"
 #include "core/show_control.hpp"
+#include "core/operator_lock.hpp"
+#include "core/display_identity.hpp"
+#include "core/incident_trail.hpp"
+#include "core/quantised_take.hpp"
 #include "core/midi_map.hpp"
 #include "core/bugswat.hpp"
 #include "core/types.hpp"
 #include "core/numeric_params.hpp"
+#include "engine/optical_lab_gpu.hpp"
+#include "engine/isf_project_assets.hpp"
 
 namespace {
 const bool paramsShaderLookupInstalled = [] {
@@ -84,6 +90,7 @@ const bool paramsShaderLookupInstalled = [] {
 
 #include "core/output_runtime.hpp"
 #include "core/recording_audio_input.hpp"
+#include "core/output_cache_lifecycle.hpp"
 #include "core/scopes.hpp"
 #include "platform/mac_audio_default.hpp"
 #include "platform/mac_output_level.hpp"
@@ -101,6 +108,7 @@ const bool paramsShaderLookupInstalled = [] {
 #include "deckboy_version.hpp"
 #include "core/paths.hpp"
 #include "core/subprocess.hpp"
+#include "core/encode_capacity.hpp"
 #include "core/score_feed.hpp"
 #include "core/web_tls.hpp"
 #include "core/palette.hpp"
@@ -130,6 +138,7 @@ const bool paramsShaderLookupInstalled = [] {
 #include "core/test_card.hpp"
 #include "core/system_browser.hpp"
 #include "engine/media_engine.hpp"
+#include "engine/isf_audio.hpp"
 #include "engine/record_input.hpp"
 #include "core/isf_cue.hpp"
 #include "core/sha256.hpp"
@@ -3527,6 +3536,15 @@ class App {
     settingsOpen_ = true;
     settingsTab_ = std::clamp(tab, 0, 6);   // 6: Control
     settingsVideoSubTab_ = std::clamp(videoSubTab, 0, 4);
+  }
+
+  void noteIncident(deckboy::incident::Kind kind, int a = 0, int b = 0, int c = 0) noexcept {
+    if (incidentTrail_ && incidentTrail_->enabled()) incidentTrail_->record(SDL_GetTicks(), kind, a, b, c);
+  }
+
+  deckboy::incident::Status incidentStatus() const noexcept {
+    return incidentTrail_ ? incidentTrail_->status() :
+      deckboy::incident::Status{false, 0, deckboy::incident::Trail<>::kCapacity, 0, 0, 0};
   }
 
   // ---- Show log ------------------------------------------------------------
@@ -10138,10 +10156,7 @@ class App {
   double vjMixShown_ = 0.0;
   // When the bar started dropping in, so the reveal can be eased.
   double vjBarRevealAt_ = 0.0;
-  int vjTakeDeck_ = -1;        // which deck asked for the held take
-  std::vector<int> vjSceneDecks_;   // more decks that fire with the held take (a Clip Grid column)
   bool vjTakeFiring_ = false;  // guards the deferred take against re-queueing
-  bool vjTakeAdvances_ = false;     // a held operator TAKE moves the selection on when it fires
   bool operatorTakeAdvances_ = false;   // inside operatorTake (jumpSelectedCue then select the next)
 
   // ATEM switcher client (read-only program-bus watcher)
@@ -10744,6 +10759,11 @@ class App {
   std::map<std::string, TimerRuntime> timerRuntimes_;
   Uint64 lastTimerPruneSec_ = 0;
   // Show log: append-only record of what fired and when. See showLog().
+  // Independent opt-in, RAM-only incident recorder. Main-thread owner;
+  // no show log text, file I/O or producer locks.
+  // Allocate the fixed ring only when a local operator explicitly arms it.
+  std::unique_ptr<deckboy::incident::Trail<>> incidentTrail_;
+  bool incidentDirectLocal_ = false;
   std::ofstream showLogFile_;
   bool showLogEnabled_ = true;
   deckboy::schedule::ScheduleClock scheduleClock_;  // see processScheduledStarts()
@@ -11355,6 +11375,7 @@ class App {
     std::shared_ptr<WebRemoteReply> webReply;
     // Sent by another machine (not loopback). Some verbs only this computer may use.
     bool fromNetworkPeer = false;
+    bool fromOperatorPeer = false; // adapter provenance, not its trust policy
     // Where it came from, for the MIDI and OSC monitor; empty for commands
     // Deckboy queues for itself, which the monitor leaves out.
     std::string monitorKind;
@@ -11395,6 +11416,8 @@ class App {
   // another machine worked, and a DASH slot that reached itself through DECK
   // overflowed the stack and closed the app.
   bool remoteCallerIsNetwork_ = false;
+  bool remoteOperatorPeer_ = false;
+  std::atomic<bool> networkOperatorLock_{false};
   int remoteDispatchDepth_ = 0;
   // Each level costs about 195 KB of stack (handleRemoteCommand is one very
   // large function; measured 2026-10-21), so 12 levels is ~2.3 MB: inside the
@@ -11444,6 +11467,10 @@ class App {
   std::vector<SDL_Rect> deckOpacityFaderRects_;
   std::vector<std::int16_t> vuSamples_;
   std::mutex vuSamplesMutex_;
+  // Only requested by a playing audioFFT shader; the playlist history uses
+  // the existing VU lock, the live-input history is desk-thread-only.
+  std::atomic<bool> isfSpectrumCaptureWanted_ {false};
+  deckboy::isf::SpectrumHistory isfPlaylistSpectrum_, isfLiveSpectrum_;
   std::atomic<int> vuFocusedDeck_ {0};
   Uint64 vuSamplesUpdatedAtMs_ = 0;
   Uint64 vuDisplayUpdatedAtMs_ = 0;
@@ -12174,6 +12201,8 @@ class App {
   // see platform/nmc_sync.hpp for why that is not sixteen members here.
   deckboy::platform::NmcSync nmcSync_;
   deckboy::platform::ArtNetBridge artNetBridge_;
+  // Session-local: never infer a receiver config from taking a cue.
+  std::optional<deckboy::dmx::PixelMap> artNetPixels_;
   deckboy::platform::AtemTallyBridge atemTallyBridge_;
   deckboy::platform::AtemSwitcherClient atemSwitcher_;
   bool atemSwitcherHooked_ = false;
@@ -12659,6 +12688,8 @@ constexpr CliFlagHelp kCliModeHelp[] = {
   {"--help, -h", "print this help and exit"},
   {"--version", "print the version and exit"},
   {"--self-check", "report ffmpeg / SDK / runtime availability and exit"},
+  {"--encode-capacity-check record|stream codec WxH fps kbps [encoder|auto] [seconds] [gopSeconds]",
+   "OFF-AIR ONLY: two synthetic egress video encoder trials; show capacity stays unknown"},
   {"--smoke", "run the built-in smoke suite and exit"},
   {"--autosave-check <dir>", "check retry, quit and recovery headlessly; use a new directory and set DECKBOY_STATE_DIR=<dir>/state"},
   {"--sync-pop-test", "run the A/V sync pop test and exit"},
@@ -12712,7 +12743,7 @@ constexpr CliFlagHelp kCliOptionHelp[] = {
 };
 
 constexpr const char* kCliModeFlags[] = {
-  "--version", "--self-check", "--smoke", "--autosave-check", "--sync-pop-test",
+  "--version", "--self-check", "--encode-capacity-check", "--smoke", "--autosave-check", "--sync-pop-test",
   "--pattern-bench", "--pattern-dump", "--code-dump", "--code-check",
   "--effect-dump", "--gpu-effect-dump", "--effect-bench", "--tracker-picture-bench", "--image-check", "--transition-dump", "--gpu-transition-dump", "--gpu-source-dump",
   "--lower-third-bench",
@@ -12819,6 +12850,9 @@ int runDeckboyCliMode(const std::string& mode, const std::vector<std::string>& o
   }
   if (mode == "--self-check") {
     return App::runSelfCheck();
+  }
+  if (mode == "--encode-capacity-check") {
+    return deckboy::encode_preflight::runCli(ops, std::cout, std::cerr);
   }
   if (mode == "--smoke") {
     try {
