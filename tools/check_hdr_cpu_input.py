@@ -37,6 +37,7 @@ import check_hdr_sources as c  # noqa: E402
 from deckboy_testroot import populate  # noqa: E402
 
 failures = []
+skips = []
 
 
 def expect(ok, label):
@@ -61,7 +62,7 @@ def window_nits(cmd, path, points):
             for fx, fy in points]
 
 
-def run(exe, work, label, renderer_env, clip, transfer, ps):
+def run(exe, work, label, renderer_env, clip, transfer, ps, require_hdr=False):
     port = c.free_port()
     root = work / f"root-{label}"
     populate(str(root))
@@ -89,7 +90,12 @@ def run(exe, work, label, renderer_env, clip, transfer, ps):
         time.sleep(3)
         status = cmd("OUTPUT HDR STATUS")
         if "running HDR" not in status:
-            print(f"      {label}: the output did not run HDR here, skipped ({status.strip()[:120]})")
+            reason = f"{label}: output did not run HDR ({status.strip()[:120]})"
+            skips.append(reason)
+            if require_hdr:
+                expect(False, reason)
+            else:
+                print(f"      UNVERIFIED {reason}")
             return
         cmd("TAKE 1")
         time.sleep(3)
@@ -132,12 +138,27 @@ def run(exe, work, label, renderer_env, clip, transfer, ps):
         log.close()
 
 
+def ensure_executed(expected, require_hdr):
+    if len(skips) == expected:
+        print("UNVERIFIED: no HDR case executed")
+        if not require_hdr:
+            expect(False, "at least one selected HDR case must actually execute")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--exe", default=str(ROOT / "build/windows/Release/Deckboy.exe"))
     ap.add_argument("--keep", action="store_true")
+    ap.add_argument("--require-hdr", action="store_true",
+                    help="fail rather than skip any selected renderer that does not actually run HDR")
+    ap.add_argument("--renderers", default="d3d11,vulkan",
+                    help="comma-separated d3d11,vulkan; choose only the hardware path intended for qualification")
     args = ap.parse_args()
     exe = str(Path(args.exe).resolve())
+    selected = args.renderers.split(",")
+    if not selected or len(set(selected)) != len(selected) or any(r not in ("d3d11", "vulkan") for r in selected):
+        ap.error("--renderers must select d3d11 and/or vulkan exactly once")
+    (ROOT / "build").mkdir(exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="hdr-cpu-in-", dir=ROOT / "build"))
     ff = shutil.which("ffmpeg")
     clips = {}
@@ -154,11 +175,16 @@ def main():
         ("vulkan", {"DECKBOY_OUTPUT_RENDERER": "gpu", "SDL_GPU_DRIVER": "vulkan"}),
     ]
     for rname, renv in renderers:
+        if rname not in selected:
+            continue
         for transfer, (path, ps) in clips.items():
-            run(exe, work, f"{rname}-{transfer}", renv, path, transfer, ps)
-    print(f"hdr cpu input: {len(failures)} failures" + (f"; evidence: {work}" if args.keep else ""))
-    if not args.keep:
+            run(exe, work, f"{rname}-{transfer}", renv, path, transfer, ps, args.require_hdr)
+    ensure_executed(len(selected) * len(clips), args.require_hdr)
+    print(f"hdr cpu input: {len(failures)} failures, {len(skips)} unverified cases" + (f"; evidence: {work}" if args.keep else ""))
+    if not (args.keep or failures or skips):
         shutil.rmtree(work, ignore_errors=True)
+    elif not args.keep:
+        print(f"evidence: {work}")
     return 1 if failures else 0
 
 
