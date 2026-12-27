@@ -6976,3 +6976,29 @@ Thickness	ຄວາມໜາ
 Wavelength	ຄວາມຍາວຄື້ນ
 Art-Net Pixels	ພິກເຊວ Art-Net
 Invalid Art-Net pixel mapping	ການຈັບຄູ່ພິກເຊວ Art-Net ບໍ່ຖືກຕ້ອງ
+motion mosh GPU	ພາບເສຍຕາມການເຄື່ອນ GPU
+GPU required	ຕ້ອງການ GPU
+Blend vector warp from along-motion to perpendicular	ຜະສົມການບິດເວັກເຕີຈາກຕາມທິດທາງການເຄື່ອນໄຫວໄປຫາທິດທາງຕັ້ງສາກ
+Chromatic Slip	ການເລື່ອນສີ
+Confidence Fracture	ການແຕກຕາມຄວາມໝັ້ນໃຈ
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON ຫຼື OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: ຕ້ອງການ ON/OFF ຫຼື ຄຸນສົມບັດໜຶ່ງຂອງຕົວສັ່ນແລະຄ່າ
+FX MOSHLFO: expected a finite number	FX MOSHLFO: ຕ້ອງການຕົວເລກຈຳກັດໜຶ່ງ
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: ຕ້ອງການໝາຍເລກເອັບເຟັກ ແລະ STRENGTH ຫຼື SHAPE
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: ມີພຽງ Flow Mosh ທີ່ມີຕົວດຳເນີນການເຄື່ອນໄຫວ
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP ຄວາມແຮງ ຮູບຊົງ (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: ຕ້ອງການໝາຍເລກເອັບເຟັກ
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: ມີພຽງ Flow Mosh ທີ່ມີຕົວດຳເນີນການເຄື່ອນໄຫວ
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: ໃຊ້ LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	ຕົວສັ່ນຮູບຊົງຂອງຕົວດຳເນີນການ
+Operator strength oscillator	ຕົວສັ່ນຄວາມແຮງຂອງຕົວດຳເນີນການ
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	ຕົວດຳເນີນການເວັກເຕີແບບສົດທີ່ເລືອກໃຊ້ໄດ້. ຕົວອ້າງອີງຄືໂປຣແກຣມສ້າງພາບດັ້ງເດີມ. ການແຕກໃຊ້ຄ່າຄາດຄະເນຂອງສ່ວນເຫຼືອ, ການເລື່ອນປ່ຽນທິດທາງເວັກເຕີຂອງຊ່ອງສີ. ບັດທີ່ບໍ່ຮອງຮັບຈະຮັກສາໂປຣແກຣມສ້າງພາບດັ້ງເດີມໄວ້.
+Reference	ຕົວອ້າງອີງ
+Residual sensitivity, not measured optical-flow confidence	ຄວາມໄວຮັບຕໍ່ສ່ວນເຫຼືອ, ບໍ່ແມ່ນຄວາມໝັ້ນໃຈຂອງການໄຫຼທາງພາບທີ່ວັດແທກໄດ້
+Strength of the optional operator; 0 is the original shader	ຄວາມແຮງຂອງຕົວດຳເນີນການທີ່ເລືອກໃຊ້ໄດ້; 0 ແມ່ນໂປຣແກຣມສ້າງພາບດັ້ງເດີມ
+operator	ຕົວດຳເນີນການ
+Operator shape	ຮູບຊົງຂອງຕົວດຳເນີນການ
+Operator strength	ຄວາມແຮງຂອງຕົວດຳເນີນການ
+Separates colour channels across motion.	ແຍກຊ່ອງສີໃນທິດທາງຕັ້ງສາກກັບການເຄື່ອນໄຫວ.
+Darkens the retained image over time.	ເຮັດໃຫ້ພາບທີ່ເກັບໄວ້ມືດລົງຕາມເວລາ.
+Suppresses low-luminance areas.	ຫຼຸດພື້ນທີ່ທີ່ມີຄວາມສ່ອງສະຫວ່າງຕ່ຳ.

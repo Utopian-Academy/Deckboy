@@ -7084,3 +7084,29 @@ Thickness	Patatala
 Wavelength	Vondatala
 Art-Net Pixels	Art-Net kisvekaku
 Invalid Art-Net pixel mapping	Art-Net kisvekakae vapelo
+motion mosh GPU	Tiravara GPU
+GPU required	GPU noro
+Blend vector warp from along-motion to perpendicular	Alaseti dopranaranaseta mun ala tirisa go ranakora 90
+Chromatic Slip	Kolakana-tira
+Confidence Fracture	Ponavara
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON nu OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: peni ON/OFF nu una mirkora-seta so numa
+FX MOSHLFO: expected a finite number	FX MOSHLFO: pen una numa tamo
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: peni numa setapata so STRENGTH nu SHAPE
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: Solo Flow Mosh guri tirisetapata
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP Zarsa pata (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: peni numa setapata
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: Solo Flow Mosh guri tirisetapata
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: peli LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	Mirkora kae setapata-pata
+Operator strength oscillator	Mirkora kae setapata-zarsa
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	Doprana-setapata alatok, piko. Muno guri Vekagrawia muna. Ponavara miri setanum muno-novo sov pona, va mesi pona. Kolakana-tira seti doprana-dopa kanku. Vahupo vekajanaku guri Vekagrawia muna.
+Reference	Muno
+Residual sensitivity, not measured optical-flow confidence	Lisamera sov setanum muno-novo, va pona meso sov vekatirisa
+Strength of the optional operator; 0 is the original shader	Zarsa setapata piko; 0 guri Vekagrawia muna
+operator	setapata
+Operator shape	Setapata-pata
+Operator strength	Setapata-zarsa
+Separates colour channels across motion.	Dopa kanku divi tirisa-ranakora.
+Darkens the retained image over time.	Niri haliveka toka.
+Suppresses low-luminance areas.	Vasoni luma-niro vekaranaku.

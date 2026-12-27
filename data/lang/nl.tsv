@@ -6986,3 +6986,29 @@ Wavelength	Golflengte
 Art-Net Pixels	Art-Net-pixels
 Invalid Art-Net pixel mapping	Ongeldige Art-Net-pixeltoewijzing
 shader: reopen the show after restoring its shader file	shader: open de show opnieuw nadat het shaderbestand is hersteld
+motion mosh GPU	bewegingsmosh GPU
+GPU required	GPU vereist
+Blend vector warp from along-motion to perpendicular	Meng de vectorvervorming van de bewegingsrichting naar de loodrechte richting
+Chromatic Slip	Chromatische verschuiving
+Confidence Fracture	Betrouwbaarheidsbreuk
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON of OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: ON/OFF of één oscillatoreigenschap met waarde verwacht
+FX MOSHLFO: expected a finite number	FX MOSHLFO: eindig getal verwacht
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: effectnummer en STRENGTH of SHAPE verwacht
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: alleen Flow Mosh heeft een bewegingsoperator
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP sterkte vorm (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: effectnummer verwacht
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: alleen Flow Mosh heeft een bewegingsoperator
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: gebruik LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	Oscillator voor de operatorvorm
+Operator strength oscillator	Oscillator voor de operatorsterkte
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	Optionele live-vectoroperator. Referentie gebruikt de oorspronkelijke shader. Breuk gebruikt het residu als indirecte indicator; Verschuiving varieert de vectorrichting per kanaal. Niet-ondersteunde kaarten behouden de oorspronkelijke shader.
+Reference	Referentie
+Residual sensitivity, not measured optical-flow confidence	Gevoeligheid voor het residu, niet gemeten betrouwbaarheid van de optische stroom
+Strength of the optional operator; 0 is the original shader	Sterkte van de optionele operator; 0 behoudt de oorspronkelijke shader
+operator	vectoroperator
+Operator shape	Operatorvorm
+Operator strength	Operatorsterkte
+Separates colour channels across motion.	Scheidt kleurkanalen dwars op de beweging.
+Darkens the retained image over time.	Maakt het vastgehouden beeld na verloop van tijd donkerder.
+Suppresses low-luminance areas.	Onderdrukt gebieden met lage luminantie.

@@ -7067,3 +7067,29 @@ Thickness	Дебелина
 Wavelength	Дължина на вълната
 Art-Net Pixels	Пиксели Art-Net
 Invalid Art-Net pixel mapping	Невалидно съпоставяне на пиксели Art-Net
+motion mosh GPU	срив на движението GPU
+GPU required	изисква GPU
+Blend vector warp from along-motion to perpendicular	Смесване на векторната деформация от посоката на движението към перпендикулярната посока
+Chromatic Slip	Цветово приплъзване
+Confidence Fracture	Разлом на достоверността
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON или OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: очаква се ON/OFF или свойство на осцилатора и неговата стойност
+FX MOSHLFO: expected a finite number	FX MOSHLFO: очаква се крайно число
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: очаква се номер на ефект и STRENGTH или SHAPE
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: само Flow Mosh има оператор за движение
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP сила форма (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: очаква се номер на ефект
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: само Flow Mosh има оператор за движение
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: използвайте LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	Осцилатор за формата на оператора
+Operator strength oscillator	Осцилатор за силата на оператора
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	Незадължителен векторен оператор в реално време. Еталонът използва оригиналния шейдър. Разломът използва остатъчната грешка като косвен показател; Приплъзването променя посоката на векторите за всеки канал. Неподдържаните карти запазват оригиналния шейдър.
+Reference	Еталон
+Residual sensitivity, not measured optical-flow confidence	Чувствителност към остатъчната грешка, а не измерена достоверност на оптичния поток
+Strength of the optional operator; 0 is the original shader	Сила на незадължителния оператор; 0 запазва оригиналния шейдър
+operator	оператор
+Operator shape	Форма на оператора
+Operator strength	Сила на оператора
+Separates colour channels across motion.	Разделя цветовите канали напречно на движението.
+Darkens the retained image over time.	Постепенно затъмнява запазеното изображение.
+Suppresses low-luminance areas.	Потиска областите с ниска яркост.

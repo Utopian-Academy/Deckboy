@@ -76,10 +76,13 @@ enum Entry { E_POINT = 0, E_DOWN, E_BOX, E_STREAK, E_TILE, E_NV12, E_TRANS, E_ST
              // NEON DRIFT's march (neonMain), apart as well: its failure leaves
              // Neon Drift on the CPU and nothing else, and Direct3D 11 compiles
              // it only when a Neon Drift first asks for the card (gpuNeonReady).
-             E_NEON, E_COUNT };
+             E_NEON,
+             E_MOSH_INIT, E_MOSH_STEP, E_MOSH_SHOW, E_MOSH_EXPERIMENT, E_COUNT };
 constexpr int kCoreEntries = E_MRIP_INIT;
 constexpr int kSutekhFirst = E_SUTEKH_CLEAR;
 constexpr int kNeonFirst = E_NEON;
+constexpr int kMoshFirst = E_MOSH_INIT;
+std::atomic<bool> gMoshGpuOk{true};
 // False once a device could not build the three: Mega Ripple then has no GPU version.
 std::atomic<bool> gMripGpuOk {true};
 // False once a device could not build the Tunneller's eight: it stays on the CPU.
@@ -99,7 +102,8 @@ const char* const kEntryNames[E_COUNT] = {"pointMain", "downMain", "boxMain", "s
                                           "mripStepMain",
                                           "mripShowMain", "sutekhClearMain", "sutekhLinesMain", "sutekhMainMain",
                                           "sutekhBrightMain", "sutekhBlurMain", "sutekhGlowMain",
-                                          "sutekhCompositeMain", "sutekhDrawMain", "neonMain"};
+                                          "sutekhCompositeMain", "sutekhDrawMain", "neonMain",
+                                          "flowMoshInitMain", "flowMoshStepMain", "flowMoshShowMain", "flowMoshExperimentStepMain"};
 // Threads per group: 8 x 8 for every kernel but the stereogram's, which is
 // one row of 64 (stereoMain in gpu_effects.hlsl).
 constexpr int kStereoThreads = 64;
@@ -181,6 +185,8 @@ struct Pass {
   // for -- a different key starts it again.
   int kept = 0;
   std::uint32_t keptKey = 0;
+  std::uint64_t moshOwner = 0;  // cue/effect state identity, never video data
+  bool moshReset = false;
   // A kept pass's start kernel, and whether it steps on the frame it starts
   // (Melt: start, then step; Mega Ripple: the pool starts as the picture).
   Entry init = E_MELT_INIT;
@@ -318,7 +324,7 @@ Pass mix(int mode, int aux, int auxW, int auxH, int w, int h, double amt) {
 // One effect, appended to `plan`. False: no GPU version (the caller then
 // leaves the whole stack to the CPU).
 bool planEffect(std::vector<Pass>& plan, const fx::CueEffect& e, int w, int h, const fx::CueEffectContext& ctx,
-                std::vector<std::uint8_t>* state) {
+                std::vector<std::uint8_t>* state, bool experimentAvailable) {
   const double amt = std::clamp(static_cast<double>(e.amount), 0.0, 1.0);
   if (e.kind == CueEffectKind::None || e.bypassed || amt <= 0.0005) return true;   // nothing to do
   const double pA = std::clamp(static_cast<double>(e.paramA), 0.0, 1.0);
@@ -573,6 +579,48 @@ bool planEffect(std::vector<Pass>& plan, const fx::CueEffect& e, int w, int h, c
       show.w = w;
       show.h = h;
       show.kept = 2;
+      plan.push_back(show);
+      return true;
+    }
+    case CueEffectKind::FlowMosh: {
+      if (!state || !gMoshGpuOk.load()) return false;
+      // A small stable owner token in the existing per-effect state slot.
+      // resetDeckFeedback clears this slot at a take/seek; each GPU output
+      // independently notices a new token. No pixel allocations/readbacks.
+      static std::atomic<std::uint64_t> nextOwner{1};
+      constexpr std::uint64_t magic = 0x464c4f574d4f5348ull;
+      std::uint64_t tag=0, owner=0;
+      if (state->size() == 16) {
+        std::memcpy(&tag,state->data(),8);
+        std::memcpy(&owner,state->data()+8,8);
+      }
+      if (tag != magic || owner == 0) {
+        owner=nextOwner.fetch_add(1,std::memory_order_relaxed);
+        state->resize(16);
+        std::memcpy(state->data(),&magic,8);
+        std::memcpy(state->data()+8,&owner,8);
+      }
+      const int KW=std::max(1,(w+1)/2), KH=std::max(1,(h+1)/2);
+      p.width=KW; p.height=KH; p.srcW=w; p.srcH=h; p.auxW=KW; p.auxH=KH;
+      p.i0=8*(1+static_cast<int>(std::lround(pB*3.0)));
+      p.i1=4+static_cast<int>(std::lround(pB*4.0));
+      p.f0=std::clamp(e.paramE,0.0f,1.0f);
+      p.f1=std::clamp(e.paramF,0.0f,1.0f);
+      Pass step;
+      const auto experiment=fx::selectFlowMoshOperator(e.flowMoshOperator, experimentAvailable, static_cast<float>(amt));
+      // The original kernel receives identical constants and entry when off.
+      step.entry=experiment.mode ? E_MOSH_EXPERIMENT : E_MOSH_STEP;
+      if (experiment.mode) {
+        p.i2=experiment.mode; p.f2=experiment.strength; p.f3=experiment.shape;
+      }
+      step.init=E_MOSH_INIT; step.stepAfterInit=false;
+      step.params=p; step.w=KW; step.h=KH; step.kept=1;
+      step.keptKey=0x40000000u; step.moshOwner=owner; step.moshReset=pC>=0.999f;
+      plan.push_back(step);
+      Params q=p; q.i2=0; q.f2=0; q.f3=0; q.width=w; q.height=h;
+      Pass show;
+      show.entry=E_MOSH_SHOW; show.params=q; show.w=w; show.h=h;
+      show.kept=2; show.moshOwner=owner;
       plan.push_back(show);
       return true;
     }
@@ -886,6 +934,8 @@ bool supportedKind(CueEffectKind k) {
     case CueEffectKind::MegaRipple:
     case CueEffectKind::SuperRipple:
       return gMripGpuOk.load();
+    case CueEffectKind::FlowMosh:
+      return gMoshGpuOk.load();
     default:
       return false;
   }
@@ -913,7 +963,7 @@ bool gpuEffectsSupportStack(const std::vector<fx::CueEffect>& stack) {
     if (!supportedKind(e.kind)) return false;
     // One kept picture per slot: a stack with two Melts, or a Melt and a
     // flowing or melting Mega Ripple, stays on the CPU.
-    const bool keeps = e.kind == CueEffectKind::Melt ||
+    const bool keeps = e.kind == CueEffectKind::Melt || e.kind == CueEffectKind::FlowMosh ||
                        (e.kind == CueEffectKind::MegaRipple && (e.paramD > 0.001f || e.paramE > 0.001f));
     if (keeps && ++melts > 1) return false;
     // One water table per run (Pass::table, uploaded once): a second Mega
@@ -949,6 +999,8 @@ struct SlotBase {
   bool keptValid = false;
   std::uint32_t keptKey = 0;
   std::uint32_t keptFrame = 0;
+  std::uint64_t moshOwner = 0;
+  bool moshPrimed = false;
 };
 
 #ifdef _WIN32
@@ -1170,6 +1222,7 @@ bool makeBuf(ID3D11Device* device, D3DBuf& b, int w, int h) {
 struct GpuEffects {
   SDL_Renderer* renderer = nullptr;
   std::string backend;
+  bool moshExperimentAvailable = false; // per renderer/device, never global
   // THE TRACKER'S SONG (drawTrackerOnCard): each slot's picture, and the clip
   // frames already on the card, by Picture and frame, least recently used
   // going first past a budget. A Picture that is gone takes its frames with it.
@@ -1436,14 +1489,14 @@ void bufSize(int buf, int w, int h, int& bw, int& bh) {
 }
 
 std::vector<Pass> makePlan(const std::vector<fx::CueEffect>& stack, int w, int h, const fx::CueEffectContext& ctx,
-                           bool& ok) {
+                           bool& ok, bool experimentAvailable = false) {
   std::vector<Pass> plan;
   ok = true;
   for (std::size_t i = 0; i < stack.size(); ++i) {
     // the slot this effect remembers in, by its place in the stack (as the CPU's)
     std::vector<std::uint8_t>* state =
       ctx.effectState && i < ctx.effectState->size() ? &(*ctx.effectState)[i] : nullptr;
-    if (!planEffect(plan, stack[i], w, h, ctx, state)) {
+    if (!planEffect(plan, stack[i], w, h, ctx, state, experimentAvailable)) {
       ok = false;
       break;
     }
@@ -1482,6 +1535,22 @@ bool d3d11Create(GpuEffects* g) {
       gMripGpuOk = false;
       break;
     }
+  }
+  for (int e=kMoshFirst; e<E_MOSH_EXPERIMENT; ++e) {
+    const auto& code=d3d11Bytecode(kEntryNames[e]);
+    if (code.empty() || FAILED(g->device->CreateComputeShader(code.data(),code.size(),nullptr,&g->shaders[e]))) {
+      std::cerr << "gpu-effects: Flow Mosh unavailable on this device" << std::endl;
+      gMoshGpuOk=false;
+      for(int k=kMoshFirst;k<E_MOSH_EXPERIMENT;++k) releaseCom(g->shaders[k]);
+      break;
+    }
+  }
+  if (gMoshGpuOk.load()) {
+    const auto& code=d3d11Bytecode(kEntryNames[E_MOSH_EXPERIMENT]);
+    g->moshExperimentAvailable = !code.empty() &&
+      SUCCEEDED(g->device->CreateComputeShader(code.data(),code.size(),nullptr,&g->shaders[E_MOSH_EXPERIMENT]));
+    if (!g->moshExperimentAvailable)
+      std::cerr << "gpu-effects: experimental Flow Mosh unavailable; original kernel retained" << std::endl;
   }
   // The Tunneller's are built when one first runs (d3d11SutekhBuilt).
   D3D11_BUFFER_DESC cb {};
@@ -1573,6 +1642,8 @@ SDL_Texture* d3d11Run(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, in
                       bool measurePass = true) {
   D3DSlot& slot = g->d3dSlots[slotIndex];
   const bool wantKept = std::any_of(plan.begin(), plan.end(), [](const Pass& p) { return p.kept != 0; });
+  const bool hasMosh=std::any_of(plan.begin(),plan.end(),[](const Pass& p){return p.moshOwner!=0;});
+  if (!hasMosh && wantKept && slot.moshOwner) { slot.keptValid=false; slot.moshOwner=0; slot.moshPrimed=false; }
   for (int b = 0; b < BUF_COUNT; ++b) {
     if ((b == K0 || b == K1) && !wantKept) continue;
     int bw = 0, bh = 0;
@@ -1723,12 +1794,17 @@ SDL_Texture* d3d11Run(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, in
     // step from one kept buffer into the other, which then becomes current.
     if (pass.kept == 1) {
       const std::uint32_t frame = pass.params.frame;
+      const bool mosh=pass.moshOwner!=0;
       const bool fresh = !slot.keptValid || slot.keptKey != pass.keptKey || frame < slot.keptFrame ||
-                         frame > slot.keptFrame + 120;
+                         frame > slot.keptFrame + 120 || (mosh && (slot.moshOwner!=pass.moshOwner || pass.moshReset));
       if (fresh) {
-        if (!dispatch(pass.init, pass.params, cur, cur, slot.keptCur, gx, gy, pass.table != nullptr)) return nullptr;
+        if (!dispatch(pass.init, pass.params, cur, cur, slot.keptCur, gx, gy, pass.table != nullptr)) {
+          if(mosh) { slot.keptValid=false; slot.moshPrimed=false; slot.moshOwner=0; }
+          return nullptr;
+        }
         slot.keptValid = true;
         slot.keptKey = pass.keptKey;
+        if(mosh) { slot.moshOwner=pass.moshOwner; slot.moshPrimed=false; }
         if (!pass.stepAfterInit) {
           slot.keptFrame = frame;
           continue;
@@ -1737,16 +1813,25 @@ SDL_Texture* d3d11Run(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, in
         continue;
       }
       const int next = slot.keptCur == K0 ? K1 : K0;
-      if (!dispatch(pass.entry, pass.params, cur, slot.keptCur, next, gx, gy, pass.table != nullptr)) return nullptr;
+      if (!dispatch(pass.entry, pass.params, cur, slot.keptCur, next, gx, gy, pass.table != nullptr)) {
+        if(mosh) { slot.keptValid=false; slot.moshPrimed=false; slot.moshOwner=0; }
+        return nullptr;
+      }
       slot.keptCur = next;
       slot.keptFrame = frame;
+      if(mosh) slot.moshPrimed=true;
       continue;
     }
     const int aux = pass.kept == 2 ? slot.keptCur : physical(pass.aux, swapped);
-    if (!dispatch(pass.entry, pass.params, physical(pass.src, swapped), aux, physical(pass.dst, swapped), gx, gy,
-                  pass.table != nullptr)) {
-      return nullptr;
-    }
+    if (pass.entry==E_MOSH_SHOW) {
+      Params showParams=pass.params;
+      showParams.f14=slot.moshPrimed ? 1.0f : 0.0f;
+      if (!dispatch(pass.entry,showParams,physical(pass.src,swapped),aux,physical(pass.dst,swapped),gx,gy,false)) {
+        slot.keptValid=false; slot.moshPrimed=false; slot.moshOwner=0;
+        return nullptr;
+      }
+    } else if (!dispatch(pass.entry, pass.params, physical(pass.src, swapped), aux, physical(pass.dst, swapped), gx, gy,
+                         pass.table != nullptr)) return nullptr;
     if (pass.dst == ALT) swapped = !swapped;
   }
   g->context->CSSetShader(nullptr, nullptr, 0);
@@ -1813,8 +1898,11 @@ bool sdlCreate(GpuEffects* g) {
     // Built here too, but a failure only parks Mega Ripple, or the Tunneller.
     const bool mrip = e >= kCoreEntries && e < kSutekhFirst;
     const bool sutekh = e >= kSutekhFirst && e < kNeonFirst;
-    const bool neon = e >= kNeonFirst;
-    if ((mrip && !gMripGpuOk.load()) || (sutekh && !gSutekhGpuOk.load()) || (neon && !gNeonGpuOk.load())) continue;
+    const bool neon = e >= kNeonFirst && e < kMoshFirst;
+    const bool mosh = e >= kMoshFirst && e < E_MOSH_EXPERIMENT;
+    const bool experimental = e == E_MOSH_EXPERIMENT;
+    if ((mrip && !gMripGpuOk.load()) || (sutekh && !gSutekhGpuOk.load()) ||
+        (neon && !gNeonGpuOk.load()) || ((mosh || experimental) && !gMoshGpuOk.load())) continue;
     SDL_GPUComputePipelineCreateInfo info {};
     info.entrypoint = kEntryNames[e];
     // Each kernel's code by name (tools/build_effects_shaders.py). One the
@@ -1843,6 +1931,8 @@ bool sdlCreate(GpuEffects* g) {
         gNeonGpuOk = false;
         continue;
       }
+      if (experimental) { std::cerr << "gpu-effects: experimental Flow Mosh unavailable; original kernel retained" << std::endl; continue; }
+      if (mosh) { gMoshGpuOk=false; continue; }
       return false;
     } else if ((formats & SDL_GPU_SHADERFORMAT_SPIRV) != 0 && !kEffectsPointSpirvMissing) {
       info.format = SDL_GPU_SHADERFORMAT_SPIRV;
@@ -1892,9 +1982,16 @@ bool sdlCreate(GpuEffects* g) {
         gNeonGpuOk = false;
         continue;
       }
+      if (experimental) { std::cerr << "gpu-effects: experimental Flow Mosh unavailable; original kernel retained" << std::endl; continue; }
+      if (mosh) {
+        std::cerr << "gpu-effects: Flow Mosh unavailable on this device" << std::endl;
+        gMoshGpuOk=false;
+        continue;
+      }
       return false;
     }
   }
+  g->moshExperimentAvailable = g->pipelines[E_MOSH_EXPERIMENT] != nullptr;
   SDL_GPUSamplerCreateInfo sampler {};
   sampler.min_filter = SDL_GPU_FILTER_NEAREST;
   sampler.mag_filter = SDL_GPU_FILTER_NEAREST;
@@ -2045,6 +2142,8 @@ SDL_Texture* sdlRun(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, int 
   GpuEffects::SdlSlot& slot = g->sdlSlots[slotIndex];
   forgetOpticalResult(slot);
   const bool wantKept = std::any_of(plan.begin(), plan.end(), [](const Pass& p) { return p.kept != 0; });
+  const bool hasMosh=std::any_of(plan.begin(),plan.end(),[](const Pass& p){return p.moshOwner!=0;});
+  if (!hasMosh && wantKept && slot.moshOwner) { slot.keptValid=false; slot.moshOwner=0; slot.moshPrimed=false; }
   for (int b = 0; b < BUF_COUNT; ++b) {
     if ((b == K0 || b == K1) && !wantKept) continue;
     int bw = 0, bh = 0;
@@ -2139,7 +2238,8 @@ SDL_Texture* sdlRun(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, int 
   }
   SDL_EndGPUCopyPass(copy);
   for (const Pass& pass : plan) {
-    if (pass.table && (!tableReady || !g->pipelines[pass.entry] || (pass.kept == 1 && !g->pipelines[pass.init]))) {
+    if ((pass.table && (!tableReady || !g->pipelines[pass.entry] || (pass.kept == 1 && !g->pipelines[pass.init]))) ||
+        (pass.moshOwner && (!g->pipelines[pass.entry] || (pass.kept==1 && !g->pipelines[pass.init])))) {
       SDL_CancelGPUCommandBuffer(cmd);   // nothing drawn: the caller takes the CPU path
       return nullptr;
     }
@@ -2170,12 +2270,14 @@ SDL_Texture* sdlRun(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, int 
     // step from one kept buffer into the other, which then becomes current.
     if (pass.kept == 1) {
       const std::uint32_t frame = pass.params.frame;
+      const bool mosh=pass.moshOwner!=0;
       const bool fresh = !slot.keptValid || slot.keptKey != pass.keptKey || frame < slot.keptFrame ||
-                         frame > slot.keptFrame + 120;
+                         frame > slot.keptFrame + 120 || (mosh && (slot.moshOwner!=pass.moshOwner || pass.moshReset));
       if (fresh) {
         dispatch(pass.init, pass.params, cur, cur, slot.keptCur, gx, gy, pass.table != nullptr);
         slot.keptValid = true;
         slot.keptKey = pass.keptKey;
+        if(mosh) { slot.moshOwner=pass.moshOwner; slot.moshPrimed=false; }
         if (!pass.stepAfterInit) {
           slot.keptFrame = frame;
           continue;
@@ -2187,11 +2289,16 @@ SDL_Texture* sdlRun(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, int 
       dispatch(pass.entry, pass.params, cur, slot.keptCur, next, gx, gy, pass.table != nullptr);
       slot.keptCur = next;
       slot.keptFrame = frame;
+      if(mosh) slot.moshPrimed=true;
       continue;
     }
     const int aux = pass.kept == 2 ? slot.keptCur : physical(pass.aux, swapped);
-    dispatch(pass.entry, pass.params, physical(pass.src, swapped), aux, physical(pass.dst, swapped), gx, gy,
-             pass.table != nullptr);
+    if (pass.entry==E_MOSH_SHOW) {
+      Params showParams=pass.params;
+      showParams.f14=slot.moshPrimed ? 1.0f : 0.0f;
+      dispatch(pass.entry,showParams,physical(pass.src,swapped),aux,physical(pass.dst,swapped),gx,gy,false);
+    } else dispatch(pass.entry,pass.params,physical(pass.src,swapped),aux,physical(pass.dst,swapped),gx,gy,
+                    pass.table != nullptr);
     if (pass.dst == ALT) swapped = !swapped;
   }
   copy = SDL_BeginGPUCopyPass(cmd);
@@ -2201,7 +2308,10 @@ SDL_Texture* sdlRun(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, int 
   dst.texture = displayTex;
   SDL_CopyGPUTextureToTexture(copy, &src, &dst, static_cast<Uint32>(w), static_cast<Uint32>(h), 1, false);
   SDL_EndGPUCopyPass(copy);
-  if (!SDL_SubmitGPUCommandBuffer(cmd)) return nullptr;
+  if (!SDL_SubmitGPUCommandBuffer(cmd)) {
+    if (hasMosh) { slot.keptValid=false; slot.moshPrimed=false; slot.moshOwner=0; }
+    return nullptr;
+  }
   return display;
 }
 
@@ -2356,7 +2466,7 @@ SDL_Texture* runGpuEffects(GpuEffects* g, int slot, const std::uint8_t* rgba, in
     }
   }
   bool ok = false;
-  const std::vector<Pass> plan = makePlan(stack, w, h, ctx, ok);
+  const std::vector<Pass> plan = makePlan(stack, w, h, ctx, ok, g->moshExperimentAvailable);
   if (!ok) return nullptr;
 #ifdef _WIN32
   if (g->device) return d3d11Run(g, slot, rgba, w, h, plan);
@@ -2393,7 +2503,7 @@ SDL_Texture* runGpuEffectsNv12(GpuEffects* g, int slot, SDL_Texture* nv12, int s
   fx::CueEffectContext sized = ctx;
   sized.width = w;
   sized.height = h;
-  const std::vector<Pass> plan = makePlan(stack, w, h, sized, ok);
+  const std::vector<Pass> plan = makePlan(stack, w, h, sized, ok, g->moshExperimentAvailable);
   if (!ok) return nullptr;
   Params in;
   in.width = static_cast<std::uint32_t>(w);
@@ -2644,7 +2754,7 @@ SDL_Texture* runGpuEffectsDecoded(GpuEffects* g, int slot, void* texture2D, int 
   fx::CueEffectContext sized = ctx;
   sized.width = w;
   sized.height = h;
-  const std::vector<Pass> plan = makePlan(stack, w, h, sized, ok);
+  const std::vector<Pass> plan = makePlan(stack, w, h, sized, ok, g->moshExperimentAvailable);
   if (!ok) return nullptr;
   D3DSlot& s = g->d3dSlots[slot];
   if (!videoProcess(g, s, source, subresource, desc.Format, cw, ch, w, h, colorspace)) return nullptr;

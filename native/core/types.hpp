@@ -1592,6 +1592,8 @@ constexpr int kIsfLfoPackBase = 1 << 27;
 constexpr int kIllusionLfoPackBase = 1 << 28;
 // Cue::paramLfo: kParamLfoPackBase + the NumericParam id.
 constexpr int kParamLfoPackBase = 1 << 29;
+// Distinct from all old packed effect/source LFO IDs; 2 IDs per Flow Mosh.
+constexpr int kFlowMoshLfoPackBase = 1 << 30;
 constexpr int kToneLfoFreq = 0;
 constexpr int kToneLfoLevel = 1;
 constexpr int kToneLfoCount = 2;
@@ -4650,7 +4652,10 @@ enum class QuickAction {
   // app_input.ipp), and every named output into the layout's ring.
   AudioObjectToggle, AudioObjectSpreadDec, AudioObjectSpreadInc, AudioObjectPad, AudioObjectLayout,
   // SCALING (appended): a cue's smooth / hard pixels switch (Cue::hardPixels).
-  ToggleHardPixels
+  ToggleHardPixels,
+  // Append only: old remote QUICK IDs remain stable.
+  FlowMoshMode, FlowMoshStrengthDec, FlowMoshStrengthInc, FlowMoshStrengthEdit,
+  FlowMoshShapeDec, FlowMoshShapeInc, FlowMoshShapeEdit
 };
 
 // ---------------------------------------------------------------------------

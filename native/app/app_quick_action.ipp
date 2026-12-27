@@ -511,6 +511,13 @@
       case QuickAction::EffectParamFDec:  effectStackNudgeParam(param, 5, -effectDialStep()); return;
       case QuickAction::EffectParamFInc:  effectStackNudgeParam(param, 5, +effectDialStep()); return;
       case QuickAction::EffectParamFEdit: effectStackEditParam(param, 5); return;
+      case QuickAction::FlowMoshMode:         flowMoshOpenMode(param); return;
+      case QuickAction::FlowMoshStrengthDec: flowMoshNudge(param, false, -effectDialStep()); return;
+      case QuickAction::FlowMoshStrengthInc: flowMoshNudge(param, false, +effectDialStep()); return;
+      case QuickAction::FlowMoshStrengthEdit:flowMoshEdit(param, false); return;
+      case QuickAction::FlowMoshShapeDec:    flowMoshNudge(param, true, -effectDialStep()); return;
+      case QuickAction::FlowMoshShapeInc:    flowMoshNudge(param, true, +effectDialStep()); return;
+      case QuickAction::FlowMoshShapeEdit:   flowMoshEdit(param, true); return;
       case QuickAction::EffectChoiceA:    effectStackOpenChoice(param, 0); return;
       case QuickAction::EffectChoiceB:    effectStackOpenChoice(param, 1); return;
       case QuickAction::CueSectionCodeToggle:

@@ -7022,3 +7022,29 @@ Wavelength	Longitud de onda
 Art-Net Pixels	Píxeles Art-Net
 Invalid Art-Net pixel mapping	Asignación de píxeles Art-Net no válida
 shader: reopen the show after restoring its shader file	shader: vuelve a abrir el show después de restaurar su archivo de shader
+motion mosh GPU	mosh de movimiento GPU
+GPU required	requiere GPU
+Blend vector warp from along-motion to perpendicular	Mezcla la deformación vectorial desde la dirección del movimiento hasta la perpendicular
+Chromatic Slip	Deslizamiento cromático
+Confidence Fracture	Fractura de confianza
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON o OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: se esperaba ON/OFF o una propiedad del oscilador y su valor
+FX MOSHLFO: expected a finite number	FX MOSHLFO: se esperaba un número finito
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: se esperaba el número de efecto y STRENGTH o SHAPE
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: solo Flow Mosh tiene un operador de movimiento
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP intensidad forma (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: se esperaba un número de efecto
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: solo Flow Mosh tiene un operador de movimiento
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: usa LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	Oscilador de forma del operador
+Operator strength oscillator	Oscilador de intensidad del operador
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	Operador vectorial en vivo opcional. Referencia es el shader original. Fractura usa el residuo como indicador indirecto; Deslizamiento modifica la dirección de los vectores de cada canal. Las tarjetas no compatibles conservan el shader original.
+Reference	Referencia
+Residual sensitivity, not measured optical-flow confidence	Sensibilidad al residuo, no confianza medida del flujo óptico
+Strength of the optional operator; 0 is the original shader	Intensidad del operador opcional; 0 conserva el shader original
+operator	operador
+Operator shape	Forma del operador
+Operator strength	Intensidad del operador
+Separates colour channels across motion.	Separa los canales de color transversalmente al movimiento.
+Darkens the retained image over time.	Oscurece con el tiempo la imagen retenida.
+Suppresses low-luminance areas.	Suprime las zonas de baja luminancia.

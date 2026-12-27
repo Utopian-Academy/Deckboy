@@ -7073,3 +7073,29 @@ Thickness	膜厚
 Wavelength	波長
 Art-Net Pixels	Art-Net ピクセル
 Invalid Art-Net pixel mapping	Art-Net ピクセルのマッピングが無効です
+motion mosh GPU	モーションモッシュ GPU
+GPU required	GPU が必要
+Blend vector warp from along-motion to perpendicular	動きに沿うベクトル変形から直交方向の変形へブレンド
+Chromatic Slip	色チャンネルスリップ
+Confidence Fracture	信頼度の破断
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON または OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: ON/OFF またはオシレーターのプロパティ名と値が必要です
+FX MOSHLFO: expected a finite number	FX MOSHLFO: 有限の数値が必要です
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: エフェクト番号と STRENGTH または SHAPE が必要です
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: モーションオペレーターを持つのは Flow Mosh のみです
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP 強度 形状 (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: エフェクト番号が必要です
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: モーションオペレーターを持つのは Flow Mosh のみです
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: 次を使用してください LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	オペレーター形状のオシレーター
+Operator strength oscillator	オペレーター強度のオシレーター
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	任意のリアルタイムベクトルオペレーターです。基準では元のシェーダーを使います。破断は残差を間接指標として使い、スリップは各チャンネルのベクトル方向を変えます。非対応のグラフィックスカードは元のシェーダーを維持します。
+Reference	基準
+Residual sensitivity, not measured optical-flow confidence	残差への感度であり、測定されたオプティカルフローの信頼度ではありません
+Strength of the optional operator; 0 is the original shader	任意のオペレーターの強度。0 では元のシェーダーを維持します
+operator	オペレーター
+Operator shape	オペレーター形状
+Operator strength	オペレーター強度
+Separates colour channels across motion.	動きに対して横方向に色チャンネルを分離します。
+Darkens the retained image over time.	保持された画像を時間とともに暗くします。
+Suppresses low-luminance areas.	輝度の低い領域を抑制します。

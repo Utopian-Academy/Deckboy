@@ -7057,3 +7057,29 @@ Thickness	Stûrahî
 Wavelength	Dirêjahiya pêlê
 Art-Net Pixels	Pîkselên Art-Net
 Invalid Art-Net pixel mapping	Nexşeya pîkselên Art-Net nederbasdar e
+motion mosh GPU	têkçûna tevgerê GPU
+GPU required	GPU pêwîst e
+Blend vector warp from along-motion to perpendicular	Tevlîkirina xwarbûna vektorê ji alîyê tevgerê ber bi aliyê rastgoşe li ser tevgerê
+Chromatic Slip	Şemitîna rengî
+Confidence Fracture	Şikestina baweriyê
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON yan OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: ON/OFF an yek taybetmendiya osîlatorê û nirxa wê tê hêvîkirin
+FX MOSHLFO: expected a finite number	FX MOSHLFO: hejmareke bi sînor tê xwestin
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: Hejmara efektê û STRENGTH an SHAPE tê hêvîkirin
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: Tenê di Flow Mosh de operatora tevgerê heye
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP hêz şikl (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: Hejmara efektê tê hêvîkirin
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: Tenê di Flow Mosh de operatora tevgerê heye
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: bikar bîne LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	Osîlatora şiklê operatorê
+Operator strength oscillator	Osîlatora hêza operatorê
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	Operatora vektorê ya zindî û bijarteyî. Referans Şeyderê orîjînal bikar tîne. Şikestina baweriyê nîşaneke neyekser a bermayiyê bikar tîne; Şemitîna rengî alîyê vektorê yê kanalên rengê diguherîne. Kartên grafîkê yên ku nayên piştgirîkirin Şeyderê orîjînal diparêzin.
+Reference	Referans
+Residual sensitivity, not measured optical-flow confidence	Hestiyariya bermayiyê, ne baweriya herikîna optîkî ya pîvandî
+Strength of the optional operator; 0 is the original shader	Hêza operatora bijarteyî; 0 Şeyderê orîjînal e
+operator	operatora vektorê
+Operator shape	Şiklê operatorê
+Operator strength	Hêza operatorê
+Separates colour channels across motion.	Kanalên rengê li ser alîyê rastgoşe bi tevgerê cuda dike.
+Darkens the retained image over time.	Wêneyê ku hatiye parastin bi demê re tarî dike.
+Suppresses low-luminance areas.	Herêmên bi ronahiya kêm ditepisîne.

@@ -6475,13 +6475,15 @@ class App {
           QuickAction::EffectParamCEdit, QuickAction::EffectParamDEdit, QuickAction::EffectParamEEdit,
           QuickAction::EffectParamFEdit};
         const int lfoSlot = deckboy::effects::cueEffectLfoIndex(which);
+        // Labels and tips are independent; never construct std::string from a null tip.
+        const char* paramTip = deckboy::effects::cueEffectParamTipFor(fx, which);
         const float rawParam = deckboy::effects::cueEffectParam(fx, which);
         const std::string paramText =
           inspEffectParamValueText(cue, fx, which, rawParam);
         const std::optional<std::uint32_t> chip = effectChipColour(fx, which);
         rowY += inspDrawQuickRow(ix, rowY, paramLabel, kDec[which], paramText, kInc[which],
                          QuickAction::ToggleLoop, false, false,
-                         deckboy::effects::cueEffectParamTipFor(fx, which),
+                         paramTip ? paramTip : "",
                          true, kEdit[which], i,
                          QuickAction::EffectLfoToggle, fx.lfo[lfoSlot].on,
                          i * 8 + lfoSlot, "~",
@@ -6492,6 +6494,36 @@ class App {
                          colourPicker_.open && colourPicker_.effect == i && colourPicker_.slot == which);
         rowY += ix.rowStep;
         rowY = inspDrawLfoRow(ix, rowY, fx, lfoSlot, i);
+      }
+      if (fx.kind == deckboy::effects::CueEffectKind::FlowMosh) {
+        using M = deckboy::effects::FlowMoshOperatorMode;
+        const auto& op = fx.flowMoshOperator;
+        const char* mode = op.mode == M::ConfidenceFracture ? "Confidence Fracture" :
+                           op.mode == M::ChromaticSlip ? "Chromatic Slip" : "Reference";
+        rowY = inspDrawChoiceRow(ix, rowY, "operator", mode, QuickAction::FlowMoshMode,
+          "Optional live vector operator. Reference is the original shader. "
+          "Fracture uses a residual proxy, Slip varies channel vector direction. "
+          "Unsupported cards retain the original shader.", i);
+        if (deckboy::effects::flowMoshOperatorActive(op.mode)) {
+          const int strengthPacked = kFlowMoshLfoPackBase + i * 2;
+          const int shapePacked = strengthPacked + 1;
+          rowY += inspDrawQuickRow(ix, rowY, "strength", QuickAction::FlowMoshStrengthDec,
+            std::to_string(static_cast<int>(std::lround(op.strength * 100.0f))) + "%",
+            QuickAction::FlowMoshStrengthInc, QuickAction::ToggleLoop, false, false,
+            "Strength of the optional operator; 0 is the original shader", true, QuickAction::FlowMoshStrengthEdit, i,
+            QuickAction::EffectLfoToggle, op.strengthLfo.on, strengthPacked, "~", "Operator strength oscillator");
+          rowY += ix.rowStep;
+          if (op.strengthLfo.on) rowY = inspDrawLfoRowFor(ix, rowY, op.strengthLfo, strengthPacked);
+          rowY += inspDrawQuickRow(ix, rowY, op.mode == M::ConfidenceFracture ? "sensitivity" : "direction",
+            QuickAction::FlowMoshShapeDec, std::to_string(static_cast<int>(std::lround(op.shape * 100.0f))) + "%",
+            QuickAction::FlowMoshShapeInc, QuickAction::ToggleLoop, false, false,
+            op.mode == M::ConfidenceFracture ? "Residual sensitivity, not measured optical-flow confidence" :
+              "Blend vector warp from along-motion to perpendicular",
+            true, QuickAction::FlowMoshShapeEdit, i,
+            QuickAction::EffectLfoToggle, op.shapeLfo.on, shapePacked, "~", "Operator shape oscillator");
+          rowY += ix.rowStep;
+          if (op.shapeLfo.on) rowY = inspDrawLfoRowFor(ix, rowY, op.shapeLfo, shapePacked);
+        }
       }
       // The effect's choices: one of a list, as a dropdown row.
       for (int which = 0; which < 2; ++which) {
@@ -7236,6 +7268,10 @@ class App {
                                 pal.mid, pal.deep);
     }
     int rowY = startY;
+    if (deckboy::effects::cueEffectStackRequiresGpu(cue.effects)) {
+      const bool onGpu=deckEffectsOnGpu(project_.focusedDeckIndex);
+      rowY=inspDrawMessageRow(ix,rowY,"GPU required",onGpu ? pal.tile : pal.mid,onGpu ? pal.inkSoft : pal.deep);
+    }
     // WHAT THE CHAIN COSTS, measured on this machine at this raster.
     //
     // There is a cap of twelve effects, and a cap only bounds the damage: a

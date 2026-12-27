@@ -6991,3 +6991,29 @@ Wavelength	Bølgelængde
 Art-Net Pixels	Art-Net-pixel
 Invalid Art-Net pixel mapping	Ugyldig Art-Net-pixeltilknytning
 shader: reopen the show after restoring its shader file	shader: åbn showet igen, når du har gendannet shaderfilen
+motion mosh GPU	bevægelsesmosh GPU
+GPU required	GPU påkrævet
+Blend vector warp from along-motion to perpendicular	Bland vektorforvrængningen fra bevægelsesretningen til den vinkelrette retning
+Chromatic Slip	Kromatisk forskydning
+Confidence Fracture	Konfidensbrud
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON eller OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: ON/OFF eller en oscillatoregenskab med værdi forventet
+FX MOSHLFO: expected a finite number	FX MOSHLFO: et endeligt tal forventet
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: effektnummer og STRENGTH eller SHAPE forventet
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: kun Flow Mosh har en bevægelsesoperator
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP styrke form (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: effektnummer forventet
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: kun Flow Mosh har en bevægelsesoperator
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: brug LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	Oscillator til operatorformen
+Operator strength oscillator	Oscillator til operatorstyrken
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	Valgfri live-vektoroperator. Reference bruger den oprindelige shader. Brud bruger residualet som indirekte indikator; Forskydning varierer vektorretningen for hver kanal. Ikke-understøttede grafikkort beholder den oprindelige shader.
+Reference	Referencevisning
+Residual sensitivity, not measured optical-flow confidence	Residualfølsomhed, ikke målt konfidens for optisk flow
+Strength of the optional operator; 0 is the original shader	Styrke for den valgfri operator; 0 beholder den oprindelige shader
+operator	operatorfunktion
+Operator shape	Operatorform
+Operator strength	Operatorstyrke
+Separates colour channels across motion.	Adskiller farvekanaler på tværs af bevægelsen.
+Darkens the retained image over time.	Gør det fastholdte billede mørkere over tid.
+Suppresses low-luminance areas.	Undertrykker områder med lav luminans.

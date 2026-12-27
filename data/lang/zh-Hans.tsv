@@ -7066,3 +7066,29 @@ Thickness	厚度
 Wavelength	波长
 Art-Net Pixels	Art-Net 像素
 Invalid Art-Net pixel mapping	Art-Net 像素映射无效
+motion mosh GPU	运动错码 GPU
+GPU required	需要 GPU
+Blend vector warp from along-motion to perpendicular	将矢量扭曲从沿运动方向混合到垂直方向
+Chromatic Slip	色彩滑移
+Confidence Fracture	置信度断裂
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON 或 OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: 需要 ON/OFF，或一个振荡器属性及其值
+FX MOSHLFO: expected a finite number	FX MOSHLFO: 需要一个有限数值
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: 需要效果编号及 STRENGTH 或 SHAPE
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: 只有 Flow Mosh 具有运动算子
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP 强度 形状 (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: 需要效果编号
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: 只有 Flow Mosh 具有运动算子
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: 请使用 LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	算子形状振荡器
+Operator strength oscillator	算子强度振荡器
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	可选的实时矢量算子。基准使用原始着色器。断裂以残差作为间接指标；滑移改变各通道的矢量方向。不支持该功能的显卡保留原始着色器。
+Reference	基准
+Residual sensitivity, not measured optical-flow confidence	残差灵敏度，而非实测光流置信度
+Strength of the optional operator; 0 is the original shader	可选算子的强度；0 保留原始着色器
+operator	算子
+Operator shape	算子形状
+Operator strength	算子强度
+Separates colour channels across motion.	沿垂直于运动的方向分离颜色通道。
+Darkens the retained image over time.	随时间逐渐调暗保留的图像。
+Suppresses low-luminance areas.	抑制低亮度区域。
