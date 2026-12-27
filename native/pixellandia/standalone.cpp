@@ -69,8 +69,8 @@ RoomFile roomFile(const std::string& path){
  const auto status=std::filesystem::symlink_status(std::filesystem::path(std::u8string(path.begin(),path.end())),ec);
  if(ec==std::errc::no_such_file_or_directory){return RoomFile::Missing;}
  if(ec||std::filesystem::is_symlink(status)){return RoomFile::Invalid;}
- if(!std::filesystem::exists(status)){return RoomFile::Missing;}
- return std::filesystem::is_regular_file(status)?RoomFile::Regular:RoomFile::Invalid;
+ if(!std::filesystem::status_known(status)||status.type()==std::filesystem::file_type::not_found){return RoomFile::Missing;}
+ return status.type()==std::filesystem::file_type::regular?RoomFile::Regular:RoomFile::Invalid;
 }
 std::optional<std::string> readRoomFile(const std::string& path){
  if(roomFile(path)!=RoomFile::Regular){return std::nullopt;}

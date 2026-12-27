@@ -127,7 +127,7 @@
     if(sub=="BUILTIN" && parts.size()==2) {handleMatteQuickAction(QuickAction::MatteBuiltin);return;}
     if(parts.size()!=3) {failRemoteCommand("MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF");return;}
     if(sub=="FEATHER") {
-      char* end=nullptr;double v=std::strtod(parts[2].c_str(),&end);
+      char* end=nullptr;double v=deckboy::core::utils::finiteStrtod(parts[2].c_str(),&end);
       if(end==parts[2].c_str()||*end||!std::isfinite(v)||v<0||v>0.5) {failRemoteCommand("matte feather: 0..0.5");return;}
       pushUndoSnapshot();cue->matteWipe.feather=v;
     } else if(sub=="LAYOUT") {

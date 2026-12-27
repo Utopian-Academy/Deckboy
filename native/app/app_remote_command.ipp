@@ -6727,7 +6727,7 @@
                            mode == "SLIP" ? M::ChromaticSlip : static_cast<M>(-1);
           const auto fit = [](const std::string& text, float& out) {
             char* last = nullptr;
-            const float v = std::strtof(text.c_str(), &last);
+            const float v = deckboy::core::utils::finiteStrtof(text.c_str(), &last);
             if (last == text.c_str() || last != text.c_str() + text.size() || !std::isfinite(v) || v < 0 || v > 1)
               return false;
             out = v;
@@ -6785,7 +6785,7 @@
             failRemoteCommand("FX MOSHLFO SYNC: ON or OFF"); return;
           }
           if (number) {
-            char* last = nullptr; const auto& t = parts[5]; const double v = std::strtod(t.c_str(), &last);
+            char* last = nullptr; const auto& t = parts[5]; const double v = deckboy::core::utils::finiteStrtod(t.c_str(), &last);
             if (last == t.c_str() || last != t.c_str() + t.size() || !std::isfinite(v) ||
                 (integral && (t.size() > 3 || t.find_first_not_of("0123456789") != std::string::npos))) {
               failRemoteCommand("FX MOSHLFO: expected a finite number"); return;
