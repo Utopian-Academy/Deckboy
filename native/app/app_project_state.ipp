@@ -1655,15 +1655,15 @@
 
   bool canSaveProjectShadersAs(const fs::path& destination) const {
     if (!projectHasRelativeShaderAssets()) return true;
-    std::error_code a, b;
+    std::error_code sourceEc, targetEc;
     const auto currentDir = currentProjectFile_.parent_path();
     const auto destinationDir = destination.parent_path();
-    const auto source = fs::canonical(currentDir.empty() ? fs::path(".") : currentDir, a);
-    const auto target = fs::canonical(destinationDir.empty() ? fs::path(".") : destinationDir, b);
+    const auto source = fs::canonical(currentDir.empty() ? fs::path(".") : currentDir, sourceEc);
+    const auto target = fs::canonical(destinationDir.empty() ? fs::path(".") : destinationDir, targetEc);
     // Save As is NOT a bundle. Saving the same relative URI in another
     // folder can bind to a different asset. Explicit BUNDLE rebases and
     // stages assets; ordinary Save As refuses rather than imply success.
-    return !a && !b && source == target;
+    return !sourceEc && !targetEc && source == target;
   }
 
   bool exportProjectBundleTo(const fs::path& destinationFile, bool withToast = true) {
