@@ -7053,3 +7053,24 @@ A virtual raster with independent horizontal and vertical deflection, twist, sca
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Φωτεινές γραμμές ράστερ που προβάλλονται πάνω σε διαδικαστικά παραγόμενο πεδίο ύψους. Ρύθμισε το βάθος, την πυκνότητα σάρωσης, το πλάτος γραμμής, την κίνηση και την παλέτα.
 motion mosh GPU	αλλοίωση κίνησης GPU
 GPU required	απαιτείται GPU
+Blend vector warp from along-motion to perpendicular	Ανάμειξη της διανυσματικής παραμόρφωσης από τη διεύθυνση της κίνησης στην κάθετη
+Chromatic Slip	Χρωματική ολίσθηση
+Confidence Fracture	Ρήγμα εμπιστοσύνης
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON ή OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: αναμενόταν ON/OFF ή μία ιδιότητα του ταλαντωτή και η τιμή της
+FX MOSHLFO: expected a finite number	FX MOSHLFO: αναμενόταν πεπερασμένος αριθμός
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: αναμενόταν αριθμός εφέ και STRENGTH ή SHAPE
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: μόνο το Flow Mosh έχει τελεστή κίνησης
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP ένταση σχήμα (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: αναμενόταν αριθμός εφέ
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: μόνο το Flow Mosh έχει τελεστή κίνησης
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: χρησιμοποιήστε LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	Ταλαντωτής σχήματος του τελεστή
+Operator strength oscillator	Ταλαντωτής έντασης του τελεστή
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	Προαιρετικός διανυσματικός τελεστής σε πραγματικό χρόνο. Η Αναφορά χρησιμοποιεί τον αρχικό σκιαστή. Το Ρήγμα χρησιμοποιεί το υπόλοιπο ως έμμεσο δείκτη· η Ολίσθηση μεταβάλλει τη διεύθυνση των διανυσμάτων κάθε καναλιού. Οι μη υποστηριζόμενες κάρτες διατηρούν τον αρχικό σκιαστή.
+Reference	Αναφορά
+Residual sensitivity, not measured optical-flow confidence	Ευαισθησία στο υπόλοιπο, όχι μετρημένη εμπιστοσύνη της οπτικής ροής
+Strength of the optional operator; 0 is the original shader	Ένταση του προαιρετικού τελεστή· το 0 διατηρεί τον αρχικό σκιαστή
+operator	τελεστής
+Operator shape	Σχήμα τελεστή
+Operator strength	Ένταση τελεστή

@@ -7054,3 +7054,24 @@ A virtual raster with independent horizontal and vertical deflection, twist, sca
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	İşlemsel bir yükseklik alanına yansıtılan ışıklı raster çizgileri. Derinliği, tarama yoğunluğunu, çizgi genişliğini, hareketi ve paleti ayarla.
 motion mosh GPU	hareket bozma GPU
 GPU required	GPU gerekli
+Blend vector warp from along-motion to perpendicular	Vektör bükülmesini hareket yönünden dik yöne doğru karıştır
+Chromatic Slip	Kromatik kayma
+Confidence Fracture	Güven kırılması
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON veya OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: ON/OFF ya da bir osilatör özelliği ve değeri bekleniyordu
+FX MOSHLFO: expected a finite number	FX MOSHLFO: sonlu bir sayı bekleniyordu
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: efekt numarası ve STRENGTH ya da SHAPE bekleniyordu
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: yalnızca Flow Mosh bir hareket operatörüne sahiptir
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP güç şekil (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: bir efekt numarası bekleniyordu
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: yalnızca Flow Mosh bir hareket operatörüne sahiptir
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: kullanın LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	Operatör şekli osilatörü
+Operator strength oscillator	Operatör gücü osilatörü
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	İsteğe bağlı canlı vektör operatörü. Referans özgün gölgelendiriciyi kullanır. Kırılma, artık hatayı dolaylı gösterge olarak kullanır; Kayma, her kanalın vektör yönünü değiştirir. Desteklenmeyen kartlar özgün gölgelendiriciyi korur.
+Reference	Referans
+Residual sensitivity, not measured optical-flow confidence	Artık hataya hassasiyet; ölçülmüş optik akış güveni değil
+Strength of the optional operator; 0 is the original shader	İsteğe bağlı operatörün gücü; 0 özgün gölgelendiriciyi korur
+operator	operatör
+Operator shape	Operatör şekli
+Operator strength	Operatör gücü

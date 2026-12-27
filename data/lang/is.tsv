@@ -7055,3 +7055,24 @@ A virtual raster with independent horizontal and vertical deflection, twist, sca
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Lýsandi rasterlínur varpaðar yfir reiknað hæðarsvið. Stilltu dýpt, skönnunarþéttleika, línubreidd, hreyfingu og litaspjald.
 motion mosh GPU	hreyfisull GPU
 GPU required	GPU nauðsynlegur
+Blend vector warp from along-motion to perpendicular	Blanda viguraflögun frá hreyfistefnu yfir í hornrétta stefnu
+Chromatic Slip	Litaskrið
+Confidence Fracture	Áreiðanleikabrot
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON eða OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: búist við ON/OFF eða einum eiginleika sveiflugjafa og gildi hans
+FX MOSHLFO: expected a finite number	FX MOSHLFO: búist við endanlegri tölu
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: búist við brellunúmeri og STRENGTH eða SHAPE
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: aðeins Flow Mosh hefur hreyfivirkja
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP styrkur lögun (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: búist við brellunúmeri
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: aðeins Flow Mosh hefur hreyfivirkja
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: notaðu LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	Sveiflugjafi fyrir lögun virkjans
+Operator strength oscillator	Sveiflugjafi fyrir styrk virkjans
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	Valfrjáls vigurvirki í rauntíma. Viðmið notar upphaflega skygginn. Brot notar leifarskekkju sem óbeinan mælikvarða; Skrið breytir vigurstefnu hvers litarásar. Óstudd skjákort halda upphaflega skygginum.
+Reference	Viðmið
+Residual sensitivity, not measured optical-flow confidence	Næmi fyrir leifarskekkju, ekki mælt áreiðanleikamat ljósflæðis
+Strength of the optional operator; 0 is the original shader	Styrkur valfrjálsa virkjans; 0 heldur upphaflega skygginum
+operator	virki
+Operator shape	Lögun virkjans
+Operator strength	Styrkur virkjans

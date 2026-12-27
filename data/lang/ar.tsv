@@ -7077,3 +7077,24 @@ A virtual raster with independent horizontal and vertical deflection, twist, sca
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	خطوط مسح مضيئة معروضة فوق حقل ارتفاع إجرائي. اضبط العمق وكثافة المسح وعرض الخطوط والحركة ولوحة الألوان.
 motion mosh GPU	تشويش الحركة GPU
 GPU required	يتطلب GPU
+Blend vector warp from along-motion to perpendicular	امزج تشويه المتجهات من اتجاه الحركة إلى الاتجاه العمودي عليه
+Chromatic Slip	انزلاق لوني
+Confidence Fracture	تصدّع الثقة
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON أو OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: المطلوب ON/OFF أو خاصية واحدة للمذبذب وقيمتها
+FX MOSHLFO: expected a finite number	FX MOSHLFO: المطلوب عدد منتهٍ
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: المطلوب رقم التأثير و STRENGTH أو SHAPE
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: يحتوي Flow Mosh وحده على مؤثر حركة
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP قوة الشكل (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: المطلوب رقم تأثير
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: يحتوي Flow Mosh وحده على مؤثر حركة
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: استخدم LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	مذبذب شكل المؤثر
+Operator strength oscillator	مذبذب قوة المؤثر
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	مؤثر متجهات اختياري في الوقت الحقيقي. يستخدم المرجع المظلّل الأصلي. يستخدم التصدّع الباقي كمؤشر غير مباشر، ويغيّر الانزلاق اتجاه متجهات كل قناة. تحتفظ بطاقات الرسوم غير المدعومة بالمظلّل الأصلي.
+Reference	المرجع
+Residual sensitivity, not measured optical-flow confidence	حساسية الباقي، وليست ثقة التدفق البصري المقاسة
+Strength of the optional operator; 0 is the original shader	قوة المؤثر الاختياري؛ القيمة 0 تحتفظ بالمظلّل الأصلي
+operator	مؤثر متجهات
+Operator shape	شكل المؤثر
+Operator strength	قوة المؤثر

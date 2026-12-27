@@ -7020,3 +7020,24 @@ A virtual raster with independent horizontal and vertical deflection, twist, sca
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Liñanan luminoso di raster proyecta riba un campo di altura genera cu procedimiento. Ahusta profundidad, densidad di scan, anchura di liña, movemento y paleta.
 motion mosh GPU	fayo di movimento GPU
 GPU required	GPU necesario
+Blend vector warp from along-motion to perpendicular	Mescla deformacion di vector for di direccion di movimiento pa direccion perpendicular
+Chromatic Slip	Deslisamento cromatico
+Confidence Fracture	Fractura di confiansa
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON of OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: ta spera ON/OFF of un propiedad di oscilador y su balor
+FX MOSHLFO: expected a finite number	FX MOSHLFO: ta spera un number finito
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: ta spera number di efecto y STRENGTH of SHAPE
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: solamente Flow Mosh tin un operador di movimiento
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP fuerza forma (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: ta spera un number di efecto
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: solamente Flow Mosh tin un operador di movimiento
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: usa LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	Oscilador di forma di operador
+Operator strength oscillator	Oscilador di fuerza di operador
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	Operador vectorial en bibo opcional. Referencia ta usa e sombreador original. Fractura ta usa e residuo como indicador indirecto; Deslisamento ta varia direccion di vector di cada canal. Tarhetanan grafico cu no tin sostén ta mantene e sombreador original.
+Reference	Referencia
+Residual sensitivity, not measured optical-flow confidence	Sensibilidad pa e residuo, no confiansa midi di flujo optico
+Strength of the optional operator; 0 is the original shader	Fuerza di e operador opcional; 0 ta mantene e sombreador original
+operator	operador vectorial
+Operator shape	Forma di operador
+Operator strength	Fuerza di operador

@@ -7061,3 +7061,24 @@ A virtual raster with independent horizontal and vertical deflection, twist, sca
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Valoisat rasteriviivat heijastetaan proseduraaliselle korkeuskentälle. Säädä syvyyttä, pyyhkäisytiheyttä, viivan leveyttä, liikettä ja väripalettia.
 motion mosh GPU	liikesotku GPU
 GPU required	GPU vaaditaan
+Blend vector warp from along-motion to perpendicular	Sekoita vektorivääristymää liikkeen suuntaisesta kohtisuoraan
+Chromatic Slip	Värikanavasiirtymä
+Confidence Fracture	Luottamusmurtuma
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON tai OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: odotettiin ON/OFF tai oskillaattorin ominaisuutta ja arvoa
+FX MOSHLFO: expected a finite number	FX MOSHLFO: odotettiin äärellistä lukua
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: odotettiin tehosteen numeroa sekä STRENGTH tai SHAPE
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: vain Flow Moshissa on liikeoperaattori
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP voimakkuus muoto (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: odotettiin tehosteen numeroa
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: vain Flow Moshissa on liikeoperaattori
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: käytä LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	Operaattorin muodon oskillaattori
+Operator strength oscillator	Operaattorin voimakkuuden oskillaattori
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	Valinnainen reaaliaikainen vektorioperaattori. Vertailu käyttää alkuperäistä varjostinta. Murtuma käyttää jäännösvirhettä epäsuorana mittarina; Siirtymä muuttaa kanavakohtaisten vektorien suuntaa. Kortit, joilla ei ole tukea, säilyttävät alkuperäisen varjostimen.
+Reference	Vertailu
+Residual sensitivity, not measured optical-flow confidence	Jäännösvirheen herkkyys, ei mitattu optisen virtauksen luottamus
+Strength of the optional operator; 0 is the original shader	Valinnaisen operaattorin voimakkuus; 0 säilyttää alkuperäisen varjostimen
+operator	operaattori
+Operator shape	Operaattorin muoto
+Operator strength	Operaattorin voimakkuus

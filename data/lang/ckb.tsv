@@ -7063,3 +7063,24 @@ A virtual raster with independent horizontal and vertical deflection, twist, sca
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	هێڵە ڕووناکەکانی ڕاستەر لەسەر مەیدانێکی بەرزیی بە شێوەی پرۆسەیی دروستکراو دەردەکەون. قووڵی، چڕیی سکان، پانی هێڵ، جووڵە و پالێت ڕێک بخە.
 motion mosh GPU	تێکچوونی جووڵە GPU
 GPU required	GPU پێویستە
+Blend vector warp from along-motion to perpendicular	تێکەڵکردنی چەمانەوەی ڤێکتەر لە هاوئاراستەی جووڵەوە بۆ ئاراستەی ستوون لەسەر جووڵە
+Chromatic Slip	خلیسکانی ڕەنگی
+Confidence Fracture	شکانی دڵنیایی
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON یان OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: چاوەڕوانی ON/OFF یان تایبەتمەندییەکی ئۆسیلاتۆر و بەهاکەی دەکرا
+FX MOSHLFO: expected a finite number	FX MOSHLFO: چاوەڕوانی ژمارەیەکی کۆتایی دەکرا
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: چاوەڕوانی ژمارەی ئەفێکت و STRENGTH یان SHAPE دەکرا
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: تەنها Flow Mosh ئۆپەراتۆری جووڵەی هەیە
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP هێز شێوە (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: چاوەڕوانی ژمارەی ئەفێکت دەکرا
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: تەنها Flow Mosh ئۆپەراتۆری جووڵەی هەیە
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: بەکاری بهێنە LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	ئۆسیلاتۆری شێوەی ئۆپەراتۆر
+Operator strength oscillator	ئۆسیلاتۆری هێزی ئۆپەراتۆر
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	ئۆپەراتۆری ڤێکتەری زیندووی هەڵبژاردەیی. سەرچاوەی بەراورد شەیدەری بنەڕەتی بەکار دەهێنێت. شکانی دڵنیایی پێوەرێکی ناڕاستەوخۆی پاشماوە بەکار دەهێنێت؛ خلیسکانی ڕەنگی ئاراستەی ڤێکتەری کەناڵەکانی ڕەنگ دەگۆڕێت. کارتە گرافیکییە پشتگیرینەکراوەکان شەیدەری بنەڕەتی دەپارێزن.
+Reference	سەرچاوەی بەراورد
+Residual sensitivity, not measured optical-flow confidence	هەستیاریی پاشماوە، نەک دڵنیایی پێوانەکراوی ڕەوتی ئۆپتیکی
+Strength of the optional operator; 0 is the original shader	هێزی ئۆپەراتۆری هەڵبژاردەیی؛ 0 شەیدەری بنەڕەتییە
+operator	ئۆپەراتۆر
+Operator shape	شێوەی ئۆپەراتۆر
+Operator strength	هێزی ئۆپەراتۆر

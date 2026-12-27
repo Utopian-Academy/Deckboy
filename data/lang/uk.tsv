@@ -7069,3 +7069,24 @@ A virtual raster with independent horizontal and vertical deflection, twist, sca
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Світні лінії растра, спроєктовані на процедурно створене поле висот. Налаштуйте глибину, щільність розгортки, ширину лінії, рух і палітру.
 motion mosh GPU	збій руху GPU
 GPU required	потрібен GPU
+Blend vector warp from along-motion to perpendicular	Змішування векторної деформації від напрямку руху до перпендикулярного напрямку
+Chromatic Slip	Хроматичне ковзання
+Confidence Fracture	Розлом достовірності
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON або OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: очікувалося ON/OFF або одна властивість осцилятора та її значення
+FX MOSHLFO: expected a finite number	FX MOSHLFO: очікувалося скінченне число
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: очікувався номер ефекту та STRENGTH або SHAPE
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: лише Flow Mosh має оператор руху
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP сила форма (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: очікувався номер ефекту
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: лише Flow Mosh має оператор руху
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: використовуйте LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	Осцилятор форми оператора
+Operator strength oscillator	Осцилятор сили оператора
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	Необов'язковий векторний оператор реального часу. Еталон використовує вихідний шейдер. Розлом використовує залишкову похибку як непрямий показник; Ковзання змінює напрямок векторів кожного каналу. Непідтримувані карти зберігають вихідний шейдер.
+Reference	Еталон
+Residual sensitivity, not measured optical-flow confidence	Чутливість до залишкової похибки, а не виміряна достовірність оптичного потоку
+Strength of the optional operator; 0 is the original shader	Сила необов'язкового оператора; 0 зберігає вихідний шейдер
+operator	оператор
+Operator shape	Форма оператора
+Operator strength	Сила оператора

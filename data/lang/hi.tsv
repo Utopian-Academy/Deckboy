@@ -7069,3 +7069,24 @@ A virtual raster with independent horizontal and vertical deflection, twist, sca
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	प्रक्रियात्मक रूप से बनाए गए ऊँचाई क्षेत्र पर प्रक्षेपित चमकदार रास्टर रेखाएँ। गहराई, स्कैन घनत्व, रेखा चौड़ाई, गति और रंगपट्टिका समायोजित करें।
 motion mosh GPU	गति ग्लिच GPU
 GPU required	GPU आवश्यक
+Blend vector warp from along-motion to perpendicular	वेक्टर विकृति को गति की दिशा से लंबवत दिशा तक मिलाएँ
+Chromatic Slip	वर्ण खिसकाव
+Confidence Fracture	विश्वसनीयता विखंडन
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON या OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: ON/OFF या एक दोलक गुण और उसका मान अपेक्षित है
+FX MOSHLFO: expected a finite number	FX MOSHLFO: एक सीमित संख्या अपेक्षित है
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: इफ़ेक्ट क्रमांक और STRENGTH या SHAPE अपेक्षित हैं
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: केवल Flow Mosh में गति ऑपरेटर है
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP तीव्रता आकृति (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: इफ़ेक्ट क्रमांक अपेक्षित है
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: केवल Flow Mosh में गति ऑपरेटर है
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: इस्तेमाल करें LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	ऑपरेटर आकृति दोलक
+Operator strength oscillator	ऑपरेटर तीव्रता दोलक
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	वैकल्पिक लाइव वेक्टर ऑपरेटर। संदर्भ मूल शेडर का उपयोग करता है। विखंडन अवशिष्ट त्रुटि को अप्रत्यक्ष संकेतक के रूप में उपयोग करता है; खिसकाव प्रत्येक चैनल के वेक्टर की दिशा बदलता है। असमर्थित ग्राफ़िक्स कार्ड मूल शेडर बनाए रखते हैं।
+Reference	संदर्भ
+Residual sensitivity, not measured optical-flow confidence	अवशिष्ट त्रुटि की संवेदनशीलता, मापी हुई ऑप्टिकल फ़्लो विश्वसनीयता नहीं
+Strength of the optional operator; 0 is the original shader	वैकल्पिक ऑपरेटर की तीव्रता; 0 मूल शेडर बनाए रखता है
+operator	ऑपरेटर
+Operator shape	ऑपरेटर आकृति
+Operator strength	ऑपरेटर तीव्रता

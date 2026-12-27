@@ -6995,3 +6995,24 @@ A virtual raster with independent horizontal and vertical deflection, twist, sca
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Izirigen n raster yettfeǧǧiǧen, yettwasenɣen ɣef wannar n teɣzi yettwarnan s ukala. Seɣti tazurt, taẓayt n uselken, tehri n yizirig, amussu d tanayt.
 motion mosh GPU	axessar n umuti GPU
 GPU required	GPU ilaq
+Blend vector warp from along-motion to perpendicular	Sdukkel asemẓi n umsegri seg tnila n umussu ar tnila i d-yusan s teɣzi 90°
+Chromatic Slip	Azlu n yiniten
+Confidence Fracture	Aẓẓag n laman
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON neɣ OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: Yetturaǧu ON/OFF neɣ yiwet n tulmist n umseḍfer d wazal-is
+FX MOSHLFO: expected a finite number	FX MOSHLFO: yetturaǧu uṭṭun yettwasbadden
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: Yetturaǧu uṭṭun n usemda d STRENGTH neɣ SHAPE
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: Flow Mosh kan i yesɛan amahal n umussu
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP tazmert talɣa (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: Yetturaǧu uṭṭun n usemda
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: Flow Mosh kan i yesɛan amahal n umussu
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: seqdec LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	Amseḍfer n talɣa n umahal
+Operator strength oscillator	Amseḍfer n tezmert n umahal
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	Amahal n umsegri s wakud ilaw, d afrayan. Tamsirt n umeslay d amsiɣ amezwaru. Aẓẓag iseqdac azamul n wayen i d-yeqqimen, Azlu ibeddel tanila n umsegri n yiniten. Tikariḍin ur nettusefrak ara ad ḥerzen amsiɣ amezwaru.
+Reference	Tamsirt n umeslay
+Residual sensitivity, not measured optical-flow confidence	Tiḥuṭ i wayen i d-yeqqimen, mačči d laman yettwaḍsan n umussu amezran
+Strength of the optional operator; 0 is the original shader	Tazmert n umahal afrayan; 0 d amsiɣ amezwaru
+operator	Amahal n umsegri
+Operator shape	Talɣa n umahal
+Operator strength	Tazmert n umahal

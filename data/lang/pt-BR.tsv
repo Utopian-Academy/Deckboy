@@ -7009,3 +7009,24 @@ A virtual raster with independent horizontal and vertical deflection, twist, sca
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Traços luminosos do raster projetados sobre um campo de alturas gerado proceduralmente. Ajuste a profundidade, a densidade de varredura, a largura da linha, o movimento e a paleta.
 motion mosh GPU	mosh de movimento GPU
 GPU required	GPU necessário
+Blend vector warp from along-motion to perpendicular	Mistura a deformação vetorial da direção do movimento até a perpendicular
+Chromatic Slip	Deslizamento cromático
+Confidence Fracture	Fratura de confiança
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON ou OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: esperado ON/OFF ou uma propriedade do oscilador e seu valor
+FX MOSHLFO: expected a finite number	FX MOSHLFO: esperado um número finito
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: esperado o número do efeito e STRENGTH ou SHAPE
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: somente Flow Mosh tem um operador de movimento
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP intensidade forma (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: esperado um número de efeito
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: somente Flow Mosh tem um operador de movimento
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: utilize LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	Oscilador de forma do operador
+Operator strength oscillator	Oscilador de intensidade do operador
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	Operador vetorial ao vivo opcional. Referência usa o shader original. Fratura usa o resíduo como indicador indireto; Deslizamento varia a direção dos vetores de cada canal. Placas incompatíveis mantêm o shader original.
+Reference	Referência
+Residual sensitivity, not measured optical-flow confidence	Sensibilidade ao resíduo, não confiança medida do fluxo óptico
+Strength of the optional operator; 0 is the original shader	Intensidade do operador opcional; 0 mantém o shader original
+operator	operador
+Operator shape	Forma do operador
+Operator strength	Intensidade do operador

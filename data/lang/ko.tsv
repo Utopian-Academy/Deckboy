@@ -7066,3 +7066,24 @@ A virtual raster with independent horizontal and vertical deflection, twist, sca
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	절차적으로 생성된 높이 필드 위에 투사되는 빛나는 래스터 선입니다. 깊이, 주사 밀도, 선 너비, 움직임, 색상 팔레트를 조정합니다.
 motion mosh GPU	모션 모시 GPU
 GPU required	GPU 필요
+Blend vector warp from along-motion to perpendicular	벡터 왜곡을 모션 방향에서 수직 방향으로 혼합
+Chromatic Slip	색채 미끄러짐
+Confidence Fracture	신뢰도 파열
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON 또는 OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: ON/OFF 또는 발진기 속성 하나와 값이 필요합니다
+FX MOSHLFO: expected a finite number	FX MOSHLFO: 유한한 숫자가 필요합니다
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: 효과 번호와 STRENGTH 또는 SHAPE가 필요합니다
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: Flow Mosh에만 모션 연산자가 있습니다
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP 강도 모양 (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: 효과 번호가 필요합니다
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: Flow Mosh에만 모션 연산자가 있습니다
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: 다음을 사용하세요 LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	연산자 모양 발진기
+Operator strength oscillator	연산자 강도 발진기
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	선택적 실시간 벡터 연산자입니다. 기준은 기존 셰이더를 사용합니다. 파열은 잔차를 간접 지표로 사용하며, 미끄러짐은 각 채널의 벡터 방향을 바꿉니다. 지원되지 않는 그래픽 카드는 기존 셰이더를 유지합니다.
+Reference	기준
+Residual sensitivity, not measured optical-flow confidence	잔차 감도이며 측정된 광학 흐름 신뢰도가 아닙니다
+Strength of the optional operator; 0 is the original shader	선택적 연산자의 강도. 0이면 기존 셰이더를 유지합니다
+operator	연산자
+Operator shape	연산자 모양
+Operator strength	연산자 강도

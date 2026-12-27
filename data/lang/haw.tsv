@@ -6959,3 +6959,24 @@ A virtual raster with independent horizontal and vertical deflection, twist, sca
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Nā laina raster ʻālohilohi i hoʻolele ʻia ma luna o kahi kahua kiʻekiʻe i hana ʻia e ke kaʻina hana. Hoʻololi i ka hohonu, ka mānoanoa o ka nānā laina, ka ākea laina, ka neʻe a me ka papa waihoʻoluʻu.
 motion mosh GPU	pōʻino neʻe GPU
 GPU required	pono ka GPU
+Blend vector warp from along-motion to perpendicular	Hoʻohui i ka hoʻowili wekeka mai ke kuhikuhi o ka neʻe a i ke kihi kū pololei
+Chromatic Slip	Ka Paheʻe Waihoʻoluʻu
+Confidence Fracture	Ka Māwae o ka Hilinaʻi
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON a i ʻole OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: Ua manaʻo ʻia ʻo ON/OFF a i ʻole hoʻokahi waiwai o ka oscillator a me kona helu
+FX MOSHLFO: expected a finite number	FX MOSHLFO: Manaʻo ʻia hoʻokahi helu palena
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: Ua manaʻo ʻia ka helu hopena a me STRENGTH a i ʻole SHAPE
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: ʻO Flow Mosh wale nō ka mea nona ka mea hana neʻe
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP ikaika kinona (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: Ua manaʻo ʻia ka helu hopena
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: ʻO Flow Mosh wale nō ka mea nona ka mea hana neʻe
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: e hoʻohana iā LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	Oscillator kinona o ka mea hana
+Operator strength oscillator	Oscillator ikaika o ka mea hana
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	He mea hana wekeka ola koho. ʻO ka Mea hoʻomalumalu kumu ka mea hoʻohālike. Hoʻohana ka Māwae i hōʻailona koena; hoʻololi ka Paheʻe i ke kuhikuhi wekeka o nā kahawai waihoʻoluʻu. Mālama nā kāleka kākoʻo ʻole i ka Mea hoʻomalumalu kumu.
+Reference	Mea hoʻohālike
+Residual sensitivity, not measured optical-flow confidence	Ka ʻike nāwaliwali o ke koena, ʻaʻole ka hilinaʻi o ke kahe ʻike i ana ʻia
+Strength of the optional operator; 0 is the original shader	Ikaika o ka mea hana koho; ʻo 0 ka Mea hoʻomalumalu kumu
+operator	Mea hana wekeka
+Operator shape	Kinona o ka mea hana
+Operator strength	Ikaika o ka mea hana
