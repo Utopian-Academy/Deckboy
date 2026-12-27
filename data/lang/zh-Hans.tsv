@@ -6538,3 +6538,6 @@ your colours	你的颜色
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	颜色组:夜店、冰、日落、迷幻、单色、糖果,或在下方逐个挑选的你的颜色
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	飞过的东西:全部、形状、灯光、玩具,或只有你自己的画面、标志和模型
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	你的画面出现在哪里:自己的面板上,还有立方体的屏幕、灯笼的窗格和彩带上
+line width	线条宽度
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	具有独立水平和垂直偏转、扭曲、扫描、发光及两种颜色的虚拟光栅。将速度设为零即可固定场。
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	将发光的光栅线投影到程序生成的高度场上。调节深度、扫描密度、线条宽度、运动和调色板。

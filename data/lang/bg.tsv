@@ -6539,3 +6539,6 @@ your colours	вашите цветове
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Наборът цветове: клуб, лед, залез, киселина, моно, бонбон или вашите, избрани един по един отдолу
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Какво прелита: всичко, фигури, светлини, играчки или само вашата картина, лого и модели
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Къде се вижда картината ви: на собствените панели, после и на екраните на кубовете, стъклата на фенерите и лентите
+line width	ширина на линията
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Виртуален растер с независимо хоризонтално и вертикално отклонение, усукване, сканиране, сияние и два цвята. Задайте скорост нула, за да задържите полето.
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Осветени растерни линии, проектирани върху процедурно генериран релеф. Настройте дълбочината, плътността на сканиране, ширината на линиите, движението и палитрата.

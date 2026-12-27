@@ -6556,3 +6556,6 @@ your colours	tu lumaku
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Lumaseti: tamdeka, kisnira, lumtokran, zarluma, una luma, kisveka, o tu, piki una una nira
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Kaku zartiri: ala, patku, lumaku, pikaku, o tu veka, lumdeka e patku ana
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Kae tu veka mira: deka mira, e kaku vekadekaku, lumkara fenaku e retaku
+line width	ranaran
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Mirvekata raster kae rano tiriseta e satrano tiriseta, una una, ranaveli, ranamira, lumafesa e lumaku dua. Seti zara 0, hali vekara.
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Lumoranaku raster lan altamara, janapatakora grato. Seti dora, ranamiratal, ranaran, tiriseta e lumkar.

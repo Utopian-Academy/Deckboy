@@ -6545,3 +6545,6 @@ your colours	ваши цвета
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Набор цветов: клуб, лёд, закат, кислота, моно, конфета или ваши, выбранные по одному ниже
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Что пролетает мимо: всё, фигуры, огни, игрушки или только ваша картинка, логотип и модели
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Где видна ваша картинка: на своих панелях, а также на экранах кубов, стёклах фонарей и лентах
+line width	ширина линии
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Виртуальный растр с независимым горизонтальным и вертикальным отклонением, скручиванием, развёрткой, свечением и двумя цветами. Установите скорость на ноль, чтобы зафиксировать поле.
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Светящиеся линии растра проецируются на процедурно созданное поле высот. Настройте глубину, плотность развёртки, ширину линии, движение и палитру.

@@ -6527,3 +6527,6 @@ your colours	imibala yakho
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Isethi yemibala: iklabhu, iqhwa, ukushona kwelanga, i-acid, umbala owodwa, uswidi, noma eyakho ekhethwe ngayinye ngezansi
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Yiziphi izinhlobo ezindizela ngakho: konke, izimo, izibani, amathoyizi, noma isithombe sakho, ilogo namamodeli akho kuphela
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Lapho isithombe sakho sivela khona: emaphanelini aso, bese nasezikrinini zamakhyubhu, ezingilazini zamalambu nasemaribhonini
+line width	ububanzi bomugqa
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	I-raster ebonakalayo enokuchezuka okuvundlile nokuqondile okuzimele, ukusonteka, ukuskena, ukukhanya nemibala emibili. Setha isivinini kuqanda ukuze ugcine inkambu inganyakazi.
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Imigqa ye-raster ekhanyayo evezwa phezu kwenkambu yokuphakama eyenziwe ngenqubo. Lungisa ukujula, ukuminyana kokuskena, ububanzi bomugqa, ukunyakaza nephalethi yemibala.

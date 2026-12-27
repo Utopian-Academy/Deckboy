@@ -6533,3 +6533,6 @@ your colours	kendi renklerin
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Renk takımı: kulüp, buz, gün batımı, asit, mono, şeker ya da seninkiler, aşağıda tek tek seçilir
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Neler uçup geçer: her şey, şekiller, ışıklar, oyuncaklar ya da yalnız kendi resmin, logon ve modellerin
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Resminin göründüğü yer: kendi panoları, sonra küplerin ekranları, fenerlerin camları ve şeritler de
+line width	çizgi genişliği
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Yatay ve dikey sapmaları bağımsız, bükülme, tarama, parlama ve iki renk içeren sanal bir raster. Alanı sabitlemek için hızı sıfıra ayarla.
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	İşlemsel bir yükseklik alanına yansıtılan ışıklı raster çizgileri. Derinliği, tarama yoğunluğunu, çizgi genişliğini, hareketi ve paleti ayarla.

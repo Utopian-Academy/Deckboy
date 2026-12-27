@@ -6541,3 +6541,6 @@ your colours	ڕەنگەکانی تۆ
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	کۆمەڵە ڕەنگ: کلەب، سەهۆڵ، خۆرئاوا، ترش، تاکڕەنگ، شیرینی، یان هی تۆ کە لە خوارەوە یەک یەک هەڵدەبژێردرێن
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	چی بە تەنیشتدا دەفڕێت: هەموو شت، شێوەکان، ڕووناکییەکان، یارییەکان، یان تەنها وێنە و لۆگۆ و مۆدێلەکانی خۆت
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	وێنەکەت لە کوێ دەردەکەوێت: لەسەر تەختەکانی خۆی، پاشان لەسەر شاشەی چوارگۆشەکان و شووشەی فانۆسەکان و پەتکەکانیش
+line width	پانی هێڵ
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	ڕاستەرێکی مەجازی بە لادانی ئاسۆیی و ستوونیی سەربەخۆ، لوولانەوە، سکان، درەوشانەوە و دوو ڕەنگ. خێرایی بکە سفر بۆ ڕاگرتنی مەیدانەکە.
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	هێڵە ڕووناکەکانی ڕاستەر لەسەر مەیدانێکی بەرزیی بە شێوەی پرۆسەیی دروستکراو دەردەکەون. قووڵی، چڕیی سکان، پانی هێڵ، جووڵە و پالێت ڕێک بخە.

@@ -6555,3 +6555,6 @@ your colours	ألوانك
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	مجموعة الألوان: نادٍ، جليد، غروب، حمضي، أحادي، حلوى، أو ألوانك تختارها واحدًا واحدًا في الأسفل
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	ما الذي يطير مارًا: كل شيء، أشكال، أضواء، ألعاب، أو صورتك وشعارك ونماذجك فقط
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	أين تظهر صورتك: على لوحاتها الخاصة، ثم أيضًا على شاشات المكعبات وزجاج الفوانيس والأشرطة
+line width	عرض الخط
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	شبكة مسح افتراضية بانحراف أفقي وعمودي مستقلين والتواء ومسح وتوهج ولونين. اضبط السرعة على صفر لتثبيت المجال.
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	خطوط مسح مضيئة معروضة فوق حقل ارتفاع إجرائي. اضبط العمق وكثافة المسح وعرض الخطوط والحركة ولوحة الألوان.

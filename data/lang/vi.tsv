@@ -6523,3 +6523,6 @@ your colours	màu của bạn
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Bộ màu: club, băng, hoàng hôn, acid, đơn sắc, kẹo, hoặc màu của bạn chọn từng cái bên dưới
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Thứ gì bay qua: tất cả, hình khối, đèn, đồ chơi, hoặc chỉ hình, logo và mô hình của riêng bạn
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Hình của bạn hiện ở đâu: trên các tấm riêng của nó, rồi cả màn hình của khối lập phương, ô kính đèn lồng và dải băng
+line width	độ rộng đường
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Raster ảo có độ lệch ngang và dọc độc lập, xoắn, quét, phát sáng và hai màu. Đặt tốc độ về 0 để giữ trường đứng yên.
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Các đường raster phát sáng được chiếu lên trường độ cao tạo theo thủ tục. Điều chỉnh độ sâu, mật độ quét, độ rộng đường, chuyển động và bảng màu.

@@ -6532,3 +6532,6 @@ your colours	þínir litir
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Litasettið: klúbbur, ís, sólsetur, sýra, mónó, sælgæti eða þínir, valdir einn í einu hér fyrir neðan
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Hvað flýgur hjá: allt, form, ljós, leikföng eða aðeins þín eigin mynd, merki og líkön
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Hvar myndin þín sést: á eigin spjöldum, og svo líka á skjám teninganna, rúðum luktanna og böndunum
+line width	línubreidd
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Sýndarrastur með sjálfstæðri láréttri og lóðréttri sveigju, snúningi, skönnun, ljóma og tveimur litum. Stilltu hraðann á núll til að halda sviðinu kyrru.
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Lýsandi rasterlínur varpaðar yfir reiknað hæðarsvið. Stilltu dýpt, skönnunarþéttleika, línubreidd, hreyfingu og litaspjald.

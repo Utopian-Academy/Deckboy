@@ -6504,3 +6504,6 @@ your colours	bo colornan
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	E set di color: club, ijs, solo baha, acido, mono, dushi, of di bo, scogi un pa un aki bou
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Kico ta bula pasa: tur cos, forma, lus, wega, of djis bo mes potret, logo i modelonan
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Unda bo potret ta mustra: riba su mes panelnan, despues tambe riba e scermnan di e cubonan, e glasnan di e lanternanan i e cintanan
+line width	anchura di liña
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Un raster virtual cu desviacion horizontal y vertical independiente, torsion, scan, resplandor y dos color. Pone velocidad na cero pa tene e campo fiho.
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Liñanan luminoso di raster proyecta riba un campo di altura genera cu procedimiento. Ahusta profundidad, densidad di scan, anchura di liña, movemento y paleta.

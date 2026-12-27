@@ -6494,3 +6494,6 @@ your colours	i tuoi colori
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	La serie di colori: club, ghiaccio, tramonto, acido, mono, caramella o i tuoi, scelti uno per uno qui sotto
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Cosa passa in volo: tutto, forme, luci, giocattoli o solo la tua immagine, il tuo logo e i tuoi modelli
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Dove si vede la tua immagine: sui suoi pannelli, poi anche sugli schermi dei cubi, sui vetri delle lanterne e sui nastri
+line width	larghezza linea
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Un raster virtuale con deflessione orizzontale e verticale indipendenti, torsione, scansione, bagliore e due colori. Imposta la velocità a zero per bloccare il campo.
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Linee raster luminose proiettate su un campo di altezze procedurale. Regola profondità, densità di scansione, larghezza linea, movimento e tavolozza.

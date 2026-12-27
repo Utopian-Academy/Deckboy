@@ -6473,3 +6473,6 @@ your colours	initen-ik
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Agraw n yiniten: kelleb, adfel, tafukt teɣli, asid, yiwen n yini, tikarmusin, neɣ inek, yettwafernen yiwen yiwen ddaw-a
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Acu i yettafgen: kullec, talɣiwin, tafatin, imsuraren, neɣ ala tugna-k, ulugu-k d yimudam-ik
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Anida i d-tettban tugna-k: ɣef yigalisen-ines, syin ɣef yigdilen n yigumbas, iẓuran n lfenarat akked tiseɣwan
+line width	tehri n yizirig
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Raster uhlis s usmutti aglawan d ubdid, yal yiwen iman-is, azzi, aselken, tafat d sin n yiniyen. Err arured d 0 akken ad teṭṭfeḍ annar.
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Izirigen n raster yettfeǧǧiǧen, yettwasenɣen ɣef wannar n teɣzi yettwarnan s ukala. Seɣti tazurt, taẓayt n uselken, tehri n yizirig, amussu d tanayt.
