@@ -6525,6 +6525,18 @@ the tracker source fills its output's shape	追踪器源填满输出的形状
 the tracker source is 9:16, as PoopTracker's video	追踪器源为 9:16, 与 PoopTracker 的视频相同
 there is no {1}xx effect here	这里没有 {1}xx 效果
 the demo song is not in this download	此下载中不含示范歌曲
+to {1} BPM	到 {1} BPM
+tempo: {1} BPM	速度：{1} BPM
+synced to {1} BPM: {2}x	已同步到 {1} BPM：{2}x
+no steady beat found	未找到稳定的节拍
+find its tempo first	请先找出它的速度
+select a clip or a sound to find its tempo	选择一个片段或声音来找出它的速度
+The track's tempo, found from its sound. Click to find it; - and + halve and double it	从声音中找出的曲目速度。单击即可查找；- 和 + 将其减半和加倍
+Set the speed so it plays at the VJ tempo; the pitch stays	调整速度使其按 VJ 速度播放；音高不变
+tempo	速度
+sync	同步
+find	查找
+finding...	正在查找...
 Colours	颜色
 Objects	物体
 Picture on	画面位置

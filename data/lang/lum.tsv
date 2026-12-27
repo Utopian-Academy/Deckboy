@@ -6543,6 +6543,18 @@ the tracker source fills its output's shape	munga Tirwia tami pata senadoraso
 the tracker source is 9:16, as PoopTracker's video	munga Tirwia 9:16, so veka PoopTracker
 there is no {1}xx effect here	vaala patakora {1}xx kae sa
 the demo song is not in this download	sonamira va na retatiri
+to {1} BPM	kae {1} BPM
+tempo: {1} BPM	Sonatoka: {1} BPM
+synced to {1} BPM: {2}x	Sonatoka gru {1} BPM: {2}x
+no steady beat found	Va sonatoka halo
+find its tempo first	Miri sonatoka muna
+select a clip or a sound to find its tempo	Piki veka va sona go miri sonatoka
+The track's tempo, found from its sound. Click to find it; - and + halve and double it	Sonatoka mun sona. Bati go miri; - so + kisi so tami
+Set the speed so it plays at the VJ tempo; the pitch stays	Seti zara go sona sui VJ sonatoka; sona-luma halo
+tempo	sonatoka
+sync	tokgru
+find	miri
+finding...	mirai...
 Colours	Lumaku
 Objects	Kaku
 Picture on	Veka lan

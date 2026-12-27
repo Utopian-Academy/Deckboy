@@ -6544,6 +6544,18 @@ the tracker source fills its output's shape	منبع ترکر شکل خروجی�
 the tracker source is 9:16, as PoopTracker's video	منبع ترکر 9:16 است، مانند ویدیوی PoopTracker
 there is no {1}xx effect here	اینجا افکت {1}xx وجود ندارد
 the demo song is not in this download	آهنگ نمونه در این دانلود نیست
+to {1} BPM	به {1} BPM
+tempo: {1} BPM	تمپو: {1} BPM
+synced to {1} BPM: {2}x	همگام با {1} BPM: {2}x
+no steady beat found	ضرب ثابتی پیدا نشد
+find its tempo first	اول تمپوی آن را پیدا کنید
+select a clip or a sound to find its tempo	یک کلیپ یا صدا انتخاب کنید تا تمپویش پیدا شود
+The track's tempo, found from its sound. Click to find it; - and + halve and double it	تمپوی قطعه، از صدای آن. برای یافتن کلیک کنید؛ - و + آن را نصف و دو برابر می‌کنند
+Set the speed so it plays at the VJ tempo; the pitch stays	سرعت را طوری تنظیم می‌کند که با تمپوی VJ پخش شود؛ زیر و بمی می‌ماند
+tempo	تمپو
+sync	همگام
+find	یافتن
+finding...	در حال یافتن...
 Colours	رنگ‌ها
 Objects	اشیا
 Picture on	تصویر روی

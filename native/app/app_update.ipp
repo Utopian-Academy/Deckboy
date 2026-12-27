@@ -1030,6 +1030,7 @@
     serviceLiveCaptions();
     serviceSpokenCountdown();
     serviceMusicTracker();   // the tracker's music mode: nothing unless it is in use
+    serviceTempoDetection();   // a track's tempo, found on a worker (app_dj_tempo.ipp)
     serviceDeskSettings();
     serviceLanes();   // per-cue output: each lane's engine and tail (app_lanes.ipp)
     serviceRowSnapshots();   // a live source's row picture (app_thumbnails.ipp)

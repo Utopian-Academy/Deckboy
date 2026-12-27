@@ -6528,6 +6528,18 @@ the tracker source fills its output's shape	سەرچاوەی تراکەر شێو
 the tracker source is 9:16, as PoopTracker's video	سەرچاوەی تراکەر 9:16ە، وەک ڤیدیۆی PoopTracker
 there is no {1}xx effect here	کاریگەریی {1}xx لێرە نییە
 the demo song is not in this download	گۆرانیی نموونە لەم داگرتنەدا نییە
+to {1} BPM	بۆ {1} BPM
+tempo: {1} BPM	خێرایی ڕیتم: {1} BPM
+synced to {1} BPM: {2}x	هاوکات کرا لەگەڵ {1} BPM: {2}x
+no steady beat found	هیچ ڕیتمێکی جێگیر نەدۆزرایەوە
+find its tempo first	سەرەتا خێرایی ڕیتمەکەی بدۆزەوە
+select a clip or a sound to find its tempo	کلیپێک یان دەنگێک هەڵبژێرە بۆ دۆزینەوەی خێرایی ڕیتمەکەی
+The track's tempo, found from its sound. Click to find it; - and + halve and double it	خێرایی ڕیتمی تراکەکە، لە دەنگەکەیەوە. کرتە بکە بۆ دۆزینەوەی؛ - و + نیوەی دەکەن و دووقاتی دەکەن
+Set the speed so it plays at the VJ tempo; the pitch stays	خێرایی ڕێکدەخات بۆ ئەوەی بە ڕیتمی VJ لێبدات؛ بەرزی دەنگ دەمێنێتەوە
+tempo	ڕیتم
+sync	هاوکات
+find	دۆزینەوە
+finding...	دەدۆزرێتەوە...
 Colours	ڕەنگەکان
 Objects	شتەکان
 Picture on	وێنە لەسەر

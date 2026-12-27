@@ -3017,3 +3017,10 @@ haw	Tracker
 fr	INSTRUMENTS
 *	demos
 *	tracker-demo.poop
+*	{1} BPM
+*	TEMPO SET: a BPM from 20 to 400
+*	TEMPO SYNC: its tempo is not known yet (TEMPO DETECT)
+*	TEMPO: STATUS | DETECT | SET <bpm> | HALF | DOUBLE | SYNC
+*	TEMPO: select a video or sound cue first
+*	TEMPO HALF: its tempo is not known yet (TEMPO DETECT)
+*	TEMPO DOUBLE: its tempo is not known yet (TEMPO DETECT)
