@@ -66,6 +66,9 @@ class Live {
   // seconds the deck still has queued ahead of this. Mutex held.
   void pullForDeck(float* out, int frames, double queuedSeconds, std::uint64_t wallMs) {
     deckSeen_.pulls.fetch_add(1, std::memory_order_relaxed);
+    // The audio pull advances the same engine clock. If the next tick
+    // becomes silent again, do not replay time from an older silent epoch.
+    if (frames > 0) silentWallMs_ = 0;
     engine_.render(out, frames);
     lastDeckPullMs_ = wallMs;
     markHeard(Sink::Deck, queuedSeconds + static_cast<double>(frames) / engine_.rate(), wallMs);
@@ -73,6 +76,7 @@ class Live {
 
   // Sound for the desk's own stream. Mutex held.
   void pullForDesk(float* out, int frames, double queuedSeconds, std::uint64_t wallMs) {
+    if (frames > 0) silentWallMs_ = 0;
     engine_.render(out, frames);
     markHeard(Sink::Desk, queuedSeconds + static_cast<double>(frames) / engine_.rate(), wallMs);
   }
