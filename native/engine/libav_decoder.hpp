@@ -154,6 +154,9 @@ class VideoPipeline {
   // not clean the picture until the next keyframe arrives, which is why the
   // app swaps clips instead of relying on this mid-cue.
   void setDatamosh(bool enabled);
+  // While true, an HDR (PQ/HLG) frame converted on the CPU also carries its
+  // linear-light copy (DecodedFrame::hdrLinear) for an HDR output. Any thread.
+  void setHdrLinear(bool enabled);
 
   void close();
 
@@ -182,6 +185,12 @@ struct HapProbeResult {
   // reference decoder. Empty unless the caller asked for it.
   std::vector<std::uint8_t> rgbaFirstFrame;
 };
+
+// A file's HDR transfer, read from its header: 1 PQ (HDR10), 2 HLG, 0 SDR or
+// unknown. For a file the desk decodes through the ffmpeg program (a rotated
+// phone clip), which otherwise hands over 8-bit with the curve still in it.
+// `tenBit420` says whether its picture is 4:2:0 at 10 bits, what a phone makes.
+int fileHdrTransfer(const std::string& path, bool* tenBit420 = nullptr);
 
 // Open `path`, confirm the video stream is HAP, and decode every frame to
 // blocks via the vendored decoder. Used by --hap-probe and the smoke suite to

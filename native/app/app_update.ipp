@@ -1067,6 +1067,8 @@
                   << (effectsOnGpu ? "on" : "off") << std::endl;
       }
       engine->setEffectsOnGpu(effectsOnGpu);
+      // An HDR clip decoded on the CPU keeps its highlights for an HDR output.
+      engine->setHdrLinearWanted(anyOutputRunsHdr());
       // A source with a GPU version (Lumia) is made on the card when every
       // live output can draw it there (deckSourcesCanStayOnGpu).
       const bool sourcesOnGpu = deckSourcesCanStayOnGpu(deckIndex);

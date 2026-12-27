@@ -22,20 +22,27 @@
 //    (hue kept: all three channels scaled together)
 //  - BT.1886 (gamma 2.4) for the SDR display
 //
-// SDL-free. Input: 4:4:4 Y'CbCr at 16 bits per sample (the decoder's swscale
-// brings any 10/12-bit layout there first). Output: 8-bit RGBA.
+// SDL-free. Input: 4:2:0 Y'CbCr at 10 to 12 bits as a decoder makes it
+// (convert420), or 4:4:4 at 16 bits a sample, where swscale brings any other
+// layout first (convert). Output: 8-bit RGBA -- and, for an
+// HDR output, the same picture as LINEAR LIGHT too (half floats, BT.709
+// primaries, 1.0 = the 203-nit reference white, highlights kept above it: the
+// units an HDR output's float compositor holds), made in the same pass.
 // ============================================================================
 
 #pragma once
 
 #include <algorithm>
+#include <atomic>
 #include <array>
+#include <bit>
 #include <cmath>
 #include <cstdint>
 #include <cstring>
 #include <future>
 #include <thread>
 #include <limits>
+#include <memory>
 #include <vector>
 
 namespace deckboy::core::hdr {
@@ -54,6 +61,73 @@ inline double rolloff(double x) {
   const double room = 1.0 - kKnee;
   return kKnee + room * (1.0 - std::exp(-(x - kKnee) / room));
 }
+
+// A float as an IEEE half, by two 512-entry tables indexed by the float's sign
+// and exponent (van der Zijp, "Fast Half Float Conversions"): no branches, a
+// table read and a shift a channel. Truncates the mantissa (at most one half
+// step, 0.1%). For the linear-light copy, whose values run from 0 to
+// 10000 / 203 (about 49), well inside a half's range. A branching version cost
+// 6-8 ms more a 4K frame (measured).
+struct HalfTables {
+  std::uint16_t base[512];
+  std::uint8_t shift[512];
+  HalfTables() {
+    for (int i = 0; i < 256; ++i) {
+      const int e = i - 127;
+      std::uint16_t b = 0;
+      std::uint8_t sh = 24;
+      if (e < -24) {            // too small: zero
+        b = 0x0000; sh = 24;
+      } else if (e < -14) {     // a half subnormal
+        b = static_cast<std::uint16_t>(0x0400 >> (-e - 14));
+        sh = static_cast<std::uint8_t>(-e - 1);
+      } else if (e <= 15) {     // a normal half
+        b = static_cast<std::uint16_t>((e + 15) << 10);
+        sh = 13;
+      } else if (e < 128) {     // too big: infinity
+        b = 0x7c00; sh = 24;
+      } else {                  // infinity and NaN stay so
+        b = 0x7c00; sh = 13;
+      }
+      base[i] = b;
+      base[i | 0x100] = static_cast<std::uint16_t>(b | 0x8000);
+      shift[i] = sh;
+      shift[i | 0x100] = sh;
+    }
+  }
+};
+
+inline std::uint16_t floatToHalf(float f) {
+  static const HalfTables tables;
+  std::uint32_t x = 0;
+  std::memcpy(&x, &f, sizeof(x));
+  const std::uint32_t i = x >> 23;   // sign and exponent, 0..511
+  return static_cast<std::uint16_t>(tables.base[i] + ((x & 0x007fffffu) >> tables.shift[i]));
+}
+
+// Buffers for the linear-light copy, used again once no frame holds them: a
+// 4K copy is 66 MB, and making (and zeroing) a new one every frame cost about
+// as much as filling it. One pool per decode thread; a buffer is free when the
+// pool's is its only reference. Past eight in use, a frame gets one of its own.
+class LinearBufferPool {
+ public:
+  std::shared_ptr<std::vector<std::uint16_t>> take(std::size_t samples) {
+    for (auto& buffer : pool_) {
+      if (buffer.use_count() == 1) {
+        // The last reader let go on another thread: its reads are over first.
+        std::atomic_thread_fence(std::memory_order_acquire);
+        if (buffer->size() != samples) buffer->assign(samples, 0);   // a new size: once
+        return buffer;
+      }
+    }
+    auto buffer = std::make_shared<std::vector<std::uint16_t>>(samples);
+    if (pool_.size() < 8) pool_.push_back(buffer);
+    return buffer;
+  }
+
+ private:
+  std::vector<std::shared_ptr<std::vector<std::uint16_t>>> pool_;
+};
 
 inline double pqToNits(double e) {
   const double m1 = 2610.0 / 16384.0, m2 = 2523.0 / 4096.0 * 128.0;
@@ -100,6 +174,12 @@ class Converter {
       ootf_[i] = static_cast<float>(kHlgDisplayPeakNits / kReferenceWhiteNits *
                                     std::pow(static_cast<double>(i) / (kLut - 1), 0.2));
     }
+    for (int i = 0; i < kLut; ++i) {
+      roll_[i] = static_cast<float>(rolloff(kKnee + static_cast<double>(kRollSpan) * i / (kLut - 1)));
+    }
+    eotf_[kLut] = eotf_[kLut - 1];
+    ootf_[kLut] = ootf_[kLut - 1];
+    roll_[kLut] = roll_[kLut - 1];
     const double scale = static_cast<double>(1 << (s_.bitDepth - 8));
     const double sampleMax = static_cast<double>((1 << s_.bitDepth) - 1);
     // 16-bit samples back to the source's code values.
@@ -110,8 +190,10 @@ class Converter {
     cGain_ = static_cast<float>(1.0 / (s_.fullRange ? sampleMax : 224.0 * scale));
   }
 
-  // One output pixel from one Y'CbCr sample triple (16-bit).
-  void pixel(std::uint16_t y16, std::uint16_t cb16, std::uint16_t cr16, std::uint8_t* rgba) const {
+  // One output pixel from one Y'CbCr sample triple (16-bit). With `linear`,
+  // also the pixel as linear light before the roll-off (4 halves, RGBA).
+  void pixel(std::uint16_t y16, std::uint16_t cb16, std::uint16_t cr16, std::uint8_t* rgba,
+             std::uint16_t* linear = nullptr) const {
     const float y = (y16 * toCode_ - yOff_) * yGain_;
     const float cb = (cb16 * toCode_ - cOff_) * cGain_;
     const float cr = (cr16 * toCode_ - cOff_) * cGain_;
@@ -133,6 +215,12 @@ class Converter {
       r = r7; g = g7; b = b7;
     }
     r = std::max(r, 0.0f); g = std::max(g, 0.0f); b = std::max(b, 0.0f);  // outside BT.709: clipped
+    if (linear) {
+      linear[0] = floatToHalf(r);
+      linear[1] = floatToHalf(g);
+      linear[2] = floatToHalf(b);
+      linear[3] = 0x3c00;   // 1.0
+    }
     const float m = std::max({r, g, b});
     if (m > static_cast<float>(kKnee)) {
       const float k = static_cast<float>(rolloff(m) / m);
@@ -144,31 +232,229 @@ class Converter {
     rgba[3] = 255;
   }
 
-  // Planar 4:4:4, 16-bit; rows across the cores.
+  // A row, a stretch of it at a time: the same arithmetic as pixel(), which
+  // stays the reference, laid out so the compiler does four or eight pixels at
+  // once and only the table reads go one by one. pixel() took a 4K frame past
+  // a 30 fps clip's 33 ms on twelve cores, most of it in the roll-off's
+  // exponential and in doing one channel at a time.
+  void row(const std::uint16_t* yIn, const std::uint16_t* cbIn, const std::uint16_t* crIn, int width,
+           std::uint8_t* rgba, std::uint16_t* linear) const {
+    constexpr int kRun = 256;
+    alignas(32) float r[kRun], g[kRun], b[kRun], part[3][kRun];
+    alignas(32) std::int32_t at[3][kRun];
+    const float kr = static_cast<float>(s_.kr), kb = static_cast<float>(s_.kb), kg = 1.0f - kr - kb;
+    const float rCr = 2.0f * (1.0f - kr), bCb = 2.0f * (1.0f - kb);
+    const float gCr = kr * rCr / kg, gCb = kb * bCb / kg;
+    const float top = static_cast<float>(kLut - 1);
+    const float yGain = toCode_ * yGain_, yOff = yOff_ * yGain_;
+    const float cGain = toCode_ * cGain_, cOff = cOff_ * cGain_;
+    // An index into a table and how far past it: 0 and below reads the first
+    // entry, the top and above the last (the tables hold one entry more).
+    // Clamped in one loop and split in the next: in a single loop the compiler
+    // turns the clamp back into a branch and does one pixel at a time.
+    auto place = [top](float* e, std::int32_t* index, float* past, int n) {
+      for (int i = 0; i < n; ++i) e[i] = e[i] > 0.0f ? e[i] : 0.0f;
+      for (int i = 0; i < n; ++i) e[i] = e[i] < top ? e[i] : top;
+      for (int i = 0; i < n; ++i) {
+        index[i] = static_cast<std::int32_t>(e[i]);
+        past[i] = e[i] - static_cast<float>(index[i]);
+      }
+    };
+    for (int from = 0; from < width; from += kRun) {
+      const int n = std::min(kRun, width - from);
+      const std::uint16_t* const ys = yIn + from;
+      const std::uint16_t* const cbs = cbIn + from;
+      const std::uint16_t* const crs = crIn + from;
+      for (int i = 0; i < n; ++i) {
+        const float y = static_cast<float>(ys[i]) * yGain - yOff;
+        const float cb = static_cast<float>(cbs[i]) * cGain - cOff;
+        const float cr = static_cast<float>(crs[i]) * cGain - cOff;
+        r[i] = (y + rCr * cr) * top;
+        g[i] = (y - gCr * cr - gCb * cb) * top;
+        b[i] = (y + bCb * cb) * top;
+      }
+      place(r, at[0], part[0], n);
+      place(g, at[1], part[1], n);
+      place(b, at[2], part[2], n);
+      for (int i = 0; i < n; ++i) {
+        r[i] = eotf_[at[0][i]] + (eotf_[at[0][i] + 1] - eotf_[at[0][i]]) * part[0][i];
+        g[i] = eotf_[at[1][i]] + (eotf_[at[1][i] + 1] - eotf_[at[1][i]]) * part[1][i];
+        b[i] = eotf_[at[2][i]] + (eotf_[at[2][i] + 1] - eotf_[at[2][i]]) * part[2][i];
+      }
+      if (s_.transfer == Transfer::Hlg) {
+        for (int i = 0; i < n; ++i) part[1][i] = (kr * r[i] + kg * g[i] + kb * b[i]) * top;
+        place(part[1], at[0], part[0], n);
+        for (int i = 0; i < n; ++i) part[1][i] = ootf_[at[0][i]] + (ootf_[at[0][i] + 1] - ootf_[at[0][i]]) * part[0][i];
+        for (int i = 0; i < n; ++i) {
+          r[i] *= part[1][i];
+          g[i] *= part[1][i];
+          b[i] *= part[1][i];
+        }
+      }
+      if (s_.bt2020Primaries) {
+        for (int i = 0; i < n; ++i) {
+          const float r7 = 1.6605f * r[i] - 0.5876f * g[i] - 0.0728f * b[i];   // ITU-R BT.2087, 2020 -> 709
+          const float g7 = -0.1246f * r[i] + 1.1329f * g[i] - 0.0083f * b[i];
+          const float b7 = -0.0182f * r[i] - 0.1006f * g[i] + 1.1187f * b[i];
+          r[i] = r7;
+          g[i] = g7;
+          b[i] = b7;
+        }
+      }
+      // Outside BT.709: clipped. And the brightest channel, for the roll-off.
+      for (int i = 0; i < n; ++i) {
+        r[i] = r[i] > 0.0f ? r[i] : 0.0f;
+        g[i] = g[i] > 0.0f ? g[i] : 0.0f;
+        b[i] = b[i] > 0.0f ? b[i] : 0.0f;
+      }
+      if (linear) {
+        // floatToHalf() for numbers from 0 to 50, by arithmetic: the exponent
+        // moved over for a normal half, a count of its smallest step below.
+        const float* const from3[3] = {r, g, b};
+        for (int c = 0; c < 3; ++c) {
+          const float* const v = from3[c];
+          for (int i = 0; i < n; ++i) at[c][i] = static_cast<std::int32_t>(v[i] * 16777216.0f);
+          for (int i = 0; i < n; ++i) {
+            const std::int32_t bits = std::bit_cast<std::int32_t>(v[i]);
+            const std::int32_t normal = (bits - 0x38000000) >> 13, tiny = at[c][i];
+            at[c][i] = bits >= 0x38800000 ? normal : tiny;
+          }
+        }
+        std::uint16_t* const lin = linear + static_cast<std::size_t>(from) * 4;
+        for (int i = 0; i < n; ++i) {
+          lin[i * 4] = static_cast<std::uint16_t>(at[0][i]);
+          lin[i * 4 + 1] = static_cast<std::uint16_t>(at[1][i]);
+          lin[i * 4 + 2] = static_cast<std::uint16_t>(at[2][i]);
+          lin[i * 4 + 3] = 0x3c00;   // 1.0
+        }
+      }
+      // The roll-off, from its table: its first entry is the knee, so below
+      // the knee the gain comes out as knee / knee, 1.
+      constexpr float knee = static_cast<float>(kKnee);
+      for (int i = 0; i < n; ++i) {
+        float m = r[i] > g[i] ? r[i] : g[i];
+        m = m > b[i] ? m : b[i];
+        part[2][i] = m > knee ? m : knee;
+      }
+      for (int i = 0; i < n; ++i) part[1][i] = (part[2][i] - knee) * (top / kRollSpan);
+      place(part[1], at[0], part[0], n);
+      const float scale = static_cast<float>(kEncode - 1);
+      for (int i = 0; i < n; ++i) {
+        part[1][i] = (roll_[at[0][i]] + (roll_[at[0][i] + 1] - roll_[at[0][i]]) * part[0][i]) / part[2][i] * scale;
+      }
+      for (int c = 0; c < 3; ++c) {
+        float* const v = c == 0 ? r : c == 1 ? g : b;
+        for (int i = 0; i < n; ++i) v[i] = v[i] * part[1][i] + 0.5f;
+        for (int i = 0; i < n; ++i) v[i] = v[i] < scale ? v[i] : scale;
+        for (int i = 0; i < n; ++i) at[c][i] = static_cast<std::int32_t>(v[i]);
+      }
+      std::uint8_t* const out = rgba + static_cast<std::size_t>(from) * 4;
+      const std::uint8_t* const encode = encode_.data();
+      for (int i = 0; i < n; ++i) {
+        out[i * 4] = encode[at[0][i]];
+        out[i * 4 + 1] = encode[at[1][i]];
+        out[i * 4 + 2] = encode[at[2][i]];
+        out[i * 4 + 3] = 255;
+      }
+    }
+  }
+
+  // Planar 4:4:4, 16-bit; rows across the cores. `linear` (width * 4 halves
+  // a row, tightly packed), when given, gets the linear-light copy too.
   void convert(const std::uint16_t* yPlane, const std::uint16_t* cbPlane, const std::uint16_t* crPlane,
-               int strideSamples, int width, int height, std::uint8_t* rgba, int rgbaStride) const {
+               int strideSamples, int width, int height, std::uint8_t* rgba, int rgbaStride,
+               std::uint16_t* linear = nullptr) const {
+    inBands(height, [=, this](int y0, int y1) {
+      for (int y = y0; y < y1; ++y) {
+        const std::size_t at = static_cast<std::size_t>(y) * strideSamples;
+        std::uint8_t* out = rgba + static_cast<std::size_t>(y) * rgbaStride;
+        std::uint16_t* lin = linear ? linear + static_cast<std::size_t>(y) * width * 4 : nullptr;
+        row(yPlane + at, cbPlane + at, crPlane + at, width, out, lin);
+      }
+    });
+  }
+
+  // 4:2:0 as a decoder makes it. `step` is 1 for a chroma plane each and 2 for
+  // one plane with the two side by side (P010: cr is cb + 1); `down` is how far
+  // the sample sits above bit 0 (P010: 16 less the depth). Strides in samples.
+  struct Planes420 {
+    const std::uint16_t* y = nullptr;
+    const std::uint16_t* cb = nullptr;
+    const std::uint16_t* cr = nullptr;
+    int yStride = 0, cStride = 0, step = 1, down = 0;
+  };
+  bool takes420() const { return s_.bitDepth >= 10 && s_.bitDepth <= 12; }
+
+  // The same picture from 4:2:0, 10 to 12 bits. The chroma is brought up here,
+  // on the bands' threads, instead of by swscale on one: a 4K frame comes
+  // through a pipe as 25 MB and not 50, and one from the decoder in this
+  // process skips a whole pass. Each chroma sample stands
+  // in the middle of its 2x2 and its neighbours weigh in by distance (9, 3, 3
+  // and 1 sixteenths). Width and height even.
+  void convert420(const Planes420& in, int width, int height, std::uint8_t* rgba, int rgbaStride,
+                  std::uint16_t* linear = nullptr) const {
+    inBands(height, [=, this](int y0, int y1) {
+      const int half = width / 2, up = 16 - s_.bitDepth, over = 2 * s_.bitDepth - 16;
+      std::vector<std::uint16_t> full(static_cast<std::size_t>(width) * 3), blend(static_cast<std::size_t>(half) + 2);
+      std::uint16_t* const luma = full.data();
+      // To 16 bits with the sample's top bits again below it, so that full
+      // scale stays full scale and the middle stays the middle.
+      for (int y = y0; y < y1; ++y) {
+        const std::uint16_t* const yRow = in.y + static_cast<std::ptrdiff_t>(y) * in.yStride;
+        for (int x = 0; x < width; ++x) {
+          const unsigned v = static_cast<unsigned>(yRow[x]) >> in.down;
+          luma[x] = static_cast<std::uint16_t>((v << up) | (v >> over));
+        }
+        const int close = y / 2;
+        const int next = std::clamp(close + ((y & 1) != 0 ? 1 : -1), 0, height / 2 - 1);
+        for (int c = 0; c < 2; ++c) {
+          const std::uint16_t* const plane = c == 0 ? in.cb : in.cr;
+          const std::uint16_t* const a = plane + static_cast<std::ptrdiff_t>(close) * in.cStride;
+          const std::uint16_t* const b = plane + static_cast<std::ptrdiff_t>(next) * in.cStride;
+          std::uint16_t* const t = blend.data() + 1;   // four times the sample
+          if (in.step == 1) {
+            for (int x = 0; x < half; ++x) t[x] = static_cast<std::uint16_t>((a[x] >> in.down) * 3 + (b[x] >> in.down));
+          } else {
+            for (int x = 0; x < half; ++x) {
+              t[x] = static_cast<std::uint16_t>((a[x * 2] >> in.down) * 3 + (b[x * 2] >> in.down));
+            }
+          }
+          t[-1] = t[0];
+          t[half] = t[half - 1];
+          std::uint16_t* const out = luma + static_cast<std::size_t>(width) * (c + 1);
+          const int lift = 12 - s_.bitDepth, low = over + 4;
+          for (int x = 0; x < half; ++x) {
+            const unsigned left = t[x] * 3u + t[x - 1], right = t[x] * 3u + t[x + 1];   // sixteen times
+            out[x * 2] = static_cast<std::uint16_t>((left << lift) + (left >> low));
+            out[x * 2 + 1] = static_cast<std::uint16_t>((right << lift) + (right >> low));
+          }
+        }
+        row(luma, luma + width, luma + static_cast<std::size_t>(width) * 2, width,
+            rgba + static_cast<std::size_t>(y) * rgbaStride,
+            linear ? linear + static_cast<std::size_t>(y) * width * 4 : nullptr);
+      }
+    });
+  }
+
+ private:
+  // Rows 0 to `height` in stretches, one a core, but for two cores.
+  template <class Work>
+  static void inBands(int height, Work band) {
     const unsigned cores = std::max(1u, std::thread::hardware_concurrency());
     const int bands = std::clamp(static_cast<int>(cores) - 2, 1, 12);
     const int rows = (height + bands - 1) / bands;
     std::vector<std::future<void>> work;
     for (int y0 = 0; y0 < height; y0 += rows) {
-      const int y1 = std::min(height, y0 + rows);
-      work.push_back(std::async(std::launch::async, [=, this] {
-        for (int y = y0; y < y1; ++y) {
-          const std::size_t at = static_cast<std::size_t>(y) * strideSamples;
-          std::uint8_t* out = rgba + static_cast<std::size_t>(y) * rgbaStride;
-          for (int x = 0; x < width; ++x) pixel(yPlane[at + x], cbPlane[at + x], crPlane[at + x], out + x * 4);
-        }
-      }));
+      work.push_back(std::async(std::launch::async, band, y0, std::min(height, y0 + rows)));
     }
     for (auto& w : work) w.get();
   }
 
- private:
   static constexpr int kLut = 4096;
   static constexpr int kEncode = 65536;
+  static constexpr float kRollSpan = 2.0f;
 
-  static float lookup(const std::array<float, kLut>& lut, float e) {
+  static float lookup(const std::array<float, kLut + 1>& lut, float e) {
     const float at = (e < 0.0f ? 0.0f : e) * (kLut - 1);
     const int i = static_cast<int>(at);
     if (i >= kLut - 1) return lut[kLut - 1];
@@ -182,8 +468,10 @@ class Converter {
   }
 
   Source s_;
-  std::array<float, kLut> eotf_ {};
-  std::array<float, kLut> ootf_ {};
+  // One entry past the end repeats the last, so row() reads i and i + 1 freely.
+  std::array<float, kLut + 1> eotf_ {};
+  std::array<float, kLut + 1> ootf_ {};
+  std::array<float, kLut + 1> roll_ {};   // rolloff() from the knee over kRollSpan; past it, 1
   std::vector<std::uint8_t> encode_ = std::vector<std::uint8_t>(kEncode);
   float toCode_ = 1.0f, yOff_ = 0.0f, yGain_ = 1.0f, cOff_ = 0.0f, cGain_ = 1.0f;
 };
