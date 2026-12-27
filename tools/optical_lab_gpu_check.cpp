@@ -46,7 +46,7 @@ int main(int argc, char** argv) {
     auto seeded=settings; seeded.seed=9;
     require(values!=optical::gpuValues(optical::Moment(seeded,t)), "seed changes packed phase");
     std::vector<std::uint8_t> bytes;
-    isf::packUniforms(*shader,values,0,0,0,480,270,bytes);
+    isf::packUniforms(*shader,values,0,0,0,480,270,isf::Date{},bytes);
     for(unsigned k=0;k<names.size();++k) {
       const auto& in=shader->inputs[k];
       for (int n=0;n<in.comps;++n) {
