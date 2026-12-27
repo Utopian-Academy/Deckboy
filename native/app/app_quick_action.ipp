@@ -671,6 +671,15 @@
         if (cue) setSelectedLockToScreen(!cue->lockToScreen);
         break;
       }
+      case QuickAction::ToggleHardPixels: {
+        Cue* cue = selectedCueMutable();
+        if (cue) {
+          cue->hardPixels = !cue->hardPixels;
+          markProjectDirty();
+          playUiSound(UiSoundEffect::Toggle);
+        }
+        break;
+      }
       case QuickAction::ToggleCueAudio:   toggleSelectedAudioEnabled(); break;
       case QuickAction::ToggleNextTransition: toggleSelectedTransitionToNext(); break;
       case QuickAction::ToggleFadeIn:    toggleSelectedFadeEnabled(true); break;

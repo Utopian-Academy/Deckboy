@@ -728,6 +728,23 @@
       SDL_SetRenderClipRect(renderer, hadClip ? &prevClip : nullptr);
       return;
     }
+    // SMOOTH UNLESS THE CUE ASKS FOR HARD PIXELS (Cue::hardPixels). Every
+    // texture here is made with SDL's nearest scale mode (deckboyCreateTexture,
+    // right for the desk's own drawing), so a 640x360 clip on a 1080p output
+    // was drawn in 3x3 blocks and a 4K one shrunk onto 1080p shimmered.
+    // Video and photos are now scaled linearly, as every player does; a cue
+    // for pixel art keeps square pixels. Only with a cue: callers without
+    // one keep the texture's own mode. Put back on the way out, because a
+    // texture can be shared with another output or the desk.
+    struct ScaleFor {
+      SDL_Texture* texture = nullptr;
+      SDL_ScaleMode was = SDL_SCALEMODE_NEAREST;
+      ~ScaleFor() { if (texture) SDL_SetTextureScaleMode(texture, was); }
+    } scaleFor;
+    if (cue && SDL_GetTextureScaleMode(texture, &scaleFor.was)) {
+      const SDL_ScaleMode want = cue->hardPixels ? SDL_SCALEMODE_NEAREST : SDL_SCALEMODE_LINEAR;
+      if (want != scaleFor.was && SDL_SetTextureScaleMode(texture, want)) scaleFor.texture = texture;
+    }
     // -- THE LAYER'S CORNER PIN ------------------------------------------
     //
     // Four vertices instead of a rect, so a layer can be pinned onto a

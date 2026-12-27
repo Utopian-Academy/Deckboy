@@ -2383,6 +2383,12 @@ struct Cue {
   // desk's compositor and the engine's own drawing alike).
   bool flipHorizontal = false;
   bool flipVertical = false;
+  // HARD PIXELS: drawn bigger or smaller than its own size, the picture keeps
+  // square pixels (nearest neighbour) instead of being scaled smoothly --
+  // for pixel art and pictures meant to look blocky. Off by default: video
+  // and photos are scaled smoothly (renderTextureWithCueGeometry). Cue
+  // field vs + 251.
+  bool hardPixels = false;
   // WIGGLE: the Lower Third's slow bob and small tilt, on any picture
   // (deckboy::effects::geometryWiggleAt). Cue field vs + 243.
   bool geometryWiggle = false;
@@ -4448,7 +4454,9 @@ enum class QuickAction {
   // add a model or take the last off, and one of your seven colours' chips
   // (param: which colour), which opens the colour picker.
   NeonPickPicture, NeonClearPicture, NeonPickLogo, NeonClearLogo, NeonAddModel, NeonRemoveModel,
-  NeonColourPick
+  NeonColourPick,
+  // SCALING (appended): a cue's smooth / hard pixels switch (Cue::hardPixels).
+  ToggleHardPixels
 };
 
 // ---------------------------------------------------------------------------
