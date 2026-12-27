@@ -196,6 +196,7 @@ const bool paramsShaderLookupInstalled = [] {
 #endif
 #include "platform/nmc_sync.hpp"
 #include "platform/artnet_bridge.hpp"
+#include "platform/dmx_destination.hpp"
 #include "platform/atem.hpp"
 #include "platform/integration_backend.hpp"
 #include "platform/output_backend.hpp"

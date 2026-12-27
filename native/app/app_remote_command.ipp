@@ -2900,8 +2900,7 @@
       }
       if (sub == "HOST" && parts.size() >= 3) {
         const std::string host = trim(parts[2]);
-        sockaddr_in probe {};
-        if (inet_pton(AF_INET, host.c_str(), &probe.sin_addr) != 1) {
+        if (!deckboy::platform::isDmxIpv4Address(host)) {
           failRemoteCommand("DMXCUE HOST: " + host + " is not an IPv4 address");
           return;
         }

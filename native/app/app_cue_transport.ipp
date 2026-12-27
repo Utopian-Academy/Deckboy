@@ -4379,6 +4379,13 @@
           } else if (!spec || spec->empty()) {
             out.push_back({d, c, "DMX channel list is not readable"});
           }
+          // Saved shows can bypass the editor's literal IPv4 check. Use the
+          // same effective destination as FIRE, without touching the network.
+          const auto destination = deckboy::platform::dmxDestinationForCue(
+            trim(cue.dmxHost), cue.dmxProtocol == "sacn", cue.dmxUniverse);
+          if (!destination.ok()) {
+            out.push_back({d, c, "DMX destination " + destination.host + " is not an IPv4 address"});
+          }
         }
 
         // A script with no lines in it. Not a fault anybody would notice
