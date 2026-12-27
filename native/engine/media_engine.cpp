@@ -36,6 +36,7 @@
 #include "engine/media_engine.hpp"
 #include "core/player_audio_speed.hpp"
 #include "engine/stage_timings.hpp"
+#include "engine/frame_bounds.hpp"
 #if defined(__linux__) && DECKBOY_INPROC_DECODE
 #include "engine/drm_prime_import.hpp"
 void deckboy::engine::DrmPrimeImporterDeleter::operator()(DrmPrimeImporter* importer) const {
@@ -955,7 +956,19 @@ void MediaEngine::applyActiveCueTrimEdit(const Cue& cue) {
   // (audit 2026-12-12, F1; the ffmpeg path was fine). Re-planned the way an
   // in-point move is: the decode restarts where it is, the picture held.
   const bool seamlessPassPlanned = loopAtPassEnd_.load() && decodersRunning_ && loopPassSeconds_ > 0.0;
-  if (inMoved || (outMoved && seamlessPassPlanned) || vinylEngaged_) {
+  // A shortening behind an already presented frame is different: a queue of
+  // future frames cannot supply the new last picture. Re-seat the video decode
+  // at the shortened range, and do not retain the now out-of-range picture as
+  // the new hold frame. Other OUT edits keep their existing no-restart path.
+  const auto newLast = deckboy::engine::frame_bounds::lastIndex(newOut - newIn, frameRate_, indexBase_);
+  const bool paintedPastOut = !inMoved && outMoved && newOut < cueOutPointSeconds_ &&
+    !vinylEngaged_ && activeCue_->kind == CueKind::Video && !liveSourceNoEnd_ &&
+    newLast && displayFrame_ && displayFrame_->index > *newLast;
+  if (paintedPastOut) {
+    displayFrame_.reset();
+    clearTexture();
+  }
+  if (inMoved || (outMoved && seamlessPassPlanned) || vinylEngaged_ || paintedPastOut) {
     refreshActiveCueRuntime(&cue);
     return;
   }
@@ -2033,6 +2046,14 @@ void MediaEngine::update() {
       }
       targetFrame = static_cast<std::uint64_t>(std::max(0.0, std::floor(cadencePhase_)));
     }
+  }
+  // Cadence and a paused hold may both ask for the frame AT the exclusive OUT.
+  // Limit only finite file video, after cadence chose its target. Do not change
+  // the transport clock, timecode, audio or loop seam; indexBase_ already moved
+  // to the next pass when serviceLoopSeam wrapped it. A live feed has no OUT.
+  if (activeCue_->kind == CueKind::Video && !liveSourceNoEnd_) {
+    targetFrame = deckboy::engine::frame_bounds::clampTarget(
+      targetFrame, cueOutPointSeconds_ - cueInPointSeconds_, frameRate_, indexBase_);
   }
   bool advancedDisplayFrame = false;
   std::uint64_t advancedFrameIndex = static_cast<std::uint64_t>(-1);
@@ -8885,10 +8906,13 @@ void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, 
     "ffmpeg", "-hide_banner", "-loglevel", "error",
     "-threads", std::to_string(cliDecodeThreads)
   };
+  const auto videoStart = deckboy::engine::frame_bounds::videoStart(mediaStartSeconds, cueStartSeconds,
+    cue.kind == CueKind::Video && !isLiveStream && !liveSourceNoEnd_
+      ? cueOutPointSeconds_ - cueInPointSeconds_ : 0.0, frameRate_);
   if (!isLiveStream) {
     // Not for a clip with alpha: a hardware decoder drops it (libav_decoder).
     if (!cue.sourceHasAlpha) videoArgs.insert(videoArgs.end(), {"-hwaccel", "auto"});
-    videoArgs.insert(videoArgs.end(), {"-ss", std::to_string(mediaStartSeconds)});
+    videoArgs.insert(videoArgs.end(), {"-ss", std::to_string(videoStart.mediaSeconds)});
   }
   if (isNdiSource) {
     // Strip ndi:// prefix — the remainder is the NDI source name
@@ -8944,7 +8968,7 @@ void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, 
   }
   int videoFd = videoProcess_.readFd;
   decodersRunning_ = true;
-  videoThread_ = std::thread([this, decodeW, decodeH, decodeFormat, frameBytes, cueStartSeconds, videoFd,
+  videoThread_ = std::thread([this, decodeW, decodeH, decodeFormat, frameBytes, videoStart, videoFd,
                               hdrConverter, hdr420]() {
     deckboyReleaseSdlStateAtThreadExit();
     deckboy::core::hdr::LinearBufferPool linearPool;   // an HDR file's linear copies
@@ -8952,7 +8976,7 @@ void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, 
     std::size_t hdrRead = 0;
     const auto hdrPixels = std::make_shared<PixelPool>();
     std::deque<std::future<DecodedFrame>> hdrAhead;    // being converted
-    std::uint64_t frameIndex = static_cast<std::uint64_t>(std::floor(cueStartSeconds * frameRate_));
+    std::uint64_t frameIndex = videoStart.index;
     while (!decoderStop_.load()) {
       while (!decoderStop_.load()) {
         bool hasRoom = false;
@@ -10662,7 +10686,11 @@ bool MediaEngine::startInprocDecoders(const Cue& cue, const std::string& mediaPa
   // main thread; the helper thread only opens files.
   if (pending->wantVideo) {
     pending->videoParams.path = mediaPath;
-    pending->videoParams.startSeconds = mediaStartSeconds;
+    const auto videoStart = deckboy::engine::frame_bounds::videoStart(mediaStartSeconds, cueStartSeconds,
+      cue.kind == CueKind::Video && !liveSourceNoEnd_ ? cueOutPointSeconds_ - cueInPointSeconds_ : 0.0,
+      frameRate_);
+    pending->videoParams.startSeconds = videoStart.mediaSeconds;
+    pending->videoStartIndex = videoStart.index;
     pending->videoParams.targetWidth = decodeW;
     pending->videoParams.targetHeight = decodeH;
     pending->videoParams.format = decodeFormat;
@@ -10769,13 +10797,13 @@ void MediaEngine::serviceInprocOpen() {
   if (job->audio && (!job->audioOk || audioStream_ == nullptr)) {
     job->audio.reset();   // finishInprocDecoders says why
   }
-  finishInprocDecoders(job->cue, job->mediaPath, job->mediaStartSeconds, job->cueStartSeconds,
+  finishInprocDecoders(job->cue, job->mediaPath, job->videoStartIndex, job->cueStartSeconds,
                        job->decodeW, job->decodeH, job->decodeFormat, job->speed,
                        std::move(job->video), std::move(job->audio));
 }
 
 bool MediaEngine::finishInprocDecoders(const Cue& cue, const std::string& mediaPath,
-                                       double mediaStartSeconds, double cueStartSeconds,
+                                       std::uint64_t videoStartIndex, double cueStartSeconds,
                                        int decodeW, int decodeH, FramePixelFormat decodeFormat,
                                        double speed,
                                        std::unique_ptr<deckboy::libav::VideoPipeline> openedVideo,
@@ -10784,7 +10812,6 @@ bool MediaEngine::finishInprocDecoders(const Cue& cue, const std::string& mediaP
   (void)decodeW;
   (void)decodeH;
   (void)decodeFormat;
-  (void)mediaStartSeconds;
   const bool wantVideo = cue.kind != CueKind::Audio;
   if (wantVideo) {
     videoPipeline_ = std::move(openedVideo);
@@ -10824,10 +10851,9 @@ bool MediaEngine::finishInprocDecoders(const Cue& cue, const std::string& mediaP
   loopAtPassEnd_.store(seamlessLoopWanted());
 
   if (wantVideo) {
-    videoThread_ = std::thread([this, cueStartSeconds]() {
+    videoThread_ = std::thread([this, videoStartIndex]() {
       deckboyReleaseSdlStateAtThreadExit();
-      const std::uint64_t startIndex =
-        static_cast<std::uint64_t>(std::floor(cueStartSeconds * frameRate_));
+      const std::uint64_t startIndex = videoStartIndex;
       std::uint64_t frameIndex = startIndex;
       // Where this pass's frame 0 sits in index space, and the index its first
       // timestamp maps to (the in-point on the first pass, frame 0 after).

@@ -1722,6 +1722,15 @@ if(BUILD_TESTING)
     target_compile_options(deckboy-control-record-check PRIVATE -O2 -Wall -Wextra -Wshadow -Werror)
   endif()
   add_test(NAME control-record COMMAND deckboy-control-record-check)
+  # A video OUT is an exclusive frame boundary, independently of its clock.
+  add_executable(deckboy-outpoint-frame-bounds-check tools/outpoint_frame_bounds_check.cpp)
+  target_include_directories(deckboy-outpoint-frame-bounds-check PRIVATE native)
+  if(MSVC)
+    target_compile_options(deckboy-outpoint-frame-bounds-check PRIVATE /W4 /WX)
+  else()
+    target_compile_options(deckboy-outpoint-frame-bounds-check PRIVATE -O2 -Wall -Wextra -Wshadow -Werror)
+  endif()
+  add_test(NAME outpoint-frame-bounds COMMAND deckboy-outpoint-frame-bounds-check)
   set_tests_properties(scopes PROPERTIES TIMEOUT 30)
   # The GPU analyser against the CPU one, bin for bin, on a real renderer.
   # Needs a GPU (or WARP) and a window, so CI runs it as a step, not a CTest.

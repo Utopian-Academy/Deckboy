@@ -1485,7 +1485,7 @@ class MediaEngine {
                            int decodeW, int decodeH, FramePixelFormat decodeFormat,
                            double speed);
   bool finishInprocDecoders(const Cue& cue, const std::string& mediaPath,
-                            double mediaStartSeconds, double cueStartSeconds,
+                            std::uint64_t videoStartIndex, double cueStartSeconds,
                             int decodeW, int decodeH, FramePixelFormat decodeFormat,
                             double speed,
                             std::unique_ptr<deckboy::libav::VideoPipeline> openedVideo,
@@ -2454,6 +2454,7 @@ private:
     std::string mediaPath;
     double mediaStartSeconds = 0.0;
     double cueStartSeconds = 0.0;
+    std::uint64_t videoStartIndex = 0;
     int decodeW = 0;
     int decodeH = 0;
     FramePixelFormat decodeFormat = FramePixelFormat::RGBA32;
