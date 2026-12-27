@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- New shader: **Scan Relief**, an original GPU-only projected procedural heightfield of overlapping illuminated raster traces. Depth, scan density, width, signed speed and palette are adjustable. This standalone generator does not accept a picture or live camera input.
+
 - New shader: **Beam Lab**, an original GPU-only virtual raster generator with independent signed horizontal/vertical deflection, twist, scan density, glow, two colours and reversible oscillator slip. Set speed to zero for a locked picture. It is a procedural generator, not an analogue decoder or live-image effect.
 
 ### The desk

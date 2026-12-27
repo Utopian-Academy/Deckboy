@@ -136,6 +136,8 @@ def main():
 
     from check_beam_lab import check as check_beam_lab
     check_beam_lab(exe, work / "beam_lab", expect)
+    from check_scan_relief_procedural import check as check_scan_relief_procedural
+    check_scan_relief_procedural(exe, work / "scan_relief_procedural", expect)
 
     if not args.skip_app:
         from example_show_runtime import Runtime
@@ -193,6 +195,8 @@ def main():
             expect(inputs.exists(), "the shader's input rows were captured: " + str(inputs))
         from check_beam_lab_app import check_app as check_beam_lab_app
         check_beam_lab_app(exe, work / "beam_lab_app", expect)
+        from check_scan_relief_app import check_app as check_scan_relief_app
+        check_scan_relief_app(exe, work / "scan_relief_app", expect)
     print("shaders: %s" % ("FAIL (%d)" % failures if failures else "ok"))
     return 1 if failures else 0
 
