@@ -1692,6 +1692,15 @@ if(BUILD_TESTING)
   # A program that never answers, for check_stuck_media_tool.py.
   add_executable(deckboy-silent-tool tools/silent_tool.cpp)
   target_link_libraries(deckboy-silent-tool PRIVATE Threads::Threads)
+  # Row pictures: clipped thumbnails must not enqueue work or draw.
+  add_executable(deckboy-row-picture-visibility-check tools/row_picture_visibility_check.cpp)
+  target_include_directories(deckboy-row-picture-visibility-check PRIVATE native)
+  if(MSVC)
+    target_compile_options(deckboy-row-picture-visibility-check PRIVATE /W4 /WX)
+  else()
+    target_compile_options(deckboy-row-picture-visibility-check PRIVATE -Wall -Wextra -Wshadow -Werror)
+  endif()
+  add_test(NAME row-picture-visibility COMMAND deckboy-row-picture-visibility-check)
   # The multiview's layouts: every window placed, inside, none overlapping.
   add_executable(deckboy-multiview-layout-check tools/multiview_layout_check.cpp)
   target_include_directories(deckboy-multiview-layout-check PRIVATE native)

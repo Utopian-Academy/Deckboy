@@ -1633,7 +1633,7 @@
     int y = primaryClip.y - deckScrolls_[deckIndex];
     for (int cueIndex : primaryIndices) {
       SDL_Rect row {primaryClip.x, y, primaryClip.w, kRowHeight};
-      renderCueRow(row, deckIndex, cueIndex);
+      renderCueRow(row, deckIndex, cueIndex, &primaryClip);
       // A cue under the loudness needle gets a critter on its own row. Marked
       // from here because this is where the row's rect is known; the critter
       // stops as soon as the cue stops being marked.
@@ -1783,7 +1783,7 @@
       int overlayY = overlayClip.y - deckOverlayScrolls_[deckIndex];
       for (int cueIndex : overlayIndices) {
         SDL_Rect row {overlayClip.x, overlayY, overlayClip.w, kRowHeight};
-        renderCueRow(row, deckIndex, cueIndex);
+        renderCueRow(row, deckIndex, cueIndex, &overlayClip);
         overlayY += kRowHeight + 8;
       }
       SDL_SetRenderClipRect(controlRenderer_, nullptr);
@@ -1920,7 +1920,8 @@
     flightPass_ = false;
   }
 
-  void renderCueRow(const SDL_Rect& rowIn, int deckIndex, int index) {
+  void renderCueRow(const SDL_Rect& rowIn, int deckIndex, int index,
+                    const SDL_Rect* listClip = nullptr) {
     if (rowIn.y + rowIn.h < 0 || rowIn.y > 2000) {
       return;
     }
@@ -2208,8 +2209,13 @@
     // THE ROW PICTURE (app_thumbnails.ipp): its own, a file's still, a
     // pattern drawn small, or a live source's snapshot; none of those, and
     // the branch below draws its waveform or its icon.
-    const std::string pictureKey = showRowThumb ? rowPictureKey(cue) : std::string();
-    if (showRowThumb && !pictureKey.empty() && thumbBox.w > 8 && thumbBox.h > 6) {
+    // SDL clips the drawing, not the key lookup, thumbnail worker or texture
+    // upload. The list visits rows outside its clip, so do those only when
+    // this picture can actually be seen. Keep showRowThumb for the layout;
+    // the separate flying-row pass has no playlist clip.
+    const bool drawRowThumb = deckboy::core::rowPictureShouldDraw(showRowThumb, thumbBox, listClip);
+    const std::string pictureKey = drawRowThumb ? rowPictureKey(cue) : std::string();
+    if (drawRowThumb && !pictureKey.empty()) {
       const std::string& key = pictureKey;
       SDL_Texture* tex = nullptr;
       auto found = rowThumbTex_.find(key);
@@ -2249,7 +2255,7 @@
         }
       }
       Primitives::strokeRect(controlRenderer_, thumbBox, pal.deep);
-    } else if (showRowThumb && thumbBox.w > 8 && thumbBox.h > 6) {
+    } else if (drawRowThumb) {
       // NOTHING IS WORSE THAN A HOLE.
       //
       // The still is only drawn for file-backed video and stills, but the name

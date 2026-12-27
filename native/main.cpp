@@ -115,6 +115,7 @@ const bool paramsShaderLookupInstalled = [] {
 #include "core/expression_parser.hpp"
 #include "core/single_instance_guard.hpp"
 #include "core/cue_helpers.hpp"
+#include "core/row_picture_visibility.hpp"
 #include "core/direction_bake.hpp"
 #include "core/upscale_job.hpp"
 #include "engine/direction_remux.hpp"
