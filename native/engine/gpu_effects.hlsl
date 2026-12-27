@@ -2918,3 +2918,197 @@ void neonMain(uint3 id : SV_DispatchThreadID) {
   put(id.xy, float4(ndByte(col.x), ndByte(col.y), ndByte(col.z), 255.0));
 }
 #endif  // DECKBOY_CORE_ONLY
+
+// FLOW MOSH: GPU-only image feedback. K0/K1 keep half-resolution RGB of the
+// previous processed image, plus the undamaged input luma in alpha. Current
+// alpha is never exchanged with this luma: Show preserves the dry source alpha.
+// One 8x8 group's leader estimates a backward vector on a shared block.
+// All pixels gather from the older kept image; no in-place feedback or races.
+float4 flowMoshInput(int2 k) {
+  int2 p = clamp(k, int2(0,0), int2(int(width)-1,int(height)-1))*2;
+  int2 edge = int2(int(srcW)-1,int(srcH)-1);
+  float4 a=src.Load(int3(min(p,edge),0));
+  float4 b=src.Load(int3(min(p+int2(1,0),edge),0));
+  float4 c=src.Load(int3(min(p+int2(0,1),edge),0));
+  float4 d=src.Load(int3(min(p+int2(1,1),edge),0));
+  float total=a.a+b.a+c.a+d.a;
+  return float4((a.rgb*a.a+b.rgb*b.a+c.rgb*c.a+d.rgb*d.a)/max(total,0.000001),total*0.25);
+}
+float flowMoshLuma(float3 rgb) { return dot(rgb,float3(0.2126,0.7152,0.0722)); }
+float flowMoshInputLuma(int2 k) { float4 c=flowMoshInput(k); return flowMoshLuma(c.rgb)*c.a; }
+float4 flowMoshOld(int2 p) {
+  return aux.Load(int3(clamp(p,int2(0,0),int2(int(width)-1,int(height)-1)),0));
+}
+float3 flowMoshOldAt(float2 p) {
+  p=clamp(p,float2(0,0),float2(width-1,height-1));
+  int2 a=int2(floor(p)); float2 f=frac(p);
+  return lerp(lerp(flowMoshOld(a).rgb,flowMoshOld(a+int2(1,0)).rgb,f.x),
+              lerp(flowMoshOld(a+int2(0,1)).rgb,flowMoshOld(a+int2(1,1)).rgb,f.x),f.y);
+}
+float flowMoshCost(int2 center, int2 mv, int d, float4 now) {
+  int2 p=center+mv;
+  float4 previous=float4(flowMoshOld(p+int2(-d,-d)).a,flowMoshOld(p+int2(d,-d)).a,
+                         flowMoshOld(p+int2(-d,d)).a,flowMoshOld(p+int2(d,d)).a);
+  // The stationary vector wins ties (including flat black); never create
+  // random motion simply because an area has no texture.
+  return dot(abs(previous-now),float4(1,1,1,1))+0.002*float(abs(mv.x)+abs(mv.y));
+}
+groupshared int2 flowMoshVector;
+[numthreads(8,8,1)]
+void flowMoshInitMain(uint3 id:SV_DispatchThreadID) {
+  if(id.x>=width || id.y>=height) return;
+  float4 c=flowMoshInput(int2(id.xy));
+  dst[id.xy]=float4(c.rgb,flowMoshLuma(c.rgb)*c.a);
+}
+[numthreads(8,8,1)]
+void flowMoshStepMain(uint3 id:SV_DispatchThreadID,uint3 tid:SV_GroupThreadID,uint3 gid:SV_GroupID) {
+  if(tid.x==0 && tid.y==0) {
+    int block=max(8,i0); // a multiple of eight, so a workgroup is within a block
+    int2 center=int2(gid.xy*8)/block*block+block/2;
+    center=clamp(center,int2(0,0),int2(int(width)-1,int(height)-1));
+    int d=max(1,block/4);
+    float4 probe=float4(flowMoshInputLuma(center+int2(-d,-d)),
+                        flowMoshInputLuma(center+int2(d,-d)),
+                        flowMoshInputLuma(center+int2(-d,d)),
+                        flowMoshInputLuma(center+int2(d,d)));
+    int2 best=int2(0,0); float bestCost=flowMoshCost(center,best,d,probe);
+    int stride=max(1,i1);
+    [unroll] for(int dy=-1;dy<=1;++dy) [unroll] for(int dx=-1;dx<=1;++dx) {
+      int2 candidate=int2(dx,dy)*stride;
+      float cost=flowMoshCost(center,candidate,d,probe);
+      if(cost<bestCost){ best=candidate; bestCost=cost; }
+    }
+    int2 coarse=best; int fine=max(1,stride/2);
+    [unroll] for(int fy=-1;fy<=1;++fy) [unroll] for(int fx=-1;fx<=1;++fx) {
+      int2 candidate=clamp(coarse+int2(fx,fy)*fine,int2(-12,-12),int2(12,12));
+      float cost=flowMoshCost(center,candidate,d,probe);
+      if(cost<bestCost){ best=candidate; bestCost=cost; }
+    }
+    flowMoshVector=best;
+  }
+  // No thread leaves before the barrier, including incomplete edge groups.
+  GroupMemoryBarrierWithGroupSync();
+  if(id.x>=width || id.y>=height) return;
+  float4 sample=flowMoshInput(int2(id.xy));
+  float3 now=sample.rgb;
+  float luma=flowMoshLuma(now)*sample.a;
+  float2 mv=float2(flowMoshVector);
+  float moving=min(1.0,length(mv)*0.25);
+  float phase=float(frame%240u)*0.02617994;
+  float tear=pD*moving;
+  // Chromatic tearing is attached to measured motion, not an unrelated
+  // pixelation effect. A small transverse bend curves each held fragment.
+  float2 curl=float2(sin(float(id.y)*0.072+phase),cos(float(id.x)*0.054-phase))*tear*2.5;
+  float2 pos=float2(id.xy)+mv+curl;
+  float2 chroma=float2(mv.y,-mv.x)*tear*0.65+float2(tear*1.5,0);
+  float3 held=flowMoshOldAt(pos);
+  held.r=flowMoshOldAt(pos+chroma).r;
+  held.b=flowMoshOldAt(pos-chroma).b;
+  // Decay consumes the held image; refresh puts genuinely new source back.
+  float reform=saturate(1.0-(0.60+0.399*pA)+pC);
+  float3 result=lerp(held*(1.0-0.08*f0),now,reform);
+  if(f1>0.0) {
+    float threshold=f1*0.65;
+    float keep=smoothstep(threshold,threshold+0.11,max(luma,flowMoshLuma(result)));
+    result*=keep;
+  }
+  dst[id.xy]=float4(saturate(result),luma);
+}
+float3 flowMoshDisplay(float2 p) {
+  p=clamp(p,float2(0,0),float2(auxW-1,auxH-1));
+  int2 a=int2(floor(p)),edge=int2(int(auxW)-1,int(auxH)-1); float2 f=frac(p);
+  float3 a00=aux.Load(int3(a,0)).rgb,a10=aux.Load(int3(min(a+int2(1,0),edge),0)).rgb;
+  float3 a01=aux.Load(int3(min(a+int2(0,1),edge),0)).rgb,a11=aux.Load(int3(min(a+int2(1,1),edge),0)).rgb;
+  return lerp(lerp(a00,a10,f.x),lerp(a01,a11,f.x),f.y);
+}
+[numthreads(8,8,1)]
+void flowMoshShowMain(uint3 id:SV_DispatchThreadID) {
+  if(id.x>=width || id.y>=height) return;
+  float4 dry=src.Load(int3(id.xy,0));
+  if(f14<0.5 || amt<=0.0) { dst[id.xy]=dry; return; } // first/reset frame exact, not blurred
+  float3 wet=flowMoshDisplay((float2(id.xy)+0.5)*0.5-0.5);
+  dst[id.xy]=float4(lerp(dry.rgb,wet,amt),dry.a);
+}
+
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Original private opt-in extension; append after existing Flow Mosh helpers.
+groupshared float fmExperimentResidual;
+groupshared uint fmExperimentParity;
+[numthreads(8,8,1)]
+void flowMoshExperimentStepMain(uint3 id:SV_DispatchThreadID,uint3 tid:SV_GroupThreadID,uint3 gid:SV_GroupID) {
+  if(tid.x==0 && tid.y==0) {
+    int block=max(8,i0); // a multiple of eight, so a workgroup is within a block
+    int2 center=int2(gid.xy*8)/block*block+block/2;
+    center=clamp(center,int2(0,0),int2(int(width)-1,int(height)-1));
+    int d=max(1,block/4);
+    float4 probe=float4(flowMoshInputLuma(center+int2(-d,-d)),
+                        flowMoshInputLuma(center+int2(d,-d)),
+                        flowMoshInputLuma(center+int2(-d,d)),
+                        flowMoshInputLuma(center+int2(d,d)));
+    int2 best=int2(0,0); float bestCost=flowMoshCost(center,best,d,probe);
+    int stride=max(1,i1);
+    [unroll] for(int dy=-1;dy<=1;++dy) [unroll] for(int dx=-1;dx<=1;++dx) {
+      int2 candidate=int2(dx,dy)*stride;
+      float cost=flowMoshCost(center,candidate,d,probe);
+      if(cost<bestCost){ best=candidate; bestCost=cost; }
+    }
+    int2 coarse=best; int fine=max(1,stride/2);
+    [unroll] for(int fy=-1;fy<=1;++fy) [unroll] for(int fx=-1;fx<=1;++fx) {
+      int2 candidate=clamp(coarse+int2(fx,fy)*fine,int2(-12,-12),int2(12,12));
+      float cost=flowMoshCost(center,candidate,d,probe);
+      if(cost<bestCost){ best=candidate; bestCost=cost; }
+    }
+    flowMoshVector=best;
+    // A residual-based reliability proxy, not true optical-flow confidence.
+    // Remove the original tie-breaking motion penalty; average four luma SADs.
+    fmExperimentResidual=saturate((bestCost-0.002*float(abs(best.x)+abs(best.y)))*0.25);
+    uint2 tile=gid.xy*8u/uint(block);
+    fmExperimentParity=(tile.x*1664525u ^ tile.y*1013904223u)&1u;
+  }
+  // No thread leaves before the barrier, including incomplete edge groups.
+  GroupMemoryBarrierWithGroupSync();
+  if(id.x>=width || id.y>=height) return;
+  float4 sample=flowMoshInput(int2(id.xy));
+  float3 now=sample.rgb;
+  float luma=flowMoshLuma(now)*sample.a;
+  float2 mv=float2(flowMoshVector);
+  float moving=min(1.0,length(mv)*0.25);
+  float phase=float(frame%240u)*0.02617994;
+  float tear=pD*moving;
+  // Chromatic tearing is attached to measured motion, not an unrelated
+  // pixelation effect. A small transverse bend curves each held fragment.
+  float2 curl=float2(sin(float(id.y)*0.072+phase),cos(float(id.x)*0.054-phase))*tear*2.5;
+  // i2: 0 reference; 1 Confidence Fracture; 2 Chromatic Slip.
+  // f2 strength; f3 sensitivity (1) or perpendicular blend (2).
+  // The application must supply finite clamped values; clamp again here.
+  float strength=saturate(f2);
+  float2 fracture=float2(0,0);
+  if(i2==1 && strength>0.0 && moving>0.0) {
+    float edge=0.015+0.10*saturate(f3);
+    float residualGate=smoothstep(edge,edge+0.10,fmExperimentResidual);
+    float2 crossVector=float2(-mv.y,mv.x)/max(length(mv),1.0);
+    float signTile=fmExperimentParity==0u ? -1.0 : 1.0;
+    // At most four half-resolution pixels; coherent per original tile.
+    fracture=crossVector*(signTile*4.0*strength*residualGate*moving);
+  }
+  float2 pos=float2(id.xy)+mv+curl+fracture;
+  float2 chroma=float2(mv.y,-mv.x)*tear*0.65+float2(tear*1.5,0);
+  if(i2==2 && strength>0.0 && moving>0.0) {
+    // Unlike old transverse colour drift, skew channel vector lengths
+    // along the measured vector (or rotate towards perpendicular by f3).
+    float2 direction=lerp(mv,float2(mv.y,-mv.x),saturate(f3));
+    chroma+=clamp(direction*(0.5*strength),float2(-6,-6),float2(6,6));
+  }
+  float3 held=flowMoshOldAt(pos);
+  held.r=flowMoshOldAt(pos+chroma).r;
+  held.b=flowMoshOldAt(pos-chroma).b;
+  // Decay consumes the held image; refresh puts genuinely new source back.
+  float reform=saturate(1.0-(0.60+0.399*pA)+pC);
+  float3 result=lerp(held*(1.0-0.08*f0),now,reform);
+  if(f1>0.0) {
+    float threshold=f1*0.65;
+    float keep=smoothstep(threshold,threshold+0.11,max(luma,flowMoshLuma(result)));
+    result*=keep;
+  }
+  dst[id.xy]=float4(saturate(result),luma);
+}

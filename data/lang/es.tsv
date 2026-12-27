@@ -7015,3 +7015,5 @@ NDI could not make the sender	NDI no pudo crear el emisor
 NDI ON PROGRAM	NDI AL AIRE
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Un ráster virtual con deflexión horizontal y vertical independientes, torsión, barrido, resplandor y dos colores. Pon la velocidad a cero para congelar el campo.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Trazos luminosos del ráster proyectados sobre un campo de alturas generado por procedimientos. Ajusta la profundidad, la densidad del barrido, el ancho de línea, el movimiento y la paleta.
+motion mosh GPU	mosh de movimiento GPU
+GPU required	requiere GPU

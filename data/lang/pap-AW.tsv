@@ -7018,3 +7018,5 @@ NDI could not make the sender	NDI no por a traha e manadó
 NDI ON PROGRAM	NDI NA AIRE
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Un raster virtual cu desviacion horizontal y vertical independiente, torsion, scan, resplandor y dos color. Pone velocidad na cero pa tene e campo fiho.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Liñanan luminoso di raster proyecta riba un campo di altura genera cu procedimiento. Ahusta profundidad, densidad di scan, anchura di liña, movemento y paleta.
+motion mosh GPU	fayo di movimento GPU
+GPU required	GPU necesario

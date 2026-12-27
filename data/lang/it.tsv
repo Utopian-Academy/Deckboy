@@ -7011,3 +7011,5 @@ NDI could not make the sender	NDI non ha potuto creare il mittente
 NDI ON PROGRAM	NDI IN ONDA
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Un raster virtuale con deflessione orizzontale e verticale indipendenti, torsione, scansione, bagliore e due colori. Imposta la velocità a zero per bloccare il campo.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Linee raster luminose proiettate su un campo di altezze procedurale. Regola profondità, densità di scansione, larghezza linea, movimento e tavolozza.
+motion mosh GPU	mosh di movimento GPU
+GPU required	GPU necessaria

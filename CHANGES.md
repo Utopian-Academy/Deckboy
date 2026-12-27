@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Experimental GPU Flow Mosh adds opt-in feedback motion estimation, held colour advection, refresh, falloff and luma threshold, plus Confidence Fracture (residual proxy) and Chromatic Slip (channel vector warp). The original Motion Mosh is unchanged; unsupported experimental kernels retain the original Flow Mosh shader. Full-app and release acceptance remain pending.
+
 - New shader: **Scan Relief**, an original GPU-only projected procedural heightfield of overlapping illuminated raster traces. Depth, scan density, width, signed speed and palette are adjustable. This standalone generator does not accept a picture or live camera input.
 
 - New shader: **Beam Lab**, an original GPU-only virtual raster generator with independent signed horizontal/vertical deflection, twist, scan density, glow, two colours and reversible oscillator slip. Set speed to zero for a locked picture. It is a procedural generator, not an analogue decoder or live-image effect.

@@ -7053,3 +7053,5 @@ NDI could not make the sender	NDI gat ekki búið til sendinn
 NDI ON PROGRAM	NDI Í ÚTSENDINGU
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Sýndarrastur með sjálfstæðri láréttri og lóðréttri sveigju, snúningi, skönnun, ljóma og tveimur litum. Stilltu hraðann á núll til að halda sviðinu kyrru.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Lýsandi rasterlínur varpaðar yfir reiknað hæðarsvið. Stilltu dýpt, skönnunarþéttleika, línubreidd, hreyfingu og litaspjald.
+motion mosh GPU	hreyfisull GPU
+GPU required	GPU nauðsynlegur
