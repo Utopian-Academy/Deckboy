@@ -55,6 +55,9 @@ extern "C" {
 #ifdef _WIN32
 #include <libavutil/hwcontext_d3d11va.h>
 #endif
+#if defined(__linux__)
+#include <libavutil/hwcontext_drm.h>
+#endif
 }
 
 #if defined(__APPLE__)
@@ -472,6 +475,7 @@ struct VideoPipeline::Impl {
   int streamIndex = -1;
   AVRational timeBase {1, 1};
   bool zeroCopy = false;      // hw decode on the caller-supplied device
+  bool drmFormatWarned = false;   // said once: a DRM-PRIME layout the importer cannot take
   // Hardware decode happened, whether or not the frames avoided a copy. Kept
   // separately from zeroCopy because on two of the three platforms the answer
   // is yes to one and no to the other, and reporting only zeroCopy made a
@@ -1114,7 +1118,27 @@ struct VideoPipeline::Impl {
     // The decoder's own buffer, passed on unread: the renderer imports it
     // (engine/drm_prime_import.hpp). Reading it here is what a Pi 3 cannot
     // do in time.
-    if (frame->format == AV_PIX_FMT_DRM_PRIME && zeroCopy && frame->data[0]) {
+    //
+    // ONLY THE LAYOUTS THE IMPORTER KNOWS, as on Windows and macOS: 8-bit
+    // NV12 or three-plane 4:2:0. engine/drm_prime_import.hpp picks NV12 or
+    // YU12 from the plane count alone, so a 10-bit surface (NV15, P030, P010)
+    // was imported as 8-bit: the import failed on every frame and the last
+    // picture stayed up, or it drew a wrong one. Anything else goes to the
+    // CPU path below, which reads it out through the frame's hardware context
+    // (and says so once).
+    const auto* drmDesc = frame->format == AV_PIX_FMT_DRM_PRIME
+                            ? reinterpret_cast<const AVDRMFrameDescriptor*>(frame->data[0]) : nullptr;
+    constexpr std::uint32_t kDrmNv12 = 0x3231564Eu;   // 'N','V','1','2'
+    constexpr std::uint32_t kDrmYu12 = 0x32315559u;   // 'Y','U','1','2'
+    const bool drmImportable = drmDesc && drmDesc->nb_layers >= 1 &&
+                               (drmDesc->layers[0].format == kDrmNv12 || drmDesc->layers[0].format == kDrmYu12);
+    if (drmDesc && zeroCopy && !drmImportable && !drmFormatWarned) {
+      drmFormatWarned = true;
+      std::fprintf(stderr, "[decode] zero-copy display skipped: surface fourcc 0x%08x is not NV12 or YU12; "
+                   "reading frames out instead\n",
+                   drmDesc->nb_layers >= 1 ? static_cast<unsigned>(drmDesc->layers[0].format) : 0u);
+    }
+    if (frame->format == AV_PIX_FMT_DRM_PRIME && zeroCopy && frame->data[0] && drmImportable) {
       AVFrame* ref = av_frame_clone(frame);
       if (!ref) {
         return false;
@@ -1147,6 +1171,11 @@ struct VideoPipeline::Impl {
       }
       av_frame_copy_props(swFrame, frame);
       src = swFrame;
+    }
+    // A DRM-PRIME frame with no hardware context to read it through holds a
+    // descriptor, not pixels: never hand that to the scaler.
+    if (src->format == AV_PIX_FMT_DRM_PRIME) {
+      return false;
     }
     int dstW = params.targetWidth > 0 ? params.targetWidth : src->width;
     int dstH = params.targetHeight > 0 ? params.targetHeight : src->height;
