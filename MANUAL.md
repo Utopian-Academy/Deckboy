@@ -1285,6 +1285,8 @@ column carries the controls.
   fade (they are drawn over black, so holding A up until B covered it would be a
   wipe); on the others the base stays at full and only the incoming deck rides
   the fader.
+- **Sound**: the SOUND button sets what the crossfader does to the decks'
+  sound (see *The crossfader on sound, and each deck's EQ* below).
 - **Tap tempo**, averaged over recent taps rather than the last interval —
   nobody taps evenly. Taps more than two seconds apart start again.
 - **Quantised takes** hold until the next boundary. The point of tempo in a video
@@ -1317,6 +1319,33 @@ over the wire, because a fader is the one control nobody wants to reach for
 with a mouse. QUANTISE 1, 2 and 4 are bars; ON keeps the length you had.
 LINK STATUS answers `off`, `on, 3 peers`, or `unavailable` in a build without
 Link.
+
+### The crossfader on sound, and each deck's EQ
+
+The crossfader mixes the picture. The **SOUND** button under the VJ bar sets
+what it does to the sound of deck A and deck B:
+
+- **off** leaves both decks' sound at full, as every show before it did, for
+  a show whose sound comes from elsewhere.
+- **smooth** fades one deck's sound into the other's with even loudness, so the
+  middle of the fader is not a dip.
+- **cut** keeps both at full and cuts only in the last tenth of the fader at
+  each end, for cutting and scratching between two tracks.
+
+The law is saved with the show. A playlist that is neither A nor B keeps its
+sound at full.
+
+Each playlist also has its own **EQ**, as on a DJ mixer: **deck bass**,
+**deck mid** and **deck treble** rows in the inspector, below 250 Hz, between
+250 Hz and 2.5 kHz, and above 2.5 kHz. **-** and **+** move a band in 3 dB steps
+from -6 to +6 dB; click its level to **KILL** the band and click again to bring
+it back. A band moves over a few milliseconds, so it does not click. Until a
+band is first moved the sound passes through untouched, and with every band
+back at 0 dB it is within a tenth of a dB of the original from 40 Hz to 12 kHz.
+The EQ is saved with the show.
+
+Remote: `VJ SOUND [OFF|SMOOTH|CUT]`, and on the focused playlist
+`DECKEQ [STATUS] | LOW|MID|HIGH <-6..6>|KILL | FLAT`.
 
 ### Layer blend modes
 

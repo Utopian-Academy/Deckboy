@@ -6532,6 +6532,18 @@ the tracker source fills its output's shape	トラッカーソースは出力の
 the tracker source is 9:16, as PoopTracker's video	トラッカーソースは PoopTracker の動画と同じ 9:16 です
 there is no {1}xx effect here	ここに {1}xx エフェクトはありません
 the demo song is not in this download	デモ曲はこのダウンロードに含まれていません
+This playlist's EQ, 3 dB a step; click the level for KILL and again to bring it back	このプレイリストのEQ、1段3 dB。値をクリックでKILL、もう一度で戻ります
+bass	低音
+mid	中音
+treble	高音
+deck bass	デッキ低音
+deck mid	デッキ中音
+deck treble	デッキ高音
+SOUND: off	サウンド: オフ
+SOUND: smooth	サウンド: スムーズ
+SOUND: cut	サウンド: カット
+What the crossfader does to the sound: off leaves both decks at full, smooth fades with even loudness, cut cuts at the very ends	クロスフェーダーが音に与える効果: オフは両デッキとも最大のまま、スムーズは音量を保ってフェード、カットは端でだけ切り替えます
+KILL	KILL
 Colours	色
 Objects	オブジェクト
 Picture on	映像の場所

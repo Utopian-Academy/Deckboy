@@ -6532,6 +6532,18 @@ the tracker source fills its output's shape	источник трекера за
 the tracker source is 9:16, as PoopTracker's video	источник трекера 9:16, как видео PoopTracker
 there is no {1}xx effect here	здесь нет эффекта {1}xx
 the demo song is not in this download	демо-песни нет в этой загрузке
+This playlist's EQ, 3 dB a step; click the level for KILL and again to bring it back	Эквалайзер этого плейлиста, шаг 3 дБ; щёлкните по значению для KILL и ещё раз, чтобы вернуть
+bass	низы
+mid	середина
+treble	верха
+deck bass	низы деки
+deck mid	середина деки
+deck treble	верха деки
+SOUND: off	ЗВУК: выкл.
+SOUND: smooth	ЗВУК: плавно
+SOUND: cut	ЗВУК: срез
+What the crossfader does to the sound: off leaves both decks at full, smooth fades with even loudness, cut cuts at the very ends	Что кроссфейдер делает со звуком: выкл. оставляет обе деки на полную, плавно сводит при ровной громкости, срез режет только у самых краёв
+KILL	KILL
 Colours	Цвета
 Objects	Объекты
 Picture on	Картинка на

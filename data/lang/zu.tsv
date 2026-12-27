@@ -6514,6 +6514,18 @@ the tracker source fills its output's shape	umthombo we-tracker ugcwalisa isimo 
 the tracker source is 9:16, as PoopTracker's video	umthombo we-tracker ungu-9:16, njengevidiyo ye-PoopTracker
 there is no {1}xx effect here	awukho umphumela we-{1}xx lapha
 the demo song is not in this download	ingoma yesibonelo ayikho kulokhu okulandiwe
+This playlist's EQ, 3 dB a step; click the level for KILL and again to bring it back	I-EQ yalolu hlu, 3 dB isinyathelo; chofoza inani ukuze KILL bese uphinda ukuze ulibuyise
+bass	isisekelo
+mid	phakathi
+treble	phezulu
+deck bass	isisekelo sedeki
+deck mid	phakathi kwedeki
+deck treble	phezulu kwedeki
+SOUND: off	UMSINDO: cishile
+SOUND: smooth	UMSINDO: bushelelezi
+SOUND: cut	UMSINDO: sika
+What the crossfader does to the sound: off leaves both decks at full, smooth fades with even loudness, cut cuts at the very ends	Okwenziwa i-crossfader emsindweni: cishile ishiya womabili amadeki egcwele, bushelelezi ixuba ngezinga elilinganayo, sika isika emaphethelweni kuphela
+KILL	KILL
 Colours	Imibala
 Objects	Izinto
 Picture on	Isithombe ku

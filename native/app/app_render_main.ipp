@@ -1967,6 +1967,27 @@
           x2 += quantW + gap2;
         }
 
+        // SOUND: what the crossfader does to the decks' sound, off (both at
+        // full), smooth (equal power) or cut (app_dj_mix.ipp).
+        {
+          const std::string soundText = vjSoundLabel();
+          int soundNeed = 0;
+          if (fontSmall_) {
+            textSizeShown(fontSmall_, "SOUND: smooth", 0, &soundNeed, nullptr);
+          }
+          const int soundW = std::max(uiScaled(90), soundNeed + uiScaled(16));
+          if (x2 + soundW <= rowRight) {
+            SDL_Rect soundBtn {x2, row2Y, soundW, row2H};
+            drawUIPanel(soundBtn, pal.tile, pal.deep, pal.mid);
+            drawCenteredTextSafe(controlRenderer_, fontSmall_, soundBtn, soundText,
+                                 vjSoundCurve() != deckboy::core::djmix::Curve::Off ? vjEdge : vjInk);
+            quickButtons_.push_back({soundBtn, QuickAction::VjCycleSound,
+                                     "What the crossfader does to the sound: off leaves both decks at full, "
+                                     "smooth fades with even loudness, cut cuts at the very ends"});
+            x2 += soundW + gap2;
+          }
+        }
+
         // While a take is held: how long until it goes.
         const double waitLeft = vjTakeWaitSeconds();
         if (vjTakePending_ && x2 + uiScaled(60) <= rowRight) {

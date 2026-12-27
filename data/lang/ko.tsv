@@ -6530,6 +6530,18 @@ the tracker source fills its output's shape	트래커 소스가 출력 모양을
 the tracker source is 9:16, as PoopTracker's video	트래커 소스는 PoopTracker 영상처럼 9:16입니다
 there is no {1}xx effect here	여기에는 {1}xx 효과가 없습니다
 the demo song is not in this download	이 다운로드에는 데모 곡이 없습니다
+This playlist's EQ, 3 dB a step; click the level for KILL and again to bring it back	이 플레이리스트의 EQ, 한 단계 3 dB. 값을 클릭하면 KILL, 다시 클릭하면 되돌립니다
+bass	저음
+mid	중음
+treble	고음
+deck bass	덱 저음
+deck mid	덱 중음
+deck treble	덱 고음
+SOUND: off	소리: 끔
+SOUND: smooth	소리: 부드럽게
+SOUND: cut	소리: 컷
+What the crossfader does to the sound: off leaves both decks at full, smooth fades with even loudness, cut cuts at the very ends	크로스페이더가 소리에 하는 일: 끔은 두 덱 모두 최대, 부드럽게는 같은 크기로 섞기, 컷은 양 끝에서만 끊기
+KILL	KILL
 Colours	색
 Objects	오브젝트
 Picture on	그림 위치

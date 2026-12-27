@@ -6251,6 +6251,18 @@ the tracker source fills its output's shape	trekerio šaltinis užpildo savo iš
 the tracker source is 9:16, as PoopTracker's video	trekerio šaltinis yra 9:16, kaip PoopTracker vaizdo įrašas
 there is no {1}xx effect here	čia nėra efekto {1}xx
 the demo song is not in this download	demonstracinės dainos šiame atsisiuntime nėra
+This playlist's EQ, 3 dB a step; click the level for KILL and again to bring it back	Šio grojaraščio EQ, po 3 dB; spustelėkite reikšmę KILL ir dar kartą, kad grąžintumėte
+bass	žemi
+mid	vidutiniai
+treble	aukšti
+deck bass	deko žemi
+deck mid	deko vidutiniai
+deck treble	deko aukšti
+SOUND: off	GARSAS: išj.
+SOUND: smooth	GARSAS: tolygus
+SOUND: cut	GARSAS: kirpimas
+What the crossfader does to the sound: off leaves both decks at full, smooth fades with even loudness, cut cuts at the very ends	Ką krosfaderis daro su garsu: išj. abu dekai lieka pilni, tolygus pereina vienodu garsumu, kirpimas kerpa tik pačiuose galuose
+KILL	KILL
 Colours	Spalvos
 Objects	Objektai
 Picture on	Vaizdas ant

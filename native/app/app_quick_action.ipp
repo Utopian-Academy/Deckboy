@@ -641,6 +641,7 @@
       case QuickAction::EffectChainPaste: pasteSelectedEffectChain(); return;
       default: break;
     }
+    if (handleDjMixQuickAction(action)) return;   // the DJ decks' mix (app_dj_mix.ipp)
     dispatchQuickActionPlain(action);
   }
 

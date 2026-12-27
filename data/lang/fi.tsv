@@ -6524,6 +6524,18 @@ the tracker source fills its output's shape	tracker-lähde täyttää ulostulons
 the tracker source is 9:16, as PoopTracker's video	tracker-lähde on 9:16, kuten PoopTrackerin video
 there is no {1}xx effect here	tässä ei ole efektiä {1}xx
 the demo song is not in this download	demokappale ei ole tässä latauksessa
+This playlist's EQ, 3 dB a step; click the level for KILL and again to bring it back	Tämän soittolistan EQ, 3 dB askeleelta; napsauta arvoa KILL-tilaan ja uudelleen palauttaaksesi
+bass	basso
+mid	keski
+treble	diskantti
+deck bass	dekin basso
+deck mid	dekin keski
+deck treble	dekin diskantti
+SOUND: off	ÄÄNI: pois
+SOUND: smooth	ÄÄNI: pehmeä
+SOUND: cut	ÄÄNI: leikkaus
+What the crossfader does to the sound: off leaves both decks at full, smooth fades with even loudness, cut cuts at the very ends	Mitä ristihäivytin tekee äänelle: pois jättää molemmat dekit täysille, pehmeä häivyttää tasaisella voimakkuudella, leikkaus katkaisee vasta päissä
+KILL	KILL
 Colours	Värit
 Objects	Esineet
 Picture on	Kuva
