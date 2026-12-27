@@ -1031,6 +1031,8 @@
       // A line for the folder in use and a row for the two buttons -- the same
       // shape as RECORDING, because it is the same kind of setting.
       int watchH = stackH({sLineH, sRowH});
+      // FACE: one row a setting (app_face.ipp, kFaceSettingRows).
+      int faceH = stackH({sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH});
       // DEFAULTS: where new shows start, the two buttons, and the line that
       // says the open show is not what they change.
       int defaultsH = stackH({sRowH, sRowH, sRowH, sRowH, sLineH, sLineH});
@@ -1046,7 +1048,7 @@
       // reach it. Reported as "watch folders ... cut off and unable to
       // scroll".
       int rightNeeded = cueToolsH + kCardGap + prefsH + kCardGap + updateH +
-                        kCardGap + recordH + kCardGap + watchH;
+                        kCardGap + recordH + kCardGap + watchH + kCardGap + faceH;
       // A NEAR MISS IS TAKEN OUT OF THE GAPS, not given a scrollbar. A page
       // that scrolls by four pixels reads as broken: the whole tab moves a
       // hair and nothing new comes into view. When closing the gaps between
@@ -1116,9 +1118,10 @@
       rightY += updateRect.h + kCardGap;
       SDL_Rect recordRect {rightCol.x, rightY, rightCol.w, recordH};
       rightY += recordRect.h + kCardGap;
-      SDL_Rect watchRect {rightCol.x, rightY, rightCol.w,
-                          systemScrolls ? watchH
-                                        : std::max(watchH, rightCol.y + rightCol.h - rightY)};
+      SDL_Rect watchRect {rightCol.x, rightY, rightCol.w, watchH};
+      rightY += watchRect.h + kCardGap;
+      SDL_Rect faceRect {rightCol.x, rightY, rightCol.w,
+                         systemScrolls ? faceH : std::max(faceH, rightCol.y + rightCol.h - rightY)};
 
       drawCard(appearanceRect, "APPEARANCE", "Theme and operator feedback");
       std::string themeName = currentThemeName_.empty() ? "gameboy" : currentThemeName_;
@@ -1635,6 +1638,34 @@
       drawCenteredTextSafe(controlRenderer_, fontSmall_, watClear, "OFF",
                            settingsStateInk(false));
       settingsBtns_.push_back({watClear, kSettingsActionWatchFolderClear, "watch_dir_clear"});
+
+      // ── FACE ──────────────────────────────────────────────────────────
+      //
+      // Deckboy's little companion, as you like it (app_face.ipp). One row a
+      // setting; a click steps the choice round, and the empty monitor shows
+      // the change at once.
+      drawCard(faceRect, "FACE", "Deckboy's little companion, your way");
+      {
+        const int fX = cardBodyX(faceRect);
+        const int fW = cardBodyW(faceRect);
+        int fY = cardBodyY(faceRect);
+        for (int row = 0; row < kFaceSettingRows; ++row) {
+          SDL_Rect r = settingsRow(fX, fW, fY, sRowH, faceRowLabel(row), sGap);
+          if (row == 4 || row == 6 || row == 7) {
+            const bool on = row == 4 ? project_.face.stars : row == 6 ? project_.face.moods : project_.face.pokes;
+            drawPillToggle(r, on, "ON", "OFF");
+          } else {
+            drawUIValueControl(r, faceRowValue(row));
+            if (row == 3 && project_.face.colour >= 0) {
+              const int inset = std::max(uiScaled(3), r.h / 5);
+              Primitives::fillRect(controlRenderer_,
+                                   SDL_Rect {r.x + inset, r.y + inset, r.w - inset * 2, r.h - inset * 2},
+                                   lowerThirdColour(project_.face.colour));
+            }
+          }
+          settingsBtns_.push_back({r, kSettingsActionFaceBase + row, faceRowLabel(row)});
+        }
+      }
 
       SDL_SetRenderClipRect(controlRenderer_, hadSettingsClip ? &previousSettingsClip : nullptr);
       // Scrolled-away controls are painted outside the viewport by the clip, so
