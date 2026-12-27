@@ -1095,25 +1095,14 @@
                    "-color_trc", hdrSignalHlg(hdrRecordingSource(outputIndex)) ? "arib-std-b67" : "smpte2084",
                    "-colorspace", "bt2020nc", "-color_range", "tv"});
     }
-    if (audioInputPath.empty()) {
-      // lavfi takes its rate and layout INSIDE the graph description. Passing
-      // -ar/-ac as input options to it is an error on current ffmpeg
-      // ("Option sample_rate not found") and kills the whole encode, so the
-      // silence fallback could never have run on this build.
-      args.insert(args.end(), {"-i", "anullsrc=r=48000:cl=stereo"});
-    } else {
-      // s16le carries no header, so the rate and layout must be stated or
-      // ffmpeg guesses and the audio plays at the wrong speed.
-      //
-      // And with all of that stated there is nothing left to probe for. Left to
-      // itself ffmpeg reads the sound ahead before it reads any more picture:
-      // MEASURED on 6.1.1 (Ubuntu 24.04's own), two blocks of 16384 bytes,
-      // 768 bytes more than the ten frames of sound that fit in front of a
-      // full picture queue at 60 fps. It waited for sound, the sound waited for
-      // the picture queue, and every take was a 0-byte file.
-      args.insert(args.end(), {"-probesize", "32", "-analyzeduration", "0",
-                               "-ar", "48000", "-ac", "2", "-i", audioInputPath});
-    }
+    // Preserve Claude's existing bounded PCM probe on all configured pipes;
+    // use a nonzero minimum duration only for the proven POSIX FILE case.
+    // Windows, network and the lavfi fallback keep their prior exact argv.
+#ifdef _WIN32
+    deckboy::core::recording_audio::appendReleaseInput(args, audioInputPath, false);
+#else
+    deckboy::core::recording_audio::appendReleaseInput(args, audioInputPath, toFile);
+#endif
     args.insert(args.end(), {"-map", "0:v:0", "-map", "1:a:0"});
     if (!hdrRecord) {
       args.insert(args.end(), {"-pix_fmt", "yuv420p"});
@@ -1359,6 +1348,7 @@
       }
 #endif
       std::lock_guard<std::mutex> lock(writer->mutex);
+      if (writer->fileAudioStartupFailed) return false;
       writer->failed = true;
       writer->failureReason = reason ? reason : "stream write failed";
       writer->stop = true;
@@ -1435,7 +1425,22 @@
     }
     {
       std::lock_guard<std::mutex> lock(writer->audioMutex);
-      constexpr std::size_t kMaxPendingSamples = 48000 * 2 * 2;
+      constexpr std::size_t kMaxPendingSamples = deckboy::core::record_file_audio::pendingLimit;
+      if (deckboy::core::record_file_audio::waiting(writer->realFileAudio,
+              writer->audioPipeFd.load(std::memory_order_acquire) >= 0) &&
+          deckboy::core::record_file_audio::exceedsPending(writer->pendingAudio.size(), samples.size())) {
+        std::lock_guard<std::mutex> stateLock(writer->mutex);
+        if (!writer->stop) {
+          writer->failed = true;
+          writer->fileAudioStartupFailed = true;
+          writer->failureReason = "record audio pipe startup backlog exceeded";
+          writer->stop = true;
+        }
+        writer->pendingAudio.clear();
+        writer->cv.notify_all();
+        writer->audioCv.notify_all();
+        return;
+      }
       writer->pendingAudio.insert(writer->pendingAudio.end(),
                                   samples.begin(), samples.end());
       if (writer->pendingAudio.size() > kMaxPendingSamples) {
@@ -1461,7 +1466,7 @@
     writer->audioCv.notify_one();
   }
 
-  void startOutputStreamWriter(OutputRuntime& runtime, bool preserveAudioTimeline) {
+  void startOutputStreamWriter(OutputRuntime& runtime, bool preserveAudioTimeline, bool realFileAudio) {
 #ifdef _WIN32
     int videoPipeFd = runtime.streamProcess.writeFd;
     int audioPipeFd = -1;  // audio muxed via ffmpeg stdin on Windows
@@ -1477,6 +1482,8 @@
 #endif
     auto writer = std::make_shared<OutputStreamWriterState>();
     writer->preserveAudioTimeline = preserveAudioTimeline;
+    writer->realFileAudio = realFileAudio;
+    if (realFileAudio) writer->fileAudioDeadline = std::chrono::steady_clock::now() + deckboy::core::record_file_audio::connectTimeout;
     writer->videoPipeFd = videoPipeFd;
     writer->audioPipeFd.store(audioPipeFd, std::memory_order_release);
     writer->thread = std::thread([writer]() {
@@ -1593,11 +1600,50 @@
       for (;;) {
         {
           std::unique_lock<std::mutex> lock(writer->audioMutex);
-          writer->audioCv.wait(lock, [&]() {
-            std::lock_guard<std::mutex> stopLock(writer->mutex);
-            return writer->stop || (!writer->pendingAudio.empty() &&
-              (!writer->preserveAudioTimeline || writer->audioPipeFd.load(std::memory_order_acquire) >= 0));
-          });
+          if (writer->realFileAudio) {
+            using deckboy::core::record_file_audio::Action;
+            auto decision = [&]() {
+              std::lock_guard<std::mutex> stopLock(writer->mutex);
+              return deckboy::core::record_file_audio::next(
+                writer->audioPipeFd.load(std::memory_order_acquire) >= 0, writer->stop,
+                std::chrono::steady_clock::now() >= writer->fileAudioDeadline,
+                writer->pendingAudio.size());
+            };
+            while (decision() == Action::Wait) {
+              if (writer->audioPipeFd.load(std::memory_order_acquire) < 0) {
+                writer->audioCv.wait_until(lock, writer->fileAudioDeadline);
+              } else {
+                writer->audioCv.wait(lock);
+              }
+            }
+            const auto action = decision();
+            if (action == Action::Fail) {
+              std::lock_guard<std::mutex> stateLock(writer->mutex);
+              if (!writer->stop) {
+                writer->failed = true;
+                writer->fileAudioStartupFailed = true;
+                writer->failureReason = "record audio pipe connection timed out";
+                writer->stop = true;
+              }
+              writer->pendingAudio.clear();
+              writer->cv.notify_all();
+              break;
+            }
+            if (action == Action::Abandon || action == Action::Finish) {
+              // An operator stop before connection cannot deliver PCM. Do not
+              // swap/discard it as if it had been sent to the encoder.
+              if (action == Action::Abandon)
+                std::cerr << "record: stopped before audio pipe connected; pending PCM not written\n";
+              writer->pendingAudio.clear();
+              break;
+            }
+          } else {
+            writer->audioCv.wait(lock, [&]() {
+              std::lock_guard<std::mutex> stopLock(writer->mutex);
+              return writer->stop || (!writer->pendingAudio.empty() &&
+                (!writer->preserveAudioTimeline || writer->audioPipeFd.load(std::memory_order_acquire) >= 0));
+            });
+          }
           if (writer->pendingAudio.empty()) {
             break;   // stopping, and nothing left to flush
           }
@@ -1628,6 +1674,23 @@
       }
     });
     runtime.streamWriter = writer;
+  }
+
+  static void failFileAudioConnect(const std::shared_ptr<OutputStreamWriterState>& writer) {
+    if (!writer || !writer->realFileAudio) return;
+    {
+      std::lock_guard<std::mutex> audioLock(writer->audioMutex);
+      std::lock_guard<std::mutex> lock(writer->mutex);
+      if (!deckboy::core::record_file_audio::connectFailure(writer->realFileAudio,
+            writer->audioPipeFd.load(std::memory_order_acquire) >= 0, writer->stop)) return;
+      writer->failed = true;
+      writer->fileAudioStartupFailed = true;
+      writer->failureReason = "record audio pipe connection failed";
+      writer->stop = true;
+      writer->pendingAudio.clear();
+    }
+    writer->cv.notify_all();
+    writer->audioCv.notify_all();
   }
 
   std::string outputStreamWriterFailure(OutputRuntime& runtime) const {
@@ -1716,6 +1779,10 @@
     if (!runtime.streamUsedHardware || hardwareEncoderRefused_ || runtime.streamStartedAtMs == 0 ||
         SDL_GetTicks() - runtime.streamStartedAtMs >= 5000) {
       return false;
+    }
+    if (runtime.streamWriter) {
+      std::lock_guard<std::mutex> lock(runtime.streamWriter->mutex);
+      if (runtime.streamWriter->fileAudioStartupFailed) return false;
     }
     hardwareEncoderRefused_ = true;
     const std::string said = streamEncoderSaid(runtime);
@@ -2060,6 +2127,7 @@
       const BOOL ok = ConnectNamedPipe(h, nullptr);
       if (!ok && GetLastError() != ERROR_PIPE_CONNECTED) {
         CloseHandle(h);
+        failFileAudioConnect(writer);
         return;
       }
       if (writer) {   // woken by the stop's throwaway client, not the encoder
@@ -2072,6 +2140,7 @@
       const int fd = _open_osfhandle(reinterpret_cast<intptr_t>(h), 0);
       if (fd < 0) {
         CloseHandle(h);
+        failFileAudioConnect(writer);
         return;
       }
       if (writer) {
@@ -2127,10 +2196,13 @@
         }
         fd = open(path.c_str(), O_WRONLY | O_NONBLOCK);
         if (fd >= 0) break;
-        if (errno != ENXIO && errno != EINTR && errno != ENOENT) return;
+        if (errno != ENXIO && errno != EINTR && errno != ENOENT) {
+          failFileAudioConnect(writer);
+          return;
+        }
         deckboyDelay(10);
       }
-      if (fd < 0) return;
+      if (fd < 0) { failFileAudioConnect(writer); return; }
       setCloseOnExec(fd);
       setFdBlockingMode(fd, true);
       {
@@ -2593,8 +2665,14 @@
     primeOutputStreamAudioReadPositions(outputIndex, *runtime);
     runtime->streamStartFailed = false;
     runtime->streamRestartBlockedUntilMs = 0;
+#ifdef _WIN32
+    const bool realAudioPipe = !audioPipeName.empty();
+#else
+    const bool realAudioPipe = !audioInputPath.empty();
+#endif
     startOutputStreamWriter(*runtime, outputStreamProtocolIsWeb(
-      normalizeOutputStreamProtocol(output.streamProtocol)));
+      normalizeOutputStreamProtocol(output.streamProtocol)),
+      deckboy::core::record_file_audio::configured(runtime->streamToFile, realAudioPipe));
     // Must come AFTER the writer exists: the connect thread publishes the fd
     // into it once ffmpeg opens the pipe.
     connectOutputAudioPipeAsync(*runtime);
@@ -4189,6 +4267,17 @@
       // encoder in one go and lurch.
       const std::uint64_t behindNow = owed - runtime->recordFramesWritten;
       pacerRepeats = static_cast<int>(std::min<std::uint64_t>(behindNow, 4u));
+      const auto& startupWriter = runtime->streamWriter;
+      if (startupWriter && deckboy::core::record_file_audio::waiting(startupWriter->realFileAudio,
+              startupWriter->audioPipeFd.load(std::memory_order_acquire) >= 0)) {
+        // The sole producer reserves a bounded prefix BEFORE consuming PCM.
+        // The writer can only remove queued picture slots after this check.
+        std::lock_guard<std::mutex> lock(startupWriter->mutex);
+        if (startupWriter->stop || startupWriter->failed) return;
+        pacerRepeats = deckboy::core::record_file_audio::reserveStartupSlots(pacerRepeats,
+          startupWriter->queue.size(), OutputStreamWriterState::kMaxQueuedPackets);
+        if (pacerRepeats == 0) return;
+      }
 
     } else if (toWebSink) {
       // Raw video has no timestamps. Its frame count must follow the same
@@ -4275,9 +4364,12 @@
       const bool haveAudioSink = runtime->streamWriter &&
                                  runtime->streamWriter->audioPipeFd.load(
                                    std::memory_order_acquire) >= 0;
-      // Collect WEB PCM from frame zero even while the Windows named pipe is
-      // connecting. Its writer waits for the fd without dropping the head.
-      if (haveAudioSink || toWebSink) {
+      // Real FILE and WEB audio collect from frame zero while connecting.
+      // A FILE with no real input uses FFmpeg's anullsrc and must not consume
+      // the deck ring or manufacture PCM for a non-existent descriptor.
+      const bool realFileAudio = toFileSink && runtime->streamWriter &&
+        runtime->streamWriter->realFileAudio;
+      if (deckboy::core::record_file_audio::collect(haveAudioSink, toWebSink, realFileAudio)) {
         // ── ONE FRESH CHUNK PER FRAME WRITTEN, NOT PER FRAME CAPTURED ──────
         //
         // The pacer repeats a picture when the capture loop falls behind the

@@ -30,6 +30,7 @@
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
+#include <chrono>
 #include <cstdint>
 #include <deque>
 #include <map>
@@ -44,6 +45,7 @@ struct GpuEffects;
 #include <vector>
 
 #include "core/sdl_compat.hpp"
+#include "core/record_file_audio_startup.hpp"
 #include "core/subprocess.hpp"
 #include "core/types.hpp"
 
@@ -109,6 +111,9 @@ struct OutputStreamWriterState {
   // AFTER the writer starts, because ffmpeg only opens its end once running.
   std::atomic<int> audioPipeFd {-1};   // Pipe fd to ffmpeg audio input
   bool preserveAudioTimeline = false; // Web playout must never discard PCM bytes
+  bool realFileAudio = false;        // real FILE input configured, not anullsrc
+  bool fileAudioStartupFailed = false; // under writer mutex; not GPU refusal
+  std::chrono::steady_clock::time_point fileAudioDeadline{};
   bool stop = false;                // Signal the writer thread to exit
   bool failed = false;              // Writer encountered a fatal error
   std::string failureReason;
