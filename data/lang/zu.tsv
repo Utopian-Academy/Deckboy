@@ -6514,6 +6514,12 @@ the tracker source fills its output's shape	umthombo we-tracker ugcwalisa isimo 
 the tracker source is 9:16, as PoopTracker's video	umthombo we-tracker ungu-9:16, njengevidiyo ye-PoopTracker
 there is no {1}xx effect here	awukho umphumela we-{1}xx lapha
 the demo song is not in this download	ingoma yesibonelo ayikho kulokhu okulandiwe
+{1} crashed: the song plays on without it	I-{1} iphahlazekile: ingoma iyaqhubeka ngaphandle kwayo
+{1} is too slow here: the song plays on without it	I-{1} ihamba kancane kakhulu lapha: ingoma iyaqhubeka ngaphandle kwayo
+this build has no plugin host	le nguqulo ayinaso isisingathi sama-plugin
+at most 16 characters	izinhlamvu ezingu-16 ubuningi
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: uchungechunge lugcwele (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: ayikwazanga ukulayisha leyo i-plugin
 Colours	Imibala
 Objects	Izinto
 Picture on	Isithombe ku
@@ -6527,3 +6533,4 @@ your colours	imibala yakho
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Isethi yemibala: iklabhu, iqhwa, ukushona kwelanga, i-acid, umbala owodwa, uswidi, noma eyakho ekhethwe ngayinye ngezansi
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Yiziphi izinhlobo ezindizela ngakho: konke, izimo, izibani, amathoyizi, noma isithombe sakho, ilogo namamodeli akho kuphela
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Lapho isithombe sakho sivela khona: emaphanelini aso, bese nasezikrinini zamakhyubhu, ezingilazini zamalambu nasemaribhonini
+effect stack full (6)	isitaki semiphumela sigcwele (6)

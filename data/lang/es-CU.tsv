@@ -6484,6 +6484,12 @@ the tracker source fills its output's shape	la fuente tracker llena la forma de 
 the tracker source is 9:16, as PoopTracker's video	la fuente tracker es 9:16, como el video de PoopTracker
 there is no {1}xx effect here	aquí no hay efecto {1}xx
 the demo song is not in this download	la canción de demostración no está en esta descarga
+{1} crashed: the song plays on without it	{1} se cayó: la canción sigue sin él
+{1} is too slow here: the song plays on without it	{1} va muy lento aquí: la canción sigue sin él
+this build has no plugin host	esta versión no tiene host de plugins
+at most 16 characters	16 caracteres como máximo
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: cadena llena (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: no se ha podido cargar ese plugin
 Colours	Colores
 Objects	Objetos
 Picture on	Imagen en
@@ -6497,3 +6503,4 @@ your colours	tus colores
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	El juego de colores: club, hielo, atardecer, ácido, mono, caramelo o los tuyos, escogidos uno a uno abajo
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Qué pasa volando: todo, formas, luces, juguetes o nada más que tu imagen, tu logo y tus modelos
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Dónde sale tu imagen: en sus propios paneles, y después también en las pantallas de los cubos, los cristales de los farolitos y las cintas
+effect stack full (6)	pila de efectos llena (6)

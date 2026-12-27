@@ -6459,6 +6459,12 @@ the tracker source fills its output's shape	tracker-kilden fylder sin udgangs fo
 the tracker source is 9:16, as PoopTracker's video	tracker-kilden er 9:16 ligesom PoopTrackers video
 there is no {1}xx effect here	der er ingen {1}xx-effekt her
 the demo song is not in this download	demosangen er ikke i denne download
+{1} crashed: the song plays on without it	{1} gik ned: sangen spiller videre uden det
+{1} is too slow here: the song plays on without it	{1} er for langsomt her: sangen spiller videre uden det
+this build has no plugin host	denne build har ingen plugin-host
+at most 16 characters	højst 16 tegn
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: kæden er fuld (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: kunne ikke indlæse det plugin
 Colours	Farver
 Objects	Objekter
 Picture on	Billede på
@@ -6472,3 +6478,4 @@ your colours	dine farver
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Farvesættet: klub, is, solnedgang, syre, mono, slik eller dine, valgt én ad gangen herunder
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Hvad der flyver forbi: alt, former, lys, legetøj eller kun dit eget billede, logo og modeller
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Hvor dit billede vises: på dets egne paneler, og så også på kubernes skærme, lygternes ruder og båndene
+effect stack full (6)	effektstakken er fuld (6)

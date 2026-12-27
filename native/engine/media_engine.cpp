@@ -1607,6 +1607,11 @@ void MediaEngine::update() {
       bufferedSeconds +=
         static_cast<double>(audioDelayHeldFrames_.load(std::memory_order_relaxed))
         / rate;
+      // And what a plugin in the cue's chain is still holding: its output is
+      // that much later than the frames counted in.
+      bufferedSeconds +=
+        static_cast<double>(audioChainLatencyFrames_.load(std::memory_order_relaxed))
+        / rate;
       double playedWallSeconds = std::max(0.0, queuedSeconds - bufferedSeconds);
       // atempo re-times the pipe to wall rate; position space runs at
       // playbackSpeed_ × wall, so scale before comparing.
@@ -5974,7 +5979,7 @@ void MediaEngine::syncAudioFadeParams() {
              // change from one reverb to another.
              a.pluginId == b.pluginId;
     }
-    if (!same || plugins != audioPluginsPending_) {
+    if (!same || plugins != audioPluginsPending_ || audioPluginLatencyMoved_) {
       audioEffectsPending_ = want;
       audioPluginsPending_ = std::move(plugins);
       audioEffectsGeneration_.fetch_add(1, std::memory_order_release);
@@ -5997,6 +6002,8 @@ MediaEngine::reconcileAudioPlugins(const Cue* cue) {
   namespace ap = deckboy::platform::audioplugin;
   std::vector<AudioPluginRef> next;
   std::vector<std::string> nextIds;
+  std::vector<AudioPluginRef> opened;
+  audioPluginLatencyMoved_ = false;
   if (!cue) {
     audioPluginPendingIds_.clear();
     return next;
@@ -6017,6 +6024,10 @@ MediaEngine::reconcileAudioPlugins(const Cue* cue) {
         audioPluginPendingIds_[i] == fx.pluginId &&
         i < audioPluginsPending_.size() && audioPluginsPending_[i]) {
       next[i] = audioPluginsPending_[i];
+      // The audio thread is in it, so it is not stopped for this: a plugin
+      // that only changes its look-ahead when restarted keeps the one it has
+      // until the cue is loaded again, and says so.
+      audioPluginLatencyMoved_ |= next[i]->latencyMoved();
       continue;
     }
     // A BLOCK BIG ENOUGH FOR THE BIGGEST CHUNK THIS ENGINE QUEUES. A plugin
@@ -6035,6 +6046,7 @@ MediaEngine::reconcileAudioPlugins(const Cue* cue) {
       instance->loadState(fx.pluginState);
     }
     next[i] = std::move(instance);
+    opened.push_back(next[i]);
   }
   // The four mapped controls, pushed from HERE rather than from the audio
   // thread: setting a parameter is a plugin call like any other and may
@@ -6062,6 +6074,10 @@ MediaEngine::reconcileAudioPlugins(const Cue* cue) {
       }
       ++taken;
     }
+  }
+  // Its settings are in, and nobody hears it yet: how late is it like this?
+  for (const AudioPluginRef& instance : opened) {
+    instance->settle();
   }
   audioPluginPendingIds_ = std::move(nextIds);
   return next;
@@ -6260,6 +6276,16 @@ void MediaEngine::refreshAudioEffectStack() {
     }
   }
   audioPluginsActive_ = std::move(incomingPlugins);
+  // How far behind its input the chain's output is: a plugin that looks ahead
+  // (a linear-phase EQ, a limiter) holds the sound back by that much, and the
+  // picture has to wait for it. A slot that is off holds nothing back.
+  int chainLatency = 0;
+  for (std::size_t i = 0; i < incoming.size() && i < audioPluginsActive_.size(); ++i) {
+    if (audioPluginsActive_[i] && !incoming[i].bypassed && incoming[i].amount > 0.0f) {
+      chainLatency += std::max(0, audioPluginsActive_[i]->latencyFrames());
+    }
+  }
+  audioChainLatencyFrames_.store(chainLatency, std::memory_order_relaxed);
   bool shapeChanged = incoming.size() != audioEffectsActive_.size();
   for (std::size_t i = 0; !shapeChanged && i < incoming.size(); ++i) {
     shapeChanged = incoming[i].kind != audioEffectsActive_[i].kind;
@@ -8222,6 +8248,12 @@ void MediaEngine::queueSurfMusic(const Cue& cue) {
 // then the song's clock, so the picture on the outputs follows this deck. The
 // deck's volume, master, the cue's gain and pan, and its fades apply, as for
 // Surf's song. Queued a little ahead, as the other generated sounds are.
+//
+// THE CUE'S AUDIO FX apply too, in the place they have for a decoded file:
+// after the gain, before the peak limiter. Until 2026-12-22 the inspector
+// offered the chain on a Tracker cue and this function never ran it, so a
+// plugin put there was drawn and not heard. With an empty chain the samples
+// are the ones they always were, bit for bit (no limiter either).
 void MediaEngine::queueTrackerMusic() {
   deckboy::music::Live::get().deckSeen().asks.fetch_add(1, std::memory_order_relaxed);
   const int rate = audioRate_;
@@ -8251,8 +8283,20 @@ void MediaEngine::queueTrackerMusic() {
   std::vector<float> song(static_cast<std::size_t>(pull) * 2);
   std::vector<std::int16_t> samples(static_cast<std::size_t>(kChunkFrames) * 2);
   auto clip = [](double v) { return static_cast<std::int16_t>(std::clamp(static_cast<int>(std::lround(v)), -32768, 32767)); };
+  refreshAudioEffectStack();
+  const bool chain = !audioEffectsActive_.empty();
+  // A plugin that looks ahead delays the song: what is heard is that much
+  // older than what was pulled, and the picture and the rows wait for it.
+  const double chainSeconds =
+    chain ? static_cast<double>(audioChainLatencyFrames_.load(std::memory_order_relaxed)) / rate : 0.0;
+  live.deckSeen().lateUs.store(static_cast<int>(std::lround(chainSeconds * 1e6)), std::memory_order_relaxed);
+  if (chain) {
+    limiterScratch_.resize(static_cast<std::size_t>(kChunkFrames) * 2);
+    limiterFramePeak_.resize(static_cast<std::size_t>(kChunkFrames));
+  }
   for (int chunk = 0; chunk < 12 && queuedSeconds <= 0.12; ++chunk) {
-    live.pullForDeck(song.data(), pull, queuedSeconds, now);
+    const double songTime = live.engine().now();
+    live.pullForDeck(song.data(), pull, queuedSeconds + chainSeconds, now);
     for (int i = 0; i < kChunkFrames; ++i) {
       double l = 0, r = 0;
       if (rate == engineRate) {
@@ -8265,8 +8309,18 @@ void MediaEngine::queueTrackerMusic() {
         l = song[static_cast<std::size_t>(a) * 2] * (1 - f) + song[static_cast<std::size_t>(a + 1) * 2] * f;
         r = song[static_cast<std::size_t>(a) * 2 + 1] * (1 - f) + song[static_cast<std::size_t>(a + 1) * 2 + 1] * f;
       }
-      samples[static_cast<std::size_t>(i) * 2] = clip(l * gain * panL);
-      samples[static_cast<std::size_t>(i) * 2 + 1] = clip(r * gain * panR);
+      if (chain) {
+        limiterScratch_[static_cast<std::size_t>(i) * 2] = l * gain * panL;
+        limiterScratch_[static_cast<std::size_t>(i) * 2 + 1] = r * gain * panR;
+      } else {
+        samples[static_cast<std::size_t>(i) * 2] = clip(l * gain * panL);
+        samples[static_cast<std::size_t>(i) * 2 + 1] = clip(r * gain * panR);
+      }
+    }
+    if (chain) {
+      runCueAudioChain(static_cast<std::size_t>(kChunkFrames), 2, songTime, /*ownClock=*/true);
+      applyPeakLimiter(2);
+      for (std::size_t i = 0; i < samples.size(); ++i) samples[i] = clip(limiterScratch_[i]);
     }
     queueDelayedAudio(samples);
     queuedSeconds += static_cast<double>(kChunkFrames) / rate;
@@ -8896,6 +8950,104 @@ void MediaEngine::noteProgrammeAudio(const std::int16_t* stereo, std::size_t fra
   programLevel_.store(static_cast<float>(programLevelState_), std::memory_order_relaxed);
 }
 
+// THE CUE'S CHAIN over one chunk of limiterScratch_ (gained doubles at the
+// int16 scale), leaving limiterFramePeak_ describing what came out. Called by
+// everything that puts a cue's sound through its AUDIO FX and then the
+// limiter: decoded sound, and the tracker's song. The caller has already
+// called refreshAudioEffectStack() and found the chain not empty.
+//
+// ownClock: the sound has a clock of its own (the tracker's song: its cue is
+// HELD, not Playing, while the song plays), so positionSeconds is that clock
+// and the cue does not count as held.
+void MediaEngine::runCueAudioChain(std::size_t frames, int channels, double positionSeconds, bool ownClock) {
+  // The context, read once per chunk rather than per sample: none of it can
+  // change faster than a video frame, and a filter cutoff that moved
+  // mid-buffer would be a discontinuity for no gain.
+  deckboy::audiofx::AudioEffectContext ctx;
+  // Every filter corner, time constant and delay length in the chain is
+  // computed against this. Left at its 48000 default it would mistune the
+  // whole chain on any other rate.
+  ctx.sampleRate = static_cast<double>(audioRate_);
+  ctx.luma = audioCtxLuma_.load(std::memory_order_relaxed);
+  ctx.motion = audioCtxMotion_.load(std::memory_order_relaxed);
+  ctx.hasPicture = audioCtxHasPicture_.load(std::memory_order_relaxed);
+  ctx.centerX = audioCtxCenterX_.load(std::memory_order_relaxed);
+  ctx.centerY = audioCtxCenterY_.load(std::memory_order_relaxed);
+  ctx.coverage = audioCtxCoverage_.load(std::memory_order_relaxed);
+  ctx.framePeriod = audioCtxFramePeriod_.load(std::memory_order_relaxed);
+  ctx.held = !ownClock && audioCtxHeld_.load(std::memory_order_relaxed);
+  // The finished picture counts only while it is being published. With no
+  // output armed nothing publishes it, and a value from a minute ago is not
+  // the picture on screen -- so after half a second it is treated as absent
+  // and Ouroboros falls back to the decoded frame.
+  {
+    const std::uint64_t postAt = audioCtxPostAtMs_.load(std::memory_order_relaxed);
+    const std::uint64_t now = SDL_GetTicks();
+    ctx.hasPostPicture = postAt != 0 && now >= postAt && now - postAt < 500;
+    ctx.postLuma = audioCtxPostLuma_.load(std::memory_order_relaxed);
+    ctx.postMotion = audioCtxPostMotion_.load(std::memory_order_relaxed);
+  }
+  // WHERE THESE SAMPLES ARE, not where the transport is. audioTime is the
+  // position of the chunk being processed; position() is where playback has
+  // reached, which is up to a buffer ahead of it. Seam has to resolve into
+  // the end of the SOUND, so it wants the former.
+  ctx.position = positionSeconds;
+  ctx.duration = ownClock ? 0.0 : audioFadeDuration_.load(std::memory_order_relaxed);
+  // Who fills a Plugin slot. Null in every other build of this header --
+  // the bench, the offline dumper and the unit tests all run the chain
+  // without one, and a plugin slot there passes the audio straight through.
+  audioPluginHost_.engine = this;
+  ctx.host = &audioPluginHost_;
+  if (channels == 2) {
+    deckboy::audiofx::applyAudioEffectStack(limiterScratch_, audioEffectsActive_, audioEffectState_, ctx);
+  } else {
+    // Existing effects are stereo processors. Each adjacent source pair has
+    // independent history; an odd final channel is duplicated only inside its processor.
+    std::vector<double> pair(frames * 2);
+    for (int c = 0; c < channels; c += 2) {
+      for (std::size_t f = 0; f < frames; ++f) {
+        pair[f * 2] = limiterScratch_[f * channels + c];
+        pair[f * 2 + 1] = limiterScratch_[f * channels + std::min(c + 1, channels - 1)];
+      }
+      auto& state = c == 0 ? audioEffectState_ : discreteEffectState_[c / 2 - 1];
+      deckboy::audiofx::applyAudioEffectStack(pair, audioEffectsActive_, state, ctx);
+      for (std::size_t f = 0; f < frames; ++f) {
+        limiterScratch_[f * channels + c] = pair[f * 2];
+        if (c + 1 < channels) limiterScratch_[f * channels + c + 1] = pair[f * 2 + 1];
+      }
+    }
+  }
+  // A NON-FINITE SAMPLE MUST NEVER REACH THE QUANTISER. clip() rounds with
+  // std::lround, whose result for NaN is unspecified -- on Windows' 32-bit
+  // long it is typically INT_MIN, which the clamp turns into -32768: a
+  // FULL-SCALE DC STEP out of the speakers. The limiter cannot catch it
+  // either, because every comparison with NaN is false. One unstable filter
+  // state is enough, and the bend effects deliberately flirt with those.
+  // So the whole chunk goes silent and the chain state is cleared, which
+  // costs one ~40ms dropout instead of a thump through a PA.
+  {
+    bool finite = true;
+    for (std::size_t i = 0; i < frames * channels && finite; ++i) {
+      finite = std::isfinite(limiterScratch_[i]);
+    }
+    if (!finite) {
+      std::fill(limiterScratch_.begin(),
+                limiterScratch_.begin() + static_cast<std::ptrdiff_t>(frames * channels),
+                0.0);
+      audioEffectState_.clear();   // resets slots in place; no allocation here
+      for (auto& state : discreteEffectState_) state.clear();
+    }
+  }
+  // The peaks the gain stage measured describe the samples BEFORE the chain.
+  // Feeding those to the limiter would leave it guarding a waveform that no
+  // longer exists.
+  for (std::size_t f = 0; f < frames; ++f) {
+    limiterFramePeak_[f] = 0.0;
+    for (int c = 0; c < channels; ++c)
+      limiterFramePeak_[f] = std::max(limiterFramePeak_[f], std::fabs(limiterScratch_[f * channels + c]));
+  }
+}
+
 void MediaEngine::applyGainAndQueueAudio(std::vector<std::int16_t>& scaled, double& audioTime, int channels) {
   const double cueGain = audioCueGain_.load(std::memory_order_relaxed);
   const double pan = static_cast<double>(audioCuePan_.load(std::memory_order_relaxed));
@@ -8952,92 +9104,7 @@ void MediaEngine::applyGainAndQueueAudio(std::vector<std::int16_t>& scaled, doub
   // add several dB, and an effect must not be able to put a show into clipping.
   refreshAudioEffectStack();
   if (!audioEffectsActive_.empty()) {
-    // The context, read once per chunk rather than per sample: none of it can
-    // change faster than a video frame, and a filter cutoff that moved
-    // mid-buffer would be a discontinuity for no gain.
-    deckboy::audiofx::AudioEffectContext ctx;
-    // Every filter corner, time constant and delay length in the chain is
-    // computed against this. Left at its 48000 default it would mistune the
-    // whole chain on any other rate.
-    ctx.sampleRate = static_cast<double>(audioRate_);
-    ctx.luma = audioCtxLuma_.load(std::memory_order_relaxed);
-    ctx.motion = audioCtxMotion_.load(std::memory_order_relaxed);
-    ctx.hasPicture = audioCtxHasPicture_.load(std::memory_order_relaxed);
-    ctx.centerX = audioCtxCenterX_.load(std::memory_order_relaxed);
-    ctx.centerY = audioCtxCenterY_.load(std::memory_order_relaxed);
-    ctx.coverage = audioCtxCoverage_.load(std::memory_order_relaxed);
-    ctx.framePeriod = audioCtxFramePeriod_.load(std::memory_order_relaxed);
-    ctx.held = audioCtxHeld_.load(std::memory_order_relaxed);
-    // The finished picture counts only while it is being published. With no
-    // output armed nothing publishes it, and a value from a minute ago is not
-    // the picture on screen -- so after half a second it is treated as absent
-    // and Ouroboros falls back to the decoded frame.
-    {
-      const std::uint64_t postAt = audioCtxPostAtMs_.load(std::memory_order_relaxed);
-      const std::uint64_t now = SDL_GetTicks();
-      ctx.hasPostPicture = postAt != 0 && now >= postAt && now - postAt < 500;
-      ctx.postLuma = audioCtxPostLuma_.load(std::memory_order_relaxed);
-      ctx.postMotion = audioCtxPostMotion_.load(std::memory_order_relaxed);
-    }
-    // WHERE THESE SAMPLES ARE, not where the transport is. audioTime is the
-    // position of the chunk being processed; position() is where playback has
-    // reached, which is up to a buffer ahead of it. Seam has to resolve into
-    // the end of the SOUND, so it wants the former.
-    ctx.position = chunkStartTime;
-    ctx.duration = audioFadeDuration_.load(std::memory_order_relaxed);
-    // Who fills a Plugin slot. Null in every other build of this header --
-    // the bench, the offline dumper and the unit tests all run the chain
-    // without one, and a plugin slot there passes the audio straight through.
-    audioPluginHost_.engine = this;
-    ctx.host = &audioPluginHost_;
-    if (channels == 2) {
-      deckboy::audiofx::applyAudioEffectStack(limiterScratch_, audioEffectsActive_, audioEffectState_, ctx);
-    } else {
-      // Existing effects are stereo processors. Each adjacent source pair has
-      // independent history; an odd final channel is duplicated only inside its processor.
-      std::vector<double> pair(frames * 2);
-      for (int c = 0; c < channels; c += 2) {
-        for (std::size_t f = 0; f < frames; ++f) {
-          pair[f * 2] = limiterScratch_[f * channels + c];
-          pair[f * 2 + 1] = limiterScratch_[f * channels + std::min(c + 1, channels - 1)];
-        }
-        auto& state = c == 0 ? audioEffectState_ : discreteEffectState_[c / 2 - 1];
-        deckboy::audiofx::applyAudioEffectStack(pair, audioEffectsActive_, state, ctx);
-        for (std::size_t f = 0; f < frames; ++f) {
-          limiterScratch_[f * channels + c] = pair[f * 2];
-          if (c + 1 < channels) limiterScratch_[f * channels + c + 1] = pair[f * 2 + 1];
-        }
-      }
-    }
-    // A NON-FINITE SAMPLE MUST NEVER REACH THE QUANTISER. clip() rounds with
-    // std::lround, whose result for NaN is unspecified -- on Windows' 32-bit
-    // long it is typically INT_MIN, which the clamp turns into -32768: a
-    // FULL-SCALE DC STEP out of the speakers. The limiter cannot catch it
-    // either, because every comparison with NaN is false. One unstable filter
-    // state is enough, and the bend effects deliberately flirt with those.
-    // So the whole chunk goes silent and the chain state is cleared, which
-    // costs one ~40ms dropout instead of a thump through a PA.
-    {
-      bool finite = true;
-      for (std::size_t i = 0; i < frames * channels && finite; ++i) {
-        finite = std::isfinite(limiterScratch_[i]);
-      }
-      if (!finite) {
-        std::fill(limiterScratch_.begin(),
-                  limiterScratch_.begin() + static_cast<std::ptrdiff_t>(frames * channels),
-                  0.0);
-        audioEffectState_.clear();   // resets slots in place; no allocation here
-        for (auto& state : discreteEffectState_) state.clear();
-      }
-    }
-    // The peaks the gain stage measured describe the samples BEFORE the chain.
-    // Feeding those to the limiter would leave it guarding a waveform that no
-    // longer exists.
-    for (std::size_t f = 0; f < frames; ++f) {
-      limiterFramePeak_[f] = 0.0;
-      for (int c = 0; c < channels; ++c)
-        limiterFramePeak_[f] = std::max(limiterFramePeak_[f], std::fabs(limiterScratch_[f * channels + c]));
-    }
+    runCueAudioChain(frames, channels, chunkStartTime);
   }
   // Stage 2: hold the peaks under the ceiling by reducing gain, not by
   // truncating the waveform.

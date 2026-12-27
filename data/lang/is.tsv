@@ -6519,6 +6519,12 @@ the tracker source fills its output's shape	tracker-uppsprettan fyllir lögun ú
 the tracker source is 9:16, as PoopTracker's video	tracker-uppsprettan er 9:16, eins og myndskeið PoopTracker
 there is no {1}xx effect here	hér eru engin {1}xx-áhrif
 the demo song is not in this download	kynningarlagið er ekki í þessu niðurhali
+{1} crashed: the song plays on without it	{1} hrundi: lagið heldur áfram án þess
+{1} is too slow here: the song plays on without it	{1} er of hægt hér: lagið heldur áfram án þess
+this build has no plugin host	þessi smíð hýsir ekki viðbætur
+at most 16 characters	í mesta lagi 16 stafir
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: keðjan full (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: gat ekki hlaðið þessari viðbót
 Colours	Litir
 Objects	Hlutir
 Picture on	Mynd á
@@ -6532,3 +6538,4 @@ your colours	þínir litir
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Litasettið: klúbbur, ís, sólsetur, sýra, mónó, sælgæti eða þínir, valdir einn í einu hér fyrir neðan
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Hvað flýgur hjá: allt, form, ljós, leikföng eða aðeins þín eigin mynd, merki og líkön
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Hvar myndin þín sést: á eigin spjöldum, og svo líka á skjám teninganna, rúðum luktanna og böndunum
+effect stack full (6)	áhrifastafli fullur (6)

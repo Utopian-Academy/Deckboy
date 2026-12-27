@@ -6544,6 +6544,12 @@ the tracker source fills its output's shape	منبع ترکر شکل خروجی�
 the tracker source is 9:16, as PoopTracker's video	منبع ترکر 9:16 است، مانند ویدیوی PoopTracker
 there is no {1}xx effect here	اینجا افکت {1}xx وجود ندارد
 the demo song is not in this download	آهنگ نمونه در این دانلود نیست
+{1} crashed: the song plays on without it	{1} از کار افتاد: آهنگ بدون آن ادامه دارد
+{1} is too slow here: the song plays on without it	{1} اینجا خیلی کند است: آهنگ بدون آن ادامه دارد
+this build has no plugin host	این نسخه میزبان افزونه ندارد
+at most 16 characters	حداکثر 16 نویسه
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: زنجیره پر است (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: آن افزونه بارگذاری نشد
 Colours	رنگ‌ها
 Objects	اشیا
 Picture on	تصویر روی
@@ -6557,3 +6563,4 @@ your colours	رنگ‌های شما
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	دسته رنگ: کلاب، یخ، غروب، اسیدی، تک‌رنگ، آب‌نبات، یا رنگ‌های شما که پایین یکی‌یکی انتخاب می‌شوند
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	چه چیزهایی از کنار پرواز می‌کنند: همه چیز، شکل‌ها، چراغ‌ها، اسباب‌بازی‌ها، یا فقط تصویر، لوگو و مدل‌های خودتان
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	تصویرتان کجا دیده می‌شود: روی صفحه‌های خودش، و بعد روی نمایشگرهای مکعب‌ها، شیشه‌های فانوس‌ها و نوارها هم
+effect stack full (6)	پشته افکت پر است (6)
