@@ -3323,6 +3323,9 @@ struct Project {
   // of viewers. Where it runs; empty means this computer. Its own default
   // ports (API 9997, SRT 8890, WebRTC 8889, HLS 8888) are assumed.
   std::string mediamtxHost;
+  // THE SCOREBOARD'S DATA (app_score_feed.ipp): a file or an http(s) address
+  // whose fields fill {{...}} in text cues and lower thirds. Empty: none.
+  std::string scoreFeedSource;
   // CAPTIONS: which speech model "make captions here" uses (a ggml token from
   // captioning.hpp's kModelChoices). English by default.
   std::string captionsModel = "base.en";

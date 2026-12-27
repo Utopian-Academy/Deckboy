@@ -1699,6 +1699,12 @@ if(BUILD_TESTING)
 endif()
 
 if(BUILD_TESTING)
+  # A scoreboard feed's shapes (JSON, XML, CSV, lines) read into named fields,
+  # and {{...}} filled in a lower third's words: core/score_feed.hpp alone.
+  add_executable(deckboy-score-feed-check tools/score_feed_check.cpp)
+  target_include_directories(deckboy-score-feed-check PRIVATE native)
+  add_test(NAME score-feed COMMAND deckboy-score-feed-check)
+
   # Domain-only parameter contract: no main.cpp, media engine or shader compiler.
   add_executable(deckboy-numeric-params-check tools/numeric_params_check.cpp native/core/utils.cpp)
   add_dependencies(deckboy-numeric-params-check deckboy_generate_version)
