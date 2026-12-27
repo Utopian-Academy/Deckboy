@@ -1450,21 +1450,26 @@
       nextTimeProbe_ = now + (clockSamples_.size() < 8 ? 150 : 2000);
     }
     char buf[4096];
+    const char* closedWhy = nullptr;
     for (;;) {
       const int n = static_cast<int>(recv(followSock_, buf, sizeof(buf), 0));
       if (n > 0) { followBuffer_.append(buf, static_cast<std::size_t>(n)); continue; }
-      if (n == 0) { loseDesk("The desk closed the connection"); return; }
-      if (!wouldBlock()) { loseDesk("Lost the connection to the desk"); return; }
+      if (n == 0) {
+        closedWhy = "The desk closed the connection";
+        break;
+      }
+      if (!wouldBlock()) {
+        closedWhy = "Lost the connection to the desk";
+        break;
+      }
       break;
     }
-    std::size_t eol;
-    while ((eol = followBuffer_.find('\n')) != std::string::npos) {
-      std::string line = followBuffer_.substr(0, eol);
-      followBuffer_.erase(0, eol + 1);
-      if (!line.empty() && line.back() == '\r') line.pop_back();
-      takeFollowLine(line);
-      if (followSock_ == kInvalidSocket) return;
-    }
+    if (!deckboy::core::follow::finishRead(followBuffer_, closedWhy,
+        [this](const std::string& line) {
+          takeFollowLine(line);
+          return followSock_ != kInvalidSocket;
+        },
+        [this](const char* why) { loseDesk(why); })) return;
     if (followBuffer_.size() > 65536) { loseDesk("The desk sent too much"); return; }
     // Read the clock again: a line just taken set lastHeard_ after `now`
     // was read, and `now - lastHeard_` would wrap to a huge number -- which

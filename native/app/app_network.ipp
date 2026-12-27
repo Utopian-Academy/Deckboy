@@ -7919,6 +7919,7 @@ bool looksLikeHttpRequestLine(const std::string& line) {
       deskFollowNextProbe_ = now + (deskFollowClock_.size() < 8 ? 150 : 2000);
     }
     char buf[8192];
+    const char* closedWhy = nullptr;
     for (;;) {
       const int n = static_cast<int>(recv(deskFollowSock_, buf, sizeof(buf), 0));
       if (n > 0) {
@@ -7926,18 +7927,22 @@ bool looksLikeHttpRequestLine(const std::string& line) {
         if (deskFollowIn_.size() > 262144) { loseLeader("The leading desk sent too much"); return; }
         continue;
       }
-      if (n == 0) { loseLeader("The leading desk closed the connection"); return; }
-      if (!deskFollowWouldBlock()) { loseLeader("Lost the connection to the leading desk"); return; }
+      if (n == 0) {
+        closedWhy = "The leading desk closed the connection";
+        break;
+      }
+      if (!deskFollowWouldBlock()) {
+        closedWhy = "Lost the connection to the leading desk";
+        break;
+      }
       break;
     }
-    std::size_t eol;
-    while ((eol = deskFollowIn_.find('\n')) != std::string::npos) {
-      std::string line = deskFollowIn_.substr(0, eol);
-      deskFollowIn_.erase(0, eol + 1);
-      if (!line.empty() && line.back() == '\r') line.pop_back();
-      takeDeskFollowLine(line);
-      if (deskFollowSock_ == kInvalidSocket) return;
-    }
+    if (!deckboy::core::follow::finishRead(deskFollowIn_, closedWhy,
+        [this](const std::string& line) {
+          takeDeskFollowLine(line);
+          return deskFollowSock_ != kInvalidSocket;
+        },
+        [this](const char* why) { loseLeader(why); })) return;
     // THE HEARTBEAT: the leader writes four times a second. Read the clock
     // again: a line just taken set the heard time after `now`.
     const Uint64 after = SDL_GetTicks();

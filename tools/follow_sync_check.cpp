@@ -33,6 +33,48 @@ int main() {
     check(key != carriedMediaKey("10.0.0.2:5050", "C:\\show A\\intro.mp4"),
           "same source path on different desks has separate keys");
     check(carriedMediaKey("abc", "d") != carriedMediaKey("ab", "cd"), "desk and path fields have a stable boundary");
+    // The phone must consume the desk's complete deliberate goodbye even
+    // when recv() observes both the bytes and the EOF on this one poll.
+    using deckboy::core::follow::finishRead;
+    std::string queued = "SYNC cue=c7 at=5\nSYNC END the leading desk closed\r\n";
+    bool armed = true, live = false;
+    int lines = 0, closes = 0;
+    auto onLine = [&](const std::string& line) {
+      ++lines;
+      if (line.rfind("SYNC END", 0) == 0) armed = false;
+      return true;
+    };
+    auto onClose = [&](const char*) {
+      ++closes;
+      live = armed;
+      armed = false;
+    };
+    check(!finishRead(queued, "EOF", onLine, onClose) &&
+          lines == 2 && closes == 1 && !armed && !live && queued.empty(),
+          "complete deliberate END before EOF: disarm, do not take over");
+    queued.clear();
+    armed = true;
+    check(!finishRead(queued, "EOF", onLine, onClose) && live && closes == 2,
+          "an abrupt EOF without END still takes over");
+    queued = "SYNC END the desk closed";
+    armed = true;
+    check(!finishRead(queued, "EOF", onLine, onClose) && live && closes == 3 &&
+          lines == 2, "a partial END is not a deliberate stop");
+    queued = "SYNC E";
+    armed = true;
+    check(finishRead(queued, nullptr, onLine, onClose) && armed && lines == 2,
+          "a split line is retained across would-block");
+    queued += "ND the desk closed\n";
+    check(!finishRead(queued, "connection reset", onLine, onClose) &&
+          !live && !armed && lines == 3 && closes == 4,
+          "split complete END before a read error is still processed first");
+    queued = "ERR FOLLOW: no\nSYNC END later\n";
+    int handlerCloses = 0;
+    check(!finishRead(queued, "EOF", [&](const std::string&) {
+            ++handlerCloses;
+            return false;
+          }, onClose) && handlerCloses == 1 && closes == 4,
+          "a handler-closed socket neither dispatches further lines nor closes twice");
     SyncLine s;
     check(parseSyncLine("SYNC deck=1 cue=c7 num=3 state=playing pos=12.5 at=987654321 speed=1.5 "
                         "trans=dissolve/0.8 name=\"Walk in, take 2\" file=\"a b.mp4\"", s),

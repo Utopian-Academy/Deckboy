@@ -70,6 +70,7 @@
 #include "render/layer_style_draw.hpp"
 #include "core/face.hpp"
 #include "core/show_control.hpp"
+#include "core/follow_sync.hpp"
 #include "core/operator_lock.hpp"
 #include "core/display_identity.hpp"
 #include "core/incident_trail.hpp"
