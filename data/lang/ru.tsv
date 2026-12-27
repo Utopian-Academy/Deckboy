@@ -6532,6 +6532,12 @@ the tracker source fills its output's shape	источник трекера за
 the tracker source is 9:16, as PoopTracker's video	источник трекера 9:16, как видео PoopTracker
 there is no {1}xx effect here	здесь нет эффекта {1}xx
 the demo song is not in this download	демо-песни нет в этой загрузке
+{1} crashed: the song plays on without it	{1} аварийно завершился: песня играет дальше без него
+{1} is too slow here: the song plays on without it	{1} здесь слишком медленный: песня играет дальше без него
+this build has no plugin host	в этой сборке нет хоста плагинов
+at most 16 characters	не более 16 символов
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: цепочка полная (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: не удалось загрузить этот плагин
 Colours	Цвета
 Objects	Объекты
 Picture on	Картинка на
@@ -6545,3 +6551,7 @@ your colours	ваши цвета
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Набор цветов: клуб, лёд, закат, кислота, моно, конфета или ваши, выбранные по одному ниже
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Что пролетает мимо: всё, фигуры, огни, игрушки или только ваша картинка, логотип и модели
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Где видна ваша картинка: на своих панелях, а также на экранах кубов, стёклах фонарей и лентах
+effect stack full (6)	стек эффектов заполнен (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: у него нет своего клипа
+that plugin is an effect: add it to a channel	этот плагин — эффект: добавьте его на канал
+to slide, the first and the last row need the same effect	для плавного перехода в первой и последней строке нужен один и тот же эффект

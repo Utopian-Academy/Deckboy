@@ -6424,6 +6424,12 @@ the tracker source is 9:16, as PoopTracker's video	he 9:16 ke kumu tracker, e li
 there is no {1}xx effect here	ʻaʻohe hopena {1}xx ma ʻaneʻi
 Tracker (the music tracker's song)	Tracker (ke mele o ka tracker)
 the demo song is not in this download	ʻaʻole i loko o kēia hoʻoiho ke mele hōʻike
+{1} crashed: the song plays on without it	Ua hāʻule ʻo {1}: hoʻomau ke mele me ka loaʻa ʻole ona
+{1} is too slow here: the song plays on without it	Lohi loa ʻo {1} ma ʻaneʻi: hoʻomau ke mele me ka loaʻa ʻole ona
+this build has no plugin host	ʻaʻohe hale polokalamu hoʻohui o kēia kūkulu
+at most 16 characters	16 hua ka nui loa
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: piha ke kaulahao (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: ʻaʻole hiki ke hoʻouka i kēlā plugin
 Colours	Nā waihoʻoluʻu
 Objects	Nā mea
 Picture on	Kiʻi ma
@@ -6437,3 +6443,7 @@ your colours	kou mau waihoʻoluʻu
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Ka hui waihoʻoluʻu: kalapu, hau, napoʻo ʻana o ka lā, ʻakika, kahi kala, kanakē, a i ʻole kou, i koho ʻia pākahi ma lalo
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Nā mea e lele ana ma mua: nā mea a pau, nā kinona, nā kukui, nā mea pāʻani, a i ʻole kou kiʻi, hōʻailona a me nā kumu hoʻohālike wale nō
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Ma hea e ʻike ʻia ai kou kiʻi: ma kona mau papa ponoʻī, a laila ma nā pākū o nā pahu, nā aniani o nā ipukukui a me nā lipine pū
+effect stack full (6)	piha ka hōʻuluʻulu hopena (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: ʻaʻohe ona kiʻiʻoniʻoni ponoʻī
+that plugin is an effect: add it to a channel	he hopena kēlā pākuʻi: hoʻohui iā ia i kekahi kahawai
+to slide, the first and the last row need the same effect	no ka paheʻe ʻana, pono e like ka hopena o ka lālani mua a me ka lālani hope
