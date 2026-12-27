@@ -7012,3 +7012,49 @@ Wavelength	Wellenlänge
 Art-Net Pixels	Art-Net-Pixel
 Invalid Art-Net pixel mapping	Ungültige Art-Net-Pixelzuordnung
 shader: reopen the show after restoring its shader file	shader: Show nach Wiederherstellung der Shader-Datei erneut öffnen
+motion mosh GPU	Bewegungs-Mosh GPU
+GPU required	GPU erforderlich
+Blend vector warp from along-motion to perpendicular	Vektorverzerrung von der Bewegungsrichtung zur Senkrechten überblenden
+Chromatic Slip	Chromatisches Gleiten
+Confidence Fracture	Konfidenzbruch
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON oder OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: ON/OFF oder eine Oszillatoreigenschaft mit Wert erwartet
+FX MOSHLFO: expected a finite number	FX MOSHLFO: endliche Zahl erwartet
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: Effektnummer und STRENGTH oder SHAPE erwartet
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: nur Flow Mosh hat einen Bewegungsoperator
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP Stärke Form (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: Effektnummer erwartet
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: nur Flow Mosh hat einen Bewegungsoperator
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: verwenden Sie LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	Oszillator für die Operatorform
+Operator strength oscillator	Oszillator für die Operatorstärke
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	Optionaler Live-Vektoroperator. Referenz nutzt den ursprünglichen Shader. Bruch nutzt das Residuum als indirekten Indikator; Gleiten variiert die Vektorrichtung der einzelnen Kanäle. Nicht unterstützte Grafikkarten behalten den ursprünglichen Shader.
+Reference	Referenz
+Residual sensitivity, not measured optical-flow confidence	Residuenempfindlichkeit, keine gemessene Konfidenz des optischen Flusses
+Strength of the optional operator; 0 is the original shader	Stärke des optionalen Operators; 0 behält den ursprünglichen Shader bei
+operator	Vektoroperator
+Operator shape	Operatorform
+Operator strength	Operatorstärke
+Separates colour channels across motion.	Trennt Farbkanäle quer zur Bewegung.
+Darkens the retained image over time.	Dunkelt das gehaltene Bild mit der Zeit ab.
+Suppresses low-luminance areas.	Unterdrückt Bereiche mit geringer Leuchtdichte.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	Spektralprisma — zwei Stereo-Phosphorringe mit einem dezenten Kalibrierraster. Hört auf den aktiven Eingang von Deckboy, sonst auf die fokussierte laufende Wiedergabeliste.
+record audio pipe connection failed	Verbindung zur Audio-Pipe der Aufnahme fehlgeschlagen
+record audio pipe connection timed out	Zeitüberschreitung beim Verbinden der Audio-Pipe der Aufnahme
+record audio pipe startup backlog exceeded	Anlaufpuffer der Audio-Pipe der Aufnahme überschritten
+LUMINANCE MATTE	LUMINANZMASKE
+Luminance matte	Luminanzmaske
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <lokale Datei>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	Helle Pixel zuerst aufdecken
+Softness in normalized luminance, 0 is hard	Weichheit der normierten Luminanz, 0 ist hart
+Stretch, fit with transparent-black bars, or fill with a centred crop	Strecken, mit transparent-schwarzen Balken einpassen oder durch mittigen Zuschnitt füllen
+cue paste: matte asset unavailable in this show	Cue einfügen: Maskenressource in dieser Show nicht verfügbar
+matte asset budget exceeded	Budget für Maskenressourcen überschritten
+matte asset memory budget exceeded	Speicherbudget für Maskenressourcen überschritten
+matte feather: 0..0.5	Maskenweichheit: 0..0.5
+matte file path cannot be resolved	Maskendateipfad kann nicht aufgelöst werden
+matte invert: ON or OFF	Maske invertieren: ON oder OFF
+matte layout: FIT, FILL or STRETCH	Maskenlayout: FIT, FILL oder STRETCH
+matte: select an incoming cue first	Maske: zuerst den eingehenden Cue auswählen
+select an incoming cue first	Zuerst den eingehenden Cue auswählen
+unknown MATTE command	Unbekannter MATTE-Befehl

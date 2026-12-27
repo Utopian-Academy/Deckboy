@@ -7049,3 +7049,49 @@ Thickness	Độ dày
 Wavelength	Bước sóng
 Art-Net Pixels	Điểm ảnh Art-Net
 Invalid Art-Net pixel mapping	Ánh xạ điểm ảnh Art-Net không hợp lệ
+motion mosh GPU	lỗi chuyển động GPU
+GPU required	cần GPU
+Blend vector warp from along-motion to perpendicular	Trộn biến dạng vectơ từ hướng chuyển động sang hướng vuông góc
+Chromatic Slip	Trượt sắc độ
+Confidence Fracture	Đứt gãy độ tin cậy
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON hoặc OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: cần ON/OFF hoặc một thuộc tính bộ dao động và giá trị của nó
+FX MOSHLFO: expected a finite number	FX MOSHLFO: cần một số hữu hạn
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: cần số hiệu ứng và STRENGTH hoặc SHAPE
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: chỉ Flow Mosh có toán tử chuyển động
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP cường độ hình dạng (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: cần số hiệu ứng
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: chỉ Flow Mosh có toán tử chuyển động
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: dùng LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	Bộ dao động hình dạng toán tử
+Operator strength oscillator	Bộ dao động cường độ toán tử
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	Toán tử vectơ trực tiếp tùy chọn. Tham chiếu dùng trình tô bóng gốc. Đứt gãy dùng sai số dư làm chỉ báo gián tiếp; Trượt thay đổi hướng vectơ của từng kênh. Card đồ họa không được hỗ trợ giữ nguyên trình tô bóng gốc.
+Reference	Tham chiếu
+Residual sensitivity, not measured optical-flow confidence	Độ nhạy với sai số dư, không phải độ tin cậy đo được của luồng quang học
+Strength of the optional operator; 0 is the original shader	Cường độ toán tử tùy chọn; 0 giữ nguyên trình tô bóng gốc
+operator	toán tử
+Operator shape	Hình dạng toán tử
+Operator strength	Cường độ toán tử
+Separates colour channels across motion.	Tách các kênh màu theo hướng ngang với chuyển động.
+Darkens the retained image over time.	Làm tối hình ảnh được giữ lại theo thời gian.
+Suppresses low-luminance areas.	Giảm các vùng có độ chói thấp.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	Lăng kính phổ — hai vòng huỳnh quang stereo với lưới hiệu chuẩn nhẹ. Nghe đầu vào đang hoạt động của Deckboy, nếu không thì nghe danh sách đang phát được lấy nét.
+record audio pipe connection failed	Kết nối đường ống âm thanh ghi hình thất bại
+record audio pipe connection timed out	Kết nối đường ống âm thanh ghi hình hết thời gian chờ
+record audio pipe startup backlog exceeded	Hàng đợi khởi động của đường ống âm thanh ghi hình vượt giới hạn
+LUMINANCE MATTE	MATTE ĐỘ CHÓI
+Luminance matte	Matte độ chói
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <tệp cục bộ>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	Hiện các điểm ảnh sáng trước
+Softness in normalized luminance, 0 is hard	Độ mềm theo độ chói chuẩn hóa; 0 cho cạnh sắc
+Stretch, fit with transparent-black bars, or fill with a centred crop	Kéo giãn, vừa khung với các dải đen trong suốt hoặc lấp đầy bằng cách cắt ảnh ở giữa
+cue paste: matte asset unavailable in this show	dán cue: tài nguyên matte không có trong show này
+matte asset budget exceeded	vượt giới hạn tài nguyên matte
+matte asset memory budget exceeded	vượt giới hạn bộ nhớ của tài nguyên matte
+matte feather: 0..0.5	làm mềm matte: 0..0.5
+matte file path cannot be resolved	không thể xác định đường dẫn tệp matte
+matte invert: ON or OFF	đảo matte: ON hoặc OFF
+matte layout: FIT, FILL or STRETCH	bố cục matte: FIT, FILL hoặc STRETCH
+matte: select an incoming cue first	matte: chọn cue sắp phát trước
+select an incoming cue first	chọn cue sắp phát trước
+unknown MATTE command	lệnh MATTE không xác định

@@ -7067,3 +7067,49 @@ Thickness	Дебелина
 Wavelength	Дължина на вълната
 Art-Net Pixels	Пиксели Art-Net
 Invalid Art-Net pixel mapping	Невалидно съпоставяне на пиксели Art-Net
+motion mosh GPU	срив на движението GPU
+GPU required	изисква GPU
+Blend vector warp from along-motion to perpendicular	Смесване на векторната деформация от посоката на движението към перпендикулярната посока
+Chromatic Slip	Цветово приплъзване
+Confidence Fracture	Разлом на достоверността
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON или OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: очаква се ON/OFF или свойство на осцилатора и неговата стойност
+FX MOSHLFO: expected a finite number	FX MOSHLFO: очаква се крайно число
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: очаква се номер на ефект и STRENGTH или SHAPE
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: само Flow Mosh има оператор за движение
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP сила форма (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: очаква се номер на ефект
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: само Flow Mosh има оператор за движение
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: използвайте LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	Осцилатор за формата на оператора
+Operator strength oscillator	Осцилатор за силата на оператора
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	Незадължителен векторен оператор в реално време. Еталонът използва оригиналния шейдър. Разломът използва остатъчната грешка като косвен показател; Приплъзването променя посоката на векторите за всеки канал. Неподдържаните карти запазват оригиналния шейдър.
+Reference	Еталон
+Residual sensitivity, not measured optical-flow confidence	Чувствителност към остатъчната грешка, а не измерена достоверност на оптичния поток
+Strength of the optional operator; 0 is the original shader	Сила на незадължителния оператор; 0 запазва оригиналния шейдър
+operator	оператор
+Operator shape	Форма на оператора
+Operator strength	Сила на оператора
+Separates colour channels across motion.	Разделя цветовите канали напречно на движението.
+Darkens the retained image over time.	Постепенно затъмнява запазеното изображение.
+Suppresses low-luminance areas.	Потиска областите с ниска яркост.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	Спектрален призматичен ефект — два стерео пръстена от фосфор с дискретна калибровъчна решетка. Следи активния вход на Deckboy или, ако няма такъв, фокусирания възпроизвеждан плейлист.
+record audio pipe connection failed	Връзката с аудиоканала за запис се провали
+record audio pipe connection timed out	Времето за свързване на аудиоканала за запис изтече
+record audio pipe startup backlog exceeded	Опашката при стартиране на аудиоканала за запис надхвърли лимита
+LUMINANCE MATTE	МАСКА ПО ЯРКОСТ
+Luminance matte	Маска по яркост
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <локален файл>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	Първо разкрий светлите пиксели
+Softness in normalized luminance, 0 is hard	Мекота по нормализирана яркост; 0 означава рязък ръб
+Stretch, fit with transparent-black bars, or fill with a centred crop	Разтягане, побиране с прозрачни черни ленти или запълване с центрирано изрязване
+cue paste: matte asset unavailable in this show	Поставяне на сигнал: ресурсът за маската не е наличен в това шоу
+matte asset budget exceeded	Надхвърлен е лимитът за ресурси на маската
+matte asset memory budget exceeded	Надхвърлен е лимитът на паметта за ресурси на маската
+matte feather: 0..0.5	Мекота на маската: 0..0.5
+matte file path cannot be resolved	Пътят до файла на маската не може да бъде определен
+matte invert: ON or OFF	Обръщане на маската: ON или OFF
+matte layout: FIT, FILL or STRETCH	Оформление на маската: FIT, FILL или STRETCH
+matte: select an incoming cue first	Маска: първо избери входящ сигнал
+select an incoming cue first	Първо избери входящ сигнал
+unknown MATTE command	Неизвестна команда MATTE

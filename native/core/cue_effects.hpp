@@ -38,6 +38,7 @@
 #include <cstdint>
 #include <climits>
 #include <cstring>
+#include <cstdio>
 #include <functional>
 #include <string>
 #include <condition_variable>
@@ -184,6 +185,8 @@ enum class CueEffectKind : int {
   // angle, over and over or once from the take, lighting only what is there:
   // on a title it runs along the letters and leaves the clear parts clear.
   LightSweep,
+  // GPU-only motion-driven feedback; old MotionMosh is untouched.
+  FlowMosh,
   Count,
 };
 
@@ -226,6 +229,7 @@ inline const char* cueEffectLabel(CueEffectKind kind) {
     case CueEffectKind::Relight:        return "relight";
     case CueEffectKind::DepthSplit:     return "depth split";
     case CueEffectKind::MotionMosh:     return "motion mosh";
+    case CueEffectKind::FlowMosh:      return "motion mosh GPU";
     case CueEffectKind::Databend:       return "databend";
     case CueEffectKind::Audioprint:     return "audioprint";
     case CueEffectKind::TimeCube:       return "time cube";
@@ -295,6 +299,7 @@ inline const char* cueEffectToken(CueEffectKind kind) {
     case CueEffectKind::Relight:        return "relight";
     case CueEffectKind::DepthSplit:     return "depth_split";
     case CueEffectKind::MotionMosh:     return "motion_mosh";
+    case CueEffectKind::FlowMosh:      return "flow_mosh";
     case CueEffectKind::Databend:       return "databend";
     case CueEffectKind::Audioprint:     return "audioprint";
     case CueEffectKind::TimeCube:       return "time_cube";
@@ -368,6 +373,7 @@ inline bool cueEffectKindAnimates(CueEffectKind kind) {
     // between calls, so it keeps evolving on a still cue — which is most of
     // the point: a held frame smears into itself rather than sitting there.
     case CueEffectKind::MotionMosh:
+    case CueEffectKind::FlowMosh:
     // Databend re-bends every frame from the frame index, so a held still
     // keeps moving; audioprint follows the sound, which moves whatever the
     // picture is doing.
@@ -492,7 +498,7 @@ inline bool cueEffectParamIsTurn(CueEffectKind kind, int which) {
 inline const char* cueEffectParamLabel(CueEffectKind kind, int which) {
   // The fifth and sixth sliders exist only where an effect names them; the
   // chains below were written for four and some end in a catch-all.
-  if (which >= 4 && kind != CueEffectKind::Chladni) return nullptr;
+  if (which >= 4 && kind != CueEffectKind::Chladni && kind != CueEffectKind::FlowMosh) return nullptr;
   switch (kind) {
     case CueEffectKind::Invert:
       return which == 0 ? "pivot" : which == 1 ? "channel spread" : nullptr;
@@ -647,6 +653,10 @@ inline const char* cueEffectParamLabel(CueEffectKind kind, int which) {
     case CueEffectKind::MotionMosh:
       return which == 0 ? "hold" : which == 1 ? "block size"
            : which == 2 ? "refresh" : nullptr;
+    case CueEffectKind::FlowMosh:
+      return which == 0 ? "hold" : which == 1 ? "block size"
+           : which == 2 ? "refresh" : which == 3 ? "colour drift"
+           : which == 4 ? "falloff" : which == 5 ? "threshold" : nullptr;
     case CueEffectKind::Databend:
       return which == 0 ? "smear" : which == 1 ? "feedback"
            : which == 2 ? "tone" : which == 3 ? "fold" : nullptr;
@@ -1171,6 +1181,30 @@ inline CueEffectKind cueEffectFromToken(const std::string& token) {
 
 namespace deckboy::effects {
 
+// Optional live Flow Mosh kernel; independent of the six legacy knobs.
+enum class FlowMoshOperatorMode : int { Reference = 0, ConfidenceFracture = 1, ChromaticSlip = 2 };
+struct FlowMoshOperator {
+  FlowMoshOperatorMode mode = FlowMoshOperatorMode::Reference;
+  float strength = 0.0f, shape = 0.5f;
+  ParamLfo strengthLfo, shapeLfo;
+  bool operator==(const FlowMoshOperator&) const = default;
+};
+inline bool flowMoshOperatorActive(FlowMoshOperatorMode mode) noexcept {
+  return mode == FlowMoshOperatorMode::ConfidenceFracture || mode == FlowMoshOperatorMode::ChromaticSlip;
+}
+struct FlowMoshOperatorDispatch {
+  int mode = 0;
+  float strength = 0.0f, shape = 0.5f;
+  bool unsupported = false;
+};
+inline FlowMoshOperatorDispatch selectFlowMoshOperator(const FlowMoshOperator& op,
+                                                      bool available, float amount) noexcept {
+  if (!flowMoshOperatorActive(op.mode) || !std::isfinite(amount) || amount <= 0.0f ||
+      !std::isfinite(op.strength) || op.strength <= 0.0f || !std::isfinite(op.shape)) return {};
+  if (!available) return {0, 0.0f, 0.5f, true};
+  return {static_cast<int>(op.mode), std::clamp(op.strength, 0.0f, 1.0f), std::clamp(op.shape, 0.0f, 1.0f), false};
+}
+
 struct CueEffect {
   CueEffectKind kind = CueEffectKind::None;
   float amount = 1.0f;    // 0 = inactive; every effect is skipped entirely at 0
@@ -1218,6 +1252,7 @@ struct CueEffect {
   // are paramE and paramF: added after the amount, which keeps index 4 where
   // every saved show put it (cueEffectLfoIndex).
   ParamLfo lfo[7];
+  FlowMoshOperator flowMoshOperator;
   bool operator==(const CueEffect&) const = default;
 };
 
@@ -1311,6 +1346,12 @@ inline const char* cueEffectChoiceTip(CueEffectKind kind, int which) {
 inline void applyCueEffectArrivalDefaults(CueEffect& fx) {
   fx.paramA = 0.5f;
   switch (fx.kind) {
+    case CueEffectKind::FlowMosh:
+      // Distinct opt-in effect, never reinterprets an older MotionMosh cue.
+      // Leave the caller's explicit amount intact.
+      fx.paramA = 0.96f; fx.paramB = 0.3f; fx.paramC = 0.035f;
+      fx.paramD = 0.55f; fx.paramE = 0.08f; fx.paramF = 0.0f;
+      break;
     case CueEffectKind::Melt:
       // Liquid first (James 2026-11-14, a melt plugin's promo as THE reference).
       fx.choiceB = 2;
@@ -1403,6 +1444,12 @@ inline const char* cueEffectParamLabelFor(const CueEffect& fx, int which) {
 }
 
 inline const char* cueEffectParamTipFor(const CueEffect& fx, int which) {
+  if (fx.kind == CueEffectKind::FlowMosh) {
+    if (which >= 0 && which <= 2) return cueEffectParamTip(CueEffectKind::MotionMosh, which);
+    if (which == 3) return "Separates colour channels across motion.";
+    if (which == 4) return "Darkens the retained image over time.";
+    if (which == 5) return "Suppresses low-luminance areas.";
+  }
   if (fx.kind == CueEffectKind::Melt && fx.choiceB == 2) {
     switch (which) {
       case 0: return "How fast the picture sags. At the left it barely moves.";
@@ -6132,6 +6179,16 @@ inline void applyCueEffectStack(std::vector<std::uint8_t>& pixels,
         break;
       }
 
+      case CueEffectKind::FlowMosh: {
+        // No CPU emulation or forced readback. On unsupported/mixed chains
+        // the dry picture is safer than a blackout; invalidate the feedback
+        // owner so a subsequent admitted GPU chain starts clean.
+        if (state) state->clear();
+        static std::atomic<bool> warned{false};
+        if (!warned.exchange(true))
+          std::fputs("flow_mosh: GPU-only effect not applied on processor path\n", stderr);
+        break;
+      }
       case CueEffectKind::MotionMosh: {
         // Datamosh as an EFFECT rather than as a codec trick.
         //
@@ -7804,6 +7861,8 @@ inline bool cueEffectStackAnimates(const std::vector<CueEffect>& stack) {
 inline bool cueEffectStackHasLfo(const std::vector<CueEffect>& stack) {
   for (const CueEffect& fx : stack) {
     if (fx.bypassed) continue;
+    if (fx.kind == CueEffectKind::FlowMosh && flowMoshOperatorActive(fx.flowMoshOperator.mode) &&
+        (fx.flowMoshOperator.strengthLfo.on || fx.flowMoshOperator.shapeLfo.on)) return true;
     for (const ParamLfo& lfo : fx.lfo) {
       if (lfo.on) return true;
     }
@@ -7831,6 +7890,11 @@ inline bool modulateCueEffectStack(const std::vector<CueEffect>& stack,
   out = stack;
   for (CueEffect& fx : out) {
     if (fx.bypassed) continue;
+    if (fx.kind == CueEffectKind::FlowMosh && flowMoshOperatorActive(fx.flowMoshOperator.mode)) {
+      auto& op = fx.flowMoshOperator;
+      op.strength = lfoApply(op.strengthLfo, op.strength, seconds, beats01, audio01);
+      op.shape = lfoApply(op.shapeLfo, op.shape, seconds, beats01, audio01);
+    }
     // In LFO order: A-D, the amount, then E and F.
     float* slots[7] = {&fx.paramA, &fx.paramB, &fx.paramC, &fx.paramD, &fx.amount, &fx.paramE, &fx.paramF};
     for (int i = 0; i < 7; ++i) {
@@ -7855,6 +7919,13 @@ inline bool cueEffectStackDrawsWithAudio(const std::vector<CueEffect>& stack) {
       return true;
     }
   }
+  return false;
+}
+
+inline bool cueEffectStackRequiresGpu(const std::vector<CueEffect>& stack) {
+  for (const auto& fx : stack)
+    if (fx.kind == CueEffectKind::FlowMosh && !fx.bypassed &&
+        (fx.amount > 0.0005f || fx.lfo[4].on)) return true;
   return false;
 }
 

@@ -7060,3 +7060,49 @@ Thickness	Þykkt
 Wavelength	Bylgjulengd
 Art-Net Pixels	Art-Net mynddílar
 Invalid Art-Net pixel mapping	Ógild vörpun Art-Net mynddíla
+motion mosh GPU	hreyfisull GPU
+GPU required	GPU nauðsynlegur
+Blend vector warp from along-motion to perpendicular	Blanda viguraflögun frá hreyfistefnu yfir í hornrétta stefnu
+Chromatic Slip	Litaskrið
+Confidence Fracture	Áreiðanleikabrot
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON eða OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: búist við ON/OFF eða einum eiginleika sveiflugjafa og gildi hans
+FX MOSHLFO: expected a finite number	FX MOSHLFO: búist við endanlegri tölu
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: búist við brellunúmeri og STRENGTH eða SHAPE
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: aðeins Flow Mosh hefur hreyfivirkja
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP styrkur lögun (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: búist við brellunúmeri
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: aðeins Flow Mosh hefur hreyfivirkja
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: notaðu LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	Sveiflugjafi fyrir lögun virkjans
+Operator strength oscillator	Sveiflugjafi fyrir styrk virkjans
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	Valfrjáls vigurvirki í rauntíma. Viðmið notar upphaflega skygginn. Brot notar leifarskekkju sem óbeinan mælikvarða; Skrið breytir vigurstefnu hvers litarásar. Óstudd skjákort halda upphaflega skygginum.
+Reference	Viðmið
+Residual sensitivity, not measured optical-flow confidence	Næmi fyrir leifarskekkju, ekki mælt áreiðanleikamat ljósflæðis
+Strength of the optional operator; 0 is the original shader	Styrkur valfrjálsa virkjans; 0 heldur upphaflega skygginum
+operator	virki
+Operator shape	Lögun virkjans
+Operator strength	Styrkur virkjans
+Separates colour channels across motion.	Skilur litrásir að þvert á hreyfingu.
+Darkens the retained image over time.	Dekkir myndina sem er haldið eftir með tímanum.
+Suppresses low-luminance areas.	Deyfir svæði með lítinn ljóma.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	Litrófsprisma — tveir stereóhringir úr fosfór með látlausu kvörðunarneti. Hlustar á virkt inntak Deckboy, annars spilunarlistann í fókus sem er í spilun.
+record audio pipe connection failed	Tenging hljóðpípu upptöku mistókst
+record audio pipe connection timed out	Tenging hljóðpípu upptöku rann út á tíma
+record audio pipe startup backlog exceeded	Upphafsbiðröð hljóðpípu upptöku fór yfir mörk
+LUMINANCE MATTE	BIRTUSTIGSGRÍMA
+Luminance matte	Birtustigsgríma
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <staðbundin skrá>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	Sýna ljósa mynddíla fyrst
+Softness in normalized luminance, 0 is hard	Mýkt í stöðluðu birtustigi, 0 gefur harða brún
+Stretch, fit with transparent-black bars, or fill with a centred crop	Teygja, laga að með gegnsæjum svörtum röndum eða fylla með miðjuðum skurði
+cue paste: matte asset unavailable in this show	Líma cue: grímueignin er ekki tiltæk í þessari sýningu
+matte asset budget exceeded	Hámark grímueigna farið yfir
+matte asset memory budget exceeded	Minnishámark grímueigna farið yfir
+matte feather: 0..0.5	Mýkt grímu: 0..0.5
+matte file path cannot be resolved	Ekki hægt að leysa slóð grímuskrár
+matte invert: ON or OFF	Snúa grímu við: ON eða OFF
+matte layout: FIT, FILL or STRETCH	Útlit grímu: FIT, FILL eða STRETCH
+matte: select an incoming cue first	Gríma: veldu fyrst aðkomandi cue
+select an incoming cue first	Veldu fyrst aðkomandi cue
+unknown MATTE command	Óþekkt MATTE-skipun

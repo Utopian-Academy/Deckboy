@@ -7062,3 +7062,49 @@ Thickness	Tiughad
 Wavelength	Fad tuinne
 Art-Net Pixels	Piogsailean Art-Net
 Invalid Art-Net pixel mapping	Mapadh piogsailean Art-Net mì-dhligheach
+motion mosh GPU	truailleadh gluasaid GPU
+GPU required	tha GPU a dhìth
+Blend vector warp from along-motion to perpendicular	Measgaich saobhadh nam vectaran bho thaobh na gluasaid gu taobh ceart-cheàrnach
+Chromatic Slip	Sleamhnachadh dathach
+Confidence Fracture	Briseadh earbsachd
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON no OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: bha dùil ri ON/OFF no ri feart an osgadair agus a luach
+FX MOSHLFO: expected a finite number	FX MOSHLFO: bha dùil ri àireamh chrìochnaichte
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: bha dùil ri àireamh na buaidhe agus STRENGTH no SHAPE
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: chan eil obraiche gluasaid ach aig Flow Mosh
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP neart cumadh (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: bha dùil ri àireamh buaidhe
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: chan eil obraiche gluasaid ach aig Flow Mosh
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: cleachd LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	Osgadair cumadh an obraiche
+Operator strength oscillator	Osgadair neart an obraiche
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	Obraiche vectaran beò roghainneil. Cleachdaidh an t-iomradh an sgàileadair tùsail. Cleachdaidh am briseadh an còrr mar thomhas neo-dhìreach; atharraichidh an sleamhnachadh comhair vectaran gach seanail. Cumaidh cairtean nach eil taic riutha an sgàileadair tùsail.
+Reference	Iomradh
+Residual sensitivity, not measured optical-flow confidence	Mothalachd don chòrr, chan e earbsachd shruth optaigeach air a tomhas
+Strength of the optional operator; 0 is the original shader	Neart an obraiche roghainneil; cumaidh 0 an sgàileadair tùsail
+operator	obraiche
+Operator shape	Cumadh an obraiche
+Operator strength	Neart an obraiche
+Separates colour channels across motion.	Sgaraidh e seanalan nan dathan tarsainn air a’ ghluasad.
+Darkens the retained image over time.	Dorchnaichidh e an dealbh glèidhte thar ùine.
+Suppresses low-luminance areas.	Mùchaidh e raointean le soilleireachd ìosal.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	Priosam speactram — dà fhàinne stereo de phosphor le cliath chalabrachaidh shocair. Èistidh e ri ion-chur gnìomhach Deckboy, no ris an liosta-chluiche fhòcasach a tha a’ cluich.
+record audio pipe connection failed	Dh’fhàillig ceangal pìob-fuaime a’ chlàraidh
+record audio pipe connection timed out	Dh’fhalbh ùine ceangal pìob-fuaime a’ chlàraidh
+record audio pipe startup backlog exceeded	Chaidh crìoch ciudha tòiseachaidh pìob-fuaime a’ chlàraidh thairis
+LUMINANCE MATTE	MASG LUMINANCE
+Luminance matte	Masg luminance
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <faidhle ionadail>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	Nochd piogsail shoilleir an toiseach
+Softness in normalized luminance, 0 is hard	Bogachd ann an luminance àbhaisteach, tha 0 cruaidh
+Stretch, fit with transparent-black bars, or fill with a centred crop	Sìn, cuir ann le bàraichean dubha follaiseach, no lìon le bàrr gearraidh sa mheadhan
+cue paste: matte asset unavailable in this show	Cuir cue ann: chan eil maoin a’ mhasga ri fhaighinn san taisbeanadh seo
+matte asset budget exceeded	Chaidh crìoch maoin a’ mhasga thairis
+matte asset memory budget exceeded	Chaidh crìoch cuimhne maoin a’ mhasga thairis
+matte feather: 0..0.5	Bogachd a’ mhasga: 0..0.5
+matte file path cannot be resolved	Chan urrainnear slighe faidhle a’ mhasga fhuasgladh
+matte invert: ON or OFF	Tionndaidh am masg bun os cionn: ON no OFF
+matte layout: FIT, FILL or STRETCH	Cruth a’ mhasga: FIT, FILL no STRETCH
+matte: select an incoming cue first	Masg: tagh cue a tha a’ tighinn a-steach an toiseach
+select an incoming cue first	Tagh cue a tha a’ tighinn a-steach an toiseach
+unknown MATTE command	Àithne MATTE neo-aithnichte

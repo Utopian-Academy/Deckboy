@@ -4551,6 +4551,29 @@
       finishInspectorSection(afxSection, afxY);
     }
 
+    // The matte is a transition on the incoming cue, independent of cue kind.
+    if (selectedCue && (parseTransitionStyleToken(selectedCue->cueTransitionStyle.empty()
+            ? focusedDeck().transitionStyle : selectedCue->cueTransitionStyle) == TransitionStyle::Matte ||
+            !selectedCue->matteWipe.path.empty())) {
+      int y = inspectorSectionBottomMax_ + kInspectorSectionGap;
+      y = drawInspectorMessageRow(y,"LUMINANCE MATTE");
+      y = drawInspectorActionRow(y,selectedCue->matteWipe.path.empty() ? "load image or shader" : "change matte file",
+          QuickAction::MatteLoad,"Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE");
+      y = drawInspectorActionRow(y,"animated built-in",QuickAction::MatteBuiltin,"Use the built-in animated luminance field");
+      y = drawChoiceRow(y,"fit",matteLayoutName(selectedCue->matteWipe.layout),QuickAction::MatteLayout,
+            "Stretch, fit with transparent-black bars, or fill with a centred crop");
+      y = drawChoiceRow(y,"invert",selectedCue->matteWipe.invert?"on":"off",QuickAction::MatteInvert,"Reveal light pixels first");
+      char feather[24];std::snprintf(feather,sizeof(feather),"%.2f",selectedCue->matteWipe.feather);
+      drawQuickRow(y,"feather",QuickAction::MatteFeatherDec,feather,QuickAction::MatteFeatherInc,
+          QuickAction::MatteFeatherInc,false,false,"Softness in normalized luminance, 0 is hard");
+      y+=kInspectorRowStep;
+      if (!selectedCue->matteWipe.path.empty()) {
+        const bool ready=selectedCue->matteAsset&&selectedCue->matteAsset->ok();
+        y=drawInspectorStatusRow(y,"source",ready?fs::path(selectedCue->matteAsset->path).filename().string():
+            (selectedCue->matteAsset?selectedCue->matteAsset->problem:std::string("unavailable")),!ready);
+      }
+      inspectorSectionBottomMax_=y;
+    }
     // Common metadata belongs outside every per-kind branch.
     if (selectedCue) {
       int metadataY = inspectorSectionBottomMax_ + kInspectorSectionGap;

@@ -985,10 +985,17 @@ struct VideoPipeline::Impl {
     }
   }
 
+  int sourceYcbcrMatrix() const {
+    // An RGB file converted to NV12 has YCbCr samples, not an identity
+    // (GBR) matrix. Choose the same SDR matrix for the actual conversion
+    // and the output metadata; retain explicitly tagged YUV matrices.
+    return frame->colorspace == AVCOL_SPC_UNSPECIFIED || frame->colorspace == AVCOL_SPC_RGB
+      ? (frame->height <= 576 ? AVCOL_SPC_SMPTE170M : AVCOL_SPC_BT709) : frame->colorspace;
+  }
+
   SDL_Colorspace sourceColorspace() const {
     const bool sd = frame->height <= 576;
-    const int matrix = frame->colorspace == AVCOL_SPC_UNSPECIFIED
-      ? (sd ? AVCOL_SPC_SMPTE170M : AVCOL_SPC_BT709) : frame->colorspace;
+    const int matrix = sourceYcbcrMatrix();
     const int primaries = frame->color_primaries == AVCOL_PRI_UNSPECIFIED
       ? (sd ? AVCOL_PRI_SMPTE170M : AVCOL_PRI_BT709) : frame->color_primaries;
     const int transfer = frame->color_trc == AVCOL_TRC_UNSPECIFIED
@@ -1505,8 +1512,10 @@ struct VideoPipeline::Impl {
     if (!swsCtx) {
       return false;
     }
-    const int matrix = frame->colorspace == AVCOL_SPC_UNSPECIFIED
-      ? (frame->height <= 576 ? SWS_CS_ITU601 : SWS_CS_ITU709) : frame->colorspace;
+    const int matrix = params.format == FramePixelFormat::NV12
+      ? sourceYcbcrMatrix()
+      : frame->colorspace == AVCOL_SPC_UNSPECIFIED
+        ? (frame->height <= 576 ? SWS_CS_ITU601 : SWS_CS_ITU709) : frame->colorspace;
     const int* coefficients = sws_getCoefficients(matrix);
     const int fullRange = frame->color_range == AVCOL_RANGE_JPEG ? 1 : 0;
     if (sws_setColorspaceDetails(swsCtx, coefficients, fullRange, coefficients,

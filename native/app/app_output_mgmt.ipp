@@ -1038,7 +1038,7 @@
     runtime.heldGpuLookTextures.clear();
     releaseTransitionGpuWraps(runtime);
     runtime.layerGpuFxRan.clear();
-    runtime.gpuTransitionSlots.clear();
+    runtime.gpuTransitionSlots.clear(); runtime.matteSlots.clear();
 #if DECKBOY_INPROC_DECODE
     // The pixel-buffer wraps go too. They hold a Metal view of an IOSurface
     // the decoder owns; outliving this renderer is a use-after-free, and the
@@ -1150,7 +1150,7 @@
       runtime.heldGpuLookTextures.clear();
       releaseTransitionGpuWraps(runtime);
       runtime.layerGpuFxRan.clear();
-      runtime.gpuTransitionSlots.clear();   // their slots went with the GPU effects
+      runtime.gpuTransitionSlots.clear(); runtime.matteSlots.clear();   // their slots went with the GPU effects
       releaseEgressGpuOn(runtime.outputRenderer);   // recordings reading this one's composite
       SDL_DestroyRenderer(runtime.outputRenderer);
       runtime.outputRenderer = nullptr;

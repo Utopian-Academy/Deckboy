@@ -12,7 +12,7 @@ inline int destination(const SlotMap& slots, int key) {
 }
 inline void addOwner(SlotMap& slots,int old,int next,int tail,int transition) {
   slots[old]=next;
-  for (int offset : {tail,transition,tail+transition})
+  for (int offset : {tail,transition,tail+transition,2*transition,4*transition})
     slots[old+offset] = next<0 ? -1 : next+offset;
 }
 inline SlotMap deckPermutation(const std::vector<int>& oldToNew,int maxDecks,int laneBase,int laneCount,int tail,int transition) {
@@ -90,6 +90,7 @@ void remapOutput(Runtime& r,const SlotMap& slots,DestroyTexture texture,DestroyB
   remap(r.layerGpuLooks,slots);
   remap(r.layerGpuFxRan,slots);
   remap(r.gpuTransitionSlots,slots);
+  if constexpr(requires {r.matteSlots;}) remap(r.matteSlots,slots);
   remap(r.streamAudioReadSamplesByDeck,slots);
   remap(r.ndiAudioReadSamplesByDeck,slots);
   remap(r.deckLinkAudioReadSamplesByDeck,slots);

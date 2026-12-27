@@ -6793,3 +6793,51 @@ Wavelength	Bangos ilgis
 Art-Net Pixels	Art-Net pikseliai
 Invalid Art-Net pixel mapping	Netinkamas Art-Net pikselių susiejimas
 bundle: project-relative shader export is not supported yet	paketas: šeiderių, kurių keliai santykiniai projekto atžvilgiu, eksportas dar nepalaikomas
+motion mosh GPU	judesio mosh GPU
+GPU required	reikia GPU
+Blend vector warp from along-motion to perpendicular	Maišyk vektorių deformaciją nuo judesio krypties iki statmenos krypties
+Chromatic Slip	Chromatinis poslinkis
+Confidence Fracture	Patikimumo lūžis
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON arba OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: tikėtasi ON/OFF arba osciliatoriaus savybės ir jos vertės
+FX MOSHLFO: expected a finite number	FX MOSHLFO: laukiamas baigtinis skaičius
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: tikėtasi efekto numerio ir STRENGTH arba SHAPE
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: tik Flow Mosh turi judesio operatorių
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP stiprumas forma (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: tikėtasi efekto numerio
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: tik Flow Mosh turi judesio operatorių
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: naudokite LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	Operatoriaus formos osciliatorius
+Operator strength oscillator	Operatoriaus stiprumo osciliatorius
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	Pasirenkamas tiesioginio vaizdo vektorių operatorius. Atskaita naudoja pirminį šešėliuoklį. Lūžis naudoja liekaną kaip netiesioginį rodiklį; Poslinkis keičia kiekvieno kanalo vektorių kryptį. Nepalaikančios vaizdo plokštės išlaiko pirminį šešėliuoklį.
+Reference	Atskaita
+Residual sensitivity, not measured optical-flow confidence	Jautrumas liekanai, o ne išmatuotas optinio srauto patikimumas
+Strength of the optional operator; 0 is the original shader	Pasirenkamo operatoriaus stiprumas; 0 išlaiko pirminį šešėliuoklį
+operator	operatorius
+Operator shape	Operatoriaus forma
+Operator strength	Operatoriaus stiprumas
+Separates colour channels across motion.	Atskiria spalvų kanalus skersai judėjimo.
+Darkens the retained image over time.	Laikui bėgant tamsina išlaikytą vaizdą.
+Suppresses low-luminance areas.	Slopina mažo skaisčio sritis.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	Spektrinė prizmė — du stereo fosforo žiedai su subtiliu kalibravimo tinkleliu. Klauso aktyvios Deckboy įvesties, o jei jos nėra — fokusuoto grojančio grojaraščio.
+record audio pipe connection failed	Nepavyko prijungti įrašymo garso kanalo
+record audio pipe connection timed out	Baigėsi įrašymo garso kanalo prijungimo laikas
+record audio pipe startup backlog exceeded	Įrašymo garso kanalo paleidimo eilė viršijo ribą
+LUMINANCE MATTE	SKAISČIO KAUKĖ
+Luminance matte	Skaisčio kaukė
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <vietinis failas>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	Pirmiausia atskleisti šviesius pikselius
+Softness in normalized luminance, 0 is hard	Normalizuoto skaisčio švelnumas, 0 reiškia aštrų kraštą
+Stretch, fit with transparent-black bars, or fill with a centred crop	Ištempti, sutalpinti su skaidriomis juodomis juostomis arba užpildyti apkerpant centre
+cue paste: matte asset unavailable in this show	Įklijuojant cue: kaukės išteklius šiame šou neprieinamas
+matte asset budget exceeded	Viršytas kaukių išteklių biudžetas
+matte asset memory budget exceeded	Viršytas kaukių išteklių atminties biudžetas
+matte feather: 0..0.5	Kaukės krašto švelnumas: 0..0.5
+matte file path cannot be resolved	Nepavyksta nustatyti kaukės failo kelio
+matte invert: ON or OFF	Invertuoti kaukę: ON arba OFF
+matte layout: FIT, FILL or STRETCH	Kaukės išdėstymas: FIT, FILL arba STRETCH
+matte: select an incoming cue first	Kaukė: pirma pasirinkite įeinantį cue
+select an incoming cue first	Pirma pasirinkite įeinantį cue
+unknown MATTE command	Nežinoma MATTE komanda
+bundle: disarm outputs and stop playback before preparing shader assets	Paketas: prieš ruošiant šešėlių programų išteklius, išjunkite išvestis ir sustabdykite atkūrimą
+fit	Sutalpinti

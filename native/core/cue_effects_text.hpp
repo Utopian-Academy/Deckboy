@@ -174,7 +174,8 @@ inline std::string serializeCueEffects(const std::vector<CueEffect>& stack) {
     // build that predates them stops at the colour; one that predates the
     // colour ignores an empty field there.
     // The choices after E and F, so a choice also writes E and F.
-    const bool hasChoice = fx.choiceA != 0 || fx.choiceB != 0;
+    const bool hasOperator = fx.kind == CueEffectKind::FlowMosh && !(fx.flowMoshOperator == FlowMoshOperator{});
+    const bool hasChoice = fx.choiceA != 0 || fx.choiceB != 0 || hasOperator;
     const bool hasEF = fx.paramE != 0.0f || fx.paramF != 0.0f || fx.lfo[5].on || fx.lfo[6].on || hasChoice;
     if (hasLfo || hasColour || hasEF) {
       one << ':';
@@ -200,9 +201,40 @@ inline std::string serializeCueEffects(const std::vector<CueEffect>& stack) {
     }
     if (hasEF) one << ':' << fx.paramE << ':' << fx.paramF;
     if (hasChoice) one << ':' << fx.choiceA << ':' << fx.choiceB;
+    // FM1 follows the two legacy choice slots. Older readers ignore it.
+    if (hasOperator) {
+      const auto& op = fx.flowMoshOperator;
+      one << ":FM1," << static_cast<int>(op.mode) << ',' << op.strength << ',' << op.shape << ':';
+      writeParamLfo(one, op.strengthLfo);
+      one << ':';
+      writeParamLfo(one, op.shapeLfo);
+    }
     out += one.str();
   }
   return out;
+}
+
+inline bool parseFlowMoshOperatorHeader(const std::string& text, FlowMoshOperator& out) {
+  const auto a = text.find(',');
+  const auto b = a == std::string::npos ? a : text.find(',', a + 1);
+  const auto c = b == std::string::npos ? b : text.find(',', b + 1);
+  if (a == std::string::npos || b == std::string::npos || c == std::string::npos ||
+      text.substr(0, a) != "FM1" || text.find(',', c + 1) != std::string::npos) return false;
+  const auto mode = text.substr(a + 1, b - a - 1);
+  if (mode != "0" && mode != "1" && mode != "2") return false;
+  const auto number = [](const std::string& v, float& result) {
+    char* end = nullptr;
+    const float n = std::strtof(v.c_str(), &end);
+    if (end == v.c_str() || end != v.c_str() + v.size() || !std::isfinite(n)) return false;
+    result = std::clamp(n, 0.0f, 1.0f);
+    return true;
+  };
+  FlowMoshOperator candidate;
+  candidate.mode = static_cast<FlowMoshOperatorMode>(mode[0] - '0');
+  if (!number(text.substr(b + 1, c - b - 1), candidate.strength) ||
+      !number(text.substr(c + 1), candidate.shape)) return false;
+  out = candidate;
+  return true;
 }
 
 inline std::vector<CueEffect> parseCueEffects(const std::string& text) {
@@ -265,6 +297,11 @@ inline std::vector<CueEffect> parseCueEffects(const std::string& text) {
         if (parts.size() > 10) fx.paramF = deckboy::core::utils::finiteAtof(parts[10].c_str());
         if (parts.size() > 11) fx.choiceA = std::max(0, std::atoi(parts[11].c_str()));
         if (parts.size() > 12) fx.choiceB = std::max(0, std::atoi(parts[12].c_str()));
+        if (fx.kind == CueEffectKind::FlowMosh && parts.size() > 15 &&
+            parseFlowMoshOperatorHeader(parts[13], fx.flowMoshOperator)) {
+          readParamLfo(parts[14], fx.flowMoshOperator.strengthLfo);
+          readParamLfo(parts[15], fx.flowMoshOperator.shapeLfo);
+        }
         stack.push_back(fx);
       }
     }

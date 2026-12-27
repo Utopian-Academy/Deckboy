@@ -117,6 +117,13 @@ inline Resolution resolve(const std::string& cuePath, const std::string& project
   return out;
 }
 
+// A matte serializes the raw URI, not a pattern:// token. Bind it to the
+// same explicit project boundary, including failure diagnostics.
+inline std::shared_ptr<const Resolution> bindMatte(const std::string& path,const std::string& projectFile) {
+  if(path.rfind(detail::kProjectPrefix,0)!=0) { return {}; }
+  return std::make_shared<const Resolution>(resolve(cuePathFor(path),projectFile));
+}
+
 inline bool isProjectRelative(const std::string& cuePath) {
   return pathFromCuePath(cuePath).rfind(detail::kProjectPrefix, 0) == 0;
 }

@@ -7085,3 +7085,49 @@ Thickness	ضخامت
 Wavelength	طول موج
 Art-Net Pixels	پیکسل‌های Art-Net
 Invalid Art-Net pixel mapping	نگاشت پیکسل Art-Net نامعتبر است
+motion mosh GPU	خرابی حرکت GPU
+GPU required	نیازمند GPU
+Blend vector warp from along-motion to perpendicular	اعوجاج برداری را از راستای حرکت تا راستای عمود بر آن ترکیب کنید
+Chromatic Slip	لغزش رنگی
+Confidence Fracture	شکست اطمینان
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON یا OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: ON/OFF یا یک ویژگی نوسان‌ساز و مقدار آن انتظار می‌رفت
+FX MOSHLFO: expected a finite number	FX MOSHLFO: عدد متناهی انتظار می‌رفت
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: شمارهٔ جلوه و STRENGTH یا SHAPE انتظار می‌رفت
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: فقط Flow Mosh عملگر حرکت دارد
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP قدرت شکل (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: شمارهٔ جلوه انتظار می‌رفت
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: فقط Flow Mosh عملگر حرکت دارد
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: استفاده کنید از LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	نوسان‌ساز شکل عملگر
+Operator strength oscillator	نوسان‌ساز قدرت عملگر
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	عملگر برداری اختیاری در زمان واقعی. حالت مرجع از شیدر اصلی استفاده می‌کند. شکست از باقیمانده به‌عنوان شاخص غیرمستقیم استفاده می‌کند؛ لغزش جهت بردارهای هر کانال را تغییر می‌دهد. کارت‌های گرافیک پشتیبانی‌نشده شیدر اصلی را حفظ می‌کنند.
+Reference	مرجع
+Residual sensitivity, not measured optical-flow confidence	حساسیت به باقیمانده، نه اطمینان اندازه‌گیری‌شدهٔ جریان نوری
+Strength of the optional operator; 0 is the original shader	قدرت عملگر اختیاری؛ 0 شیدر اصلی را حفظ می‌کند
+operator	عملگر
+Operator shape	شکل عملگر
+Operator strength	قدرت عملگر
+Separates colour channels across motion.	کانال‌های رنگ را عمود بر حرکت جدا می‌کند.
+Darkens the retained image over time.	تصویر نگه‌داشته‌شده را به‌مرور تیره می‌کند.
+Suppresses low-luminance areas.	ناحیه‌های با روشنایی کم را سرکوب می‌کند.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	منشور طیفی — دو حلقهٔ استریوی فسفر با شبکهٔ ظریف کالیبراسیون. به ورودی فعال Deckboy گوش می‌دهد؛ در غیر این صورت به فهرست پخش در حال پخش و دارای تمرکز.
+record audio pipe connection failed	اتصال لولهٔ صدای ضبط ناموفق بود
+record audio pipe connection timed out	مهلت اتصال لولهٔ صدای ضبط به پایان رسید
+record audio pipe startup backlog exceeded	صف داده‌های آغازین لولهٔ صدای ضبط از حد مجاز گذشت
+LUMINANCE MATTE	ماسک روشنایی
+Luminance matte	ماسک روشنایی
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <فایل محلی>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	ابتدا پیکسل‌های روشن را آشکار کن
+Softness in normalized luminance, 0 is hard	نرمی بر پایه روشنایی نرمال‌شده؛ 0 یعنی لبه تیز
+Stretch, fit with transparent-black bars, or fill with a centred crop	کشیدن، جا دادن با نوارهای مشکی شفاف، یا پر کردن با برش مرکزی
+cue paste: matte asset unavailable in this show	چسباندن کیو: منبع ماسک در این نمایش موجود نیست
+matte asset budget exceeded	سقف منابع ماسک پر شده است
+matte asset memory budget exceeded	سقف حافظه منابع ماسک پر شده است
+matte feather: 0..0.5	نرمی لبه ماسک: 0..0.5
+matte file path cannot be resolved	مسیر فایل ماسک قابل تشخیص نیست
+matte invert: ON or OFF	معکوس کردن ماسک: ON یا OFF
+matte layout: FIT, FILL or STRETCH	چیدمان ماسک: FIT، FILL یا STRETCH
+matte: select an incoming cue first	ماسک: ابتدا یک کیوی ورودی را انتخاب کن
+select an incoming cue first	ابتدا یک کیوی ورودی را انتخاب کن
+unknown MATTE command	فرمان MATTE ناشناخته است

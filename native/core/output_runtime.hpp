@@ -41,6 +41,7 @@
 
 namespace deckboy::gpu {
 struct GpuEffects;
+struct SourcePlan;
 }
 #include <vector>
 
@@ -549,6 +550,11 @@ struct OutputRuntime {
     std::uint64_t generation = 0;
   };
   std::map<int, GpuTransitionSlot> gpuTransitionSlots;
+  struct MatteSlot {
+    std::uint64_t generation=0;bool fallback=false,announced=false;std::size_t pixels=0;
+    std::shared_ptr<deckboy::gpu::SourcePlan> field; // default uniforms prepared once per TAKE
+  };
+  std::map<int,MatteSlot> matteSlots;
   // The Portal transition's picture: the outgoing frame with the holes melted
   // through it, rebuilt every frame the transition runs.
   std::vector<std::uint8_t> portalTransitionPixels;

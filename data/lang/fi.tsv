@@ -7066,3 +7066,49 @@ Thickness	Paksuus
 Wavelength	Aallonpituus
 Art-Net Pixels	Art-Net-pikselit
 Invalid Art-Net pixel mapping	Virheellinen Art-Net-pikselimääritys
+motion mosh GPU	liikesotku GPU
+GPU required	GPU vaaditaan
+Blend vector warp from along-motion to perpendicular	Sekoita vektorivääristymää liikkeen suuntaisesta kohtisuoraan
+Chromatic Slip	Värikanavasiirtymä
+Confidence Fracture	Luottamusmurtuma
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON tai OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: odotettiin ON/OFF tai oskillaattorin ominaisuutta ja arvoa
+FX MOSHLFO: expected a finite number	FX MOSHLFO: odotettiin äärellistä lukua
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: odotettiin tehosteen numeroa sekä STRENGTH tai SHAPE
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: vain Flow Moshissa on liikeoperaattori
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP voimakkuus muoto (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: odotettiin tehosteen numeroa
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: vain Flow Moshissa on liikeoperaattori
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: käytä LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	Operaattorin muodon oskillaattori
+Operator strength oscillator	Operaattorin voimakkuuden oskillaattori
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	Valinnainen reaaliaikainen vektorioperaattori. Vertailu käyttää alkuperäistä varjostinta. Murtuma käyttää jäännösvirhettä epäsuorana mittarina; Siirtymä muuttaa kanavakohtaisten vektorien suuntaa. Kortit, joilla ei ole tukea, säilyttävät alkuperäisen varjostimen.
+Reference	Vertailu
+Residual sensitivity, not measured optical-flow confidence	Jäännösvirheen herkkyys, ei mitattu optisen virtauksen luottamus
+Strength of the optional operator; 0 is the original shader	Valinnaisen operaattorin voimakkuus; 0 säilyttää alkuperäisen varjostimen
+operator	operaattori
+Operator shape	Operaattorin muoto
+Operator strength	Operaattorin voimakkuus
+Separates colour channels across motion.	Erottaa värikanavat liikkeen poikittaissuunnassa.
+Darkens the retained image over time.	Tummentaa säilytettyä kuvaa ajan myötä.
+Suppresses low-luminance areas.	Vaimentaa pienen luminanssin alueita.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	Spektriprisma — kaksi stereofosforirengasta ja hillitty kalibrointiristikko. Kuuntelee Deckboyn aktiivista tuloa, muuten kohdistettua toistettavaa soittolistaa.
+record audio pipe connection failed	Tallennuksen ääniputken yhteys epäonnistui
+record audio pipe connection timed out	Tallennuksen ääniputken yhteys aikakatkaistiin
+record audio pipe startup backlog exceeded	Tallennuksen ääniputken käynnistysjono ylitti rajan
+LUMINANCE MATTE	LUMINANSSIMASKI
+Luminance matte	Luminanssimaski
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <paikallinen tiedosto>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	Paljasta vaaleat pikselit ensin
+Softness in normalized luminance, 0 is hard	Pehmeys normalisoidussa luminanssissa, 0 on terävä reuna
+Stretch, fit with transparent-black bars, or fill with a centred crop	Venytä, sovita läpinäkyvillä mustilla palkeilla tai täytä keskeltä rajaten
+cue paste: matte asset unavailable in this show	Cuen liittäminen: maskiresurssi ei ole käytettävissä tässä showssa
+matte asset budget exceeded	Maskiresurssien budjetti ylitetty
+matte asset memory budget exceeded	Maskiresurssien muistibudjetti ylitetty
+matte feather: 0..0.5	Maskin pehmeys: 0..0.5
+matte file path cannot be resolved	Maskitiedoston polkua ei voi ratkaista
+matte invert: ON or OFF	Käännä maski: ON tai OFF
+matte layout: FIT, FILL or STRETCH	Maskin asettelu: FIT, FILL tai STRETCH
+matte: select an incoming cue first	Maski: valitse ensin saapuva cue
+select an incoming cue first	Valitse ensin saapuva cue
+unknown MATTE command	Tuntematon MATTE-komento

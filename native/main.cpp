@@ -81,6 +81,9 @@
 #include "core/numeric_params.hpp"
 #include "engine/optical_lab_gpu.hpp"
 #include "engine/isf_project_assets.hpp"
+#include "engine/matte_asset.hpp"
+#include "engine/isf_bundle_assets.hpp"
+#include "core/matte_cue_identity.hpp"
 
 namespace {
 const bool paramsShaderLookupInstalled = [] {
@@ -2707,6 +2710,7 @@ class App {
       loadingOverlayProgress(frac * 0.9);
     });
     overlayDeskSettings();
+    prepareMatteAssetsForShow();
     if (!crashedShowSkipped_.empty()) {
       const std::string name = crashedShowSkipped_.filename().string();
       showLog("SHOW-SKIPPED", name + " closed Deckboy while it opened last time");
@@ -4235,6 +4239,7 @@ class App {
 #include "app/app_numeric_params.ipp"
   // Shaders as a source (ISF): the SHADER verb, inputs, file buttons
 #include "app/app_isf.ipp"
+#include "app/app_matte.ipp"
   // X/Y pad: one finger, two controls (phone remote)
 #include "app/app_pad.ipp"
 #include "app/app_quick_action.ipp"
@@ -6481,13 +6486,15 @@ class App {
           QuickAction::EffectParamCEdit, QuickAction::EffectParamDEdit, QuickAction::EffectParamEEdit,
           QuickAction::EffectParamFEdit};
         const int lfoSlot = deckboy::effects::cueEffectLfoIndex(which);
+        // Labels and tips are independent; never construct std::string from a null tip.
+        const char* paramTip = deckboy::effects::cueEffectParamTipFor(fx, which);
         const float rawParam = deckboy::effects::cueEffectParam(fx, which);
         const std::string paramText =
           inspEffectParamValueText(cue, fx, which, rawParam);
         const std::optional<std::uint32_t> chip = effectChipColour(fx, which);
         rowY += inspDrawQuickRow(ix, rowY, paramLabel, kDec[which], paramText, kInc[which],
                          QuickAction::ToggleLoop, false, false,
-                         deckboy::effects::cueEffectParamTipFor(fx, which),
+                         paramTip ? paramTip : "",
                          true, kEdit[which], i,
                          QuickAction::EffectLfoToggle, fx.lfo[lfoSlot].on,
                          i * 8 + lfoSlot, "~",
@@ -6498,6 +6505,36 @@ class App {
                          colourPicker_.open && colourPicker_.effect == i && colourPicker_.slot == which);
         rowY += ix.rowStep;
         rowY = inspDrawLfoRow(ix, rowY, fx, lfoSlot, i);
+      }
+      if (fx.kind == deckboy::effects::CueEffectKind::FlowMosh) {
+        using M = deckboy::effects::FlowMoshOperatorMode;
+        const auto& op = fx.flowMoshOperator;
+        const char* mode = op.mode == M::ConfidenceFracture ? "Confidence Fracture" :
+                           op.mode == M::ChromaticSlip ? "Chromatic Slip" : "Reference";
+        rowY = inspDrawChoiceRow(ix, rowY, "operator", mode, QuickAction::FlowMoshMode,
+          "Optional live vector operator. Reference is the original shader. "
+          "Fracture uses a residual proxy, Slip varies channel vector direction. "
+          "Unsupported cards retain the original shader.", i);
+        if (deckboy::effects::flowMoshOperatorActive(op.mode)) {
+          const int strengthPacked = kFlowMoshLfoPackBase + i * 2;
+          const int shapePacked = strengthPacked + 1;
+          rowY += inspDrawQuickRow(ix, rowY, "strength", QuickAction::FlowMoshStrengthDec,
+            std::to_string(static_cast<int>(std::lround(op.strength * 100.0f))) + "%",
+            QuickAction::FlowMoshStrengthInc, QuickAction::ToggleLoop, false, false,
+            "Strength of the optional operator; 0 is the original shader", true, QuickAction::FlowMoshStrengthEdit, i,
+            QuickAction::EffectLfoToggle, op.strengthLfo.on, strengthPacked, "~", "Operator strength oscillator");
+          rowY += ix.rowStep;
+          if (op.strengthLfo.on) rowY = inspDrawLfoRowFor(ix, rowY, op.strengthLfo, strengthPacked);
+          rowY += inspDrawQuickRow(ix, rowY, op.mode == M::ConfidenceFracture ? "sensitivity" : "direction",
+            QuickAction::FlowMoshShapeDec, std::to_string(static_cast<int>(std::lround(op.shape * 100.0f))) + "%",
+            QuickAction::FlowMoshShapeInc, QuickAction::ToggleLoop, false, false,
+            op.mode == M::ConfidenceFracture ? "Residual sensitivity, not measured optical-flow confidence" :
+              "Blend vector warp from along-motion to perpendicular",
+            true, QuickAction::FlowMoshShapeEdit, i,
+            QuickAction::EffectLfoToggle, op.shapeLfo.on, shapePacked, "~", "Operator shape oscillator");
+          rowY += ix.rowStep;
+          if (op.shapeLfo.on) rowY = inspDrawLfoRowFor(ix, rowY, op.shapeLfo, shapePacked);
+        }
       }
       // The effect's choices: one of a list, as a dropdown row.
       for (int which = 0; which < 2; ++which) {
@@ -7242,6 +7279,10 @@ class App {
                                 pal.mid, pal.deep);
     }
     int rowY = startY;
+    if (deckboy::effects::cueEffectStackRequiresGpu(cue.effects)) {
+      const bool onGpu=deckEffectsOnGpu(project_.focusedDeckIndex);
+      rowY=inspDrawMessageRow(ix,rowY,"GPU required",onGpu ? pal.tile : pal.mid,onGpu ? pal.inkSoft : pal.deep);
+    }
     // WHAT THE CHAIN COSTS, measured on this machine at this raster.
     //
     // There is a cap of twelve effects, and a cap only bounds the damage: a
@@ -12697,6 +12738,7 @@ constexpr CliFlagHelp kCliModeHelp[] = {
   {"--encode-capacity-check record|stream codec WxH fps kbps [encoder|auto] [seconds] [gopSeconds]",
    "OFF-AIR ONLY: two synthetic egress video encoder trials; show capacity stays unknown"},
   {"--smoke", "run the built-in smoke suite and exit"},
+  {"--matte-bundle-check", "check actual Desk matte bundle/clipboard/local command safety headlessly"},
   {"--autosave-check <dir>", "check retry, quit and recovery headlessly; use a new directory and set DECKBOY_STATE_DIR=<dir>/state"},
   {"--sync-pop-test", "run the A/V sync pop test and exit"},
   {"--hap-probe <file.mov>", "demux a HAP file to blocks and report, no window"},
@@ -12749,7 +12791,7 @@ constexpr CliFlagHelp kCliOptionHelp[] = {
 };
 
 constexpr const char* kCliModeFlags[] = {
-  "--version", "--self-check", "--encode-capacity-check", "--smoke", "--autosave-check", "--sync-pop-test",
+  "--version", "--self-check", "--encode-capacity-check", "--smoke", "--matte-bundle-check", "--autosave-check", "--sync-pop-test",
   "--pattern-bench", "--pattern-dump", "--code-dump", "--code-check",
   "--effect-dump", "--gpu-effect-dump", "--effect-bench", "--tracker-picture-bench", "--image-check", "--transition-dump", "--gpu-transition-dump", "--gpu-source-dump",
   "--lower-third-bench",
@@ -12859,6 +12901,10 @@ int runDeckboyCliMode(const std::string& mode, const std::vector<std::string>& o
   }
   if (mode == "--encode-capacity-check") {
     return deckboy::encode_preflight::runCli(ops, std::cout, std::cerr);
+  }
+  if (mode == "--matte-bundle-check") {
+    try {return App::runMatteBundleCheck();}
+    catch(const std::exception& error) {std::cerr<<"matte-bundle-check exception: "<<error.what()<<'\n';return 1;}
   }
   if (mode == "--smoke") {
     try {

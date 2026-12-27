@@ -76,10 +76,13 @@ enum Entry { E_POINT = 0, E_DOWN, E_BOX, E_STREAK, E_TILE, E_NV12, E_TRANS, E_ST
              // NEON DRIFT's march (neonMain), apart as well: its failure leaves
              // Neon Drift on the CPU and nothing else, and Direct3D 11 compiles
              // it only when a Neon Drift first asks for the card (gpuNeonReady).
-             E_NEON, E_COUNT };
+             E_NEON,
+             E_MOSH_INIT, E_MOSH_STEP, E_MOSH_SHOW, E_MOSH_EXPERIMENT, E_COUNT };
 constexpr int kCoreEntries = E_MRIP_INIT;
 constexpr int kSutekhFirst = E_SUTEKH_CLEAR;
 constexpr int kNeonFirst = E_NEON;
+constexpr int kMoshFirst = E_MOSH_INIT;
+std::atomic<bool> gMoshGpuOk{true};
 // False once a device could not build the three: Mega Ripple then has no GPU version.
 std::atomic<bool> gMripGpuOk {true};
 // False once a device could not build the Tunneller's eight: it stays on the CPU.
@@ -99,7 +102,8 @@ const char* const kEntryNames[E_COUNT] = {"pointMain", "downMain", "boxMain", "s
                                           "mripStepMain",
                                           "mripShowMain", "sutekhClearMain", "sutekhLinesMain", "sutekhMainMain",
                                           "sutekhBrightMain", "sutekhBlurMain", "sutekhGlowMain",
-                                          "sutekhCompositeMain", "sutekhDrawMain", "neonMain"};
+                                          "sutekhCompositeMain", "sutekhDrawMain", "neonMain",
+                                          "flowMoshInitMain", "flowMoshStepMain", "flowMoshShowMain", "flowMoshExperimentStepMain"};
 // Threads per group: 8 x 8 for every kernel but the stereogram's, which is
 // one row of 64 (stereoMain in gpu_effects.hlsl).
 constexpr int kStereoThreads = 64;
@@ -181,6 +185,8 @@ struct Pass {
   // for -- a different key starts it again.
   int kept = 0;
   std::uint32_t keptKey = 0;
+  std::uint64_t moshOwner = 0;  // cue/effect state identity, never video data
+  bool moshReset = false;
   // A kept pass's start kernel, and whether it steps on the frame it starts
   // (Melt: start, then step; Mega Ripple: the pool starts as the picture).
   Entry init = E_MELT_INIT;
@@ -318,7 +324,7 @@ Pass mix(int mode, int aux, int auxW, int auxH, int w, int h, double amt) {
 // One effect, appended to `plan`. False: no GPU version (the caller then
 // leaves the whole stack to the CPU).
 bool planEffect(std::vector<Pass>& plan, const fx::CueEffect& e, int w, int h, const fx::CueEffectContext& ctx,
-                std::vector<std::uint8_t>* state) {
+                std::vector<std::uint8_t>* state, bool experimentAvailable) {
   const double amt = std::clamp(static_cast<double>(e.amount), 0.0, 1.0);
   if (e.kind == CueEffectKind::None || e.bypassed || amt <= 0.0005) return true;   // nothing to do
   const double pA = std::clamp(static_cast<double>(e.paramA), 0.0, 1.0);
@@ -573,6 +579,48 @@ bool planEffect(std::vector<Pass>& plan, const fx::CueEffect& e, int w, int h, c
       show.w = w;
       show.h = h;
       show.kept = 2;
+      plan.push_back(show);
+      return true;
+    }
+    case CueEffectKind::FlowMosh: {
+      if (!state || !gMoshGpuOk.load()) return false;
+      // A small stable owner token in the existing per-effect state slot.
+      // resetDeckFeedback clears this slot at a take/seek; each GPU output
+      // independently notices a new token. No pixel allocations/readbacks.
+      static std::atomic<std::uint64_t> nextOwner{1};
+      constexpr std::uint64_t magic = 0x464c4f574d4f5348ull;
+      std::uint64_t tag=0, owner=0;
+      if (state->size() == 16) {
+        std::memcpy(&tag,state->data(),8);
+        std::memcpy(&owner,state->data()+8,8);
+      }
+      if (tag != magic || owner == 0) {
+        owner=nextOwner.fetch_add(1,std::memory_order_relaxed);
+        state->resize(16);
+        std::memcpy(state->data(),&magic,8);
+        std::memcpy(state->data()+8,&owner,8);
+      }
+      const int KW=std::max(1,(w+1)/2), KH=std::max(1,(h+1)/2);
+      p.width=KW; p.height=KH; p.srcW=w; p.srcH=h; p.auxW=KW; p.auxH=KH;
+      p.i0=8*(1+static_cast<int>(std::lround(pB*3.0)));
+      p.i1=4+static_cast<int>(std::lround(pB*4.0));
+      p.f0=std::clamp(e.paramE,0.0f,1.0f);
+      p.f1=std::clamp(e.paramF,0.0f,1.0f);
+      Pass step;
+      const auto experiment=fx::selectFlowMoshOperator(e.flowMoshOperator, experimentAvailable, static_cast<float>(amt));
+      // The original kernel receives identical constants and entry when off.
+      step.entry=experiment.mode ? E_MOSH_EXPERIMENT : E_MOSH_STEP;
+      if (experiment.mode) {
+        p.i2=experiment.mode; p.f2=experiment.strength; p.f3=experiment.shape;
+      }
+      step.init=E_MOSH_INIT; step.stepAfterInit=false;
+      step.params=p; step.w=KW; step.h=KH; step.kept=1;
+      step.keptKey=0x40000000u; step.moshOwner=owner; step.moshReset=pC>=0.999f;
+      plan.push_back(step);
+      Params q=p; q.i2=0; q.f2=0; q.f3=0; q.width=w; q.height=h;
+      Pass show;
+      show.entry=E_MOSH_SHOW; show.params=q; show.w=w; show.h=h;
+      show.kept=2; show.moshOwner=owner;
       plan.push_back(show);
       return true;
     }
@@ -886,6 +934,8 @@ bool supportedKind(CueEffectKind k) {
     case CueEffectKind::MegaRipple:
     case CueEffectKind::SuperRipple:
       return gMripGpuOk.load();
+    case CueEffectKind::FlowMosh:
+      return gMoshGpuOk.load();
     default:
       return false;
   }
@@ -913,7 +963,7 @@ bool gpuEffectsSupportStack(const std::vector<fx::CueEffect>& stack) {
     if (!supportedKind(e.kind)) return false;
     // One kept picture per slot: a stack with two Melts, or a Melt and a
     // flowing or melting Mega Ripple, stays on the CPU.
-    const bool keeps = e.kind == CueEffectKind::Melt ||
+    const bool keeps = e.kind == CueEffectKind::Melt || e.kind == CueEffectKind::FlowMosh ||
                        (e.kind == CueEffectKind::MegaRipple && (e.paramD > 0.001f || e.paramE > 0.001f));
     if (keeps && ++melts > 1) return false;
     // One water table per run (Pass::table, uploaded once): a second Mega
@@ -949,6 +999,8 @@ struct SlotBase {
   bool keptValid = false;
   std::uint32_t keptKey = 0;
   std::uint32_t keptFrame = 0;
+  std::uint64_t moshOwner = 0;
+  bool moshPrimed = false;
 };
 
 #ifdef _WIN32
@@ -1112,6 +1164,13 @@ struct D3DSlot : SlotBase {
   // CUR holds.
   ID3D11Texture2D* auxTex = nullptr;
   ID3D11ShaderResourceView* auxSrv = nullptr;
+  // Matte reads same-renderer RGBA targets directly; SRVs retain ownership
+  // and are recreated only when the texture identity changes.
+  D3DBuf matteStill;
+  std::uint64_t matteStamp=0;
+  ID3D11Texture2D* matteInputs[2] = {};
+  ID3D11ShaderResourceView* matteViews[2] = {};
+  std::uint64_t matteGeneration = 0;
   // A pass's float table (Pass::table), RGBA32F.
   ID3D11Texture2D* tableTex = nullptr;
   ID3D11ShaderResourceView* tableSrv = nullptr;
@@ -1170,6 +1229,7 @@ bool makeBuf(ID3D11Device* device, D3DBuf& b, int w, int h) {
 struct GpuEffects {
   SDL_Renderer* renderer = nullptr;
   std::string backend;
+  bool moshExperimentAvailable = false; // per renderer/device, never global
   // THE TRACKER'S SONG (drawTrackerOnCard): each slot's picture, and the clip
   // frames already on the card, by Picture and frame, least recently used
   // going first past a budget. A Picture that is gone takes its frames with it.
@@ -1239,7 +1299,11 @@ struct GpuEffects {
     SDL_GPUTransferBuffer* auxUpload = nullptr;
     std::size_t auxUploadBytes = 0;
     std::vector<float> auxPad;
-    std::uint64_t srcStamp = 0;
+    std::uint64_t srcStamp = 0, matteGeneration = 0, matteStamp = 0;
+    SDL_GPUTexture* matteStill = nullptr;
+    SDL_GPUTransferBuffer* matteUpload = nullptr;
+    int matteW=0,matteH=0;
+    std::size_t matteUploadBytes=0;
     // A pass's float table (Pass::table), and its upload buffer.
     SDL_GPUTexture* tableTex = nullptr;
     int tableW = 0, tableH = 0;
@@ -1271,6 +1335,8 @@ struct GpuEffects {
   };
   std::map<int, SdlSlot> sdlSlots;
   std::deque<std::shared_ptr<SDL_GPUFence>> opticalInFlight;
+  std::deque<SDL_GPUFence*> matteInFlight;   // one fence covers the field + matte commands
+  bool matteQueueFailed = false;
   std::vector<SDL_GPUFence*> retiredDeskFences;
   OpticalGpuStats opticalStats;
   bool opticalBacklogged = false;
@@ -1436,14 +1502,14 @@ void bufSize(int buf, int w, int h, int& bw, int& bh) {
 }
 
 std::vector<Pass> makePlan(const std::vector<fx::CueEffect>& stack, int w, int h, const fx::CueEffectContext& ctx,
-                           bool& ok) {
+                           bool& ok, bool experimentAvailable = false) {
   std::vector<Pass> plan;
   ok = true;
   for (std::size_t i = 0; i < stack.size(); ++i) {
     // the slot this effect remembers in, by its place in the stack (as the CPU's)
     std::vector<std::uint8_t>* state =
       ctx.effectState && i < ctx.effectState->size() ? &(*ctx.effectState)[i] : nullptr;
-    if (!planEffect(plan, stack[i], w, h, ctx, state)) {
+    if (!planEffect(plan, stack[i], w, h, ctx, state, experimentAvailable)) {
       ok = false;
       break;
     }
@@ -1482,6 +1548,22 @@ bool d3d11Create(GpuEffects* g) {
       gMripGpuOk = false;
       break;
     }
+  }
+  for (int e=kMoshFirst; e<E_MOSH_EXPERIMENT; ++e) {
+    const auto& code=d3d11Bytecode(kEntryNames[e]);
+    if (code.empty() || FAILED(g->device->CreateComputeShader(code.data(),code.size(),nullptr,&g->shaders[e]))) {
+      std::cerr << "gpu-effects: Flow Mosh unavailable on this device" << std::endl;
+      gMoshGpuOk=false;
+      for(int k=kMoshFirst;k<E_MOSH_EXPERIMENT;++k) releaseCom(g->shaders[k]);
+      break;
+    }
+  }
+  if (gMoshGpuOk.load()) {
+    const auto& code=d3d11Bytecode(kEntryNames[E_MOSH_EXPERIMENT]);
+    g->moshExperimentAvailable = !code.empty() &&
+      SUCCEEDED(g->device->CreateComputeShader(code.data(),code.size(),nullptr,&g->shaders[E_MOSH_EXPERIMENT]));
+    if (!g->moshExperimentAvailable)
+      std::cerr << "gpu-effects: experimental Flow Mosh unavailable; original kernel retained" << std::endl;
   }
   // The Tunneller's are built when one first runs (d3d11SutekhBuilt).
   D3D11_BUFFER_DESC cb {};
@@ -1542,6 +1624,8 @@ void d3d11Destroy(GpuEffects* g) {
     releaseCom(s.staging);
     releaseCom(s.auxSrv);
     releaseCom(s.auxTex);
+    for (auto*& v : s.matteViews) releaseCom(v);
+    releaseBuf(s.matteStill);
     releaseCom(s.tableSrv);
     releaseCom(s.tableTex);
     for (int b = 0; b < 5; ++b) {
@@ -1573,6 +1657,8 @@ SDL_Texture* d3d11Run(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, in
                       bool measurePass = true) {
   D3DSlot& slot = g->d3dSlots[slotIndex];
   const bool wantKept = std::any_of(plan.begin(), plan.end(), [](const Pass& p) { return p.kept != 0; });
+  const bool hasMosh=std::any_of(plan.begin(),plan.end(),[](const Pass& p){return p.moshOwner!=0;});
+  if (!hasMosh && wantKept && slot.moshOwner) { slot.keptValid=false; slot.moshOwner=0; slot.moshPrimed=false; }
   for (int b = 0; b < BUF_COUNT; ++b) {
     if ((b == K0 || b == K1) && !wantKept) continue;
     int bw = 0, bh = 0;
@@ -1723,12 +1809,17 @@ SDL_Texture* d3d11Run(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, in
     // step from one kept buffer into the other, which then becomes current.
     if (pass.kept == 1) {
       const std::uint32_t frame = pass.params.frame;
+      const bool mosh=pass.moshOwner!=0;
       const bool fresh = !slot.keptValid || slot.keptKey != pass.keptKey || frame < slot.keptFrame ||
-                         frame > slot.keptFrame + 120;
+                         frame > slot.keptFrame + 120 || (mosh && (slot.moshOwner!=pass.moshOwner || pass.moshReset));
       if (fresh) {
-        if (!dispatch(pass.init, pass.params, cur, cur, slot.keptCur, gx, gy, pass.table != nullptr)) return nullptr;
+        if (!dispatch(pass.init, pass.params, cur, cur, slot.keptCur, gx, gy, pass.table != nullptr)) {
+          if(mosh) { slot.keptValid=false; slot.moshPrimed=false; slot.moshOwner=0; }
+          return nullptr;
+        }
         slot.keptValid = true;
         slot.keptKey = pass.keptKey;
+        if(mosh) { slot.moshOwner=pass.moshOwner; slot.moshPrimed=false; }
         if (!pass.stepAfterInit) {
           slot.keptFrame = frame;
           continue;
@@ -1737,16 +1828,25 @@ SDL_Texture* d3d11Run(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, in
         continue;
       }
       const int next = slot.keptCur == K0 ? K1 : K0;
-      if (!dispatch(pass.entry, pass.params, cur, slot.keptCur, next, gx, gy, pass.table != nullptr)) return nullptr;
+      if (!dispatch(pass.entry, pass.params, cur, slot.keptCur, next, gx, gy, pass.table != nullptr)) {
+        if(mosh) { slot.keptValid=false; slot.moshPrimed=false; slot.moshOwner=0; }
+        return nullptr;
+      }
       slot.keptCur = next;
       slot.keptFrame = frame;
+      if(mosh) slot.moshPrimed=true;
       continue;
     }
     const int aux = pass.kept == 2 ? slot.keptCur : physical(pass.aux, swapped);
-    if (!dispatch(pass.entry, pass.params, physical(pass.src, swapped), aux, physical(pass.dst, swapped), gx, gy,
-                  pass.table != nullptr)) {
-      return nullptr;
-    }
+    if (pass.entry==E_MOSH_SHOW) {
+      Params showParams=pass.params;
+      showParams.f14=slot.moshPrimed ? 1.0f : 0.0f;
+      if (!dispatch(pass.entry,showParams,physical(pass.src,swapped),aux,physical(pass.dst,swapped),gx,gy,false)) {
+        slot.keptValid=false; slot.moshPrimed=false; slot.moshOwner=0;
+        return nullptr;
+      }
+    } else if (!dispatch(pass.entry, pass.params, physical(pass.src, swapped), aux, physical(pass.dst, swapped), gx, gy,
+                         pass.table != nullptr)) return nullptr;
     if (pass.dst == ALT) swapped = !swapped;
   }
   g->context->CSSetShader(nullptr, nullptr, 0);
@@ -1813,8 +1913,11 @@ bool sdlCreate(GpuEffects* g) {
     // Built here too, but a failure only parks Mega Ripple, or the Tunneller.
     const bool mrip = e >= kCoreEntries && e < kSutekhFirst;
     const bool sutekh = e >= kSutekhFirst && e < kNeonFirst;
-    const bool neon = e >= kNeonFirst;
-    if ((mrip && !gMripGpuOk.load()) || (sutekh && !gSutekhGpuOk.load()) || (neon && !gNeonGpuOk.load())) continue;
+    const bool neon = e >= kNeonFirst && e < kMoshFirst;
+    const bool mosh = e >= kMoshFirst && e < E_MOSH_EXPERIMENT;
+    const bool experimental = e == E_MOSH_EXPERIMENT;
+    if ((mrip && !gMripGpuOk.load()) || (sutekh && !gSutekhGpuOk.load()) ||
+        (neon && !gNeonGpuOk.load()) || ((mosh || experimental) && !gMoshGpuOk.load())) continue;
     SDL_GPUComputePipelineCreateInfo info {};
     info.entrypoint = kEntryNames[e];
     // Each kernel's code by name (tools/build_effects_shaders.py). One the
@@ -1843,6 +1946,8 @@ bool sdlCreate(GpuEffects* g) {
         gNeonGpuOk = false;
         continue;
       }
+      if (experimental) { std::cerr << "gpu-effects: experimental Flow Mosh unavailable; original kernel retained" << std::endl; continue; }
+      if (mosh) { gMoshGpuOk=false; continue; }
       return false;
     } else if ((formats & SDL_GPU_SHADERFORMAT_SPIRV) != 0 && !kEffectsPointSpirvMissing) {
       info.format = SDL_GPU_SHADERFORMAT_SPIRV;
@@ -1892,9 +1997,16 @@ bool sdlCreate(GpuEffects* g) {
         gNeonGpuOk = false;
         continue;
       }
+      if (experimental) { std::cerr << "gpu-effects: experimental Flow Mosh unavailable; original kernel retained" << std::endl; continue; }
+      if (mosh) {
+        std::cerr << "gpu-effects: Flow Mosh unavailable on this device" << std::endl;
+        gMoshGpuOk=false;
+        continue;
+      }
       return false;
     }
   }
+  g->moshExperimentAvailable = g->pipelines[E_MOSH_EXPERIMENT] != nullptr;
   SDL_GPUSamplerCreateInfo sampler {};
   sampler.min_filter = SDL_GPU_FILTER_NEAREST;
   sampler.mag_filter = SDL_GPU_FILTER_NEAREST;
@@ -2007,6 +2119,10 @@ void sdlReleaseSlot(GpuEffects* g, GpuEffects::SdlSlot& s) {
   s.neonWordsKey = s.neonFloatsKey = 0;
   s.sutekhUpBytes = 0;
   sdlReleaseDesk(g, s);
+  if(s.matteStill) SDL_ReleaseGPUTexture(g->gpu,s.matteStill);
+  if(s.matteUpload) SDL_ReleaseGPUTransferBuffer(g->gpu,s.matteUpload);
+  s.matteStill=nullptr;s.matteUpload=nullptr;s.matteStamp=0;s.matteGeneration=0;
+  s.matteW=s.matteH=0;s.matteUploadBytes=0;
   if (s.display) SDL_DestroyTexture(s.display);
   s.display = nullptr;
 }
@@ -2017,6 +2133,8 @@ void sdlDestroy(GpuEffects* g) {
   for (auto& [slot, s] : g->sdlSlots) sdlReleaseSlot(g, s);
   g->sdlSlots.clear();
   g->opticalInFlight.clear();  // device is idle and all desk references are gone
+  for (auto* fence : g->matteInFlight) SDL_ReleaseGPUFence(g->gpu, fence);
+  g->matteInFlight.clear();
   reapRetiredDeskFences(g);
   for (auto* retired : g->retiredDeskFences) SDL_ReleaseGPUFence(g->gpu, retired);
   g->retiredDeskFences.clear();
@@ -2045,6 +2163,8 @@ SDL_Texture* sdlRun(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, int 
   GpuEffects::SdlSlot& slot = g->sdlSlots[slotIndex];
   forgetOpticalResult(slot);
   const bool wantKept = std::any_of(plan.begin(), plan.end(), [](const Pass& p) { return p.kept != 0; });
+  const bool hasMosh=std::any_of(plan.begin(),plan.end(),[](const Pass& p){return p.moshOwner!=0;});
+  if (!hasMosh && wantKept && slot.moshOwner) { slot.keptValid=false; slot.moshOwner=0; slot.moshPrimed=false; }
   for (int b = 0; b < BUF_COUNT; ++b) {
     if ((b == K0 || b == K1) && !wantKept) continue;
     int bw = 0, bh = 0;
@@ -2139,7 +2259,8 @@ SDL_Texture* sdlRun(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, int 
   }
   SDL_EndGPUCopyPass(copy);
   for (const Pass& pass : plan) {
-    if (pass.table && (!tableReady || !g->pipelines[pass.entry] || (pass.kept == 1 && !g->pipelines[pass.init]))) {
+    if ((pass.table && (!tableReady || !g->pipelines[pass.entry] || (pass.kept == 1 && !g->pipelines[pass.init]))) ||
+        (pass.moshOwner && (!g->pipelines[pass.entry] || (pass.kept==1 && !g->pipelines[pass.init])))) {
       SDL_CancelGPUCommandBuffer(cmd);   // nothing drawn: the caller takes the CPU path
       return nullptr;
     }
@@ -2170,12 +2291,14 @@ SDL_Texture* sdlRun(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, int 
     // step from one kept buffer into the other, which then becomes current.
     if (pass.kept == 1) {
       const std::uint32_t frame = pass.params.frame;
+      const bool mosh=pass.moshOwner!=0;
       const bool fresh = !slot.keptValid || slot.keptKey != pass.keptKey || frame < slot.keptFrame ||
-                         frame > slot.keptFrame + 120;
+                         frame > slot.keptFrame + 120 || (mosh && (slot.moshOwner!=pass.moshOwner || pass.moshReset));
       if (fresh) {
         dispatch(pass.init, pass.params, cur, cur, slot.keptCur, gx, gy, pass.table != nullptr);
         slot.keptValid = true;
         slot.keptKey = pass.keptKey;
+        if(mosh) { slot.moshOwner=pass.moshOwner; slot.moshPrimed=false; }
         if (!pass.stepAfterInit) {
           slot.keptFrame = frame;
           continue;
@@ -2187,11 +2310,16 @@ SDL_Texture* sdlRun(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, int 
       dispatch(pass.entry, pass.params, cur, slot.keptCur, next, gx, gy, pass.table != nullptr);
       slot.keptCur = next;
       slot.keptFrame = frame;
+      if(mosh) slot.moshPrimed=true;
       continue;
     }
     const int aux = pass.kept == 2 ? slot.keptCur : physical(pass.aux, swapped);
-    dispatch(pass.entry, pass.params, physical(pass.src, swapped), aux, physical(pass.dst, swapped), gx, gy,
-             pass.table != nullptr);
+    if (pass.entry==E_MOSH_SHOW) {
+      Params showParams=pass.params;
+      showParams.f14=slot.moshPrimed ? 1.0f : 0.0f;
+      dispatch(pass.entry,showParams,physical(pass.src,swapped),aux,physical(pass.dst,swapped),gx,gy,false);
+    } else dispatch(pass.entry,pass.params,physical(pass.src,swapped),aux,physical(pass.dst,swapped),gx,gy,
+                    pass.table != nullptr);
     if (pass.dst == ALT) swapped = !swapped;
   }
   copy = SDL_BeginGPUCopyPass(cmd);
@@ -2201,7 +2329,10 @@ SDL_Texture* sdlRun(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, int 
   dst.texture = displayTex;
   SDL_CopyGPUTextureToTexture(copy, &src, &dst, static_cast<Uint32>(w), static_cast<Uint32>(h), 1, false);
   SDL_EndGPUCopyPass(copy);
-  if (!SDL_SubmitGPUCommandBuffer(cmd)) return nullptr;
+  if (!SDL_SubmitGPUCommandBuffer(cmd)) {
+    if (hasMosh) { slot.keptValid=false; slot.moshPrimed=false; slot.moshOwner=0; }
+    return nullptr;
+  }
   return display;
 }
 
@@ -2356,7 +2487,7 @@ SDL_Texture* runGpuEffects(GpuEffects* g, int slot, const std::uint8_t* rgba, in
     }
   }
   bool ok = false;
-  const std::vector<Pass> plan = makePlan(stack, w, h, ctx, ok);
+  const std::vector<Pass> plan = makePlan(stack, w, h, ctx, ok, g->moshExperimentAvailable);
   if (!ok) return nullptr;
 #ifdef _WIN32
   if (g->device) return d3d11Run(g, slot, rgba, w, h, plan);
@@ -2393,7 +2524,7 @@ SDL_Texture* runGpuEffectsNv12(GpuEffects* g, int slot, SDL_Texture* nv12, int s
   fx::CueEffectContext sized = ctx;
   sized.width = w;
   sized.height = h;
-  const std::vector<Pass> plan = makePlan(stack, w, h, sized, ok);
+  const std::vector<Pass> plan = makePlan(stack, w, h, sized, ok, g->moshExperimentAvailable);
   if (!ok) return nullptr;
   Params in;
   in.width = static_cast<std::uint32_t>(w);
@@ -2644,7 +2775,7 @@ SDL_Texture* runGpuEffectsDecoded(GpuEffects* g, int slot, void* texture2D, int 
   fx::CueEffectContext sized = ctx;
   sized.width = w;
   sized.height = h;
-  const std::vector<Pass> plan = makePlan(stack, w, h, sized, ok);
+  const std::vector<Pass> plan = makePlan(stack, w, h, sized, ok, g->moshExperimentAvailable);
   if (!ok) return nullptr;
   D3DSlot& s = g->d3dSlots[slot];
   if (!videoProcess(g, s, source, subresource, desc.Format, cw, ch, w, h, colorspace)) return nullptr;
@@ -3084,6 +3215,13 @@ Params transitionParams(const TransitionPlan& plan, int auxW) {
   p.srcW = p.width;
   p.srcH = p.height;
   p.auxW = static_cast<std::uint32_t>(auxW);
+  if (plan.style == TransitionPlan::Matte) {
+    p.auxW = static_cast<std::uint32_t>(plan.matteWidth);
+    p.auxH = static_cast<std::uint32_t>(plan.matteHeight);
+    p.frame = plan.matteTick;
+    p.srcW=static_cast<std::uint32_t>(plan.matteSourceWidth);
+    p.srcH=static_cast<std::uint32_t>(plan.matteSourceHeight);
+  }
   p.i0 = plan.i[0];
   p.i1 = plan.i[1];
   p.i2 = plan.i[2];
@@ -3096,14 +3234,109 @@ Params transitionParams(const TransitionPlan& plan, int auxW) {
   p.f5 = plan.f[5];
   p.f6 = plan.f[6];
   p.f7 = plan.f[7];
+  if(plan.style==TransitionPlan::Matte) {
+    p.f0=plan.matteGeometry[0];p.f1=plan.matteGeometry[1];p.f2=plan.matteGeometry[2];p.f3=plan.matteGeometry[3];
+    p.f4=plan.matteGeometry[4];p.f5=plan.matteGeometry[5];p.f6=plan.matteGeometry[6];p.f7=plan.matteGeometry[7];
+    p.f8=plan.matteGeometry[8];p.f9=plan.matteGeometry[9];
+  }
   return p;
 }
 
+// A matte uses the already composed outgoing screen-space texture and a
+// device-local matte image. It never downloads pixels or uploads an aux table.
+bool matteTextureFits(GpuEffects* g, SDL_Texture* tex, int w, int h) {
+  float tw=0,th=0;
+  return tex && SDL_GetRendererFromTexture(tex)==g->renderer &&
+      SDL_GetTextureSize(tex,&tw,&th) && int(tw)==w && int(th)==h &&
+      SDL_GetNumberProperty(SDL_GetTextureProperties(tex),SDL_PROP_TEXTURE_FORMAT_NUMBER,0)==SDL_PIXELFORMAT_RGBA32;
+}
+
 #ifdef _WIN32
+SDL_Texture* d3d11MatteTransition(GpuEffects* g,int slotIndex,const TransitionSource& source,const TransitionPlan& plan) {
+  if(!g->shaders[E_TRANS]) return nullptr;
+  const bool builtin=(plan.i[3]&8)!=0;
+  const int sw=plan.matteSourceWidth,sh=plan.matteSourceHeight;
+  D3DSlot& slot=g->d3dSlots[slotIndex];slot.matteGeneration=0;
+  ID3D11Texture2D* textures[2]={};
+  auto textureFor=[&](SDL_Texture* t,int w,int h)->ID3D11Texture2D* {
+    if(!matteTextureFits(g,t,w,h))return nullptr;
+    auto* tex=static_cast<ID3D11Texture2D*>(SDL_GetPointerProperty(SDL_GetTextureProperties(t),SDL_PROP_TEXTURE_D3D11_TEXTURE_POINTER,nullptr));
+    if(!tex)return nullptr;
+    ID3D11Device* device=nullptr;tex->GetDevice(&device);
+    const bool same=device==g->device;releaseCom(device);
+    return same?tex:nullptr;
+  };
+  if(source.texture) textures[0]=textureFor(source.texture,sw,sh);
+  else if(source.rgba||source.decoderTexture2D) {
+    if(slot.buf[CUR].w!=sw||slot.buf[CUR].h!=sh)slot.srcStamp=0;
+    if(!makeBuf(g->device,slot.buf[CUR],sw,sh))return nullptr;
+    if(!source.stamp||source.stamp!=slot.srcStamp) {
+      slot.srcStamp=0;
+      if(source.decoderTexture2D) {
+        auto* tex=static_cast<ID3D11Texture2D*>(source.decoderTexture2D);
+        ID3D11Device* device=nullptr;tex->GetDevice(&device);bool same=device==g->device;releaseCom(device);
+        D3D11_TEXTURE2D_DESC desc{};tex->GetDesc(&desc);
+        if(!same || (desc.Format!=DXGI_FORMAT_NV12 && desc.Format!=DXGI_FORMAT_P010) ||
+            !videoProcess(g,slot,tex,source.decoderSubresource,desc.Format,sw,sh,sw,sh,source.colorspace))return nullptr;
+        g->context->CopyResource(slot.buf[CUR].tex,slot.vpOut);
+      } else g->context->UpdateSubresource(slot.buf[CUR].tex,0,nullptr,source.rgba,UINT(sw*4),0);
+      slot.srcStamp=source.stamp;
+    }
+    textures[0]=slot.buf[CUR].tex;
+  }
+  if(!textures[0])return nullptr;
+  if(builtin)textures[1]=textures[0];
+  else if(source.matteTexture)textures[1]=textureFor(source.matteTexture,plan.matteWidth,plan.matteHeight);
+  else if(source.matteRgba) {
+    if(slot.matteStill.w!=plan.matteWidth||slot.matteStill.h!=plan.matteHeight)slot.matteStamp=0;
+    if(!makeBuf(g->device,slot.matteStill,plan.matteWidth,plan.matteHeight))return nullptr;
+    if(!source.matteStamp||source.matteStamp!=slot.matteStamp) {
+      g->context->UpdateSubresource(slot.matteStill.tex,0,nullptr,source.matteRgba,UINT(plan.matteWidth*4),0);
+      slot.matteStamp=source.matteStamp;
+    }
+    textures[1]=slot.matteStill.tex;
+  }
+  if(!textures[1])return nullptr;
+  for(int i=0;i<2;++i) {
+    auto* tex=textures[i];
+    if(tex!=slot.matteInputs[i]||!slot.matteViews[i]) {
+      releaseCom(slot.matteViews[i]);slot.matteInputs[i]=nullptr;
+      if(FAILED(g->device->CreateShaderResourceView(tex,nullptr,&slot.matteViews[i])))return nullptr;
+      slot.matteInputs[i]=tex;
+    }
+  }
+  const int w=plan.width,h=plan.height;
+  if(!makeBuf(g->device,slot.buf[ALT],w,h)) return nullptr;
+  if(slot.matteInputs[0]==slot.buf[ALT].tex || slot.matteInputs[1]==slot.buf[ALT].tex) return nullptr;
+  SDL_Texture* display=ensureDisplay(g,slot,w,h);
+  if(!display) return nullptr;
+  slot.displayTex=static_cast<ID3D11Texture2D*>(SDL_GetPointerProperty(SDL_GetTextureProperties(display),SDL_PROP_TEXTURE_D3D11_TEXTURE_POINTER,nullptr));
+  if(!slot.displayTex || !SDL_FlushRenderer(g->renderer)) return nullptr;
+  timing::D3D11Ring::Scope timingScope(g->passTiming,{timing::PassKind::Transition,slotIndex,w,h});
+  const Params params=transitionParams(plan,0);
+  D3D11_MAPPED_SUBRESOURCE map{};
+  if(FAILED(g->context->Map(g->constants,0,D3D11_MAP_WRITE_DISCARD,0,&map))) return nullptr;
+  std::memcpy(map.pData,&params,sizeof(params)); g->context->Unmap(g->constants,0);
+  g->context->CSSetConstantBuffers(0,1,&g->constants);
+  ID3D11UnorderedAccessView* out=slot.buf[ALT].uav;
+  g->context->CSSetShader(g->shaders[E_TRANS],nullptr,0);
+  g->context->CSSetShaderResources(0,2,slot.matteViews);
+  g->context->CSSetUnorderedAccessViews(0,1,&out,nullptr);
+  g->context->Dispatch(static_cast<UINT>((w+7)/8),static_cast<UINT>((h+7)/8),1);
+  ID3D11ShaderResourceView* noViews[2]={}; ID3D11UnorderedAccessView* noOut=nullptr;
+  g->context->CSSetShaderResources(0,2,noViews);
+  g->context->CSSetUnorderedAccessViews(0,1,&noOut,nullptr);
+  g->context->CSSetShader(nullptr,nullptr,0);
+  slot.result=ALT; g->context->CopyResource(slot.displayTex,slot.buf[ALT].tex);
+  slot.matteGeneration=source.matteGeneration; timingScope.complete();
+  return display;
+}
+
 SDL_Texture* d3d11Transition(GpuEffects* g, int slotIndex, const TransitionSource& source, const TransitionPlan& plan) {
   const int w = plan.width;
   const int h = plan.height;
   D3DSlot& slot = g->d3dSlots[slotIndex];
+  slot.matteGeneration=0;
   if (slot.buf[CUR].w != w || slot.buf[CUR].h != h) slot.srcStamp = 0;
   if (!makeBuf(g->device, slot.buf[CUR], w, h) || !makeBuf(g->device, slot.buf[ALT], w, h)) return nullptr;
   SDL_Texture* display = ensureDisplay(g, slot, w, h);
@@ -3198,11 +3431,102 @@ SDL_Texture* d3d11Transition(GpuEffects* g, int slotIndex, const TransitionSourc
 #endif
 
 #if SDL_VERSION_ATLEAST(3, 4, 0)
+constexpr std::size_t kMatteFenceCap=8;
+bool sdlMatteCanSubmit(GpuEffects* g) {
+  while(!g->matteInFlight.empty() && reclaimSignaledGpuFence(g,g->matteInFlight.front())) {
+    SDL_ReleaseGPUFence(g->gpu,g->matteInFlight.front());
+    g->matteInFlight.pop_front();
+  }
+  return !g->matteQueueFailed && g->pipelines[E_TRANS] && g->matteInFlight.size()<kMatteFenceCap;
+}
+SDL_Texture* sdlMatteTransition(GpuEffects* g,int slotIndex,const TransitionSource& source,const TransitionPlan& plan) {
+  if(!sdlMatteCanSubmit(g)||source.decoderTexture2D) return nullptr;
+  const bool builtin=(plan.i[3]&8)!=0;
+  const int sw=plan.matteSourceWidth,sh=plan.matteSourceHeight,w=plan.width,h=plan.height;
+  auto& slot=g->sdlSlots[slotIndex];slot.matteGeneration=0;
+  auto ensureTexture=[&](SDL_GPUTexture*& tex,int& tw,int& th,int iw,int ih,bool output) {
+    if(tex&&tw==iw&&th==ih)return true;
+    if(tex)SDL_ReleaseGPUTexture(g->gpu,tex);
+    SDL_GPUTextureCreateInfo info{};info.type=SDL_GPU_TEXTURETYPE_2D;
+    info.format=SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
+    info.usage=SDL_GPU_TEXTUREUSAGE_SAMPLER|(output?SDL_GPU_TEXTUREUSAGE_COMPUTE_STORAGE_WRITE:0);
+    info.width=Uint32(iw);info.height=Uint32(ih);info.layer_count_or_depth=1;info.num_levels=1;
+    tex=SDL_CreateGPUTexture(g->gpu,&info);tw=tex?iw:0;th=tex?ih:0;return tex!=nullptr;
+  };
+  auto textureFor=[&](SDL_Texture* tex,int tw,int th)->SDL_GPUTexture* {
+    return matteTextureFits(g,tex,tw,th)?static_cast<SDL_GPUTexture*>(SDL_GetPointerProperty(SDL_GetTextureProperties(tex),SDL_PROP_TEXTURE_GPU_TEXTURE_POINTER,nullptr)):nullptr;
+  };
+  auto prepareUpload=[&](SDL_GPUTransferBuffer*& buffer,std::size_t& capacity,const std::uint8_t* rgba,int iw,int ih) {
+    const std::size_t bytes=std::size_t(iw)*ih*4;
+    if(!buffer||capacity!=bytes) {
+      if(buffer)SDL_ReleaseGPUTransferBuffer(g->gpu,buffer);
+      SDL_GPUTransferBufferCreateInfo info{};info.usage=SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;info.size=Uint32(bytes);
+      buffer=SDL_CreateGPUTransferBuffer(g->gpu,&info);capacity=buffer?bytes:0;
+    }
+    if(!buffer)return false;
+    void* mapped=SDL_MapGPUTransferBuffer(g->gpu,buffer,true);
+    if(!mapped)return false;
+    std::memcpy(mapped,rgba,bytes);SDL_UnmapGPUTransferBuffer(g->gpu,buffer);return true;
+  };
+  SDL_GPUTexture* picture=nullptr;SDL_GPUTexture* matte=nullptr;bool uploadPicture=false,uploadMatte=false;
+  if(source.texture) picture=textureFor(source.texture,sw,sh);
+  else if(source.rgba) {
+    if(slot.bw[CUR]!=sw||slot.bh[CUR]!=sh)slot.srcStamp=0;
+    if(!ensureTexture(slot.buf[CUR],slot.bw[CUR],slot.bh[CUR],sw,sh,false))return nullptr;
+    picture=slot.buf[CUR];uploadPicture=!source.stamp||source.stamp!=slot.srcStamp;
+    if(uploadPicture&&!prepareUpload(slot.upload,slot.uploadBytes,source.rgba,sw,sh))return nullptr;
+  }
+  if(!picture)return nullptr;
+  if(builtin)matte=picture;
+  else if(source.matteTexture)matte=textureFor(source.matteTexture,plan.matteWidth,plan.matteHeight);
+  else if(source.matteRgba) {
+    if(slot.matteW!=plan.matteWidth||slot.matteH!=plan.matteHeight)slot.matteStamp=0;
+    if(!ensureTexture(slot.matteStill,slot.matteW,slot.matteH,plan.matteWidth,plan.matteHeight,false))return nullptr;
+    matte=slot.matteStill;uploadMatte=!source.matteStamp||source.matteStamp!=slot.matteStamp;
+    if(uploadMatte&&!prepareUpload(slot.matteUpload,slot.matteUploadBytes,source.matteRgba,plan.matteWidth,plan.matteHeight))return nullptr;
+  }
+  if(!matte||!ensureTexture(slot.buf[ALT],slot.bw[ALT],slot.bh[ALT],w,h,true))return nullptr;
+  if(picture==slot.buf[ALT]||matte==slot.buf[ALT])return nullptr;
+  SDL_Texture* display=ensureDisplay(g,slot,w,h);if(!display)return nullptr;
+  auto* displayTex=static_cast<SDL_GPUTexture*>(SDL_GetPointerProperty(SDL_GetTextureProperties(display),SDL_PROP_TEXTURE_GPU_TEXTURE_POINTER,nullptr));
+  if(!displayTex||picture==displayTex||matte==displayTex)return nullptr;
+  SDL_GPUCommandBuffer* cmd=SDL_AcquireGPUCommandBuffer(g->gpu);if(!cmd)return nullptr;
+  if(uploadPicture||uploadMatte) {
+    SDL_GPUCopyPass* copy=SDL_BeginGPUCopyPass(cmd);if(!copy){SDL_CancelGPUCommandBuffer(cmd);return nullptr;}
+    auto upload=[&](SDL_GPUTransferBuffer* buffer,SDL_GPUTexture* tex,int iw,int ih) {
+      SDL_GPUTextureTransferInfo from{buffer,0,Uint32(iw),Uint32(ih)};
+      SDL_GPUTextureRegion to{};to.texture=tex;to.w=Uint32(iw);to.h=Uint32(ih);to.d=1;
+      SDL_UploadToGPUTexture(copy,&from,&to,false);
+    };
+    if(uploadPicture)upload(slot.upload,picture,sw,sh);
+    if(uploadMatte)upload(slot.matteUpload,matte,plan.matteWidth,plan.matteHeight);
+    SDL_EndGPUCopyPass(copy);
+  }
+  SDL_GPUStorageTextureReadWriteBinding out{};out.texture=slot.buf[ALT];
+  SDL_GPUComputePass* cp=SDL_BeginGPUComputePass(cmd,&out,1,nullptr,0);if(!cp){SDL_CancelGPUCommandBuffer(cmd);return nullptr;}
+  SDL_BindGPUComputePipeline(cp,g->pipelines[E_TRANS]);
+  const SDL_GPUTextureSamplerBinding views[2]={{picture,g->sampler},{matte,g->sampler}};
+  SDL_BindGPUComputeSamplers(cp,0,views,2);
+  const Params params=transitionParams(plan,0);SDL_PushGPUComputeUniformData(cmd,0,&params,sizeof(params));
+  SDL_DispatchGPUCompute(cp,Uint32((w+7)/8),Uint32((h+7)/8),1);SDL_EndGPUComputePass(cp);
+  SDL_GPUCopyPass* copy=SDL_BeginGPUCopyPass(cmd);if(!copy){SDL_CancelGPUCommandBuffer(cmd);return nullptr;}
+  SDL_GPUTextureLocation from{};from.texture=slot.buf[ALT];
+  SDL_GPUTextureLocation to{};to.texture=displayTex;
+  SDL_CopyGPUTextureToTexture(copy,&from,&to,Uint32(w),Uint32(h),1,false);SDL_EndGPUCopyPass(copy);
+  SDL_GPUFence* fence=SDL_SubmitGPUCommandBufferAndAcquireFence(cmd);
+  if(!fence){g->matteQueueFailed=true;slot.srcStamp=slot.matteStamp=0;return nullptr;}
+  g->matteInFlight.push_back(fence);slot.matteGeneration=source.matteGeneration;
+  if(uploadPicture)slot.srcStamp=source.stamp;
+  if(uploadMatte)slot.matteStamp=source.matteStamp;
+  return display;
+}
+
 SDL_Texture* sdlTransition(GpuEffects* g, int slotIndex, const TransitionSource& source, const TransitionPlan& plan) {
   if (source.decoderTexture2D && !source.texture && !source.rgba) return nullptr;   // Direct3D 11's alone
   const int w = plan.width;
   const int h = plan.height;
   GpuEffects::SdlSlot& slot = g->sdlSlots[slotIndex];
+  slot.matteGeneration=0;
   forgetOpticalResult(slot);
   for (int b : {static_cast<int>(CUR), static_cast<int>(ALT)}) {
     if (slot.buf[b] && slot.bw[b] == w && slot.bh[b] == h) continue;
@@ -5015,7 +5339,52 @@ SDL_Texture* runGpuSource(GpuEffects* g, int slot, const SourcePlan& plan) {
   return nullptr;
 }
 
+bool gpuMatteCanSubmit(GpuEffects* g) {
+  if(!g) return false;
+#ifdef _WIN32
+  if(g->device) return g->shaders[E_TRANS]!=nullptr;
+#endif
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+  if(g->gpu) return sdlMatteCanSubmit(g);
+#endif
+  return false;
+}
+SDL_Texture* lastGpuMatte(GpuEffects* g,int slot,std::uint64_t generation,int w,int h) {
+  if(!g || !generation) return nullptr;
+#ifdef _WIN32
+  if(g->device) {
+    auto it=g->d3dSlots.find(slot);
+    return it!=g->d3dSlots.end() && it->second.matteGeneration==generation &&
+           it->second.w==w && it->second.h==h ? it->second.display : nullptr;
+  }
+#endif
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+  if(g->gpu) {
+    auto it=g->sdlSlots.find(slot);
+    return it!=g->sdlSlots.end() && it->second.matteGeneration==generation &&
+           it->second.w==w && it->second.h==h ? it->second.display : nullptr;
+  }
+#endif
+  return nullptr;
+}
 SDL_Texture* runGpuTransition(GpuEffects* g, int slot, const TransitionSource& source, const TransitionPlan& plan) {
+  if(g && plan.style==TransitionPlan::Matte) {
+    // Validate the integer arithmetic/raster contract before allocating.
+    if((!source.texture && !source.rgba && !source.decoderTexture2D) || !source.matteGeneration || plan.width<1 || plan.height<1 || plan.width>16384 || plan.height>16384 ||
+       plan.matteWidth<1 || plan.matteHeight<1 || plan.matteWidth>16384 || plan.matteHeight>16384 ||
+       plan.i[1]<0 || plan.i[1]>32768 || plan.i[0]<-32768 || plan.i[0]>98303 ||
+       plan.i[2]<0 || plan.i[2]>2 || plan.i[3]<0 || plan.i[3]>255 || ((plan.i[3]>>1)&3)>2 ||
+       plan.matteSourceWidth<1 || plan.matteSourceHeight<1 || plan.matteSourceWidth>16384 || plan.matteSourceHeight>16384 ||
+       !std::all_of(std::begin(plan.matteGeometry),std::end(plan.matteGeometry),[](float v){return std::isfinite(v);}) ||
+       plan.matteGeometry[2]<=0 || plan.matteGeometry[3]<=0 || plan.matteGeometry[6]<=0 || plan.matteGeometry[7]<=0) return nullptr;
+#ifdef _WIN32
+    if(g->device) return d3d11MatteTransition(g,slot,source,plan);
+#endif
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+    if(g->gpu) return sdlMatteTransition(g,slot,source,plan);
+#endif
+    return nullptr;
+  }
   if (!g || plan.style == TransitionPlan::None || plan.width < 2 || plan.height < 2 || plan.aux.empty()) {
     return nullptr;
   }
@@ -5252,6 +5621,8 @@ static void releaseGpuEffectsSlotImpl(GpuEffects* g, int slot, bool wait) {
     releaseCom(it->second.staging);
     releaseCom(it->second.auxSrv);
     releaseCom(it->second.auxTex);
+    for (auto*& v : it->second.matteViews) releaseCom(v);
+    releaseBuf(it->second.matteStill);
     for (int b = 0; b < 5; ++b) {
       releaseCom(it->second.lumiaUav[b]);
       releaseCom(it->second.lumiaBuf[b]);
@@ -5275,6 +5646,7 @@ static void releaseGpuEffectsSlotImpl(GpuEffects* g, int slot, bool wait) {
 }
 
 void releaseGpuEffectsSlot(GpuEffects* g, int slot) { releaseGpuEffectsSlotImpl(g, slot, true); }
+void releaseGpuMatteSlot(GpuEffects* g,int slot) { releaseGpuEffectsSlotImpl(g,slot,false); }
 
 bool remapGpuEffectsSlots(GpuEffects* g, const std::map<int, int>& slots) {
   if (!g) return true;

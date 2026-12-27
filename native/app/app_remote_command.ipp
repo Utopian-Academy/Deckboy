@@ -6697,6 +6697,111 @@
         remoteCommandDetail_ = reply.empty() ? "no effects" : reply;
         return;
       }
+      // FM1 settings are separate from the six old effect parameters.
+      // FX MOSHOP <index> [REF|FRACTURE|SLIP <strength> <shape>]
+      // No mode is inferred from a legacy choice or an existing knob.
+      if (sub == "MOSHOP") {
+        const std::string indexText = parts.size() > 2 ? parts[2] : std::string();
+        char* end = nullptr;
+        const long n = std::strtol(indexText.c_str(), &end, 10);
+        if (end == indexText.c_str() || end != indexText.c_str() + indexText.size() ||
+            n < 1 || static_cast<unsigned long>(n) > cue->effects.size()) {
+          failRemoteCommand("FX MOSHOP: expected an effect number");
+          return;
+        }
+        auto& fx = cue->effects[static_cast<std::size_t>(n - 1)];
+        if (fx.kind != deckboy::effects::CueEffectKind::FlowMosh) {
+          failRemoteCommand("FX MOSHOP: only Flow Mosh has a motion operator");
+          return;
+        }
+        auto& op = fx.flowMoshOperator;
+        if (parts.size() != 3) {
+          if (parts.size() != 6) {
+            failRemoteCommand("FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)");
+            return;
+          }
+          const std::string mode = toUpper(parts[3]);
+          using M = deckboy::effects::FlowMoshOperatorMode;
+          const M chosen = mode == "REF" ? M::Reference :
+                           mode == "FRACTURE" ? M::ConfidenceFracture :
+                           mode == "SLIP" ? M::ChromaticSlip : static_cast<M>(-1);
+          const auto fit = [](const std::string& text, float& out) {
+            char* last = nullptr;
+            const float v = std::strtof(text.c_str(), &last);
+            if (last == text.c_str() || last != text.c_str() + text.size() || !std::isfinite(v) || v < 0 || v > 1)
+              return false;
+            out = v;
+            return true;
+          };
+          float strength, shape;
+          if (static_cast<int>(chosen) < 0 || !fit(parts[4], strength) || !fit(parts[5], shape)) {
+            failRemoteCommand("FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)");
+            return;
+          }
+          pushUndoSnapshot();
+          op.mode = chosen; op.strength = strength; op.shape = shape;
+          markProjectDirty();
+        }
+        // This is saved control state, not a claim that the device supports it.
+        const char* label = op.mode == deckboy::effects::FlowMoshOperatorMode::ConfidenceFracture ? "FRACTURE" :
+                            op.mode == deckboy::effects::FlowMoshOperatorMode::ChromaticSlip ? "SLIP" : "REF";
+        remoteCommandDetail_ = std::string("configured ") + label + " strength=" + std::to_string(op.strength) +
+                               " shape=" + std::to_string(op.shape);
+        return;
+      }
+      // FX MOSHLFO <index> STRENGTH|SHAPE [ON|OFF|RATE ...]
+      // Uses the ordinary oscillator setter, with strict argument validation
+      // before mutation and an isolated settings copy for transactional updates.
+      if (sub == "MOSHLFO") {
+        const std::string indexText = parts.size() > 2 ? parts[2] : std::string();
+        char* end = nullptr;
+        const long n = std::strtol(indexText.c_str(), &end, 10);
+        const std::string slot = parts.size() > 3 ? toUpper(parts[3]) : std::string();
+        if (end == indexText.c_str() || end != indexText.c_str() + indexText.size() ||
+            n < 1 || static_cast<unsigned long>(n) > cue->effects.size() ||
+            (slot != "STRENGTH" && slot != "SHAPE")) {
+          failRemoteCommand("FX MOSHLFO: expected effect number and STRENGTH or SHAPE");
+          return;
+        }
+        auto& fx = cue->effects[static_cast<std::size_t>(n - 1)];
+        if (fx.kind != deckboy::effects::CueEffectKind::FlowMosh) {
+          failRemoteCommand("FX MOSHLFO: only Flow Mosh has a motion operator");
+          return;
+        }
+        auto& op = fx.flowMoshOperator;
+        auto& lfo = slot == "STRENGTH" ? op.strengthLfo : op.shapeLfo;
+        if (parts.size() > 4) {
+          const std::string what = toUpper(parts[4]);
+          const bool noValue = what == "ON" || what == "OFF";
+          const bool named = what == "SHAPE" || what == "LISTEN" || what == "SYNC";
+          const bool integral = what == "ZONE" || what == "CHANNEL" || what == "CC";
+          const bool number = integral || what == "RATE" || what == "DEPTH" ||
+                              what == "PHASE" || what == "BEATS" || what == "AMOUNT";
+          if ((!noValue && !named && !number) || parts.size() != (noValue ? 5u : 6u)) {
+            failRemoteCommand("FX MOSHLFO: expected ON/OFF or one oscillator property and value");
+            return;
+          }
+          if (what == "SYNC" && toUpper(parts[5]) != "ON" && toUpper(parts[5]) != "OFF") {
+            failRemoteCommand("FX MOSHLFO SYNC: ON or OFF"); return;
+          }
+          if (number) {
+            char* last = nullptr; const auto& t = parts[5]; const double v = std::strtod(t.c_str(), &last);
+            if (last == t.c_str() || last != t.c_str() + t.size() || !std::isfinite(v) ||
+                (integral && (t.size() > 3 || t.find_first_not_of("0123456789") != std::string::npos))) {
+              failRemoteCommand("FX MOSHLFO: expected a finite number"); return;
+            }
+          }
+          auto updated = lfo;
+          if (!setLfoFromRemote(updated, parts, 4, "FX MOSHLFO")) return;
+          pushUndoSnapshot();
+          lfo = updated;
+          markProjectDirty();
+        }
+        std::ostringstream info;
+        deckboy::effects::writeParamLfo(info, lfo);
+        remoteCommandDetail_ = info.str();
+        return;
+      }
       // FX GET <n>: one effect's knobs, in percent, as AUDIOFX reports its own.
       if (sub == "GET") {
         const int n = parts.size() > 2 ? std::atoi(parts[2].c_str()) : 0;
@@ -7064,7 +7169,7 @@
       }
       failRemoteCommand("FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | "
                         "PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | "
-                        "COPY | PASTE | CLEAR");
+                        "MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR");
       return;
     }
     // STYLE: the selected picture's layer styles (core/layer_style.hpp).
@@ -9680,6 +9785,10 @@
       markProjectDirty();
       return;
     }
+    if (command == "MATTE") {
+      handleMatteCommand(parts);
+      return;
+    }
     // SHADER: the selected shader cue's file and inputs (app_isf.ipp).
     if (command == "SHADER") {
       handleShaderCommand(parts);
@@ -9796,7 +9905,7 @@
         if (!recognised) {
           failRemoteCommand("transitionstyle: unknown style \"" + parts[1] +
                             "\" -- try cut, crossfade, dip, dipwhite, "
-                            "push-left/right/up/down, wipe-left/right/up/down, iris, portal");
+                            "push-left/right/up/down, wipe-left/right/up/down, iris, portal, matte");
           return;
         }
         setTransitionStyle(style);
