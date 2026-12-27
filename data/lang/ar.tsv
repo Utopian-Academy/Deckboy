@@ -7108,3 +7108,7 @@ Operator strength	قوة المؤثر
 Separates colour channels across motion.	يفصل قنوات الألوان عبر اتجاه الحركة.
 Darkens the retained image over time.	يُعتِم الصورة المحتفظ بها بمرور الوقت.
 Suppresses low-luminance areas.	يخمد المناطق منخفضة النصوع.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	منشور الطيف — حلقتان ستيريو من الفوسفور مع شبكة معايرة هادئة. يستمع إلى مدخل Deckboy النشط، وإلا إلى قائمة التشغيل قيد التشغيل ذات التركيز.
+record audio pipe connection failed	فشل الاتصال بأنبوب صوت التسجيل
+record audio pipe connection timed out	انتهت مهلة الاتصال بأنبوب صوت التسجيل
+record audio pipe startup backlog exceeded	تجاوز تراكم بيانات بدء تشغيل أنبوب صوت التسجيل الحد المسموح

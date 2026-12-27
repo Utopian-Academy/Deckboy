@@ -7086,3 +7086,7 @@ Operator strength	Styrkur virkjans
 Separates colour channels across motion.	Skilur litrásir að þvert á hreyfingu.
 Darkens the retained image over time.	Dekkir myndina sem er haldið eftir með tímanum.
 Suppresses low-luminance areas.	Deyfir svæði með lítinn ljóma.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	Litrófsprisma — tveir stereóhringir úr fosfór með látlausu kvörðunarneti. Hlustar á virkt inntak Deckboy, annars spilunarlistann í fókus sem er í spilun.
+record audio pipe connection failed	Tenging hljóðpípu upptöku mistókst
+record audio pipe connection timed out	Tenging hljóðpípu upptöku rann út á tíma
+record audio pipe startup backlog exceeded	Upphafsbiðröð hljóðpípu upptöku fór yfir mörk

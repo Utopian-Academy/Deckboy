@@ -7081,3 +7081,7 @@ Operator strength	Amandla omsebenzisi
 Separates colour channels across motion.	Ihlukanisa iziteshi zemibala ziqonde mpo ekuqondeni kokunyakaza.
 Darkens the retained image over time.	Yenza isithombe esigciniwe sibe mnyama ngokuhamba kwesikhathi.
 Suppresses low-luminance areas.	Icindezela izindawo ezinokukhanya okuphansi.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	Spectrum Prism — izindandatho ezimbili zephosphor ze-stereo ezinegridi yokulinganisa ethambile. Ilalela okokufaka okusebenzayo kwe-Deckboy, noma uhlu lwadlalwayo olugxilwe kulo noludlalayo.
+record audio pipe connection failed	Ukuxhuma kwepayipi lomsindo wokuqopha kwehlulekile
+record audio pipe connection timed out	Isikhathi sokuxhuma kwepayipi lomsindo wokuqopha siphelile
+record audio pipe startup backlog exceeded	Idatha esalindile ekuqaleni kwepayipi lomsindo wokuqopha yeqe umkhawulo

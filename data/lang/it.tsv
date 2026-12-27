@@ -7045,3 +7045,7 @@ Operator strength	Intensità dell'operatore
 Separates colour channels across motion.	Separa i canali di colore trasversalmente al movimento.
 Darkens the retained image over time.	Scurisce nel tempo l’immagine trattenuta.
 Suppresses low-luminance areas.	Sopprime le aree a bassa luminanza.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	Prisma spettrale — due anelli stereo di fosforo con un discreto reticolo di calibrazione. Ascolta l’ingresso attivo di Deckboy, altrimenti la scaletta in riproduzione con il focus.
+record audio pipe connection failed	Connessione della pipe audio di registrazione non riuscita
+record audio pipe connection timed out	Tempo di connessione della pipe audio di registrazione scaduto
+record audio pipe startup backlog exceeded	Coda di avvio della pipe audio di registrazione oltre il limite

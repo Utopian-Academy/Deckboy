@@ -7100,3 +7100,7 @@ Operator strength	ऑपरेटर तीव्रता
 Separates colour channels across motion.	गति की दिशा के आर-पार रंग चैनलों को अलग करता है।
 Darkens the retained image over time.	सहेजी गई छवि को समय के साथ गहरा करता है।
 Suppresses low-luminance areas.	कम दीप्ति वाले क्षेत्रों को दबाता है।
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	स्पेक्ट्रम प्रिज़्म — फ़ॉस्फ़र के दो स्टीरियो वलय और एक हल्का अंशांकन ग्रिड। Deckboy के सक्रिय इनपुट को सुनता है, अन्यथा फ़ोकस में चल रही प्लेलिस्ट को।
+record audio pipe connection failed	रिकॉर्डिंग ऑडियो पाइप का कनेक्शन विफल हुआ
+record audio pipe connection timed out	रिकॉर्डिंग ऑडियो पाइप कनेक्शन का समय समाप्त हुआ
+record audio pipe startup backlog exceeded	रिकॉर्डिंग ऑडियो पाइप की प्रारंभिक डेटा कतार सीमा से अधिक हुई

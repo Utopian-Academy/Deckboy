@@ -7094,3 +7094,7 @@ Operator strength	هێزی ئۆپەراتۆر
 Separates colour channels across motion.	کەناڵەکانی ڕەنگ بە ئاراستەی ستوون لەسەر جووڵە جیا دەکاتەوە.
 Darkens the retained image over time.	وێنەی پارێزراو بە تێپەڕبوونی کات تاریکتر دەکات.
 Suppresses low-luminance areas.	ناوچەکانی ڕووناکی نزم کەم دەکاتەوە.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	سپێکترەم پریزم — دوو بازنەی ستێریۆی فۆسفۆر لەگەڵ تۆڕێکی هێمنی پێوانەکردن. گوێ لە هاتووی چالاکی Deckboy دەگرێت، ئەگەر نەبێت گوێ لە لیستی لێدانی سەرنج‌لێدراوی لە کاردایە دەگرێت.
+record audio pipe connection failed	پەیوەندی کەناڵی تۆمارکردنی دەنگ سەرکەوتوو نەبوو
+record audio pipe connection timed out	کاتی چاوەڕوانی پەیوەندی کەناڵی تۆمارکردنی دەنگ بەسەرچوو
+record audio pipe startup backlog exceeded	کۆمەڵەی چاوەڕوانی سەرەتای کەناڵی تۆمارکردنی دەنگ لە سنوور تێپەڕی

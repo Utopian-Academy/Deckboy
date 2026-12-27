@@ -7083,3 +7083,7 @@ Operator strength	Hêza operatorê
 Separates colour channels across motion.	Kanalên rengê li ser alîyê rastgoşe bi tevgerê cuda dike.
 Darkens the retained image over time.	Wêneyê ku hatiye parastin bi demê re tarî dike.
 Suppresses low-luminance areas.	Herêmên bi ronahiya kêm ditepisîne.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	Prîzma spektrumê — du xelekên fosforê yên stereo bi şebekeke hêsan a kalîbrasyonê. Guh dide têketina çalak a Deckboy, an na lîsteya lêdana ku di fokusê de ye û tê lêdan.
+record audio pipe connection failed	Girêdana boriyê ya tomarkirina deng bi ser neket
+record audio pipe connection timed out	Dema çavnihêriya girêdana boriyê ya tomarkirina deng bi dawî bû
+record audio pipe startup backlog exceeded	Rezika çavnihêriya destpêkê ya boriyê ya tomarkirina deng ji sînor derbas bû

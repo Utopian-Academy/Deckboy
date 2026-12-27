@@ -7002,3 +7002,7 @@ Operator strength	ຄວາມແຮງຂອງຕົວດຳເນີນກ�
 Separates colour channels across motion.	ແຍກຊ່ອງສີໃນທິດທາງຕັ້ງສາກກັບການເຄື່ອນໄຫວ.
 Darkens the retained image over time.	ເຮັດໃຫ້ພາບທີ່ເກັບໄວ້ມືດລົງຕາມເວລາ.
 Suppresses low-luminance areas.	ຫຼຸດພື້ນທີ່ທີ່ມີຄວາມສ່ອງສະຫວ່າງຕ່ຳ.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	ປຣິຊຶມສະເປັກຕຣຳ — ວົງສະເຕຣິໂອຟອສຟໍສອງວົງ ພ້ອມຕາຂ່າຍປັບທຽບທີ່ບອບບາງ. ຟັງອິນພຸດທີ່ເປີດໃຊ້ຂອງ Deckboy, ຫຼືຟັງລາຍການຫຼິ້ນທີ່ກຳລັງຫຼິ້ນແລະຖືກເລືອກ.
+record audio pipe connection failed	ການເຊື່ອມຕໍ່ທໍ່ສຽງບັນທຶກລົ້ມເຫຼວ
+record audio pipe connection timed out	ໝົດເວລາເຊື່ອມຕໍ່ທໍ່ສຽງບັນທຶກ
+record audio pipe startup backlog exceeded	ຄິວຂໍ້ມູນເລີ່ມຕົ້ນຂອງທໍ່ສຽງບັນທຶກເກີນຂອບເຂດ

@@ -7092,3 +7092,7 @@ Operator strength	Operaattorin voimakkuus
 Separates colour channels across motion.	Erottaa värikanavat liikkeen poikittaissuunnassa.
 Darkens the retained image over time.	Tummentaa säilytettyä kuvaa ajan myötä.
 Suppresses low-luminance areas.	Vaimentaa pienen luminanssin alueita.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	Spektriprisma — kaksi stereofosforirengasta ja hillitty kalibrointiristikko. Kuuntelee Deckboyn aktiivista tuloa, muuten kohdistettua toistettavaa soittolistaa.
+record audio pipe connection failed	Tallennuksen ääniputken yhteys epäonnistui
+record audio pipe connection timed out	Tallennuksen ääniputken yhteys aikakatkaistiin
+record audio pipe startup backlog exceeded	Tallennuksen ääniputken käynnistysjono ylitti rajan

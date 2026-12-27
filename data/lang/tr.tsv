@@ -7085,3 +7085,7 @@ Operator strength	Operatör gücü
 Separates colour channels across motion.	Renk kanallarını harekete dik yönde ayırır.
 Darkens the retained image over time.	Tutulan görüntüyü zamanla karartır.
 Suppresses low-luminance areas.	Düşük parlaklıklı alanları bastırır.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	Spektrum prizması — hafif bir kalibrasyon ızgarasıyla iki stereo fosfor halkası. Deckboy'un etkin girişini, yoksa odakta çalan listeyi dinler.
+record audio pipe connection failed	Kayıt ses borusu bağlantısı başarısız oldu
+record audio pipe connection timed out	Kayıt ses borusu bağlantısı zaman aşımına uğradı
+record audio pipe startup backlog exceeded	Kayıt ses borusu başlangıç kuyruğu sınırı aşıldı

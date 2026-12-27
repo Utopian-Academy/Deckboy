@@ -7097,3 +7097,7 @@ Operator strength	연산자 강도
 Separates colour channels across motion.	움직임에 가로질러 색상 채널을 분리합니다.
 Darkens the retained image over time.	유지된 영상을 시간이 지남에 따라 어둡게 합니다.
 Suppresses low-luminance areas.	휘도가 낮은 영역을 억제합니다.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	스펙트럼 프리즘 — 은은한 보정 눈금이 있는 두 개의 인광 스테레오 링. Deckboy의 활성 입력을 듣고, 없으면 포커스된 재생 중인 플레이리스트를 듣습니다.
+record audio pipe connection failed	녹화 오디오 파이프 연결 실패
+record audio pipe connection timed out	녹화 오디오 파이프 연결 시간 초과
+record audio pipe startup backlog exceeded	녹화 오디오 파이프 시작 대기열 한도 초과

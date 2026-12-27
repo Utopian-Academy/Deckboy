@@ -7099,3 +7099,7 @@ Operator strength	オペレーター強度
 Separates colour channels across motion.	動きに対して横方向に色チャンネルを分離します。
 Darkens the retained image over time.	保持された画像を時間とともに暗くします。
 Suppresses low-luminance areas.	輝度の低い領域を抑制します。
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	スペクトラムプリズム — 控えめな校正目盛りを備えた蛍光体のステレオリング2つ。Deckboyの有効な入力を監視し、なければフォーカス中の再生プレイリストを監視します。
+record audio pipe connection failed	録画音声パイプの接続に失敗しました
+record audio pipe connection timed out	録画音声パイプの接続がタイムアウトしました
+record audio pipe startup backlog exceeded	録画音声パイプの起動時キューが上限を超えました

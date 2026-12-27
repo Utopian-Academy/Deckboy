@@ -7028,3 +7028,7 @@ Operator strength	ⵜⴰⵣⵎⵔⵜ ⵏ ⵓⵎⴰⵀⴰⵍ
 Separates colour channels across motion.	ⵉⴱⴹⴰ ⵉⴱⵔⴷⴰⵏ ⵏ ⵉⵏⵉⵜⵏ ⵙ ⵓⵎⵓⵙⵙⵓ.
 Darkens the retained image over time.	ⵉⵙⵙⴱⵔⴱⵔ ⵜⵓⴳⵏⴰ ⵉⵜⵜⵓⵃⵔⵣⵏ ⵙ ⵡⴰⴽⵓⴷ.
 Suppresses low-luminance areas.	ⵉⵙⵙⴼⵙⵉ ⵜⵉⵏⴹⵇⵉⵏ ⴰⵏⵉⴷⴰ ⵉⴷⵔⵓⵙⵏ ⵜⴰⴼⴰⵜ.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	ⴰⴱⵔⵉⵣⴰⵎ ⵏ ⵓⵙⴱⵉⴽⵜⵔⴰⵎ — ⵙⵉⵏ ⵉⵣⵔⵥⵓⵔⵏ ⵙⵜⵉⵔⵢⵓ ⵏ ⵓⴼⵓⵙⴼⵓⵔ ⴰⴽⴷ ⵜⴰⴼⵔⵔⵓⵏⵜ ⵏ ⵓⵙⴽⵢⴷ ⵜⴰⵙⵓⵙⴰⵎⵜ. ⵉⵙⵙⴼⵍⵉⴷ ⵉ ⵓⵏⴽⵛⵓⵎ ⵓⵔⵎⵉⴷ ⵏ Deckboy, ⵏⵉⵖ ⵉ ⵜⴰⴱⴷⴰⵔⵜ ⵉⵜⵜⵓⵙⵜⵢⴰⵏ ⵉⵜⵜⵓⵔⴰⵔⵏ.
+record audio pipe connection failed	ⵜⵓⵇⵇⵏⴰ ⵏ ⵓⴱⴰⴷⵓ ⵏ ⵉⵎⵙⵍⵉ ⵏ ⵓⵙⴽⵍⵙ ⵓⵔ ⵜⵎⵎⵓⵜⵜⵉ
+record audio pipe connection timed out	ⵉⵎⵎⵓⵜ ⵡⴰⴽⵓⴷ ⵏ ⵜⵓⵇⵇⵏⴰ ⵏ ⵓⴱⴰⴷⵓ ⵏ ⵉⵎⵙⵍⵉ ⵏ ⵓⵙⴽⵍⵙ
+record audio pipe startup backlog exceeded	ⴰⴹⴼⴰⵔ ⵏ ⵜⵏⵖⵔⵓⴼⵜ ⵏ ⵓⵙⴽⴽⵔ ⵏ ⵓⴱⴰⴷⵓ ⵏ ⵉⵎⵙⵍⵉ ⵏ ⵓⵙⴽⵍⵙ ⵉⵄⴷⴷⴰ ⵜⵉⵍⵉⵙⴰ

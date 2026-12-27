@@ -7084,3 +7084,7 @@ Operator strength	Ένταση τελεστή
 Separates colour channels across motion.	Διαχωρίζει τα κανάλια χρώματος εγκάρσια προς την κίνηση.
 Darkens the retained image over time.	Σκουραίνει σταδιακά τη διατηρημένη εικόνα.
 Suppresses low-luminance areas.	Καταστέλλει περιοχές χαμηλής φωτεινότητας.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	Φασματικό πρίσμα — δύο στερεοφωνικοί δακτύλιοι φωσφόρου με ένα διακριτικό πλέγμα βαθμονόμησης. Ακούει την ενεργή είσοδο του Deckboy, διαφορετικά την εστιασμένη λίστα που παίζει.
+record audio pipe connection failed	Αποτυχία σύνδεσης του αγωγού ήχου εγγραφής
+record audio pipe connection timed out	Έληξε το χρονικό όριο σύνδεσης του αγωγού ήχου εγγραφής
+record audio pipe startup backlog exceeded	Υπέρβαση του ορίου ουράς κατά την εκκίνηση του αγωγού ήχου εγγραφής

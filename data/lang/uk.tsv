@@ -7100,3 +7100,7 @@ Operator strength	Сила оператора
 Separates colour channels across motion.	Розділяє колірні канали поперек руху.
 Darkens the retained image over time.	З часом затемнює утримуване зображення.
 Suppresses low-luminance areas.	Пригнічує ділянки з низькою яскравістю.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	Спектральна призма — два стереокільця люмінофора з ненав'язливою калібрувальною сіткою. Слухає активний вхід Deckboy, інакше — активний список відтворення у фокусі.
+record audio pipe connection failed	Не вдалося з'єднати аудіоканал запису
+record audio pipe connection timed out	Час підключення аудіоканалу запису вичерпано
+record audio pipe startup backlog exceeded	Початкова черга аудіоканалу запису перевищила ліміт

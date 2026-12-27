@@ -7088,3 +7088,7 @@ Operator strength	Neart an obraiche
 Separates colour channels across motion.	Sgaraidh e seanalan nan dathan tarsainn air a’ ghluasad.
 Darkens the retained image over time.	Dorchnaichidh e an dealbh glèidhte thar ùine.
 Suppresses low-luminance areas.	Mùchaidh e raointean le soilleireachd ìosal.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	Priosam speactram — dà fhàinne stereo de phosphor le cliath chalabrachaidh shocair. Èistidh e ri ion-chur gnìomhach Deckboy, no ris an liosta-chluiche fhòcasach a tha a’ cluich.
+record audio pipe connection failed	Dh’fhàillig ceangal pìob-fuaime a’ chlàraidh
+record audio pipe connection timed out	Dh’fhalbh ùine ceangal pìob-fuaime a’ chlàraidh
+record audio pipe startup backlog exceeded	Chaidh crìoch ciudha tòiseachaidh pìob-fuaime a’ chlàraidh thairis

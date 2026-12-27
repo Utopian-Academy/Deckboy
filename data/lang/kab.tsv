@@ -7026,3 +7026,7 @@ Operator strength	Tazmert n umahal
 Separates colour channels across motion.	Yebḍa iberdan n yiniten ilmend n umussu.
 Darkens the retained image over time.	Yesburruy tugna yettwaḥerzen s wakud.
 Suppresses low-luminance areas.	Yessefsex tineḍqin ideg drus n tafat.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	Aprizam n uspektram — sin izerẓuren stereo n ufusfur akked taferrunt n usekyed tasusamt. Isell i unekcum urmid n Deckboy, neɣ i tebdart n tɣuri i yetturar yerna yettwafernen.
+record audio pipe connection failed	Tuqqna n ubadu n yimesli n usekles ur teddi ara
+record audio pipe connection timed out	Immut wakud n tuqqna n ubadu n yimesli n usekles
+record audio pipe startup backlog exceeded	Aḍfar n tneɣruft n usekker n ubadu n yimesli n usekles iɛedda tilisa

@@ -7092,3 +7092,7 @@ Operator strength	算子強度
 Separates colour channels across motion.	沿垂直於運動的方向分離色彩通道。
 Darkens the retained image over time.	隨時間逐漸調暗保留的影像。
 Suppresses low-luminance areas.	抑制低亮度區域。
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	頻譜稜鏡 — 兩個帶有低調校準網格的螢光立體聲環。監聽 Deckboy 的使用中輸入，否則監聽取得焦點且正在播放的播放清單。
+record audio pipe connection failed	錄製音訊管道連線失敗
+record audio pipe connection timed out	錄製音訊管道連線逾時
+record audio pipe startup backlog exceeded	錄製音訊管道啟動積壓超過上限
