@@ -1231,6 +1231,13 @@
                        "Forward, reverse, or bounce (there and back). Reverse and bounce play a copy "
                        "Deckboy makes once; it plays forwards until the copy is ready");
           rowCursor += 1;
+          drawQuickRow(ry + kRowStep * rowCursor, "live upscale", QuickAction::ToggleLiveUpscale,
+                       cueLiveUpscaleStateText(*selectedCue), QuickAction::ToggleLiveUpscale,
+                       QuickAction::ToggleLiveUpscale, true, selectedCue->liveUpscale,
+                       "Drawn bigger than its own size, the picture goes through the graphics card's own "
+                       "upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. "
+                       "8-bit SDR video without effects");
+          rowCursor += 1;
         }
 
         drawQuickRow(ry + kRowStep * rowCursor, "lock to screen", QuickAction::ToggleLockToScreen,

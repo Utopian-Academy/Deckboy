@@ -6538,3 +6538,25 @@ your colours	你的颜色
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	颜色组:夜店、冰、日落、迷幻、单色、糖果,或在下方逐个挑选的你的颜色
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	飞过的东西:全部、形状、灯光、玩具,或只有你自己的画面、标志和模型
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	你的画面出现在哪里:自己的面板上,还有立方体的屏幕、灯笼的窗格和彩带上
+live upscale	实时放大
+Live upscale: {1}	实时放大：{1}
+the driver refused {1}	驱动程序拒绝了 {1}
+ON, OFF, STATUS or PROBE	ON、OFF、STATUS 或 PROBE
+Intel video super resolution	Intel 视频超分辨率
+needs the Direct3D 11 renderer	需要 Direct3D 11 渲染器
+live upscale: video file cues only	实时放大：仅限文件型视频 cue
+no output is open to ask its graphics card	没有打开的输出可询问其图形卡
+the picture did not change: Intel's upscaler needs Xe graphics or later	画面未改变：Intel 的放大器需要 Xe 或更新的图形芯片
+not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Windows	此电脑不支持：Deckboy 只询问 Windows 上的 NVIDIA 和 Intel 图形卡
+this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	此图形卡没有 Deckboy 可调用的放大器（它询问 NVIDIA 和 Intel 卡）
+the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	画面未改变：请在 NVIDIA 应用中打开 Video Super Resolution（System > Video）。需要 RTX 图形卡
+Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	画面以大于原尺寸显示时，会在播放中经过图形卡自带的放大器：NVIDIA 的 RTX Video Super Resolution 或 Intel 的，仅限 Windows。8-bit SDR 视频，无效果
+on: {1} x{2}	开：{1} x{2}
+on: not offered	开：不可用
+on: not needed	开：不需要
+on: see NVIDIA app	开：请查看 NVIDIA 应用
+on: not with effects	开：不能与效果同用
+on: 8-bit SDR only	开：仅限 8-bit SDR
+on: failed	开：失败
+on: too slow here	开：在此处太慢
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} 在下次播放前不使用实时放大：对此显卡来说太慢

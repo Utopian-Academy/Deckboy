@@ -6504,3 +6504,25 @@ your colours	bo colornan
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	E set di color: club, ijs, solo baha, acido, mono, dushi, of di bo, scogi un pa un aki bou
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Kico ta bula pasa: tur cos, forma, lus, wega, of djis bo mes potret, logo i modelonan
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Unda bo potret ta mustra: riba su mes panelnan, despues tambe riba e scermnan di e cubonan, e glasnan di e lanternanan i e cintanan
+live upscale	agrandamento bibu
+Live upscale: {1}	Agrandamento bibu: {1}
+the driver refused {1}	e driver a nenga {1}
+ON, OFF, STATUS or PROBE	ON, OFF, STATUS of PROBE
+Intel video super resolution	super resolucion di video di Intel
+needs the Direct3D 11 renderer	mester e motor di render Direct3D 11
+live upscale: video file cues only	agrandamento bibu: solamente cue di video cu archivo
+no output is open to ask its graphics card	no tin output habri pa puntra su carchi grafico
+the picture did not change: Intel's upscaler needs Xe graphics or later	e portret no a cambia: e upscaler di Intel mester graficonan Xe of mas nobo
+not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Windows	no ta ofrece riba e computer aki: Deckboy ta puntra carchi grafico di NVIDIA i Intel riba Windows
+this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	e carchi grafico aki no ta ofrece un upscaler cu Deckboy por pidi (e ta puntra carchi di NVIDIA i Intel)
+the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	e portret no a cambia: cende Video Super Resolution den e app di NVIDIA (Sistema > Video). E mester un carchi grafico RTX
+Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Dibuha mas grandi cu su tamaño mes, e portret ta pasa door di e upscaler di e carchi grafico mes mientras e ta toca: RTX Video Super Resolution di NVIDIA of esun di Intel, riba Windows. Video SDR 8-bit sin efectonan
+on: {1} x{2}	cendi: {1} x{2}
+on: not offered	cendi: no disponibel
+on: not needed	cendi: no ta necesario
+on: see NVIDIA app	cendi: wak e app di NVIDIA
+on: not with effects	cendi: no cu efecto
+on: 8-bit SDR only	cendi: solamente 8-bit SDR
+on: failed	cendi: a faya
+on: too slow here	cendi: mucho slow aki
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} ta toca sin agrandamento bibu te ora cu bo start e atrobe: mucho slow pa e tarheta grafico aki

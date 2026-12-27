@@ -6523,3 +6523,25 @@ your colours	màu của bạn
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Bộ màu: club, băng, hoàng hôn, acid, đơn sắc, kẹo, hoặc màu của bạn chọn từng cái bên dưới
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Thứ gì bay qua: tất cả, hình khối, đèn, đồ chơi, hoặc chỉ hình, logo và mô hình của riêng bạn
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Hình của bạn hiện ở đâu: trên các tấm riêng của nó, rồi cả màn hình của khối lập phương, ô kính đèn lồng và dải băng
+live upscale	phóng to trực tiếp
+Live upscale: {1}	Phóng to trực tiếp: {1}
+the driver refused {1}	trình điều khiển từ chối {1}
+ON, OFF, STATUS or PROBE	ON, OFF, STATUS hoặc PROBE
+Intel video super resolution	Siêu phân giải video của Intel
+needs the Direct3D 11 renderer	cần bộ dựng hình Direct3D 11
+live upscale: video file cues only	phóng to trực tiếp: chỉ cue video từ tệp
+no output is open to ask its graphics card	không output nào đang mở để hỏi card đồ họa
+the picture did not change: Intel's upscaler needs Xe graphics or later	hình ảnh không đổi: bộ phóng to của Intel cần đồ họa Xe hoặc mới hơn
+not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Windows	máy này không hỗ trợ: Deckboy hỏi card đồ họa NVIDIA và Intel trên Windows
+this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	card đồ họa này không có bộ phóng to nào Deckboy hỏi được (Deckboy hỏi card NVIDIA và Intel)
+the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	hình ảnh không đổi: hãy bật Video Super Resolution trong ứng dụng NVIDIA (System > Video). Cần card đồ họa RTX
+Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Khi được vẽ lớn hơn kích thước gốc, hình ảnh đi qua bộ phóng to riêng của card đồ họa trong lúc phát: RTX Video Super Resolution của NVIDIA hoặc của Intel, trên Windows. Video SDR 8-bit không có hiệu ứng
+on: {1} x{2}	bật: {1} x{2}
+on: not offered	bật: không có sẵn
+on: not needed	bật: không cần
+on: see NVIDIA app	bật: xem ứng dụng NVIDIA
+on: not with effects	bật: không dùng cùng hiệu ứng
+on: 8-bit SDR only	bật: chỉ SDR 8-bit
+on: failed	bật: thất bại
+on: too slow here	bật: quá chậm ở đây
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} phát mà không phóng to trực tiếp cho đến lần phát tiếp theo: quá chậm với card đồ họa này

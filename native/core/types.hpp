@@ -2379,6 +2379,10 @@ struct Cue {
   // whose trim or direction has moved on plays forwards until the new copy
   // lands. directionSeconds is the copy's own length.
   int playDirection = 0;  // 0 forward, 1 reverse, 2 bounce
+  // LIVE UPSCALE: drawn bigger than its own size, the picture goes through the
+  // graphics card's own video upscaler (gpu::runGpuUpscaleDecoded) where the
+  // card offers one. Cue field vs + 250.
+  bool liveUpscale = false;
   // FLIP: the picture mirrored left-right and/or upside down (drawn by the
   // desk's compositor and the engine's own drawing alike).
   bool flipHorizontal = false;
@@ -4448,7 +4452,9 @@ enum class QuickAction {
   // add a model or take the last off, and one of your seven colours' chips
   // (param: which colour), which opens the colour picker.
   NeonPickPicture, NeonClearPicture, NeonPickLogo, NeonClearLogo, NeonAddModel, NeonRemoveModel,
-  NeonColourPick
+  NeonColourPick,
+  // LIVE UPSCALE (appended): a video cue's switch (Cue::liveUpscale).
+  ToggleLiveUpscale
 };
 
 // ---------------------------------------------------------------------------

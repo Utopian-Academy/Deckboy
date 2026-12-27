@@ -6492,3 +6492,25 @@ your colours	deine Farben
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Der Farbsatz: Club, Eis, Sonnenuntergang, Acid, Mono, Bonbon oder deine, unten einzeln gewählt
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Welche Arten vorbeifliegen: alles, Formen, Lichter, Spielzeug oder nur dein eigenes Bild, Logo und Modelle
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Wo dein Bild erscheint: auf seinen eigenen Tafeln, dann auch auf den Bildschirmen der Würfel, den Scheiben der Laternen und den Bändern
+live upscale	Live-Hochskalierung
+Live upscale: {1}	Live-Hochskalierung: {1}
+the driver refused {1}	der Treiber hat {1} abgelehnt
+ON, OFF, STATUS or PROBE	ON, OFF, STATUS oder PROBE
+Intel video super resolution	Intel-Video-Superauflösung
+needs the Direct3D 11 renderer	benötigt den Direct3D-11-Renderer
+live upscale: video file cues only	Live-Hochskalierung: nur Videodatei-Cues
+no output is open to ask its graphics card	kein Ausgang ist offen, um seine Grafikkarte zu fragen
+the picture did not change: Intel's upscaler needs Xe graphics or later	das Bild hat sich nicht geändert: Intels Hochskalierer braucht Xe-Grafik oder neuer
+not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Windows	auf diesem Computer nicht angeboten: Deckboy fragt NVIDIA- und Intel-Grafikkarten unter Windows
+this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	diese Grafikkarte bietet keinen Hochskalierer, den Deckboy anfragen kann (es fragt NVIDIA- und Intel-Karten)
+the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	das Bild hat sich nicht geändert: schalte Video Super Resolution in der NVIDIA-App ein (System > Video). Es braucht eine RTX-Grafikkarte
+Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Größer als seine eigene Größe gezeichnet, läuft das Bild, während es spielt, durch den eigenen Hochskalierer der Grafikkarte: NVIDIAs RTX Video Super Resolution oder den von Intel, unter Windows. 8-Bit-SDR-Video ohne Effekte
+on: {1} x{2}	an: {1} x{2}
+on: not offered	an: nicht angeboten
+on: not needed	an: nicht nötig
+on: see NVIDIA app	an: siehe NVIDIA-App
+on: not with effects	an: nicht mit Effekten
+on: 8-bit SDR only	an: nur 8-Bit-SDR
+on: failed	an: fehlgeschlagen
+on: too slow here	an: hier zu langsam
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} läuft bis zum nächsten Start ohne Live-Hochskalierung: zu langsam für diese Grafikkarte

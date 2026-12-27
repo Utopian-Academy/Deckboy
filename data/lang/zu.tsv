@@ -6527,3 +6527,25 @@ your colours	imibala yakho
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Isethi yemibala: iklabhu, iqhwa, ukushona kwelanga, i-acid, umbala owodwa, uswidi, noma eyakho ekhethwe ngayinye ngezansi
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Yiziphi izinhlobo ezindizela ngakho: konke, izimo, izibani, amathoyizi, noma isithombe sakho, ilogo namamodeli akho kuphela
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Lapho isithombe sakho sivela khona: emaphanelini aso, bese nasezikrinini zamakhyubhu, ezingilazini zamalambu nasemaribhonini
+live upscale	ukukhulisa bukhoma
+Live upscale: {1}	Ukukhulisa bukhoma: {1}
+the driver refused {1}	i-driver yenqabe {1}
+ON, OFF, STATUS or PROBE	ON, OFF, STATUS noma PROBE
+Intel video super resolution	ukucaca okuphezulu kwevidiyo kwe-Intel
+needs the Direct3D 11 renderer	kudinga isinikezi se-Direct3D 11
+live upscale: video file cues only	ukukhulisa bukhoma: ama-cue evidiyo asemafayelini kuphela
+no output is open to ask its graphics card	akukho okuphumayo okuvuliwe ukuze kubuzwe ikhadi lako lemidwebo
+the picture did not change: Intel's upscaler needs Xe graphics or later	isithombe asishintshanga: isikhulisi se-Intel sidinga imidwebo ye-Xe noma emisha
+not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Windows	akunikezwa kule khompyutha: i-Deckboy ibuza amakhadi emidwebo e-NVIDIA ne-Intel ku-Windows
+this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	leli khadi lemidwebo alinaso isikhulisi i-Deckboy engasicela (ibuza amakhadi e-NVIDIA ne-Intel)
+the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	isithombe asishintshanga: vula i-Video Super Resolution kuhlelo lwe-NVIDIA (System > Video). Kudinga ikhadi lemidwebo le-RTX
+Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Uma sidwetshwe sikhulu kunobukhulu baso, isithombe sidlula esikhulisini sekhadi lemidwebo ngesikhathi sidlala: i-RTX Video Super Resolution ye-NVIDIA noma eye-Intel, ku-Windows. Ividiyo ye-SDR ye-8-bit engenamiphumela
+on: {1} x{2}	kuvuliwe: {1} x{2}
+on: not offered	kuvuliwe: akutholakali
+on: not needed	kuvuliwe: akudingeki
+on: see NVIDIA app	kuvuliwe: bheka uhlelo lwe-NVIDIA
+on: not with effects	kuvuliwe: hhayi nama-effect
+on: 8-bit SDR only	kuvuliwe: i-8-bit SDR kuphela
+on: failed	kuvuliwe: kwehlulekile
+on: too slow here	kuvuliwe: kuhamba kancane kakhulu lapha
+{1} plays without live upscale until its next take: too slow for this graphics card	I-{1} idlala ngaphandle kokukhulisa bukhoma kuze kube iqala futhi: kuhamba kancane kakhulu kuleli khadi lemifanekiso

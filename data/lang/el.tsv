@@ -6531,3 +6531,25 @@ your colours	τα χρώματά σας
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Η σειρά χρωμάτων: κλαμπ, πάγος, ηλιοβασίλεμα, οξύ, μονό, καραμέλα ή δικά σας, που διαλέγετε ένα ένα παρακάτω
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Τι περνά πετώντας: όλα, σχήματα, φώτα, παιχνίδια ή μόνο η δική σας εικόνα, λογότυπο και μοντέλα
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Πού φαίνεται η εικόνα σας: στα δικά του πάνελ, και μετά και στις οθόνες των κύβων, στα τζάμια των φαναριών και στις κορδέλες
+live upscale	ζωντανή κλιμάκωση
+Live upscale: {1}	Ζωντανή κλιμάκωση: {1}
+the driver refused {1}	το πρόγραμμα οδήγησης απέρριψε {1}
+ON, OFF, STATUS or PROBE	ON, OFF, STATUS ή PROBE
+Intel video super resolution	υπερανάλυση βίντεο της Intel
+needs the Direct3D 11 renderer	χρειάζεται τη μηχανή απόδοσης Direct3D 11
+live upscale: video file cues only	ζωντανή κλιμάκωση: μόνο cue αρχείων βίντεο
+no output is open to ask its graphics card	καμία έξοδος ανοιχτή για να ρωτηθεί η κάρτα γραφικών της
+the picture did not change: Intel's upscaler needs Xe graphics or later	η εικόνα δεν άλλαξε: η κλιμάκωση της Intel θέλει γραφικά Xe ή νεότερα
+not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Windows	δεν προσφέρεται σε αυτόν τον υπολογιστή: το Deckboy ρωτά κάρτες γραφικών NVIDIA και Intel στα Windows
+this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	αυτή η κάρτα γραφικών δεν προσφέρει κλιμάκωση που να μπορεί να ζητήσει το Deckboy (ρωτά κάρτες NVIDIA και Intel)
+the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	η εικόνα δεν άλλαξε: ενεργοποιήστε το Video Super Resolution στην εφαρμογή NVIDIA (Σύστημα > Βίντεο). Χρειάζεται κάρτα γραφικών RTX
+Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Σχεδιασμένη μεγαλύτερη από το δικό της μέγεθος, η εικόνα περνά από την κλιμάκωση της ίδιας της κάρτας γραφικών καθώς παίζει: το RTX Video Super Resolution της NVIDIA ή της Intel, στα Windows. Βίντεο 8-bit SDR χωρίς εφέ
+on: {1} x{2}	ναι: {1} x{2}
+on: not offered	ναι: δεν προσφέρεται
+on: not needed	ναι: δεν χρειάζεται
+on: see NVIDIA app	ναι: δείτε το NVIDIA app
+on: not with effects	ναι: όχι με εφέ
+on: 8-bit SDR only	ναι: μόνο 8-bit SDR
+on: failed	ναι: απέτυχε
+on: too slow here	ναι: πολύ αργό εδώ
+{1} plays without live upscale until its next take: too slow for this graphics card	Το {1} παίζει χωρίς ζωντανή κλιμάκωση ως την επόμενη εκκίνηση: πολύ αργή για αυτή την κάρτα γραφικών

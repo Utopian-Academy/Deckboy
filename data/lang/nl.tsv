@@ -6461,3 +6461,25 @@ your colours	jouw kleuren
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	De kleurenset: club, ijs, zonsondergang, acid, mono, snoep of jouw eigen, hieronder één voor één gekozen
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Wat er voorbij vliegt: alles, vormen, lichten, speelgoed, of alleen je eigen beeld, logo en modellen
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Waar je beeld te zien is: op zijn eigen panelen, en dan ook op de schermen van de kubussen, de ruitjes van de lantaarns en de linten
+live upscale	live opschalen
+Live upscale: {1}	Live opschalen: {1}
+the driver refused {1}	het stuurprogramma weigerde {1}
+ON, OFF, STATUS or PROBE	ON, OFF, STATUS of PROBE
+Intel video super resolution	Intel video-superresolutie
+needs the Direct3D 11 renderer	vereist de Direct3D 11-renderer
+live upscale: video file cues only	live opschalen: alleen videocues met bestand
+no output is open to ask its graphics card	geen uitgang open om de grafische kaart te vragen
+the picture did not change: Intel's upscaler needs Xe graphics or later	het beeld veranderde niet: de opschaler van Intel vereist Xe-graphics of nieuwer
+not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Windows	niet beschikbaar op deze computer: Deckboy vraagt het aan grafische kaarten van NVIDIA en Intel onder Windows
+this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	deze grafische kaart biedt geen opschaler die Deckboy kan vragen (het vraagt NVIDIA- en Intel-kaarten)
+the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	het beeld veranderde niet: zet Video Super Resolution aan in de NVIDIA-app (System > Video). Vereist een grafische kaart met RTX
+Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Getekend groter dan zijn eigen grootte, gaat het beeld tijdens het spelen door de eigen opschaler van de grafische kaart: RTX Video Super Resolution van NVIDIA of die van Intel, onder Windows. 8-bit SDR-video zonder effecten
+on: {1} x{2}	aan: {1} x{2}
+on: not offered	aan: niet beschikbaar
+on: not needed	aan: niet nodig
+on: see NVIDIA app	aan: zie de NVIDIA-app
+on: not with effects	aan: niet met effecten
+on: 8-bit SDR only	aan: alleen 8-bits SDR
+on: failed	aan: mislukt
+on: too slow here	aan: hier te traag
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} speelt zonder live opschalen tot de volgende start: te traag voor deze grafische kaart
