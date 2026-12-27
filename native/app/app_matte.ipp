@@ -76,9 +76,16 @@
 
   bool handleMatteQuickAction(QuickAction action) {
     using L=deckboy::matte_wipe::Layout;
-    if(action!=QuickAction::MatteLoad && action!=QuickAction::MatteBuiltin &&
-       action!=QuickAction::MatteInvert && action!=QuickAction::MatteLayout &&
-       action!=QuickAction::MatteFeatherDec && action!=QuickAction::MatteFeatherInc) return false;
+    switch(action) {
+      case QuickAction::MatteLoad:
+      case QuickAction::MatteBuiltin:
+      case QuickAction::MatteInvert:
+      case QuickAction::MatteLayout:
+      case QuickAction::MatteFeatherDec:
+      case QuickAction::MatteFeatherInc:
+        break;
+      default: return false;
+    }
     Cue* cue=selectedCueMutable();if(!cue)return true;
     if(action==QuickAction::MatteLoad) {
       static const std::vector<SDL_DialogFileFilter> filters={{"Luminance matte","png;jpg;jpeg;fs;frag;glsl"},{"All files","*"}};
