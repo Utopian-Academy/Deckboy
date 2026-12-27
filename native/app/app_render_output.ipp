@@ -3779,6 +3779,7 @@
     if (!screenless || SDL_GetRenderWindow(runtime->outputRenderer) == nullptr) {
       if (!screenless) paceBeforePresent(runtime->outputWindow);
       presentTraced(runtime->outputRenderer, "out", outputIndex);
+      if (!screenless) noteOutputPresentForGate(*runtime);
       deckboy::gpu::readbacksAfterPresent(runtime->outputRenderer);
       if (!screenless) serviceOutputOnTop(outputIndex, *runtime);
     }
