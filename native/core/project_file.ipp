@@ -2737,7 +2737,8 @@ std::string utf8FromLegacyCodePage(const std::string& in) {
 }
 
 Project loadProject(const fs::path& projectFile,
-                    const std::function<void(double)>& onProgress = {}) {
+                    const std::function<void(double)>& onProgress = {},
+                    const std::function<void(int, const std::string&, bool)>& onCueRecord = {}) {
   Project project;
   fs::path resolved = projectFile.empty() ? Paths::defaultProjectFile() : projectFile;
   std::ifstream input(resolved, std::ios::binary);
@@ -3770,12 +3771,17 @@ Project loadProject(const fs::path& projectFile,
       // it was opened. Every kind before this one carried a path, even the
       // generated ones ("pattern://", "timer://"), so the gate was safe until
       // now.
-      if (!cue.path.empty() || cue.kind == CueKind::Master ||
+      const bool retained = !cue.path.empty() || cue.kind == CueKind::Master ||
           cue.kind == CueKind::Target || cue.kind == CueKind::Fade ||
           cue.kind == CueKind::Memo || cue.kind == CueKind::Group ||
           cue.kind == CueKind::Midi || cue.kind == CueKind::Network ||
           cue.kind == CueKind::Timecode || cue.kind == CueKind::Script ||
-          cue.kind == CueKind::Dmx || cue.kind == CueKind::Text) {
+          cue.kind == CueKind::Dmx || cue.kind == CueKind::Text;
+      // A parity audit needs the exact ID that was saved, including missing
+      // or duplicated values which normalizeProject repairs later, and the
+      // record count before this reader discards pathless file cues.
+      if (onCueRecord) onCueRecord(deckIndex, cue.id, retained);
+      if (retained) {
         if (cue.name.empty()) {
           cue.name = cue.kind == CueKind::Master
             ? std::string("Master")

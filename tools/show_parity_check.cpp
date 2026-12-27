@@ -19,6 +19,95 @@ static void write(const fs::path& file, const std::string& data) {
   out.write(data.data(), static_cast<std::streamsize>(data.size()));
   if (!out) throw std::runtime_error("cannot write test fixture");
 }
+// Independent red/green cases for false-green reports observed by Codex. All
+// fixtures are synthetic and use the real deployed show writer and reader.
+static void rawParityCases(const fs::path& dir) {
+  std::vector<std::pair<std::string, bool>> outcomes;
+  auto run = [&](const std::string& label, const Project& primary, const Project& backup,
+                 const fs::path& a, const fs::path& b, int expected) {
+    require(deckboy::showfile::save((a / "show.deckboy").string(), primary), "save raw primary " + label);
+    require(deckboy::showfile::save((b / "show.deckboy").string(), backup), "save raw backup " + label);
+    auto result = parity::compare(a / "show.deckboy", b / "show.deckboy");
+    std::cout << "raw parity " << label << ": exit=" << result.exitCode()
+              << " expected=" << expected << " matched=" << result.matchedFiles
+              << " unknown=" << result.unknown << " mismatch=" << result.mismatches << '\n';
+    for (const auto& issue : result.issues) std::cout << "  " << issue << '\n';
+    outcomes.emplace_back(label, result.exitCode() == expected);
+  };
+  const auto a = dir / "primary", b = dir / "backup";
+  fs::create_directories(a); fs::create_directories(b);
+  for (const auto& root : {a, b}) {
+    write(root / "opening.mov", "same-content");
+    write(root / "closing.mov", "same-content");
+  }
+  Project p;
+  Cue open;
+  open.id = "opening-id"; open.name = "Opening"; open.kind = CueKind::Video;
+  open.path = "opening.mov"; open.duration = 10.0;
+  Cue close = open;
+  close.id = "closing-id"; close.name = "Closing"; close.path = "closing.mov";
+  p.decks[0].cues = {open, close};
+  // All are genuinely independent on each machine, even though clips have
+  // identical bytes. A show can legitimately reuse its own source.
+  run("independent", p, p, a, b, 0);
+  Project reuse = p;
+  reuse.decks[0].cues[1].path = "opening.mov";
+  run("same-show reuse", reuse, reuse, a, b, 0);
+  Project shared = p;
+  shared.decks[0].cues[1].path = fs::absolute(a / "opening.mov").string();
+  run("cross-cue alias", p, shared, a, b, 2);
+  std::error_code linkError;
+  fs::remove(b / "hardlink.mov", linkError);
+  linkError.clear();
+  fs::create_hard_link(a / "opening.mov", b / "hardlink.mov", linkError);
+  if (!linkError) {
+    shared.decks[0].cues[1].path = "hardlink.mov";
+    run("cross-cue hardlink", p, shared, a, b, 2);
+  } else {
+    std::cout << "SKIP physical hardlink fixture: " << linkError.message() << '\n';
+  }
+  Project missing = p;
+  missing.decks[0].cues[0].id.clear();
+  run("raw missing cue id", missing, missing, a, b, 2);
+  Project duplicate = p;
+  duplicate.decks[0].cues[1].id = duplicate.decks[0].cues[0].id;
+  run("raw duplicate cue id", duplicate, duplicate, a, b, 2);
+  Project dropped = p;
+  Cue invalid = open;
+  invalid.id = "empty-media-id"; invalid.name = "Broken file cue"; invalid.path.clear();
+  dropped.decks[0].cues.push_back(invalid);
+  run("dropped empty-path cue", dropped, dropped, a, b, 2);
+  // One input with a skipped record must not match its ordinary counterpart.
+  run("dropped on backup only", p, dropped, a, b, 2);
+  for (const auto& [label, passed] : outcomes) require(passed, "raw parity " + label);
+  // Exercise audit transparency through the deployed codec. A pathless
+  // tracker Master is valid, and reading another file replaces the audit.
+  auto auditFixture = p;
+  auditFixture.decks[0].cues[0].name = "Escaped\tname\nwith\\punctuation";
+  Cue master;
+  master.id = "tracker-master-id"; master.name = "Master";
+  master.kind = CueKind::Master;
+  auditFixture.trackerSteps.push_back(master);
+  const auto auditPath = a / "audit.deckboy";
+  require(deckboy::showfile::save(auditPath.string(), auditFixture), "save audit transparency fixture");
+  deckboy::showfile::SavedShowAudit audit;
+  const auto audited = deckboy::showfile::loadAudited(auditPath.string(), audit);
+  const auto ordinary = deckboy::showfile::load(auditPath.string());
+  require(audited.loadedCleanly && ordinary.loadedCleanly &&
+          deckboy::showfile::serializedProject(audited) == deckboy::showfile::serializedProject(ordinary),
+          "audited load preserves ordinary codec semantics and escaped data");
+  require(audit.cues.size() == 3 && audit.cues[0].id == open.id &&
+          audit.cues[1].id == close.id && audit.cues[2].id == master.id &&
+          audit.cues[2].deckIndex == -1 && audit.cues[2].retained,
+          "raw audit retains legitimate pathless tracker Master");
+  parity::Report auditReport;
+  parity::verifySavedCueRecords(audit, audited, "fixture", auditReport);
+  require(auditReport.unknown == 0, "valid record audit has no repair warnings");
+  // The last ordinary primary file contains exactly two normal media records.
+  (void)deckboy::showfile::loadAudited((a / "show.deckboy").string(), audit);
+  require(audit.cues.size() == 2 && audit.cues[0].id == open.id &&
+          audit.cues[1].id == close.id, "audited load replaces prior records");
+}
 static int selfTest(const fs::path& dir) {
   const auto p = dir / "primary", b = dir / "backup";
   fs::create_directories(p); fs::create_directories(b);
@@ -98,6 +187,7 @@ static int selfTest(const fs::path& dir) {
           "legacy index only is unverified");
   require(identity::assess("LED", 0, {}).state == State::NoDisplays, "no displays is unknown");
   require(identity::assess("LED", 0, {"led"}).state == State::Missing, "same exact-name rules as resolver");
+  rawParityCases(dir / "raw-provenance");
   std::cout << checks << " parity/display assertions passed\n";
   return 0;
 }

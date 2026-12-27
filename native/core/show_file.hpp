@@ -10,6 +10,18 @@ namespace deckboy::showfile {
 // Call serially on the consumer's main thread, as the desk does.
 bool save(const std::string& path, const Project& project);
 Project load(const std::string& path);
+// Optional offline audit of the raw cue records which the ordinary reader
+// sees before its legacy migrations/normalization repair IDs or discard cues.
+// Normal callers still use load(); no validation is imposed on their shows.
+struct SavedCueRecord {
+  int deckIndex = 0;
+  std::string id;
+  bool retained = false;
+};
+struct SavedShowAudit {
+  std::vector<SavedCueRecord> cues;
+};
+Project loadAudited(const std::string& path, SavedShowAudit& audit);
 // Canonical saved project records in memory, without saving or changing files.
 std::string serializedProject(const Project& project);
 // This computer's own settings (theme, language, sounds...): which keys, their

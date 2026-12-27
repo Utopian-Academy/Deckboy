@@ -18,6 +18,8 @@ struct Hash {
   std::string digest;
   std::string error;
   fs::path resolvedPath{};
+  std::uintmax_t size = 0;
+  fs::file_time_type written{};
 };
 inline Hash hashFile(const fs::path& path) {
   std::error_code ec;
@@ -45,7 +47,7 @@ inline Hash hashFile(const fs::path& path) {
   if (ec || bytesBefore != bytesAfter) return {"", "file size changed while hashing"};
   const auto timeAfter = fs::last_write_time(path, ec);
   if (ec || timeBefore != timeAfter) return {"", "file time changed while hashing"};
-  return {deckboy::core::Sha256::hex(sha.digest()), ""};
+  return {deckboy::core::Sha256::hex(sha.digest()), "", {}, bytesBefore, timeBefore};
 }
 inline bool fileCandidate(const Cue& cue) {
   return cue.kind == CueKind::Video || cue.kind == CueKind::Image ||
@@ -95,6 +97,99 @@ inline bool readableShow(const fs::path& path) {
   const auto size = fs::file_size(path, ec);
   return !ec && size > 0;
 }
+// The real loader repairs missing/duplicate IDs and drops some records. An
+// ordinary open should keep doing that; a backup proof must not mistake those
+// repairs for identical saved content. This reads the raw audit from the same
+// parse, not a second hand-maintained positional record parser.
+inline void verifySavedCueRecords(const deckboy::showfile::SavedShowAudit& audit,
+                                  const Project& project, const std::string& side, Report& r) {
+  std::multiset<std::string> savedIds, loadedIds;
+  std::set<std::string> seen;
+  for (std::size_t i = 0; i < audit.cues.size(); ++i) {
+    const auto& cue = audit.cues[i];
+    const std::string where = side + " saved cue record " + std::to_string(i + 1);
+    savedIds.insert(cue.id);
+    if (deckboy::core::utils::trim(cue.id).empty() || !seen.insert(cue.id).second) {
+      r.unverified(where + " missing or duplicate raw stable cue ID (before loader repair)");
+    }
+    if (cue.deckIndex < -1 || cue.deckIndex >= kMaxDecks) {
+      r.unverified(where + " invalid saved playlist index (before loader repair)");
+    }
+    if (!cue.retained) {
+      r.unverified(where + " was discarded by the show reader (check its saved path/kind)");
+    }
+  }
+  for (const auto& deck : project.decks) {
+    for (const auto& cue : deck.cues) loadedIds.insert(cue.id);
+  }
+  for (const auto& step : project.trackerSteps) loadedIds.insert(step.id);
+  if (savedIds.size() != loadedIds.size()) {
+    r.unverified(side + " raw saved cue count differs from loaded cue count (" +
+      std::to_string(savedIds.size()) + " vs " + std::to_string(loadedIds.size()) + ")");
+  }
+  if (savedIds != loadedIds) {
+    r.unverified(side + " raw cue identities differ from loaded identities (loader repair/discard)");
+  }
+}
+using MediaLocations = std::map<fs::path, std::string>;
+// A backup must never depend on any primary media file, even under another
+// cue or name. Compare unique resolved paths across both shows, not only
+// corresponding cue rows. Canonical matches are immediate; the bytes of a
+// stable underlying file must hash alike, so only same-digest path groups
+// need portable filesystem::equivalent (also detects hardlinks). Recheck
+// metadata for all successfully read files, so changing media cannot be
+// silently omitted from the digest groups. Same-show reuse is legitimate.
+inline void verifyIndependentMedia(const std::map<fs::path, Hash>& ac,
+                                   const std::map<fs::path, Hash>& bc,
+                                   const MediaLocations& aLocations,
+                                   const MediaLocations& bLocations, Report& r) {
+  std::map<std::string, std::vector<fs::path>> backupsByDigest;
+  const auto stillStable = [&](const fs::path& path, const Hash& hash, const std::string& where) {
+    std::error_code ec;
+    const auto size = fs::file_size(path, ec);
+    if (ec || size != hash.size) {
+      r.unverified(where + " media size changed or could not be checked after hashing");
+      return;
+    }
+    const auto time = fs::last_write_time(path, ec);
+    if (ec || time != hash.written) {
+      r.unverified(where + " media time changed or could not be checked after hashing");
+    }
+  };
+  for (const auto& [path, hash] : bc) {
+    if (!hash.error.empty()) continue;
+    const auto where = bLocations.find(path);
+    if (where == bLocations.end()) continue;
+    stillStable(path, hash, "backup " + where->second);
+    backupsByDigest[hash.digest].push_back(path);
+  }
+  for (const auto& [path, hash] : ac) {
+    if (!hash.error.empty()) continue;
+    const auto primary = aLocations.find(path);
+    if (primary == aLocations.end()) continue;
+    stillStable(path, hash, "primary " + primary->second);
+    auto compareReference = [&](const fs::path& other) {
+      const auto backup = bLocations.find(other);
+      if (backup == bLocations.end()) return;
+      const std::string location = "primary " + primary->second + "; backup " + backup->second;
+      std::error_code sameFileError;
+      if (path == other || fs::equivalent(path, other, sameFileError)) {
+        r.unverified(location + " resolve to the same underlying media file (not independent copies)");
+      } else if (sameFileError) {
+        r.unverified(location + " cannot verify files are separate");
+      }
+    };
+    // Exact canonical alias must be flagged even if the file changed between
+    // the two reads and therefore no longer belongs to the same hash group.
+    if (bc.find(path) != bc.end()) compareReference(path);
+    const auto group = backupsByDigest.find(hash.digest);
+    if (group != backupsByDigest.end()) {
+      for (const auto& other : group->second) {
+        if (other != path) compareReference(other);
+      }
+    }
+  }
+}
 inline Report compare(const fs::path& primary, const fs::path& backup) {
   Report r;
   if (!readableShow(primary) || !readableShow(backup)) {
@@ -110,17 +205,21 @@ inline Report compare(const fs::path& primary, const fs::path& backup) {
   else if (equivalentError)
     r.unverified("could not verify that the show files are separate");
   Project a, b;
+  deckboy::showfile::SavedShowAudit aAudit, bAudit;
   try {
-    a = deckboy::showfile::load(primary.string());
-    b = deckboy::showfile::load(backup.string());
+    a = deckboy::showfile::loadAudited(primary.string(), aAudit);
+    b = deckboy::showfile::loadAudited(backup.string(), bAudit);
   } catch (const std::exception&) {
     r.unverified("show reader could not decode a saved show"); return r;
   }
   if (!a.loadedCleanly || !b.loadedCleanly) {
     r.unverified("a show did not load cleanly, no parity claim"); return r;
   }
+  verifySavedCueRecords(aAudit, a, "primary", r);
+  verifySavedCueRecords(bAudit, b, "backup", r);
   if (a.decks.size() != b.decks.size()) r.difference("deck count differs");
   std::map<fs::path, Hash> ac, bc;
+  MediaLocations aLocations, bLocations;
   std::set<std::string> aIds, bIds;
   auto compareCues = [&](std::vector<Cue>& aa, std::vector<Cue>& bb, const std::string& name) {
     if (aa.size() != bb.size()) r.difference(name + " cue count differs");
@@ -141,6 +240,8 @@ inline Report compare(const fs::path& primary, const fs::path& backup) {
       }
       const auto p = mediaHash(x, primary, ac);
       const auto q = mediaHash(y, backup, bc);
+      if (p.error.empty()) aLocations.emplace(p.resolvedPath, where);
+      if (q.error.empty()) bLocations.emplace(q.resolvedPath, where);
       if (!p.error.empty() || !q.error.empty()) {
         r.unverified(where + " primary=" + (p.error.empty() ? "readable" : p.error) +
                      "; backup=" + (q.error.empty() ? "readable" : q.error));
@@ -150,11 +251,6 @@ inline Report compare(const fs::path& primary, const fs::path& backup) {
         ++r.matchedFiles;
         if (x.datamoshEnabled || y.datamoshEnabled || x.playDirection != 0 || y.playDirection != 0)
           r.unverified(where + " a prepared datamosh/reverse/bounce copy may be the actual playback file");
-        std::error_code sameFileError;
-        if (fs::equivalent(p.resolvedPath, q.resolvedPath, sameFileError))
-          r.unverified(where + " both paths resolve to the same underlying file");
-        else if (sameFileError)
-          r.unverified(where + " cannot verify files are separate");
         // Replace only proven equal primary-media paths in our in-memory
         // copies, so differing mount roots don't imply show configuration drift.
         x.path = y.path = "sha256://" + p.digest;
@@ -164,6 +260,7 @@ inline Report compare(const fs::path& primary, const fs::path& backup) {
   for (std::size_t d = 0; d < std::min(a.decks.size(), b.decks.size()); ++d)
     compareCues(a.decks[d].cues, b.decks[d].cues, "deck " + std::to_string(d+1));
   compareCues(a.trackerSteps, b.trackerSteps, "tracker");
+  verifyIndependentMedia(ac, bc, aLocations, bLocations, r);
   // The real writer compares all other saved project configuration, not
   // a hand-maintained subset of positional cue fields. This may legitimately
   // differ by machine (outputs/routing): flag it for review, never copy it.
