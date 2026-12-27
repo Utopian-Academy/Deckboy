@@ -1034,6 +1034,52 @@ if(ENABLE_SIPHON AND APPLE)
   target_compile_definitions(deckboy-native PRIVATE DECKBOY_HAS_SIPHON=1)
 endif()
 
+# SYPHON INPUT (macOS): a Syphon/Spout source cue receives a Syphon server, the
+# way Spout receive works on Windows. Syphon's CLIENT side is built here from
+# its own sources (Syphon-Framework, BSD 3-clause, fetched at a pinned commit:
+# tags stop at 5, from 2019, before SyphonClientBase existed), so a plain macOS
+# build and CI compile it with no framework installed. Only the eleven files
+# the client needs: the client base, its connection manager, the server
+# directory and the CFMessagePort messaging -- no OpenGL, Metal or image
+# classes. Written for ARC; every Objective-C file gets Syphon's own prefix
+# header (Cocoa and SYPHONLOG). With ENABLE_SIPHON the installed framework is
+# used instead, so no class is defined twice in one process.
+option(DECKBOY_SYPHON_INPUT "Receive Syphon servers as a source on macOS" ON)
+if(APPLE AND DECKBOY_SYPHON_INPUT)
+  target_sources(deckboy-native PRIVATE native/platform/syphon_input.mm)
+  set_source_files_properties(native/platform/syphon_input.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
+  target_compile_definitions(deckboy-native PRIVATE DECKBOY_HAS_SYPHON_INPUT=1)
+  if(ENABLE_SIPHON)
+    target_compile_definitions(deckboy-native PRIVATE DECKBOY_SYPHON_FRAMEWORK=1)
+  else()
+    include(FetchContent)
+    FetchContent_Declare(syphon_framework
+      GIT_REPOSITORY https://github.com/Syphon/Syphon-Framework.git
+      GIT_TAG f13dd7e56f01ab324f136d8832c2eb8e3d049880)
+    FetchContent_MakeAvailable(syphon_framework)   # no CMakeLists of its own: only fetched
+    set(_syphon_dir "${syphon_framework_SOURCE_DIR}")
+    set(_syphon_objc
+      SyphonClientBase.m SyphonClientConnectionManager.m SyphonServerDirectory.m SyphonPrivate.m
+      SyphonMessaging.m SyphonMessageReceiver.m SyphonMessageSender.m SyphonCFMessageReceiver.m
+      SyphonCFMessageSender.m SyphonMessageQueue.m)
+    set(_syphon_sources "${_syphon_dir}/SyphonDispatch.c")
+    foreach(_f IN LISTS _syphon_objc)
+      list(APPEND _syphon_sources "${_syphon_dir}/${_f}")
+      set_source_files_properties("${_syphon_dir}/${_f}" PROPERTIES
+        COMPILE_OPTIONS "-fobjc-arc;-include;${_syphon_dir}/Syphon_Prefix.pch")
+    endforeach()
+    add_library(deckboy_syphon_client STATIC ${_syphon_sources})
+    target_include_directories(deckboy_syphon_client PUBLIC "${_syphon_dir}")
+    target_compile_definitions(deckboy_syphon_client PRIVATE SYPHON_CORE_SHARE)
+    # Its own code, not Deckboy's: the deprecated OSAtomic queue and the like
+    # are Syphon's to change.
+    target_compile_options(deckboy_syphon_client PRIVATE -w)
+    target_link_libraries(deckboy-native PRIVATE deckboy_syphon_client)
+    target_compile_definitions(deckboy-native PRIVATE DECKBOY_SYPHON_SOURCES=1)
+  endif()
+  deckboy_target_link_frameworks(deckboy-native Cocoa IOSurface Foundation)
+endif()
+
 if(ENABLE_SPOUT AND WIN32)
   if(Spout2_FOUND)
     target_link_libraries(deckboy-native PRIVATE Spout2::SpoutLibrary)

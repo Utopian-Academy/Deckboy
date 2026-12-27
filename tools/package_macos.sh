@@ -147,6 +147,21 @@ if [ -f "$MACOS_DIR/ffmpeg" ]; then
   }
 fi
 
+# SYPHON'S NOTICE TRAVELS WITH IT. Syphon's client code is built into the
+# binary from its own sources (BSD 3-clause, CMakeLists.txt "SYPHON INPUT"),
+# and a binary that carries BSD code carries its notice. Found where CMake
+# fetched it; refused, not warned about, when the binary has Syphon and the
+# notice cannot be found.
+SYPHON_LICENSE="$BUILD_DIR/_deps/syphon_framework-src/License.txt"
+if [ -f "$SYPHON_LICENSE" ]; then
+  mkdir -p "$RESOURCES_DIR"
+  cp "$SYPHON_LICENSE" "$RESOURCES_DIR/LICENSE-Syphon.txt"
+  echo "  + LICENSE-Syphon.txt"
+elif strings "$BINARY" 2>/dev/null | grep -q "deckboy.syphon-input"; then
+  echo "error: the binary receives Syphon but Syphon's licence ($SYPHON_LICENSE) was not found" >&2
+  exit 1
+fi
+
 # --- deckboy-mini (single-deck command-line player) ------------------------
 # REQUIRED, not optional: a bundle that quietly lacked it would look exactly
 # like one where it was left out on purpose. Run it as

@@ -4410,6 +4410,29 @@
       toggleSelectedDatamosh();
       return;
     }
+    // SYPHON LIST (or SPOUT LIST): the app feeds a Syphon/Spout source cue can
+    // name right now -- Syphon servers on the Mac, Spout senders on Windows.
+    // A name goes after SOURCE SYPHON, exactly as listed.
+    if (command == "SYPHON" || command == "SPOUT") {
+      const std::string v = parts.size() > 1 ? toUpper(parts[1]) : std::string("LIST");
+      if (v != "LIST") {
+        failRemoteCommand("LIST");
+        return;
+      }
+      std::vector<std::string> feeds;
+#if defined(DECKBOY_HAS_SYPHON_INPUT)
+      feeds = deckboy::platform::video::SyphonInput::discoverServers();
+#elif defined(DECKBOY_HAS_SPOUT)
+      feeds = deckboy::platform::video::SpoutInput::discoverSenders();
+#else
+      failRemoteCommand("this build receives neither Syphon nor Spout");
+      return;
+#endif
+      std::string list;
+      for (const std::string& f : feeds) list += (list.empty() ? "" : "|") + f;
+      remoteCommandDetail_ = "feeds=" + std::to_string(feeds.size()) + (list.empty() ? "" : " names=" + list);
+      return;
+    }
     // DIRECTION [FORWARD|REVERSE|BOUNCE|STATUS] on the selected cue.
     if (command == "DIRECTION") {
       Cue* cue = selectedCueMutable();
