@@ -7015,3 +7015,19 @@ Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticu
 record audio pipe connection failed	Échec de connexion du canal audio d’enregistrement
 record audio pipe connection timed out	Délai de connexion du canal audio d’enregistrement dépassé
 record audio pipe startup backlog exceeded	File d’attente de démarrage du canal audio d’enregistrement dépassée
+LUMINANCE MATTE	CACHE DE LUMINANCE
+Luminance matte	Cache de luminance
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <fichier local>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	Révéler d’abord les pixels clairs
+Softness in normalized luminance, 0 is hard	Adoucissement en luminance normalisée ; 0 donne un bord net
+Stretch, fit with transparent-black bars, or fill with a centred crop	Étirer, ajuster avec des bandes noires transparentes ou remplir par un recadrage centré
+cue paste: matte asset unavailable in this show	coller le cue : ressource de cache indisponible dans ce show
+matte asset budget exceeded	budget de ressources de cache dépassé
+matte asset memory budget exceeded	budget mémoire des ressources de cache dépassé
+matte feather: 0..0.5	adoucir le cache : 0..0.5
+matte file path cannot be resolved	impossible de résoudre le chemin du fichier de cache
+matte invert: ON or OFF	inverser le cache : ON ou OFF
+matte layout: FIT, FILL or STRETCH	disposition du cache : FIT, FILL ou STRETCH
+matte: select an incoming cue first	cache : sélectionnez d’abord un cue entrant
+select an incoming cue first	sélectionnez d’abord un cue entrant
+unknown MATTE command	commande MATTE inconnue

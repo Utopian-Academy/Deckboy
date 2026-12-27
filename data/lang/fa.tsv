@@ -7115,3 +7115,19 @@ Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticu
 record audio pipe connection failed	اتصال لولهٔ صدای ضبط ناموفق بود
 record audio pipe connection timed out	مهلت اتصال لولهٔ صدای ضبط به پایان رسید
 record audio pipe startup backlog exceeded	صف داده‌های آغازین لولهٔ صدای ضبط از حد مجاز گذشت
+LUMINANCE MATTE	ماسک روشنایی
+Luminance matte	ماسک روشنایی
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <فایل محلی>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	ابتدا پیکسل‌های روشن را آشکار کن
+Softness in normalized luminance, 0 is hard	نرمی بر پایه روشنایی نرمال‌شده؛ 0 یعنی لبه تیز
+Stretch, fit with transparent-black bars, or fill with a centred crop	کشیدن، جا دادن با نوارهای مشکی شفاف، یا پر کردن با برش مرکزی
+cue paste: matte asset unavailable in this show	چسباندن کیو: منبع ماسک در این نمایش موجود نیست
+matte asset budget exceeded	سقف منابع ماسک پر شده است
+matte asset memory budget exceeded	سقف حافظه منابع ماسک پر شده است
+matte feather: 0..0.5	نرمی لبه ماسک: 0..0.5
+matte file path cannot be resolved	مسیر فایل ماسک قابل تشخیص نیست
+matte invert: ON or OFF	معکوس کردن ماسک: ON یا OFF
+matte layout: FIT, FILL or STRETCH	چیدمان ماسک: FIT، FILL یا STRETCH
+matte: select an incoming cue first	ماسک: ابتدا یک کیوی ورودی را انتخاب کن
+select an incoming cue first	ابتدا یک کیوی ورودی را انتخاب کن
+unknown MATTE command	فرمان MATTE ناشناخته است

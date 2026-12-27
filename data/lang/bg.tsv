@@ -7097,3 +7097,19 @@ Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticu
 record audio pipe connection failed	Връзката с аудиоканала за запис се провали
 record audio pipe connection timed out	Времето за свързване на аудиоканала за запис изтече
 record audio pipe startup backlog exceeded	Опашката при стартиране на аудиоканала за запис надхвърли лимита
+LUMINANCE MATTE	МАСКА ПО ЯРКОСТ
+Luminance matte	Маска по яркост
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <локален файл>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	Първо разкрий светлите пиксели
+Softness in normalized luminance, 0 is hard	Мекота по нормализирана яркост; 0 означава рязък ръб
+Stretch, fit with transparent-black bars, or fill with a centred crop	Разтягане, побиране с прозрачни черни ленти или запълване с центрирано изрязване
+cue paste: matte asset unavailable in this show	Поставяне на сигнал: ресурсът за маската не е наличен в това шоу
+matte asset budget exceeded	Надхвърлен е лимитът за ресурси на маската
+matte asset memory budget exceeded	Надхвърлен е лимитът на паметта за ресурси на маската
+matte feather: 0..0.5	Мекота на маската: 0..0.5
+matte file path cannot be resolved	Пътят до файла на маската не може да бъде определен
+matte invert: ON or OFF	Обръщане на маската: ON или OFF
+matte layout: FIT, FILL or STRETCH	Оформление на маската: FIT, FILL или STRETCH
+matte: select an incoming cue first	Маска: първо избери входящ сигнал
+select an incoming cue first	Първо избери входящ сигнал
+unknown MATTE command	Неизвестна команда MATTE

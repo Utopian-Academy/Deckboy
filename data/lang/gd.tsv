@@ -7092,3 +7092,19 @@ Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticu
 record audio pipe connection failed	Dh’fhàillig ceangal pìob-fuaime a’ chlàraidh
 record audio pipe connection timed out	Dh’fhalbh ùine ceangal pìob-fuaime a’ chlàraidh
 record audio pipe startup backlog exceeded	Chaidh crìoch ciudha tòiseachaidh pìob-fuaime a’ chlàraidh thairis
+LUMINANCE MATTE	MASG LUMINANCE
+Luminance matte	Masg luminance
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <faidhle ionadail>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	Nochd piogsail shoilleir an toiseach
+Softness in normalized luminance, 0 is hard	Bogachd ann an luminance àbhaisteach, tha 0 cruaidh
+Stretch, fit with transparent-black bars, or fill with a centred crop	Sìn, cuir ann le bàraichean dubha follaiseach, no lìon le bàrr gearraidh sa mheadhan
+cue paste: matte asset unavailable in this show	Cuir cue ann: chan eil maoin a’ mhasga ri fhaighinn san taisbeanadh seo
+matte asset budget exceeded	Chaidh crìoch maoin a’ mhasga thairis
+matte asset memory budget exceeded	Chaidh crìoch cuimhne maoin a’ mhasga thairis
+matte feather: 0..0.5	Bogachd a’ mhasga: 0..0.5
+matte file path cannot be resolved	Chan urrainnear slighe faidhle a’ mhasga fhuasgladh
+matte invert: ON or OFF	Tionndaidh am masg bun os cionn: ON no OFF
+matte layout: FIT, FILL or STRETCH	Cruth a’ mhasga: FIT, FILL no STRETCH
+matte: select an incoming cue first	Masg: tagh cue a tha a’ tighinn a-steach an toiseach
+select an incoming cue first	Tagh cue a tha a’ tighinn a-steach an toiseach
+unknown MATTE command	Àithne MATTE neo-aithnichte

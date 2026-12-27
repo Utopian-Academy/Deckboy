@@ -7045,3 +7045,19 @@ Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticu
 record audio pipe connection failed	Falha na conexão do canal de áudio da gravação
 record audio pipe connection timed out	Tempo limite de conexão do canal de áudio da gravação excedido
 record audio pipe startup backlog exceeded	Fila de inicialização do canal de áudio da gravação excedeu o limite
+LUMINANCE MATTE	MÁSCARA DE LUMINÂNCIA
+Luminance matte	Máscara de luminância
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <arquivo local>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	Revelar primeiro os pixels claros
+Softness in normalized luminance, 0 is hard	Suavidade em luminância normalizada; 0 deixa a borda dura
+Stretch, fit with transparent-black bars, or fill with a centred crop	Esticar, ajustar com barras pretas transparentes ou preencher com recorte centralizado
+cue paste: matte asset unavailable in this show	colar cue: recurso de máscara indisponível neste show
+matte asset budget exceeded	limite de recursos de máscara excedido
+matte asset memory budget exceeded	limite de memória de recursos de máscara excedido
+matte feather: 0..0.5	suavização da máscara: 0..0.5
+matte file path cannot be resolved	não foi possível resolver o caminho do arquivo de máscara
+matte invert: ON or OFF	inverter máscara: ON ou OFF
+matte layout: FIT, FILL or STRETCH	layout da máscara: FIT, FILL ou STRETCH
+matte: select an incoming cue first	máscara: selecione primeiro o cue de entrada
+select an incoming cue first	selecione primeiro o cue de entrada
+unknown MATTE command	comando MATTE desconhecido

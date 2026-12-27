@@ -6994,3 +6994,19 @@ Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticu
 record audio pipe connection failed	Ua hāʻule ka hoʻopili ʻana i ka paipu leo hoʻopaʻa
 record audio pipe connection timed out	Ua pau ka manawa no ka hoʻopili ʻana i ka paipu leo hoʻopaʻa
 record audio pipe startup backlog exceeded	Ua ʻoi aku ka ʻikepili e kali nei i ka hoʻomaka ʻana o ka paipu leo hoʻopaʻa ma mua o ka palena
+LUMINANCE MATTE	MASK ʻĀLOHILOHI
+Luminance matte	Mask ʻālohilohi
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <waihona kūloko>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	Hōʻike mua i nā pikela mālamalama
+Softness in normalized luminance, 0 is hard	Palupalu ma ka ʻālohilohi maʻamau, 0 ka ʻoi paʻakikī
+Stretch, fit with transparent-black bars, or fill with a centred crop	Kikoo, hoʻokomo me nā pā ʻeleʻele mōakāka, a i ʻole hoʻopiha me ka ʻoki waena
+cue paste: matte asset unavailable in this show	Kāpili cue: ʻaʻole loaʻa ka waihona mask i kēia hōʻike
+matte asset budget exceeded	Ua ʻoi aku ka waihona mask ma mua o ka palena
+matte asset memory budget exceeded	Ua ʻoi aku ka waihona mask ma mua o ka palena hoʻomanaʻo
+matte feather: 0..0.5	Ka palupalu mask: 0..0.5
+matte file path cannot be resolved	ʻAʻole hiki ke loaʻa ke ala waihona mask
+matte invert: ON or OFF	Ka hoʻohuli mask: ON a i ʻole OFF
+matte layout: FIT, FILL or STRETCH	Ka hoʻonohonoho mask: FIT, FILL a i ʻole STRETCH
+matte: select an incoming cue first	Mask: koho mua i kahi cue e hiki mai ana
+select an incoming cue first	Koho mua i kahi cue e hiki mai ana
+unknown MATTE command	Kauoha MATTE ʻike ʻole ʻia

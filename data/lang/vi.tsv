@@ -7079,3 +7079,19 @@ Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticu
 record audio pipe connection failed	Kết nối đường ống âm thanh ghi hình thất bại
 record audio pipe connection timed out	Kết nối đường ống âm thanh ghi hình hết thời gian chờ
 record audio pipe startup backlog exceeded	Hàng đợi khởi động của đường ống âm thanh ghi hình vượt giới hạn
+LUMINANCE MATTE	MATTE ĐỘ CHÓI
+Luminance matte	Matte độ chói
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <tệp cục bộ>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	Hiện các điểm ảnh sáng trước
+Softness in normalized luminance, 0 is hard	Độ mềm theo độ chói chuẩn hóa; 0 cho cạnh sắc
+Stretch, fit with transparent-black bars, or fill with a centred crop	Kéo giãn, vừa khung với các dải đen trong suốt hoặc lấp đầy bằng cách cắt ảnh ở giữa
+cue paste: matte asset unavailable in this show	dán cue: tài nguyên matte không có trong show này
+matte asset budget exceeded	vượt giới hạn tài nguyên matte
+matte asset memory budget exceeded	vượt giới hạn bộ nhớ của tài nguyên matte
+matte feather: 0..0.5	làm mềm matte: 0..0.5
+matte file path cannot be resolved	không thể xác định đường dẫn tệp matte
+matte invert: ON or OFF	đảo matte: ON hoặc OFF
+matte layout: FIT, FILL or STRETCH	bố cục matte: FIT, FILL hoặc STRETCH
+matte: select an incoming cue first	matte: chọn cue sắp phát trước
+select an incoming cue first	chọn cue sắp phát trước
+unknown MATTE command	lệnh MATTE không xác định

@@ -7104,3 +7104,19 @@ Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticu
 record audio pipe connection failed	रिकॉर्डिंग ऑडियो पाइप का कनेक्शन विफल हुआ
 record audio pipe connection timed out	रिकॉर्डिंग ऑडियो पाइप कनेक्शन का समय समाप्त हुआ
 record audio pipe startup backlog exceeded	रिकॉर्डिंग ऑडियो पाइप की प्रारंभिक डेटा कतार सीमा से अधिक हुई
+LUMINANCE MATTE	ल्यूमिनेंस मास्क
+Luminance matte	ल्यूमिनेंस मास्क
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <स्थानीय फ़ाइल>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	पहले हल्के पिक्सेल दिखाएँ
+Softness in normalized luminance, 0 is hard	सामान्यीकृत प्रकाशमानता में किनारों की कोमलता; 0 का मतलब तीखा किनारा
+Stretch, fit with transparent-black bars, or fill with a centred crop	खींचकर फैलाएँ, पारदर्शी काली पट्टियों के साथ फ़िट करें या बीच से काटकर भरें
+cue paste: matte asset unavailable in this show	क्यू पेस्ट: इस शो में मास्क एसेट उपलब्ध नहीं है
+matte asset budget exceeded	मास्क एसेट की सीमा पार हो गई है
+matte asset memory budget exceeded	मास्क एसेट की मेमोरी सीमा पार हो गई है
+matte feather: 0..0.5	मास्क के किनारों की कोमलता: 0..0.5
+matte file path cannot be resolved	मास्क फ़ाइल का पथ नहीं मिल सका
+matte invert: ON or OFF	मास्क उलटें: ON या OFF
+matte layout: FIT, FILL or STRETCH	मास्क लेआउट: FIT, FILL या STRETCH
+matte: select an incoming cue first	मास्क: पहले आने वाला क्यू चुनें
+select an incoming cue first	पहले आने वाला क्यू चुनें
+unknown MATTE command	अज्ञात MATTE कमांड

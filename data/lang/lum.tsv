@@ -7114,3 +7114,19 @@ Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticu
 record audio pipe connection failed	Grai sona kanara mira vaedi
 record audio pipe connection timed out	Grai sona kanara mira toka fini
 record audio pipe startup backlog exceeded	Grai sona kanara prima-kua zarsa superi
+LUMINANCE MATTE	LUMANIRARANA
+Luminance matte	Lumanirarana
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <vekadora janakae>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	Muna veki kisvekaku lumo
+Softness in normalized luminance, 0 is hard	Vakuro kae lumatala seto, 0 kuro
+Stretch, fit with transparent-black bars, or fill with a centred crop	Tamtiri, kaeseti so ranaku nira vakaromiro, alo tamlani so rankisi korakae
+cue paste: matte asset unavailable in this show	veka lani: niraranamunga vakae show nakae
+matte asset budget exceeded	niraranamunga tala tamtiri
+matte asset memory budget exceeded	niraranamunga guratala tamtiri
+matte feather: 0..0.5	nirarana ranakiso: 0..0.5
+matte file path cannot be resolved	nirarana vekadora dora vamiri
+matte invert: ON or OFF	nirarana dopseti: ON alo OFF
+matte layout: FIT, FILL or STRETCH	nirarana kaeseta: FIT, FILL alo STRETCH
+matte: select an incoming cue first	nirarana: muna piki veka novtoko
+select an incoming cue first	Muna piki veka novtoko
+unknown MATTE command	MATTE patakora vamiro

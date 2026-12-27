@@ -7098,3 +7098,19 @@ Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticu
 record audio pipe connection failed	پەیوەندی کەناڵی تۆمارکردنی دەنگ سەرکەوتوو نەبوو
 record audio pipe connection timed out	کاتی چاوەڕوانی پەیوەندی کەناڵی تۆمارکردنی دەنگ بەسەرچوو
 record audio pipe startup backlog exceeded	کۆمەڵەی چاوەڕوانی سەرەتای کەناڵی تۆمارکردنی دەنگ لە سنوور تێپەڕی
+LUMINANCE MATTE	MATTE ـی ڕووناکی
+Luminance matte	matte ـی ڕووناکی
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <فایلی ناوخۆیی>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	سەرەتا پیکسڵە ڕوونەکان دەربخە
+Softness in normalized luminance, 0 is hard	نەرمی لە ڕووناکی ئاسایی‌کراودا، 0 واتە دڕێکی توند
+Stretch, fit with transparent-black bars, or fill with a centred crop	ڕایبکێشە، بە پەراوێزی ڕەشی ڕوون گونجێنە، یان بە بڕینی ناوەند پڕی بکەرەوە
+cue paste: matte asset unavailable in this show	لکاندنی cue: فایلی matte لەم نمایشەدا بەردەست نییە
+matte asset budget exceeded	سنووری سەرچاوەی matte تێپەڕێنرا
+matte asset memory budget exceeded	سنووری بیرگەی سەرچاوەکانی matte تێپەڕێنرا
+matte feather: 0..0.5	نەرمی matte: 0..0.5
+matte file path cannot be resolved	ڕێڕەوی فایلی matte ناتوانرێت دیاری بکرێت
+matte invert: ON or OFF	پێچەوانەکردنی matte: ON یان OFF
+matte layout: FIT, FILL or STRETCH	شێوازی دانانی matte: FIT، FILL یان STRETCH
+matte: select an incoming cue first	matte: سەرەتا cue ـی داهاتوو هەڵبژێرە
+select an incoming cue first	سەرەتا cue ـی داهاتوو هەڵبژێرە
+unknown MATTE command	فەرمانی MATTE نەناسراوە

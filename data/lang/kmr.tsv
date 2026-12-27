@@ -7087,3 +7087,19 @@ Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticu
 record audio pipe connection failed	Girêdana boriyê ya tomarkirina deng bi ser neket
 record audio pipe connection timed out	Dema çavnihêriya girêdana boriyê ya tomarkirina deng bi dawî bû
 record audio pipe startup backlog exceeded	Rezika çavnihêriya destpêkê ya boriyê ya tomarkirina deng ji sînor derbas bû
+LUMINANCE MATTE	MATTE YA RONAHIYÊ
+Luminance matte	Matte ya ronahiyê
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <pelê herêmî>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	Pêşî pîkselên ronî xuya bike
+Softness in normalized luminance, 0 is hard	Nermî di ronahiya normalîzekirî de, 0 tûj e
+Stretch, fit with transparent-black bars, or fill with a centred crop	Dirêj bike, bi bendên reş ên şefaf bicih bike, an bi birîna ji navendê tije bike
+cue paste: matte asset unavailable in this show	pêvekirina cue: çavkaniya matte di vê pêşandanê de tune ye
+matte asset budget exceeded	sînorê çavkaniyên matte derbas bû
+matte asset memory budget exceeded	sînorê bîra çavkaniyên matte derbas bû
+matte feather: 0..0.5	nermkirina matte: 0..0.5
+matte file path cannot be resolved	rêça pelê matte nayê çareserkirin
+matte invert: ON or OFF	berevajîkirina matte: ON an OFF
+matte layout: FIT, FILL or STRETCH	rêzkirina matte: FIT, FILL an STRETCH
+matte: select an incoming cue first	matte: pêşî cueya bê hilbijêre
+select an incoming cue first	pêşî cueya bê hilbijêre
+unknown MATTE command	fermána MATTE nayê naskirin

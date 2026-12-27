@@ -7103,3 +7103,19 @@ Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticu
 record audio pipe connection failed	録画音声パイプの接続に失敗しました
 record audio pipe connection timed out	録画音声パイプの接続がタイムアウトしました
 record audio pipe startup backlog exceeded	録画音声パイプの起動時キューが上限を超えました
+LUMINANCE MATTE	輝度マット
+Luminance matte	輝度マット
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <ローカルファイル>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	明るいピクセルを先に表示
+Softness in normalized luminance, 0 is hard	正規化輝度でのエッジの柔らかさ。0 はシャープな境界
+Stretch, fit with transparent-black bars, or fill with a centred crop	引き伸ばす、透明な黒帯付きで収める、または中央を切り出して全面を埋める
+cue paste: matte asset unavailable in this show	キューの貼り付け：このショーでマット素材を使用できません
+matte asset budget exceeded	マット素材の上限を超えました
+matte asset memory budget exceeded	マット素材のメモリ上限を超えました
+matte feather: 0..0.5	マットのフェザー：0..0.5
+matte file path cannot be resolved	マットファイルのパスを解決できません
+matte invert: ON or OFF	マットの反転：ON または OFF
+matte layout: FIT, FILL or STRETCH	マットの配置：FIT、FILL または STRETCH
+matte: select an incoming cue first	マット：先に次のキューを選択してください
+select an incoming cue first	先に次のキューを選択してください
+unknown MATTE command	不明な MATTE コマンド

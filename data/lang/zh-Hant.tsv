@@ -7096,3 +7096,19 @@ Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticu
 record audio pipe connection failed	錄製音訊管道連線失敗
 record audio pipe connection timed out	錄製音訊管道連線逾時
 record audio pipe startup backlog exceeded	錄製音訊管道啟動積壓超過上限
+LUMINANCE MATTE	亮度遮罩
+Luminance matte	亮度遮罩
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <本機檔案>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	先顯示較亮的像素
+Softness in normalized luminance, 0 is hard	以正規化亮度定義邊緣柔和度；0 表示硬邊緣
+Stretch, fit with transparent-black bars, or fill with a centred crop	拉伸、配合尺寸並保留透明黑邊，或置中裁切以填滿
+cue paste: matte asset unavailable in this show	貼上提示項目：此演出中沒有該遮罩素材
+matte asset budget exceeded	超出遮罩素材上限
+matte asset memory budget exceeded	超出遮罩素材記憶體上限
+matte feather: 0..0.5	遮罩羽化：0..0.5
+matte file path cannot be resolved	無法解析遮罩檔案路徑
+matte invert: ON or OFF	遮罩反轉：ON 或 OFF
+matte layout: FIT, FILL or STRETCH	遮罩版面配置：FIT、FILL 或 STRETCH
+matte: select an incoming cue first	遮罩：請先選擇即將進入的提示項目
+select an incoming cue first	請先選擇即將進入的提示項目
+unknown MATTE command	未知的 MATTE 指令

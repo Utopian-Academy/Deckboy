@@ -7030,3 +7030,19 @@ Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticu
 record audio pipe connection failed	Tuqqna n ubadu n yimesli n usekles ur teddi ara
 record audio pipe connection timed out	Immut wakud n tuqqna n ubadu n yimesli n usekles
 record audio pipe startup backlog exceeded	Aḍfar n tneɣruft n usekker n ubadu n yimesli n usekles iɛedda tilisa
+LUMINANCE MATTE	TAƔMIST N TAFAT
+Luminance matte	Taɣmist n tafat
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <afaylu adigan>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	Sken d amezwaru ipiksilen i yesɛan tafat
+Softness in normalized luminance, 0 is hard	Talqayt n yiran s tafat tettwaslugen, 0 d iran iquran
+Stretch, fit with transparent-black bars, or fill with a centred crop	Ẓuɣer, snemmes s tefyar tiberkanin tifrawanin, neɣ ččar s ugzam di tlemmast
+cue paste: matte asset unavailable in this show	Senṭeḍ cue: aɣbalu n tɣmist ulac deg uskan-a
+matte asset budget exceeded	Iɛedda tilist n yiɣbula n tɣmist
+matte asset memory budget exceeded	Iɛedda tilist n tkatut n yiɣbula n tɣmist
+matte feather: 0..0.5	Talqayt n yiran n tɣmist: 0..0.5
+matte file path cannot be resolved	Ur yezmir ara ad d-yaf abrid n ufaylu n tɣmist
+matte invert: ON or OFF	Berred taɣmist: ON neɣ OFF
+matte layout: FIT, FILL or STRETCH	Asuddes n tɣmist: FIT, FILL neɣ STRETCH
+matte: select an incoming cue first	Taɣmist: fren d amezwaru cue ara d-yasen
+select an incoming cue first	Fren d amezwaru cue ara d-yasen
+unknown MATTE command	Anezḍay MATTE ur nettwassen ara

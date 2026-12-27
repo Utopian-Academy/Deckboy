@@ -7085,3 +7085,19 @@ Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticu
 record audio pipe connection failed	Ukuxhuma kwepayipi lomsindo wokuqopha kwehlulekile
 record audio pipe connection timed out	Isikhathi sokuxhuma kwepayipi lomsindo wokuqopha siphelile
 record audio pipe startup backlog exceeded	Idatha esalindile ekuqaleni kwepayipi lomsindo wokuqopha yeqe umkhawulo
+LUMINANCE MATTE	IMASKHI YOKUKHANYA
+Luminance matte	Imaskhi yokukhanya
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <ifayela lendawo>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	Veza amaphikseli akhanyayo kuqala
+Softness in normalized luminance, 0 is hard	Ukuthamba ekukhanyeni okulinganiselwe, 0 wumngcele oqinile
+Stretch, fit with transparent-black bars, or fill with a centred crop	Yelula, linganisa nemigoqo emnyama esobala, noma gcwalisa ngokusika phakathi nendawo
+cue paste: matte asset unavailable in this show	Namathisela i-cue: ifayela lemaskhi alitholakali kulo mbukiso
+matte asset budget exceeded	Isabelomali sefayela lemaskhi seqiwe
+matte asset memory budget exceeded	Isabelomali senkumbulo sefayela lemaskhi seqiwe
+matte feather: 0..0.5	Ukuthamba kwemaskhi: 0..0.5
+matte file path cannot be resolved	Indlela yefayela lemaskhi ayitholakali
+matte invert: ON or OFF	Guqula imaskhi: ON noma OFF
+matte layout: FIT, FILL or STRETCH	Ukuhlelwa kwemaskhi: FIT, FILL noma STRETCH
+matte: select an incoming cue first	Imaskhi: khetha i-cue engenayo kuqala
+select an incoming cue first	Khetha i-cue engenayo kuqala
+unknown MATTE command	Umyalo MATTE ongaziwa

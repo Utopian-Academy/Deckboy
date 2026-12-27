@@ -7032,3 +7032,19 @@ Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticu
 record audio pipe connection failed	ⵜⵓⵇⵇⵏⴰ ⵏ ⵓⴱⴰⴷⵓ ⵏ ⵉⵎⵙⵍⵉ ⵏ ⵓⵙⴽⵍⵙ ⵓⵔ ⵜⵎⵎⵓⵜⵜⵉ
 record audio pipe connection timed out	ⵉⵎⵎⵓⵜ ⵡⴰⴽⵓⴷ ⵏ ⵜⵓⵇⵇⵏⴰ ⵏ ⵓⴱⴰⴷⵓ ⵏ ⵉⵎⵙⵍⵉ ⵏ ⵓⵙⴽⵍⵙ
 record audio pipe startup backlog exceeded	ⴰⴹⴼⴰⵔ ⵏ ⵜⵏⵖⵔⵓⴼⵜ ⵏ ⵓⵙⴽⴽⵔ ⵏ ⵓⴱⴰⴷⵓ ⵏ ⵉⵎⵙⵍⵉ ⵏ ⵓⵙⴽⵍⵙ ⵉⵄⴷⴷⴰ ⵜⵉⵍⵉⵙⴰ
+LUMINANCE MATTE	ⴰⵎⴰⵜⵜ ⵏ ⵜⴼⴰⵡⵜ
+Luminance matte	ⴰⵎⴰⵜⵜ ⵏ ⵜⴼⴰⵡⵜ
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <ⴰⴼⴰⵢⵍⵓ ⴰⴷⵖⴰⵔⴰⵏ>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	ⵙⴽⵏ ⵉⴱⵉⴽⵙⵍⵏ ⵉⴼⴰⵡⵏ ⴷⴰⵜ
+Softness in normalized luminance, 0 is hard	ⵜⴰⵍⵎⴰⵢⵜ ⵙ ⵜⴼⴰⵡⵜ ⵉⵜⵜⵓⵙⵎⵜⵜⵉⵏ; 0 ⵉⴳⴰ ⵉⵔⵉ ⵉⵇⵓⵔⵏ
+Stretch, fit with transparent-black bars, or fill with a centred crop	ⵣⵣⵓⴳⵔ, ⵙⵎⵙⴰⵙⴰ ⵙ ⵜⵉⵙⴼⵉⴼⵉⵏ ⵜⵉⴱⵔⴽⴰⵏⵏ ⵜⵉⴼⵔⴰⵡⴰⵏⵉⵏ, ⵏⵖ ⵄⵎⵎⵔ ⵙ ⵓⵙⵎⵥⵥⵉ ⴳ ⵓⵍⵓⵎⵎⴰⵙ
+cue paste: matte asset unavailable in this show	ⴰⵙⵏⵜⴹ ⵏ cue: ⵓⵍⴰⵛ ⴰⵎⴰⵜⵜ ⴳ ⵓⵙⵙⴽⴰⵏ ⴰⴷ
+matte asset budget exceeded	ⵓⴳⴰⵔ ⵏ ⵜⵉⵍⵉⵙⵜ ⵏ ⵉⵎⴰⵜⵜⵏ
+matte asset memory budget exceeded	ⵓⴳⴰⵔ ⵏ ⵜⵉⵍⵉⵙⵜ ⵏ ⵜⴽⴰⵜⵓⵜ ⵏ ⵉⵎⴰⵜⵜⵏ
+matte feather: 0..0.5	ⴰⵙⵎⵍⵍⵓ ⵏ ⵓⵎⴰⵜⵜ: 0..0.5
+matte file path cannot be resolved	ⵓⵔ ⵉⵣⵎⵉⵔ ⴰⴷ ⵢⴰⴼⴰ ⴰⴱⵔⵉⴷ ⵏ ⵓⴼⴰⵢⵍⵓ ⵏ ⵓⵎⴰⵜⵜ
+matte invert: ON or OFF	ⴰⵙⵎⵎⴰⵜⵜⵉ ⵏ ⵓⵎⴰⵜⵜ: ON ⵏⵖ OFF
+matte layout: FIT, FILL or STRETCH	ⴰⵙⵔⵔⵙ ⵏ ⵓⵎⴰⵜⵜ: FIT, FILL ⵏⵖ STRETCH
+matte: select an incoming cue first	ⴰⵎⴰⵜⵜ: ⵙⵜⵉ cue ⵡⵉⵏ ⴷ ⵉⴷⴷⵏ ⴷⴰⵜ
+select an incoming cue first	ⵙⵜⵉ cue ⵡⵉⵏ ⴷ ⵉⴷⴷⵏ ⴷⴰⵜ
+unknown MATTE command	ⴰⵏⴹⴹⴰⵎ MATTE ⵓⵔ ⵉⵜⵜⵡⴰⵙⵙⵏ

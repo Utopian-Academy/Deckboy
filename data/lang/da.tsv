@@ -7021,3 +7021,19 @@ Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticu
 record audio pipe connection failed	Forbindelsen til optagelsens lydrør mislykkedes
 record audio pipe connection timed out	Forbindelsen til optagelsens lydrør fik timeout
 record audio pipe startup backlog exceeded	Startkøen for optagelsens lydrør overskred grænsen
+LUMINANCE MATTE	LUMINANSMASKE
+Luminance matte	Luminansmaske
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <lokal fil>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	Vis lyse pixels først
+Softness in normalized luminance, 0 is hard	Blødhed i normaliseret luminans, 0 er en hård kant
+Stretch, fit with transparent-black bars, or fill with a centred crop	Stræk, tilpas med gennemsigtige sorte bjælker, eller fyld med centreret beskæring
+cue paste: matte asset unavailable in this show	Indsæt cue: maskeressourcen er ikke tilgængelig i dette show
+matte asset budget exceeded	Budget for maskeressourcer overskredet
+matte asset memory budget exceeded	Hukommelsesbudget for maskeressourcer overskredet
+matte feather: 0..0.5	Maskeblødhed: 0..0.5
+matte file path cannot be resolved	Maskefilens sti kan ikke findes
+matte invert: ON or OFF	Invertér masken: ON eller OFF
+matte layout: FIT, FILL or STRETCH	Maskelayout: FIT, FILL eller STRETCH
+matte: select an incoming cue first	Maske: vælg først den indkommende cue
+select an incoming cue first	Vælg først den indkommende cue
+unknown MATTE command	Ukendt MATTE-kommando

@@ -7089,3 +7089,19 @@ Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticu
 record audio pipe connection failed	Kayıt ses borusu bağlantısı başarısız oldu
 record audio pipe connection timed out	Kayıt ses borusu bağlantısı zaman aşımına uğradı
 record audio pipe startup backlog exceeded	Kayıt ses borusu başlangıç kuyruğu sınırı aşıldı
+LUMINANCE MATTE	PARLAKLIK MASKESİ
+Luminance matte	Parlaklık maskesi
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <yerel dosya>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	Önce açık renkli pikselleri göster
+Softness in normalized luminance, 0 is hard	Normalleştirilmiş parlaklıkta kenar yumuşaklığı; 0 keskin kenar demektir
+Stretch, fit with transparent-black bars, or fill with a centred crop	Esnet, saydam siyah şeritlerle sığdır veya ortadan kırparak doldur
+cue paste: matte asset unavailable in this show	İşaret yapıştırma: maske varlığı bu gösteride kullanılamıyor
+matte asset budget exceeded	Maske varlığı sınırı aşıldı
+matte asset memory budget exceeded	Maske varlığının bellek sınırı aşıldı
+matte feather: 0..0.5	Maske kenar yumuşaklığı: 0..0.5
+matte file path cannot be resolved	Maske dosyasının yolu çözümlenemiyor
+matte invert: ON or OFF	Maskeyi ters çevir: ON veya OFF
+matte layout: FIT, FILL or STRETCH	Maske yerleşimi: FIT, FILL veya STRETCH
+matte: select an incoming cue first	Maske: önce gelen işareti seçin
+select an incoming cue first	Önce gelen işareti seçin
+unknown MATTE command	Bilinmeyen MATTE komutu

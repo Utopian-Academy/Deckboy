@@ -7006,3 +7006,19 @@ Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticu
 record audio pipe connection failed	ການເຊື່ອມຕໍ່ທໍ່ສຽງບັນທຶກລົ້ມເຫຼວ
 record audio pipe connection timed out	ໝົດເວລາເຊື່ອມຕໍ່ທໍ່ສຽງບັນທຶກ
 record audio pipe startup backlog exceeded	ຄິວຂໍ້ມູນເລີ່ມຕົ້ນຂອງທໍ່ສຽງບັນທຶກເກີນຂອບເຂດ
+LUMINANCE MATTE	ໜ້າກາກຕາມຄວາມສະຫວ່າງ
+Luminance matte	ໜ້າກາກຕາມຄວາມສະຫວ່າງ
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <ໄຟລ໌ໃນເຄື່ອງ>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	ສະແດງພິກເຊວສະຫວ່າງກ່ອນ
+Softness in normalized luminance, 0 is hard	ຄວາມອ່ອນຂອງຄ່າຄວາມສະຫວ່າງທີ່ປັບເປັນມາດຕະຖານ; 0 ແມ່ນຂອບແຂງ
+Stretch, fit with transparent-black bars, or fill with a centred crop	ຍືດຮູບ, ປັບໃຫ້ພໍດີດ້ວຍແຖບດຳໂປ່ງໃສ ຫຼື ເຕີມໃຫ້ເຕັມໂດຍຕັດຮູບຈາກຈຸດກາງ
+cue paste: matte asset unavailable in this show	ວາງ cue: ບໍ່ມີຊັບພະຍາກອນໜ້າກາກໃນລາຍການນີ້
+matte asset budget exceeded	ເກີນຂີດຈຳກັດຊັບພະຍາກອນໜ້າກາກ
+matte asset memory budget exceeded	ເກີນຂີດຈຳກັດໜ່ວຍຄວາມຈຳຂອງຊັບພະຍາກອນໜ້າກາກ
+matte feather: 0..0.5	ເຮັດຂອບໜ້າກາກໃຫ້ອ່ອນ: 0..0.5
+matte file path cannot be resolved	ບໍ່ສາມາດຊອກຫາເສັ້ນທາງໄຟລ໌ໜ້າກາກ
+matte invert: ON or OFF	ກັບດ້ານໜ້າກາກ: ON ຫຼື OFF
+matte layout: FIT, FILL or STRETCH	ການຈັດວາງໜ້າກາກ: FIT, FILL ຫຼື STRETCH
+matte: select an incoming cue first	ໜ້າກາກ: ເລືອກ cue ທີ່ຈະເຂົ້າມາກ່ອນ
+select an incoming cue first	ເລືອກ cue ທີ່ຈະເຂົ້າມາກ່ອນ
+unknown MATTE command	ບໍ່ຮູ້ຈັກຄຳສັ່ງ MATTE

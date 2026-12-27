@@ -7096,3 +7096,19 @@ Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticu
 record audio pipe connection failed	Tallennuksen ääniputken yhteys epäonnistui
 record audio pipe connection timed out	Tallennuksen ääniputken yhteys aikakatkaistiin
 record audio pipe startup backlog exceeded	Tallennuksen ääniputken käynnistysjono ylitti rajan
+LUMINANCE MATTE	LUMINANSSIMASKI
+Luminance matte	Luminanssimaski
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <paikallinen tiedosto>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	Paljasta vaaleat pikselit ensin
+Softness in normalized luminance, 0 is hard	Pehmeys normalisoidussa luminanssissa, 0 on terävä reuna
+Stretch, fit with transparent-black bars, or fill with a centred crop	Venytä, sovita läpinäkyvillä mustilla palkeilla tai täytä keskeltä rajaten
+cue paste: matte asset unavailable in this show	Cuen liittäminen: maskiresurssi ei ole käytettävissä tässä showssa
+matte asset budget exceeded	Maskiresurssien budjetti ylitetty
+matte asset memory budget exceeded	Maskiresurssien muistibudjetti ylitetty
+matte feather: 0..0.5	Maskin pehmeys: 0..0.5
+matte file path cannot be resolved	Maskitiedoston polkua ei voi ratkaista
+matte invert: ON or OFF	Käännä maski: ON tai OFF
+matte layout: FIT, FILL or STRETCH	Maskin asettelu: FIT, FILL tai STRETCH
+matte: select an incoming cue first	Maski: valitse ensin saapuva cue
+select an incoming cue first	Valitse ensin saapuva cue
+unknown MATTE command	Tuntematon MATTE-komento
