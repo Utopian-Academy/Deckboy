@@ -25,6 +25,7 @@
 // voice is a few small vectors, pruned as the clock passes them.
 #pragma once
 
+#include "core/music_mixer.hpp"
 #include "core/music_tracker.hpp"
 
 #include <algorithm>
@@ -298,13 +299,18 @@ class Engine {
     double lastHit = -kNever;
   };
 
-  explicit Engine(int rate = 48000) : rate_(std::max(8000, rate)) {
-    resetReverb();
-  }
+  explicit Engine(int rate = 48000) : rate_(std::max(8000, rate)), mixer_(rate_) {}
 
   int rate() const { return rate_; }
   // Seconds of sound rendered so far: the engine's clock.
   double now() const { return now_; }
+  // What the notes go through: chains, sends, the hall, the master. Its rig
+  // is made from the song by whoever owns the plugins (makeRig).
+  Mixer& mixer() { return mixer_; }
+  const Mixer& mixer() const { return mixer_; }
+  // How late the finished sound is for the plugins' look-ahead, in seconds:
+  // what render() hands out now was played this long before now().
+  double latencySeconds() const { return static_cast<double>(mixer_.latencyFrames()) / rate_; }
 
   // The song it plays, read every row (so an edit is heard on the next one).
   void setSong(const Song* song) { song_ = song; }
@@ -315,6 +321,11 @@ class Engine {
   // comparison.
   void adoptSong(const Song& song) {
     if (song_ != &own_ || !(own_ == song)) {
+      // A channel's pan turned in the mixer is heard now, not at the next
+      // play: from there on the channel is where 8xx last put it, as before.
+      for (std::size_t c = 0; song_ == &own_ && c < song.channels.size() && c < own_.channels.size() && c < P_.chans.size(); ++c) {
+        if (song.channels[c].pan != own_.channels[c].pan) P_.chans[c].pan = song.channels[c].pan;
+      }
       own_ = song;
       song_ = &own_;
     }
@@ -369,7 +380,7 @@ class Engine {
     uiQueue_.clear();
     for (auto& list : voices_) list.clear();
     for (auto& ev : visEv_) ev.clear();
-    resetReverb();
+    cutDead_ = true;
   }
 
   bool playing() const { return playing_; }
@@ -454,7 +465,7 @@ class Engine {
     while (done < frames) {
       // A block small enough that a row scheduled mid-block still lands within
       // a few milliseconds: rows are scheduled whole, ahead of the sound.
-      const int block = std::min(frames - done, 256);
+      const int block = std::min(frames - done, kMixBlock);
       if (playing_) schedule();
       renderBlock(out + static_cast<std::size_t>(done) * 2, block);
       done += block;
@@ -787,21 +798,9 @@ class Engine {
   std::array<int, kMaxChannels> preview_ {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
   std::deque<RowAt> uiQueue_;
 
-  // the hall: a Freeverb-style room, shared by every channel's send
-  struct Comb {
-    std::vector<float> buf;
-    std::size_t i = 0;
-    float store = 0;
-  };
-  struct Allpass {
-    std::vector<float> buf;
-    std::size_t i = 0;
-  };
-  std::array<std::array<Comb, 8>, 2> combs_;
-  std::array<std::array<Allpass, 4>, 2> allpasses_;
-  std::vector<float> preDelay_;
-  std::size_t preIdx_ = 0;
-  double limEnv_ = 0.0;
+  Mixer mixer_;
+  Stems stems_;
+  bool cutDead_ = false;
 
   double maxPreroll() const {
     double m = 0.0;
@@ -1080,50 +1079,6 @@ class Engine {
   }
 
   // ---- the mix ----
-  void resetReverb() {
-    static const int combTune[8] = {1116, 1188, 1277, 1356, 1422, 1491, 1557, 1617};
-    static const int apTune[4] = {556, 441, 341, 225};
-    const double k = rate_ / 44100.0;
-    for (int s = 0; s < 2; ++s) {
-      for (int i = 0; i < 8; ++i) {
-        combs_[static_cast<std::size_t>(s)][static_cast<std::size_t>(i)].buf.assign(
-          static_cast<std::size_t>((combTune[i] + s * 23) * k), 0.0f);
-        combs_[static_cast<std::size_t>(s)][static_cast<std::size_t>(i)].i = 0;
-        combs_[static_cast<std::size_t>(s)][static_cast<std::size_t>(i)].store = 0.0f;
-      }
-      for (int i = 0; i < 4; ++i) {
-        allpasses_[static_cast<std::size_t>(s)][static_cast<std::size_t>(i)].buf.assign(
-          static_cast<std::size_t>((apTune[i] + s * 23) * k), 0.0f);
-        allpasses_[static_cast<std::size_t>(s)][static_cast<std::size_t>(i)].i = 0;
-      }
-    }
-    preDelay_.assign(static_cast<std::size_t>(rate_ * 0.02) * 2 + 2, 0.0f);
-    preIdx_ = 0;
-  }
-
-  float reverbChannel(int s, float in) {
-    // a dark hall: long feedback, heavy damping
-    const float feedback = 0.89f, damp = 0.45f;
-    float out = 0.0f;
-    for (Comb& c : combs_[static_cast<std::size_t>(s)]) {
-      float& b = c.buf[c.i];
-      const float y = b;
-      c.store = y * (1.0f - damp) + c.store * damp;
-      b = in + c.store * feedback;
-      if (++c.i >= c.buf.size()) c.i = 0;
-      out += y;
-    }
-    for (Allpass& a : allpasses_[static_cast<std::size_t>(s)]) {
-      float& b = a.buf[a.i];
-      const float bo = b;
-      const float y = -out + bo;
-      b = out + bo * 0.5f;
-      if (++a.i >= a.buf.size()) a.i = 0;
-      out = y;
-    }
-    return out;
-  }
-
   // Web Audio's stereo panner on a stereo input, so a song sounds as it did.
   static void panStereo(int pan, float inL, float inR, float& outL, float& outR) {
     const double p = std::clamp((pan - 128) / 128.0, -1.0, 1.0);
@@ -1140,14 +1095,25 @@ class Engine {
 
   void renderBlock(float* out, int frames) {
     const double dt = 1.0 / rate_;
-    std::vector<float> send(static_cast<std::size_t>(frames) * 2, 0.0f);
+    const Rig& rig = mixer_.adopt();
+    stems_.begin(frames);
+    stems_.reset = cutDead_;
+    cutDead_ = false;
+    float* const send = stems_.hall.data();
     for (int ch = 0; ch < kMaxChannels; ++ch) {
       auto& list = voices_[static_cast<std::size_t>(ch)];
-      if (list.empty()) continue;
+      if (list.empty()) {
+        mixer_.noteChannel(ch, 0.0f, frames);
+        continue;
+      }
       const double target = muted_[static_cast<std::size_t>(ch)] ? 0.0 : 1.0;
       double bus = busGain_[static_cast<std::size_t>(ch)];
       const double busStep = (target - bus) / std::max(1, frames);
       const double busStart = bus;
+      float loudest = 0.0f;   // for the meter: it changes nothing that is heard
+      // A channel with effects of its own is kept apart; the rest are added
+      // together here, in the order they always were.
+      float* const into = rig.stems[static_cast<std::size_t>(ch)] ? stems_.channel[static_cast<std::size_t>(ch)].data() : stems_.straight.data();
       for (Voice& v : list) {
         if (!v.started || !v.sound || v.sound->pcm.empty()) continue;
         const double tEnd = now_ + frames * dt;
@@ -1176,8 +1142,9 @@ class Engine {
           const float g = static_cast<float>(v.gainAt(t) * instGain * bus);
           float ol = 0, orr = 0;
           panStereo(v.panAt(t), l * g, r * g, ol, orr);
-          out[k * 2] += ol;
-          out[k * 2 + 1] += orr;
+          loudest = std::max({loudest, std::fabs(ol), std::fabs(orr)});
+          into[k * 2] += ol;
+          into[k * 2 + 1] += orr;
           if (send01 > 0) {
             send[static_cast<std::size_t>(k) * 2] += static_cast<float>(ol * send01);
             send[static_cast<std::size_t>(k) * 2 + 1] += static_cast<float>(orr * send01);
@@ -1185,39 +1152,16 @@ class Engine {
         }
       }
       busGain_[static_cast<std::size_t>(ch)] = target;
+      if (!rig.stems[static_cast<std::size_t>(ch)]) mixer_.noteChannel(ch, loudest, frames);
     }
-    // the hall, after a short pre-delay, then the master and its limiter
-    const std::size_t pd = preDelay_.size() / 2;
-    for (int k = 0; k < frames; ++k) {
-      const float inL = preDelay_[preIdx_ * 2], inR = preDelay_[preIdx_ * 2 + 1];
-      preDelay_[preIdx_ * 2] = send[static_cast<std::size_t>(k) * 2];
-      preDelay_[preIdx_ * 2 + 1] = send[static_cast<std::size_t>(k) * 2 + 1];
-      if (++preIdx_ >= pd) preIdx_ = 0;
-      const float mono = (inL + inR) * 0.5f * 0.015f;
-      const float wl = reverbChannel(0, mono + inL * 0.015f);
-      const float wr = reverbChannel(1, mono + inR * 0.015f);
-      double L = (out[k * 2] + wl * 1.4f) * 0.55;
-      double R = (out[k * 2 + 1] + wr * 1.4f) * 0.55;
-      // a limiter: -6 dB threshold, 12:1, 3 ms attack, 150 ms release
-      const double peak = std::max(std::fabs(L), std::fabs(R));
-      const double coef = peak > limEnv_ ? 1.0 - std::exp(-1.0 / (0.003 * rate_)) : 1.0 - std::exp(-1.0 / (0.15 * rate_));
-      limEnv_ += (peak - limEnv_) * coef;
-      const double thr = 0.501;   // -6 dBFS
-      double gain = 1.0;
-      if (limEnv_ > thr) {
-        const double overDb = 20.0 * std::log10(limEnv_ / thr);
-        gain = std::pow(10.0, -(overDb - overDb / 12.0) / 20.0);
-      }
-      out[k * 2] = static_cast<float>(std::clamp(L * gain, -1.0, 1.0));
-      out[k * 2 + 1] = static_cast<float>(std::clamp(R * gain, -1.0, 1.0));
-    }
+    mixer_.mix(stems_, out, now_);
     now_ += frames * dt;
   }
 
   // Forget what the picture can no longer show: it lags the sound by the
   // device's buffer, so a second is plenty.
   void prune() {
-    const double horizon = now_ - 1.0;
+    const double horizon = now_ - 1.0 - latencySeconds();
     for (int ch = 0; ch < kMaxChannels; ++ch) {
       auto& list = voices_[static_cast<std::size_t>(ch)];
       // the newest voice stays while it is not cut: a clip that has played

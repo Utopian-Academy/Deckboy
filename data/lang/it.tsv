@@ -6481,6 +6481,12 @@ the tracker source fills its output's shape	la sorgente tracker riempie la forma
 the tracker source is 9:16, as PoopTracker's video	la sorgente tracker è 9:16, come il video di PoopTracker
 there is no {1}xx effect here	qui non c'è l'effetto {1}xx
 the demo song is not in this download	il brano dimostrativo non è in questo download
+{1} crashed: the song plays on without it	{1} è andato in crash: il brano continua senza
+{1} is too slow here: the song plays on without it	{1} è troppo lento qui: il brano continua senza
+this build has no plugin host	questa build non ha un host per plugin
+at most 16 characters	al massimo 16 caratteri
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: catena piena (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: impossibile caricare quel plugin
 Colours	Colori
 Objects	Oggetti
 Picture on	Immagine su

@@ -6448,6 +6448,12 @@ the tracker source fills its output's shape	de tracker-bron vult de vorm van zij
 the tracker source is 9:16, as PoopTracker's video	de tracker-bron is 9:16, zoals de video van PoopTracker
 there is no {1}xx effect here	hier bestaat geen {1}xx-effect
 the demo song is not in this download	het demonummer zit niet in deze download
+{1} crashed: the song plays on without it	{1} is gecrasht: het nummer speelt verder zonder
+{1} is too slow here: the song plays on without it	{1} is hier te traag: het nummer speelt verder zonder
+this build has no plugin host	deze build heeft geen plug-inhost
+at most 16 characters	hoogstens 16 tekens
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: keten vol (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: Kon die plug-in niet laden
 Colours	Kleuren
 Objects	Objecten
 Picture on	Beeld op
