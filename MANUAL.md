@@ -1506,6 +1506,18 @@ lasts a whole number of rows. A **.poop** file
 from PoopTracker opens with **OPEN** or by dropping it. Its videos are
 copied into a folder beside the show.
 
+**A plugin as an instrument.** **VST**, over the instruments, lists the VST3
+plugins on this computer. Pick a synth and it joins the list; the notes play it
+as they play a clip. **C-4** is middle C, the volume is how hard the key is
+struck, and `===` lets the key go. One synth can play on several channels at
+once, and what it plays goes through the effects and the fader of the channel
+that struck it last. Press it in the list to see its knobs and drag them; every
+setting is saved with the song. Its tile shows its name and level. It follows
+the effects for volume, pan, delay, cut and retrigger, and `Sxx`, `Ixx` and
+`Gxy` treat its tile. The ones that bend a clip's pitch (`0xy` to `6xy`) leave a
+plugin at the note it was given. If the plugin is not on this computer the song
+plays without it and says so.
+
 **The demo song.** **DEMO** opens *Steel Circuit*, a 31-second song that comes
 with Deckboy: a kick, a bass and a lead that are clips, a snare and hats that
 are sound alone, and two moments of *Tears of Steel* that punch in on the bar.
@@ -1547,14 +1559,72 @@ never heard twice. The picture is 9:16 in the middle of the output, as
 PoopTracker's video is; **9:16 / FILL** under the instruments makes it fill
 the output instead. **RENDER** writes the song to an MP4 file.
 
+**The mixer.** **MIX**, over the pattern, puts a mixing desk in the pattern's
+place: a strip for each channel, one for each **send**, and the **master** at
+the right-hand end. A channel's strip has its name, its effects, what it feeds
+each send, its **pan**, **M** and **S** (mute and solo), and its **fader** with
+a level meter beside it. The fader runs from off to +12 dB, after the effects,
+and clicks into 0 dB; pan clicks into the middle. Press a strip to see its
+effects underneath, with their knobs. **PATTERN** goes back. A song that does
+not use the mixer sounds exactly as it always did.
+
+**Effects on a channel.** **FX**, beside MIX, keeps the pattern on the screen
+and shows one strip under it: the channel the cursor is on, or any strip you
+press. **+ EFFECT** adds one of Deckboy's audio effects or a **VST3 plugin**, up
+to eight in a row. Press or drag a knob to set it. **ON** switches an effect
+off and keeps its settings, **<** and **>** move it, and **x** takes it out. A
+plugin shows its first four knobs here; the rest are set over the wire. A
+plugin that holds the sound back (a look-ahead limiter, say) does not put its
+channel late: the other channels wait for it, and so does the picture.
+
+**Effects on a channel's picture.** Every channel also has a chain for its
+picture: press **PICTURE** beside **SOUND** in either view. **+ EFFECT** adds
+one of the picture effects a cue can have, up to six in a row, and they work on
+that channel's tile alone. **~** beside a knob makes it move by itself, a bar
+at a time with the song. **Sxx**, **Ixx** and **Gxy** still work: the picture
+punches and inverts first, then goes through the effects, and the tile grows
+with them on it. They are drawn on the graphics card where it has them, and
+they are in **RENDER** too. On a computer without that, ten channels of a heavy
+effect like **glow** at full size can ask for more than the processor has: use
+fewer, or RENDER the song and play the file, which is also how a song plays on
+Deckboy Mini. Datamosh, Motion Puppet and Text Mode need a whole
+cue, so they are not in this list; put them on the cue that plays the song.
+
+**Sends.** **+ SEND** makes a track of its own for an echo or a room, up to
+four. Put a delay or a reverb on it and turn up **S1** on the channels that
+should have it. What a channel gives a send is taken after its fader, and only
+the effect's own sound comes back, so the channel itself is not heard twice.
+
+**If a plugin goes wrong.** One that crashes is switched off and named, and the
+song plays on without it; press **ON** to try it again. One that is too slow
+for this computer is switched off the same way. A song made with a plugin you
+do not have opens and plays without it, and says which one is missing. The
+mix is part of the song, so it is saved with the show, and **RENDER** has all
+of it.
+
+The cue's **AUDIO FX** (in the inspector) treat the whole song on its way out,
+your own VST3 plugins included: a limiter or a room over everything, on this
+cue only. They are the cue's, so the desk's preview and RENDER do not have them.
+
 Over the wire: `TRACKER MODE SHOW|MUSIC`, and `MUSIC PLAY [PATTERN]`, `STOP`,
 `BPM <n>`, `SPEED <n>`, `CHANNELS <1-10>`, `TITLE <text>`,
 `INST ADD <file>`, `INST <n> SET <key=value ...>`, `INST <n> DEL`,
+`INST ADD PLUGIN <name>`, `INST <n> PLUGIN [<name>|OFF]`, `INST <n> PARAMS`,
+`INST <n> PARAM <name> <0-100>`,
 `CELL <pattern> <row> <channel> <note> <inst> <vol> <effect>`,
 `PATTERN ADD [rows]`, `PATTERN <n> ROWS <rows>`, `ORDER <hex ...>`,
 `MUTE|SOLO <channel>`, `IMPORT <file.poop>`, `DEMO`, `RENDER <out.mp4> [seconds] [WxH]`,
 `SHAPE 916|FILL`, `SONG` (the whole song as text) and `MUSIC` alone for its
-state.
+state. The mixer: `MUSIC FX <strip>` reads a strip's chain, where a strip is a
+channel (1-10), a send (S1-S4) or MASTER, and `MUSIC FX <strip> ADD <effect> [amount]`,
+`<n> <amount> [a b c d]`, `<n> BYPASS ON|OFF`, `<n> MOVE <place>`, `<n> PLUGIN <name>`,
+`<n> PARAMS`, `<n> PARAM <name> <0-100>`, `<n> OFF` and `CLEAR` change it, as
+AUDIOFX does a cue's. `MUSIC GAIN <strip> <dB>`, `PAN <channel> <-100 to 100>`,
+`SEND <channel> <send> <00-40>`, `SENDS ADD [name]|DEL <n>|NAME <n> <name>`,
+and `VIEW PATTERN|FX|MIX [strip] [SOUND|PICTURE]`. A channel's picture effects:
+`MUSIC PIC <channel>` reads them, and `ADD <effect> [amount]`, `<n> <amount> [a b c d e f]`,
+`<n> BYPASS ON|OFF`, `<n> MOVE <place>`, `<n> CHOICE A|B <name>`, `<n> COLOUR #rrggbb`,
+`<n> LFO <A-G> ...` (as FX LFO), `<n> OFF` and `CLEAR` change them.
 
 **The multiview on a screen.** **MULTI** on the programme monitor shows every
 window you have arranged: the programme, each playlist, labels and level
@@ -3384,7 +3454,12 @@ one runs against a time budget: a plugin that cannot keep up with the block it
 was handed is taken out of the chain and the operator is told, rather than
 clicking through the PA. A show that opens on a machine missing one of its
 plugins keeps the slot, the settings and the name, and says which plugin it
-cannot find.
+cannot find. A plugin that looks ahead (a linear-phase EQ, a look-ahead
+limiter) says how late its sound comes back, and the picture waits for it.
+
+Set `DECKBOY_VST3_PATH` to a folder of your own to have it searched as well,
+before the usual ones (several, with `;` between them on Windows and `:`
+elsewhere).
 
 `--plugins` lists what the machine has and the folders searched — run it before
 believing "Deckboy cannot see my reverb". `--plugin-chain-check` runs one in a

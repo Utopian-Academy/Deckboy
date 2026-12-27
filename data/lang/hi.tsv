@@ -6533,6 +6533,12 @@ the tracker source fills its output's shape	Tracker स्रोत अपने
 the tracker source is 9:16, as PoopTracker's video	Tracker स्रोत 9:16 है, PoopTracker के वीडियो की तरह
 there is no {1}xx effect here	यहाँ {1}xx इफ़ेक्ट नहीं है
 the demo song is not in this download	डेमो गीत इस डाउनलोड में नहीं है
+{1} crashed: the song plays on without it	{1} क्रैश हो गया: गाना इसके बिना जारी है
+{1} is too slow here: the song plays on without it	{1} यहाँ बहुत धीमा है: गाना इसके बिना जारी है
+this build has no plugin host	इस बिल्ड में प्लगइन होस्ट नहीं
+at most 16 characters	अधिकतम 16 अक्षर
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: चेन भरी है (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: वह प्लगइन लोड नहीं हो सका
 Colours	रंग
 Objects	वस्तुएँ
 Picture on	तस्वीर कहाँ
@@ -6546,3 +6552,6 @@ your colours	आपके रंग
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	रंगों का सेट: क्लब, बर्फ़, सूर्यास्त, एसिड, मोनो, कैंडी, या आपके, नीचे एक-एक करके चुने गए
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	क्या उड़कर गुज़रता है: सब कुछ, आकार, रोशनियाँ, खिलौने, या सिर्फ़ आपकी अपनी तस्वीर, लोगो और मॉडल
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	आपकी तस्वीर कहाँ दिखती है: उसके अपने पैनलों पर, फिर घनों की स्क्रीनों, लालटेनों के शीशों और रिबनों पर भी
+effect stack full (6)	प्रभाव स्टैक भरा है (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: इसका अपना कोई क्लिप नहीं है
+that plugin is an effect: add it to a channel	वह प्लगइन एक इफ़ेक्ट है: उसे किसी चैनल में जोड़ें

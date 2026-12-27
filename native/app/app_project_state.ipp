@@ -1530,6 +1530,7 @@
   // disk. A cue that is not playing keeps the state it was loaded with, which
   // is the right answer: nothing has touched it.
   void captureLiveAudioPluginState() {
+    musicCapturePlugins();   // the tracker's song has its own (app_music_mixer.ipp)
     for (int deckIndex = 0; deckIndex < static_cast<int>(project_.decks.size());
          ++deckIndex) {
       Deck& deck = project_.decks[deckIndex];

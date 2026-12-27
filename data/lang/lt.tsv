@@ -6251,6 +6251,12 @@ the tracker source fills its output's shape	trekerio šaltinis užpildo savo iš
 the tracker source is 9:16, as PoopTracker's video	trekerio šaltinis yra 9:16, kaip PoopTracker vaizdo įrašas
 there is no {1}xx effect here	čia nėra efekto {1}xx
 the demo song is not in this download	demonstracinės dainos šiame atsisiuntime nėra
+{1} crashed: the song plays on without it	{1} užstrigo: daina groja toliau be jo
+{1} is too slow here: the song plays on without it	{1} čia per lėtas: daina groja toliau be jo
+this build has no plugin host	šioje versijoje nėra įskiepių prieglobos
+at most 16 characters	daugiausia 16 simboliai
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: grandinė pilna (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: nepavyko įkelti šio papildinio
 Colours	Spalvos
 Objects	Objektai
 Picture on	Vaizdas ant
@@ -6264,3 +6270,6 @@ your colours	jūsų spalvos
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Spalvų rinkinys: klubas, ledas, saulėlydis, rūgštis, mono, saldainis arba jūsų, parinktos po vieną žemiau
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Kas praskrenda: viskas, formos, šviesos, žaislai arba tik jūsų pačių vaizdas, logotipas ir modeliai
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Kur rodomas jūsų vaizdas: savo plokštėse, paskui ir kubų ekranuose, žibintų stikluose bei juostose
+effect stack full (6)	efektų rinkinys pilnas (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: jis neturi savo klipo
+that plugin is an effect: add it to a channel	tas įskiepis yra efektas: pridėkite jį prie kanalo
