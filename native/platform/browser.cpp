@@ -308,7 +308,7 @@ static HRESULT decodeWicPngToRgba(IStream* stream, int& outW, int& outH,
 int findFreeVirtualDisplay() {
   for (int n = 20; n < 100; ++n) {
     fs::path lock = fs::path("/tmp") / (".X" + std::to_string(n) + "-lock");
-    if (!fs::exists(lock)) {
+    if (!deckboy::pathExists(lock)) {
       return n;
     }
   }

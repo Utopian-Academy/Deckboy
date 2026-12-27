@@ -390,13 +390,13 @@
       openDropdown("settings.spoken_pitch", rect, choices, std::to_string(static_cast<int>(std::lround(s.pitchHz))),
                    [this](const std::string& value) {
                      setSpokenNumber(&deckboy::countdown::Settings::pitchHz,
-                                     std::clamp(std::atof(value.c_str()), 50.0, 400.0));
+                                     std::clamp(deckboy::core::utils::finiteAtofD(value.c_str()), 50.0, 400.0));
                    });
     } else if (action == kSettingsActionSpokenSize) {
       Choices choices;
       for (const char* v : {"0.80", "0.90", "1.00", "1.10", "1.25"}) choices.push_back({v, v});
       openDropdown("settings.spoken_size", rect, choices, fmtFloat(s.size, 2), [this](const std::string& value) {
-        setSpokenNumber(&deckboy::countdown::Settings::size, std::clamp(std::atof(value.c_str()), 0.8, 1.25));
+        setSpokenNumber(&deckboy::countdown::Settings::size, std::clamp(deckboy::core::utils::finiteAtofD(value.c_str()), 0.8, 1.25));
       });
     } else if (action == kSettingsActionSpokenBreath) {
       Choices choices;
@@ -405,7 +405,7 @@
                    std::to_string(static_cast<int>(std::lround(s.breath * 100.0))),
                    [this](const std::string& value) {
                      setSpokenNumber(&deckboy::countdown::Settings::breath,
-                                     std::clamp(std::atof(value.c_str()) / 100.0, 0.0, 1.0));
+                                     std::clamp(deckboy::core::utils::finiteAtofD(value.c_str()) / 100.0, 0.0, 1.0));
                    });
     } else {
       return false;
@@ -423,7 +423,7 @@
     auto number = [&](double lo, double hi, double& out) {
       try {
         std::size_t used = 0;
-        out = std::stod(rest, &used);
+        out = deckboy::core::utils::finiteStod(rest, &used);
         return used == rest.size() && std::isfinite(out) && out >= lo && out <= hi;
       } catch (...) {
         return false;

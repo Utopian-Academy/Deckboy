@@ -2,6 +2,10 @@
 
 Bitfocus Companion module for [Deckboy](https://github.com/Utopian-Academy/Deckboy).
 
+This checkout documents module 1.3.0. The latest released Deckboy bundle may
+contain an earlier module; the new controls described here are source features,
+not an announcement of released availability.
+
 This replaces the older *Generic TCP/UDP* recipe in [`docs/streamdeck/`](../docs/streamdeck/).
 That recipe could only push commands one way, so a Stream Deck key never knew
 whether the cue it fired actually went live. This module polls Deckboy's
@@ -45,11 +49,11 @@ Then point the developer modules path at the folder that *contains* this one.
 | Field | Default | Notes |
 |-------|---------|-------|
 | Deckboy IP address | `127.0.0.1` | The machine running Deckboy |
-| Port | `5510` | Must match Settings → Network → Companion port |
+| Port | `5510` | Must match Settings → Control → Companion / OSC port |
 | Status poll interval | `250 ms` | Lower = smoother countdowns |
 
-> **Deckboy listens on localhost only until you turn on Settings → Network →
-> REMOTE.** With it off, only a Companion instance on the same machine can
+> **Deckboy listens on localhost only until you set Settings → Control →
+> Listen on to ALL INTERFACES.** Until then only a Companion instance on the same machine can
 > connect — a remote Companion will sit at "connection refused". The module says
 > so in its error status rather than leaving you guessing.
 >
@@ -63,7 +67,10 @@ Transport (`Take`, `GO`, `Play`, `Pause`, `Stop`, `Rerack`, `Skip ±`), cue
 selection (`Select`/`Take` by number, `Goto` by id or name), `Seek`, levels
 (master volume, master dimmer, deck fader), `Loop`, `Shuffle`, output control
 (`on/off`, `fullscreen`, `send to display`), `Clear`, `Blackout`, `PANIC`, and
-find (`set token`, `next`, `previous`, `take match`).
+find (`set token`, `next`, `previous`, `take match`). The 1.3.0 source also includes the DJ
+decks' EQ, tempo and sync, turntables, the music tracker's mixer, scores by
+hand, end actions and AI upscaling. Every action is in
+[`companion/HELP.md`](companion/HELP.md).
 
 Every deck-targeted action takes a **Deck** number, where `0` means "whichever
 deck has focus"; a button that names its deck acts on that deck regardless of
@@ -88,21 +95,25 @@ command — the full vocabulary is in the manual under
 | Output armed | Green while the output is on |
 | Output health | Catch an output that lost its display or dropped fullscreen |
 | Blackout active | Red while blacked out |
+| VJ mode / crossfader sound | What the VJ bar is doing |
+| DJ: an EQ band is killed | Red while that band is out |
+| Turntable state | Held, a turntable, or following a control record |
+| Music tracker is playing | Green while the song or a pattern plays |
 | Deckboy unreachable | The surface shows the desk is deaf, not silently dead |
 
 ## Variables
 
 Global: `connected`, `version`, `focused_deck`, `deck_count`, `output_count`,
 `master_volume`, `master_dimmer`, `blackout`, `panic_profile`, `find_token`,
-`find_matches`.
+`find_matches`, `vj`, `vj_mix`, `vj_sound`, `vj_bpm`, `tracker`.
 
-Per deck (slots 1–4 are defined; today only deck 1, and deck 2 in VJ mode,
-report anything): `deckN_name`, `deckN_status`, `deckN_cue`, `deckN_cue_id`,
+Per deck (1–16): `deckN_name`, `deckN_status`, `deckN_cue`, `deckN_cue_id`,
 `deckN_selected`, `deckN_active`, `deckN_position`, `deckN_duration`,
 `deckN_remaining`, `deckN_remaining_seconds`, `deckN_volume`, `deckN_raster`,
-`deckN_audio_device`, `deckN_timecode`.
+`deckN_audio_device`, `deckN_timecode`, `deckN_eq_low`, `deckN_eq_mid`,
+`deckN_eq_high`, `deckN_bpm`, `deckN_turntable`.
 
-Per output 1–4 (every output carries the same programme, or a presenter view):
+Per output (1–16; every output carries the same programme, or a presenter view):
 `outputN_name`, `outputN_enabled`, `outputN_health`,
 `outputN_type`, `outputN_display`, `outputN_fps`.
 
@@ -119,8 +130,9 @@ $(deckboy:deck1_remaining)
 Drag-and-drop buttons that arrive with their feedbacks already wired:
 **Transport** (take/go/pause/stop/rerack/skip/select), **Status** (now-playing
 with countdown, connection watchdog), **Output** (on-off, fullscreen, clear,
-blackout, PANIC) and **Cues** (a cue button with tally — duplicate it and change
-the cue number).
+blackout, PANIC), **Cues** (a cue button with tally — duplicate it and change
+the cue number), **DJ** (EQ kills, sync, hold the record), **Music tracker** and
+**Sutekh and Swirl**.
 
 ## Licence
 

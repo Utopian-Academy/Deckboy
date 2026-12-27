@@ -184,13 +184,14 @@ if [ -d "$REPO_ROOT/data" ]; then
   # packager's webcam cue).
   # recent_projects.txt (v0.99.331) is the splash's recent-shows list: one
   # absolute path per show opened on this machine. Same class as the rest.
-  for stale in last_project.txt opening_show.txt recent_projects.txt default.deckboy defaults.deckboy \
+  for stale in last_project.txt opening_show.txt recent_projects.txt encoder-settings.deckboy default.deckboy defaults.deckboy \
                deckboy-first-run found-sources plinth effect-chains logs deckboy-crash.log deckboy-soak.log \
                deckboy-render.log deckboy-show.log deckboy-live-frame.bmp paired-phones.txt \
+               web-https-cert.pem web-https-key.pem web-https-given.txt \
                mini-paired-phones.txt mini-phone-control.txt mini-forget-phones-seen deckboy-forget-phones \
                tutorial-practice.deckboy tutorial-progress.txt lessons.txt midi_map.tsv \
                lesson-road lesson-road-bundle bugswat-highscore.txt bugswat-practice.deckboy sealed cache \
-               desk-id desk-settings.deckboy spoken-countdown.txt; do
+               desk-id desk-settings.deckboy spoken-countdown.txt control_records.tsv encoder-settings.deckboy; do
     if [ -e "$STAGE_DIR/data/$stale" ]; then
       rm -rf "$STAGE_DIR/data/$stale"   # some are folders (plinth, lesson-road)
       echo "  - stripped data/$stale (build-machine state)"
@@ -201,7 +202,7 @@ if [ -d "$REPO_ROOT/data" ]; then
   # whisper-cli someone placed by hand. None of it is the package's. And the
   # colour tables an operator added for the effect colour picker: theirs,
   # possibly licensed (a Pantone table), never the package's.
-  for stale_dir in models captions captions-work whisper colours; do
+  for stale_dir in models captions captions-work whisper colours upscaler; do
     if [ -d "$STAGE_DIR/data/$stale_dir" ]; then
       rm -rf "$STAGE_DIR/data/$stale_dir"
       echo "  - stripped data/$stale_dir/ (build-machine state)"
@@ -214,7 +215,7 @@ if [ -d "$REPO_ROOT/data" ]; then
   # output. Only the Windows packager had learned _converted, and none of the
   # three had ever heard of recordings, so this is the same drift the list above
   # documents being fixed twice. Keep all three in step.
-  for stale_dir in _converted recordings renders my-shaders updates test-cards; do
+  for stale_dir in _converted recordings renders my-shaders updates test-cards encoder upscaler carried; do
     if [ -d "$STAGE_DIR/data/$stale_dir" ]; then
       stale_mb=$(du -sm "$STAGE_DIR/data/$stale_dir" 2>/dev/null | cut -f1)
       rm -rf "$STAGE_DIR/data/$stale_dir"

@@ -1129,6 +1129,63 @@
     }
 
     {
+      // TURNTABLES: a playlist's record and its look, from the wire and back
+      // from the show file. The scratching itself: tools/check_turntable.py.
+      App app;
+      app.showSplashOverlay_ = false;
+      app.showStartupDialog_ = false;
+      app.project_.decks = {Deck {}, Deck {}};
+      const auto run = [&](const std::string& line) {
+        app.handleRemoteCommand(line);
+        return app.remoteCommandError_.empty();
+      };
+      expect(run("TURNTABLE 2 ON") && !app.project_.decks[0].turntable && app.project_.decks[1].turntable,
+             "TURNTABLE makes the playlist it names a turntable");
+      // The picture has to be there: a mistyped path is refused.
+      const std::string cover = utf8OfPath(fs::temp_directory_path() / "a cover, 7 inch.png");
+      {
+        const std::vector<std::uint8_t> grey(4 * 4 * 4, 200);
+        std::string why;
+        expect(writeRgbaPng(cover, grey, 4, 4, why), "a cover picture is written");
+      }
+      expect(!run("TURNTABLE 2 PICTURE " + cover + ".gone"), "a picture that is not there is refused");
+      expect(run("TURNTABLE 2 PRESSING ocean") && run("TURNTABLE 2 RECORD split") && run("TURNTABLE 2 LABEL name") &&
+             run("TURNTABLE 2 COLOUR 1 #123456") && run("TURNTABLE 2 PICTURE " + cover),
+             "every part of a record's look is accepted from the wire");
+      const VinylLook& v = app.project_.decks[1].vinyl;
+      expect(v.record == "picture" && v.label == "name" && v.colour == 0x123456 && v.picture == cover,
+             "and lands in the playlist");
+      expect(!run("TURNTABLE 2 RECORD plaid") && !run("TURNTABLE 2 COLOUR 5 #123456") && !run("TURNTABLE 9 ON") &&
+             !run("TURNTABLE 1 HOLD") && !run("TURNTABLE 2 HOLD") && !run("TURNTABLE 2 JOG fast"),
+             "what it does not know, or cannot hold, is refused");
+      expect(!run("TURNTABLE A NEEDLE CHANNELS 9") && !run("TURNTABLE A NEEDLE TONE 440") && !run("TURNTABLE A NEEDLE SIDEWAYS") &&
+               run("TURNTABLE A NEEDLE STATUS"),
+             "TURNTABLE NEEDLE refuses channels, tones and words there are not");
+      expect(App::remoteVerbIsLocalOnly("TURNTABLE PICTURE /tmp/a.png") &&
+             App::remoteVerbIsLocalOnly("turntable b labelpicture /tmp/a.png") &&
+             App::remoteVerbIsLocalOnly("DECK 1 TURNTABLE 2 PICTURE /tmp/a.png") && !App::remoteVerbIsLocalOnly("TURNTABLE A HOLD"),
+             "a turntable takes a file path only from this computer");
+      const fs::path showPath = fs::temp_directory_path() / "deckboy-turntable-check.deckboy";
+      expect(saveProject(showPath, app.project_), "save a show with a turntable");
+      const Project back = loadProject(showPath);
+      expect(back.decks.size() == 2 && !back.decks[0].turntable && back.decks[1].turntable && back.decks[1].vinyl == v,
+             "the turntable and its look come back from the show file");
+      // Bundled, the picture travels with the show.
+      std::error_code rmEc;
+      const fs::path folder = fs::temp_directory_path() / "deckboy-turntable-bundle";
+      fs::create_directories(folder / "away", rmEc);
+      const std::vector<std::uint8_t> pixels(4 * 4 * 4, 200);
+      std::string error;
+      expect(writeRgbaPng(utf8OfPath(folder / "sleeve.png"), pixels, 4, 4, error), "a sleeve picture is written");
+      app.project_.decks[1].vinyl.labelPicture = utf8OfPath(folder / "sleeve.png");
+      expect(app.exportProjectBundleTo(folder / "away" / "show.deckboy", false) &&
+             loadProject(folder / "away" / "show.deckboy").decks[1].vinyl.labelPicture == "Thumbnails/record-2-label.png" &&
+             fs::exists(folder / "away" / "Thumbnails" / "record-2-label.png", rmEc), "a record's picture goes into the bundle");
+      fs::remove_all(folder, rmEc);
+      fs::remove(showPath, rmEc);
+    }
+
+    {
       // THE SUTEKH TIME TUNNELLER: the SOURCE entry, every control from the
       // wire, a machine by number, year and name, the show file, and a
       // picture from every machine.
@@ -1190,6 +1247,27 @@
              !run("SUTEKH SET 11 glow") && !run("SUTEKH RESET nobody"), "SUTEKH SET refuses what it cannot do");
       expect(run("SUTEKH KNOBS 11") && app.remoteCommandDetail_.find("line count=70 (short set)") != std::string::npos,
              "SUTEKH KNOBS lists a machine's controls");
+      {
+        // The ~ on one machine's own control, by remote (SUTEKH LFO <machine> <control> ...).
+        const NumericParam bendOfScanimate = deckboy::params::sutekhKnobParam(2, deckboy::sutekh::knobField("bend"));
+        auto knobLfo = [&]() -> const deckboy::effects::ParamLfo* {
+          const auto& lfos = app.project_.decks[0].cues[0].paramLfo;
+          const auto it = lfos.find(static_cast<int>(bendOfScanimate));
+          return it == lfos.end() ? nullptr : &it->second;
+        };
+        expect(run("SUTEKH LFO Scanimate bend ON") && knobLfo() && knobLfo()->on &&
+               run("SUTEKH LFO 3 BEND RATE 0.5") && knobLfo() && std::fabs(knobLfo()->rateHz - 0.5f) < 1e-6f &&
+               run("SUTEKH LFO 1968 bend OFF") && knobLfo() && !knobLfo()->on,
+               "SUTEKH LFO <machine> <control> moves one machine's own control");
+        expect(run("SUTEKH LFO 11 line count ON") &&
+               app.project_.decks[0].cues[0].paramLfo.count(static_cast<int>(
+                 deckboy::params::sutekhKnobParam(10, deckboy::sutekh::knobField("line count")))) == 1 &&
+               run("SUTEKH LFO 11 line count OFF"),
+               "a control whose name has a space takes an LFO by remote");
+        expect(run("SUTEKH LFO SPEED ON") && run("SUTEKH LFO SPEED OFF"), "SUTEKH LFO <control> still moves the global ones");
+        expect(!run("SUTEKH LFO 30 bend ON") && !run("SUTEKH LFO 3 warp ON") && !run("SUTEKH LFO 3 bend"),
+               "SUTEKH LFO <machine> refuses what it cannot do");
+      }
       expect(run("SUTEKH RESET 14") && knob(13, "mirror left/right") == 0.5f && knob(10, "line count") > 0.69f,
              "RESET puts one machine back as built");
       {
@@ -1659,6 +1737,67 @@
              "a multiview window can show the scopes");
       app.handleRemoteCommand("MULTIVIEW WINDOW 1 NOSUCH");
       expect(!app.remoteCommandError_.empty(), "a multiview window refuses an unknown feed");
+      // EACH SCOPES SCREEN'S OWN PANEL (OutputTarget::scopesPanel).
+      app.project_.focusedOutputIndex = scopesOut;
+      expect(app.outputScopesPanel(scopesOut) == -1, "a new scopes screen shows the desk's panels");
+      app.handleRemoteCommand("OUTPUT SCOPES VECTOR");
+      expect(app.remoteCommandError_.empty() && app.project_.outputs[static_cast<std::size_t>(scopesOut)].scopesPanel == App::kScopeVector &&
+             app.outputScopesPanel(0) == -1, "OUTPUT SCOPES VECTOR sets the focused scopes screen alone");
+      app.project_.outputs[static_cast<std::size_t>(scopesOut)].enabled = true;
+      app.handleRemoteCommand("OUTPUT SCOPES false colour");
+      expect(app.outputScopesPanel(scopesOut) == App::kScopeFalseColour && app.scopesFalseColourWanted_.load(),
+             "a scopes screen on false colour has it made, though the desk shows something else");
+      app.handleRemoteCommand("OUTPUT SCOPES NOSUCH");
+      expect(!app.remoteCommandError_.empty() && app.outputScopesPanel(scopesOut) == App::kScopeFalseColour,
+             "OUTPUT SCOPES refuses an unknown panel and changes nothing");
+      {
+        const fs::path showPath = fs::temp_directory_path() / "deckboy-scopes-panel-check.deckboy";
+        expect(saveProject(showPath, app.project_), "save a show with a scopes screen on its own panel");
+        const Project back = loadProject(showPath);
+        expect(static_cast<int>(back.outputs.size()) > scopesOut &&
+               back.outputs[static_cast<std::size_t>(scopesOut)].scopesPanel == App::kScopeFalseColour &&
+               back.outputs[0].scopesPanel == -1, "a scopes screen's own panel comes back from the show file");
+        std::error_code rmEc;
+        fs::remove(showPath, rmEc);
+      }
+      app.handleRemoteCommand("OUTPUT SCOPES DESK");
+      expect(app.outputScopesPanel(scopesOut) == -1 && !app.scopesFalseColourWanted_.load(),
+             "OUTPUT SCOPES DESK puts it back, and false colour is no longer made");
+    }
+
+    {
+      // THE ROUTING MAP (app_routing_map.ipp): every playlist, layer and output.
+      App app;
+      app.showSplashOverlay_ = false;
+      app.showStartupDialog_ = false;
+      app.project_.decks = {Deck {}, Deck {}, Deck {}};
+      app.project_.outputs = {OutputTarget {}, OutputTarget {}};
+      app.project_.outputs[0].hostDeckIndex = 0;
+      app.project_.outputs[0].enabled = true;
+      app.project_.outputs[0].ndiEnabled = true;
+      app.project_.outputs[0].ndiSourceName = "Wall";
+      app.project_.outputs[1].hostDeckIndex = 0;
+      app.project_.outputs[1].outputType = "scopes";
+      app.assignDeckToOutput(1, 0, 1);
+      const std::vector<std::pair<int, int>> stack0 = app.outputStack(0);
+      expect(stack0.size() == 2 && stack0[0] == std::make_pair(0, 0) && stack0[1] == std::make_pair(1, 1),
+             "the map reads an output's stack, base first");
+      expect(app.outputStack(1).empty(), "an output that draws the scopes holds no playlists");
+      app.handleRemoteCommand("ROUTES");
+      const std::string map = app.remoteCommandDetail_;
+      expect(app.remoteCommandError_.empty() && map.find("open=0") == 0 &&
+             map.find("deck 1 ") != std::string::npos && map.find("-> out 1 base") != std::string::npos &&
+             map.find("-> out 1 over B") != std::string::npos && map.find("-> no output") != std::string::npos,
+             "ROUTES says where each playlist goes, and which goes nowhere: " + map);
+      expect(map.find("NDI Wall") != std::string::npos && map.find("[scopes]") != std::string::npos &&
+             map.find("<- base deck 1, over B deck 2") != std::string::npos,
+             "ROUTES says what each output is made of and where it leaves");
+      app.handleRemoteCommand("ROUTES OPEN");
+      expect(app.routingMapOpen_ && app.remoteCommandDetail_.find("open=1") == 0, "ROUTES OPEN opens the map");
+      app.handleRemoteCommand("ROUTES TOGGLE");
+      expect(!app.routingMapOpen_, "ROUTES TOGGLE closes it");
+      app.handleRemoteCommand("ROUTES SIDEWAYS");
+      expect(!app.remoteCommandError_.empty(), "ROUTES refuses what it does not know");
     }
 
     {
@@ -2032,6 +2171,35 @@
       setCueEndActionKeepingSwitches(c, CueEndAction::Stop);
       expect(!c.loop && !cueLoopsAtEnd(c) && !cueHoldsAtEnd(c) && c.pauseOnLastFrame,
              "end: choosing Stop turns Loop off; Hold shows off and keeps an overlay's frame");
+
+      // GOTO (discussion #63): plays another cue at the end, is neither a loop
+      // nor a hold, and is saved by name. An auto next with a target is what a
+      // goto was before it was a choice, and stays one.
+      setCueEndActionKeepingSwitches(c, CueEndAction::Goto);
+      expect(cueAdvancesWhenFinished(c) && cueGoesToTargetAtEnd(c) && !cueLoopsAtEnd(c) && !cueHoldsAtEnd(c),
+             "end: Goto plays another cue, whatever the Hold switch says");
+      expect(parseCueEndAction(cueEndActionToken(CueEndAction::Goto)) == CueEndAction::Goto,
+             "end: Goto is saved and read back by name");
+      setCueHoldsAtEnd(c, true);
+      expect(cueHoldsAtEnd(c) && !cueAdvancesWhenFinished(c), "end: Hold on takes Goto off");
+      setCueEndActionKeepingSwitches(c, CueEndAction::AutoNext);
+      expect(cueAdvancesWhenFinished(c) && !cueGoesToTargetAtEnd(c), "end: Auto next is not Goto");
+
+      std::vector<Cue> cues;
+      for (const char* name : {"one", "two", "three"}) {
+        Cue cue;
+        cue.kind = CueKind::Video;
+        cue.id = std::string("id-") + name;
+        cue.name = name;
+        cues.push_back(cue);
+      }
+      cues[2].cueId = "Q12";
+      expect(!cueIndexForToken(cues, " "), "goto: no target is no cue");
+      for (const char* token : {"3", "q12", "Q1", "ID-THREE", "thr"}) {
+        expect(cueIndexForToken(cues, token) == std::optional<int>(2),
+               std::string("goto: \"") + token + "\" finds cue 3");
+      }
+      expect(!cueIndexForToken(cues, "Q99"), "goto: a cue that is gone is no cue");
     }
 
     // ── The Colour effect: neutral is nothing, and each knob does its job ──
@@ -3447,7 +3615,7 @@
           // Moire fields went in, only two of five checks were bumped, and the
           // other three trimmed nothing but Moire -- passing without testing
           // the show they were named for.
-          constexpr int kAfterTrackerFields = 99;   // + direction, its copy, key, length, the voice and the sting (ten), the illusion (sixteen), flip H and V (two), the oscillators on any number (one), a Surf (one), a Colour cue's colour (one), the separator flag (one), the output target (one), a group's mode and a cue's group (two), a cue's start in a timeline group (one), its own row picture (one), the subtitle look (five), the audio channel mode (one), three reserved (vs+239-241), an Illusion field's rotation (one), a picture's wiggle (one), its layer styles (one), a Sutekh Time Tunneller (one), a Tone's sweep and identify (one), a Swirl's mode (one), Neon Drift (one)
+          constexpr int kAfterTrackerFields = 102;   // + direction, its copy, key, length, the voice and the sting (ten), the illusion (sixteen), flip H and V (two), the oscillators on any number (one), a Surf (one), a Colour cue's colour (one), the separator flag (one), the output target (one), a group's mode and a cue's group (two), a cue's start in a timeline group (one), its own row picture (one), the subtitle look (five), the audio channel mode (one), three reserved (vs+239-241), an Illusion field's rotation (one), a picture's wiggle (one), its layer styles (one), a Sutekh Time Tunneller (one), a Tone's sweep and identify (one), a Swirl's mode (one), Neon Drift (one), its tempo (one), live upscale (one)
           // A show from immediately before the fixture patch (one tail field
           // fewer) keeps its mic channel and has no fixture levels.
           {
@@ -3657,7 +3825,7 @@
         // the spine and trimming 3 stopped reaching preWaitSeconds -- the test
         // failed loudly, which is the only reason this comment exists rather
         // than a silent hole in the backward-compatibility check.
-        constexpr int kSpineTailFields = 192;  // preWait, postWait, continue, masters, (flip H/V, the oscillators on any number, a Surf, a Colour cue's colour, the separator flag, the output target, then a group's mode and a cue's group, then a cue's start in a timeline group, then its own row picture, then the subtitle look (five), then the audio channel mode (one), then three reserved and an Illusion field's rotation (four), then a picture's wiggle, then its layer styles, then a Sutekh Time Tunneller, then a Tone's sweep and identify, then a Swirl's mode, then Neon Drift, added the last twenty-seven)
+        constexpr int kSpineTailFields = 195;  // preWait, postWait, continue, masters, (flip H/V, the oscillators on any number, a Surf, a Colour cue's colour, the separator flag, the output target, then a group's mode and a cue's group, then a cue's start in a timeline group, then its own row picture, then the subtitle look (five), then the audio channel mode (one), then three reserved and an Illusion field's rotation (four), then a picture's wiggle, then its layer styles, then a Sutekh Time Tunneller, then a Tone's sweep and identify, then a Swirl's mode, then Neon Drift, then its tempo, then live upscale, then hard pixels, added the last thirty)
                                               // target id/deck/verb, armed, panel w/h,
                                               // fade secs/to/what/curve/stop,
                                               // fireside view, overlay lower-third

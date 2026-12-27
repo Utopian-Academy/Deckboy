@@ -168,6 +168,113 @@ export function buildFeedbacks(self) {
 			callback: () => isOn(self.state.global?.blackout),
 		},
 
+		vj_mode_on: {
+			type: 'boolean',
+			name: 'VJ mode is on',
+			description: 'Needs the Deckboy version after 0.99.437.',
+			defaultStyle: { bgcolor: GREEN, color: WHITE },
+			options: [],
+			callback: () => isOn(self.state.global?.vj),
+		},
+
+		vj_sound_is: {
+			type: 'boolean',
+			name: 'VJ crossfader’s sound is',
+			description: 'Needs the Deckboy version after 0.99.437.',
+			defaultStyle: { bgcolor: GREEN, color: WHITE },
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Sound',
+					id: 'curve',
+					default: 'smooth',
+					choices: [
+						{ id: 'off', label: 'Off' },
+						{ id: 'smooth', label: 'Smooth' },
+						{ id: 'cut', label: 'Cut' },
+					],
+				},
+			],
+			callback: ({ options }) => self.state.global?.vj_sound === options.curve,
+		},
+
+		deck_eq_killed: {
+			type: 'boolean',
+			name: 'DJ: an EQ band is killed',
+			description: 'Needs the Deckboy version after 0.99.437.',
+			defaultStyle: { bgcolor: RED, color: WHITE },
+			options: [
+				deckOption,
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Band',
+					id: 'band',
+					default: 'low',
+					choices: [
+						{ id: 'low', label: 'Bass' },
+						{ id: 'mid', label: 'Mid' },
+						{ id: 'high', label: 'Treble' },
+					],
+				},
+			],
+			callback: ({ options }) => deckFields(options)?.[`eq_${options.band}`] === 'kill',
+		},
+
+		turntable_is: {
+			type: 'boolean',
+			name: 'Turntable state',
+			description: 'Needs the Deckboy version after 0.99.437.',
+			defaultStyle: { bgcolor: AMBER, color: BLACK },
+			options: [
+				deckOption,
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'It is',
+					id: 'state',
+					default: 'held',
+					choices: [
+						{ id: 'held', label: 'Held' },
+						{ id: 'on', label: 'A turntable, held or not' },
+						{ id: 'needle', label: 'Set to follow a control record' },
+					],
+				},
+			],
+			callback: ({ options }) => {
+				const fields = deckFields(options)
+				if (options.state === 'needle') return isOn(fields?.needle)
+				const now = fields?.turntable
+				return options.state === 'held' ? now === 'held' : now === 'held' || now === 'on'
+			},
+		},
+
+		tracker_playing: {
+			type: 'boolean',
+			name: 'Music tracker is playing',
+			description: 'Needs the Deckboy version after 0.99.437.',
+			defaultStyle: { bgcolor: GREEN, color: WHITE },
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'What',
+					id: 'what',
+					default: 'any',
+					choices: [
+						{ id: 'any', label: 'The song or a pattern' },
+						{ id: 'song', label: 'The song' },
+						{ id: 'pattern', label: 'A pattern' },
+					],
+				},
+			],
+			callback: ({ options }) => {
+				const now = self.state.global?.music
+				return options.what === 'any' ? now === 'song' || now === 'pattern' : now === options.what
+			},
+		},
+
 		connection_lost: {
 			type: 'boolean',
 			name: 'Deckboy unreachable',

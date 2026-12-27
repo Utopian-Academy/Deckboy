@@ -56,6 +56,7 @@ namespace Vst {
 DEF_CLASS_IID(IComponent)
 DEF_CLASS_IID(IAudioProcessor)
 DEF_CLASS_IID(IEditController)
+DEF_CLASS_IID(IComponentHandler)
 DEF_CLASS_IID(IHostApplication)
 DEF_CLASS_IID(IParameterChanges)
 DEF_CLASS_IID(IParamValueQueue)
@@ -290,6 +291,36 @@ DeckboyHostContext& hostContext() {
   static DeckboyHostContext context;
   return context;
 }
+
+// ── WHAT A PLUGIN TELLS THE HOST ────────────────────────────────────────────
+//
+// One thing is listened for: that it now holds the sound back by another
+// amount. The plugin may say so from any thread it likes, whatever the format
+// asks, so it is only noted here; the main thread does something about it.
+class HostComponentHandler final : public Vst::IComponentHandler {
+ public:
+  tresult PLUGIN_API queryInterface(const TUID wantedIid, void** obj) override {
+    if (FUnknownPrivate::iidEqual(wantedIid, Vst::IComponentHandler::iid) ||
+        FUnknownPrivate::iidEqual(wantedIid, FUnknown::iid)) {
+      *obj = static_cast<Vst::IComponentHandler*>(this);
+      return kResultOk;
+    }
+    *obj = nullptr;
+    return kNoInterface;
+  }
+  uint32 PLUGIN_API addRef() override { return 1; }
+  uint32 PLUGIN_API release() override { return 1; }
+  tresult PLUGIN_API beginEdit(Vst::ParamID) override { return kResultOk; }
+  tresult PLUGIN_API performEdit(Vst::ParamID, Vst::ParamValue) override { return kResultOk; }
+  tresult PLUGIN_API endEdit(Vst::ParamID) override { return kResultOk; }
+  tresult PLUGIN_API restartComponent(int32 flags) override {
+    if (flags & (Vst::kLatencyChanged | Vst::kReloadComponent | Vst::kIoChanged)) {
+      latencyMoved.store(true, std::memory_order_release);
+    }
+    return kResultOk;
+  }
+  std::atomic<bool> latencyMoved {false};
+};
 
 // ── A KNOB REACHES THE PROCESSOR, NOT THE EDITOR ────────────────────────────
 //
@@ -667,21 +698,18 @@ class Vst3Instance final : public AudioPluginInstance {
     : module_(std::move(module)), descriptor_(std::move(descriptor)) {}
 
   ~Vst3Instance() override {
-    if (processor_) {
+    if (processor_ && processingNotified_) {
       processor_->setProcessing(false);
     }
-    if (component_) {
+    if (component_ && componentActivated_) {
       component_->setActive(false);
-      component_->terminate();
-      component_->release();
     }
-    if (processor_) {
-      processor_->release();
-    }
-    // Introduced, so they have to be parted -- a plugin whose two halves are
-    // still connected while one of them is being terminated is a crash.
-    if (componentPoint_ && controllerPoint_) {
+    // The two halves must be disconnected while both are still initialized.
+    // VST3 connection points cannot be called after terminate().
+    if (componentConnected_) {
       componentPoint_->disconnect(controllerPoint_);
+    }
+    if (controllerConnected_) {
       controllerPoint_->disconnect(componentPoint_);
     }
     if (componentPoint_) {
@@ -690,17 +718,28 @@ class Vst3Instance final : public AudioPluginInstance {
     if (controllerPoint_) {
       controllerPoint_->release();
     }
+    // Clear the handler before terminating either object, including a plugin
+    // that implements both the component and controller on the same object.
     if (controller_) {
-      // TERMINATE ONLY WHAT WE CREATED. A single-component plugin hands back
-      // the SAME object for the component and the controller, so terminating
-      // both is terminating one object twice -- which is a crash on a good
-      // plugin and undefined behaviour on the rest. Nothing caught this while
-      // instances were only ever opened and kept; the first thing that closed
-      // one segfaulted on the spot.
-      if (ownsController_) {
-        controller_->terminate();
-      }
+      controller_->setComponentHandler(nullptr);
+    }
+    if (component_ && componentInitialized_) {
+      component_->terminate();
+    }
+    // A separately created controller has its own lifetime; a single-component
+    // controller must not cause the component to be terminated twice.
+    if (controller_ && ownsController_) {
+      controller_->terminate();
+    }
+    // Keep every interface alive through disconnection and termination.
+    if (processor_) {
+      processor_->release();
+    }
+    if (controller_) {
       controller_->release();
+    }
+    if (component_) {
+      component_->release();
     }
   }
 
@@ -722,8 +761,9 @@ class Vst3Instance final : public AudioPluginInstance {
     if (component_->initialize(&hostContext()) != kResultOk) {
       return false;
     }
+    componentInitialized_ = true;
     if (component_->queryInterface(Vst::IAudioProcessor::iid,
-                                   reinterpret_cast<void**>(&processor_)) != kResultOk) {
+                                   reinterpret_cast<void**>(&processor_)) != kResultOk || !processor_) {
       return false;
     }
     // A single-component plugin is its own controller; a split one names a
@@ -732,15 +772,26 @@ class Vst3Instance final : public AudioPluginInstance {
     // still processes audio, it just has no rows in the inspector.
     if (component_->queryInterface(Vst::IEditController::iid,
                                    reinterpret_cast<void**>(&controller_)) != kResultOk) {
+      controller_ = nullptr;
       TUID controllerId;
       if (component_->getControllerClassId(controllerId) == kResultOk) {
-        factory->createInstance(controllerId, Vst::IEditController::iid,
-                                reinterpret_cast<void**>(&controller_));
-        if (controller_) {
-          ownsController_ = true;
-          controller_->initialize(&hostContext());
+        if (factory->createInstance(controllerId, Vst::IEditController::iid,
+                                    reinterpret_cast<void**>(&controller_)) == kResultOk && controller_) {
+          if (controller_->initialize(&hostContext()) == kResultOk) {
+            ownsController_ = true;
+          } else {
+            // A failed initialize is paired with release, not terminate, and
+            // the controller is optional: the processor can still make sound.
+            controller_->release();
+            controller_ = nullptr;
+          }
+        } else {
+          controller_ = nullptr;
         }
       }
+    }
+    if (controller_) {
+      controller_->setComponentHandler(&handler_);
     }
     // INTRODUCE THE TWO HALVES. A split plugin's processor and editor reach
     // each other only through a connection the host makes, and until it is
@@ -756,8 +807,8 @@ class Vst3Instance final : public AudioPluginInstance {
         // Connected DIRECTLY to each other: the spec allows the host to relay
         // instead, and relaying buys nothing when both ends are in this
         // process and neither is on the audio thread yet.
-        componentPoint_->connect(controllerPoint_);
-        controllerPoint_->connect(componentPoint_);
+        componentConnected_ = componentPoint_->connect(controllerPoint_) == kResultOk;
+        controllerConnected_ = controllerPoint_->connect(componentPoint_) == kResultOk;
       }
       // And hand the editor the processor's state, so the values it shows are
       // the ones that will be heard rather than the factory defaults.
@@ -804,9 +855,13 @@ class Vst3Instance final : public AudioPluginInstance {
     if (component_->setActive(true) != kResultOk) {
       return false;
     }
+    componentActivated_ = true;
+    // This notification may return kNotImplemented in valid VST3 plugins.
+    // Preserve existing compatibility; just pair the call during cleanup.
     processor_->setProcessing(true);
-
+    processingNotified_ = true;
     sampleRate_ = sampleRate;
+    askLatency();   // after setActive, which is when the format promises an answer
     maxBlock_ = maxBlockFrames;
     left_.assign(static_cast<std::size_t>(maxBlockFrames), 0.0f);
     right_.assign(static_cast<std::size_t>(maxBlockFrames), 0.0f);
@@ -859,10 +914,10 @@ class Vst3Instance final : public AudioPluginInstance {
       }
     }
 
-    // Every note the main thread played since the last block. Pinned to the
-    // start of the block rather than placed by sample offset: the keyboard,
-    // MIDI and the wire all arrive asynchronously, so there is no offset to
-    // honour that would be more truthful than "as soon as possible".
+    // Every note the main thread played since the last block. One from the
+    // keyboard, MIDI or the wire is at the start of the block: they arrive
+    // asynchronously, so there is no offset to honour that would be more
+    // truthful than "as soon as possible". A sequencer's (noteAt) has its own.
     events_.reset();
     const unsigned notesWritten = noteWrite_.load(std::memory_order_acquire);
     if (notesWritten - noteRead_ > kRingSize) {
@@ -872,29 +927,30 @@ class Vst3Instance final : public AudioPluginInstance {
       const PendingNote& n = noteRing_[noteRead_ % kRingSize];
       Vst::Event e {};
       e.busIndex = 0;
-      e.sampleOffset = 0;
-      e.flags = Vst::Event::kIsLive;   // it IS live: somebody pressed a key
+      e.sampleOffset = std::clamp(n.offset, 0, frames - 1);
+      // Live when somebody pressed a key; a sequencer's note is not.
+      e.flags = n.id < 0 ? Vst::Event::kIsLive : 0;
       if (n.on) {
         e.type = Vst::Event::kNoteOnEvent;
         e.noteOn.channel = static_cast<int16>(n.channel);
         e.noteOn.pitch = static_cast<int16>(n.key);
         e.noteOn.velocity = static_cast<float>(n.velocity);
         e.noteOn.length = 0;
-        e.noteOn.noteId = -1;
-        e.noteOn.tuning = 0.0f;
+        e.noteOn.noteId = n.id;
+        e.noteOn.tuning = static_cast<float>(n.cents);
       } else {
         e.type = Vst::Event::kNoteOffEvent;
         e.noteOff.channel = static_cast<int16>(n.channel);
         e.noteOff.pitch = static_cast<int16>(n.key);
         e.noteOff.velocity = 0.0f;
-        e.noteOff.noteId = -1;
+        e.noteOff.noteId = n.id;
         e.noteOff.tuning = 0.0f;
       }
       events_.addEvent(e);
     }
 
     Vst::ProcessData data {};
-    data.processMode = Vst::kRealtime;
+    data.processMode = offline_ ? Vst::kOffline : Vst::kRealtime;
     data.symbolicSampleSize = Vst::kSample32;
     data.inputParameterChanges = changes_.empty() ? nullptr : &changes_;
     data.inputEvents = events_.empty() ? nullptr : &events_;
@@ -915,7 +971,7 @@ class Vst3Instance final : public AudioPluginInstance {
     // habit of them is a show full of clicks, so a plugin that keeps overrunning
     // is taken out of the chain and the operator is told.
     const double budgetMs = (static_cast<double>(frames) / sampleRate_) * 1000.0 * 0.6;
-    if (elapsedMs > budgetMs) {
+    if (budgeted_ && !offline_ && elapsedMs > budgetMs) {
       if (++overruns_ >= kOverrunsBeforeBypass) {
         bypassed_.store(true, std::memory_order_relaxed);
         return false;
@@ -964,6 +1020,9 @@ class Vst3Instance final : public AudioPluginInstance {
   void noteOff(int channel, int key) override {
     pushNote(false, channel, key, 0.0);
   }
+  void noteAt(bool on, int key, double velocity, double cents, int offset, int id) override {
+    pushNote(on, 0, key, velocity, offset, id, cents);
+  }
 
   // THE PROCESSOR'S STATE, not the editor's. A plugin keeps both, and the one
   // that decides what a show sounds like is the component's -- the controller
@@ -995,9 +1054,84 @@ class Vst3Instance final : public AudioPluginInstance {
   }
 
   bool overran() const override { return bypassed_.load(std::memory_order_relaxed); }
+  int latencyFrames() const override { return latency_.load(std::memory_order_relaxed); }
+  void settle() override {
+    if (!processor_ || !component_) {
+      return;
+    }
+    // Knobs and a state it was given reach the processor with a block, so
+    // silent ones carry them over. They say nothing about its speed.
+    const int overruns = overruns_;
+    const bool bypassed = bypassed_.load(std::memory_order_relaxed);
+    std::vector<float> quiet(128);
+    for (int blocks = 0; blocks < 8; ++blocks) {
+      std::fill(quiet.begin(), quiet.end(), 0.0f);
+      process(quiet.data(), std::min(64, maxBlock_));
+      if (ringRead_ == ringWrite_.load(std::memory_order_acquire)) {
+        break;
+      }
+    }
+    overruns_ = overruns;
+    bypassed_.store(bypassed, std::memory_order_relaxed);
+    processor_->setProcessing(false);
+    component_->setActive(false);
+    component_->setActive(true);
+    processor_->setProcessing(true);
+    handler_.latencyMoved.store(false, std::memory_order_relaxed);
+    askLatency();
+  }
+  bool latencyMoved() override {
+    const bool said = handler_.latencyMoved.exchange(false, std::memory_order_acq_rel);
+    return askLatency() || said;
+  }
+  void setBudgeted(bool on) override { budgeted_ = on; }
+  // The mode is part of the setup, and the setup may only change while the
+  // plugin is not active.
+  bool setOffline() override {
+    if (!processor_ || !component_ || !componentActivated_ || !processingNotified_) {
+      return false;
+    }
+    if (offline_) {
+      return true;
+    }
+    processor_->setProcessing(false);
+    processingNotified_ = false;
+    if (component_->setActive(false) != kResultOk) {
+      return false;   // no setup while the component is still active
+    }
+    componentActivated_ = false;
+    Vst::ProcessSetup setup {};
+    setup.processMode = Vst::kOffline;
+    setup.symbolicSampleSize = Vst::kSample32;
+    setup.maxSamplesPerBlock = maxBlock_;
+    setup.sampleRate = sampleRate_;
+    offline_ = processor_->setupProcessing(setup) == kResultOk;
+    if (!offline_) {   // it will not: as it was, and only the budget goes
+      setup.processMode = Vst::kRealtime;
+      if (processor_->setupProcessing(setup) != kResultOk) {
+        return false;
+      }
+      budgeted_ = false;
+    }
+    if (component_->setActive(true) != kResultOk) {
+      return false;
+    }
+    componentActivated_ = true;
+    processor_->setProcessing(true);
+    processingNotified_ = true;
+    askLatency();   // it may work further ahead with no clock to keep up with
+    return true;
+  }
   const PluginDescriptor& descriptor() const override { return descriptor_; }
 
  private:
+  // Capped at ten seconds: past that it is a broken number, not a look-ahead.
+  bool askLatency() {
+    const int now = static_cast<int>(std::min<uint32>(processor_->getLatencySamples(),
+                                                      static_cast<uint32>(sampleRate_ * 10.0)));
+    return latency_.exchange(now, std::memory_order_relaxed) != now;
+  }
+
   void readParameters() {
     if (!controller_) {
       return;
@@ -1037,9 +1171,19 @@ class Vst3Instance final : public AudioPluginInstance {
   std::vector<float> left_, right_, outLeft_, outRight_;
   double sampleRate_ = 48000.0;
   int maxBlock_ = 0;
+  std::atomic<int> latency_ {0};
+  HostComponentHandler handler_;
+  bool offline_ = false;
+  bool budgeted_ = true;
   bool hasInput_ = true;
   bool hasEventInput_ = false;
-  bool ownsController_ = false;    // true only for a separately created one
+  // Stage markers for cleanup if open() exits before fully starting.
+  bool componentInitialized_ = false;
+  bool componentActivated_ = false;
+  bool processingNotified_ = false;
+  bool ownsController_ = false;    // true only for a separately initialized one
+  bool componentConnected_ = false;
+  bool controllerConnected_ = false;
   Vst::IConnectionPoint* componentPoint_ = nullptr;
   Vst::IConnectionPoint* controllerPoint_ = nullptr;
   int overruns_ = 0;
@@ -1064,15 +1208,18 @@ class Vst3Instance final : public AudioPluginInstance {
     int channel = 0;
     int key = 0;
     double velocity = 0.0;
+    int offset = 0;
+    int id = -1;
+    double cents = 0.0;
   };
   PendingNote noteRing_[kRingSize] {};
   std::atomic<unsigned> noteWrite_ {0};
   unsigned noteRead_ = 0;          // audio thread only
   HostEventList events_;           // audio thread only, preallocated
 
-  void pushNote(bool on, int channel, int key, double velocity) {
+  void pushNote(bool on, int channel, int key, double velocity, int offset = 0, int id = -1, double cents = 0.0) {
     const unsigned slot = noteWrite_.load(std::memory_order_relaxed);
-    noteRing_[slot % kRingSize] = PendingNote {on, channel, key, velocity};
+    noteRing_[slot % kRingSize] = PendingNote {on, channel, key, velocity, offset, id, cents};
     noteWrite_.store(slot + 1, std::memory_order_release);
   }
 };
@@ -1080,22 +1227,31 @@ class Vst3Instance final : public AudioPluginInstance {
 namespace {
 
 // Modules are shared: two cues using the same reverb load it once.
+// Each path has a lock of its own: a plugin that never gets through its own
+// loading holds up nobody but those that want the same one.
 std::shared_ptr<Vst3Module> moduleFor(const std::string& path) {
+  struct Shared {
+    std::mutex mutex;
+    std::weak_ptr<Vst3Module> module;
+  };
   static std::mutex mutex;
-  static std::vector<std::pair<std::string, std::weak_ptr<Vst3Module>>> cache;
-  std::lock_guard<std::mutex> lock(mutex);
-  for (auto& entry : cache) {
-    if (entry.first == path) {
-      if (auto live = entry.second.lock()) {
-        return live;
-      }
-    }
+  static std::map<std::string, std::shared_ptr<Shared>> cache;
+  std::shared_ptr<Shared> entry;
+  {
+    std::lock_guard<std::mutex> lock(mutex);
+    auto& known = cache[path];
+    if (!known) known = std::make_shared<Shared>();
+    entry = known;
+  }
+  std::lock_guard<std::mutex> lock(entry->mutex);
+  if (auto live = entry->module.lock()) {
+    return live;
   }
   auto module = std::make_shared<Vst3Module>(dbfs::path(path));
   if (!module->valid()) {
     return nullptr;
   }
-  cache.emplace_back(path, module);
+  entry->module = module;
   return module;
 }
 

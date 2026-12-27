@@ -107,7 +107,7 @@
       // FOR TESTS: DECKBOY_TEST_DISK_FREE_GB stands in for the disk's free
       // space, so a check can make this line red without filling a disk.
       if (const char* fake = std::getenv("DECKBOY_TEST_DISK_FREE_GB"); fake && *fake) {
-        space.available = static_cast<std::uintmax_t>(std::max(0.0, std::atof(fake)) * 1e9);
+        space.available = static_cast<std::uintmax_t>(std::max(0.0, deckboy::core::utils::finiteAtofD(fake)) * 1e9);
         ec.clear();
       }
       if (ec) {
@@ -217,6 +217,11 @@
     }
     addInfoLine(2, "Followers", syncFollowers_.empty() ? std::string("none") : std::to_string(syncFollowers_.size()),
         syncFollowers_.empty() ? InfoOff : InfoOk, 2);
+    // Only while a show has a scoreboard. Its last values stay on air when it
+    // stops answering, so this is where the operator learns that it has.
+    if (!project_.scoreFeedSource.empty()) {
+      addInfoLine(2, "Scoreboard", scoreFeedState_, scoreFeedState_ == "ok" ? InfoOk : InfoWarn, -1);
+    }
     return out;
   }
 
@@ -243,8 +248,9 @@
     if (!infoPanelOpen_ || area.w <= 0 || area.h <= 0) return;
     const auto lines = infoLines();
     SDL_SetRenderDrawBlendMode(controlRenderer_, SDL_BLENDMODE_BLEND);
-    SDL_SetRenderDrawColor(controlRenderer_, 8, 12, 6, 205);
-    SDL_RenderFillRect(controlRenderer_, &area);
+    // Through fillRect, which remembers what is behind the words: they were
+    // inked for the face's bright eyes under the panel, dark on dark.
+    Primitives::fillRect(controlRenderer_, area, SDL_Color {8, 12, 6, 228});
     SDL_SetRenderDrawBlendMode(controlRenderer_, SDL_BLENDMODE_NONE);
     const int pad = uiScaled(8);
     const int colW = (area.w - pad * 4) / 3;
@@ -253,6 +259,38 @@
     const SDL_Color head {201, 227, 106, 255};
     const SDL_Color ink {232, 240, 208, 255};
     const SDL_Color soft {190, 200, 170, 255};
+    // One line of the list: its lamp, its name, its value.
+    const auto drawLine = [&](const InfoLine& l, int x, int y, int w, int valueW) {
+      const SDL_Rect row {x, y, w, lineH};
+      const int dot = std::max(4, lineH / 3);
+      Primitives::fillRect(controlRenderer_, SDL_Rect {x + uiScaled(2), y + (lineH - dot) / 2, dot, dot},
+                           infoLevelColour(l.level));
+      const int labelX = x + dot + uiScaled(8);
+      drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {labelX, y, x + w - valueW - labelX, lineH}, l.label, ink);
+      drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {x + w - valueW, y, valueW, lineH}, l.value,
+                   l.level == InfoBad || l.level == InfoWarn ? infoLevelColour(l.level) : soft);
+      if (l.settingsTab >= 0) {
+        quickButtons_.push_back({row, QuickAction::InfoOpenSettings,
+                                 l.why.empty() ? std::string("Open its settings") : l.why + " -- open its settings",
+                                 l.settingsTab});
+      }
+    };
+    // A laptop's monitor has no room for three columns ("R...  op..." said
+    // nothing): there it is one list, the worst first and what is off last.
+    if (colW < uiScaled(210)) {
+      std::vector<InfoLine> worstFirst(lines.begin(), lines.end());
+      const auto rank = [](int level) { return level == InfoBad ? 0 : level == InfoWarn ? 1 : level == InfoOk ? 2 : 3; };
+      std::stable_sort(worstFirst.begin(), worstFirst.end(),
+                       [&](const InfoLine& a, const InfoLine& b) { return rank(a.level) < rank(b.level); });
+      const int w = area.w - pad * 2;
+      int y = area.y + pad;
+      for (const InfoLine& l : worstFirst) {
+        if (y + lineH > area.y + area.h - pad) break;
+        drawLine(l, area.x + pad, y, w, w * 45 / 100);
+        y += lineH;
+      }
+      return;
+    }
     for (int c = 0; c < 3; ++c) {
       const int x = area.x + pad + c * (colW + pad);
       int y = area.y + pad;
@@ -261,20 +299,7 @@
       for (const InfoLine& l : lines) {
         if (l.column != c) continue;
         if (y + lineH > area.y + area.h - lineH) break;   // the closing line keeps its room
-        const SDL_Rect row {x, y, colW, lineH};
-        const int dot = std::max(4, lineH / 3);
-        Primitives::fillRect(controlRenderer_, SDL_Rect {x + uiScaled(2), y + (lineH - dot) / 2, dot, dot},
-                             infoLevelColour(l.level));
-        const int labelX = x + dot + uiScaled(8);
-        const int valueW = colW * 45 / 100;
-        drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {labelX, y, x + colW - valueW - labelX, lineH}, l.label, ink);
-        drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {x + colW - valueW, y, valueW, lineH}, l.value,
-                     l.level == InfoBad || l.level == InfoWarn ? infoLevelColour(l.level) : soft);
-        if (l.settingsTab >= 0) {
-          quickButtons_.push_back({row, QuickAction::InfoOpenSettings,
-                                   l.why.empty() ? std::string("Open its settings") : l.why + " -- open its settings",
-                                   l.settingsTab});
-        }
+        drawLine(l, x, y, colW, colW * 45 / 100);
         y += lineH;
       }
     }
