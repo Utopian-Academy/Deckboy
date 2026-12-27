@@ -6463,3 +6463,8 @@ your colours	vos couleurs
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Le jeu de couleurs : club, glace, couchant, acide, mono, bonbon ou les vôtres, choisies une à une ci-dessous
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Ce qui passe en volant : tout, formes, lumières, jouets, ou seulement votre image, votre logo et vos modèles
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Où votre image apparaît : sur ses propres panneaux, puis aussi sur les écrans des cubes, les vitres des lanternes et les rubans
+Encryption	Chiffrement
+HTTPS port	Port HTTPS
+HTTPS port: invalid	port HTTPS : invalide
+encryption off	chiffrement désactivé
+port number (default 8443)	numéro de port (par défaut 8443)

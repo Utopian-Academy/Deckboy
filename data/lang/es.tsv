@@ -6498,3 +6498,8 @@ your colours	tus colores
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	El juego de colores: club, hielo, atardecer, ácido, mono, caramelo o los tuyos, elegidos uno a uno abajo
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Qué pasa volando: todo, formas, luces, juguetes o solo tu propia imagen, logo y modelos
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Dónde se ve tu imagen: en sus propios paneles, y luego también en las pantallas de los cubos, los cristales de los farolillos y las cintas
+Encryption	Cifrado
+HTTPS port	Puerto HTTPS
+HTTPS port: invalid	puerto HTTPS: no válido
+encryption off	cifrado desactivado
+port number (default 8443)	número de puerto (predeterminado 8443)

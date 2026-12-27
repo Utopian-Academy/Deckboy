@@ -417,6 +417,8 @@ void writeProjectScalars(std::ostream& output, const Project& project) {
   output << "go_guard_ms\t" << project.goGuardMs << '\n';
   output << "web_remote_haptics\t" << (project.webRemoteHaptics ? 1 : 0) << '\n';
   output << "web_monitor_port\t" << project.webMonitorPort << '\n';
+  output << "web_https\t" << (project.webHttpsEnabled ? 1 : 0) << '\n';
+  output << "web_https_port\t" << project.webHttpsPort << '\n';
   output << "web_monitor_share\t" << (project.webMonitorShareLan ? 1 : 0) << '\n';
   output << "web_monitor_pin\t" << escapeField(project.webMonitorPin) << '\n';
   output << "web_monitor_max_height\t" << project.webMonitorMaxHeight << '\n';
@@ -516,6 +518,7 @@ inline const std::vector<std::string>& deskSettingKeyList() {
     // who may control this computer
     "allow_remote_network", "trusted_controllers", "companion_passphrase", "web_remote_enabled",
     "crew_pages", "web_remote_level", "web_remote_haptics", "web_monitor_enabled", "web_monitor_port",
+    "web_https", "web_https_port",
     "web_monitor_share", "web_monitor_pin", "web_monitor_max_height", "web_monitor_max_clients",
     "web_monitor_low_latency", "osc_query_enabled", "osc_query_port", "vmix_api_enabled",
     "vmix_http_port", "vmix_tcp_port", "nmos_enabled", "nmos_registry", "nmos_port",
@@ -2024,6 +2027,10 @@ bool applyProjectScalarLinePart2(Project& project, const std::vector<std::string
     project.webMonitorEnabled = safeBool(fields, 1, false);
   } else if (fields[0] == "web_monitor_port") {
     project.webMonitorPort = std::clamp(safeInt(fields, 1, 8090), 1, 65535);
+  } else if (fields[0] == "web_https") {
+    project.webHttpsEnabled = safeBool(fields, 1, false);
+  } else if (fields[0] == "web_https_port") {
+    project.webHttpsPort = std::clamp(safeInt(fields, 1, 8443), 1, 65535);
   } else if (fields[0] == "web_monitor_share") {
     project.webMonitorShareLan = safeBool(fields, 1, false);
   } else if (fields[0] == "web_monitor_pin") {

@@ -2373,7 +2373,8 @@
       // vMix-compatible surface: a status line and three rows.
       int vmixH = stackH({sLineH, sRowH, sRowH, sRowH});
       // Web monitor: address, ten controls and the remote page path.
-      int webMonH = stackH({sLineH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sLineH});
+      int webMonH = stackH({sLineH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH,
+                            sLineH});
       // Phone & tablet: a status line and seven rows.
       int phoneH = stackH({sLineH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH});
       int nmcH = stackH({sRowH, sRowH, sRowH, sRowH, sLineH});
@@ -2781,6 +2782,17 @@
         SDL_Rect wmPort = settingsRow(wmX, wmW, wmY, sRowH, "Port", sGap);
         drawUIValueControl(wmPort, std::to_string(project_.webMonitorPort));
         settingsBtns_.push_back({wmPort, kSettingsActionWebMonitorPortPrompt, "web_monitor_port"});
+        // Encryption for these pages and phone control (app_web_https.ipp).
+        SDL_Rect wmHttps = settingsRow(wmX, wmW, wmY, sRowH, "Encryption", sGap);
+        drawPill(wmHttps, project_.webHttpsEnabled, "HTTPS", "OFF", kSettingsActionWebHttpsToggle);
+        SDL_Rect wmHttpsPort = settingsRow(wmX, wmW, wmY, sRowH, "HTTPS port", sGap);
+        drawUIValueControl(wmHttpsPort, !project_.webHttpsEnabled ? std::to_string(project_.webHttpsPort)
+                                        : webHttpsServing() ? std::to_string(project_.webHttpsPort) + "  " +
+                                                                webHttpsShortFingerprint()
+                                        : webHttpsState_);
+        settingsBtns_.push_back({wmHttpsPort, kSettingsActionWebHttpsPortPrompt,
+                                 "The port for HTTPS. The letters after it begin this desk's certificate "
+                                 "fingerprint: a phone shows the same when it asks"});
         SDL_Rect wmPin = settingsRow(wmX, wmW, wmY, sRowH, "Passphrase", sGap);
         drawUIValueControl(wmPin, project_.webMonitorPin.empty() ? std::string("none")
                                                                   : std::string("set"));

@@ -97,6 +97,7 @@ const bool paramsShaderLookupInstalled = [] {
 #include "deckboy_version.hpp"
 #include "core/paths.hpp"
 #include "core/subprocess.hpp"
+#include "core/web_tls.hpp"
 #include "core/palette.hpp"
 #include "core/expression_parser.hpp"
 #include "core/single_instance_guard.hpp"
@@ -4241,6 +4242,7 @@ class App {
 #include "app/app_layer_style.ipp"
   // Neon Drift's own files (picture, logo, models) and seven colours
 #include "app/app_neon_drift.ipp"
+#include "app/app_web_https.ipp"
 #include "app/app_draw.ipp"
 #include "app/app_render_file.ipp"
 #include "app/app_slices.ipp"
@@ -9193,6 +9195,8 @@ class App {
   static constexpr int kSettingsActionDefaultsReset = 737;
   static constexpr int kSettingsActionDeskSettingsReset = 60509;   // RESET DESK SETTINGS, same card
   static constexpr int kSettingsActionDeskNamePrompt = 60510;      // Network > THIS DESK
+  static constexpr int kSettingsActionWebHttpsToggle = 60520;      // Network > WEB MONITOR: Encryption
+  static constexpr int kSettingsActionWebHttpsPortPrompt = 60521;  // Network > WEB MONITOR: HTTPS port
   // OUTPUT LIMITER card (Settings > Audio): 736, 738 and 739 came free when the
   // encoder rows moved to 1540+. audit_actions.py check 4 is what says so.
   static constexpr int kSettingsActionOutputLimiterToggle = 736;

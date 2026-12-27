@@ -6531,3 +6531,8 @@ your colours	τα χρώματά σας
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Η σειρά χρωμάτων: κλαμπ, πάγος, ηλιοβασίλεμα, οξύ, μονό, καραμέλα ή δικά σας, που διαλέγετε ένα ένα παρακάτω
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Τι περνά πετώντας: όλα, σχήματα, φώτα, παιχνίδια ή μόνο η δική σας εικόνα, λογότυπο και μοντέλα
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Πού φαίνεται η εικόνα σας: στα δικά του πάνελ, και μετά και στις οθόνες των κύβων, στα τζάμια των φαναριών και στις κορδέλες
+Encryption	Κρυπτογράφηση
+HTTPS port	Θύρα HTTPS
+HTTPS port: invalid	Θύρα HTTPS: μη έγκυρη
+encryption off	κρυπτογράφηση ανενεργή
+port number (default 8443)	αριθμός θύρας (προεπιλογή 8443)

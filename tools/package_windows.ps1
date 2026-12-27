@@ -205,7 +205,7 @@ if (Test-Path $DataSrc) {
                              "default.deckboy", "deckboy-first-run", "found-sources", "plinth", "effect-chains", "logs",
                              "deckboy-crash.log", "deckboy-soak.log",
                              "deckboy-render.log", "deckboy-show.log",
-                             "deckboy-live-frame.bmp", "paired-phones.txt",
+                             "deckboy-live-frame.bmp", "paired-phones.txt", "web-https-cert.pem", "web-https-key.pem", "web-https-given.txt",
                              "mini-paired-phones.txt", "mini-phone-control.txt", "mini-forget-phones-seen", "deckboy-forget-phones",
                              "tutorial-practice.deckboy", "tutorial-progress.txt",
                              "lessons.txt", "midi_map.tsv", "lesson-road", "lesson-road-bundle",
