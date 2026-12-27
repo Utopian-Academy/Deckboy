@@ -1642,6 +1642,41 @@ if(BUILD_TESTING)
   endif()
   add_test(NAME music-tracker COMMAND deckboy-music-tracker-check ${CMAKE_SOURCE_DIR}/data/demos/tracker-demo.poop)
   set_tests_properties(music-tracker PROPERTIES TIMEOUT 60)
+  # Two VST3s of Deckboy's own whose every sample is known (tools/test_vst3),
+  # so hosting is checked on a runner with no plugins. Laid out as each platform
+  # lays a VST3 out: a bare module on Windows, a bundle elsewhere. Point
+  # DECKBOY_VST3_PATH at <build>/test-vst3 to use them. Never packaged.
+  if(VST3_INCLUDE_DIR)
+    foreach(_vst3_kind IN ITEMS 0 1)
+      if(_vst3_kind EQUAL 0)
+        set(_vst3_name "DeckboyTestDelay")
+      else()
+        set(_vst3_name "DeckboyTestSynth")
+      endif()
+      add_library(${_vst3_name} MODULE tools/test_vst3/test_plugin.cpp)
+      target_include_directories(${_vst3_name} SYSTEM PRIVATE ${VST3_INCLUDE_DIR})
+      target_compile_definitions(${_vst3_name} PRIVATE DECKBOY_TEST_VST3_SYNTH=${_vst3_kind})
+      if(WIN32)
+        set(_vst3_dir "${CMAKE_CURRENT_BINARY_DIR}/test-vst3")
+        set(_vst3_suffix ".vst3")
+        target_compile_definitions(${_vst3_name} PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+      elseif(APPLE)
+        set(_vst3_dir "${CMAKE_CURRENT_BINARY_DIR}/test-vst3/${_vst3_name}.vst3/Contents/MacOS")
+        set(_vst3_suffix "")
+      else()
+        set(_vst3_arch "x86_64-linux")
+        if(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64")
+          set(_vst3_arch "aarch64-linux")
+        endif()
+        set(_vst3_dir "${CMAKE_CURRENT_BINARY_DIR}/test-vst3/${_vst3_name}.vst3/Contents/${_vst3_arch}")
+        set(_vst3_suffix ".so")
+      endif()
+      set_target_properties(${_vst3_name} PROPERTIES
+        PREFIX "" SUFFIX "${_vst3_suffix}" CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON
+        # The generator expression keeps Visual Studio from adding /Release.
+        LIBRARY_OUTPUT_DIRECTORY "$<1:${_vst3_dir}>")
+    endforeach()
+  endif()
   # Unicode's bidi conformance files against native/core/bidi.cpp. CI fetches
   # BidiTest.txt and BidiCharacterTest.txt for the Unicode version the tables
   # were generated from and runs this; see tools/bidi_check.cpp.
