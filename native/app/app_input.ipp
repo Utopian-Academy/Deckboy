@@ -94,6 +94,12 @@
       webMonitorQrOpen_ = false;
       return;
     }
+    // The routing map covers the window and only shows; any click puts it
+    // away rather than reaching a control the operator cannot see.
+    if (routingMapOpen_) {
+      routingMapOpen_ = false;
+      return;
+    }
     // The code editor is modal over everything but the splash: it covers the
     // window, so a click that reached the controls underneath would act on
     // something the operator cannot see.
@@ -2267,6 +2273,10 @@
     // Esc closes INFO first, before it does anything to the show.
     if (infoPanelOpen_ && key == SDLK_ESCAPE && !keyRepeat) {
       infoPanelOpen_ = false;
+      return;
+    }
+    if (routingMapOpen_ && key == SDLK_ESCAPE && !keyRepeat) {
+      routingMapOpen_ = false;
       return;
     }
 

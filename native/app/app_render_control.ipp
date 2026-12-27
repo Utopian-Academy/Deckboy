@@ -1277,6 +1277,10 @@
     // open has to be drawn after EVERY overlay, not in the middle of them.
     // The colour picker opens the typing box, so it draws under that.
     renderColourPicker(width, height);
+    // THE ROUTING MAP (app_routing_map.ipp): over the whole window, because
+    // every playlist and every output has to fit in it at once and the
+    // monitor alone is too small to read at the desk's smallest size.
+    renderRoutingMap(width, height);
     renderDropdownPopover();
     renderInlineTextEditor();
     renderWebMonitorQr(width, height);
