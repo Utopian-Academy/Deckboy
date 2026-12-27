@@ -175,6 +175,10 @@
       if (!layer.segments.empty()) {
         seg.transSeconds = std::clamp(cue.cueTransitionSeconds >= 0.0 ? cue.cueTransitionSeconds : deck.transitionSeconds, 0.0, 10.0);
         seg.trans = parseTransitionStyleToken(!cue.cueTransitionStyle.empty() ? cue.cueTransitionStyle : deck.transitionStyle);
+        if(seg.trans==TransitionStyle::Matte && seg.transSeconds>0.0001) {
+          why="Cue "+std::to_string(i+1)+": luminance matte needs the live GPU output; offline render is not supported";
+          return false;
+        }
       }
       layer.frames += seg.frames;
       layer.segments.push_back(std::move(seg));

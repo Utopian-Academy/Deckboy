@@ -31,6 +31,7 @@
     if (handleEffectPresetQuickAction(action, param)) {
       return;
     }
+    if (handleMatteQuickAction(action)) return;
     if (handleIsfQuickAction(action, param)) {
       return;
     }

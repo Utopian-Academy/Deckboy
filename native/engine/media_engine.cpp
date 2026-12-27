@@ -189,6 +189,7 @@ MediaEngine::~MediaEngine() {
 // clear audio queue, and reset all state to defaults. Called by destructor
 // and when the deck is cleared (no cue loaded).
 void MediaEngine::stopAll() {
+  matteTakeAsset_.reset();matteTakeSettings_={};matteTakeGeneration_=0;
   isfClock_.reset();
   stopDecoderThreads();
   // Native captures too -- they run on their own threads and
@@ -258,6 +259,8 @@ void MediaEngine::loadCue(const Cue* cue, bool autoplay, double transitionSecond
   outgoingCueSnapshot_ = activeCueSnapshot_;
   stopDecoderThreads();
   loopSeamCommit_.reset(); // patterns/stills need no decoder restart to clear an old pass claim
+  matteTakeSettings_=cue?cue->matteWipe:deckboy::matte_wipe::Settings{};
+  matteTakeAsset_=cue?cue->matteAsset:nullptr;
   beginTransition(transitionSeconds, transitionStyle, outgoingGain);
   clearTexture();
   clearAudio();
@@ -6604,6 +6607,10 @@ void MediaEngine::initStillTimer(const Cue& cue, bool autoplay) {
 // frames, so waiting would hold the old frame forever.
 // ---------------------------------------------------------------------------
 void MediaEngine::beginTransition(double seconds, TransitionStyle style, float sourceGain) {
+  static std::atomic<std::uint64_t> nextMatteGeneration{1};
+  matteTakeGeneration_=nextMatteGeneration.fetch_add(1,std::memory_order_relaxed);
+  matteSampleFrame_=~std::uint64_t(0);matteElapsed_=matteDelta_=0;
+  if(!matteTakeSettings_.path.empty()) matteDate_=deckboy::isf::dateAt(std::time(nullptr));
   clearTransitionTexture();
   // A look drawn in place of the frame (setLookTexture) belongs to whoever
   // made it, and describes the OUTGOING cue: the transition keeps a copy of

@@ -3753,7 +3753,15 @@
     // Taken before the hand-off ends the fade that is running: see
     // captureDeckMixFrame.
     DecodedFrame frozenMix;
-    const bool interrupted = transSecs > 0.0001 && transStyle != TransitionStyle::Cut &&
+    bool mattePath=transStyle==TransitionStyle::Matte || engine->outgoingStyle()==TransitionStyle::Matte;
+    for(int o=0;o<static_cast<int>(project_.outputs.size());++o) {
+      if(!outputShowsDeck(o,laneParentDeck(deckIndex)))continue;
+      TransitionStyle own=TransitionStyle::Cut;double duration=0;
+      if(outputOwnTransition(project_.outputs[o],deckIndex,own,duration)&&own==TransitionStyle::Matte)mattePath=true;
+    }
+    // An interrupted matte never introduces a synchronous readback. Retain
+    // the existing held/live outgoing picture instead of freezing a composite.
+    const bool interrupted = !mattePath && transSecs > 0.0001 && transStyle != TransitionStyle::Cut &&
                              captureDeckMixFrame(deckIndex, frozenMix);
     // An output with a transition of its own needs the outgoing picture (and
     // a playing clip to keep moving) for ITS time too, even when the cue's
@@ -4171,6 +4179,7 @@
       ? -1.0
       : std::clamp(source.cueTransitionSeconds, 0.0, 10.0);
     target.cueTransitionStyle = source.cueTransitionStyle;
+    deckboy::matte_wipe::copyCueMatte(target,source);
     target.lowerThirdBgAlpha = std::clamp(source.lowerThirdBgAlpha, 0, 255);
     target.attachedLowerThirdCue = source.attachedLowerThirdCue;
     target.attachedPipCue = source.attachedPipCue;
@@ -4350,6 +4359,12 @@
             if (answer == FileLook::Answer::Gone) out.push_back({d, c, "media missing"});
             if (answer == FileLook::Answer::Silent) out.push_back({d, c, "the drive stopped answering"});
           }
+        }
+
+        // A missing prepared asset is already known. Do not decode or
+        // compile a shader while scanning the live show.
+        if (!cue.matteWipe.path.empty() && (!cue.matteAsset || !cue.matteAsset->ok())) {
+          out.push_back({d,c,"matte asset unavailable"});
         }
 
         // A goto that points at nothing. The cue plays and then the show stops
@@ -5267,8 +5282,12 @@
       triggerToast("cue paste: select cue");
       return;
     }
-    pushUndoSnapshot();
     const Cue source = *cueSettingsClipboard_;
+    if (!deckboy::matte_wipe::canPasteCueMatte(source,currentProjectFile_.string())) {
+      triggerToast("cue paste: matte asset unavailable in this show",ToastKind::Warning,kToastReadableMs);
+      return;
+    }
+    pushUndoSnapshot();
     int appliedCount = 0;
     for (int index : indices) {
       if (index < 0 || index >= static_cast<int>(deck.cues.size())) {

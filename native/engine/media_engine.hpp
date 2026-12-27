@@ -1240,6 +1240,20 @@ class MediaEngine {
   double outgoingKeepSeconds() const { return std::max(outgoingSeconds_, outgoingKeepFloor_); }
   // Seconds since the take, while the outgoing picture is held (follows the
   // T-bar's hold like outgoingProgress01).
+  const deckboy::matte_wipe::Settings& matteTakeSettings() const { return matteTakeSettings_; }
+  const std::shared_ptr<const deckboy::matte_wipe::Asset>& matteTakeAsset() const { return matteTakeAsset_; }
+  std::uint64_t matteTakeGeneration() const { return matteTakeGeneration_; }
+  // Sample once per logical frame, including across separate output cards.
+  double matteElapsed(std::uint64_t frame) {
+    if (frame != matteSampleFrame_) {
+      matteSampleFrame_=frame; const double now=std::clamp(outgoingElapsed(),0.0,86400.0);
+      matteDelta_=std::max(0.0,(std::floor(now*60.0)-std::floor(matteElapsed_*60.0))/60.0);
+      matteElapsed_=now;
+    }
+    return matteElapsed_;
+  }
+  double matteDelta() const {return matteDelta_;}
+  deckboy::isf::Date matteDate() const {return matteDate_;}
   double outgoingElapsed() const { return heldFrame_.has_value() ? heldElapsed() : 0.0; }
   bool outgoingKept() const {
     return heldFrame_.has_value() && outgoingKeepSeconds() > 0.0001 && heldElapsed() < outgoingKeepSeconds();
@@ -1934,6 +1948,11 @@ private:
   // held frame so the compositor can honour it.
   double outgoingSeconds_ = 0.0;
   double outgoingKeepFloor_ = 0.0;   // the slowest output's own transition (setOutgoingKeepFloor)
+  deckboy::matte_wipe::Settings matteTakeSettings_;
+  std::shared_ptr<const deckboy::matte_wipe::Asset> matteTakeAsset_;
+  std::uint64_t matteTakeGeneration_=0,matteSampleFrame_=~std::uint64_t(0);
+  double matteElapsed_=0,matteDelta_=0;
+  deckboy::isf::Date matteDate_{};
   TransitionStyle outgoingStyle_ = TransitionStyle::Cut;
   // True while heldFrame_ is fed from an outgoing tail (beginLiveOutgoing);
   // cleared by every take, which starts the held frame afresh.

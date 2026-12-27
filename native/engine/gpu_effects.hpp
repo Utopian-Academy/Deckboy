@@ -137,12 +137,21 @@ bool readGpuEffectsTexture(GpuEffects* g, SDL_Texture* texture, std::vector<std:
 // the same code its builders run -- and the kernel does the pixels. The CPU
 // builders stay the reference: --gpu-transition-dump against --transition-dump.
 struct TransitionPlan {
-  enum Style : int { None = 0, Portal = 1, Shatter = 2, Clouds = 3, Ghastly = 4 };
+  enum Style : int { None = 0, Portal = 1, Shatter = 2, Clouds = 3, Ghastly = 4, Matte = 5 };
   int style = None;
   int width = 0, height = 0;      // the outgoing picture's size, and the result's
   std::int32_t i[4] = {};
   float f[8] = {};
   std::vector<float> aux;         // read by the kernel as one flat array
+  // Matte uses a sampled texture rather than an auxiliary CPU float table.
+  // i = cutoff, half-feather, phase, flags (invert/layout/builtin).
+  int matteWidth = 0, matteHeight = 0;
+  int matteSourceWidth = 0, matteSourceHeight = 0;
+  // Actual texture-space crop XYWH, output-space destination XYWH,
+  // and inverse rotation cos/sin. The output grid receives each matte
+  // sample independently even when the outgoing picture is scaled.
+  float matteGeometry[10] = {};
+  std::uint32_t matteTick = 0;
 };
 
 // The outgoing picture, width x height, from one of three places. `stamp`
@@ -151,6 +160,10 @@ struct TransitionPlan {
 // transition).
 struct TransitionSource {
   SDL_Texture* texture = nullptr;        // RGBA on this renderer (a kept GPU look)
+  SDL_Texture* matteTexture = nullptr;   // GPU-submitted same-renderer straight RGBA8 field
+  const std::uint8_t* matteRgba = nullptr; // already prepared still; direct upload, never a download
+  std::uint64_t matteStamp = 0;          // immutable still identity
+  std::uint64_t matteGeneration = 0;     // logical TAKE, independent of outgoing frame stamp
   void* decoderTexture2D = nullptr;      // Direct3D 11: the decoder's NV12/P010 array
   int decoderSubresource = 0;
   unsigned colorspace = 0;               // the decoder frame's
@@ -162,6 +175,13 @@ struct TransitionSource {
 // until the next run for the same slot. Null on any failure: the caller then
 // builds it on the CPU.
 SDL_Texture* runGpuTransition(GpuEffects* g, int slot, const TransitionSource& source, const TransitionPlan& plan);
+// Mate preflight and reuse: a bounded outstanding queue must not turn a
+// busy frame into an allocation storm. Call before dispatching its field.
+bool gpuMatteCanSubmit(GpuEffects* g);
+SDL_Texture* lastGpuMatte(GpuEffects* g, int slot, std::uint64_t generation, int w, int h);
+// Matte/field slots never request desk staging. GPU releases are deferred;
+// don't block the render tick waiting for the slot's texture copies.
+void releaseGpuMatteSlot(GpuEffects* g, int slot);
 
 // ---------------------------------------------------------------------------
 // GENERATED SOURCES MADE ON THE CARD. An Illusion is one pass (illusionMain,

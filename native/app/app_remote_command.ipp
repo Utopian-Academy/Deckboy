@@ -9786,6 +9786,10 @@
       markProjectDirty();
       return;
     }
+    if (command == "MATTE") {
+      handleMatteCommand(parts);
+      return;
+    }
     // SHADER: the selected shader cue's file and inputs (app_isf.ipp).
     if (command == "SHADER") {
       handleShaderCommand(parts);
@@ -9902,7 +9906,7 @@
         if (!recognised) {
           failRemoteCommand("transitionstyle: unknown style \"" + parts[1] +
                             "\" -- try cut, crossfade, dip, dipwhite, "
-                            "push-left/right/up/down, wipe-left/right/up/down, iris, portal");
+                            "push-left/right/up/down, wipe-left/right/up/down, iris, portal, matte");
           return;
         }
         setTransitionStyle(style);

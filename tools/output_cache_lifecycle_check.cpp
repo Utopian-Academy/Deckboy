@@ -11,6 +11,7 @@ int main(){
   auto slots=cache::deckPermutation({1,0,-1},16,16,16*48,tail,transition);
   require(cache::destination(slots,tail)==tail+1,"tail identity");
   require(cache::destination(slots,transition+lane)==-1,"retired lane transition");
+  require(cache::destination(slots,2*transition)==2*transition+1&&cache::destination(slots,4*transition+2)==-1,"matte kernel and field owner identity");
   OutputRuntime r;int destroyed=0,backings=0;
   auto tex=[&](SDL_Texture* p){if(p)++destroyed;};
   auto back=[&](void* p){if(p)++backings;};
@@ -22,6 +23,7 @@ int main(){
     r.layerBridgeCueKeys[n]=std::to_string(n);r.layerBridgePixelPointers[n]=n+1;
     r.layerWasVisibleForDiagnostics[n]=true;r.liveUpscaleOff[n]={};r.layerGpuLooks[n].key=std::to_string(n);
     r.heldLookFrames[n].first=std::to_string(n);r.gpuTransitionSlots[n].generation=n+1;
+    r.matteSlots[n].generation=n+1;
     r.streamAudioReadSamplesByDeck[n]=n+1;r.ndiAudioReadSamplesByDeck[n]=n+1;
     r.deckLinkAudioReadSamplesByDeck[n]=n+1;r.st2110AudioReadSamplesByDeck[n]=n+1;
 #if DECKBOY_INPROC_DECODE
@@ -41,6 +43,7 @@ int main(){
   require(r.layerBridgeTextures.at(tail+1)==pointer(tail+1)&&r.layerBridgeTextures.at(transition+1)==pointer(transition+1),"tail and transition");
   require(!r.layerBridgeTextures.count(2)&&!r.layerBridgeTextures.count(lane),"retired slots");
   require(!r.layerGpuFxTextures.count(2)&&!r.heldGpuLookTextures.count(2),"retired aliases");
+  require(r.matteSlots.at(1).generation==1&&r.matteSlots.at(0).generation==2&&!r.matteSlots.count(2)&&!r.matteSlots.count(lane),"matte state swap and retire");
   require(r.heldLookFrames.at(1).first=="0"&&r.layerGpuLooks.at(0).key=="1","held cue identity");
   require(r.layerBridgePixelPointers.at(1)==1&&r.layerBridgeCueKeys.at(0)=="1","stamps");
   require(!r.layerWasVisibleForDiagnostics.count(lane)&&!r.liveUpscaleOff.count(lane),"telemetry gone");

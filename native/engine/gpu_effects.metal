@@ -526,6 +526,78 @@ kernel void transMain(ARGS) {
       c += (float3(235.0f, 240.0f, 255.0f) - c) * bite;
       o = float4(floor(clamp(c, float3(0.0f), float3(255.0f))), floor(clamp(keep * p.f2 * 255.0f, 0.0f, 255.0f)));
     }
+  } else if (p.kind == 5) {
+    // MATTE. Output-space source/field are straight RGBA8. Rational
+    // pixel-centre aspect mapping, 16-bit luma and retained alpha match
+    // core/matte_wipe.hpp exactly; the auxiliary float table is not used.
+    const int mw = int(p.auxW), mh = int(p.auxH);
+    const int layout = (p.i3 >> 1) & 3;
+    const bool invert = (p.i3 & 1) != 0;
+    const bool builtin = (p.i3 & 8) != 0;
+    uint4 m = uint4(0u,0u,0u,0u);
+    if (builtin) {
+      const uint u = uint((2*x+1)*4096/(2*W));
+      const uint v = uint((2*y+1)*4096/(2*H));
+      const uint stripe = (u*3u+v*2u+((p.frame*23u)&4095u))&4095u;
+      const uint tri = stripe<2048u?stripe:4095u-stripe;
+      const uint level = (tri*255u+1023u)/2047u;
+      m=uint4(level,level,level,255u);
+    } else {
+      int mx=(2*x+1)*mw/(2*W), my=(2*y+1)*mh/(2*H);
+      bool inside=true;
+      const bool wide=W*mh>H*mw;
+      if (W*mh!=H*mw && layout==1) {
+        if (wide) {
+          const int n=(2*x+1-W)*mh+H*mw;
+          inside=n>=0 && n<2*H*mw; mx=inside?n/(2*H):0;
+        } else {
+          const int n=(2*y+1-H)*mw+W*mh;
+          inside=n>=0 && n<2*W*mh; my=inside?n/(2*W):0;
+        }
+      } else if (W*mh!=H*mw && layout==2) {
+        if (wide) my=clamp((mh*W-mw*H+mw*(2*y+1))/(2*W),0,mh-1);
+        else mx=clamp((mw*H-mh*W+mh*(2*x+1))/(2*H),0,mw-1);
+      }
+      if (inside) m=texel(aux,mx,my);
+    }
+    const uint luma=(13933u*m.r+46871u*m.g+4731u*m.b+127u)/255u;
+    const uint black=(luma*m.a+127u)/255u;
+    const uint k=invert?65535u-black:black;
+    // Inverse affine projection of the outgoing picture into output pixel
+    // centres. No intermediate SDL renderer target (its commands may still
+    // be unsubmitted when the compute pass runs). Match the ordinary
+    // compositor's crop, rotation, flips and nearest/linear scale mode.
+    const float dx=p.f4,dy=p.f5,dw=p.f6,dh=p.f7;
+    const float rx=float(x)+0.5-(dx+dw*0.5), ry=float(y)+0.5-(dy+dh*0.5);
+    float ux=(rx*p.f8+ry*p.f9)/dw+0.5;
+    float uy=(-rx*p.f9+ry*p.f8)/dh+0.5;
+    uint4 q=uint4(0u,0u,0u,(p.i3&16)!=0?255u:0u);
+    if(ux>=0.0 && ux<1.0 && uy>=0.0 && uy<1.0) {
+      if((p.i3&32)!=0) ux=1.0-ux;
+      if((p.i3&64)!=0) uy=1.0-uy;
+      const float sx=p.f0+ux*p.f2,sy=p.f1+uy*p.f3;
+      const int sw=int(p.srcW),sh=int(p.srcH);
+      if((p.i3&128)!=0) q=texel(src,clamp(int(sx),0,sw-1),clamp(int(sy),0,sh-1));
+      else {
+        const float fx=clamp(sx-0.5,0.0,float(sw-1)),fy=clamp(sy-0.5,0.0,float(sh-1));
+        const int x0=int(fx),y0=int(fy),x1=min(x0+1,sw-1),y1=min(y0+1,sh-1);
+        const float4 a=mix(float4(texel(src,x0,y0)),float4(texel(src,x1,y0)),fx-float(x0));
+        const float4 b=mix(float4(texel(src,x0,y1)),float4(texel(src,x1,y1)),fx-float(x0));
+        q=uint4(clamp(floor(mix(a,b,fy-float(y0))+0.5),float4(0.0f),float4(255.0f)));
+      }
+    }
+
+    if (p.i2==2) q.a=0u;
+    else if (p.i2!=0) {
+      const int distance=int(k)-p.i0;
+      if(p.i1==0) q.a=distance>=0?q.a:0u;
+      else {
+        const int span=2*p.i1;
+        const int kept=clamp(distance+p.i1,0,span);
+        q.a=uint((int(q.a)*kept+span/2)/span);
+      }
+    }
+    o=float4(q);
   }
   put(dst, id, o);
 }

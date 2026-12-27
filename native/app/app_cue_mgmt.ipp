@@ -2226,6 +2226,7 @@
   // settle a show differently from opening it.
   void settleIncomingShow(bool withProgress = false) {
     normalizeProject(project_);
+    prepareMatteAssetsForShow();
     // Apply the show's saved color theme. Empty = leave the current theme
     // as-is (older theme-less shows don't stomp the operator's pick).
     if (!project_.theme.empty()) {

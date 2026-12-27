@@ -1642,9 +1642,14 @@
   int takesMade_ = 0;        // TAKEs this session, for lessons that ask for one "again"
 
   bool projectHasRelativeShaderAssets() const {
-    for (const auto& deck : project_.decks)
-      for (const auto& cue : deck.cues)
-        if (cue.kind == CueKind::Pattern && deckboy::isf::project_assets::isProjectRelative(cue.path)) return true;
+    const auto relative=[](const Cue& cue) {
+      return (cue.kind == CueKind::Pattern && deckboy::isf::project_assets::isProjectRelative(cue.path)) ||
+             cue.matteWipe.path.rfind("project://",0)==0;
+    };
+    for (const auto& deck : project_.decks) {
+      for (const auto& cue : deck.cues) {if(relative(cue)) {return true;}}
+    }
+    for (const auto& cue:project_.trackerSteps) {if(relative(cue)) {return true;}}
     return false;
   }
 
@@ -1655,15 +1660,18 @@
     const auto destinationDir = destination.parent_path();
     const auto source = fs::canonical(currentDir.empty() ? fs::path(".") : currentDir, a);
     const auto target = fs::canonical(destinationDir.empty() ? fs::path(".") : destinationDir, b);
-    // Read-side portability does not yet export or rebase asset directories.
-    // Saving a file with the same relative URI in another folder could bind
-    // to a different shader, or nothing. Refuse rather than imply success.
+    // Save As is NOT a bundle. Saving the same relative URI in another
+    // folder can bind to a different asset. Explicit BUNDLE rebases and
+    // stages assets; ordinary Save As refuses rather than imply success.
     return !a && !b && source == target;
   }
 
   bool exportProjectBundleTo(const fs::path& destinationFile, bool withToast = true) {
-    if (projectHasRelativeShaderAssets()) {
-      if (withToast) triggerToast("bundle: project-relative shader export is not supported yet", ToastKind::Warning, kToastReadableMs);
+    // Shader parse/compile and source copying can take seconds. Existing
+    // pure-media bundle behaviour is unchanged; the new asset stage is
+    // explicitly off-air and never reads files during playout.
+    if (deckboy::isf::project_assets::hasExternalShaderAssets(project_)&&showIsLive()) {
+      if(withToast) {triggerToast("bundle: disarm outputs and stop playback before preparing shader assets",ToastKind::Warning,kToastReadableMs);}
       return false;
     }
     normalizeProject(project_);
@@ -1691,6 +1699,16 @@
     }
 
     Project bundledProject = project_;
+    // Stage shader and matte assets before any of the existing media copy.
+    // If the show save fails, this transaction rolls back only its own
+    // new asset directory, never the original show's files.
+    deckboy::isf::project_assets::BundleStage shaderAssets(currentProjectFile_.string(),bundleProjectFile.string());
+    std::string assetProblem;
+    if (!shaderAssets.stage(bundledProject,assetProblem)) {
+      SDL_Log("shader bundle: %s",assetProblem.c_str());
+      if(withToast) {triggerToast("bundle: "+assetProblem,ToastKind::Warning,kToastReadableMs);}
+      return false;
+    }
     fs::path mediaDirName = bundleProjectFile.stem().string() + "_media";
     fs::path mediaDirPath = bundleProjectFile.parent_path() / mediaDirName;
     fs::create_directories(mediaDirPath, ec);
@@ -1818,6 +1836,7 @@
       return false;
     }
 
+    shaderAssets.commit();
     if (withToast) {
       std::ostringstream message;
       message << "bundle exported";

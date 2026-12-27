@@ -31,6 +31,7 @@
 #include "audio_effects.hpp"
 #include "vj_clock.hpp"
 #include "optical_lab.hpp"
+#include "matte_wipe.hpp"
 #include "sampler.hpp"
 #include "music_tracker.hpp"
 #include "masks.hpp"
@@ -1521,6 +1522,7 @@ enum class TransitionStyle {
   Shatter,     // the old picture as a dropped pane: shards fly off in waves
   Clouds,      // weather rises through the frame and eats the old picture
   Ghastly,     // the colour drains, the picture smears upward, wisps eat it
+  Matte,       // output-space luminance matte, animated or selected image/shader
   Count
 };
 
@@ -1930,6 +1932,7 @@ inline constexpr int kDatamoshLookCount   = 3;
 // Fields are grouped by alignment to minimize struct padding.
 // ---------------------------------------------------------------------------
 namespace deckboy::isf::project_assets { struct Resolution; }
+namespace deckboy::matte_wipe { struct Asset; }
 
 struct Cue {
   // -- 8-byte aligned: strings -----------------------------------------------
@@ -1993,6 +1996,8 @@ struct Cue {
   // an index repoints at the neighbour the moment anything above it moves.
   std::string targetCueId;
   std::string cueTransitionStyle;          // per-cue override: "cut"/"crossfade"/"dipblack" (empty=inherit)
+  deckboy::matte_wipe::Settings matteWipe; // optional matte settings for the incoming TAKE
+  std::shared_ptr<const deckboy::matte_wipe::Asset> matteAsset; // runtime-only prepared local asset
   std::string lowerThirdText;              // primary text line for LowerThird cue kind
   std::string lowerThirdSubtext;           // secondary text line for LowerThird cue kind
   std::string pipTargetCue;               // cue ID whose output is the PiP background
@@ -2457,6 +2462,9 @@ struct Cue {
   // Runtime-only: explicit project-relative ISF URI binding, resolved on show open.
   // Persist only Cue::path so moving the whole show resolves against its new folder.
   std::shared_ptr<const deckboy::isf::project_assets::Resolution> isfProjectBinding;
+  // The exact project-relative matte request and canonical folder it belongs
+  // to. Runtime-only, just like the shader cue's binding.
+  std::shared_ptr<const deckboy::isf::project_assets::Resolution> matteProjectBinding;
 };
 
 // Is any of this cue's geometry on an oscillator? Asked per frame by the
@@ -4655,7 +4663,9 @@ enum class QuickAction {
   ToggleHardPixels,
   // Append only: old remote QUICK IDs remain stable.
   FlowMoshMode, FlowMoshStrengthDec, FlowMoshStrengthInc, FlowMoshStrengthEdit,
-  FlowMoshShapeDec, FlowMoshShapeInc, FlowMoshShapeEdit
+  FlowMoshShapeDec, FlowMoshShapeInc, FlowMoshShapeEdit,
+  // Luminance matte controls (appended: preserve prior action IDs).
+  MatteLoad, MatteBuiltin, MatteInvert, MatteLayout, MatteFeatherDec, MatteFeatherInc
 };
 
 // ---------------------------------------------------------------------------

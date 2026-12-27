@@ -3,6 +3,7 @@
 #include "isf.hpp"
 #include "isf_cache.hpp"
 #include "isf_project_assets.hpp"
+#include "matte_asset.hpp"
 
 #include <algorithm>
 #include <atomic>
@@ -945,7 +946,25 @@ Manifest inspect(const std::string& shaderFile) {
     if (!detail::relativeName(filename)) return bad("shader filename is not portable");
     out.files.push_back({filename, source.string()});
     std::set<std::string> seen {filename};
-    std::set<std::string> folded {detail::asciiFold(filename)};
+    // A full-path case fold alone misses file/directory conflicts such as
+    // "A.png" and "a.png/inside.png", or two spellings of the same directory.
+    // Both work on a case-sensitive source disk but cannot be moved intact
+    // through a case-insensitive bundle filesystem.
+    std::map<std::string,std::pair<std::string,bool>> portableNodes;
+    const auto portableName=[&](const std::string& relative) {
+      std::string prefix,component;
+      std::istringstream parts(relative);
+      while(std::getline(parts,component,'/')) {
+        if(!prefix.empty()) {prefix+='/';}
+        prefix+=component;
+        const bool file=prefix==relative;
+        const auto folded=detail::asciiFold(prefix);
+        auto [entry,inserted]=portableNodes.emplace(folded,std::make_pair(prefix,file));
+        if(!inserted && entry->second!=std::make_pair(prefix,file)) {return false;}
+      }
+      return true;
+    };
+    if(!portableName(filename)) {return bad("shader filename is not portable");}
     for (const auto& image : shader->imported) {
       // Existing shaders may use ./ prefixes. Normalize them, but never
       // change their actual relative destination after joining the folder.
@@ -955,7 +974,7 @@ Manifest inspect(const std::string& shaderFile) {
       if (ec || !detail::below(folder, asset) || !fs::is_regular_file(asset, ec) || ec)
         return bad("imported image escapes shader folder: " + image.name);
       if (seen.insert(relative).second) {
-        if (!folded.insert(detail::asciiFold(relative)).second)
+        if (!portableName(relative))
           return bad("case-insensitive asset destination collision: " + relative);
         out.files.push_back({relative, asset.string()});
       } else if (relative == filename)
@@ -1055,3 +1074,65 @@ void packUniforms(const Shader& shader, const std::vector<float>& value, double 
 }
 
 }  // namespace deckboy::isf
+
+namespace deckboy::matte_wipe {
+std::shared_ptr<const Asset> loadAsset(const std::string& path) {
+  auto out=std::make_shared<Asset>();
+  out->path=path;
+  // Undo snapshots and active TAKEs can retain an asset no longer in the
+  // current show. Charge every live allocation, including these owners.
+  auto admit=[&]() -> std::shared_ptr<const Asset> {
+    if(!out->ok())return out;
+    static std::mutex lock;
+    static std::vector<std::weak_ptr<const Asset>> live;
+    std::lock_guard<std::mutex> hold(lock);
+    std::size_t bytes=out->bytes;
+    for(auto it=live.begin();it!=live.end();) {
+      if(auto a=it->lock()){bytes+=a->bytes;++it;}else it=live.erase(it);
+    }
+    if(bytes>64u*1024u*1024u || live.size()>=16) {
+      out->problem="live matte asset budget exceeded (including undo and held TAKEs)";
+      std::vector<std::uint8_t>().swap(out->rgba);out->shader.reset();out->bytes=0;
+    } else live.emplace_back(out);
+    return out;
+  };
+  try {
+    const auto file=dbfs::u8path(path);
+    std::error_code ec;
+    if(!dbfs::is_regular_file(file,ec) || ec) {out->problem="matte file is missing";return out;}
+    std::string ext=file.extension().string();
+    std::transform(ext.begin(),ext.end(),ext.begin(),[](unsigned char c){return static_cast<char>(std::tolower(c));});
+    if(ext==".fs"||ext==".frag"||ext==".glsl") {
+      const auto sh=isf::loadShader(path);
+      if(!sh || !sh->ok()) {out->problem=sh?sh->problem:"shader unavailable";return out;}
+      // A matte has its own explicit generated clock. Audio-input fields
+      // need a separately pinned publisher and are not yet available here.
+      if(sh->audioFftWidth) {out->problem="matte shader cannot use audioFFT yet";return out;}
+      const std::size_t code=sh->spirv.size()*sizeof(std::uint32_t)+sh->hlsl.size()+sh->msl.size()+sh->glsl.size()+sh->dxil.size();
+      out->bytes=code;
+      for(const auto& a:sh->imported) out->bytes+=a.rgba.size();
+      if(out->bytes>32u*1024u*1024u) {out->problem="matte shader exceeds 32 MiB asset budget";return out;}
+      out->shader=sh;return admit();
+    }
+    if(ext!=".png" && ext!=".jpg" && ext!=".jpeg") {out->problem="matte must be PNG/JPEG or an ISF shader";return out;}
+    // Same production import decoder: bounded local regular file, at most
+    // 16 MiB encoded and 2048x2048 decoded; no process/network fallback.
+    isf::Shader one;one.path=(file.parent_path()/".matte-source.fs").string();
+    isf::ImportedImage image;image.name="matte";image.relativePath=file.filename().string();
+    one.imported.push_back(std::move(image));
+    if(!isf::loadImportedImages(one)) {out->problem=one.problem;return out;}
+    auto& pixels=one.imported[0];
+    out->width=pixels.width;out->height=pixels.height;out->rgba=std::move(pixels.rgba);
+    const auto row=std::size_t(out->width)*4;
+    // ISF imports are bottom-first. The transition texture is top-first.
+    for(int y=0;y<out->height/2;++y)
+      std::swap_ranges(out->rgba.begin()+std::size_t(y)*row,out->rgba.begin()+std::size_t(y+1)*row,
+                       out->rgba.begin()+std::size_t(out->height-1-y)*row);
+    out->bytes=out->rgba.size();
+  } catch(const std::exception&) {
+    out->problem="matte file could not be prepared";
+    std::vector<std::uint8_t>().swap(out->rgba);out->shader.reset();out->bytes=0;
+  }
+  return admit();
+}
+} // namespace deckboy::matte_wipe

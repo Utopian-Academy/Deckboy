@@ -1164,6 +1164,13 @@ struct D3DSlot : SlotBase {
   // CUR holds.
   ID3D11Texture2D* auxTex = nullptr;
   ID3D11ShaderResourceView* auxSrv = nullptr;
+  // Matte reads same-renderer RGBA targets directly; SRVs retain ownership
+  // and are recreated only when the texture identity changes.
+  D3DBuf matteStill;
+  std::uint64_t matteStamp=0;
+  ID3D11Texture2D* matteInputs[2] = {};
+  ID3D11ShaderResourceView* matteViews[2] = {};
+  std::uint64_t matteGeneration = 0;
   // A pass's float table (Pass::table), RGBA32F.
   ID3D11Texture2D* tableTex = nullptr;
   ID3D11ShaderResourceView* tableSrv = nullptr;
@@ -1292,7 +1299,11 @@ struct GpuEffects {
     SDL_GPUTransferBuffer* auxUpload = nullptr;
     std::size_t auxUploadBytes = 0;
     std::vector<float> auxPad;
-    std::uint64_t srcStamp = 0;
+    std::uint64_t srcStamp = 0, matteGeneration = 0, matteStamp = 0;
+    SDL_GPUTexture* matteStill = nullptr;
+    SDL_GPUTransferBuffer* matteUpload = nullptr;
+    int matteW=0,matteH=0;
+    std::size_t matteUploadBytes=0;
     // A pass's float table (Pass::table), and its upload buffer.
     SDL_GPUTexture* tableTex = nullptr;
     int tableW = 0, tableH = 0;
@@ -1324,6 +1335,8 @@ struct GpuEffects {
   };
   std::map<int, SdlSlot> sdlSlots;
   std::deque<std::shared_ptr<SDL_GPUFence>> opticalInFlight;
+  std::deque<SDL_GPUFence*> matteInFlight;   // one fence covers the field + matte commands
+  bool matteQueueFailed = false;
   std::vector<SDL_GPUFence*> retiredDeskFences;
   OpticalGpuStats opticalStats;
   bool opticalBacklogged = false;
@@ -1611,6 +1624,8 @@ void d3d11Destroy(GpuEffects* g) {
     releaseCom(s.staging);
     releaseCom(s.auxSrv);
     releaseCom(s.auxTex);
+    for (auto*& v : s.matteViews) releaseCom(v);
+    releaseBuf(s.matteStill);
     releaseCom(s.tableSrv);
     releaseCom(s.tableTex);
     for (int b = 0; b < 5; ++b) {
@@ -2104,6 +2119,10 @@ void sdlReleaseSlot(GpuEffects* g, GpuEffects::SdlSlot& s) {
   s.neonWordsKey = s.neonFloatsKey = 0;
   s.sutekhUpBytes = 0;
   sdlReleaseDesk(g, s);
+  if(s.matteStill) SDL_ReleaseGPUTexture(g->gpu,s.matteStill);
+  if(s.matteUpload) SDL_ReleaseGPUTransferBuffer(g->gpu,s.matteUpload);
+  s.matteStill=nullptr;s.matteUpload=nullptr;s.matteStamp=0;s.matteGeneration=0;
+  s.matteW=s.matteH=0;s.matteUploadBytes=0;
   if (s.display) SDL_DestroyTexture(s.display);
   s.display = nullptr;
 }
@@ -2114,6 +2133,8 @@ void sdlDestroy(GpuEffects* g) {
   for (auto& [slot, s] : g->sdlSlots) sdlReleaseSlot(g, s);
   g->sdlSlots.clear();
   g->opticalInFlight.clear();  // device is idle and all desk references are gone
+  for (auto* fence : g->matteInFlight) SDL_ReleaseGPUFence(g->gpu, fence);
+  g->matteInFlight.clear();
   reapRetiredDeskFences(g);
   for (auto* retired : g->retiredDeskFences) SDL_ReleaseGPUFence(g->gpu, retired);
   g->retiredDeskFences.clear();
@@ -3194,6 +3215,13 @@ Params transitionParams(const TransitionPlan& plan, int auxW) {
   p.srcW = p.width;
   p.srcH = p.height;
   p.auxW = static_cast<std::uint32_t>(auxW);
+  if (plan.style == TransitionPlan::Matte) {
+    p.auxW = static_cast<std::uint32_t>(plan.matteWidth);
+    p.auxH = static_cast<std::uint32_t>(plan.matteHeight);
+    p.frame = plan.matteTick;
+    p.srcW=static_cast<std::uint32_t>(plan.matteSourceWidth);
+    p.srcH=static_cast<std::uint32_t>(plan.matteSourceHeight);
+  }
   p.i0 = plan.i[0];
   p.i1 = plan.i[1];
   p.i2 = plan.i[2];
@@ -3206,14 +3234,109 @@ Params transitionParams(const TransitionPlan& plan, int auxW) {
   p.f5 = plan.f[5];
   p.f6 = plan.f[6];
   p.f7 = plan.f[7];
+  if(plan.style==TransitionPlan::Matte) {
+    p.f0=plan.matteGeometry[0];p.f1=plan.matteGeometry[1];p.f2=plan.matteGeometry[2];p.f3=plan.matteGeometry[3];
+    p.f4=plan.matteGeometry[4];p.f5=plan.matteGeometry[5];p.f6=plan.matteGeometry[6];p.f7=plan.matteGeometry[7];
+    p.f8=plan.matteGeometry[8];p.f9=plan.matteGeometry[9];
+  }
   return p;
 }
 
+// A matte uses the already composed outgoing screen-space texture and a
+// device-local matte image. It never downloads pixels or uploads an aux table.
+bool matteTextureFits(GpuEffects* g, SDL_Texture* tex, int w, int h) {
+  float tw=0,th=0;
+  return tex && SDL_GetRendererFromTexture(tex)==g->renderer &&
+      SDL_GetTextureSize(tex,&tw,&th) && int(tw)==w && int(th)==h &&
+      SDL_GetNumberProperty(SDL_GetTextureProperties(tex),SDL_PROP_TEXTURE_FORMAT_NUMBER,0)==SDL_PIXELFORMAT_RGBA32;
+}
+
 #ifdef _WIN32
+SDL_Texture* d3d11MatteTransition(GpuEffects* g,int slotIndex,const TransitionSource& source,const TransitionPlan& plan) {
+  if(!g->shaders[E_TRANS]) return nullptr;
+  const bool builtin=(plan.i[3]&8)!=0;
+  const int sw=plan.matteSourceWidth,sh=plan.matteSourceHeight;
+  D3DSlot& slot=g->d3dSlots[slotIndex];slot.matteGeneration=0;
+  ID3D11Texture2D* textures[2]={};
+  auto textureFor=[&](SDL_Texture* t,int w,int h)->ID3D11Texture2D* {
+    if(!matteTextureFits(g,t,w,h))return nullptr;
+    auto* tex=static_cast<ID3D11Texture2D*>(SDL_GetPointerProperty(SDL_GetTextureProperties(t),SDL_PROP_TEXTURE_D3D11_TEXTURE_POINTER,nullptr));
+    if(!tex)return nullptr;
+    ID3D11Device* device=nullptr;tex->GetDevice(&device);
+    const bool same=device==g->device;releaseCom(device);
+    return same?tex:nullptr;
+  };
+  if(source.texture) textures[0]=textureFor(source.texture,sw,sh);
+  else if(source.rgba||source.decoderTexture2D) {
+    if(slot.buf[CUR].w!=sw||slot.buf[CUR].h!=sh)slot.srcStamp=0;
+    if(!makeBuf(g->device,slot.buf[CUR],sw,sh))return nullptr;
+    if(!source.stamp||source.stamp!=slot.srcStamp) {
+      slot.srcStamp=0;
+      if(source.decoderTexture2D) {
+        auto* tex=static_cast<ID3D11Texture2D*>(source.decoderTexture2D);
+        ID3D11Device* device=nullptr;tex->GetDevice(&device);bool same=device==g->device;releaseCom(device);
+        D3D11_TEXTURE2D_DESC desc{};tex->GetDesc(&desc);
+        if(!same || (desc.Format!=DXGI_FORMAT_NV12 && desc.Format!=DXGI_FORMAT_P010) ||
+            !videoProcess(g,slot,tex,source.decoderSubresource,desc.Format,sw,sh,sw,sh,source.colorspace))return nullptr;
+        g->context->CopyResource(slot.buf[CUR].tex,slot.vpOut);
+      } else g->context->UpdateSubresource(slot.buf[CUR].tex,0,nullptr,source.rgba,UINT(sw*4),0);
+      slot.srcStamp=source.stamp;
+    }
+    textures[0]=slot.buf[CUR].tex;
+  }
+  if(!textures[0])return nullptr;
+  if(builtin)textures[1]=textures[0];
+  else if(source.matteTexture)textures[1]=textureFor(source.matteTexture,plan.matteWidth,plan.matteHeight);
+  else if(source.matteRgba) {
+    if(slot.matteStill.w!=plan.matteWidth||slot.matteStill.h!=plan.matteHeight)slot.matteStamp=0;
+    if(!makeBuf(g->device,slot.matteStill,plan.matteWidth,plan.matteHeight))return nullptr;
+    if(!source.matteStamp||source.matteStamp!=slot.matteStamp) {
+      g->context->UpdateSubresource(slot.matteStill.tex,0,nullptr,source.matteRgba,UINT(plan.matteWidth*4),0);
+      slot.matteStamp=source.matteStamp;
+    }
+    textures[1]=slot.matteStill.tex;
+  }
+  if(!textures[1])return nullptr;
+  for(int i=0;i<2;++i) {
+    auto* tex=textures[i];
+    if(tex!=slot.matteInputs[i]||!slot.matteViews[i]) {
+      releaseCom(slot.matteViews[i]);slot.matteInputs[i]=nullptr;
+      if(FAILED(g->device->CreateShaderResourceView(tex,nullptr,&slot.matteViews[i])))return nullptr;
+      slot.matteInputs[i]=tex;
+    }
+  }
+  const int w=plan.width,h=plan.height;
+  if(!makeBuf(g->device,slot.buf[ALT],w,h)) return nullptr;
+  if(slot.matteInputs[0]==slot.buf[ALT].tex || slot.matteInputs[1]==slot.buf[ALT].tex) return nullptr;
+  SDL_Texture* display=ensureDisplay(g,slot,w,h);
+  if(!display) return nullptr;
+  slot.displayTex=static_cast<ID3D11Texture2D*>(SDL_GetPointerProperty(SDL_GetTextureProperties(display),SDL_PROP_TEXTURE_D3D11_TEXTURE_POINTER,nullptr));
+  if(!slot.displayTex || !SDL_FlushRenderer(g->renderer)) return nullptr;
+  timing::D3D11Ring::Scope timingScope(g->passTiming,{timing::PassKind::Transition,slotIndex,w,h});
+  const Params params=transitionParams(plan,0);
+  D3D11_MAPPED_SUBRESOURCE map{};
+  if(FAILED(g->context->Map(g->constants,0,D3D11_MAP_WRITE_DISCARD,0,&map))) return nullptr;
+  std::memcpy(map.pData,&params,sizeof(params)); g->context->Unmap(g->constants,0);
+  g->context->CSSetConstantBuffers(0,1,&g->constants);
+  ID3D11UnorderedAccessView* out=slot.buf[ALT].uav;
+  g->context->CSSetShader(g->shaders[E_TRANS],nullptr,0);
+  g->context->CSSetShaderResources(0,2,slot.matteViews);
+  g->context->CSSetUnorderedAccessViews(0,1,&out,nullptr);
+  g->context->Dispatch(static_cast<UINT>((w+7)/8),static_cast<UINT>((h+7)/8),1);
+  ID3D11ShaderResourceView* noViews[2]={}; ID3D11UnorderedAccessView* noOut=nullptr;
+  g->context->CSSetShaderResources(0,2,noViews);
+  g->context->CSSetUnorderedAccessViews(0,1,&noOut,nullptr);
+  g->context->CSSetShader(nullptr,nullptr,0);
+  slot.result=ALT; g->context->CopyResource(slot.displayTex,slot.buf[ALT].tex);
+  slot.matteGeneration=source.matteGeneration; timingScope.complete();
+  return display;
+}
+
 SDL_Texture* d3d11Transition(GpuEffects* g, int slotIndex, const TransitionSource& source, const TransitionPlan& plan) {
   const int w = plan.width;
   const int h = plan.height;
   D3DSlot& slot = g->d3dSlots[slotIndex];
+  slot.matteGeneration=0;
   if (slot.buf[CUR].w != w || slot.buf[CUR].h != h) slot.srcStamp = 0;
   if (!makeBuf(g->device, slot.buf[CUR], w, h) || !makeBuf(g->device, slot.buf[ALT], w, h)) return nullptr;
   SDL_Texture* display = ensureDisplay(g, slot, w, h);
@@ -3308,11 +3431,102 @@ SDL_Texture* d3d11Transition(GpuEffects* g, int slotIndex, const TransitionSourc
 #endif
 
 #if SDL_VERSION_ATLEAST(3, 4, 0)
+constexpr std::size_t kMatteFenceCap=8;
+bool sdlMatteCanSubmit(GpuEffects* g) {
+  while(!g->matteInFlight.empty() && reclaimSignaledGpuFence(g,g->matteInFlight.front())) {
+    SDL_ReleaseGPUFence(g->gpu,g->matteInFlight.front());
+    g->matteInFlight.pop_front();
+  }
+  return !g->matteQueueFailed && g->pipelines[E_TRANS] && g->matteInFlight.size()<kMatteFenceCap;
+}
+SDL_Texture* sdlMatteTransition(GpuEffects* g,int slotIndex,const TransitionSource& source,const TransitionPlan& plan) {
+  if(!sdlMatteCanSubmit(g)||source.decoderTexture2D) return nullptr;
+  const bool builtin=(plan.i[3]&8)!=0;
+  const int sw=plan.matteSourceWidth,sh=plan.matteSourceHeight,w=plan.width,h=plan.height;
+  auto& slot=g->sdlSlots[slotIndex];slot.matteGeneration=0;
+  auto ensureTexture=[&](SDL_GPUTexture*& tex,int& tw,int& th,int iw,int ih,bool output) {
+    if(tex&&tw==iw&&th==ih)return true;
+    if(tex)SDL_ReleaseGPUTexture(g->gpu,tex);
+    SDL_GPUTextureCreateInfo info{};info.type=SDL_GPU_TEXTURETYPE_2D;
+    info.format=SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
+    info.usage=SDL_GPU_TEXTUREUSAGE_SAMPLER|(output?SDL_GPU_TEXTUREUSAGE_COMPUTE_STORAGE_WRITE:0);
+    info.width=Uint32(iw);info.height=Uint32(ih);info.layer_count_or_depth=1;info.num_levels=1;
+    tex=SDL_CreateGPUTexture(g->gpu,&info);tw=tex?iw:0;th=tex?ih:0;return tex!=nullptr;
+  };
+  auto textureFor=[&](SDL_Texture* tex,int tw,int th)->SDL_GPUTexture* {
+    return matteTextureFits(g,tex,tw,th)?static_cast<SDL_GPUTexture*>(SDL_GetPointerProperty(SDL_GetTextureProperties(tex),SDL_PROP_TEXTURE_GPU_TEXTURE_POINTER,nullptr)):nullptr;
+  };
+  auto prepareUpload=[&](SDL_GPUTransferBuffer*& buffer,std::size_t& capacity,const std::uint8_t* rgba,int iw,int ih) {
+    const std::size_t bytes=std::size_t(iw)*ih*4;
+    if(!buffer||capacity!=bytes) {
+      if(buffer)SDL_ReleaseGPUTransferBuffer(g->gpu,buffer);
+      SDL_GPUTransferBufferCreateInfo info{};info.usage=SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;info.size=Uint32(bytes);
+      buffer=SDL_CreateGPUTransferBuffer(g->gpu,&info);capacity=buffer?bytes:0;
+    }
+    if(!buffer)return false;
+    void* mapped=SDL_MapGPUTransferBuffer(g->gpu,buffer,true);
+    if(!mapped)return false;
+    std::memcpy(mapped,rgba,bytes);SDL_UnmapGPUTransferBuffer(g->gpu,buffer);return true;
+  };
+  SDL_GPUTexture* picture=nullptr;SDL_GPUTexture* matte=nullptr;bool uploadPicture=false,uploadMatte=false;
+  if(source.texture) picture=textureFor(source.texture,sw,sh);
+  else if(source.rgba) {
+    if(slot.bw[CUR]!=sw||slot.bh[CUR]!=sh)slot.srcStamp=0;
+    if(!ensureTexture(slot.buf[CUR],slot.bw[CUR],slot.bh[CUR],sw,sh,false))return nullptr;
+    picture=slot.buf[CUR];uploadPicture=!source.stamp||source.stamp!=slot.srcStamp;
+    if(uploadPicture&&!prepareUpload(slot.upload,slot.uploadBytes,source.rgba,sw,sh))return nullptr;
+  }
+  if(!picture)return nullptr;
+  if(builtin)matte=picture;
+  else if(source.matteTexture)matte=textureFor(source.matteTexture,plan.matteWidth,plan.matteHeight);
+  else if(source.matteRgba) {
+    if(slot.matteW!=plan.matteWidth||slot.matteH!=plan.matteHeight)slot.matteStamp=0;
+    if(!ensureTexture(slot.matteStill,slot.matteW,slot.matteH,plan.matteWidth,plan.matteHeight,false))return nullptr;
+    matte=slot.matteStill;uploadMatte=!source.matteStamp||source.matteStamp!=slot.matteStamp;
+    if(uploadMatte&&!prepareUpload(slot.matteUpload,slot.matteUploadBytes,source.matteRgba,plan.matteWidth,plan.matteHeight))return nullptr;
+  }
+  if(!matte||!ensureTexture(slot.buf[ALT],slot.bw[ALT],slot.bh[ALT],w,h,true))return nullptr;
+  if(picture==slot.buf[ALT]||matte==slot.buf[ALT])return nullptr;
+  SDL_Texture* display=ensureDisplay(g,slot,w,h);if(!display)return nullptr;
+  auto* displayTex=static_cast<SDL_GPUTexture*>(SDL_GetPointerProperty(SDL_GetTextureProperties(display),SDL_PROP_TEXTURE_GPU_TEXTURE_POINTER,nullptr));
+  if(!displayTex||picture==displayTex||matte==displayTex)return nullptr;
+  SDL_GPUCommandBuffer* cmd=SDL_AcquireGPUCommandBuffer(g->gpu);if(!cmd)return nullptr;
+  if(uploadPicture||uploadMatte) {
+    SDL_GPUCopyPass* copy=SDL_BeginGPUCopyPass(cmd);if(!copy){SDL_CancelGPUCommandBuffer(cmd);return nullptr;}
+    auto upload=[&](SDL_GPUTransferBuffer* buffer,SDL_GPUTexture* tex,int iw,int ih) {
+      SDL_GPUTextureTransferInfo from{buffer,0,Uint32(iw),Uint32(ih)};
+      SDL_GPUTextureRegion to{};to.texture=tex;to.w=Uint32(iw);to.h=Uint32(ih);to.d=1;
+      SDL_UploadToGPUTexture(copy,&from,&to,false);
+    };
+    if(uploadPicture)upload(slot.upload,picture,sw,sh);
+    if(uploadMatte)upload(slot.matteUpload,matte,plan.matteWidth,plan.matteHeight);
+    SDL_EndGPUCopyPass(copy);
+  }
+  SDL_GPUStorageTextureReadWriteBinding out{};out.texture=slot.buf[ALT];
+  SDL_GPUComputePass* cp=SDL_BeginGPUComputePass(cmd,&out,1,nullptr,0);if(!cp){SDL_CancelGPUCommandBuffer(cmd);return nullptr;}
+  SDL_BindGPUComputePipeline(cp,g->pipelines[E_TRANS]);
+  const SDL_GPUTextureSamplerBinding views[2]={{picture,g->sampler},{matte,g->sampler}};
+  SDL_BindGPUComputeSamplers(cp,0,views,2);
+  const Params params=transitionParams(plan,0);SDL_PushGPUComputeUniformData(cmd,0,&params,sizeof(params));
+  SDL_DispatchGPUCompute(cp,Uint32((w+7)/8),Uint32((h+7)/8),1);SDL_EndGPUComputePass(cp);
+  SDL_GPUCopyPass* copy=SDL_BeginGPUCopyPass(cmd);if(!copy){SDL_CancelGPUCommandBuffer(cmd);return nullptr;}
+  SDL_GPUTextureLocation from{};from.texture=slot.buf[ALT];
+  SDL_GPUTextureLocation to{};to.texture=displayTex;
+  SDL_CopyGPUTextureToTexture(copy,&from,&to,Uint32(w),Uint32(h),1,false);SDL_EndGPUCopyPass(copy);
+  SDL_GPUFence* fence=SDL_SubmitGPUCommandBufferAndAcquireFence(cmd);
+  if(!fence){g->matteQueueFailed=true;slot.srcStamp=slot.matteStamp=0;return nullptr;}
+  g->matteInFlight.push_back(fence);slot.matteGeneration=source.matteGeneration;
+  if(uploadPicture)slot.srcStamp=source.stamp;
+  if(uploadMatte)slot.matteStamp=source.matteStamp;
+  return display;
+}
+
 SDL_Texture* sdlTransition(GpuEffects* g, int slotIndex, const TransitionSource& source, const TransitionPlan& plan) {
   if (source.decoderTexture2D && !source.texture && !source.rgba) return nullptr;   // Direct3D 11's alone
   const int w = plan.width;
   const int h = plan.height;
   GpuEffects::SdlSlot& slot = g->sdlSlots[slotIndex];
+  slot.matteGeneration=0;
   forgetOpticalResult(slot);
   for (int b : {static_cast<int>(CUR), static_cast<int>(ALT)}) {
     if (slot.buf[b] && slot.bw[b] == w && slot.bh[b] == h) continue;
@@ -5125,7 +5339,52 @@ SDL_Texture* runGpuSource(GpuEffects* g, int slot, const SourcePlan& plan) {
   return nullptr;
 }
 
+bool gpuMatteCanSubmit(GpuEffects* g) {
+  if(!g) return false;
+#ifdef _WIN32
+  if(g->device) return g->shaders[E_TRANS]!=nullptr;
+#endif
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+  if(g->gpu) return sdlMatteCanSubmit(g);
+#endif
+  return false;
+}
+SDL_Texture* lastGpuMatte(GpuEffects* g,int slot,std::uint64_t generation,int w,int h) {
+  if(!g || !generation) return nullptr;
+#ifdef _WIN32
+  if(g->device) {
+    auto it=g->d3dSlots.find(slot);
+    return it!=g->d3dSlots.end() && it->second.matteGeneration==generation &&
+           it->second.w==w && it->second.h==h ? it->second.display : nullptr;
+  }
+#endif
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+  if(g->gpu) {
+    auto it=g->sdlSlots.find(slot);
+    return it!=g->sdlSlots.end() && it->second.matteGeneration==generation &&
+           it->second.w==w && it->second.h==h ? it->second.display : nullptr;
+  }
+#endif
+  return nullptr;
+}
 SDL_Texture* runGpuTransition(GpuEffects* g, int slot, const TransitionSource& source, const TransitionPlan& plan) {
+  if(g && plan.style==TransitionPlan::Matte) {
+    // Validate the integer arithmetic/raster contract before allocating.
+    if((!source.texture && !source.rgba && !source.decoderTexture2D) || !source.matteGeneration || plan.width<1 || plan.height<1 || plan.width>16384 || plan.height>16384 ||
+       plan.matteWidth<1 || plan.matteHeight<1 || plan.matteWidth>16384 || plan.matteHeight>16384 ||
+       plan.i[1]<0 || plan.i[1]>32768 || plan.i[0]<-32768 || plan.i[0]>98303 ||
+       plan.i[2]<0 || plan.i[2]>2 || plan.i[3]<0 || plan.i[3]>255 || ((plan.i[3]>>1)&3)>2 ||
+       plan.matteSourceWidth<1 || plan.matteSourceHeight<1 || plan.matteSourceWidth>16384 || plan.matteSourceHeight>16384 ||
+       !std::all_of(std::begin(plan.matteGeometry),std::end(plan.matteGeometry),[](float v){return std::isfinite(v);}) ||
+       plan.matteGeometry[2]<=0 || plan.matteGeometry[3]<=0 || plan.matteGeometry[6]<=0 || plan.matteGeometry[7]<=0) return nullptr;
+#ifdef _WIN32
+    if(g->device) return d3d11MatteTransition(g,slot,source,plan);
+#endif
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+    if(g->gpu) return sdlMatteTransition(g,slot,source,plan);
+#endif
+    return nullptr;
+  }
   if (!g || plan.style == TransitionPlan::None || plan.width < 2 || plan.height < 2 || plan.aux.empty()) {
     return nullptr;
   }
@@ -5362,6 +5621,8 @@ static void releaseGpuEffectsSlotImpl(GpuEffects* g, int slot, bool wait) {
     releaseCom(it->second.staging);
     releaseCom(it->second.auxSrv);
     releaseCom(it->second.auxTex);
+    for (auto*& v : it->second.matteViews) releaseCom(v);
+    releaseBuf(it->second.matteStill);
     for (int b = 0; b < 5; ++b) {
       releaseCom(it->second.lumiaUav[b]);
       releaseCom(it->second.lumiaBuf[b]);
@@ -5385,6 +5646,7 @@ static void releaseGpuEffectsSlotImpl(GpuEffects* g, int slot, bool wait) {
 }
 
 void releaseGpuEffectsSlot(GpuEffects* g, int slot) { releaseGpuEffectsSlotImpl(g, slot, true); }
+void releaseGpuMatteSlot(GpuEffects* g,int slot) { releaseGpuEffectsSlotImpl(g,slot,false); }
 
 bool remapGpuEffectsSlots(GpuEffects* g, const std::map<int, int>& slots) {
   if (!g) return true;

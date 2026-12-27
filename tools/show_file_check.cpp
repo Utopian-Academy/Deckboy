@@ -51,6 +51,21 @@ int main(int argc, char** argv) {
     require(deckboy::showfile::save(seed.string(), project), "seed save");
     project = deckboy::showfile::load(seed.string());
     project.title = "Codec\tfixture\\with\nUnicode \xc3\xa9";
+    {
+      auto& m=project.decks[0].cues[1];m.cueTransitionStyle="matte";
+      m.matteWipe.path="project://mattes/field with spaces.fs";m.matteWipe.layout=deckboy::matte_wipe::Layout::Fill;
+      m.matteWipe.feather=0.125;m.matteWipe.invert=true;
+      const auto a=dir/"matte-codec.deckboy", b=dir/"matte-codec-again.deckboy";
+      require(deckboy::showfile::save(a.string(),project),"matte save");
+      const auto reopened=roundTrip(a,b);
+      const auto& c=reopened.decks[0].cues[1];
+      require(c.cueTransitionStyle=="matte"&&c.matteWipe.path==m.matteWipe.path&&c.matteWipe.layout==m.matteWipe.layout&&
+              c.matteWipe.feather==0.125&&c.matteWipe.invert&&!c.matteAsset,"matte roundtrip, runtime not serialized");
+      const auto& old=reopened.decks[0].cues[0].matteWipe;
+      require(old.path.empty()&&old.layout==deckboy::matte_wipe::Layout::Fit&&old.feather==0.08&&!old.invert,"legacy defaults");
+      m.matteWipe={};m.cueTransitionStyle.clear();
+    }
+
     for (auto& deck : project.decks) {
       for (auto& cue : deck.cues) {
         cue.audioChannelMode = cue.kind == CueKind::Video ? 1 : 2;

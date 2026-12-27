@@ -80,6 +80,9 @@
 #include "core/numeric_params.hpp"
 #include "engine/optical_lab_gpu.hpp"
 #include "engine/isf_project_assets.hpp"
+#include "engine/matte_asset.hpp"
+#include "engine/isf_bundle_assets.hpp"
+#include "core/matte_cue_identity.hpp"
 
 namespace {
 const bool paramsShaderLookupInstalled = [] {
@@ -2701,6 +2704,7 @@ class App {
       loadingOverlayProgress(frac * 0.9);
     });
     overlayDeskSettings();
+    prepareMatteAssetsForShow();
     if (!crashedShowSkipped_.empty()) {
       const std::string name = crashedShowSkipped_.filename().string();
       showLog("SHOW-SKIPPED", name + " closed Deckboy while it opened last time");
@@ -4229,6 +4233,7 @@ class App {
 #include "app/app_numeric_params.ipp"
   // Shaders as a source (ISF): the SHADER verb, inputs, file buttons
 #include "app/app_isf.ipp"
+#include "app/app_matte.ipp"
   // X/Y pad: one finger, two controls (phone remote)
 #include "app/app_pad.ipp"
 #include "app/app_quick_action.ipp"
@@ -12727,6 +12732,7 @@ constexpr CliFlagHelp kCliModeHelp[] = {
   {"--encode-capacity-check record|stream codec WxH fps kbps [encoder|auto] [seconds] [gopSeconds]",
    "OFF-AIR ONLY: two synthetic egress video encoder trials; show capacity stays unknown"},
   {"--smoke", "run the built-in smoke suite and exit"},
+  {"--matte-bundle-check", "check actual Desk matte bundle/clipboard/local command safety headlessly"},
   {"--autosave-check <dir>", "check retry, quit and recovery headlessly; use a new directory and set DECKBOY_STATE_DIR=<dir>/state"},
   {"--sync-pop-test", "run the A/V sync pop test and exit"},
   {"--hap-probe <file.mov>", "demux a HAP file to blocks and report, no window"},
@@ -12779,7 +12785,7 @@ constexpr CliFlagHelp kCliOptionHelp[] = {
 };
 
 constexpr const char* kCliModeFlags[] = {
-  "--version", "--self-check", "--encode-capacity-check", "--smoke", "--autosave-check", "--sync-pop-test",
+  "--version", "--self-check", "--encode-capacity-check", "--smoke", "--matte-bundle-check", "--autosave-check", "--sync-pop-test",
   "--pattern-bench", "--pattern-dump", "--code-dump", "--code-check",
   "--effect-dump", "--gpu-effect-dump", "--effect-bench", "--tracker-picture-bench", "--image-check", "--transition-dump", "--gpu-transition-dump", "--gpu-source-dump",
   "--lower-third-bench",
@@ -12889,6 +12895,10 @@ int runDeckboyCliMode(const std::string& mode, const std::vector<std::string>& o
   }
   if (mode == "--encode-capacity-check") {
     return deckboy::encode_preflight::runCli(ops, std::cout, std::cerr);
+  }
+  if (mode == "--matte-bundle-check") {
+    try {return App::runMatteBundleCheck();}
+    catch(const std::exception& error) {std::cerr<<"matte-bundle-check exception: "<<error.what()<<'\n';return 1;}
   }
   if (mode == "--smoke") {
     try {

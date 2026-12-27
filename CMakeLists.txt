@@ -653,6 +653,7 @@ add_executable(deckboy-native
   # Shaders as a source (ISF): the header parser and the GLSL wrapper always
   # compile; the compiler half (glslang + SPIRV-Cross) is behind DECKBOY_ISF.
   native/engine/isf.cpp
+  native/engine/isf_bundle_assets.cpp
   # Always compiled; the libav half is guarded inside, so a build without
   # in-process decode gets stubs rather than a link error.
   native/engine/motion_field.cpp
@@ -1565,6 +1566,54 @@ if(BUILD_TESTING)
     target_compile_options(deckboy-show-file-check PRIVATE -Wall -Wextra -Wshadow)
   endif()
   add_test(NAME show-file COMMAND deckboy-show-file-check "${CMAKE_CURRENT_BINARY_DIR}/show-file-check")
+  add_executable(deckboy-matte-identity-check tools/matte_identity_check.cpp
+    native/core/show_file.cpp native/core/utils.cpp native/core/paths.cpp native/engine/isf.cpp)
+  target_include_directories(deckboy-matte-identity-check PRIVATE native "${CMAKE_CURRENT_BINARY_DIR}/generated")
+  add_dependencies(deckboy-matte-identity-check deckboy_generate_version)
+  target_link_libraries(deckboy-matte-identity-check PRIVATE Threads::Threads)
+  if(DECKBOY_SDL_TARGET)
+    target_link_libraries(deckboy-matte-identity-check PRIVATE ${DECKBOY_SDL_TARGET})
+  else()
+    target_include_directories(deckboy-matte-identity-check PRIVATE ${DECKBOY_SDL_INCLUDE_DIRS})
+    target_link_libraries(deckboy-matte-identity-check PRIVATE ${DECKBOY_SDL_LINK_LIBS})
+  endif()
+  if(WIN32)
+    target_compile_definitions(deckboy-matte-identity-check PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN _CRT_SECURE_NO_WARNINGS)
+    target_link_libraries(deckboy-matte-identity-check PRIVATE advapi32)
+  endif()
+  add_test(NAME matte-identity COMMAND deckboy-matte-identity-check "${CMAKE_CURRENT_BINARY_DIR}/matte-identity-check"
+    "${CMAKE_CURRENT_SOURCE_DIR}/tools/isf_tests/imported_texture.png")
+  set_tests_properties(matte-identity PROPERTIES TIMEOUT 30)
+  add_executable(deckboy-shader-bundle-check tools/shader_bundle_check.cpp
+    native/core/show_file.cpp native/core/utils.cpp native/core/paths.cpp native/engine/isf.cpp
+    native/engine/isf_bundle_assets.cpp)
+  target_include_directories(deckboy-shader-bundle-check PRIVATE native "${CMAKE_CURRENT_BINARY_DIR}/generated")
+  add_dependencies(deckboy-shader-bundle-check deckboy_generate_version)
+  target_link_libraries(deckboy-shader-bundle-check PRIVATE Threads::Threads)
+  if(DECKBOY_SDL_TARGET)
+    target_link_libraries(deckboy-shader-bundle-check PRIVATE ${DECKBOY_SDL_TARGET})
+  else()
+    target_include_directories(deckboy-shader-bundle-check PRIVATE ${DECKBOY_SDL_INCLUDE_DIRS})
+    target_link_libraries(deckboy-shader-bundle-check PRIVATE ${DECKBOY_SDL_LINK_LIBS})
+  endif()
+  if(WIN32)
+    target_compile_definitions(deckboy-shader-bundle-check PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN _CRT_SECURE_NO_WARNINGS)
+    target_link_libraries(deckboy-shader-bundle-check PRIVATE advapi32)
+  endif()
+  if(DECKBOY_ISF)
+    target_compile_definitions(deckboy-shader-bundle-check PRIVATE DECKBOY_ISF=1)
+    target_link_libraries(deckboy-shader-bundle-check PRIVATE glslang SPIRV spirv-cross-hlsl spirv-cross-msl spirv-cross-glsl spirv-cross-core)
+    if(TARGET glslang-default-resource-limits)
+      target_compile_definitions(deckboy-shader-bundle-check PRIVATE DECKBOY_ISF_RESOURCE_LIMITS=1)
+      target_link_libraries(deckboy-shader-bundle-check PRIVATE glslang-default-resource-limits)
+    endif()
+  endif()
+  add_test(NAME shader-bundle COMMAND deckboy-shader-bundle-check "${CMAKE_CURRENT_BINARY_DIR}/shader-bundle-check"
+    "${CMAKE_CURRENT_SOURCE_DIR}/tools/isf_tests/imported_texture.fs")
+  set_tests_properties(shader-bundle PROPERTIES TIMEOUT 90)
+  add_test(NAME matte-desk-bundle COMMAND deckboy-native --matte-bundle-check)
+  set_tests_properties(matte-desk-bundle PROPERTIES TIMEOUT 60
+    ENVIRONMENT "DECKBOY_STATE_DIR=${CMAKE_CURRENT_BINARY_DIR}/matte-desk-bundle-state;SDL_AUDIODRIVER=dummy")
   # Offline operator parity check; same real codec, no playback engine.
   add_executable(deckboy-show-parity-check tools/show_parity_check.cpp
     native/core/show_file.cpp native/core/utils.cpp native/core/paths.cpp)
@@ -2202,6 +2251,20 @@ if(BUILD_TESTING)
     target_compile_options(deckboy-numeric-params-check PRIVATE -Wall -Wextra -Wshadow)
   endif()
   add_test(NAME numeric_params COMMAND deckboy-numeric-params-check)
+
+  # Luminance matte reference and prepared asset retention are CPU-only
+  # tests of the exact production contract; GPU playout is separately gated.
+  add_executable(deckboy-matte-reference-check tools/matte_wipe_check.cpp)
+  target_include_directories(deckboy-matte-reference-check PRIVATE native)
+  add_test(NAME matte-reference COMMAND deckboy-matte-reference-check)
+  add_executable(deckboy-matte-asset-check tools/matte_asset_check.cpp native/engine/isf.cpp)
+  target_include_directories(deckboy-matte-asset-check PRIVATE native)
+  target_link_libraries(deckboy-matte-asset-check PRIVATE Threads::Threads)
+  if(MSVC)
+    target_compile_definitions(deckboy-matte-asset-check PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN _CRT_SECURE_NO_WARNINGS)
+  endif()
+  add_test(NAME matte-asset COMMAND deckboy-matte-asset-check "${CMAKE_CURRENT_SOURCE_DIR}/tools/isf_tests/imported_texture.png")
+  set_tests_properties(matte-reference matte-asset PROPERTIES TIMEOUT 15)
 
   # The shader import boundary works with compiler support off, too. No SDL or GPU.
   add_executable(deckboy-isf-parser-check tools/isf_parser_check.cpp native/engine/isf.cpp)

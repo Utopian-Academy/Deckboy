@@ -1616,7 +1616,7 @@
     // Reads a file at a path the caller names.
     if (verb == "MASK" && parts.size() > 1 && toUpper(parts[1]) == "IMPORT") return true;
     // Reads a file at a path the caller names, and its reply says what was in it.
-    if (verb == "SHADER" && parts.size() > 1 && toUpper(parts[1]) == "LOAD") return true;
+    if ((verb == "SHADER" || verb == "MATTE") && parts.size() > 1 && toUpper(parts[1]) == "LOAD") return true;
     // Reads a file at a path the caller names and shows it on the outputs.
     if (verb == "NEONDRIFT" && parts.size() > 2) {
       const std::string sub = toUpper(parts[1]);
@@ -3810,7 +3810,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "SCHEDULE SECTION SEEK SEEKPOS SELECT SELECTALL SELECTID SFX SHORTID SHUFFLE\n"
         "SHORTCUTS SKIP SKIPBACK SKIPEND SOURCE SPEED SPOKEN SPOUTCUE SRC ST2110\n"
         "STANDBY STARTUP STILL STILLDUR STOPALL STING STREAM SYNTH KEYS NOTESTEP PRESENTER SPLITNOTES PROMPTER\n"
-        "STOP STYLE SUB SUBTITLE SUBTITLES FILL SWIRL SUTEKH NEONDRIFT MOIRE ILLUSION LUMIA SHADER SYNCGO SYNCTAKE SYNTHNOTEOFF\n"
+        "STOP STYLE SUB SUBTITLE SUBTITLES FILL SWIRL SUTEKH NEONDRIFT MOIRE ILLUSION LUMIA SHADER MATTE SYNCGO SYNCTAKE SYNTHNOTEOFF\n"
         "SYNTHNOTEON SYPHONCUE TAKE TAKEID TALLYEVENT TC TCMARK TIMECODE TONECUE\n"
         "TIMECODEEXT FOLLOW UNFOLLOW SYNC TIME\n"
         "TIMECODELTC TIMECODEMARK TIMEOVERLAY TIMER TIMERCUE TOGGLE\n"
@@ -4049,6 +4049,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "       LUMIA FLOW|WATER|RIPPLE|JET|PRISM|SPLIT|FOCUS|SHIMMER|ANGLE|SPIN|LENS|GLOW|BRIGHT|TRAIL <0-100>\n"
         "       LUMIA MIRRORS <0-12> | LUMIA LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value]\n"
         "shader: SHADER [STATUS] | LOAD <path to a .fs file> | SET <input> <value...> | LFO <input> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value]\n"
+        "matte: MATTE STATUS | BUILTIN | LOAD <local PNG/JPEG/ISF file> | FEATHER 0..0.5 | LAYOUT FIT/FILL/STRETCH | INVERT ON/OFF\n"
         "        (a colour is #rrggbb or r g b [a] from 0 to 1; a choice is its label; a point is x y)\n"
         "decklink: DECKLINK ON|OFF|TOGGLE | DEVICE <n> | MODE <mode> | 10BIT on|off\n"
         "          DECKLINK KEYFILL ON|OFF|TOGGLE [key device] | KEYDEVICE <n>\n"
