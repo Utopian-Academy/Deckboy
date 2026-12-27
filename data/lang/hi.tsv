@@ -6546,3 +6546,30 @@ your colours	आपके रंग
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	रंगों का सेट: क्लब, बर्फ़, सूर्यास्त, एसिड, मोनो, कैंडी, या आपके, नीचे एक-एक करके चुने गए
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	क्या उड़कर गुज़रता है: सब कुछ, आकार, रोशनियाँ, खिलौने, या सिर्फ़ आपकी अपनी तस्वीर, लोगो और मॉडल
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	आपकी तस्वीर कहाँ दिखती है: उसके अपने पैनलों पर, फिर घनों की स्क्रीनों, लालटेनों के शीशों और रिबनों पर भी
+BACKUP LIVE	बैकअप लाइव
+BACKUP LIVE: {1}. This phone has the show.	बैकअप लाइव: {1}। शो अब इस फ़ोन के पास है।
+BACKUP, dark	बैकअप, अंधेरा
+BACKUP: CARRYING {1} OF {2}	बैकअप: {2} में से {1} साथ
+BACKUP: carrying {1} of {2} files	बैकअप: {2} में से {1} फ़ाइलें साथ
+Carrying the whole show: {1} files	पूरा शो साथ: {1} फ़ाइलें
+Carrying {1} of {2} files	{2} में से {1} फ़ाइलें साथ
+Dark and silent	अंधेरा और चुप
+Dark and silent, in step	अंधेरा और चुप, ताल में
+FOLLOW the desk to carry its show.	डेस्क का शो साथ रखने के लिए उसे फ़ॉलो करें।
+Fetching the desk's show {1}%	डेस्क का शो ला रहे हैं {1}%
+GO and BACK run this phone's copy.	GO और BACK इस फ़ोन की कॉपी चलाते हैं।
+PLAY ALONG	साथ बजाएँ
+Re-armed: dark again, following the desk	फिर तैयार: फिर अंधेरा, डेस्क के साथ
+TAKE OVER	संभालें
+TAKE OVER AFTER {1} S QUIET	{1} से. चुप्पी के बाद संभालें
+Taken over by hand	हाथ से संभाला
+The desk is not leading yet: this phone stays live	डेस्क अभी नेतृत्व नहीं कर रहा: यह फ़ोन लाइव रहेगा
+The desk stopped leading on purpose. This backup will not take over.	डेस्क ने जानबूझकर नेतृत्व रोका। यह बैकअप नहीं संभालेगा।
+This backup is live: RE-ARM first	यह बैकअप लाइव है: पहले फिर तैयार करें
+Waiting for the desk's show	डेस्क के शो का इंतज़ार
+The desk was silent for {1} s	डेस्क {1} से. चुप रहा
+A backup fetches the media itself.	बैकअप मीडिया ख़ुद लाता है।
+BACKUP: DARK, {1} FRAMES OFF	बैकअप: अंधेरा, {1} फ़्रेम का अंतर
+Dark and silent, {1} frames from the desk	अंधेरा और चुप, डेस्क से {1} फ़्रेम दूर
+RE-ARM puts this phone back to dark, following the desk.	फिर तैयार करें इस फ़ोन को फिर अंधेरा कर डेस्क के साथ लाता है।
+RE-ARM waits for the desk to lead again.	फिर तैयार करें डेस्क के फिर नेतृत्व करने का इंतज़ार करता है।

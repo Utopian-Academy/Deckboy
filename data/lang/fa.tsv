@@ -6557,3 +6557,30 @@ your colours	رنگ‌های شما
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	دسته رنگ: کلاب، یخ، غروب، اسیدی، تک‌رنگ، آب‌نبات، یا رنگ‌های شما که پایین یکی‌یکی انتخاب می‌شوند
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	چه چیزهایی از کنار پرواز می‌کنند: همه چیز، شکل‌ها، چراغ‌ها، اسباب‌بازی‌ها، یا فقط تصویر، لوگو و مدل‌های خودتان
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	تصویرتان کجا دیده می‌شود: روی صفحه‌های خودش، و بعد روی نمایشگرهای مکعب‌ها، شیشه‌های فانوس‌ها و نوارها هم
+BACKUP LIVE	پشتیبان زنده
+BACKUP LIVE: {1}. This phone has the show.	پشتیبان زنده: {1}. نمایش دست این گوشی است.
+BACKUP, dark	پشتیبان، تاریک
+BACKUP: CARRYING {1} OF {2}	پشتیبان: {1} از {2} را دارد
+BACKUP: carrying {1} of {2} files	پشتیبان: {1} از {2} فایل را دارد
+Carrying the whole show: {1} files	کل نمایش را دارد: {1} فایل
+Carrying {1} of {2} files	{1} از {2} فایل را دارد
+Dark and silent	تاریک و بی‌صدا
+Dark and silent, in step	تاریک و بی‌صدا، هم‌گام
+FOLLOW the desk to carry its show.	میز را دنبال کنید تا نمایشش را با خود داشته باشید.
+Fetching the desk's show {1}%	گرفتن نمایش میز {1}٪
+GO and BACK run this phone's copy.	GO و BACK نسخهٔ این گوشی را اجرا می‌کنند.
+PLAY ALONG	همراه بنواز
+Re-armed: dark again, following the desk	آماده شد: دوباره تاریک، میز را دنبال می‌کند
+TAKE OVER	در دست گرفتن
+TAKE OVER AFTER {1} S QUIET	در دست گرفتن پس از {1} ث سکوت
+Taken over by hand	با دست در دست گرفته شد
+The desk is not leading yet: this phone stays live	میز هنوز هدایت نمی‌کند: این گوشی زنده می‌ماند
+The desk stopped leading on purpose. This backup will not take over.	میز عمداً هدایت را متوقف کرد. این پشتیبان کار را در دست نمی‌گیرد.
+This backup is live: RE-ARM first	این پشتیبان زنده است: اول آماده‌سازی مجدد
+Waiting for the desk's show	در انتظار نمایش میز
+The desk was silent for {1} s	میز {1} ث ساکت بود
+A backup fetches the media itself.	پشتیبان رسانه‌ها را خودش می‌آورد.
+BACKUP: DARK, {1} FRAMES OFF	پشتیبان: تاریک، {1} فریم اختلاف
+Dark and silent, {1} frames from the desk	تاریک و بی‌صدا، {1} فریم دور از میز
+RE-ARM puts this phone back to dark, following the desk.	آماده‌سازی مجدد این گوشی را دوباره تاریک می‌کند تا میز را دنبال کند.
+RE-ARM waits for the desk to lead again.	آماده‌سازی مجدد منتظر می‌ماند تا میز دوباره هدایت کند.

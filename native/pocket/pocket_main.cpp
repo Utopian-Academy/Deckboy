@@ -85,6 +85,7 @@ using namespace deckboy::platform;   // the remote port (sockets)
 #include <cctype>
 #include <cerrno>
 #include <mutex>
+#include <set>
 #include <thread>
 #include <condition_variable>
 #include <sstream>
@@ -1007,6 +1008,10 @@ class Pocket {
     if (const char* ext = SDL_GetAndroidExternalStoragePath()) base = ext;
 #endif
     if (base.empty()) base = SDL_GetPrefPath("Deckboy", "Pocket");
+#if !defined(SDL_PLATFORM_ANDROID)
+    // A check's own Pocket keeps its media and shows in its own folder too.
+    if (const char* home = SDL_getenv("DECKBOY_POCKET_HOME"); home && *home) base = home;
+#endif
     mediaDir_ = joinPath(base, "media");
     SDL_CreateDirectory(mediaDir_.c_str());
     showsDir_ = joinPath(base, "shows");
@@ -1694,7 +1699,7 @@ class Pocket {
     } else if (SDL_GetTicks() < noticeUntil_) {
       text_.draw(pixelSmall_, notice_, Ink {235, 225, 160}, title);
     } else if (follow_ != Follow::Off) {
-      text_.draw(pixelSmall_, followHeadline(), follow_ == Follow::Following ? Ink {170, 170, 180} : Ink {230, 80, 70}, title);
+      text_.draw(pixelSmall_, followHeadline(), follow_ == Follow::Following && !backupLive_ ? Ink {170, 170, 180} : Ink {230, 80, 70}, title);
     } else if (landscape_ && !editing_ && active_ >= 0) {
       // landscape: the name and time live up here (the picture has the room below)
       const Cue& onAirCue = cues_[static_cast<std::size_t>(active_)];
@@ -1860,7 +1865,10 @@ class Pocket {
     SDL_GetRenderOutputSize(r, &w, &h);
     const float W = static_cast<float>(w), H = static_cast<float>(h);
     fillRect(r, kBlack, {0, 0, W, H});
-    if (!programTex_) return;
+    if (!programTex_ || outputDark()) {   // a backup that has not taken over shows nothing
+      if (turned) drawGhost(W, H, turned && H > W);
+      return;
+    }
     const bool turn = turned && H > W;
     if (turn) {
       // Rotated 90 degrees: the picture's width runs down the phone. Fitted
@@ -4728,6 +4736,13 @@ class Pocket {
         h = static_cast<int>(std::min(pxW_, pxH_)) & ~1;
       }
     }
+#else
+    // A check on a CPU renderer can ask for a smaller program, so the phone's
+    // frames keep up while it times a sync.
+    if (const char* raster = SDL_getenv("DECKBOY_POCKET_RASTER")) {
+      int rw = 0, rh = 0;
+      if (std::sscanf(raster, "%dx%d", &rw, &rh) == 2 && rw >= 64 && rh >= 64 && rw <= 3840 && rh <= 2160) { w = rw & ~1; h = rh & ~1; }
+    }
 #endif
     if (w == programW_ && h == programH_) return;
     programW_ = w;
@@ -4925,7 +4940,7 @@ class Pocket {
       SDL_SetRenderDrawColor(renderer_, 255, 255, 255, 255);
       const SDL_FRect edge {1, 1, static_cast<float>(bw) - 2, static_cast<float>(bh) - 2};
       SDL_RenderRect(renderer_, &edge);
-    } else if (areaPicture()) {
+    } else if (areaPicture() && !outputDark()) {
       // The program has the screen's own shape, so this fills it.
       const SDL_FRect dst = fitProgram({0, 0, static_cast<float>(bw), static_cast<float>(bh)});
       SDL_RenderTexture(renderer_, areaPicture(), nullptr, &dst);
@@ -5085,6 +5100,41 @@ class Pocket {
     y += 6 * u;
   }
 
+  // A line of the SYNC page, wrapped onto as many rows as it needs: an
+  // address, a port or an error read whole, never cut off with dots.
+  void wrappedLine(const std::string& english, Ink ink, float lx, float lw, float& y) {
+    const float u = unit_;
+    const std::string t = deckboy::core::i18n::translate(english);
+    auto width = [&](const std::string& piece) {
+      int w = 0, h = 0;
+      if (mono_) deckboy::render::shaping::textSize(mono_, piece.c_str(), 0, &w, &h);
+      return static_cast<float>(w);
+    };
+    std::string row;
+    std::size_t at = 0;
+    while (at <= t.size()) {
+      std::size_t sp = t.find(' ', at);
+      if (sp == std::string::npos) sp = t.size();
+      const std::string word = t.substr(at, sp - at);
+      const std::string longer = row.empty() ? word : row + " " + word;
+      if (!row.empty() && width(longer) > lw) {
+        text_.drawName(mono_, row, ink, {lx, y, lw, 4 * u});
+        y += 4.4f * u;
+        row = word;
+      } else {
+        row = longer;
+      }
+      at = sp + 1;
+    }
+    if (!row.empty()) {
+      text_.drawName(mono_, row, ink, {lx, y, lw, 4 * u});
+      y += 4.4f * u;
+    }
+  }
+
+  // In step means within two frames of the desk, on the cue it is on.
+  bool backupInStep() const { return backupArmed_ && missingCue_.empty() && std::fabs(driftFrames_) <= 2.0; }
+
   void drawSyncTab(float lx, float lw, float& y) {
     const float u = unit_;
     text_.draw(pixelSmall_, "FOLLOW A DESK", kDark, {lx, y, lw, 3.5f * u});
@@ -5101,10 +5151,12 @@ class Pocket {
     button({lx, y, bw, 5 * u}, follow_ == Follow::Off ? "FOLLOW" : "FOLLOW AGAIN", [this] { endHostEdit(); startFollowing(); });
     button({lx + bw + u, y, bw, 5 * u}, "STOP", [this] { stopFollowing(); }, true, follow_ == Follow::Off);
     y += 6.5f * u;
-    auto line = [&](const std::string& t, Ink ink) {
-      text_.draw(mono_, t, ink, {lx, y, lw, 4 * u});
-      y += 4.4f * u;
-    };
+    // PLAY ALONG: an output the desk points at a playlist. BACKUP: carries
+    // the show, dark and silent, and takes over if the desk goes quiet.
+    button({lx, y, bw, 5 * u}, "PLAY ALONG", [this] { setBackupRole(false); }, !backupLive_, !backupRole_);
+    button({lx + bw + u, y, bw, 5 * u}, "BACKUP", [this] { setBackupRole(true); }, !backupLive_, backupRole_);
+    y += 6.5f * u;
+    auto line = [&](const std::string& t, Ink ink) { wrappedLine(t, ink, lx, lw, y); };
     std::string state;
     switch (follow_) {
       case Follow::Off: state = "Not following"; break;
@@ -5117,7 +5169,7 @@ class Pocket {
     if (!followError_.empty()) line(followError_, Ink {170, 40, 30});
     if (follow_ == Follow::Following) {
       char b[96];
-      std::snprintf(b, sizeof b, "Clock %+.1f ms, round trip %.1f ms", static_cast<double>(clockOffset_) / 1e6,
+      std::snprintf(b, sizeof b, "Clock %+.0f ms, round trip %.0f ms", static_cast<double>(clockOffset_) / 1e6,
                     static_cast<double>(clockRtt_) / 1e6);
       line(clockReady_ ? b : "Setting the clock...", kDeep);
       if (!missingCue_.empty()) {
@@ -5128,13 +5180,66 @@ class Pocket {
         line(b, kDeep);
       }
     }
+    if (backupRole_) drawBackupRows(lx, lw, y);
     y += u;
     text_.draw(pixelSmall_, "ON THE DESK", kDark, {lx, y, lw, 3.5f * u});
     y += 4.2f * u;
     line("Settings > Network: Listen on ALL INTERFACES,", kDeep);
     line("Lead other machines: LEADING.", kDeep);
     line("Last refused: ALLOW this phone.", kDeep);
-    line("Put the same media on both.", kDeep);
+    line(backupRole_ ? "A backup fetches the media itself." : "Put the same media on both.", kDeep);
+  }
+
+  // The backup's rows in MENU > SYNC: what it carries, whether it is dark or
+  // live, how long a silence it waits, DRILL, TAKE OVER and RE-ARM.
+  void drawBackupRows(float lx, float lw, float& y) {
+    const float u = unit_;
+    const Ink red {170, 40, 30};
+    auto line = [&](const std::string& t, Ink ink) { wrappedLine(t, ink, lx, lw, y); };
+    y += u;
+    text_.draw(pixelSmall_, "BACKUP", kDark, {lx, y, lw, 3.5f * u});
+    y += 4.2f * u;
+    if (follow_ == Follow::Off) {
+      line("FOLLOW the desk to carry its show.", kDeep);
+    } else if (carryHave_.empty()) {
+      line(fetchForCarry_ && fetchPercent_.load() >= 0
+               ? deckboy::core::i18n::format("Fetching the desk's show {1}%", {std::to_string(fetchPercent_.load())})
+               : std::string("Waiting for the desk's show"), kDeep);
+    } else if (carryMissing_ > 0) {
+      std::string t = deckboy::core::i18n::format("Carrying {1} of {2} files", {std::to_string(carryTotal_ - carryMissing_), std::to_string(carryTotal_)});
+      if (fetchForCarry_ && fetchPercent_.load() >= 0) t += "  " + fetchName_ + " " + std::to_string(fetchPercent_.load()) + "%";
+      line(t, red);
+    } else {
+      line(deckboy::core::i18n::format("Carrying the whole show: {1} files", {std::to_string(carryTotal_)}), kDeep);
+    }
+    if (!carryError_.empty()) line(carryError_, red);
+    if (backupLive_) {
+      line(deckboy::core::i18n::format(backupDrill_ ? "DRILL: live ({1})" : "LIVE: {1}", {deckboy::core::i18n::translate(backupWhy_)}), red);
+      line("GO and BACK run this phone's copy.", kDeep);
+      line(follow_ == Follow::Following ? "RE-ARM puts this phone back to dark, following the desk."
+                                        : "RE-ARM waits for the desk to lead again.", kDeep);
+    } else if (follow_ != Follow::Off) {
+      if (backupInStep()) line("Dark and silent, in step", kDeep);
+      else if (backupArmed_ && missingCue_.empty())
+        line(deckboy::core::i18n::format("Dark and silent, {1} frames from the desk", {frameGap()}), red);
+      else line("Dark and silent", kDeep);
+    }
+    const float bw = (lw - 2 * u) / 3;
+    char after[64];
+    std::snprintf(after, sizeof after, "%g", static_cast<double>(takeoverMs_) / 1000.0);
+    button({lx, y, lw, 5 * u}, deckboy::core::i18n::format("TAKE OVER AFTER {1} S QUIET", {after}), [this] {
+      static const int kSteps[] = {500, 1000, 2000, 4000};
+      int next = kSteps[0];
+      for (int i = 0; i < 4; ++i) if (kSteps[i] == takeoverMs_) next = kSteps[(i + 1) % 4];
+      takeoverMs_ = next;
+      saveSyncSettings();
+    });
+    y += 6 * u;
+    const bool can = follow_ != Follow::Off && !backupLive_;
+    button({lx, y, bw, 5 * u}, "DRILL", [this] { backupTakeOver("drill", true); }, can);
+    button({lx + bw + u, y, bw, 5 * u}, "TAKE OVER", [this] { backupTakeOver("Taken over by hand", false); }, can, false, true);
+    button({lx + 2 * (bw + u), y, bw, 5 * u}, "RE-ARM", [this] { backupRearm(); }, backupLive_ && follow_ == Follow::Following);
+    y += 6.5f * u;
   }
 
   // While typing, the address sits over the picture: the keyboard covers the menu.
@@ -9224,7 +9329,8 @@ class Pocket {
 
   void setMuted(bool on) {
     muted_ = on;
-    engine_->setVolume(on ? 0.0f : static_cast<float>(volume_) / 100.0f);
+    // A backup that has not taken over is silent, whatever the level.
+    engine_->setVolume(on || outputDark() ? 0.0f : static_cast<float>(volume_) / 100.0f);
   }
 
   // Seconds forwards or back in the cue on air, inside its IN and OUT.
@@ -9376,6 +9482,19 @@ class Pocket {
   std::mutex fetchLock_;
   std::string fetchCue_, fetchName_, fetchPath_, fetchError_;
   std::vector<std::string> fetchRefused_;   // cues the desk could not give: not asked again this session
+  // This phone as a BACKUP (pocket_remote.ipp, THIS PHONE AS A BACKUP).
+  bool backupRole_ = false;                 // saved: role\tbackup
+  bool backupArmed_ = false;                // in step since joining: silence now is a failure
+  bool backupLive_ = false, backupDrill_ = false, darkApplied_ = false;
+  std::string backupWhy_;
+  int takeoverMs_ = 1000;                   // saved: takeover\t<ms>
+  std::string carryRev_, carryHave_;        // the desk's copy of the show, and the one on this phone
+  std::string beforeBackupShow_;            // the show that was open, back when the phone stops being a backup
+  std::string carryError_;
+  std::vector<std::string> carryQueue_, carryRefused_;   // cue ids whose file is still to fetch; ones the desk could not give
+  int carryTotal_ = 0, carryMissing_ = 0;
+  bool carryWantShow_ = false, fetchForCarry_ = false;
+  Uint64 carryRetryAt_ = 0;
   double driftFrames_ = 0.0;
   double seekLead_ = 0.0;   // seconds a seek takes to land; measured, then set
   int syncSeeks_ = 0;
