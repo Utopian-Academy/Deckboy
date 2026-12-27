@@ -201,6 +201,11 @@ struct SpawnOptions {
   // click it, which is exactly how "INSTALL & RESTART" appeared to do
   // nothing at all on Windows.
   bool showWindow = false;
+  // For work nobody waits for in real time, such as writing a file: the child
+  // takes only the processor time that the show leaves over. An encoder uses
+  // every core it finds, and at the desk's own priority it took more than half
+  // the frames of a live output (45 to 18 a second on 4 cores, 2026-12-23).
+  bool background = false;
 
   // ---------------------------------------------------------------------------
   // Convenience factory helpers — named presets matching old call patterns
@@ -221,6 +226,13 @@ struct SpawnOptions {
     o.stdinMode  = StdioMode::Pipe;
     o.stdoutMode = StdioMode::Null;
     o.stderrMode = StdioMode::Null;
+    return o;
+  }
+
+  // The same, for a file that is written while a show may be running.
+  static SpawnOptions pipedStdinInBackground() {
+    SpawnOptions o = pipedStdin();
+    o.background = true;
     return o;
   }
 

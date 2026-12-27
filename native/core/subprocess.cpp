@@ -45,6 +45,7 @@
 #include <fcntl.h>       // O_RDONLY, O_WRONLY
 #include <poll.h>        // poll, timed pipe reads
 #include <signal.h>      // kill, SIGKILL
+#include <sys/resource.h>  // setpriority
 #include <sys/types.h>   // pid_t
 #include <sys/wait.h>    // waitpid
 #include <unistd.h>      // fork, execvp, pipe, dup2, setsid, close
@@ -582,6 +583,7 @@ bool spawnProcess(ChildProcess& process,
   if (options.detached) {
     creationFlags |= CREATE_NEW_PROCESS_GROUP | CREATE_BREAKAWAY_FROM_JOB;
   }
+  if (options.background) creationFlags |= BELOW_NORMAL_PRIORITY_CLASS;
   if (attributesReady) creationFlags |= EXTENDED_STARTUPINFO_PRESENT;
   // A list that could not be built falls back to the plain call, still
   // under the spawn lock, rather than failing the spawn.
@@ -729,6 +731,9 @@ bool spawnProcess(ChildProcess& process,
       setsid();
     } else if (options.ownProcessGroup) {
       setpgid(0, 0);
+    }
+    if (options.background) {
+      setpriority(PRIO_PROCESS, 0, 19);
     }
 
     // stdin

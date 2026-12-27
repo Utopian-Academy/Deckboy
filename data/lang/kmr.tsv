@@ -6519,6 +6519,12 @@ the tracker source fills its output's shape	çavkaniya tracker şiklê derketina
 the tracker source is 9:16, as PoopTracker's video	çavkaniya tracker 9:16 e, wekî vîdyoya PoopTracker
 there is no {1}xx effect here	li vir bandora {1}xx tune
 the demo song is not in this download	strana nîşandanê di vê daxistinê de nîne
+{1} crashed: the song plays on without it	{1} têk çû: stran bêyî wê berdewam dike
+{1} is too slow here: the song plays on without it	{1} li vir pir hêdî ye: stran bêyî wê berdewam dike
+this build has no plugin host	di vê avakirinê de hosta pêvekan tune
+at most 16 characters	herî zêde 16 tîp
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: zincîr tije ye (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: Ew pêvek nehat barkirin
 Colours	Reng
 Objects	Tişt
 Picture on	Wêne li ser
@@ -6532,3 +6538,11 @@ your colours	rengên te
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Koma rengan: klûb, cemed, rojava, asîd, mono, şekir, an yên te ku li jêr yek bi yek têne hilbijartin
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Çi di ber re difire: her tişt, şekil, ronahî, lîstok, an tenê wêne, logo û modelên te bi xwe
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Wêneyê te li ku xuya dibe: li ser panelên wî bi xwe, paşê li ser ekranên kûban, camên feneran û şerîtan jî
+effect stack full (6)	stûna efektan tije ye (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: klîba wê bi xwe tune ye
+that plugin is an effect: add it to a channel	ew pêvek bandor e: wê li kanalekê zêde bike
+to slide, the first and the last row need the same effect	ji bo şemitînê, divê rêza yekem û ya dawî heman bandorê hebin
+{1}: loading	{1}: tê barkirin
+opening the plugin...	pêvek tê vekirin...
+{1} is still loading: it may be waiting on a window of its own	{1} hîn tê barkirin: dibe ku li benda pencereya xwe be
+{1} has not opened: the render goes on without it	{1} venebû: renderkirin bêyî wê berdewam dike
