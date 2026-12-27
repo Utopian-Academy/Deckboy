@@ -1,5 +1,6 @@
 /*{
   "ISFVSN":"2",
+  "DESCRIPTION":"Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.",
   "CREDIT":"Deckboy (GPL-3.0-or-later)",
   "CATEGORIES":["Generator"],
   "INPUTS":[

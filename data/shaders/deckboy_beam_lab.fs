@@ -1,5 +1,6 @@
 /*{
   "ISFVSN": "2",
+  "DESCRIPTION": "A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.",
   "CREDIT": "Deckboy (GPL-3.0-or-later)",
   "CATEGORIES": ["Generator"],
   "INPUTS": [
