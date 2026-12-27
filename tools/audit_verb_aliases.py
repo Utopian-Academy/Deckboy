@@ -58,6 +58,7 @@ CONFIRMED = {
     ("MARKER", "MARK"),
     ("TIMERCUE", "ADDTIMER"),
     ("DATAMOSH", "MOSH"),
+    ("SYPHON", "SPOUT"),          # a platform pair, like SYPHONCUE/SPOUTCUE: LIST names the feeds this machine can receive
     ("SLICE", "SLICES"),          # one slice or the list: SLICES alone lists them, same handler
     ("JUMPMODE", "JUMP_MODE"),
     ("JUMPTRANS", "JUMPTRANSITION", "JUMP_XFADE"),
@@ -109,6 +110,7 @@ CONFIRMED = {
     ("TCMARK", "TIMECODEMARK"),
     ("TIMECODE", "TC"),
     ("SYPHONCUE", "SPOUTCUE"),
+
     ("STILLDUR", "DURATION"),
     ("GRAPHIC", "LOWERTHIRD"),
     ("VIDEO", "OUTPUTMODE"),

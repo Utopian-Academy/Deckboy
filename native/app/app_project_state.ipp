@@ -77,7 +77,7 @@
       if (candidate.empty()) {
         continue;
       }
-      if (existingOnly && !fs::exists(candidate) && newerProjectRecoveryFile(candidate).empty()) {
+      if (existingOnly && !deckboy::pathExists(candidate) && newerProjectRecoveryFile(candidate).empty()) {
         continue;
       }
       bool seen = false;
@@ -108,7 +108,7 @@
   // unfiltered list, and every row would open the show one place above it.
   bool startupProjectAvailable() const {
     return !currentProjectFile_.empty() &&
-           (fs::exists(currentProjectFile_) || !pendingProjectRecoveryFile_.empty());
+           (deckboy::pathExists(currentProjectFile_) || !pendingProjectRecoveryFile_.empty());
   }
 
   std::vector<fs::path> startupRecentShows() const {
@@ -183,7 +183,7 @@
       std::string storedPath;
       std::getline(input, storedPath);
       fs::path remembered = normalizeProjectPath(trim(storedPath));
-      if (!remembered.empty() && (fs::exists(remembered) || !newerProjectRecoveryFile(remembered).empty())) {
+      if (!remembered.empty() && (deckboy::pathExists(remembered) || !newerProjectRecoveryFile(remembered).empty())) {
         std::ifstream marker(showOpeningMarkerFile(), std::ios::binary);
         std::string opening;
         if (marker && std::getline(marker, opening) &&
@@ -397,15 +397,16 @@
   static std::string outputPresentClockStatus(const OutputRuntime* rt) {
     const deckboy::platform::PresentPathInfo none;
     const deckboy::platform::PresentPathInfo& path = rt ? rt->presentPath : none;
-    char fields[240];
+    char fields[280];
     std::snprintf(fields, sizeof(fields),
                   " paced_hz=%.3f compositor_hz=%.3f dxgi_mode=%s same_gpu=%s covers_screen=%d windows_above=%d"
-                  " on_top=%d raised=%llu",
+                  " on_top=%d raised=%llu ready_skips=%llu",
                   rt ? rt->presentPacedHz : 0.0, path.compositorHz,
                   deckboy::platform::dxgiPresentationModeName(path.dxgiMode),
                   path.sameAdapter == 1 ? "yes" : (path.sameAdapter == 0 ? "no" : "unknown"),
                   path.coversScreen, path.windowsAbove, rt && rt->onTop ? 1 : 0,
-                  static_cast<unsigned long long>(rt ? rt->onTopRaises : 0));
+                  static_cast<unsigned long long>(rt ? rt->onTopRaises : 0),
+                  static_cast<unsigned long long>(rt ? rt->readyGateSkips : 0));
     return fields;
   }
 
@@ -444,6 +445,7 @@
            << " master_dimmer=" << static_cast<int>(std::round(std::clamp(masterDimmerTarget_, 0.0, 1.0) * 100.0))
            << " blackout=" << (masterDimmerTarget_ <= 0.001 ? "on" : "off")
            << " master_vol=" << static_cast<int>(std::round(std::clamp(project_.masterVolume, 0.0, 2.0) * 100.0))
+           << djStatusFields()
            << stageTimingStatusFields()
            << '\n';
     for (int deckIndex = 0; deckIndex < static_cast<int>(project_.decks.size()); ++deckIndex) {
@@ -515,6 +517,7 @@
                << " out=" << formatSeconds(activeCue->outPointSeconds > 0.0 ? activeCue->outPointSeconds : activeCue->duration)
                << " tc_mark=" << (activeCue->triggerTimecodeSeconds >= 0.0 ? formatTimecode(activeCue->triggerTimecodeSeconds, deck.timecodeFps) : "--:--:--:--");
       }
+      output << djDeckStatusFields(deckIndex);
       if (engine) {
         output << " pos=" << formatSeconds(engine->position())
                << " dur=" << formatSeconds(engine->duration())
@@ -634,6 +637,8 @@
                                   ? runtimeForOutput(outputIndex)->presentHitches : 0)
              << " missed=" << (runtimeForOutput(outputIndex)
                                  ? runtimeForOutput(outputIndex)->presentsMissed : 0)
+             << " switch_missed=" << (runtimeForOutput(outputIndex)
+                                        ? runtimeForOutput(outputIndex)->presentsInSwitch : 0)
              << " target_hz=" << (runtimeForOutput(outputIndex)
                                     ? runtimeForOutput(outputIndex)->presentTargetHz : 0.0)
              << " worst_gap_ms=" << static_cast<int>(std::lround(runtimeForOutput(outputIndex)
@@ -1530,6 +1535,7 @@
   // disk. A cue that is not playing keeps the state it was loaded with, which
   // is the right answer: nothing has touched it.
   void captureLiveAudioPluginState() {
+    musicCapturePlugins();   // the tracker's song has its own (app_music_mixer.ipp)
     for (int deckIndex = 0; deckIndex < static_cast<int>(project_.decks.size());
          ++deckIndex) {
       Deck& deck = project_.decks[deckIndex];
@@ -1639,7 +1645,22 @@
     int reusedCount = 0;
     int missingCount = 0;
 
+    int recordNumber = 0;
     for (auto& deck : bundledProject.decks) {
+      ++recordNumber;
+      // The pictures on a turntable's record and label go along, in Thumbnails/ too.
+      for (std::string* picture : {&deck.vinyl.picture, &deck.vinyl.labelPicture}) {
+        const fs::path from = vinylPicturePath(*picture);
+        std::error_code picEc;
+        if (from.empty() || !fs::is_regular_file(from, picEc)) continue;
+        const fs::path relative = fs::path("Thumbnails") /
+          ("record-" + std::to_string(recordNumber) + (picture == &deck.vinyl.picture ? "" : "-label") + from.extension().string());
+        const fs::path into = bundleProjectFile.parent_path() / relative;
+        fs::create_directories(into.parent_path(), picEc);
+        std::error_code sameEc;
+        if (!fs::equivalent(from, into, sameEc)) fs::copy_file(from, into, fs::copy_options::overwrite_existing, picEc);
+        if (!picEc) *picture = relative.generic_string();
+      }
       for (auto& cue : deck.cues) {
         // A cue's OWN row picture (app_thumbnails.ipp) goes to the bundle's
         // Thumbnails/, under its own name, and the cue points there.
@@ -1665,7 +1686,7 @@
         if (!sourcePath || sourcePath->empty()) {
           continue;
         }
-        if (!fs::exists(*sourcePath)) {
+        if (!deckboy::pathExists(*sourcePath)) {
           ++missingCount;
           continue;
         }
@@ -2614,6 +2635,39 @@
     project_.recordingWidth = live.recordingWidth;
     project_.recordingHeight = live.recordingHeight;
     project_.recordingFps = live.recordingFps;
+    // NOR A FADER. Moving one is not an edit (it makes no undo step), so an
+    // undo of a renamed cue used to put them all back where they stood at the
+    // rename: the crossfader jumped to the other playlist on air, a KILL came
+    // back up, the master went to its old level (12-23).
+    project_.masterVolume = live.masterVolume;
+    project_.masterDimmer = live.masterDimmer;
+    project_.vjModeEnabled = live.vjModeEnabled;
+    project_.vjMixPosition = live.vjMixPosition;
+    project_.vjBlendMode = live.vjBlendMode;
+    project_.vjSoundCurve = live.vjSoundCurve;
+    project_.vjTempoBpm = live.vjTempoBpm;
+    project_.vjQuantiseTakes = live.vjQuantiseTakes;
+    project_.vjQuantiseBeats = live.vjQuantiseBeats;
+    project_.vjLinkEnabled = live.vjLinkEnabled;
+    if (samePlaylists) {
+      project_.vjDeckA = live.vjDeckA;
+      project_.vjDeckB = live.vjDeckB;
+    }
+    // Nor a sound a tracker or a remote has moved in the room.
+    if (!objectsMovedLive_.empty()) {
+      std::unordered_map<std::string, const Cue*> moved;
+      for (const Deck& deck : live.decks) {
+        for (const Cue& cue : deck.cues) {
+          if (objectsMovedLive_.count(cue.id) != 0) moved.emplace(cue.id, &cue);
+        }
+      }
+      for (Deck& deck : project_.decks) {
+        for (Cue& cue : deck.cues) {
+          const auto at = moved.find(cue.id);
+          if (at != moved.end()) cue.audioObject = at->second->audioObject;
+        }
+      }
+    }
     // WHAT IS ON AIR, PLAYLIST BY PLAYLIST -- matched by key, because an undo
     // that puts a removed playlist back moves every one after it, and by
     // position the restored playlist 2 would take playlist 3's cue on air.
@@ -2632,6 +2686,10 @@
       deck.activeIndex = -1;
       if (!match) continue;
       const Deck& before = *match;
+      deck.playlistOpacity = before.playlistOpacity;
+      deck.eqLowDb = before.eqLowDb;
+      deck.eqMidDb = before.eqMidDb;
+      deck.eqHighDb = before.eqHighDb;
       if (before.activeIndex >= 0 && before.activeIndex < static_cast<int>(before.cues.size())) {
         const std::string& onAir = before.cues[static_cast<std::size_t>(before.activeIndex)].id;
         for (int c = 0; c < static_cast<int>(deck.cues.size()); ++c) {

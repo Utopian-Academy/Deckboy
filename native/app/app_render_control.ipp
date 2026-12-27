@@ -727,7 +727,7 @@
       const Uint64 nowMs = SDL_GetTicks();
       if (nowMs - lastShowCheckMs_ > 4000) {
         lastShowCheckMs_ = nowMs;
-        showProblemCount_ = static_cast<int>(scanShowForProblems().size());
+        showProblemCount_ = static_cast<int>(scanShowForProblems(0.0).size());
       }
       if (showProblemCount_ > 0) {
         const std::string checkLabel = "CHECK " + std::to_string(showProblemCount_);
@@ -1277,6 +1277,10 @@
     // open has to be drawn after EVERY overlay, not in the middle of them.
     // The colour picker opens the typing box, so it draws under that.
     renderColourPicker(width, height);
+    // THE ROUTING MAP (app_routing_map.ipp): over the whole window, because
+    // every playlist and every output has to fit in it at once and the
+    // monitor alone is too small to read at the desk's smallest size.
+    renderRoutingMap(width, height);
     renderDropdownPopover();
     renderInlineTextEditor();
     renderWebMonitorQr(width, height);
@@ -1427,7 +1431,11 @@
       if (rcFont) {
         textSizeShown(rcFont, routing.c_str(), routing.size(), &txtW, nullptr);
       }
-      routingChipW = std::max(uiScaled(44), txtW + uiScaled(18));
+      // The playlist's name comes first: a long "no output" gives way to it.
+      int nameW = 0;
+      const std::string name = playlistColumnTitle(deckIndex);
+      if (rcFont) textSizeShown(rcFont, name.c_str(), name.size(), &nameW, nullptr);
+      routingChipW = std::max(uiScaled(44), std::min(txtW + uiScaled(18), colHeader.w - nameW - uiScaled(34)));
       SDL_Rect chip {colHeader.x + colHeader.w - routingChipW - uiScaled(6),
                      colHeader.y + uiScaled(3), routingChipW,
                      colHeader.h - uiScaled(6)};
@@ -2395,7 +2403,7 @@
     if (dc.groupSig != groupSig || dc.name != cue.name || dc.nameW != nameTextW || dc.cueId != cue.cueId || dc.outputLabel != rowOutputLabel
         || dc.cueNumber != cue.cueNumber || dc.index != index || dc.kind != cue.kind
         || dc.duration != cue.duration || dc.stillDurationSeconds != cue.stillDurationSeconds
-        || dc.endAction != cue.endAction || dc.width != cue.width || dc.height != cue.height
+        || dc.endAction != cue.endAction || dc.gotoTarget != cue.gotoTarget || dc.width != cue.width || dc.height != cue.height
         || dc.pathEmpty != cue.path.empty()) {
       dc.name = cue.name;
       dc.outputLabel = rowOutputLabel;
@@ -2408,6 +2416,7 @@
       dc.duration = cue.duration;
       dc.stillDurationSeconds = cue.stillDurationSeconds;
       dc.endAction = cue.endAction;
+      dc.gotoTarget = cue.gotoTarget;
       dc.width = cue.width;
       dc.height = cue.height;
       dc.pathEmpty = cue.path.empty();
@@ -2428,6 +2437,9 @@
       }
       if (!isProbing && cue.endAction != CueEndAction::Inherit && cue.endAction != CueEndAction::Stop) {
         dc.meta += "  " + toUpper(cueEndActionLabel(cue.endAction));
+        if (cue.endAction == CueEndAction::Goto) {
+          dc.meta += " " + (trim(cue.gotoTarget).empty() ? std::string("?") : trim(cue.gotoTarget));
+        }
       }
     }
 
@@ -3598,6 +3610,9 @@
     SDL_Rect panel {0, uiScaled(36) + static_cast<int>((1.0 - visibility) * -uiScaled(24)),
                     panelW, panelH};
     panel.x = windowWidth - uiScaled(44) - static_cast<int>(panelW * visibility);
+    // Under an open Settings window's row of tabs: a message must not sit on
+    // the X that closes the window it is about.
+    if (settingsOpen_) panel.y += settingsCloseBtn_.y + settingsCloseBtn_.h + uiScaled(56) - uiScaled(36);
 
     const PaletteNotice look = paletteNotice(warning);
     // A drop shadow lifts it off whatever it floats over, as the hover tip's does.

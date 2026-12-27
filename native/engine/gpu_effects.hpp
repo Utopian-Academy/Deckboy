@@ -67,6 +67,48 @@ SDL_Texture* runGpuEffectsDecoded(GpuEffects* g, int slot, void* texture2D, int 
 // Whether runGpuEffectsNv12 can run on this one.
 bool gpuEffectsTakeNv12(const GpuEffects* g);
 
+// ---------------------------------------------------------------------------
+// LIVE UPSCALE (Cue::liveUpscale): the graphics card's own video super
+// resolution, on the decoder's frame, as the output draws it. Direct3D 11's
+// video processor, with the extension each maker publishes: NVIDIA's RTX
+// Video Super Resolution and Intel's video super resolution. A driver can
+// take the request and do nothing (NVIDIA's needs Video Super Resolution
+// turned on in the NVIDIA app), so the probe scales a test picture with it off
+// and on, and only a picture that changed counts as working.
+enum class LiveUpscaleEngine : int { None = 0, Nvidia = 1, Intel = 2 };
+struct LiveUpscaleReport {
+  LiveUpscaleEngine engine = LiveUpscaleEngine::None;
+  std::string adapter;        // the graphics card's name
+  bool accepted = false;      // the driver took the request
+  bool works = false;         // and the test picture came out different
+  double difference = 0.0;    // mean |on - off| per channel, 0-255
+  double offMs = 0.0;         // one scale of the test picture, read back, without
+  double onMs = 0.0;          // and with the card's upscaler
+  std::string problem;        // why not, for the operator; empty when it works
+};
+// "RTX Video Super Resolution", "Intel video super resolution", or "".
+const char* liveUpscaleEngineName(LiveUpscaleEngine engine);
+// What this output's card offers. Probed once; `again` probes afresh (the
+// operator may have turned the NVIDIA setting on since).
+LiveUpscaleReport liveUpscaleProbe(GpuEffects* g, bool again = false);
+// The decoder's 8-bit NV12 slice scaled to w x h by the card's upscaler, in a
+// texture owned by `g` (the slot's, as runGpuEffectsDecoded's). Null when the
+// probe found no working upscaler, or on any failure: the caller then draws
+// the frame as it always has.
+SDL_Texture* runGpuUpscaleDecoded(GpuEffects* g, int slot, void* texture2D, int subresource, int srcW, int srcH,
+                                  int w, int h, unsigned colorspace);
+// What upscaling `slot`'s frames costs on the card, in ms a frame (smoothed;
+// 0 until measured). Timestamp queries, read frames later, never waited for.
+double liveUpscaleGpuMs(GpuEffects* g, int slot);
+// Measure afresh (after the output stopped upscaling a while).
+void resetLiveUpscaleGpuTime(GpuEffects* g, int slot);
+// For --live-upscale-check: the probe on EVERY graphics card in the machine
+// (not only the one the desk draws on), on `nv12` (w x h; empty: a built-in
+// test picture). With `outDir`, each card's two pictures are written there as
+// PPM. Windows only; elsewhere one report saying why.
+std::vector<LiveUpscaleReport> liveUpscaleProbeEveryAdapter(const std::string& outDir,
+                                                            const std::vector<std::uint8_t>& nv12, int w, int h);
+
 // The last result for `slot`, read back to the CPU (for a transition, which
 // needs the outgoing picture's pixels). Waits for the GPU; once per cue change.
 bool readGpuEffectsResult(GpuEffects* g, int slot, std::vector<std::uint8_t>& rgba, int& w, int& h);

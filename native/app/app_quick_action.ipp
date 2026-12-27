@@ -641,6 +641,7 @@
       case QuickAction::EffectChainPaste: pasteSelectedEffectChain(); return;
       default: break;
     }
+    if (handleDjMixQuickAction(action)) return;   // the DJ decks' mix (app_dj_mix.ipp)
     dispatchQuickActionPlain(action);
   }
 
@@ -661,6 +662,12 @@
       convertSelectedCueMedia();
       return;
     }
+    if (action == QuickAction::UseOriginalFile) {
+      if (const Cue* cue = selectedCuePtr()) {
+        if (const std::string why = useOriginalFile(cue->id); !why.empty()) triggerToast(why, ToastKind::Warning, kToastReadableMs);
+      }
+      return;
+    }
     pushUndoSnapshot();
     switch (action) {
       case QuickAction::ToggleLoop:      toggleSelectedLoop(); break;
@@ -669,6 +676,16 @@
       case QuickAction::ToggleLockToScreen: {
         const Cue* cue = selectedCuePtr();
         if (cue) setSelectedLockToScreen(!cue->lockToScreen);
+        break;
+      }
+      case QuickAction::ToggleLiveUpscale: {
+        const Cue* cue = selectedCuePtr();
+        if (cue) setSelectedLiveUpscale(!cue->liveUpscale);
+        break;
+      }
+      case QuickAction::ToggleHardPixels: {
+        const Cue* cue = selectedCuePtr();
+        if (cue) setSelectedHardPixels(!cue->hardPixels);
         break;
       }
       case QuickAction::ToggleCueAudio:   toggleSelectedAudioEnabled(); break;
@@ -681,7 +698,7 @@
           break;
         }
         openInlineTextEditor("cue.goto_target", "Cue Goto",
-                             "Target cue token on end (blank = next):", sel->gotoTarget,
+                             "Cue to go to: its number, id or name (blank = none)", sel->gotoTarget,
                              [this](const std::string& value) {
                                setSelectedGotoTarget(value);
                              });
@@ -736,13 +753,28 @@
       case QuickAction::LoopCountInc:    adjustSelectedLoopCount( 1); break;
       case QuickAction::SpeedDec:        adjustSelectedSpeed(-dragOr(0.25f, 0.01f)); break;
       case QuickAction::SpeedInc:        adjustSelectedSpeed(dragOr(0.25f, 0.01f)); break;
+      case QuickAction::TempoHalf:       scaleSelectedTempo(0.5); break;
+      case QuickAction::TempoDouble:     scaleSelectedTempo(2.0); break;
+      case QuickAction::TempoDetect:     detectSelectedTempo(); break;
+      case QuickAction::TempoSync:       syncSelectedTempo(); break;
       case QuickAction::DirectionPrev:   stepSelectedDirection(-1); break;
       case QuickAction::DirectionNext:   stepSelectedDirection(1); break;
+      case QuickAction::UpscalePrev:     stepUpscaleChoice(-1); break;
+      case QuickAction::UpscaleNext:     stepUpscaleChoice(1); break;
+      case QuickAction::UpscaleMake:     makeSelectedUpscale(); break;
       case QuickAction::AudioGainDec:    adjustSelectedAudioGain(-dragOr(1.0f, 0.1f)); break;
       case QuickAction::AudioGainInc:    adjustSelectedAudioGain(dragOr(1.0f, 0.1f)); break;
       case QuickAction::AudioPanDec:     adjustSelectedAudioPan(-dragOr(0.05f, 0.01f)); break;
       case QuickAction::AudioPanInc:     adjustSelectedAudioPan(dragOr(0.05f, 0.01f)); break;
       case QuickAction::ToggleCueMono:   toggleSelectedCueMono(); break;
+      case QuickAction::AudioObjectToggle:    toggleSelectedCueObject(); break;
+      case QuickAction::AudioObjectSpreadDec: adjustSelectedObjectSpread(-dragOr(0.05f, 0.01f)); break;
+      case QuickAction::AudioObjectSpreadInc: adjustSelectedObjectSpread(dragOr(0.05f, 0.01f)); break;
+      case QuickAction::AudioObjectPad:       return;   // a drag, claimed in app_input.ipp
+      case QuickAction::AudioObjectLayout:
+        layOutSpeakers(true);
+        triggerToast("speakers: laid out round the room");
+        break;
       case QuickAction::NormalizeCueAudio: normalizeSelectedCueAudio(); break;
       case QuickAction::CycleNormalizeTarget: cycleNormalizeTarget(); break;
       case QuickAction::AudioFadeInDec:  adjustSelectedAudioFade(true,  -dragOr(0.25f, 0.05f)); break;
@@ -1950,6 +1982,7 @@
       case QuickAction::PasteCueSettings:
       case QuickAction::ResetCueSettings:
       case QuickAction::ConvertCueMedia:
+      case QuickAction::UseOriginalFile:
         break;
       case QuickAction::AddPausePoint: {
         Cue* sel = selectedCueMutable();

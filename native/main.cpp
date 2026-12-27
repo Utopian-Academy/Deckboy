@@ -94,15 +94,23 @@ const bool paramsShaderLookupInstalled = [] {
 #include "core/utils.hpp"
 #include "core/media_probe.hpp"
 #include "core/watch_folder.hpp"
+#include "core/media_browser.hpp"
+#include "core/file_look.hpp"
+#include "core/media_encode_run.hpp"
 #include "deckboy_version.hpp"
 #include "core/paths.hpp"
 #include "core/subprocess.hpp"
+#include "core/score_feed.hpp"
+#include "core/web_tls.hpp"
 #include "core/palette.hpp"
 #include "core/expression_parser.hpp"
 #include "core/single_instance_guard.hpp"
 #include "core/cue_helpers.hpp"
 #include "core/direction_bake.hpp"
+#include "core/upscale_job.hpp"
 #include "engine/direction_remux.hpp"
+#include "engine/scratch_copy.hpp"
+#include "core/turntable_art.hpp"
 #include "core/pixel_effects.hpp"
 #include "core/pattern_helpers.hpp"
 #include "core/av_sync_analyser.hpp"
@@ -121,6 +129,7 @@ const bool paramsShaderLookupInstalled = [] {
 #include "core/test_card.hpp"
 #include "core/system_browser.hpp"
 #include "engine/media_engine.hpp"
+#include "engine/record_input.hpp"
 #include "core/isf_cue.hpp"
 #include "core/sha256.hpp"
 #include "core/seal.hpp"
@@ -131,6 +140,8 @@ const bool paramsShaderLookupInstalled = [] {
 #include "extras/tide/tide.hpp"
 #include "core/caroline_song.hpp"
 #include "core/music_live.hpp"
+#include "core/music_clip.hpp"
+#include "platform/music_rack.hpp"         // the plugins a tracker song has open
 #include "core/poop_import.hpp"
 #include "engine/stage_timings.hpp"
 #include "engine/hap_decoder.hpp"
@@ -184,6 +195,7 @@ const bool paramsShaderLookupInstalled = [] {
 #include "platform/system_voice.hpp"
 #include "core/named_colours.hpp"
 #include "core/system_fonts.hpp"
+#include "core/tempo_detect.hpp"
 #include "platform/decklink.hpp"
 #include "platform/siphon_spout.hpp"
 #include "platform/st2110_output.hpp"
@@ -389,7 +401,22 @@ void applyDeckboyWindowIcon(SDL_Window* window) {
 // Truncate text to fit within maxWidth pixels, appending "..." if clipped.
 // Used throughout the UI for labels, cue names, and file paths that may
 // exceed their allocated display width.
-std::string ellipsizeToPixelWidth(TTF_Font* font, const std::string& text, int maxWidth) {
+// DECKBOY_CUT_LABELS=<file>: every text that had to be cut short is written
+// there once, with the width it wanted and the width it had. A picture shows
+// a person one cut label in one language; this lists them all
+// (tools/check_cut_labels.py).
+static void noteCutLabel(const std::string& text, int wanted, int had) {
+  static const char* const path = std::getenv("DECKBOY_CUT_LABELS");
+  if (!path || !*path) return;
+  static std::set<std::string> seen;
+  std::string line = std::to_string(wanted) + "\t" + std::to_string(had) + "\t" + text;
+  std::replace(line.begin(), line.end(), '\n', ' ');
+  if (!seen.insert(line).second) return;
+  std::ofstream(path, std::ios::app | std::ios::binary) << line << '\n';
+}
+
+// `text` as it will be drawn (already in the operator's language), cut to fit.
+std::string cutToPixelWidth(TTF_Font* font, const std::string& text, int maxWidth) {
   if (!font || maxWidth <= 0 || text.empty()) {
     return "";
   }
@@ -403,6 +430,7 @@ std::string ellipsizeToPixelWidth(TTF_Font* font, const std::string& text, int m
   if (shaping::textSize(font, text.c_str(), text.size(), &textW, &textH) && textW <= maxWidth) {
     return text;
   }
+  noteCutLabel(text, textW, maxWidth);
 
   const std::string kEllipsis = "...";
   int ellipsisW = 0;
@@ -454,6 +482,15 @@ std::string ellipsizeToPixelWidth(TTF_Font* font, const std::string& text, int m
     return kEllipsis;
   }
   return text.substr(0, stops[static_cast<std::size_t>(lo)]) + kEllipsis;
+}
+
+// The same for a label still in the source's English. One the catalogue
+// translates comes back whole: the drawing translates it and cuts THAT, where
+// a cut "IMPORT" ("I...") was no longer a word it could translate (Lao,
+// Persian, Sorani: four English stumps in the bottom bar, 12-23).
+std::string ellipsizeToPixelWidth(TTF_Font* font, const std::string& text, int maxWidth) {
+  if (font && maxWidth > 0 && !deckboy::core::i18n::passthrough() && deckboy::core::i18n::translate(text) != text) return text;
+  return cutToPixelWidth(font, text, maxWidth);
 }
 
 // Returns the human-readable display label for a CueKind (shown in UI).
@@ -836,7 +873,7 @@ std::optional<double> parseLooseSecondsToken(const std::string& token) {
     return std::nullopt;
   }
   try {
-    double value = std::stod(token);
+    double value = deckboy::core::utils::finiteStod(token);
     if (!std::isfinite(value)) {
       return std::nullopt;
     }
@@ -936,7 +973,7 @@ constexpr std::array<OscQueryEndpointDoc, 41> kOscQueryEndpoints {{
   {"/cue/pausebegin", "CUEPAUSEBEGIN [on|off]", "toggle", "Per-cue pause at beginning"},
   {"/cue/pauseend", "CUEPAUSEEND [on|off]", "toggle", "Per-cue pause at end"},
   {"/cue/transition", "CUENEXTTRANS [on|off]", "toggle", "Per-cue transition-to-next"},
-  {"/cue/goto", "CUEGOTO [target]", "string", "Per-cue goto target token"},
+  {"/cue/goto", "CUEGOTO [target]", "string", "Per-cue goto target: a cue number, id or name"},
   {"/jumpmode", "JUMPMODE [TRIGGER|LOAD]", "string", "Jump behavior"},
   {"/panic", "PANIC [profile]", "string", "Run panic profile"},
   {"/output", "OUTPUT <index> ...", "string", "Output command namespace"},
@@ -1108,14 +1145,16 @@ std::optional<double> oscArgAsNumber(const OscArg& arg) {
     return static_cast<double>(std::get<std::int32_t>(arg));
   }
   if (std::holds_alternative<float>(arg)) {
-    return static_cast<double>(std::get<float>(arg));
+    const double value = std::get<float>(arg);
+    if (!std::isfinite(value)) return std::nullopt;  // a controller can send NaN as easily as text can say it
+    return value;
   }
   if (std::holds_alternative<bool>(arg)) {
     return std::get<bool>(arg) ? 1.0 : 0.0;
   }
   if (std::holds_alternative<std::string>(arg)) {
     try {
-      return std::stod(std::get<std::string>(arg));
+      return deckboy::core::utils::finiteStod(std::get<std::string>(arg));
     } catch (...) {
       return std::nullopt;
     }
@@ -1160,6 +1199,37 @@ std::optional<std::string> mapOscToRemoteCommand(const OscMessage& message) {
     }
     return *number >= 0.5 ? "ON" : "OFF";
   };
+
+  // ADM-OSC (the object position protocol of L-ISA, Spacemap, SPAT Revolution
+  // and the trackers that drive them): object n is the cue playing on
+  // playlist n. Normalised coordinates, -1..+1, x to the right, y to the
+  // front; the wire's -100..100 is the same scale times a hundred. Height
+  // (z, elev) has no place in a room seen from above and is reported, not
+  // applied.
+  if (path.rfind("/ADM/OBJ/", 0) == 0) {
+    const std::string rest = path.substr(9);
+    const std::size_t slash = rest.find('/');
+    const std::string index = rest.substr(0, slash);
+    const std::string field = slash == std::string::npos ? std::string() : rest.substr(slash + 1);
+    if (index.empty() || index.find_first_not_of("0123456789") != std::string::npos) {
+      return std::nullopt;
+    }
+    const std::string target = "OBJECT PLAYLIST " + index;
+    auto pct = [](double v) { return std::to_string(v * 100.0); };
+    auto num = [&](size_t i) { return argNumber(i); };
+    if (field == "XYZ" && num(0) && num(1)) return target + " AT " + pct(*num(0)) + " " + pct(*num(1));
+    if (field == "XY" && num(0) && num(1)) return target + " AT " + pct(*num(0)) + " " + pct(*num(1));
+    if (field == "X" && num(0)) return target + " X " + pct(*num(0));
+    if (field == "Y" && num(0)) return target + " Y " + pct(*num(0));
+    if (field == "AED" && num(0) && num(2)) {
+      return target + " AED " + std::to_string(*num(0)) + " " + std::to_string(num(1).value_or(0.0)) + " " +
+             pct(*num(2));
+    }
+    if (field == "AZIM" && num(0)) return target + " AZIM " + std::to_string(*num(0));
+    if (field == "DIST" && num(0)) return target + " DIST " + pct(*num(0));
+    if (field == "W" && num(0)) return target + " SPREAD " + pct(*num(0));
+    return target;   // z, elev, gain, name and the rest: a report, nothing changed
+  }
 
   if (path == "/GO" || path == "/TOGGLE") {
     return "GO";
@@ -1664,23 +1734,10 @@ static std::string browserCueStatusSummary(BrowserStartPhase phase, bool live, c
 // body ABOVE where members are declared, and a parameter type has to be
 // visible at declaration (function bodies are a complete-class context,
 // parameter lists are not).
-// One row of the encode format matrix. The catalog below is curated (ffmpeg
-// exposes ~200 encoders, most meaningless for a cue deck) but AVAILABILITY is
-// probed from the local ffmpeg at runtime, never assumed: a portable build, a
-// distro package and a Homebrew build all ship different encoder sets, and a
-// format that is offered but cannot run just fails silently into "conversion
-// failed" with no explanation.
-struct EncoderFormat {
-  const char* id;          // stable token, used by the remote verb
-  const char* label;       // what the operator sees
-  const char* encoder;     // ffmpeg -c:v name, "" for audio-only formats
-  const char* audioEncoder;// ffmpeg -c:a name
-  const char* container;   // output extension, without the dot
-  const char* note;        // one line of why you would pick it
-  bool alpha;              // carries an alpha channel
-};
+// One row of the encoder's format matrix (core/media_encode.hpp).
+using EncoderFormat = deckboy::encode::Format;
 
-// Live state of one Timer cue. File scope for the same reason EncoderPreset is:
+// Live state of one Timer cue. File scope for the same reason EncoderFormat is:
 // the .ipp files are included into the class body above where members are
 // declared, so a type used as a RETURN or PARAMETER type there must already be
 // visible (function bodies are a complete-class context; signatures are not).
@@ -1765,42 +1822,6 @@ inline int synthKeyToSemitone(SDL_Keycode key) {
     default: return -1;
   }
 }
-
-enum class EncoderPreset {
-  DeliveryH264,      // the historical behaviour: NVENC, libx264 fallback
-  Proxy,             // 720p, fast, for scrubbing on weak machines
-  MatchSource,       // same raster, high quality, CPU only
-  DatamoshFriendly,  // no B-frames, no scene-cut keyframes, single reference
-};
-
-// Operator overrides for a conversion. Everything here defaults to "leave it
-// alone", so the encoder behaves exactly as before until something is changed.
-//
-// File scope for the same reason EncoderPreset is: the .ipp files are included
-// into the class body above where members are declared, so a type used as a
-// RETURN or PARAMETER type there must already be visible.
-struct EncoderOverrides {
-  // There is no universal quality knob -- x264/x265 take -crf, NVENC -cq,
-  // MPEG-4/MJPEG -qscale:v, VP9/AV1 -crf alongside -b:v 0, and ProRes/DNxHR
-  // only take profiles. So the operator sets an intent and each codec maps it
-  // onto whatever it actually has; a single "CRF" field would be a lie on
-  // more than half the catalogue.
-  enum class Rate {
-    Auto,     // the per-format default
-    Quality,  // constant quality, mapped per codec from quality0to100
-    Bitrate,  // constant bitrate, -b:v
-  };
-  Rate rate = Rate::Auto;
-  int quality0to100 = 65;        // higher = better picture, bigger file
-  int videoBitrateKbps = 8000;
-  int audioBitrateKbps = 0;      // 0 = the format's own default
-  double fps = 0.0;              // 0 = keep the source rate
-  int width = 0;                 // 0 = keep the source raster
-  int height = 0;
-  std::string outputDir;         // empty = _converted beside the show
-
-  bool touchesVideoRate() const { return rate != Rate::Auto; }
-};
 
 // Per-deck runtime state: the playback engine, audio device, and browser renderer.
 // Each deck has its own MediaEngine instance that handles video/audio decode
@@ -2356,6 +2377,7 @@ class App {
       std::error_code ec;
       hiddenSourcesFound_ = fs::exists(Paths::stateDir() / "found-sources", ec);
     }
+    loadEncoderSettings();   // the encoder page's settings, presets and watched folders
 #ifdef __APPLE__
     // NO SPACES FULLSCREEN ON macOS. A Space is entered and left through an
     // animated transition, and Deckboy also uses a mode-changing fullscreen
@@ -2459,7 +2481,7 @@ class App {
       uiProfileEnabled_ = !(token == "0" || token == "false" || token == "off" || token == "no");
       // A NUMBER IS THE THRESHOLD in ms. 50 catches a frozen interface; a
       // 60Hz output that stutters misses by 17-35ms and never got logged.
-      const double asMs = std::atof(token.c_str());
+      const double asMs = deckboy::core::utils::finiteAtofD(token.c_str());
       if (asMs >= 2.0) {
         uiProfileSlowFrameMs_ = asMs;
       }
@@ -2794,6 +2816,7 @@ class App {
     endSyncLead("the leading desk closed");
     // Phones fetching media: stop sending and give the threads a moment to close.
     stopSyncMedia();
+    if (carriedWriter_.joinable()) carriedWriter_.join();
     stopDeskFollow();
     stopAtemSwitcherClient();
     stopMidiInput();
@@ -2820,6 +2843,7 @@ class App {
       }
     }
     pipOverlayRuntimes_.clear();
+    stopEncoderWorkers();
     for (auto& runtime : deckRuntimes_) {
       destroyDeckRuntime(runtime);
     }
@@ -2916,8 +2940,10 @@ class App {
       SDL_DestroyTexture(scanlineOverlay_);
       scanlineOverlay_ = nullptr;
     }
+    for (ControlRecordSide& side : controlRecords_) closeRecordInput(side);
     if (controlRenderer_) {
       purgeTextTextureCache(controlRenderer_);
+      destroyTurntables();
       releasePreviewTransitionRuntime();
       Primitives::forgetChromeRenderer(controlRenderer_); SDL_DestroyRenderer(controlRenderer_);
       controlRenderer_ = nullptr;
@@ -3253,7 +3279,7 @@ class App {
     if (ec) {
       resolved = projectPath;
     }
-    if (!fs::exists(resolved) && newerProjectRecoveryFile(resolved).empty()) {
+    if (!deckboy::pathExists(resolved) && newerProjectRecoveryFile(resolved).empty()) {
       triggerToast("show not found: " + resolved.filename().string());
       return;
     }
@@ -3382,7 +3408,7 @@ class App {
     contrastCheckDir_ = dir;
     std::error_code ec;
     for (const auto& entry : fs::directory_iterator(Paths::dataDir() / "themes", ec)) {
-      if (entry.is_directory() && fs::exists(entry.path() / "theme.txt")) {
+      if (entry.is_directory() && deckboy::pathExists(entry.path() / "theme.txt")) {
         contrastCheckThemes_.push_back(entry.path().filename().string());
       }
     }
@@ -4115,6 +4141,9 @@ class App {
 #include "app/app_overlays.ipp"
   // The tracker's music mode: notes that play clips, as PoopTracker
 #include "app/app_music_tracker.ipp"
+#include "app/app_music_mixer.ipp"
+#include "app/app_music_knobs.ipp"
+#include "app/app_music_clip.ipp"
   // The MIDI and OSC monitor: every message, and what Deckboy did with it
 #include "app/app_input_monitor.ipp"
 #include "app/app_midi_map.ipp"
@@ -4238,9 +4267,18 @@ class App {
 #include "app/app_controllers.ipp"
 #include "app/app_shortcuts.ipp"
 #include "app/app_info_panel.ipp"
+#include "app/app_routing_map.ipp"
+#include "app/app_dj_mix.ipp"
+#include "app/app_dj_tempo.ipp"
+#include "app/app_turntable.ipp"
+#include "app/app_control_record.ipp"
 #include "app/app_layer_style.ipp"
   // Neon Drift's own files (picture, logo, models) and seven colours
 #include "app/app_neon_drift.ipp"
+#include "app/app_score_feed.ipp"
+#include "app/app_web_https.ipp"
+#include "app/app_face.ipp"
+#include "app/app_object_audio.ipp"
 #include "app/app_draw.ipp"
 #include "app/app_render_file.ipp"
 #include "app/app_slices.ipp"
@@ -4692,7 +4730,7 @@ class App {
                                  "opened just to listen when Settings has none open"
                                : motionShape
                                ? "Which part of the camera's picture it follows: the whole picture, "
-                                 "or a zone drawn in Settings > Control > Motion"
+                                 "or a zone drawn in Settings > Audio > MOTION CONTROL"
                                : midiShape
                                ? (lfo.shape == deckboy::effects::LfoShape::MidiCc
                                     ? "Which CC it follows"
@@ -5075,9 +5113,9 @@ class App {
                           const std::string& label, const std::string& value,
                           QuickAction action, const std::string& tip,
                           SDL_Color valueColor) {
-    int kEditW = ix.ellipsize ? 60 : 56;
     int kGap = ix.ellipsize ? 8 : 6;
     int contentW = ix.ctrlW - ix.inset * 2;
+    const int kEditW = std::clamp(measuredTextWidth(fontSmall_, "edit") + 18, ix.ellipsize ? 60 : 56, std::max(60, contentW / 3));
     int minValueW = ix.ellipsize ? 84 : 72;
     int labelW = inspLabelColumnWidth(ix, contentW, kEditW + kGap * 2);
     int valueW = std::max(minValueW, contentW - labelW - kEditW - kGap * 2);
@@ -5097,6 +5135,58 @@ class App {
     drawCenteredTextSafe(controlRenderer_, fontSmall_, editRect, "edit", pal.fg);
     quickButtons_.push_back({editRect, action, tip});
     return rowY + ix.rowStep;
+  }
+
+  // THE GOTO TARGET, right under the end action that uses it. It used to sit a
+  // section further down, under next xfade, and on a video cue only: the
+  // manual listed Goto with the end actions, and a user looked there and could
+  // not find it (discussion #63). The value names the cue it lands on, and
+  // says so when the cue will not go there, or cannot. The whole row opens the
+  // editor, since that is where "click to choose a cue" gets clicked.
+  int inspDrawGotoTargetRow(const InspectorCtx& ix, int rowY, const Cue& cue) {
+    const SDL_Color warn {140, 40, 20, 255};
+    const std::string target = trim(cue.gotoTarget);
+    const bool playsAnother = cueAdvancesWhenFinished(cue);
+    std::string value;
+    SDL_Color ink = pal.deep;
+    if (target.empty()) {
+      if (cueGoesToTargetAtEnd(cue)) {
+        value = "click to choose a cue";
+        ink = warn;
+      } else {
+        value = playsAnother ? "(next cue)" : "(none)";
+      }
+    } else if (const auto index = gotoTargetIndex(focusedDeck(), cue); !index) {
+      value = deckboy::core::i18n::format("{1}: no such cue", {target});
+      ink = warn;
+    } else if (!playsAnother) {
+      value = deckboy::core::i18n::format("{1}: not at the end", {target});
+      ink = colorFromRgba(kScreenInkSoftColor);
+    } else {
+      const std::string& name = focusedDeck().cues[static_cast<std::size_t>(*index)].name;
+      value = name.empty() || toUpper(name) == toUpper(target) ? target : target + "  " + name;
+    }
+    const std::string tip = "The cue to go to: click, then type its number, id or name. End action goto plays it "
+                            "at the end, and so does auto next. SKIP and a continue use it too";
+    const int next = inspDrawEditableRow(ix, rowY, "goto target", value, QuickAction::EditGotoTarget, tip, ink);
+    const int left = ix.ctrl.x + ix.inset;
+    const int editX = quickButtons_.back().rect.x;
+    quickButtons_.push_back({SDL_Rect {left, rowY, std::max(1, editX - left - 2), ix.rowH},
+                             QuickAction::EditGotoTarget, tip});
+    return next;
+  }
+
+  // END ACTION and its goto target: two rows, on every kind of cue that has an
+  // end action. "inherit" says what it comes to, because on a new cue that is
+  // hold last (Settings > System > Pause at end), not the next cue.
+  int inspDrawEndActionRows(const InspectorCtx& ix, int rowY, const Cue& cue) {
+    std::string label = cueEndActionLabel(cue.endAction);
+    if (cue.endAction == CueEndAction::Inherit) {
+      label += " (" + cueEndActionLabel(resolvedCueEndAction(cue)) + ")";
+    }
+    inspDrawValueRow(ix, rowY, "end action", label, QuickAction::CycleEndAction,
+                     "X — cycle end action: stop, loop, hold last, auto next, or goto the cue in the row below");
+    return inspDrawGotoTargetRow(ix, rowY + ix.rowStep, cue);
   }
 
   int inspDrawStatusRow(const InspectorCtx& ix, int rowY,
@@ -7677,7 +7767,7 @@ class App {
     const SDL_Color fill = paletteToggleFill(active);
     const SDL_Color dropInk = paletteToggleInk(active);
     drawUIPanel(rect, fill, pal.deep, active ? pal.mid : pal.light);
-    const int chevW = std::min(uiScaled(18), std::max(8, rect.w / 6));
+    const int chevW = std::min(uiScaled(26), std::max(8, rect.w / 6));
     SDL_Rect labelRect {rect.x + 4, rect.y, std::max(4, rect.w - chevW - 6), rect.h};
     SDL_Rect chevronRect {rect.x + rect.w - chevW - 2, rect.y, chevW, rect.h};
     drawUILabel(labelRect, value, dropInk, fontSmall_);
@@ -7766,7 +7856,7 @@ class App {
       return false;
     }
     asset.attemptedLoad = true;
-    if (asset.path.empty() || !fs::exists(asset.path)) {
+    if (asset.path.empty() || !deckboy::pathExists(asset.path)) {
       return false;
     }
     // IN THIS PROCESS FIRST. The desk's artwork went through the ffprobe and
@@ -7886,7 +7976,7 @@ class App {
     std::string a, b, c;
     in >> a >> b >> c;
     auto num = [](const std::string& s, float fallback) {
-      try { return s.empty() ? fallback : std::stof(s); } catch (...) { return fallback; }
+      try { return s.empty() ? fallback : deckboy::core::utils::finiteStof(s); } catch (...) { return fallback; }
     };
     const std::string name = key.substr(6);
     if (name == "panel") {            // style_panel <shape> <radius>
@@ -8017,7 +8107,7 @@ class App {
       }
       else if (key == "hue_cycle") {
         // Seconds for the whole palette to turn once round the colour wheel.
-        try { themeHueCycleSeconds_ = std::clamp(std::stod(val), 10.0, 3600.0); }
+        try { themeHueCycleSeconds_ = std::clamp(deckboy::core::utils::finiteStod(val), 10.0, 3600.0); }
         catch (...) { themeHueCycleSeconds_ = 0.0; }
       }
     }
@@ -8099,7 +8189,7 @@ class App {
 
   void loadTheme(const std::string& name) {
     fs::path themePath = Paths::dataDir() / "themes" / name / "theme.txt";
-    if (!fs::exists(themePath)) {
+    if (!deckboy::pathExists(themePath)) {
       std::cerr << "Theme not found: " << themePath << '\n';
       return;
     }
@@ -8660,7 +8750,7 @@ class App {
       chosen = uiPackRoot_ / candidates.front();
       for (const auto& rel : candidates) {
         fs::path candidate = uiPackRoot_ / rel;
-        if (fs::exists(candidate)) {
+        if (deckboy::pathExists(candidate)) {
           chosen = candidate;
           break;
         }
@@ -8676,11 +8766,11 @@ class App {
   void initUiAssetPackPaths() {
     fs::path dataDir = Paths::dataDir();
     fs::path root = dataDir / kUiPackRelativePathV3;
-    if (!fs::exists(root)) {
+    if (!deckboy::pathExists(root)) {
       root = dataDir / kUiPackRelativePathV2;
     }
     uiPackRoot_ = root;
-    uiPackAvailable_ = fs::exists(root);
+    uiPackAvailable_ = deckboy::pathExists(root);
     if (!uiPackAvailable_) {
       return;
     }
@@ -8688,7 +8778,7 @@ class App {
     auto pick = [&](const std::vector<fs::path>& relativeCandidates) -> fs::path {
       for (const auto& rel : relativeCandidates) {
         fs::path candidate = root / rel;
-        if (fs::exists(candidate)) {
+        if (deckboy::pathExists(candidate)) {
           return candidate;
         }
       }
@@ -9059,38 +9149,11 @@ class App {
   static constexpr int kSettingsActionOutputHdrSignal = 867;
   static constexpr int kSettingsActionLearnBasics = 868;   // MENU > LEARN THE BASICS (the tour)
   static constexpr int kSettingsActionVideoSubTabBase = 642; // 642–646 for 5 sub-tabs
-  static constexpr int kSettingsActionEncoderConvertAll = 647;
-  static constexpr int kSettingsActionEncoderAddFile = 648;
-  // Preset chips. 715-718 (656-701 and 715+ were the free blocks; 720 and 750
-  // are taken, so this sits in the 715 gap). Grep before allocating more.
-  static constexpr int kSettingsActionEncoderPresetDelivery = 715;
-  static constexpr int kSettingsActionEncoderPresetProxy = 716;
-  static constexpr int kSettingsActionEncoderPresetMatch = 717;
-  static constexpr int kSettingsActionEncoderPresetDatamosh = 718;
-  static constexpr int kSettingsActionEncoderPauseToggle = 719;
-  static constexpr int kSettingsActionEncoderCancelAll = 730;
-  // Per-row cancel, move up and hold for the (max 4) jobs the busy panel
-  // shows: 1540..1543, 1544..1547, 1548..1551. They were 731, 736 and 741,
-  // and seven controls allocated later inside those blocks (ATEM, HyperDeck,
-  // RESET DEFAULTS, NMC) ran the encoder's handler instead of their own.
-  // tools/audit_actions.py reads every block's width from its handler now.
-  static constexpr int kSettingsActionEncoderCancelRowBase = 1540;
-  static constexpr int kSettingsActionEncoderUpRowBase = 1544;
-  static constexpr int kSettingsActionEncoderHoldRowBase = 1548;
-  static constexpr int kSettingsActionEncoderMoshLook = 721;
-  // Encoder output overrides. 760-768; 750 was already taken, so this block
-  // starts clear of it. Next free after this is 769+.
-  static constexpr int kSettingsActionEncoderRateMode   = 760;
-  static constexpr int kSettingsActionEncoderQualityDec = 761;
-  static constexpr int kSettingsActionEncoderQualityInc = 762;
-  static constexpr int kSettingsActionEncoderFpsCycle   = 763;
-  static constexpr int kSettingsActionEncoderSizeCycle  = 764;
-  static constexpr int kSettingsActionEncoderOutDirPick = 765;
-  static constexpr int kSettingsActionEncoderOutDirClear = 766;
-  static constexpr int kSettingsActionEncoderAudioRate  = 767;
-  // One id per catalog row. 1400 block: clear of 715-734, 750 and the 800/20000
-  // ranges. Grep before allocating near it.
-  static constexpr int kSettingsActionEncoderFormatBase = 1400;
+  // The Encoder page hands out one id for each thing it draws that can be
+  // pressed (encoderHit in app_encoder_page.ipp): 9000..9399, a gap nothing
+  // else uses. tools/audit_actions.py checks that it stays one.
+  static constexpr int kSettingsActionEncoderHitBase = 9000;
+  static constexpr int kMaxEncoderHits = 400;
   static constexpr int kSettingsActionAudioDelayDec = 649;
   static constexpr int kSettingsActionAudioDelayInc = 650;
   static constexpr int kSettingsActionAudioChannelsCycle = 651;
@@ -9193,6 +9256,9 @@ class App {
   static constexpr int kSettingsActionDefaultsReset = 737;
   static constexpr int kSettingsActionDeskSettingsReset = 60509;   // RESET DESK SETTINGS, same card
   static constexpr int kSettingsActionDeskNamePrompt = 60510;      // Network > THIS DESK
+  static constexpr int kSettingsActionWebHttpsToggle = 60520;      // Network > WEB MONITOR: Encryption
+  static constexpr int kSettingsActionWebHttpsPortPrompt = 60521;  // Network > WEB MONITOR: HTTPS port
+  static constexpr int kSettingsActionFaceBase = 60530;            // System > FACE: 60530-60541, a row each
   // OUTPUT LIMITER card (Settings > Audio): 736, 738 and 739 came free when the
   // encoder rows moved to 1540+. audit_actions.py check 4 is what says so.
   static constexpr int kSettingsActionOutputLimiterToggle = 736;
@@ -9248,6 +9314,8 @@ class App {
   bool hardwareEncoderRefused_ = false;
   std::string refusedTakePath_;   // its empty file, removed at the next take
   bool hapStallSeen_ = false;        // a decode actually struggled
+  bool hapWorthIt_ = false;          // seen during the show, offered after it
+  std::future<std::pair<std::uintmax_t, bool>> hapCost_;   // the bytes it takes, and whether there is room
   mutable std::string lastRecordingPath_;
   Uint64 recordingStartedMs_ = 0;
   static constexpr int kSettingsActionAudioInputDropdown = 778;
@@ -9300,6 +9368,8 @@ class App {
   // in the interface: it was reachable only from the network protocol, so the
   // presenter view would have been a feature you could not switch on.
   static constexpr int kSettingsActionOutputTypeCycle = 791;
+  // A SCOPES output's own panel (OutputTarget::scopesPanel), as a list.
+  static constexpr int kSettingsActionOutputScopesPanel = 1108;
   // WHICH DECK AN OUTPUT SHOWS. The field has always been saved and there has
   // never been a control for it, because until now every output composited
   // deck 1 whatever it said -- so the control would have done nothing.
@@ -9356,7 +9426,7 @@ class App {
   //
   // 722, not 715: the 700s are NOT one contiguous block. The NMOS ids stop at
   // 714 and the ENCODER ids start again at 715, so "next after NMOS" landed
-  // straight on kSettingsActionEncoderPresetDelivery -- which is the
+  // straight on an encoder button -- which is the
   // double-allocation that once silently killed whichever handler ran second.
   // audit_actions.py caught it. GREP THE VALUE before allocating another.
   static constexpr int kSettingsActionVjModeToggle = 722;
@@ -11024,6 +11094,12 @@ class App {
   // with this computer's (serviceWebServerAddress).
   std::string webMonitorBoundLan_;
   Uint64 webServerAddressCheckedMs_ = 0;
+  // The bound address went away (Wi-Fi dropped) since the last check: when it
+  // comes back, even the same address, the server is bound again.
+  bool webServerAddressLost_ = false;
+  // Set by the accept thread when a listener stops working (select or
+  // accept fails); the main thread binds the server again.
+  std::atomic<bool> webMonitorListenerFailed_ {false};
   std::atomic<bool> webMonitorStop_ {true};
   SocketHandle webMonitorListen_ = kInvalidSocket;
   SocketHandle webMonitorTailnetListen_ = kInvalidSocket;   // phone control on the Tailscale address
@@ -11389,6 +11465,7 @@ class App {
     double duration = 0.0;
     double stillDurationSeconds = 0.0;
     CueEndAction endAction = CueEndAction::Inherit;
+    std::string gotoTarget;
     int width = 0;
     int height = 0;
     bool pathEmpty = true;
@@ -11691,9 +11768,10 @@ class App {
   // count: whichever is hit first trims the least recently used quarter.
   static constexpr std::size_t kTextTextureMaxEntries = 1536;
   static constexpr std::size_t kTextTextureMaxBytes = 48u * 1024u * 1024u;
-  // Async cue probe futures (path → probed Cue)
+  // Async cue probes follow the playlist's runtime identity: a slot can
+  // belong to a different playlist by the time a disk probe answers.
   struct PendingProbe {
-    int deckIndex;
+    std::uint64_t deckKey = 0;
     std::string path;  // filesystem path, used to find cue in deck
     std::future<std::optional<Cue>> future;
   };
@@ -11706,7 +11784,7 @@ class App {
   // the freeze, not the cue-making. Same shape as the encoder queue below: a
   // waiting list, and a small number in flight.
   struct QueuedProbe {
-    int deckIndex = -1;
+    std::uint64_t deckKey = 0;
     std::string path;
   };
   std::vector<PendingProbe> probeFutures_;
@@ -11756,10 +11834,8 @@ class App {
   // that is currently draining. Reset to 0 when the queue empties.
   int probeBatchTotal_ = 0;
   // What a many-file probe run found wrong, said ONCE when the run ends
-  // rather than as a toast per cue -- which blipped once for every heavy file.
-  int probeBatchPoorCount_ = 0;
+  // rather than as a toast per cue.
   int probeBatchUnreadableCount_ = 0;
-  std::string probeBatchFirstPoor_;
   // Set while a folder drop is being walked on a worker thread. The count is
   // what the walk has found so far, so the card counts up as it goes.
   std::atomic<bool> importScanBusy_ {false};
@@ -11781,11 +11857,18 @@ class App {
     std::string destPath;
     std::string label;    // cue name, shown on the busy panel
     ConversionState state = ConversionState::Queued;
-    EncoderPreset preset = EncoderPreset::DeliveryH264;
+    // An ordinary conversion: the file itself, whether the show has cues on
+    // it, the settings as they stood when it was queued, and what came of it
+    // (written by the worker, read once its future is ready).
+    std::string sourceFile;
+    bool inShow = false;
+    deckboy::encode::Settings settings;
+    std::shared_ptr<deckboy::encode::EncodeResult> result;
+    Uint64 startedAt = 0;
+    double megapixels = 0.0;   // how much picture there is, for the time left
     // Datamosh output sits BESIDE the original (the effect swaps between the
     // two), so completion sets cue.moshPath instead of repointing cue.path.
     bool keepsOriginal = false;
-    std::string formatId;   // catalog row this job encodes with
     // Held jobs are skipped by the scheduler until released. Distinct from the
     // whole-queue pause: this parks ONE job while the rest continue.
     bool held = false;
@@ -11799,6 +11882,12 @@ class App {
     int direction = 0;
     std::string directionKey;
     deckboy::core::DirectionBakeInput directionInput;
+    // AI UPSCALE (core/upscale_job.hpp): a sharper, bigger copy made with
+    // Real-ESRGAN. Lands as a NEW cue after the one it was made from (by its
+    // id), which keeps its own file.
+    bool upscale = false;
+    std::string upscaleCueId;
+    deckboy::core::UpscaleInput upscaleInput;
     // 0..1 while encoding, <0 until ffmpeg reports anything. Shared rather than
     // held by value because the job is moved into the vector while the worker
     // thread writes it from the other side.
@@ -11812,13 +11901,11 @@ class App {
   // One at a time by default: encoding must never outbid playback for CPU
   // or for the drive the media is streaming off during a show.
   int encoderConcurrency_ = 1;
-  EncoderPreset encoderPreset_ = EncoderPreset::DeliveryH264;
-  std::string encoderFormatId_ = "h264";   // selected row of the format matrix
+  deckboy::encode::Settings encoderSettings_;   // what a clip without its own settings is made with
   // Which datamosh flavour the DATAMOSH preset prepares. Both are moshable;
   // they differ only in how the smear looks (see the catalog comment).
   bool moshClassicLook_ = false;   // Encoder-tab manual converts only; cue
                                    // datamosh reads Cue::datamoshLook instead
-  EncoderOverrides encoderOverrides_;  // quality/bitrate/fps/size/destination
   bool encoderQueuePaused_ = false;
   std::set<std::string> unreadablePaths_;  // probe returned nothing → offer convert
   // Waveform analysis cache (path → peaks vector)
@@ -12005,10 +12092,16 @@ class App {
   std::map<SocketHandle, PhonePicture> syncPictures_;
   std::map<std::string, std::string> syncMediaPaths_;
   std::uint64_t syncMediaPathsMs_ = 0;
-  std::atomic<int> syncMediaSending_ {0};
-  std::atomic<bool> syncMediaStop_ {false};
-  std::mutex syncMediaSocketsLock_;
-  std::vector<SocketHandle> syncMediaSockets_;   // media sends in flight (stopSyncMedia)
+  // The show a backup phone carries (SYNC MEDIA @show): its playlists alone,
+  // written beside the state when the show changes. carriedRev_ names it.
+  std::string carriedRev_, carriedPath_;
+  std::uint64_t carriedSerial_ = ~0ull, carriedWrittenMs_ = 0;
+  int carriedFiles_ = 0;
+  std::thread carriedWriter_;   // writes the copy: a 5000-cue show takes a second
+  std::atomic<bool> carriedWriting_ {false};
+  // A disk or network-share read may outlive the shutdown deadline. Senders
+  // own this state, never the App, even after the desk has gone away.
+  std::shared_ptr<SyncMediaState> syncMediaState_ = std::make_shared<SyncMediaState>();
   // The Phones sub-tab's rows, by name, as last drawn (a click names its row).
   std::vector<std::string> settingsPhoneRows_;
   // SYNC follower (app_network.ipp): this desk following another desk.
@@ -12587,6 +12680,7 @@ constexpr CliFlagHelp kCliModeHelp[] = {
   {"--contrast-check [dir]", "render every bundled theme with help and warning toasts; fail on an unreadable notice"},
   {"--slide-card [done/total]", "show the PDF import progress card, for --ui-dump"},
   {"--font-check", "open every UI face and render with it; names the step that fails"},
+  {"--live-upscale-check", "[outdir] [in.nv12 WxH]: ask every graphics card's own video upscaler; exit 0 if one works"},
   {"--colour-check", "check typed colours, the hue maths and the saved effect colour; no window"},
   {"--effect-dump <token[:amt[:a[:b]]]> <in.ppm> <out.ppm> [frame]",
      "apply one effect to one picture, no window"},
@@ -12594,6 +12688,8 @@ constexpr CliFlagHelp kCliModeHelp[] = {
      "one frame of one transition, composited, no window"},
     {"--effect-bench <token[:amt[:a[:b]]]> [WxH] [frames]",
      "time one effect per frame at a raster"},
+    {"--tracker-picture-bench <effect[,effect...]> [channels] [WxH] [frames]",
+     "time a chain of picture effects on every channel of the music tracker, processor and card"},
     {"--pdf-probe <file> [outdir] [width]",
      "rasterise a slide deck, no window"},
     {"--decode-bench <file> [seconds] [cli]", "decode a file, report gpu/cpu frame counts"},
@@ -12617,12 +12713,12 @@ constexpr CliFlagHelp kCliOptionHelp[] = {
 constexpr const char* kCliModeFlags[] = {
   "--version", "--self-check", "--smoke", "--autosave-check", "--sync-pop-test",
   "--pattern-bench", "--pattern-dump", "--code-dump", "--code-check",
-  "--effect-dump", "--gpu-effect-dump", "--effect-bench", "--image-check", "--transition-dump", "--gpu-transition-dump", "--gpu-source-dump",
+  "--effect-dump", "--gpu-effect-dump", "--effect-bench", "--tracker-picture-bench", "--image-check", "--transition-dump", "--gpu-transition-dump", "--gpu-source-dump",
   "--lower-third-bench",
   "--decode-bench", "--ltc-generate", "--synth-render", "--audio-fx-check", "--mtc-check", "--colour-check",
   "--hap-probe", "--asio-probe", "--asio-tone", "--sheet-probe", "--timer-dump",
   "--motion-probe", "--pdf-probe", "--pdf-render", "--pptx-notes", "--atem-probe",
-  "--devices", "--plugins", "--plugin-chain-check", "--check-update", "--font-check",
+  "--devices", "--plugins", "--plugin-chain-check", "--check-update", "--font-check", "--live-upscale-check",
 };
 
 constexpr CliFlagHelp kCliEnvHelp[] = {
@@ -12746,7 +12842,7 @@ int runDeckboyCliMode(const std::string& mode, const std::vector<std::string>& o
     if (ops.size() > 4) {
       cfg.mode = static_cast<TimerMode>(std::clamp(std::atoi(ops[4].c_str()), 0, 2));
     }
-    const double elapsed = ops.size() > 2 ? std::atof(ops[2].c_str()) : 0.0;
+    const double elapsed = ops.size() > 2 ? deckboy::core::utils::finiteAtofD(ops[2].c_str()) : 0.0;
     cfg.blinkAtZero = false;
     DecodedFrame f;
     f.width = 960; f.height = 540;
@@ -12767,7 +12863,7 @@ int runDeckboyCliMode(const std::string& mode, const std::vector<std::string>& o
     // interface and makes noise through it, so it is never run automatically
     // and never runs unbounded.
     if (ops.empty()) return missing("<driver-name> [seconds] [channels] [two]");
-    const double seconds = ops.size() > 1 ? std::max(0.5, std::atof(ops[1].c_str())) : 2.0;
+    const double seconds = ops.size() > 1 ? std::max(0.5, deckboy::core::utils::finiteAtofD(ops[1].c_str())) : 2.0;
     const int chans = ops.size() > 2 ? std::max(1, std::atoi(ops[2].c_str())) : 2;
     // "two": a second source at 660Hz on its own thread, as two decks would
     // play at once -- the case one shared ring could not do. With
@@ -12946,7 +13042,7 @@ int runDeckboyCliMode(const std::string& mode, const std::vector<std::string>& o
     double dumpT = 30.0;
     for (size_t i = 2; i < ops.size(); ++i) {
       if (parseCliRaster(ops[i], dumpW, dumpH)) continue;
-      const double parsed = std::atof(ops[i].c_str());
+      const double parsed = deckboy::core::utils::finiteAtofD(ops[i].c_str());
       if (parsed >= 0.0) dumpT = parsed;
     }
     return App::runPatternDump(ops[0], ops[1], dumpW, dumpH, dumpT);
@@ -12957,7 +13053,7 @@ int runDeckboyCliMode(const std::string& mode, const std::vector<std::string>& o
     double dumpT = 30.0;
     for (size_t i = 2; i < ops.size(); ++i) {
       if (parseCliRaster(ops[i], dumpW, dumpH)) continue;
-      const double parsed = std::atof(ops[i].c_str());
+      const double parsed = deckboy::core::utils::finiteAtofD(ops[i].c_str());
       if (parsed >= 0.0) dumpT = parsed;
     }
     return App::runPatternDump(ops[0], ops[1], dumpW, dumpH, dumpT, true);
@@ -12972,7 +13068,7 @@ int runDeckboyCliMode(const std::string& mode, const std::vector<std::string>& o
     double codeT = 0.0;
     for (size_t i = 2; i < ops.size(); ++i) {
       if (parseCliRaster(ops[i], codeW, codeH)) continue;
-      const double parsed = std::atof(ops[i].c_str());
+      const double parsed = deckboy::core::utils::finiteAtofD(ops[i].c_str());
       if (parsed >= 0.0) codeT = parsed;
     }
     return App::runCodeDump(ops[0], ops[1], codeW, codeH, codeT);
@@ -13033,9 +13129,9 @@ int runDeckboyCliMode(const std::string& mode, const std::vector<std::string>& o
           else if (k == "mod") s.modulator = v == "off" ? FdsModulator::Off : v == "square" ? FdsModulator::Square
                                            : v == "vibrato" ? FdsModulator::Vibrato : v == "growl" ? FdsModulator::Growl : FdsModulator::Ramp;
           else if (k == "depth") s.modDepth = std::clamp(std::atoi(v.c_str()), 0, 63);
-          else if (k == "ratio") s.modRatio = std::atof(v.c_str());
-          else if (k == "attack") s.attackSeconds = std::atof(v.c_str());
-          else if (k == "release") s.releaseSeconds = std::atof(v.c_str());
+          else if (k == "ratio") s.modRatio = deckboy::core::utils::finiteAtofD(v.c_str());
+          else if (k == "attack") s.attackSeconds = deckboy::core::utils::finiteAtofD(v.c_str());
+          else if (k == "release") s.releaseSeconds = deckboy::core::utils::finiteAtofD(v.c_str());
         }
         if (!voices.count(name)) order.push_back(name);
         voices[name] = tone;
@@ -13102,6 +13198,31 @@ int runDeckboyCliMode(const std::string& mode, const std::vector<std::string>& o
     // the step that fails.
     return App::runImageCheck();
   }
+  if (mode == "--live-upscale-check") {
+    // LIVE UPSCALE on every graphics card in the machine, not only the one the
+    // desk draws on: a test picture (or the NV12 file given) scaled 3x with the
+    // card's upscaler off and on. With an outdir, both pictures per card.
+    std::vector<std::uint8_t> nv12;
+    int w = 0, h = 0;
+    if (ops.size() >= 3) {
+      std::sscanf(ops[2].c_str(), "%dx%d", &w, &h);
+      std::ifstream in(fs::u8path(ops[1]), std::ios::binary);
+      nv12.assign(std::istreambuf_iterator<char>(in), {});
+    }
+    const auto reports = deckboy::gpu::liveUpscaleProbeEveryAdapter(ops.empty() ? std::string() : ops[0], nv12, w, h);
+    bool any = false;
+    for (std::size_t i = 0; i < reports.size(); ++i) {
+      const auto& r = reports[i];
+      std::printf("card %zu: %s\n  engine: %s\n  accepted: %s  works: %s  difference: %.3f  scale ms off/on: %.2f / %.2f\n",
+                  i, r.adapter.empty() ? "(none)" : r.adapter.c_str(),
+                  *deckboy::gpu::liveUpscaleEngineName(r.engine) ? deckboy::gpu::liveUpscaleEngineName(r.engine) : "none",
+                  r.accepted ? "yes" : "no", r.works ? "yes" : "no", r.difference, r.offMs, r.onMs);
+      if (!r.problem.empty()) std::printf("  why not: %s\n", r.problem.c_str());
+      any = any || r.works;
+    }
+    std::fflush(stdout);
+    return any ? 0 : 1;
+  }
   if (mode == "--font-check") {
     // Needs no window and no GPU, so it runs over ssh on the machine that has
     // the fault -- which is the entire point of it.
@@ -13143,12 +13264,22 @@ int runDeckboyCliMode(const std::string& mode, const std::vector<std::string>& o
     }
     return App::runEffectBench(ops[0], bw, bh, bframes);
   }
+  if (mode == "--tracker-picture-bench") {
+    if (ops.empty()) return missing("<effect[,effect...]> [channels] [WxH] [frames]");
+    int bw = 1080, bh = 1920, channels = 10, frames = 60, seen = 0;
+    for (size_t i = 1; i < ops.size(); ++i) {
+      if (parseCliRaster(ops[i], bw, bh)) continue;
+      const int n = std::atoi(ops[i].c_str());
+      if (n > 0) (seen++ == 0 ? channels : frames) = n;
+    }
+    return App::runTrackerPictureBench(ops[0], channels, bw, bh, frames);
+  }
   if (mode == "--transition-dump") {
     if (ops.size() < 4) {
       return missing("<style> <outgoing.ppm> <incoming.ppm> <dst.ppm> [progress] [seconds]");
     }
-    const double p = ops.size() > 4 ? std::atof(ops[4].c_str()) : 0.5;
-    const double secs = ops.size() > 5 ? std::atof(ops[5].c_str()) : 1.0;
+    const double p = ops.size() > 4 ? deckboy::core::utils::finiteAtofD(ops[4].c_str()) : 0.5;
+    const double secs = ops.size() > 5 ? deckboy::core::utils::finiteAtofD(ops[5].c_str()) : 1.0;
     return App::runTransitionDump(ops[0], ops[1], ops[2], ops[3], p, secs);
   }
   // The same through the GPU kernel (engine/gpu_effects, transMain) on a
@@ -13157,8 +13288,8 @@ int runDeckboyCliMode(const std::string& mode, const std::vector<std::string>& o
     if (ops.size() < 4) {
       return missing("<style> <outgoing.ppm> <incoming.ppm> <dst.ppm> [progress] [seconds]");
     }
-    const double p = ops.size() > 4 ? std::atof(ops[4].c_str()) : 0.5;
-    const double secs = ops.size() > 5 ? std::atof(ops[5].c_str()) : 1.0;
+    const double p = ops.size() > 4 ? deckboy::core::utils::finiteAtofD(ops[4].c_str()) : 0.5;
+    const double secs = ops.size() > 5 ? deckboy::core::utils::finiteAtofD(ops[5].c_str()) : 1.0;
     return App::runTransitionDump(ops[0], ops[1], ops[2], ops[3], p, secs, true);
   }
   if (mode == "--effect-dump") {
@@ -13353,7 +13484,7 @@ int runDeckboyCliMode(const std::string& mode, const std::vector<std::string>& o
         forceDownload = true;
         continue;
       }
-      const double parsed = std::atof(ops[i].c_str());
+      const double parsed = deckboy::core::utils::finiteAtofD(ops[i].c_str());
       if (parsed > 0.0) benchSeconds = parsed;
     }
     return App::runDecodeBench(ops[0], benchSeconds, forceCli, forceDownload);
@@ -13361,8 +13492,8 @@ int runDeckboyCliMode(const std::string& mode, const std::vector<std::string>& o
   if (mode == "--ltc-generate") {
     if (ops.empty()) return missing("<out.wav> [tc] [fps] [seconds]");
     const std::string startTc = ops.size() > 1 ? ops[1] : "10:00:00:00";
-    const double fps = ops.size() > 2 ? std::atof(ops[2].c_str()) : 30.0;
-    const double secs = ops.size() > 3 ? std::atof(ops[3].c_str()) : 2.0;
+    const double fps = ops.size() > 2 ? deckboy::core::utils::finiteAtofD(ops[2].c_str()) : 30.0;
+    const double secs = ops.size() > 3 ? deckboy::core::utils::finiteAtofD(ops[3].c_str()) : 2.0;
     return App::runLtcGenerate(ops[0], startTc, fps > 0.0 ? fps : 30.0,
                                secs > 0.0 ? secs : 2.0);
   }
@@ -13646,7 +13777,7 @@ int runDeckboyMain(int argc, char** argv) {
       // argument; default 24 h. Loops the loaded show (see tickSoak).
       soakMinutes = 1440.0;
       if (i + 1 < rest.size()) {
-        const double parsed = std::atof(rest[i + 1].c_str());
+        const double parsed = deckboy::core::utils::finiteAtofD(rest[i + 1].c_str());
         if (parsed > 0.0) {
           soakMinutes = parsed;
           ++i;

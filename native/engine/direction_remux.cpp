@@ -4,6 +4,7 @@
 // See LICENSE for details.
 
 #include "engine/direction_remux.hpp"
+#include "engine/first_picture.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -52,7 +53,7 @@ RemuxResult reverseIntraVideo(const std::string& source, const std::string& dest
   Input src;
   if (avformat_open_input(&src.fmt, source.c_str(), nullptr, nullptr) < 0) return fail(RemuxResult::Failed, "cannot open the file");
   if (avformat_find_stream_info(src.fmt, nullptr) < 0) return fail(RemuxResult::Failed, "cannot read the file's streams");
-  const int v = av_find_best_stream(src.fmt, AVMEDIA_TYPE_VIDEO, -1, -1, nullptr, 0);
+  const int v = deckboy::libav::findPicture(src.fmt, nullptr);
   if (v < 0) return fail(RemuxResult::Failed, "no picture in the file");
   AVStream* ist = src.fmt->streams[v];
   const AVCodecDescriptor* desc = avcodec_descriptor_get(ist->codecpar->codec_id);

@@ -843,7 +843,7 @@
       if (parts.size() <= at) return false;
       try {
         std::size_t used = 0;
-        out = std::stod(parts[at], &used);
+        out = deckboy::core::utils::finiteStod(parts[at], &used);
         return used == parts[at].size() && std::isfinite(out) && out >= lo && out <= hi;
       } catch (...) {
         return false;
@@ -955,7 +955,7 @@
         const char* c = parts[i].c_str();
         for (; got < 3 && *c; ++got) {
           char* stop = nullptr;
-          v[got] = std::strtof(c, &stop);
+          v[got] = deckboy::core::utils::finiteStrtof(c, &stop);
           if (stop == c) break;
           c = stop;
           if (*c == ',') ++c;

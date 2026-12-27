@@ -19,8 +19,16 @@
 #include <cstdint>
 #include <cstdlib>
 #include <string>
+#include "core/sha256.hpp"
 
 namespace deckboy::core::follow {
+
+// The desk identity and complete source path, not the display basename,
+// identify a carried media file. Include an unambiguous boundary between
+// the two fields and use a stable digest across launches and platforms.
+inline std::string carriedMediaKey(const std::string& desk, const std::string& source) {
+  return Sha256::hex(Sha256::of(std::to_string(desk.size()) + ":" + desk + source));
+}
 
 struct SyncLine {
   std::string cue = "-", file, name, state = "stopped", transStyle = "crossfade";

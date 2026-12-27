@@ -314,7 +314,7 @@
     const std::size_t count = parts.size() - 3;
     auto number = [&](std::size_t at, float& out) {
       char* end = nullptr;
-      const double v = std::strtod(parts[at].c_str(), &end);
+      const double v = deckboy::core::utils::finiteStrtod(parts[at].c_str(), &end);
       if (end == parts[at].c_str() || *end != '\0' || !std::isfinite(v)) return false;
       out = static_cast<float>(v);
       return true;

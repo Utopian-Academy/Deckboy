@@ -28,7 +28,8 @@
 // used to stand:
 //   app_cue_import.ipp    — Surf, slide decks, M3U, notes, watch folders,
 //                           the media browser
-//   app_media_convert.ipp — the media converter and its encoders
+//   app_media_convert.ipp — the media converter and its queue
+//   app_encoder_page.ipp  — Settings > Encoder and what stands behind it
 //
 // Part of class App — included inside the class body in main.cpp.
 // Do NOT compile this file separately.
@@ -90,6 +91,14 @@
   }
 
   // LOCK TO THE SCREEN (Cue::lockToScreen) on every selected cue.
+  // Every selected cue, as the rows around it do.
+  void setSelectedHardPixels(bool hard) {
+    if (!selectedCueMutable()) return;
+    forEachFocusedSelectedCueMutable([&](Cue& each, int) { each.hardPixels = hard; });
+    playUiSound(UiSoundEffect::Toggle);
+    markProjectDirty();
+  }
+
   void setSelectedLockToScreen(bool enabled) {
     if (!selectedCueMutable()) {
       return;
@@ -207,20 +216,41 @@
     return std::to_string(cue.audioTrack + 1) + " of " + std::to_string(std::max(1, cue.audioTrackCount));
   }
 
-  bool selectAudioTrackMode(int track, int mode) {
+  // The file's sound tracks, as they are now. Asked of the drive first, for no
+  // longer than a TAKE asks: one that has gone silent is refused at once and not
+  // after the whole wait, and the show plays on.
+  std::optional<std::vector<deckboy::core::media::AudioStreamInfo>> audioStreamsNow(const std::string& path) {
+    fileLook_.refresh({path}, nowSeconds(), 0.25);
+    if (!fileLook_.answered(path)) {
+      triggerToast("the drive stopped answering", ToastKind::Warning, kToastReadableMs);
+      return std::nullopt;
+    }
+    return deckboy::core::media::probeAudioStreamsWithin(path, 1.5);
+  }
+
+  bool selectAudioTrackMode(int track, int mode,
+                            const std::vector<deckboy::core::media::AudioStreamInfo>* streams = nullptr) {
     Cue* cue = selectedCueMutable();
     if (!cue) return false;
-    const auto streams = deckboy::core::media::probeAudioStreams(cue->path);
+    // Cycling has just read these streams to decide what comes next. Use that
+    // same answer for validation and application rather than opening the file
+    // a second time on the desk thread (and possibly seeing another version).
+    std::optional<std::vector<deckboy::core::media::AudioStreamInfo>> probed;
+    if (!streams) {
+      probed = audioStreamsNow(cue->path);
+      if (probed) { streams = &*probed; }
+    }
     if (!streams || streams->empty() || track < 0 || track >= static_cast<int>(streams->size())) return false;
-    if (mode == 1 && (streams->size() < 2 || streams->size() > 8 ||
+    if (mode == 1 && (streams->size() < 2 || streams->size() > static_cast<std::size_t>(kMaxCueAudioSources) ||
         !std::all_of(streams->begin(), streams->end(), [](const auto& stream) { return stream.channels == 1; }))) return false;
-    if (mode == 2 && ((*streams)[track].channels < 2 || (*streams)[track].channels > 8)) return false;
+    if (mode == 2 && ((*streams)[track].channels < 2 || (*streams)[track].channels > kMaxCueAudioSources)) return false;
     pushUndoSnapshot();
     cue->audioStreamChannels.clear();
     for (const auto& stream : *streams) cue->audioStreamChannels.push_back(stream.channels);
     cue->audioTrackCount = static_cast<int>(streams->size());
     cue->audioTrack = track;
     cue->audioChannels = (*streams)[track].channels;
+    cue->audioSampleRate = (*streams)[track].sampleRate;
     cue->audioChannelMode = mode;
     markProjectDirty();
     // On air anywhere -- the playlist's own engine or a lane -- the new
@@ -241,18 +271,18 @@
   void cycleSelectedAudioTrack() {
     Cue* cue = selectedCueMutable();
     if (!cue) return;
-    const auto streams = deckboy::core::media::probeAudioStreams(cue->path);
+    const auto streams = audioStreamsNow(cue->path);
     if (!streams || streams->empty()) return;
     const int count = static_cast<int>(streams->size());
-    const bool allMono = count >= 2 && count <= 8 && std::all_of(streams->begin(), streams->end(),
+    const bool allMono = count >= 2 && count <= kMaxCueAudioSources && std::all_of(streams->begin(), streams->end(),
       [](const auto& stream) { return stream.channels == 1; });
     const int track = std::clamp(cue->audioTrack, 0, count - 1);
-    if (cue->audioChannelMode == 1) { selectAudioTrackMode(0, 0); return; }
-    if (cue->audioChannelMode == 0 && (*streams)[track].channels > 2 && (*streams)[track].channels <= 8) {
-      selectAudioTrackMode(track, 2); return;
+    if (cue->audioChannelMode == 1) { selectAudioTrackMode(0, 0, &*streams); return; }
+    if (cue->audioChannelMode == 0 && (*streams)[track].channels > 2 && (*streams)[track].channels <= kMaxCueAudioSources) {
+      selectAudioTrackMode(track, 2, &*streams); return;
     }
-    if (track == count - 1 && allMono) { selectAudioTrackMode(track, 1); return; }
-    selectAudioTrackMode((track + 1) % count, 0);
+    if (track == count - 1 && allMono) { selectAudioTrackMode(track, 1, &*streams); return; }
+    selectAudioTrackMode((track + 1) % count, 0, &*streams);
   }
 
   void setSelectedAudioEnabled(bool enabled) {
@@ -680,6 +710,11 @@
     }
     const SDL_Rect anchor = hit->rect;
     lastInlineEditorAnchorRect_ = anchor;
+    // A knob of the music tracker: which letter of the pattern turns it.
+    if (hit->action == QuickAction::TrackerMusic) {
+      musicKnobMenu(hit->param >> 16, hit->param & 0xFFFF, anchor);
+      return;
+    }
     if (hit->action == QuickAction::DashSlotFire ||
         hit->action == QuickAction::DashSlotEdit ||
         hit->action == QuickAction::DashSlotColor ||
@@ -777,7 +812,7 @@
     } else if (step->continueMode == CueContinueMode::AutoContinue) {
       current = "type";
       for (const auto& option : kLengths) {
-        const double v = std::atof(option.first.c_str());
+        const double v = deckboy::core::utils::finiteAtofD(option.first.c_str());
         if (v > 0.0 && std::abs(v - step->postWaitSeconds) < 0.01) {
           current = option.first;
         }
@@ -807,14 +842,14 @@
         openInlineTextEditor("tracker.length", "Step length",
                              "seconds this step holds before PLAY moves on",
                              text, [apply](const std::string& value) {
-          const double seconds = std::atof(value.c_str());
+          const double seconds = deckboy::core::utils::finiteAtofD(value.c_str());
           if (seconds > 0.0) {
             apply(CueContinueMode::AutoContinue, std::min(seconds, 86400.0));
           }
         });
         return;
       } else {
-        apply(CueContinueMode::AutoContinue, std::atof(chosen.c_str()));
+        apply(CueContinueMode::AutoContinue, deckboy::core::utils::finiteAtofD(chosen.c_str()));
       }
       triggerToast("step " + std::to_string(row + 1) + ": " + trackerStepLengthLabel(row));
     });
@@ -1121,7 +1156,7 @@
           // lines above the summary can't win.
           size_t pos = out->rfind("I:");
           if (pos != std::string::npos) {
-            double lufs = std::strtod(out->c_str() + pos + 2, nullptr);
+            double lufs = deckboy::core::utils::finiteStrtod(out->c_str() + pos + 2, nullptr);
             if (std::isfinite(lufs) && lufs < 0.0 && lufs > -70.0) {
               result.measuredLufs = lufs;
               double gain = std::clamp(targetLufs - lufs,
@@ -1133,7 +1168,7 @@
               // Measured for REPORTING only — it does not hold the gain back.
               size_t peakPos = out->rfind("Peak:");
               if (peakPos != std::string::npos) {
-                double peakDb = std::strtod(out->c_str() + peakPos + 5, nullptr);
+                double peakDb = deckboy::core::utils::finiteStrtod(out->c_str() + peakPos + 5, nullptr);
                 // True peak legitimately exceeds 0 dBFS on hot masters
                 // (inter-sample peaks), so the window must not assume <= 0.
                 if (std::isfinite(peakDb) && peakDb < 24.0 && peakDb > -120.0) {
@@ -1324,15 +1359,34 @@
     markProjectDirty();
   }
 
+  // The target is where the cue goes at its end when the end action is goto or
+  // auto next. On any other end action it steers only SKIP and a continue, and
+  // a cue that holds (every new one, by default) then never went anywhere with
+  // no word why (discussion #63). So setting one says what else it needs.
   void setSelectedGotoTarget(const std::string& token) {
     std::string trimmed = trim(token);
+    bool playedAtEnd = true;
+    bool found = true;
+    const Deck& deck = focusedDeck();
     if (!forEachFocusedSelectedCueMutable([&](Cue& each, int) {
       each.gotoTarget = trimmed;
+      if (cueKindHasEndAction(each.kind) && !cueAdvancesWhenFinished(each)) playedAtEnd = false;
+      if (!trimmed.empty() && !gotoTargetIndex(deck, each)) found = false;
     })) {
       return;
     }
-    triggerToast(trimmed.empty() ? "goto target: cleared" : ("goto target: " + trimmed));
     markProjectDirty();
+    if (trimmed.empty()) {
+      triggerToast("goto target: cleared");
+    } else if (!found) {
+      triggerToast(deckboy::core::i18n::format("{1}: no such cue", {trimmed}),
+                   ToastKind::Warning, kToastReadableMs);
+    } else if (!playedAtEnd) {
+      triggerToast(deckboy::core::i18n::format("goto target: {1}. To go there at the end, set end action to goto", {trimmed}),
+                   ToastKind::Warning, kToastReadableMs);
+    } else {
+      triggerToast("goto target: " + trimmed);
+    }
   }
 
   void adjustSelectedFade(bool fadeIn, double deltaSeconds) {
@@ -1535,10 +1589,16 @@
     int sample = 0;
     bool changed = false;
     forEachFocusedSelectedCueMutable([&](Cue& cue, int) {
-      if (cue.kind != CueKind::Video && cue.kind != CueKind::Audio) {
+      if (!cueKindHasEndAction(cue.kind)) {
         return;
       }
-      cue.loopCount = std::max(0, cue.loopCount + delta);
+      if (cueLoopsAtEnd(cue)) {
+        setCueRepeats(cue, cue.loopCount + delta);
+      } else if (delta > 0) {
+        setCueRepeats(cue, 2);   // it plays once with no loop: one more is twice
+      } else {
+        return;
+      }
       if (!changed) {
         sample = cue.loopCount;
       }
@@ -1861,8 +1921,18 @@
     return static_cast<int>(std::clamp<unsigned>(hw ? hw : 4u, 2u, 8u));
   }
 
+  // Resolve on the main thread, where the playlist order can change.
+  int probeDeckIndex(std::uint64_t key) const {
+    if (key == 0) return -1;
+    for (int d = 0; d < static_cast<int>(project_.decks.size()); ++d) {
+      if (project_.decks[d].runtimeKey == key) return d;
+    }
+    return -1;
+  }
+
   void enqueueProbe(int deckIndex, const std::string& path) {
-    probeQueue_.push_back(QueuedProbe{deckIndex, path});
+    if (deckIndex < 0 || deckIndex >= static_cast<int>(project_.decks.size())) return;
+    probeQueue_.push_back(QueuedProbe{project_.decks[deckIndex].runtimeKey, path});
     probeBatchTotal_ += 1;
   }
 
@@ -1873,7 +1943,7 @@
       QueuedProbe next = std::move(probeQueue_.front());
       probeQueue_.pop_front();
       PendingProbe pp;
-      pp.deckIndex = next.deckIndex;
+      pp.deckKey = next.deckKey;
       pp.path = next.path;
       pp.future = std::async(std::launch::async, [path = next.path]() {
         return probeCue(fs::path(path));
@@ -1881,23 +1951,15 @@
       probeFutures_.push_back(std::move(pp));
     }
     if (probeQueue_.empty() && probeFutures_.empty()) {
-      if (probeBatchPoorCount_ > 0 || probeBatchUnreadableCount_ > 0) {
-        std::string say;
-        if (probeBatchPoorCount_ > 0) {
-          say = probeBatchPoorCount_ == 1
-            ? "\"" + probeBatchFirstPoor_ + "\" may play poorly"
-            : std::to_string(probeBatchPoorCount_) + " cues may play poorly";
-        }
-        if (probeBatchUnreadableCount_ > 0) {
-          say += (say.empty() ? "" : ", ") + std::to_string(probeBatchUnreadableCount_) +
+      if (probeBatchUnreadableCount_ > 0) {
+        // Whether a heavy-looking clip is slow HERE is measured afterwards
+        // (servicePlayTests), and only then said.
+        const std::string say = std::to_string(probeBatchUnreadableCount_) +
                  (probeBatchUnreadableCount_ == 1 ? " file can't be read" : " files can't be read");
-        }
         triggerToast(say + " - CONVERT in inspector", ToastKind::Warning, kToastReadableMs);
       }
       probeBatchTotal_ = 0;   // nothing outstanding; the readout goes away
-      probeBatchPoorCount_ = 0;
       probeBatchUnreadableCount_ = 0;
-      probeBatchFirstPoor_.clear();
     }
   }
 
@@ -2232,7 +2294,7 @@
           continue;
         }
         PendingProbe pp;
-        pp.deckIndex = deckIndex;
+        pp.deckKey = project_.decks[deckIndex].runtimeKey;
         pp.path = cue.path;
         std::string probePathStr = mediaPath.string();
         pp.future = std::async(std::launch::async, [probePathStr]() {
@@ -2394,7 +2456,7 @@
                            ss.str(),
                            [this, draft, applyDraft](const std::string& value) {
                              try {
-                               double next = std::clamp(std::stod(trim(value)), 0.0, 3600.0);
+                               double next = std::clamp(deckboy::core::utils::finiteStod(trim(value)), 0.0, 3600.0);
                                if (std::fabs(draft->playlistDefaultStillDurationSeconds - next) > 0.001) {
                                  draft->playlistDefaultStillDurationSeconds = next;
                                  draft->changed = true;
@@ -2415,7 +2477,7 @@
                            ss.str(),
                            [this, draft, openStillStep](const std::string& value) {
                              try {
-                               double next = std::clamp(std::stod(trim(value)), 0.0, 10.0);
+                               double next = std::clamp(deckboy::core::utils::finiteStod(trim(value)), 0.0, 10.0);
                                if (std::fabs(draft->playlistDefaultCueFadeSeconds - next) > 0.001) {
                                  draft->playlistDefaultCueFadeSeconds = next;
                                  draft->changed = true;
@@ -2444,7 +2506,7 @@
                                valid = true;
                              } else {
                                try {
-                                 parsed = std::max(0.0, std::stod(token));
+                                 parsed = std::max(0.0, deckboy::core::utils::finiteStod(token));
                                  valid = true;
                                } catch (...) {
                                  triggerToast("playlist start: invalid");
@@ -2468,7 +2530,7 @@
                            playlistTimebaseLabel(draft->playlistTimebaseFps),
                            [this, draft, openStartStep](const std::string& value) {
                              try {
-                               double next = normalizePlaylistTimebaseFps(std::stod(trim(value)));
+                               double next = normalizePlaylistTimebaseFps(deckboy::core::utils::finiteStod(trim(value)));
                                if (std::fabs(draft->playlistTimebaseFps - next) > 0.001) {
                                  draft->playlistTimebaseFps = next;
                                  draft->changed = true;
@@ -3109,6 +3171,12 @@
         deckboy::platform::video::SpoutInput::available(nullptr)) {
       probePlan.supported = true;
     }
+#if defined(DECKBOY_HAS_SYPHON_INPUT)
+    // And SYPHON on the Mac, received the same way (MediaEngine, SyphonInput).
+    if (kind == CueKind::Syphon && deckboy::platform::video::SyphonInput::available(nullptr)) {
+      probePlan.supported = true;
+    }
+#endif
     if (!probePlan.supported) {
       triggerToast(std::string("source cue added, but it will show a "
                                "placeholder: ") +
@@ -4800,7 +4868,7 @@
     openInlineTextEditor("cue.wait", "Wait", "seconds to wait, keeping the picture, before the next cue",
                          "5", [this, deckIndex, at](const std::string& value) {
       char* end = nullptr;
-      const double seconds = std::strtod(trim(value).c_str(), &end);
+      const double seconds = deckboy::core::utils::finiteStrtod(trim(value).c_str(), &end);
       // Any length a post-wait can be: no ceiling, as for every other continue.
       if (!end || *end != '\0' || !(seconds > 0.0) || !std::isfinite(seconds)) {
         triggerToast("wait: a number of seconds, more than 0", ToastKind::Warning, kToastReadableMs);
@@ -5423,6 +5491,7 @@
 #include "app_cue_import.ipp"
 
 #include "app_media_convert.ipp"
+#include "app_encoder_page.ipp"
 
   void toggleOutputFullscreen() {
     if (project_.focusedOutputIndex >= 0 &&
@@ -6687,6 +6756,20 @@
     return measuredWidthIn(font, shownText(text));
   }
 
+  // `shown` (already in the operator's language) on one line, or on two when
+  // one is too short, parted between words. What still does not fit is cut by
+  // the drawing, on the second line.
+  std::vector<std::string> onTwoLines(TTF_Font* font, const std::string& shown, int width) const {
+    if (measuredWidthIn(font, shown) <= width) return {shown};
+    std::size_t cut = std::string::npos;
+    for (std::size_t at = shown.find(' '); at != std::string::npos; at = shown.find(' ', at + 1)) {
+      if (measuredWidthIn(font, shown.substr(0, at)) > width) break;
+      cut = at;
+    }
+    if (cut == std::string::npos || cut == 0) return {shown};
+    return {shown.substr(0, cut), shown.substr(cut + 1)};
+  }
+
   // `localise` false draws the text as it is: for what is the SHOW's rather
   // than the desk's -- a presenter's notes, the prompter's script -- which no
   // catalogue may reword and no cypher may scramble on the screen somebody
@@ -6720,7 +6803,7 @@
     // to be told each time that it was already short enough.
     std::string clipped = (measuredWidthIn(font, text) <= safe.w)
                             ? text
-                            : ellipsizeToPixelWidth(font, text, safe.w);
+                            : cutToPixelWidth(font, text, safe.w);
     // NEVER NOTHING. An empty ellipsis means the measuring went wrong, not that
     // the label has no room: draw it whole and let the clip trim it. Issue #7
     // is a machine where every label vanished while every image drew.
@@ -6741,8 +6824,12 @@
     if (hadClip) {
       SDL_GetRenderClipRect(renderer, &previousClip);
     }
-    int clipTop = std::min(rect.y, textY);
-    int clipBottom = std::max(rect.y + rect.h, textY + textH);
+    // A font's own height is not always all of its letters: Liberation Sans'
+    // g and y hang a pixel below it, and stacked marks reach above. The clip is
+    // there for the WIDTH, so it leaves them room.
+    const int hang = std::max(2, textH / 6);
+    int clipTop = std::min(rect.y, textY - hang);
+    int clipBottom = std::max(rect.y + rect.h, textY + textH + hang);
     SDL_Rect textClip { rect.x, clipTop, rect.w, std::max(0, clipBottom - clipTop) };
     if (hadClip) {
       SDL_Rect intersect {};
@@ -6790,7 +6877,7 @@
     // to be told each time that it was already short enough.
     std::string clipped = (measuredWidthIn(font, text) <= safe.w)
                             ? text
-                            : ellipsizeToPixelWidth(font, text, safe.w);
+                            : cutToPixelWidth(font, text, safe.w);
     // NEVER NOTHING. An empty ellipsis means the measuring went wrong, not that
     // the label has no room: draw it whole and let the clip trim it. Issue #7
     // is a machine where every label vanished while every image drew.
@@ -6812,8 +6899,9 @@
     if (hadClip) {
       SDL_GetRenderClipRect(renderer, &previousClip);
     }
-    int clipTop = std::min(rect.y, textY);
-    int clipBottom = std::max(rect.y + rect.h, textY + textH);
+    const int hang = std::max(2, textH / 6);
+    int clipTop = std::min(rect.y, textY - hang);
+    int clipBottom = std::max(rect.y + rect.h, textY + textH + hang);
     SDL_Rect textClip { rect.x, clipTop, rect.w, std::max(0, clipBottom - clipTop) };
     if (hadClip) {
       SDL_Rect intersect {};

@@ -610,6 +610,7 @@ add_executable(deckboy-native
   native/core/subprocess.cpp
   native/core/media_probe.cpp
   native/core/watch_folder.cpp
+  native/core/media_encode_run.cpp
   native/core/bidi.cpp
   native/core/scopes.cpp
   native/engine/media_engine.cpp
@@ -638,6 +639,8 @@ add_executable(deckboy-native
   # small frozen format and a per-platform dep is exactly what kept this CI
   # red for months.
   native/engine/hap_decoder.cpp
+  native/engine/scratch_deck.cpp
+  native/engine/record_input.cpp
   # Always compiled: the recording readback is a RENDERER concern, and
   # living in libav_decoder.cpp meant a build with in-process decode off
   # did not have it at all.
@@ -972,7 +975,7 @@ endif()
 
 if(DECKBOY_INPROC_DECODE_ACTIVE)
   target_sources(deckboy-native PRIVATE native/engine/libav_decoder.cpp native/engine/direction_remux.cpp
-                 native/engine/direction_inproc.cpp)
+                 native/engine/direction_inproc.cpp native/engine/scratch_copy.cpp)
   target_include_directories(deckboy-native PRIVATE ${DECKBOY_AVCODEC_INCLUDE_DIR})
   target_link_libraries(deckboy-native PRIVATE
     ${DECKBOY_AVCODEC_LIBRARY}
@@ -1032,6 +1035,52 @@ if(ENABLE_SIPHON AND APPLE)
     PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
   deckboy_target_link_frameworks(deckboy-native Syphon Metal Foundation)
   target_compile_definitions(deckboy-native PRIVATE DECKBOY_HAS_SIPHON=1)
+endif()
+
+# SYPHON INPUT (macOS): a Syphon/Spout source cue receives a Syphon server, the
+# way Spout receive works on Windows. Syphon's CLIENT side is built here from
+# its own sources (Syphon-Framework, BSD 3-clause, fetched at a pinned commit:
+# tags stop at 5, from 2019, before SyphonClientBase existed), so a plain macOS
+# build and CI compile it with no framework installed. Only the eleven files
+# the client needs: the client base, its connection manager, the server
+# directory and the CFMessagePort messaging -- no OpenGL, Metal or image
+# classes. Written for ARC; every Objective-C file gets Syphon's own prefix
+# header (Cocoa and SYPHONLOG). With ENABLE_SIPHON the installed framework is
+# used instead, so no class is defined twice in one process.
+option(DECKBOY_SYPHON_INPUT "Receive Syphon servers as a source on macOS" ON)
+if(APPLE AND DECKBOY_SYPHON_INPUT)
+  target_sources(deckboy-native PRIVATE native/platform/syphon_input.mm)
+  set_source_files_properties(native/platform/syphon_input.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
+  target_compile_definitions(deckboy-native PRIVATE DECKBOY_HAS_SYPHON_INPUT=1)
+  if(ENABLE_SIPHON)
+    target_compile_definitions(deckboy-native PRIVATE DECKBOY_SYPHON_FRAMEWORK=1)
+  else()
+    include(FetchContent)
+    FetchContent_Declare(syphon_framework
+      GIT_REPOSITORY https://github.com/Syphon/Syphon-Framework.git
+      GIT_TAG f13dd7e56f01ab324f136d8832c2eb8e3d049880)
+    FetchContent_MakeAvailable(syphon_framework)   # no CMakeLists of its own: only fetched
+    set(_syphon_dir "${syphon_framework_SOURCE_DIR}")
+    set(_syphon_objc
+      SyphonClientBase.m SyphonClientConnectionManager.m SyphonServerDirectory.m SyphonPrivate.m
+      SyphonMessaging.m SyphonMessageReceiver.m SyphonMessageSender.m SyphonCFMessageReceiver.m
+      SyphonCFMessageSender.m SyphonMessageQueue.m)
+    set(_syphon_sources "${_syphon_dir}/SyphonDispatch.c")
+    foreach(_f IN LISTS _syphon_objc)
+      list(APPEND _syphon_sources "${_syphon_dir}/${_f}")
+      set_source_files_properties("${_syphon_dir}/${_f}" PROPERTIES
+        COMPILE_OPTIONS "-fobjc-arc;-include;${_syphon_dir}/Syphon_Prefix.pch")
+    endforeach()
+    add_library(deckboy_syphon_client STATIC ${_syphon_sources})
+    target_include_directories(deckboy_syphon_client PUBLIC "${_syphon_dir}")
+    target_compile_definitions(deckboy_syphon_client PRIVATE SYPHON_CORE_SHARE)
+    # Its own code, not Deckboy's: the deprecated OSAtomic queue and the like
+    # are Syphon's to change.
+    target_compile_options(deckboy_syphon_client PRIVATE -w)
+    target_link_libraries(deckboy-native PRIVATE deckboy_syphon_client)
+    target_compile_definitions(deckboy-native PRIVATE DECKBOY_SYPHON_SOURCES=1)
+  endif()
+  deckboy_target_link_frameworks(deckboy-native Cocoa IOSurface Foundation)
 endif()
 
 if(ENABLE_SPOUT AND WIN32)
@@ -1267,6 +1316,45 @@ else()
   message(STATUS "ISF shaders: off (DECKBOY_ISF=OFF)")
 endif()
 
+# HTTPS for the Web Monitor and the phone remote (core/web_tls.cpp): Mbed TLS,
+# fetched at a pinned release and checked against its hash, with only its
+# libraries built. Mbed TLS is Apache-2.0 (or GPL-2.0-or-later), compatible
+# with GPL-3.0. TLS 1.2 only: cmake/mbedtls_deckboy_config.h says why. With
+# DECKBOY_HTTPS=OFF the pages are served over HTTP alone and Settings says so.
+option(DECKBOY_HTTPS "Serve the Web Monitor and phone remote over HTTPS too (Mbed TLS, fetched)" ON)
+target_sources(deckboy-native PRIVATE native/core/web_tls.cpp)
+if(DECKBOY_HTTPS)
+  include(FetchContent)
+  set(FETCHCONTENT_QUIET ON)
+  set(ENABLE_PROGRAMS OFF CACHE BOOL "" FORCE)
+  set(ENABLE_TESTING OFF CACHE BOOL "" FORCE)
+  set(MBEDTLS_FATAL_WARNINGS OFF CACHE BOOL "" FORCE)
+  set(USE_SHARED_MBEDTLS_LIBRARY OFF CACHE BOOL "" FORCE)
+  set(USE_STATIC_MBEDTLS_LIBRARY ON CACHE BOOL "" FORCE)
+  set(DISABLE_PACKAGE_CONFIG_AND_INSTALL ON CACHE BOOL "" FORCE)
+  set(MBEDTLS_USER_CONFIG_FILE "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mbedtls_deckboy_config.h" CACHE FILEPATH "" FORCE)
+  # tools/flatpak's manifest carries this at the same release, because a
+  # Flatpak build has no network. Change both places together.
+  FetchContent_Declare(mbedtls
+    URL https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-3.6.5/mbedtls-3.6.5.tar.bz2
+    URL_HASH SHA256=4a11f1777bb95bf4ad96721cac945a26e04bf19f57d905f241fe77ebeddf46d8
+    DOWNLOAD_EXTRACT_TIMESTAMP ON)
+  FetchContent_MakeAvailable(mbedtls)
+  foreach(_tls_target mbedtls mbedx509 mbedcrypto everest p256m)
+    if(TARGET ${_tls_target})
+      if(MSVC)
+        target_compile_options(${_tls_target} PRIVATE /w)
+      else()
+        target_compile_options(${_tls_target} PRIVATE -w)
+      endif()
+    endif()
+  endforeach()
+  target_link_libraries(deckboy-native PRIVATE mbedtls mbedx509 mbedcrypto)
+  target_compile_definitions(deckboy-native PRIVATE DECKBOY_HTTPS=1)
+else()
+  message(STATUS "HTTPS: off (DECKBOY_HTTPS=OFF)")
+endif()
+
 # (A companion executable that used to be built here was retired in v0.81.5.)
 
 if(UNIX AND NOT APPLE)
@@ -1445,6 +1533,16 @@ if(BUILD_TESTING)
     target_compile_options(deckboy-scopes-check PRIVATE -Wall -Wextra -Wshadow -Werror)
   endif()
   add_test(NAME scopes COMMAND deckboy-scopes-check)
+  # An HDR picture made SDR on the processor: the fast way against the reference.
+  add_executable(deckboy-hdr-convert-check tools/hdr_convert_check.cpp)
+  target_include_directories(deckboy-hdr-convert-check PRIVATE native)
+  target_link_libraries(deckboy-hdr-convert-check PRIVATE Threads::Threads)
+  if(MSVC)
+    target_compile_options(deckboy-hdr-convert-check PRIVATE /W4 /WX)
+  else()
+    target_compile_options(deckboy-hdr-convert-check PRIVATE -Wall -Wextra -Wshadow -Werror)
+  endif()
+  add_test(NAME hdr_convert COMMAND deckboy-hdr-convert-check)
   # The mask raster against geometry: areas, edges, order, the save format.
   add_executable(deckboy-masks-check tools/masks_check.cpp)
   target_include_directories(deckboy-masks-check PRIVATE native)
@@ -1455,6 +1553,15 @@ if(BUILD_TESTING)
     target_compile_options(deckboy-masks-check PRIVATE -Wall -Wextra -Wshadow -Werror)
   endif()
   add_test(NAME masks COMMAND deckboy-masks-check)
+  # Object audio: the gains a sound gets from each speaker (core/object_audio.hpp).
+  add_executable(deckboy-object-audio-check tools/object_audio_check.cpp)
+  target_include_directories(deckboy-object-audio-check PRIVATE native)
+  if(MSVC)
+    target_compile_options(deckboy-object-audio-check PRIVATE /W4 /WX)
+  else()
+    target_compile_options(deckboy-object-audio-check PRIVATE -Wall -Wextra -Wshadow -Werror)
+  endif()
+  add_test(NAME object-audio COMMAND deckboy-object-audio-check)
   # Neon Drift: over its whole world, nothing clips (engine/neon_drift.hpp).
   add_executable(deckboy-neon-drift-check tools/neon_drift_check.cpp)
   target_include_directories(deckboy-neon-drift-check PRIVATE native)
@@ -1485,6 +1592,30 @@ if(BUILD_TESTING)
     target_compile_options(deckboy-motion-check PRIVATE -Wall -Wextra -Wshadow -Werror)
   endif()
   add_test(NAME motion COMMAND deckboy-motion-check)
+  # The AI upscale job's plan: sizes, models and refusals (core/upscale_job.hpp).
+  add_executable(deckboy-upscale-check tools/upscale_check.cpp)
+  target_include_directories(deckboy-upscale-check PRIVATE native)
+  if(MSVC)
+    target_compile_options(deckboy-upscale-check PRIVATE /W4 /WX)
+  else()
+    target_compile_options(deckboy-upscale-check PRIVATE -Wall -Wextra -Wshadow -Werror)
+  endif()
+  add_test(NAME upscale COMMAND deckboy-upscale-check)
+  # The encoder's decisions: what a clip becomes, the check on a finished copy,
+  # the reasons it gives (core/media_encode.hpp).
+  add_executable(deckboy-media-encode-check tools/media_encode_check.cpp)
+  target_include_directories(deckboy-media-encode-check PRIVATE native)
+  if(MSVC)
+    target_compile_options(deckboy-media-encode-check PRIVATE /W4 /WX)
+    # core/mounts.hpp reads one environment variable.
+    target_compile_definitions(deckboy-media-encode-check PRIVATE _CRT_SECURE_NO_WARNINGS)
+  else()
+    target_compile_options(deckboy-media-encode-check PRIVATE -Wall -Wextra -Wshadow -Werror)
+    # core/file_look.hpp asks the drives on threads of its own.
+    find_package(Threads REQUIRED)
+    target_link_libraries(deckboy-media-encode-check PRIVATE Threads::Threads)
+  endif()
+  add_test(NAME media_encode COMMAND deckboy-media-encode-check)
   # The theme creatures: flocks, the pointer, the cat and the mouse, in fake time.
   add_executable(deckboy-creatures-check tools/creatures_check.cpp)
   target_include_directories(deckboy-creatures-check PRIVATE native)
@@ -1573,6 +1704,24 @@ if(BUILD_TESTING)
     target_compile_options(deckboy-bugswat-check PRIVATE -Wall -Wextra -Wshadow -Werror)
   endif()
   add_test(NAME bugswat COMMAND deckboy-bugswat-check)
+  # A deck as a record: the platter under a motor and a hand, and its sound.
+  add_executable(deckboy-vinyl-check tools/vinyl_check.cpp)
+  target_include_directories(deckboy-vinyl-check PRIVATE native)
+  if(MSVC)
+    target_compile_options(deckboy-vinyl-check PRIVATE /W4 /WX)
+  else()
+    target_compile_options(deckboy-vinyl-check PRIVATE -Wall -Wextra -Wshadow -Werror)
+  endif()
+  add_test(NAME vinyl COMMAND deckboy-vinyl-check)
+  # A control record read from a simulated pickup: followed, held, lifted.
+  add_executable(deckboy-control-record-check tools/control_record_check.cpp)
+  target_include_directories(deckboy-control-record-check PRIVATE native)
+  if(MSVC)
+    target_compile_options(deckboy-control-record-check PRIVATE /W4 /WX)
+  else()
+    target_compile_options(deckboy-control-record-check PRIVATE -O2 -Wall -Wextra -Wshadow -Werror)
+  endif()
+  add_test(NAME control-record COMMAND deckboy-control-record-check)
   set_tests_properties(scopes PROPERTIES TIMEOUT 30)
   # The GPU analyser against the CPU one, bin for bin, on a real renderer.
   # Needs a GPU (or WARP) and a window, so CI runs it as a step, not a CTest.
@@ -1620,6 +1769,15 @@ if(BUILD_TESTING)
   endif()
   add_test(NAME mini-phone COMMAND deckboy-mini-phone-check "${CMAKE_CURRENT_BINARY_DIR}/mini-phone-state")
   set_tests_properties(mini-phone PROPERTIES TIMEOUT 15)
+  # The folder listing the desk's media browser and Mini's share
+  # (native/core/media_browser.hpp), on a real folder made for the run.
+  add_executable(deckboy-media-browser-check tools/media_browser_check.cpp)
+  target_include_directories(deckboy-media-browser-check PRIVATE native)
+  if(WIN32)
+    target_compile_definitions(deckboy-media-browser-check PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+  endif()
+  add_test(NAME media-browser COMMAND deckboy-media-browser-check "${CMAKE_CURRENT_BINARY_DIR}/media-browser-state")
+  set_tests_properties(media-browser PROPERTIES TIMEOUT 15)
   # The desk's SYNC line as Mini and Pocket read it (native/core/follow_sync.hpp).
   add_executable(deckboy-follow-sync-check tools/follow_sync_check.cpp)
   target_include_directories(deckboy-follow-sync-check PRIVATE native)
@@ -1640,8 +1798,83 @@ if(BUILD_TESTING)
       target_compile_options(deckboy-music-tracker-check PRIVATE -Wno-restrict)
     endif()
   endif()
-  add_test(NAME music-tracker COMMAND deckboy-music-tracker-check ${CMAKE_SOURCE_DIR}/data/demos/tracker-demo.poop)
+  add_test(NAME music-tracker COMMAND deckboy-music-tracker-check ${CMAKE_SOURCE_DIR}/data/demos/tracker-demo.poop
+           ${CMAKE_SOURCE_DIR}/data/demos/tracker-collage.poop)
   set_tests_properties(music-tracker PROPERTIES TIMEOUT 60)
+  # The clip editor's sums: the notes found in a take, a stretch for each,
+  # and how loud each one is to the ear (native/core/music_clip.hpp).
+  add_executable(deckboy-music-clip-check tools/music_clip_check.cpp)
+  target_include_directories(deckboy-music-clip-check PRIVATE native)
+  if(MSVC)
+    target_compile_options(deckboy-music-clip-check PRIVATE /W3 /EHsc /utf-8)
+  else()
+    target_compile_options(deckboy-music-clip-check PRIVATE -Wall -Wextra -Wshadow -Werror)
+    if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 13)
+      target_compile_options(deckboy-music-clip-check PRIVATE -Wno-restrict)
+    endif()
+  endif()
+  add_test(NAME music-clip COMMAND deckboy-music-clip-check)
+  set_tests_properties(music-clip PROPERTIES TIMEOUT 60)
+  # Two VST3s of Deckboy's own whose every sample is known (tools/test_vst3),
+  # so hosting is checked on a runner with no plugins. Laid out as each platform
+  # lays a VST3 out: a bare module on Windows, a bundle elsewhere. Point
+  # DECKBOY_VST3_PATH at <build>/test-vst3 to use them. Never packaged.
+  if(VST3_INCLUDE_DIR)
+    foreach(_vst3_kind IN ITEMS 0 1)
+      if(_vst3_kind EQUAL 0)
+        set(_vst3_name "DeckboyTestDelay")
+      else()
+        set(_vst3_name "DeckboyTestSynth")
+      endif()
+      add_library(${_vst3_name} MODULE tools/test_vst3/test_plugin.cpp)
+      target_include_directories(${_vst3_name} SYSTEM PRIVATE ${VST3_INCLUDE_DIR})
+      target_compile_definitions(${_vst3_name} PRIVATE DECKBOY_TEST_VST3_SYNTH=${_vst3_kind})
+      if(WIN32)
+        set(_vst3_dir "${CMAKE_CURRENT_BINARY_DIR}/test-vst3")
+        set(_vst3_suffix ".vst3")
+        target_compile_definitions(${_vst3_name} PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+      elseif(APPLE)
+        set(_vst3_dir "${CMAKE_CURRENT_BINARY_DIR}/test-vst3/${_vst3_name}.vst3/Contents/MacOS")
+        set(_vst3_suffix "")
+      else()
+        set(_vst3_arch "x86_64-linux")
+        if(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64")
+          set(_vst3_arch "aarch64-linux")
+        endif()
+        set(_vst3_dir "${CMAKE_CURRENT_BINARY_DIR}/test-vst3/${_vst3_name}.vst3/Contents/${_vst3_arch}")
+        set(_vst3_suffix ".so")
+      endif()
+      set_target_properties(${_vst3_name} PROPERTIES
+        PREFIX "" SUFFIX "${_vst3_suffix}" CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON
+        # The generator expression keeps Visual Studio from adding /Release.
+        LIBRARY_OUTPUT_DIRECTORY "$<1:${_vst3_dir}>")
+    endforeach()
+  endif()
+  # What a tracker channel goes through on its way out: effects, sends, the
+  # master, and a VST3 that is late, slow, missing or crashes
+  # (native/core/music_mixer.hpp, native/platform/music_rack.hpp).
+  add_executable(deckboy-music-mixer-check tools/music_mixer_check.cpp native/platform/audio_plugin.cpp)
+  target_include_directories(deckboy-music-mixer-check PRIVATE native)
+  if(MSVC)
+    target_compile_options(deckboy-music-mixer-check PRIVATE /W3 /EHsc /utf-8)
+  endif()
+  if(WIN32)
+    target_compile_definitions(deckboy-music-mixer-check PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+    target_link_libraries(deckboy-music-mixer-check PRIVATE shell32 ole32)
+  elseif(APPLE)
+    target_link_libraries(deckboy-music-mixer-check PRIVATE "-framework CoreFoundation")
+  else()
+    target_link_libraries(deckboy-music-mixer-check PRIVATE ${CMAKE_DL_LIBS})
+  endif()
+  if(VST3_INCLUDE_DIR)
+    target_include_directories(deckboy-music-mixer-check SYSTEM PRIVATE ${VST3_INCLUDE_DIR})
+    target_compile_definitions(deckboy-music-mixer-check PRIVATE DECKBOY_HAS_VST3=1)
+    add_dependencies(deckboy-music-mixer-check DeckboyTestDelay DeckboyTestSynth)
+    add_test(NAME music-mixer COMMAND deckboy-music-mixer-check ${CMAKE_CURRENT_BINARY_DIR}/test-vst3)
+  else()
+    add_test(NAME music-mixer COMMAND deckboy-music-mixer-check)
+  endif()
+  set_tests_properties(music-mixer PROPERTIES TIMEOUT 60)
   # Unicode's bidi conformance files against native/core/bidi.cpp. CI fetches
   # BidiTest.txt and BidiCharacterTest.txt for the Unicode version the tables
   # were generated from and runs this; see tools/bidi_check.cpp.
@@ -1699,6 +1932,42 @@ if(BUILD_TESTING)
 endif()
 
 if(BUILD_TESTING)
+  # The DJ decks' crossfader law and isolator EQ on sine waves: header-only.
+  add_executable(deckboy-dj-mix-check tools/dj_mix_check.cpp)
+  target_include_directories(deckboy-dj-mix-check PRIVATE native)
+  add_test(NAME dj-mix COMMAND deckboy-dj-mix-check)
+endif()
+
+if(BUILD_TESTING)
+  # The DJ decks' tempo finder on made-up tracks with known answers: header-only.
+  add_executable(deckboy-tempo-detect-check tools/tempo_detect_check.cpp)
+  target_include_directories(deckboy-tempo-detect-check PRIVATE native)
+  add_test(NAME tempo-detect COMMAND deckboy-tempo-detect-check)
+endif()
+
+if(BUILD_TESTING)
+  # A scoreboard feed's shapes (JSON, XML, CSV, lines) read into named fields,
+  # and {{...}} filled in a lower third's words: core/score_feed.hpp alone.
+  add_executable(deckboy-score-feed-check tools/score_feed_check.cpp)
+  target_include_directories(deckboy-score-feed-check PRIVATE native)
+  add_test(NAME score-feed COMMAND deckboy-score-feed-check)
+
+  if(DECKBOY_HTTPS)
+    # The desk's own certificate for HTTPS, and the relay (with --serve, which
+    # tools/check_https.py drives with Python's TLS client).
+    add_executable(deckboy-web-tls-check tools/web_tls_check.cpp native/core/web_tls.cpp)
+    target_include_directories(deckboy-web-tls-check PRIVATE native)
+    target_compile_definitions(deckboy-web-tls-check PRIVATE DECKBOY_HTTPS=1)
+    target_link_libraries(deckboy-web-tls-check PRIVATE mbedtls mbedx509 mbedcrypto)
+    if(WIN32)
+      target_link_libraries(deckboy-web-tls-check PRIVATE ws2_32)
+    else()
+      find_package(Threads REQUIRED)
+      target_link_libraries(deckboy-web-tls-check PRIVATE Threads::Threads)
+    endif()
+    add_test(NAME web-tls COMMAND deckboy-web-tls-check)
+  endif()
+
   # Domain-only parameter contract: no main.cpp, media engine or shader compiler.
   add_executable(deckboy-numeric-params-check tools/numeric_params_check.cpp native/core/utils.cpp)
   add_dependencies(deckboy-numeric-params-check deckboy_generate_version)
@@ -1735,4 +2004,27 @@ if(BUILD_TESTING AND DECKBOY_INPROC_DECODE_ACTIVE)
   if(MSVC)
     target_compile_options(deckboy-audio-decode-check PRIVATE /EHsc /utf-8)
   endif()
+  # The scratch copy and the deck that plays it, on a clip it makes itself.
+  add_executable(deckboy-scratch-deck-check tools/scratch_deck_check.cpp
+    native/engine/scratch_deck.cpp native/engine/scratch_copy.cpp
+    native/engine/direction_inproc.cpp
+    native/engine/libav_decoder.cpp native/engine/hap_decoder.cpp)
+  target_include_directories(deckboy-scratch-deck-check PRIVATE native
+    "${CMAKE_CURRENT_BINARY_DIR}/generated" ${DECKBOY_AVCODEC_INCLUDE_DIR} ${DECKBOY_SDL_INCLUDE_DIRS})
+  target_compile_definitions(deckboy-scratch-deck-check PRIVATE DECKBOY_INPROC_DECODE=1)
+  add_dependencies(deckboy-scratch-deck-check deckboy_generate_version)
+  target_link_libraries(deckboy-scratch-deck-check PRIVATE
+    ${DECKBOY_SDL_TARGET} ${DECKBOY_SDL_LINK_LIBS}
+    ${DECKBOY_AVCODEC_LIBRARY} ${DECKBOY_AVFORMAT_LIBRARY} ${DECKBOY_AVUTIL_LIBRARY}
+    ${DECKBOY_AVFILTER_LIBRARY} ${DECKBOY_SWSCALE_LIBRARY} ${DECKBOY_SWRESAMPLE_LIBRARY})
+  if(WIN32)
+    target_compile_definitions(deckboy-scratch-deck-check PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN _CRT_SECURE_NO_WARNINGS)
+    target_link_libraries(deckboy-scratch-deck-check PRIVATE d3d11 dxgi)
+  elseif(APPLE)
+    target_link_libraries(deckboy-scratch-deck-check PRIVATE "-framework CoreVideo")
+  endif()
+  if(MSVC)
+    target_compile_options(deckboy-scratch-deck-check PRIVATE /EHsc /utf-8)
+  endif()
+  add_test(NAME scratch-deck COMMAND deckboy-scratch-deck-check "${CMAKE_CURRENT_BINARY_DIR}/scratch-deck-check")
 endif()

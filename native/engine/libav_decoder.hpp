@@ -117,6 +117,11 @@ struct VideoOpenParams {
   // valid reference are driver-dependent (may smear, may error, may reset),
   // and the error run would trip kMaxConsecutiveErrors and kill the decode.
   bool datamosh = false;
+  // Any frame at any moment (frameAt below), for a deck under a hand. Only
+  // for a file whose every frame stands alone. Decoded in software, with the
+  // threads inside one frame: frame threads hand a picture over several
+  // pictures late, which is no use to a hand.
+  bool randomAccess = false;
 };
 
 class VideoPipeline {
@@ -141,6 +146,11 @@ class VideoPipeline {
   // reopens instead.
   bool rewind();
 
+  // The frame on screen at `seconds`, wherever the last one was, with
+  // VideoOpenParams::randomAccess. False when it cannot be read; the pipeline
+  // stays usable for the next one.
+  bool frameAt(double seconds, DecodedFrame& out);
+
   bool zeroCopyActive() const;         // frames carry GPU payloads
   void* device() const;                // ID3D11Device* in use (null in CPU/sw mode)
   const char* hardwareDecodeName() const;   // "d3d11va" / "videotoolbox" / "vaapi" / "software"
@@ -154,6 +164,14 @@ class VideoPipeline {
   // not clean the picture until the next keyframe arrives, which is why the
   // app swaps clips instead of relying on this mid-cue.
   void setDatamosh(bool enabled);
+  // While true, an HDR (PQ/HLG) frame converted on the CPU also carries its
+  // linear-light copy (DecodedFrame::hdrLinear) for an HDR output. Any thread.
+  void setHdrLinear(bool enabled);
+  // While true, every second HDR frame is let go before it is brought off the
+  // card and converted: for a 60 fps clip this computer cannot convert whole.
+  // Any thread. convertsHdr() says whether there is anything to save.
+  void setHalfRate(bool enabled);
+  bool convertsHdr() const;
 
   void close();
 
@@ -182,6 +200,12 @@ struct HapProbeResult {
   // reference decoder. Empty unless the caller asked for it.
   std::vector<std::uint8_t> rgbaFirstFrame;
 };
+
+// A file's HDR transfer, read from its header: 1 PQ (HDR10), 2 HLG, 0 SDR or
+// unknown. For a file the desk decodes through the ffmpeg program (a rotated
+// phone clip), which otherwise hands over 8-bit with the curve still in it.
+// `tenBit420` says whether its picture is 4:2:0 at 10 bits, what a phone makes.
+int fileHdrTransfer(const std::string& path, bool* tenBit420 = nullptr);
 
 // Open `path`, confirm the video stream is HAP, and decode every frame to
 // blocks via the vendored decoder. Used by --hap-probe and the smoke suite to
@@ -217,8 +241,8 @@ struct AudioOpenParams {
   // which is the one fault in this file that would be obvious instantly.
   int sampleRate = 48000;
   int audioTrack = 0;                  // the Nth sound track in the file (0 = first)
-  bool allMonoTracks = false;          // interleave all mono streams, at most eight
-  bool preserveChannels = false;       // keep the selected stream, at most eight
+  bool allMonoTracks = false;          // interleave all mono streams, at most kMaxCueAudioSources
+  bool preserveChannels = false;       // keep the selected stream, at most kMaxCueAudioSources
 };
 
 class AudioPipeline {
