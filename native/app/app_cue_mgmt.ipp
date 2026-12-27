@@ -212,9 +212,9 @@
     if (!cue) return false;
     const auto streams = deckboy::core::media::probeAudioStreams(cue->path);
     if (!streams || streams->empty() || track < 0 || track >= static_cast<int>(streams->size())) return false;
-    if (mode == 1 && (streams->size() < 2 || streams->size() > 8 ||
+    if (mode == 1 && (streams->size() < 2 || streams->size() > static_cast<std::size_t>(kMaxCueAudioSources) ||
         !std::all_of(streams->begin(), streams->end(), [](const auto& stream) { return stream.channels == 1; }))) return false;
-    if (mode == 2 && ((*streams)[track].channels < 2 || (*streams)[track].channels > 8)) return false;
+    if (mode == 2 && ((*streams)[track].channels < 2 || (*streams)[track].channels > kMaxCueAudioSources)) return false;
     pushUndoSnapshot();
     cue->audioStreamChannels.clear();
     for (const auto& stream : *streams) cue->audioStreamChannels.push_back(stream.channels);
@@ -244,11 +244,11 @@
     const auto streams = deckboy::core::media::probeAudioStreams(cue->path);
     if (!streams || streams->empty()) return;
     const int count = static_cast<int>(streams->size());
-    const bool allMono = count >= 2 && count <= 8 && std::all_of(streams->begin(), streams->end(),
+    const bool allMono = count >= 2 && count <= kMaxCueAudioSources && std::all_of(streams->begin(), streams->end(),
       [](const auto& stream) { return stream.channels == 1; });
     const int track = std::clamp(cue->audioTrack, 0, count - 1);
     if (cue->audioChannelMode == 1) { selectAudioTrackMode(0, 0); return; }
-    if (cue->audioChannelMode == 0 && (*streams)[track].channels > 2 && (*streams)[track].channels <= 8) {
+    if (cue->audioChannelMode == 0 && (*streams)[track].channels > 2 && (*streams)[track].channels <= kMaxCueAudioSources) {
       selectAudioTrackMode(track, 2); return;
     }
     if (track == count - 1 && allMono) { selectAudioTrackMode(track, 1); return; }

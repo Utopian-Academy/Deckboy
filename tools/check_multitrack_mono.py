@@ -42,7 +42,9 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     decoder = args.decoder.resolve()
     results = []
-    for channels in (2, 4, 8):
+    # 12 and 24 have no named channel layout, so they take the other joining
+    # path (amerge); 24 is the most a cue brings in (kMaxCueAudioSources).
+    for channels in (2, 4, 8, 12, 24):
         for offset_short in (False, True):
             name = f'mono-{channels}' + ('-offset-short' if offset_short else '')
             path = args.out / (name + '.mov')
@@ -74,8 +76,10 @@ def main():
                 for ch in range(channels):
                     db = level(data, channels, ch, 400 + ch * 200, 0.8)
                     assert abs(db + 20) < 0.35, (name, seek, speed, ch, db)
-                    leak = max(level(data, channels, ch, 400 + other * 200, 0.8)
-                               for other in range(channels) if other != ch)
+                    # Every other track's tone, or on a wide file its four
+                    # nearest neighbours (the ones a misplaced lane would be).
+                    others = [o for o in range(channels) if o != ch and (channels <= 8 or abs(o - ch) <= 2)]
+                    leak = max(level(data, channels, ch, 400 + other * 200, 0.8) for other in others)
                     assert leak < -65, (name, ch, leak)
                     levels.append(round(db, 4))
                     leaks.append(round(leak, 4))
@@ -104,6 +108,18 @@ def main():
             for ch in range(8):
                 assert abs(level(data, 8, ch, 400 + 200*ch, 0.8) + 20) < .05
         results.append(dict(fixture='single-8ch', mode=mode, **stats))
+    # And one 24-channel stream (no named layout) kept whole.
+    path = args.out / 'single-24ch.mov'
+    signal = '|'.join(f'0.1*sin(2*PI*{400+200*i}*t)' for i in range(24))
+    run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i',
+         f'aevalsrc={signal}:s=48000:d=4:c=24c', '-c:a', 'pcm_s16le', path])
+    raw = args.out / 'single-24-keep.raw'
+    stats = json.loads(run([decoder, path, raw, 'keep', 0, 1, 0]))
+    assert stats['channels'] == 24, stats
+    data = read_pcm(raw)
+    for ch in range(24):
+        assert abs(level(data, 24, ch, 400 + 200*ch, 0.8) + 20) < .05, (ch, level(data, 24, ch, 400 + 200*ch, 0.8))
+    results.append(dict(fixture='single-24ch', mode='keep', **stats))
     (args.out / 'results.json').write_text(json.dumps(results, indent=2), encoding='utf-8')
     print(f'PASS: {len(results)} silent decoder runs; results: {args.out / "results.json"}')
 

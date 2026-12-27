@@ -5855,7 +5855,7 @@ Keep source channels ({1})	Зберегти канали джерела ({1})
 All mono tracks ({1} channels)	Усі доріжки моно (каналів: {1})
 MATRIX SET: source channel is out of range	MATRIX SET: канал джерела поза діапазоном
 AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: недоступна доріжка або режим каналів
-MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: очікується <source 1-8> <dest> <0-100>
+MATRIX SET: expected <source 1-24> <dest> <0-100>	MATRIX SET: очікується <source 1-24> <dest> <0-100>
 Choose a sound track, all mono tracks, or the selected track's source channels	Виберіть звукову доріжку, усі доріжки моно або канали джерела вибраної доріжки
 Click to open the matrix, starting from exactly this routing	Клацніть, щоб відкрити матрицю, починаючи прямо з цієї маршрутизації
 PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: керування з телефона вимкнено

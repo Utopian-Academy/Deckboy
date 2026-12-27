@@ -217,8 +217,8 @@ struct AudioOpenParams {
   // which is the one fault in this file that would be obvious instantly.
   int sampleRate = 48000;
   int audioTrack = 0;                  // the Nth sound track in the file (0 = first)
-  bool allMonoTracks = false;          // interleave all mono streams, at most eight
-  bool preserveChannels = false;       // keep the selected stream, at most eight
+  bool allMonoTracks = false;          // interleave all mono streams, at most kMaxCueAudioSources
+  bool preserveChannels = false;       // keep the selected stream, at most kMaxCueAudioSources
 };
 
 class AudioPipeline {

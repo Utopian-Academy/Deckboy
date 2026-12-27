@@ -905,7 +905,7 @@
   // How much of a cue's left and right reaches each channel of the deck's
   // audio device. QLab's signature audio feature, and the thing that makes a
   // 64-channel Dante or ASIO interface worth having.
-  static constexpr int kMatrixSources = 8;
+  static constexpr int kMatrixSources = kMaxCueAudioSources;
 
   // `output` names a named output (the playlist is in the patch), and `dest`
   // is then its channel, 0 or 1; empty is a channel of the deck's device.

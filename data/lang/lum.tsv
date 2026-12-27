@@ -5910,7 +5910,7 @@ Keep source channels ({1})	Guri munga kanaku ({1})
 All mono tracks ({1} channels)	Ala unasono ranaku ({1} kanaku)
 MATRIX SET: source channel is out of range	MATRIX SET: munga kana bra ran
 AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: rana o kana dopa vapono
-MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: peni <source 1-8> <dest> <0-100>
+MATRIX SET: expected <source 1-24> <dest> <0-100>	MATRIX SET: peni <source 1-24> <dest> <0-100>
 Choose a sound track, all mono tracks, or the selected track's source channels	Piki sona rana, ala unasono ranaku, o munga kanaku go rana piko
 Click to open the matrix, starting from exactly this routing	Bati fesi kanareta, tiri kae dor nakae
 PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: hupa telefona vap

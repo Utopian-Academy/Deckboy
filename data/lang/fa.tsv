@@ -5870,7 +5870,7 @@ Keep source channels ({1})	حفظ کانال‌های منبع ({1})
 All mono tracks ({1} channels)	همهٔ مسیرهای مونو ({1} کانال)
 MATRIX SET: source channel is out of range	MATRIX SET: کانال منبع خارج از بازه است
 AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: مسیر یا حالت کانال در دسترس نیست
-MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: قالب مورد انتظار: <source 1-8> <dest> <0-100>
+MATRIX SET: expected <source 1-24> <dest> <0-100>	MATRIX SET: قالب مورد انتظار: <source 1-24> <dest> <0-100>
 Choose a sound track, all mono tracks, or the selected track's source channels	یک مسیر صدا، همهٔ مسیرهای مونو یا کانال‌های منبع مسیر انتخاب‌شده را انتخاب کنید
 Click to open the matrix, starting from exactly this routing	برای باز کردن ماتریس کلیک کنید، با شروع مستقیم از همین مسیر
 PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: کنترل با تلفن خاموش است

@@ -5823,7 +5823,7 @@ Keep source channels ({1})	Quellkanäle behalten ({1})
 All mono tracks ({1} channels)	Alle Mono-Spuren ({1} Kanäle)
 MATRIX SET: source channel is out of range	MATRIX SET: Quellkanal außerhalb des Bereichs
 AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: Spur oder Kanalmodus nicht verfügbar
-MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: erwartet <source 1-8> <dest> <0-100>
+MATRIX SET: expected <source 1-24> <dest> <0-100>	MATRIX SET: erwartet <source 1-24> <dest> <0-100>
 Choose a sound track, all mono tracks, or the selected track's source channels	Eine Tonspur, alle Mono-Spuren oder die Quellkanäle der gewählten Spur wählen
 Click to open the matrix, starting from exactly this routing	Klicken öffnet die Matrix, genau aus diesem Routing
 PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: Telefonsteuerung ist aus

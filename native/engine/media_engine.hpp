@@ -407,7 +407,7 @@ class MediaEngine {
   // there a matrix at all" question is one more atomic so the common case
   // (no matrix, use the pair) costs a single load.
   static constexpr int kMaxAudioMatrixOuts = kMaxAudioOutputs;
-  static constexpr int kAudioMatrixSources = 8;
+  static constexpr int kAudioMatrixSources = kMaxCueAudioSources;
 
   // Install the extra destinations. UNDER THE AUDIO LOCK, like the primary:
   // the audio thread holds it for a whole write, so once this returns it can
@@ -2136,8 +2136,11 @@ class MediaEngine {
   // so a new cue never starts ducked by the previous one's transient.
   double limiterGain_ = 1.0;                 // current gain reduction, 1.0 = open
   deckboy::audiofx::TruePeak4x limiterTruePeak_;
-  std::array<deckboy::audiofx::TruePeak4x, 3> discreteTruePeak_;
-  std::array<deckboy::audiofx::AudioEffectState, 3> discreteEffectState_;
+  // One per source pair after the first, for a cue that brings in more than
+  // two channels (up to kMaxCueAudioSources: eleven more pairs).
+  static constexpr int kDiscretePairs = (kMaxCueAudioSources + 1) / 2 - 1;
+  std::array<deckboy::audiofx::TruePeak4x, kDiscretePairs> discreteTruePeak_;
+  std::array<deckboy::audiofx::AudioEffectState, kDiscretePairs> discreteEffectState_;
   std::vector<double> limiterScratch_;       // gained interleaved stereo, pre-quantise
   std::vector<double> limiterFramePeak_;     // max(|L|,|R|) per frame
   std::deque<std::size_t> limiterWindow_;    // monotonic deque → look-ahead window min
