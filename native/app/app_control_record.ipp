@@ -112,6 +112,12 @@
         if (device != 0 && side.input.open(device, recordWiring(side), [lead = side.lead](double seconds, double speed) { lead->moved(seconds, speed); }, &why)) {
           side.open = side.device;
           side.missing = false;
+          // A new stream starts its tone-window count at zero. Never compare
+          // its windows or tone with the previous input during SET UP.
+          if (side.settingUp) {
+            side.setUpWindows = side.input.reading().toneWindows + 1;
+            side.setUpTone = 0.0;
+          }
           showLog("TURNTABLE", "control record on " + side.device + ", " + std::to_string(side.input.channels()) + " channels at " +
                                  std::to_string(side.input.rate()));
         } else {
