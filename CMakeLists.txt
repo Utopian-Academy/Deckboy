@@ -1498,6 +1498,16 @@ if(DECKBOY_BUILD_POCKET)
 endif()
 
 include(CTest)
+# Separate optional game process, never allocated/launched by the Desk.
+# Opt-in builds share a one-time process gate; default builds unchanged.
+option(DECKBOY_ENABLE_PIXELLANDIA "Build the opt-in standalone Pixellandia experience" OFF)
+if(DECKBOY_ENABLE_PIXELLANDIA)
+  target_compile_definitions(deckboy-native PRIVATE DECKBOY_PIXELLANDIA_SESSION_GATE=1)
+  if(WIN32)
+    target_link_libraries(deckboy-native PRIVATE shell32)
+  endif()
+  add_subdirectory(native/pixellandia)
+endif()
 option(DECKBOY_SANITIZE_BROADCAST_CHECK "Instrument the transport regression target with ASan and UBSan" OFF)
 if(BUILD_TESTING)
   find_package(Threads REQUIRED)

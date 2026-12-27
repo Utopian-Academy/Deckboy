@@ -115,6 +115,9 @@ const bool paramsShaderLookupInstalled = [] {
 #include "core/palette.hpp"
 #include "core/expression_parser.hpp"
 #include "core/single_instance_guard.hpp"
+#ifdef DECKBOY_PIXELLANDIA_SESSION_GATE
+#include "pixellandia/session_gate.hpp"
+#endif
 #include "core/cue_helpers.hpp"
 #include "core/row_picture_visibility.hpp"
 #include "core/direction_bake.hpp"
@@ -13610,6 +13613,21 @@ int runDeckboyMain(int argc, char** argv) {
       return 0;
     }
   }
+
+#ifdef DECKBOY_PIXELLANDIA_SESSION_GATE
+  // One lifetime gate BEFORE any CLI mode that might instantiate App or open
+  // devices. Even --allow-multi-instance cannot bypass it. Pure help/version
+  // and the updater's test stand-in are not Desk sessions. No loop work.
+  deckboy::pixellandia::SessionGate pixellandiaDeskGate;
+  const bool pureVersion = args.size() == 1 && args[0] == "--version";
+  if (!pureVersion &&
+      pixellandiaDeskGate.acquire(deckboy::pixellandia::SessionMode::desk) !=
+      deckboy::pixellandia::GateResult::acquired) {
+    std::cerr << "Deckboy cannot start while Pixellandia owns the session, or its gate is unavailable: "
+              << pixellandiaDeskGate.reason() << '\n';
+    return 2;
+  }
+#endif
 
   // Global modifiers first, and removed from the line, so they may appear
   // before or after a mode flag and its operands.
