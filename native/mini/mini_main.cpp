@@ -32,6 +32,8 @@
 #include "core/types.hpp"
 #include "deckboy_version.hpp"
 #include "core/media_probe.hpp"
+#include "core/numeric_params.hpp"
+#include "core/pattern_helpers.hpp"
 #include "core/caption_formats.hpp"
 #include "core/paths.hpp"
 #include "core/subtitle_parser.hpp"
@@ -60,6 +62,9 @@
 #include <random>
 #include <chrono>
 #include <atomic>
+#include <condition_variable>
+#include <mutex>
+#include <thread>
 #include <cctype>
 #include <cmath>
 #include <csignal>
@@ -543,6 +548,7 @@ class Mini {
           std::chrono::duration_cast<std::chrono::nanoseconds>(
             std::chrono::steady_clock::now() - updateStarted).count());
       }
+      serviceAnimatedPattern();
       collectEmbeddedSubtitles();
       // A-B LOOP: at B, back to A. Checked before the end, so a B at the very
       // end of the clip still loops rather than advancing.
@@ -711,6 +717,7 @@ class Mini {
     // display run on a Pi 3 coincided with the Pi locking up, cause not yet known.
     engine_->setZeroCopyImport(zeroCopyRequested());
     engine_->setDrawsOwnTexture(true);   // Mini draws with render()
+    engine_->setAnimatedPatternTakesHeld(true);   // serviceAnimatedPattern builds them
     engine_->setVolume(static_cast<float>(opt_.volume) / 100.0f);
 
     listen_ = createBoundSocket(SOCK_STREAM, opt_.port, true, !opt_.remote);
@@ -741,6 +748,7 @@ class Mini {
     if (listen_ != kInvalidSocket) closeSocket(listen_);
     for (PhoneClient& c : phoneClients_) closeSocket(c.socket);
     if (phoneListen_ != kInvalidSocket) closeSocket(phoneListen_);
+    stopGenerator();
     engine_.reset();
     if (audio_) SDL_DestroyAudioStream(audio_);
     if (renderer_) SDL_DestroyRenderer(renderer_);
@@ -788,6 +796,97 @@ class Mini {
     engine_->loadCue(&cues_[index], autoplay, glideSeconds_,
                      glideSeconds_ > 0.0 ? TransitionStyle::Crossfade : TransitionStyle::Cut);
     hud_.log(say("take {1}/{2}  {3}", {std::to_string(index + 1), std::to_string(cues_.size()), cues_[index].name}));
+  }
+
+  // ── ANIMATED PATTERNS ──
+  //
+  // The engine draws a pattern once, at the take. Swirl, Neon Drift and every
+  // other animated pattern have to be built again for each frame by whoever
+  // shows them: the desk, PiP and Pocket did, Mini did not, so in Mini each
+  // one sat still for the length of its take (12-23, the TV Pi). They are
+  // built here on a worker, as Pocket builds them (pocket_main.cpp,
+  // builtOnWorker): on a Pi 3 a frame of Neon Drift on the CPU takes longer
+  // than a frame lasts, and on this thread that stopped the remote, the keys
+  // and QUIT with it. The loop only shows the newest finished frame and never
+  // waits for one; a pattern the machine cannot keep up with changes less
+  // often. A drawing and a still pattern with a moving number (a parameter
+  // LFO) keep the engine's own rebuild, which has their change detection.
+  static bool builtOnWorker(const Cue& c) { return MediaEngine::patternBuiltOnWorker(c); }
+
+  void serviceAnimatedPattern() {
+    const Cue* c = engine_->activeCue();
+    if (!c || c->kind != CueKind::Pattern || !engine_->hasPictureToShow()) return;
+    if (builtOnWorker(*c)) {
+      serviceGenerator(*c);
+    } else if (patternTypeIsAnimated(c->path) || deckboy::params::paramLfosOn(*c)) {
+      engine_->rebuildPatternFrame(*c, static_cast<double>(SDL_GetTicks()) / 1000.0);
+    }
+  }
+
+  void serviceGenerator(const Cue& c) {
+    if (!genThread_.joinable()) genThread_ = std::thread([this] { generatorLoop(); });
+    std::lock_guard<std::mutex> hold(genLock_);
+    if (c.id != genCueId_) {
+      // Another cue: a frame still being built for the last one is dropped.
+      genCueId_ = c.id;
+      ++genTake_;
+      genReady_ = false;
+    }
+    if (genReady_) {
+      engine_->showBuiltFrame(genOut_);   // genOut_ now holds the old buffer
+      genReady_ = false;
+      if (genSpare_.pixels.empty()) std::swap(genSpare_, genOut_);
+    }
+    if (!genBusy_) {
+      // The size the take drew it at: the output's own raster.
+      int w = 0, h = 0;
+      if (!SDL_GetCurrentRenderOutputSize(renderer_, &w, &h) || w < 2 || h < 2) {
+        w = kOutputWidth;
+        h = kOutputHeight;
+      }
+      genCue_ = c;
+      genTime_ = static_cast<double>(SDL_GetTicksNS()) / 1e9;
+      genW_ = w & ~1;
+      genH_ = h & ~1;
+      genHaveJob_ = true;
+      genBusy_ = true;
+      genCv_.notify_one();
+    }
+  }
+
+  void generatorLoop() {
+    for (;;) {
+      std::unique_lock<std::mutex> lk(genLock_);
+      genCv_.wait(lk, [this] { return genQuit_ || genHaveJob_; });
+      if (genQuit_) return;
+      const Cue cue = genCue_;
+      const double t = genTime_;
+      const int w = genW_, h = genH_;
+      const std::uint64_t take = genTake_;
+      genHaveJob_ = false;
+      DecodedFrame f = std::move(genSpare_);
+      genSpare_ = DecodedFrame {};
+      lk.unlock();
+
+      MediaEngine::buildPatternFrameInto(f, cue, t, w, h);
+
+      lk.lock();
+      if (take == genTake_ && !f.pixels.empty()) {
+        std::swap(genOut_, f);
+        genReady_ = true;
+      }
+      if (genSpare_.pixels.empty()) genSpare_ = std::move(f);
+      genBusy_ = false;
+    }
+  }
+
+  void stopGenerator() {
+    {
+      std::lock_guard<std::mutex> hold(genLock_);
+      genQuit_ = true;
+    }
+    genCv_.notify_all();
+    if (genThread_.joinable()) genThread_.join();
   }
 
   void stop() {
@@ -1309,6 +1408,7 @@ class Mini {
     engine_ = std::make_unique<MediaEngine>(renderer_, audio_);
     engine_->setZeroCopyImport(zeroCopyRequested());
     engine_->setDrawsOwnTexture(true);
+    engine_->setAnimatedPatternTakesHeld(true);
     applyVolume();
     if (active_ >= 0) {
       engine_->loadCue(&cues_[static_cast<std::size_t>(active_)], playing);
@@ -4099,6 +4199,17 @@ class Mini {
   SDL_Renderer* renderer_ = nullptr;
   SDL_AudioStream* audio_ = nullptr;
   std::unique_ptr<MediaEngine> engine_;
+  // the pattern worker (see serviceAnimatedPattern)
+  std::thread genThread_;
+  std::mutex genLock_;
+  std::condition_variable genCv_;
+  bool genQuit_ = false, genHaveJob_ = false, genBusy_ = false, genReady_ = false;
+  Cue genCue_;
+  std::string genCueId_;
+  double genTime_ = 0;
+  int genW_ = 0, genH_ = 0;
+  std::uint64_t genTake_ = 0;
+  DecodedFrame genOut_, genSpare_;
   SocketHandle listen_ = kInvalidSocket;
   std::vector<Client> clients_;
   // -- phone control (see "Phone control") --
