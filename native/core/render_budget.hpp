@@ -48,18 +48,34 @@ template<std::size_t Capacity = 120> class Window {
   void clear() { size_ = next_ = 0; }
   Distribution summarize() const {
     Distribution out;
-    out.samples = size_;
-    if (!size_) return out;
+    const std::size_t count = std::min(size_, Capacity);
+    out.samples = count;
+    if (!count) return out;
     auto copy = values_;
-    std::sort(copy.begin(), copy.begin() + static_cast<std::ptrdiff_t>(size_));
+    // Small fixed windows need no general-purpose sort machinery. Keep the
+    // bounded insertion sort local to these windows; large telemetry histories
+    // retain the standard library's O(n log n) sorting path.
+    if constexpr (Capacity <= 16) {
+      for (std::size_t i = 1; i < count; ++i) {
+        const double value = copy[i];
+        std::size_t j = i;
+        while (j > 0 && value < copy[j - 1]) {
+          copy[j] = copy[j - 1];
+          --j;
+        }
+        copy[j] = value;
+      }
+    } else {
+      std::sort(copy.begin(), copy.begin() + static_cast<std::ptrdiff_t>(count));
+    }
     auto at = [&](double q) {
-      const std::size_t rank = static_cast<std::size_t>(std::ceil(q * static_cast<double>(size_)));
+      const std::size_t rank = static_cast<std::size_t>(std::ceil(q * static_cast<double>(count)));
       return copy[std::max<std::size_t>(1, rank)-1];
     };
     out.p50Ms = at(0.50);
     out.p95Ms = at(0.95);
     out.p99Ms = at(0.99);
-    out.maxMs = copy[size_-1];
+    out.maxMs = copy[count-1];
     return out;
   }
  private:
