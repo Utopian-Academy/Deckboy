@@ -149,7 +149,9 @@ jobs:
       # years of round-trip smoke tests -- so only comparing the two orders
       # directly will find it.
       - name: The show writer and reader must agree on every column
-        run: python3 tools/audit_record_layout.py
+        run: |
+          python3 tools/audit_record_layout.py --self-test
+          python3 tools/audit_record_layout.py
 
       # The site names the version: a release must not leave it on the last one.
       - name: The site names this version
