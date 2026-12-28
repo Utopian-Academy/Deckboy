@@ -9665,6 +9665,7 @@ class Pocket {
   std::vector<std::string> carryQueue_, carryRefused_;   // cue ids whose file is still to fetch; ones the desk could not give
   int carryTotal_ = 0, carryMissing_ = 0;
   bool carryWantShow_ = false, fetchForCarry_ = false;
+  bool carrySavePending_ = false;           // complete local named show needs atomic persistence
   Uint64 carryRetryAt_ = 0;
   double driftFrames_ = 0.0;
   double seekLead_ = 0.0;   // seconds a seek takes to land; measured, then set
