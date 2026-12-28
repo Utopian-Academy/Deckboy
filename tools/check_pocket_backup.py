@@ -38,6 +38,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from example_show_runtime import Runtime  # noqa: E402
+from pocket_backup_test_platform import cue_links, own_links, frozen_process, kill_process  # noqa: E402
 
 fails = []
 
@@ -227,6 +228,7 @@ def main():
     home = work / "pocket"
     home.mkdir()
     pocket = None
+    offline = []
     db = Runtime(Path(args.exe).resolve(), work / "run", show, extra)
     db.__enter__()
     try:
@@ -260,10 +262,14 @@ def main():
              sorted(digest(p) for p in carried) == sorted(digest(p) for p in media))
         note("the copy is the phone's show", "Backup of" in st["show"].get("file", ""), st["show"])
         text = Path(st["show"]["file"]).read_text(errors="replace")
+        named_backup = Path(st["show"]["file"])
+        owned = own_links(text, home / "media" / "carried", media, ["red", "lime", "blue"])
+        # Preserve the original POSIX literal check as well; Windows has
+        # serialized escaped backslashes and native case/separator semantics.
         note("the copy names the phone's files, not the desk's",
-             str(home / "media" / "carried") in text and all(str(p) not in text for p in media))
-        linked = {parts[3]: Path(parts[2]) for line in text.splitlines()
-                  if line.startswith("cue\t") and len(parts := line.split("\t")) > 3}
+             owned and (os.name == "nt" or
+                        (str(home / "media" / "carried") in text and all(str(p) not in text for p in media))))
+        linked = dict(cue_links(text))
         note("the saved cue links point to their own exact media",
              all(name in linked and linked[name].is_file() and digest(linked[name]) == digest(original)
                  for name, original in zip(("red", "lime", "blue"), media)), linked)
@@ -305,6 +311,20 @@ def main():
              (st["deck"].get("status"), held, st["deck"].get("pos")))
         names = re.findall(r'CUE \d+ kind=\S+ end=\S+ name="([^"]*)"', pocket.send("STATUS"))
         note("the new copy has the edit", names == ["red", "Lime opener", "blue"], names)
+        edited_text = named_backup.read_text(errors="replace")
+        edited_links = cue_links(edited_text)
+        note("edited named backup holds ONLY copied local files and the edit",
+             own_links(edited_text, home / "media" / "carried", media, names)
+             and all(digest(local) == digest(original) for (_, local), original in zip(edited_links, media)),
+             edited_links)
+        rollback = Path(str(named_backup) + ".bak")
+        rollback_text = rollback.read_text(errors="replace") if rollback.is_file() else ""
+        rollback_links = cue_links(rollback_text)
+        note("named backup rollback exists and has ONLY copied local files",
+             rollback.is_file() and
+             (own_links(rollback_text, home / "media" / "carried", media)
+              and all(digest(local) == digest(original) for (_, local), original in zip(rollback_links, media))),
+             rollback_links)
         st = pocket.wait(lambda s: s["deck"].get("cue") == "Lime opener" and s["sync"].get("armed") == "1", 10)
         note("and the phone is back on the desk's cue, armed", st["deck"].get("cue") == "Lime opener" and st["sync"].get("armed") == "1",
              (st["deck"].get("cue"), st["sync"].get("armed")))
@@ -332,23 +352,22 @@ def main():
 
         # The desk freezes: the connection stays open and goes quiet.
         pocket.send("SYNC TAKEOVER 1000")
-        db.proc.send_signal(signal.SIGSTOP)
-        frozen = time.monotonic()
-        st = pocket.wait(lambda s: s["sync"].get("backup") == "live", 6)
-        took = time.monotonic() - frozen
-        # Measured from here, a takeover also waits for the phone's next
-        # frame and the next STATUS: on a phone that is a few ms, on a CPU
-        # renderer in a test runner much more, so allow four of its frames.
-        frame = 1.0 / max(1.0, float(st["deck"].get("fps", "60")))
-        # The silence the phone saw (the desk may already have been quiet a
-        # moment before it froze): at least its 1 s, and the takeover no
-        # later than that plus four of its frames.
-        heard = re.search(r"silent for ([\d.]+) s", st["sync"].get("why", ""))
-        quiet = float(heard.group(1)) if heard else 0.0
-        note("the desk frozen: the phone takes over after its 1 s of silence",
-             st["sync"].get("backup") == "live" and 1.0 <= quiet <= 1.05 + 4 * frame and took <= 1.3 + 4 * frame,
-             "%.2f s after the freeze, frames of %.0f ms: %s" % (took, frame * 1000, st["sync"].get("why")))
-        db.proc.send_signal(signal.SIGCONT)
+        with frozen_process(db.proc):
+            frozen = time.monotonic()
+            st = pocket.wait(lambda s: s["sync"].get("backup") == "live", 6)
+            took = time.monotonic() - frozen
+            # Measured from here, a takeover also waits for the phone's next
+            # frame and the next STATUS: on a phone that is a few ms, on a CPU
+            # renderer in a test runner much more, so allow four of its frames.
+            frame = 1.0 / max(1.0, float(st["deck"].get("fps", "60")))
+            # The silence the phone saw (the desk may already have been quiet a
+            # moment before it froze): at least its 1 s, and the takeover no
+            # later than that plus four of its frames.
+            heard = re.search(r"silent for ([\d.]+) s", st["sync"].get("why", ""))
+            quiet = float(heard.group(1)) if heard else 0.0
+            note("the desk frozen: the phone takes over after its 1 s of silence",
+                 st["sync"].get("backup") == "live" and 1.0 <= quiet <= 1.05 + 4 * frame and took <= 1.3 + 4 * frame,
+                 "%.2f s after the freeze, frames of %.0f ms: %s" % (took, frame * 1000, st["sync"].get("why")))
         st = pocket.wait(lambda s: s["sync"].get("follow") == "following", 15)
         reply = rearm(pocket)
         st = pocket.wait(lambda s: s["sync"].get("armed") == "1", 15)
@@ -386,7 +405,7 @@ def main():
         # up to 0.2 s here, and two of them used up the whole limit.
         phone_log = Path(pocket.log.name)
         said = phone_log.stat().st_size
-        db.proc.send_signal(signal.SIGKILL)
+        kill_process(db.proc)
         killed = time.monotonic()
         while time.monotonic() - killed < 5:
             with open(phone_log, "rb") as f:
@@ -409,6 +428,16 @@ def main():
         time.sleep(1.2)
         later = pocket.status()["deck"]
         note("and it runs on by itself", later.get("pos", "") > st["deck"].get("pos", ""), (st["deck"].get("pos"), later.get("pos")))
+        # Only the synthetic Desk media in this fixture become unavailable.
+        # The Desk is dead; this cannot affect another process or user file.
+        db.proc.wait(10)
+        for source in media:
+            assert source.resolve().is_relative_to(work.resolve())
+            hidden = source.with_suffix(source.suffix + ".fixture-offline")
+            assert not hidden.exists()
+            source.rename(hidden)
+            offline.append((source, hidden))
+        note("all original Desk media are inaccessible", all(not p.exists() for p in media))
         reply = pocket.send("GO")
         st = pocket.wait(lambda s: s["deck"].get("cue") == "Lime opener", 5)
         note("GO runs the phone's copy: the next cue", reply.startswith("OK") and st["deck"].get("cue") == "Lime opener",
@@ -428,7 +457,27 @@ def main():
         back = re.findall(r'CUE \d+ kind=\S+ end=\S+ name="([^"]*)"', pocket.send("STATUS"))
         note("stopped and set to PLAY ALONG: the list from before comes back", back == own and len(own) > 3, (own[:3], back[:3]))
         note("and its output is its own again", st["output"].get("dark") == "off", st["output"])
+
+        # Reopen the actual persisted named show, not the in-memory copy.
+        reply = pocket.send(f"SHOW OPEN {named_backup}")
+        st = pocket.status()
+        reopened = re.findall(r'CUE \d+ kind=\S+ end=\S+ name="([^"]*)"', pocket.send("STATUS"))
+        note("persisted backup reopens with edit while original media are gone",
+             reply.startswith("OK") and Path(st["show"]["file"]) == named_backup and
+             reopened == ["red", "Lime opener", "blue"], (reply, reopened))
+        reply = pocket.send("TAKE 1")
+        st = pocket.wait(lambda s: s["deck"].get("cue") == "red" and
+                         s["deck"].get("status") == "Playing", 10)
+        time.sleep(1.2)
+        later = pocket.status()["deck"]
+        note("reopened named backup plays actual copied video without Desk files",
+             reply.startswith("OK") and later.get("cue") == "red" and
+             later.get("status") == "Playing" and later.get("pos", "") > st["deck"].get("pos", ""),
+             (reply, st["deck"], later))
     finally:
+        for source, hidden in reversed(offline):
+            if hidden.exists():
+                hidden.rename(source)
         if pocket:
             pocket.close()
         try:
