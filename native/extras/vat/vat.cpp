@@ -28,6 +28,7 @@
 #include <ctime>
 #include <cmath>
 namespace zcaa {
+#include <ctime>
 #ifdef _WIN32
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
@@ -238,9 +239,20 @@ bool lastTickWasZcdi = false;
 };
 struct Clouds {
 std::vector<uint8_t> field;
+std::vector<uint8_t> display;
+float displayOffX=0.f, displayOffY=0.f;
+float displayVx=0.f, displayVy=0.f;
 float offX = 0.0f;
 float offY = 0.0f;
 Clouds() : field(CW * CH, 0) {}
+};
+struct VisualMotion {
+bool initialized=false;
+double last=0.0, seconds=0.0, cloudDistance=0.0, streakDistance=0.0;
+double leafX=0.0, leafY=0.0;
+float heading=0.f, strength=0.f, length=.55f, zcdh=0.f;
+float headingCos=1.f,headingSin=0.f,waveTime=0.f,waveCos=1.f,waveSin=0.f,crossCos=1.f,crossSin=0.f;
+uint64_t revision=0;
 };
 struct Zcac {
 uint32_t zcacSeed = 0xC0FFEEu;
@@ -253,9 +265,13 @@ Water water;
 std::vector<std::vector<uint8_t>> height;
 Grid overlay;
 Wind wind;
+mutable VisualMotion visualMotion;
+int64_t zcefDriftX=0,zcefDriftY=0;
 Zcdf zcdf;
 Clouds clouds;
 float cloudOpacity = 1.0f;
+float cloudClimateMean = 95.f, cloudFromMean = 95.f;
+float cloudFromOpacity = 1.f, cloudBias = 0.f, cloudFromBias = 0.f;
 Zccl zccl = ZCCN;
 Zccl targetZccl = ZCCN;
 float zcclFade = 0.0f;
@@ -269,6 +285,62 @@ std::vector<std::vector<uint8_t>> zced;
 std::vector<std::pair<int,int>> springs;
 std::vector<Agent> agents;
 };
+inline void updateVisualBasis(VisualMotion& m){
+m.headingCos=std::cos(m.heading);m.headingSin=std::sin(m.heading);
+m.waveTime=float(std::fmod(m.seconds,6283.185307179586));
+float angle=m.heading+.5f*std::sin(m.waveTime*.009f);
+m.waveCos=std::cos(angle);m.waveSin=std::sin(angle);
+m.crossCos=std::cos(angle+.42f);m.crossSin=std::sin(angle+.42f);
+}
+inline const VisualMotion& visualMotionAt(const Zcac& w,double time) {
+auto& m=w.visualMotion;
+constexpr double tau=6.2831853071795864769;
+if(!std::isfinite(time))return m;
+if(m.initialized && m.last==time)return m;
+const bool calm=w.wind.dx==0&&w.wind.dy==0;
+float targetHeading=calm?m.heading:std::atan2(float(w.wind.dy),float(w.wind.dx));
+float targetLength=calm?.55f:std::sqrt(float(w.wind.dx*w.wind.dx+w.wind.dy*w.wind.dy));
+float targetStrength=float(std::clamp(w.wind.strength,0,MAX_WIND));
+float targetZcdh=std::clamp(w.zcdf.zcdhStrength,0.f,1.f);
+if(!m.initialized){
+m.initialized=true;m.last=time;m.seconds=std::max(0.0,time);
+m.heading=targetHeading;m.length=targetLength;m.strength=targetStrength;m.zcdh=targetZcdh;
+updateVisualBasis(m);++m.revision;return m;
+}
+const double dt=std::clamp(time-m.last,0.0,.25);
+m.last=time;
+if(dt==0.0)return m;
+float fdt=float(dt), blend=1.f-std::exp(-fdt/2.f);
+float turn=float(std::remainder(double(targetHeading-m.heading),tau));
+m.heading=float(std::remainder(double(m.heading+std::clamp(turn,-.11f*fdt,.11f*fdt)),tau));
+m.strength+=(targetStrength-m.strength)*blend;
+m.length+=(targetLength-m.length)*blend;
+m.zcdh+=(targetZcdh-m.zcdh)*blend;
+m.seconds+=dt;
+updateVisualBasis(m);
+m.cloudDistance+=dt*2.4*(.85+.35*m.strength)*m.length/(1.+.45*m.strength);
+m.streakDistance+=dt*5.5*(.6+.5*m.strength);
+float drift=.9f+.45f*m.strength;
+m.leafX+=dt*m.headingCos*m.length*drift;
+m.leafY+=dt*(m.headingSin*m.length+.55)*drift;
+++m.revision;
+return m;
+}
+inline uint8_t sampleCloudCell(const Clouds& clouds,int x,int y){
+const bool presented=!clouds.display.empty();
+const auto& field=presented?clouds.display:clouds.field;
+float fx=float(x)/float(W)*CW+(presented?clouds.displayOffX:clouds.offX);
+float fy=float(y)/float(H)*CH+(presented?clouds.displayOffY:clouds.offY);
+float bx=std::floor(fx),by=std::floor(fy);
+int x0=int(bx)%CW,y0=int(by)%CH;
+if(x0<0)x0+=CW;
+if(y0<0)y0+=CH;
+int x1=(x0+1)%CW,y1=(y0+1)%CH;
+float tx=fx-bx,ty=fy-by;
+int a=field[y0*CW+x0],b=field[y0*CW+x1];
+int c=field[y1*CW+x0],d=field[y1*CW+x1];
+return uint8_t(std::clamp((a+(b-a)*tx)*(1.f-ty)+(c+(d-c)*tx)*ty,0.f,255.f)+.5f);
+}
 inline bool hasOpenZccx(const Zcac& w) { return w.zccv || w.zccl == ZCCW; }
 inline constexpr char FOAM_ZCEF = '=';
 inline constexpr char LILYPAD_ZCEF = 'l';
@@ -296,14 +368,6 @@ int dx=0, dy=0;
 char zcef='?';
 float strength=1.f;
 };
-inline std::vector<StepEvent> g_stepEvents;
-inline int g_zoom = 1;
-inline int g_inspectIdx = -1;
-inline bool g_followInspect = false;
-inline int g_camX = 0;
-inline int g_camY = 0;
-inline std::vector<Ripple> g_ripples;
-inline AleaWeights g_alea;
 static constexpr int MOD_N = 70;
 inline const char* g_modName[MOD_N] = {
 S(0), S(1), S(2), S(3), S(4),
@@ -322,7 +386,6 @@ S(58), S(59), S(60), S(61), S(62),
 S(63), S(64), S(65), S(66), S(67),
 S(68), S(69)
 };
-inline float g_modVal[MOD_N] = {0};
 enum ModDest : int {
 DEST_NONE=0,
 DEST_CC11_EXPR=1,
@@ -356,23 +419,84 @@ bool enabled=false;
 int cc=1;
 };
 static constexpr int MOD_SLOTS=12;
-inline ModMap g_modMap[MOD_SLOTS];
+struct ZcabCoreState {
+std::vector<StepEvent> stepEvents;
+int zoom=1,inspectIdx=-1;
+bool followInspect=false;
+int camX=0,camY=0;
+std::vector<Ripple> ripples;
+AleaWeights alea;
+float modVal[MOD_N]={0};
+ModMap modMap[MOD_SLOTS];
+int modScroll=0,mmSel=0,mmField=0;
+float cc11Expr=1.f,cc74Bright=.5f,pan01=.5f;
+float porta01[NUM_VOICES]={0.f,0.f,0.f};
+float modCC01[MOD_SLOTS]={-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
+int modCCLastSent[MOD_SLOTS]={-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
+int zcdwMode=1,zcdgMode=0,zcdfMode=0;
+float prevWater=0,prevZcaf=0,prevStress=0,prevZcbd=0,prevZcbh=0,
+prevFat=0,prevHealth=0,prevPanic=0;
+float prevMod[MOD_N]={0};
+};
+inline ZcabCoreState zcabDefaultCore;
+inline thread_local ZcabCoreState* zcabBoundCore=&zcabDefaultCore;
+inline ZcabCoreState& zcabCore(){return *zcabBoundCore;}
+class ZcabCoreScope {
+public:
+explicit ZcabCoreScope(ZcabCoreState& state) noexcept
+: before_(zcabBoundCore){zcabBoundCore=&state;}
+~ZcabCoreScope(){zcabBoundCore=before_;}
+ZcabCoreScope(const ZcabCoreScope&)=delete;
+ZcabCoreScope& operator=(const ZcabCoreScope&)=delete;
+private: ZcabCoreState* before_;
+};
+#define g_stepEvents (zcabCore().stepEvents)
+#define g_zoom (zcabCore().zoom)
+#define g_inspectIdx (zcabCore().inspectIdx)
+#define g_followInspect (zcabCore().followInspect)
+#define g_camX (zcabCore().camX)
+#define g_camY (zcabCore().camY)
+#define g_ripples (zcabCore().ripples)
+#define g_alea (zcabCore().alea)
+#define g_modVal (zcabCore().modVal)
+#define g_modMap (zcabCore().modMap)
+#define g_g_modScroll (zcabCore().modScroll)
+#define g_g_mmSel (zcabCore().mmSel)
+#define g_g_mmField (zcabCore().mmField)
+#define g_cc11Expr (zcabCore().cc11Expr)
+#define g_cc74Bright (zcabCore().cc74Bright)
+#define g_pan01 (zcabCore().pan01)
+#define g_porta01 (zcabCore().porta01)
+#define g_modCC01 (zcabCore().modCC01)
+#define g_zcdwMode (zcabCore().zcdwMode)
+#define g_zcdgMode (zcabCore().zcdgMode)
+#define g_zcdfMode (zcabCore().zcdfMode)
 inline bool modMapControls(int dest) {
-for (int i = 0; i < MOD_SLOTS; ++i) {
-if (g_modMap[i].enabled && g_modMap[i].dest == dest) return true;
-}
+for(int i=0;i<MOD_SLOTS;++i)
+if(g_modMap[i].enabled&&g_modMap[i].dest==dest)return true;
 return false;
 }
-inline int g_g_modScroll = 0;
-inline int g_g_mmSel = 0;
-inline int g_g_mmField = 0;
-inline float g_cc11Expr = 1.0f;
-inline float g_cc74Bright = 0.5f;
-inline float g_pan01 = 0.5f;
-inline float g_porta01[NUM_VOICES] = {0.f, 0.f, 0.f};
-inline float g_modCC01[MOD_SLOTS] = {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
 void applyModMatrix();
 void updateModPool(Zcac& w, int tick, int viewW, int viewH);
+struct ZcdgPosition { Zcdg zcdg=SPRING;float phase=0.f; };
+ZcdgPosition calendarZcdgPosition(const std::tm& local,int mode);
+ZcdgPosition zcdgPositionAt(int tick);
+inline Zcdg previousZcdg(Zcdg s){return Zcdg((int(s)+3)%4);}
+inline uint32_t stableCellVisualHash(const Zcac& w,int x,int y){
+return hash3(uint32_t(x),uint32_t(y),w.zcacSeed);
+}
+inline float zcajSway01(const VisualMotion& m,int x,int y){
+double p=.17*(double(x)-m.leafX)+.11*(double(y)-m.leafY)+double(m.waveTime)*.35;
+return (.5f+.5f*float(std::sin(p)))*(m.strength/MAX_WIND);
+}
+inline float zcdgEntryBlend(float phase){
+float t=std::clamp(phase/.18f,0.f,1.f);
+return t*t*(3.f-2.f*t);
+}
+inline float zcdgLightFactor(Zcdg zcdg,float phase){
+float year=(float(zcdg)+std::clamp(phase,0.f,1.f)-1.5f)*1.57079632679f;
+return .90f+.10f*std::cos(year);
+}
 Zcdg zcdgAt(int tick);
 float zcdgLerp(int tick);
 bool nightish(int tick);
@@ -383,9 +507,8 @@ struct Zcdv {
 float level = 1.0f;
 float warm = 0.0f;
 };
-extern int g_zcdwMode;
+Zcdv zcdvForHour(float hour);
 Zcdv zcdvNow(int tick);
-extern int g_zcdgMode;
 float displayBrightness();
 int displayBgMode();
 float zcaaSeconds();
@@ -420,7 +543,6 @@ int offX = 0;
 int offY = 0;
 };
 PanelGeom displayPanel();
-extern int g_zcdfMode;
 struct LiveZcdf {
 bool valid = false;
 bool zcdl = false;
@@ -436,6 +558,8 @@ const char* zcclName(Zccl b);
 ZcclWeights weightsFor(Zccl b);
 ZcclWeights lerpZcclWeights(const ZcclWeights& a, const ZcclWeights& b, float t);
 void initClouds(Clouds& c, Rng& r, Zccl b);
+void startZcclMorph(Zcac& zcac);
+void advanceZcclMorph(Zcac& zcac);
 float clamp01(float v);
 char waterFlowZcef(const Zcac& w, int x, int y, int tick);
 bool isWaterVisualZcef(unsigned char c);
@@ -444,9 +568,98 @@ bool isZcau(char c);
 int zcadVariant2(const Zcac& w, int x, int y, int n);
 void seedZcac(Zcac& w, Rng& r, Zccl zccl);
 void step(Zcac& w, Rng& r, std::string& banner, int tick);
+#if defined(ZCAB_PICO_FRAME_INPUTS)
+struct ZceeFrameInputs {
+int tick;
+float brightness, contrast, lift, harmony, swell;
+int bg;
+Zcdv zcdv;
+ZcdgPosition zcdg;
+bool liveZcdk;
+};
+inline thread_local const ZceeFrameInputs* zceeFrameInputs=nullptr;
+#if defined(ZCAB_PICO_FRAME_INPUTS_PROBE)
+struct ZceeInputCounts {
+uint64_t brightness=0, contrast=0, lift=0, harmony=0, swell=0, bg=0;
+uint64_t zcdv=0, zcdg=0, zcdf=0;
+};
+inline thread_local ZceeInputCounts zceeInputCounts;
+#define ZCAA_INPUT_COUNT(k) (++zceeInputCounts.k)
+#else
+#define ZCAA_INPUT_COUNT(k) ((void)0)
+#endif
+inline float zceeRawBrightness(){ZCAA_INPUT_COUNT(brightness);return displayBrightness();}
+inline float zceeRawContrast(){ZCAA_INPUT_COUNT(contrast);return displayContrast();}
+inline float zceeRawLift(){ZCAA_INPUT_COUNT(lift);return displayLift();}
+inline float zceeRawHarmony(){ZCAA_INPUT_COUNT(harmony);return displayHarmony();}
+inline float zceeRawSwell(){ZCAA_INPUT_COUNT(swell);return displaySwell();}
+inline int zceeRawBg(){ZCAA_INPUT_COUNT(bg);return displayBgMode();}
+inline Zcdv zceeRawZcdv(int t){ZCAA_INPUT_COUNT(zcdv);return zcdvNow(t);}
+inline ZcdgPosition zceeRawZcdg(int t){ZCAA_INPUT_COUNT(zcdg);return zcdgPositionAt(t);}
+inline bool zceeRawLiveZcdk(){
+if(g_zcdfMode!=1)return false;
+ZCAA_INPUT_COUNT(zcdf);return liveZcdfNow().zcdl;
+}
+#undef ZCAA_INPUT_COUNT
+class ZceeFrameInputScope {
+public:
+explicit ZceeFrameInputScope(int tick)
+: inputs_{tick,zceeRawBrightness(),zceeRawContrast(),
+zceeRawLift(),zceeRawHarmony(),zceeRawSwell(),
+zceeRawBg(),zceeRawZcdv(tick),zceeRawZcdg(tick),
+zceeRawLiveZcdk()}, previous_(zceeFrameInputs) {
+zceeFrameInputs=&inputs_;
+}
+~ZceeFrameInputScope(){zceeFrameInputs=previous_;}
+ZceeFrameInputScope(const ZceeFrameInputScope&)=delete;
+ZceeFrameInputScope& operator=(const ZceeFrameInputScope&)=delete;
+private:
+const ZceeFrameInputs inputs_;
+const ZceeFrameInputs* previous_;
+};
+inline float zceeFrameBrightness(){return zceeFrameInputs?zceeFrameInputs->brightness:zceeRawBrightness();}
+inline float zceeFrameContrast(){return zceeFrameInputs?zceeFrameInputs->contrast:zceeRawContrast();}
+inline float zceeFrameLift(){return zceeFrameInputs?zceeFrameInputs->lift:zceeRawLift();}
+inline float zceeFrameHarmony(){return zceeFrameInputs?zceeFrameInputs->harmony:zceeRawHarmony();}
+inline float zceeFrameSwell(){return zceeFrameInputs?zceeFrameInputs->swell:zceeRawSwell();}
+inline int zceeFrameBg(){return zceeFrameInputs?zceeFrameInputs->bg:zceeRawBg();}
+inline Zcdv zceeFrameZcdv(int tick){
+return zceeFrameInputs&&zceeFrameInputs->tick==tick?zceeFrameInputs->zcdv:zceeRawZcdv(tick);
+}
+inline ZcdgPosition zceeFrameZcdg(int tick){
+return zceeFrameInputs&&zceeFrameInputs->tick==tick?zceeFrameInputs->zcdg:zceeRawZcdg(tick);
+}
+inline bool zceeFrameLiveZcdk(){return zceeFrameInputs?zceeFrameInputs->liveZcdk:zceeRawLiveZcdk();}
+#else
+#define zceeFrameBrightness displayBrightness
+#define zceeFrameContrast displayContrast
+#define zceeFrameLift displayLift
+#define zceeFrameHarmony displayHarmony
+#define zceeFrameSwell displaySwell
+#define zceeFrameBg displayBgMode
+#define zceeFrameZcdv zcdvNow
+#define zceeFrameZcdg zcdgPositionAt
+#define zceeFrameLiveZcdk() (g_zcdfMode == 1 && liveZcdfNow().zcdl)
+#endif
 struct ZceeRGB {
 uint8_t r = 0, g = 0, b = 0;
 };
+struct ZceeCast; struct ZceeSkyCast; struct ZceeSkyField;
+struct CityHarbour; struct CityBoats; struct CityTraffic; struct ZccyZcea; struct AlienHead;
+inline ZceeCast& zceeCachedCast();
+inline ZceeSkyCast& zceeCachedSkyCast();
+inline ZceeSkyField& zceeCachedSkyField();
+inline std::vector<float>& zceeSkyScratch();
+inline CityHarbour* zceeHarbourSlots();
+inline int& zceeHarbourNext();
+inline CityBoats& zceeCachedBoats();
+inline CityTraffic* zceeTrafficSlots();
+inline int& zceeTrafficNext();
+inline ZccyZcea* zceeZccySlots();
+inline int& zceeZccyNext();
+inline AlienHead& zceeCachedAlien();
+inline float& zceeCachedLift();
+inline float* zceeLiftLut();
 inline float zceeMote(uint32_t h, float animT, float zceaSec,
 uint32_t density, float flutterHz) {
 float t = (animT + (float)(h % 1024u) * 0.037f) / zceaSec;
@@ -477,27 +690,27 @@ inline float zceeFbm2(int x, int y, float scale, uint32_t salt) {
 return zceeValueNoise(x, y, scale, salt) * 0.65f +
 zceeValueNoise(x, y, scale * 0.4f, salt ^ 0x9E37u) * 0.35f;
 }
-inline float zceeValueNoiseF(float fx, float fy, float scale,
+inline float zceeValueNoiseF(double fx, double fy, float scale,
 uint32_t salt) {
 fx /= scale; fy /= scale;
-float ffx = std::floor(fx), ffy = std::floor(fy);
-int ix = (int)ffx, iy = (int)ffy;
-float tx = fx - ffx, ty = fy - ffy;
+double ffx = std::floor(fx), ffy = std::floor(fy);
+int64_t ix = int64_t(ffx), iy = int64_t(ffy);
+float tx = float(fx - ffx), ty = float(fy - ffy);
 tx = tx * tx * (3.f - 2.f * tx);
 ty = ty * ty * (3.f - 2.f * ty);
-auto at = [&](int gx, int gy) {
+auto at = [&](int64_t gx, int64_t gy) {
 return (float)(hash3((uint32_t)gx, (uint32_t)gy, salt) & 1023u) / 1023.f;
 };
 float a = at(ix, iy), b2 = at(ix + 1, iy);
 float c = at(ix, iy + 1), d2 = at(ix + 1, iy + 1);
 return (a + (b2 - a) * tx) * (1.f - ty) + (c + (d2 - c) * tx) * ty;
 }
-inline float zceeFbm3F(float fx, float fy, float scale, uint32_t salt) {
+inline float zceeFbm3F(double fx, double fy, float scale, uint32_t salt) {
 return zceeValueNoiseF(fx, fy, scale, salt) * 0.54f +
 zceeValueNoiseF(fx, fy, scale * 0.45f, salt ^ 0x9E37u) * 0.31f +
 zceeValueNoiseF(fx, fy, scale * 0.19f, salt ^ 0x2C1Fu) * 0.15f;
 }
-inline float zceeBillowF(float fx, float fy, float scale, uint32_t salt) {
+inline float zceeBillowF(double fx, double fy, float scale, uint32_t salt) {
 auto oct = [&](float s, uint32_t k) {
 float n = zceeValueNoiseF(fx, fy, s, salt ^ k);
 return 1.f - std::fabs(2.f * n - 1.f);
@@ -506,31 +719,29 @@ return oct(scale, 0u) * 0.66f +
 oct(scale * 0.44f, 0x9E37u) * 0.22f +
 oct(scale * 0.19f, 0x2C1Fu) * 0.12f;
 }
-inline float zceeCloudF(float fx, float fy, float scale, uint32_t salt) {
+inline float zceeCloudF(double fx, double fy, float scale, uint32_t salt) {
 float wu = zceeValueNoiseF(fx + 31.7f, fy - 12.3f, scale * 1.9f,
 salt ^ 0x77A1u) - 0.5f;
 float wv = zceeValueNoiseF(fx - 8.9f, fy + 44.1f, scale * 1.9f,
 salt ^ 0x3B0Du) - 0.5f;
 const float warp = scale * 0.22f;
-float wxx = fx + wu * warp, wyy = fy + wv * warp;
+double wxx = fx + wu * warp, wyy = fy + wv * warp;
 float smooth = zceeFbm3F(wxx, wyy, scale, salt);
 float billow = zceeBillowF(wxx, wyy, scale * 0.85f, salt ^ 0x1234u);
 return smooth * 0.62f + billow * 0.38f;
 }
-inline float zceeSwell(const Zcac& w, int x, int y, float animT,
+inline float zceeSwell(const Zcac& w, int x, int y, double visualT,
 float* grpOut, float* chopOut = nullptr) {
-float wa = (w.wind.dx == 0 && w.wind.dy == 0)
-? 0.7f
-: std::atan2((float)w.wind.dy, (float)w.wind.dx);
-wa += 0.5f * std::sin(animT * 0.009f);
-float ca = std::cos(wa), sa = std::sin(wa);
-float base = (float)x * ca + (float)y * sa;
-float along = (float)y * ca - (float)x * sa;
+const VisualMotion& motion=visualMotionAt(w,visualT);
+float animT=motion.waveTime;
+float ca=motion.waveCos,sa=motion.waveSin;
+float px=float(x)-.5f*W,py=float(y)-.5f*H;
+float base=px*ca+py*sa;
+float along=py*ca-px*sa;
 float ang = 0.13f * along;
 float s1 = std::sin(0.34f * base + animT * 1.55f +
 0.42f * std::sin(ang * 1.3f + animT * 0.13f));
-float wa2 = wa + 0.42f;
-float base2 = (float)x * std::cos(wa2) + (float)y * std::sin(wa2);
+float base2 = px*motion.crossCos + py*motion.crossSin;
 float s2 = std::sin(0.21f * base2 + animT * 1.02f +
 0.5f * std::sin(ang * 0.7f - animT * 0.09f));
 float grp = 0.55f + 0.45f * std::sin(0.045f * base + animT * 0.30f +
@@ -541,7 +752,7 @@ float chop = (std::sin(1.35f * base + animT * 5.2f + cw) * 0.6f +
 std::sin(1.90f * (base * 0.7f + along * 0.7f) - animT * 6.4f +
 cw * 1.3f) * 0.4f) *
 (0.55f + 0.45f * grp);
-float energy = 0.70f + 0.10f * (float)w.wind.strength;
+float energy = 0.70f + 0.10f * motion.strength;
 if (chopOut) *chopOut = chop * (0.35f + 0.65f * energy);
 return (0.62f * s1 + 0.38f * s2) * grp * energy;
 }
@@ -558,7 +769,7 @@ bool zcbvUp = false;
 float zcbwX[6], zcbwY[6];
 };
 inline ZceeCast& zceeCast(float animT) {
-static ZceeCast C;
+auto& C=zceeCachedCast();
 if (C.t != animT) {
 C.t = animT;
 float cc = (float)W * 0.5f - 0.5f;
@@ -666,10 +877,13 @@ float airX = 0.f, airY = 0.f, airDir = 1.f, airAge = 0.f;
 uint32_t airHue = 0;
 static const int kZcbn = 9;
 float zcbmX[kZcbn], zcbmY[kZcbn];
+#if defined(ZCAB_PICO_FRAME_INPUTS)
+float zcbmFlap[kZcbn], zcbmSpan[kZcbn];
+#endif
 bool zccb = false;
 };
 inline ZceeSkyCast& zceeSkyCast(float animT) {
-static ZceeSkyCast S;
+auto& S=zceeCachedSkyCast();
 if (S.t == animT) return S;
 S.t = animT;
 const float fw = (float)W, fh = (float)H;
@@ -892,6 +1106,10 @@ float side = (i == 0) ? 0.f : ((i & 1) ? -1.f : 1.f);
 float bob = 0.7f * std::sin(animT * 3.4f + (float)i * 0.8f);
 S.zcbmX[i] = lx - (float)rank * 2.6f;
 S.zcbmY[i] = ly + side * (float)rank * 1.9f + bob;
+#if defined(ZCAB_PICO_FRAME_INPUTS)
+S.zcbmFlap[i] = std::sin(animT * 6.5f + (float)i * 0.9f);
+S.zcbmSpan[i] = 1.05f + 0.85f * std::fabs(S.zcbmFlap[i]);
+#endif
 }
 }
 return S;
@@ -908,40 +1126,48 @@ static const ZceeSkyDeckCfg decks[3] = {
 return decks;
 }
 struct ZceeSkyField {
-float t = -1e9f;
+double t = -1e9;
 uint32_t seed = 0;
+const Zcac* zcac = nullptr;
+uint64_t revision=0;
+float heading=0.f,strength=0.f;
+double distance=0.0;
 std::vector<float> d[3];
+#if defined(ZCAB_PICO_FRAME_INPUTS)
+float coverThreshold[3]{};
+mutable float sunLevel=-1.f,sunWarm=-1.f,sunX=0.f,sunY=0.f;
+#endif
 };
 inline const ZceeSkyField& zceeSkyFieldAt(const Zcac& w,
-float animT) {
-static ZceeSkyField F;
-if (F.t == animT && F.seed == w.zcacSeed) return F;
-F.t = animT;
-F.seed = w.zcacSeed;
-float wx = (w.wind.dx == 0 && w.wind.dy == 0) ? 0.55f : (float)w.wind.dx;
-float wy = (float)w.wind.dy;
-float wind = 0.85f + 0.35f * (float)w.wind.strength;
-float wlen = std::sqrt(wx * wx + wy * wy);
-if (wlen < 0.001f) { wx = 1.f; wy = 0.f; wlen = 1.f; }
-float ca = wx / wlen, sa = wy / wlen;
+double animT) {
+auto& F=zceeCachedSkyField();
+const auto& motion=visualMotionAt(w,animT);
+if(F.t==animT && F.seed==w.zcacSeed && F.zcac==&w && F.revision==motion.revision &&
+F.heading==motion.heading && F.strength==motion.strength && F.distance==motion.cloudDistance)return F;
+F.t=animT; F.seed=w.zcacSeed; F.zcac=&w; F.revision=motion.revision;
+F.heading=motion.heading; F.strength=motion.strength; F.distance=motion.cloudDistance;
+float ca=motion.headingCos,sa=motion.headingSin;
 const int HWn = (W + 1) / 2 + 1, HHn = (H + 1) / 2 + 1;
-static std::vector<float> tmp;
+auto& tmp=zceeSkyScratch();
 if (tmp.size() != (size_t)HWn * HHn) tmp.assign((size_t)HWn * HHn, 0.f);
 const ZceeSkyDeckCfg* decks = zceeSkyDecks();
 for (int L = 0; L < 3; ++L) {
 const ZceeSkyDeckCfg& D = decks[L];
+#if defined(ZCAB_PICO_FRAME_INPUTS)
+const float cover = D.cover + 0.20f * motion.zcdh +
+0.05f * std::sin(float(std::fmod(motion.seconds,190.39955476))*0.033f + (float)L);
+F.coverThreshold[L] = 1.f - cover;
+#endif
 if (F.d[L].size() != (size_t)W * H) F.d[L].assign((size_t)W * H, 0.f);
-float drift = animT * D.speed * wind * 2.4f * wlen;
-float stretch = D.stretch * (1.f + 0.45f * (float)w.wind.strength);
+float stretch = D.stretch*(1.f+0.45f*motion.strength);
+double drift=motion.cloudDistance*D.speed/D.stretch;
 uint32_t salt = w.zcacSeed ^ (0x51000u + (uint32_t)L * 0x77u);
 for (int hy = 0; hy < HHn; ++hy) {
 for (int hx = 0; hx < HWn; ++hx) {
-float px2 = (float)(hx * 2) - ca * drift;
-float py2 = (float)(hy * 2) - sa * drift;
-float u = px2 * ca + py2 * sa;
-float v = -px2 * sa + py2 * ca;
-tmp[(size_t)hy * HWn + hx] =
-zceeCloudF(u / stretch, v, D.scale, salt);
+float px2=float(hx*2)-.5f*W,py2=float(hy*2)-.5f*H;
+double u=(px2*ca+py2*sa)/stretch+.5f*W/D.stretch-drift;
+float v=-px2*sa+py2*ca+.5f*H;
+tmp[(size_t)hy*HWn+hx]=zceeCloudF(u,v,D.scale,salt);
 }
 }
 for (int y = 0; y < H; ++y) {
@@ -961,9 +1187,10 @@ out[x] = a0 + (a1 - a0) * fy2;
 }
 return F;
 }
-inline void zceeSkyCell(const Zcac& w, int x, int y, float animT,
+inline void zceeSkyCell(const Zcac& w, int x, int y, double visualT,
 const Zcdv& dl, float& rr, float& gg,
-float& bb) {
+float& bb, float detail=0.f) {
+const float animT=float(visualT);
 const float fw = (float)W, fh = (float)H;
 const float fx = (float)x, fy = (float)y;
 float dxc = (fx - fw * 0.5f) / (fw * 0.5f);
@@ -996,17 +1223,23 @@ float p = sNight * tw;
 rr += 190.f * p; gg += 200.f * p; bb += 225.f * p;
 }
 }
-float wx = (w.wind.dx == 0 && w.wind.dy == 0) ? 0.55f : (float)w.wind.dx;
-float wy = (float)w.wind.dy;
-float wind = 0.85f + 0.35f * (float)w.wind.strength;
+const auto& motion=visualMotionAt(w,visualT);
 const ZceeSkyDeckCfg* decks = zceeSkyDecks();
-const ZceeSkyField& F = zceeSkyFieldAt(w, animT);
-float wlen = std::sqrt(wx * wx + wy * wy);
-if (wlen < 0.001f) { wx = 1.f; wy = 0.f; wlen = 1.f; }
-float ca = wx / wlen, sa = wy / wlen;
+const ZceeSkyField& F = zceeSkyFieldAt(w, visualT);
+float ca=motion.headingCos,sa=motion.headingSin;
+#if defined(ZCAB_PICO_FRAME_INPUTS)
+if(F.sunLevel!=lv || F.sunWarm!=warm){
+const float sunA = 3.14159f * (0.25f + 0.5f * std::clamp(lv, 0.f, 1.f)) +
+(warm > 0.f ? 0.6f : 0.f);
+F.sunX=std::cos(sunA);F.sunY=std::sin(sunA);
+F.sunLevel=lv;F.sunWarm=warm;
+}
+const float sunX=F.sunX,sunY=F.sunY;
+#else
 float sunA = 3.14159f * (0.25f + 0.5f * std::clamp(lv, 0.f, 1.f)) +
 (warm > 0.f ? 0.6f : 0.f);
 float sunX = std::cos(sunA), sunY = std::sin(sunA);
+#endif
 for (int L = 0; L < 3; ++L) {
 const ZceeSkyDeckCfg& D = decks[L];
 const std::vector<float>& buf = F.d[L];
@@ -1016,9 +1249,13 @@ yy = std::clamp(yy, 0, H - 1);
 return buf[(size_t)yy * W + xx];
 };
 float n = at(x, y);
-float cover = D.cover + 0.20f * w.zcdf.zcdhStrength +
-0.05f * std::sin(animT * 0.033f + (float)L);
+#if defined(ZCAB_PICO_FRAME_INPUTS)
+const float thr=F.coverThreshold[L];
+#else
+float cover = D.cover + 0.20f * motion.zcdh +
+0.05f * std::sin(float(std::fmod(motion.seconds,190.39955476))*0.033f + (float)L);
 float thr = 1.f - cover;
+#endif
 float a = std::clamp((n - thr) / std::max(0.04f, D.soft), 0.f, 1.f);
 if (a <= 0.f) continue;
 a = a * a * (3.f - 2.f * a);
@@ -1032,6 +1269,16 @@ float cr = body * D.lit, cg = body * D.lit, cb = body * D.lit;
 cr += (-14.f + 40.f * lit) * (0.35f + warm);
 cg += ( -9.f + 24.f * lit) * (0.35f + warm);
 cb += ( 20.f - 14.f * lit);
+if(detail>0.f){
+const float energy=detail*lv*(1.f-.72f*motion.zcdh);
+const float shoulder=4.f*depth*(1.f-depth);
+const float facing=std::max(0.f,(lit-.46f)/.54f);
+const float rim=energy*shoulder*facing*facing;
+const float shade=energy*depth*(1.f-lit)*.45f;
+cr+=(25.f+24.f*warm)*rim-12.f*shade;
+cg+=(24.f+9.f*warm)*rim-10.f*shade;
+cb+=(20.f-8.f*warm)*rim-4.f*shade;
+}
 cr = cr * lv + (cr * 0.10f + 14.f) * (1.f - lv);
 cg = cg * lv + (cg * 0.10f + 17.f) * (1.f - lv);
 cb = cb * lv + (cb * 0.12f + 30.f) * (1.f - lv);
@@ -1041,9 +1288,9 @@ gg += (cg - gg) * alpha;
 bb += (cb - bb) * alpha;
 }
 {
-float sp = 5.5f * (0.6f + 0.5f * (float)w.wind.strength);
-float pu = ((float)x * ca + (float)y * sa) - animT * sp;
-float pv = -(float)x * sa + (float)y * ca;
+float rx=float(x)-.5f*W,ry=float(y)-.5f*H;
+double pu=rx*ca+ry*sa+.5f*W-motion.streakDistance;
+float pv=-rx*sa+ry*ca+.5f*H;
 float s = zceeValueNoiseF(pu / 9.0f, pv, 15.f, w.zcacSeed ^ 0x71DDu);
 if (s > 0.80f) {
 float k = (s - 0.80f) / 0.20f * 0.15f * (0.4f + 0.6f * lv);
@@ -1076,8 +1323,12 @@ paint(238.f, 244.f, 250.f, core * fade * fade * 0.55f * ragged);
 }
 for (int i = 0; i < ZceeSkyCast::kZcbn; ++i) {
 float dbx = fx - S.zcbmX[i], dby = fy - S.zcbmY[i];
+#if defined(ZCAB_PICO_FRAME_INPUTS)
+const float flap=S.zcbmFlap[i],span=S.zcbmSpan[i];
+#else
 float flap = std::sin(animT * 6.5f + (float)i * 0.9f);
 float span = 1.05f + 0.85f * std::fabs(flap);
+#endif
 float u2 = dbx / span, v2 = dby / 0.55f;
 float d2b = u2 * u2 + v2 * v2;
 if (d2b < 1.f) {
@@ -1608,7 +1859,7 @@ float tw = 0.5f + 0.5f * std::sin(animT * 5.f + (float)(gh & 31u));
 paint(255.f, 246.f, 210.f, 0.75f * tw);
 }
 }
-float br = displayBrightness();
+float br = zceeFrameBrightness();
 rr *= br; gg *= br; bb *= br;
 }
 struct CityHarbour {
@@ -1622,8 +1873,8 @@ int berthN = 0;
 float berthX[6] = {0}, berthY[6] = {0};
 };
 inline const CityHarbour& zceeHarbour(const Zcac& w) {
-static CityHarbour slot[2];
-static int next = 0;
+auto* slot=zceeHarbourSlots();
+auto& next=zceeHarbourNext();
 for (int i = 0; i < 2; ++i)
 if (slot[i].seed == w.zcacSeed) return slot[i];
 CityHarbour h;
@@ -1683,7 +1934,7 @@ int mooredN = 0;
 float mooX[6] = {0}, mooY[6] = {0};
 };
 inline const CityBoats& zceeCityBoats(const Zcac& w, float animT) {
-static CityBoats B;
+auto& B=zceeCachedBoats();
 const CityHarbour& h = zceeHarbour(w);
 if (B.t == animT && B.seed == w.zcacSeed) return B;
 B.t = animT; B.seed = w.zcacSeed;
@@ -1743,11 +1994,15 @@ char c = w.terrain[y][x];
 return c == CITY_ROAD || c == CITY_BRIDGE;
 }
 inline const CityTraffic& zceeTraffic(const Zcac& w, float animT) {
-static CityTraffic slot[2];
-static int rr2 = 0;
+auto* slot=zceeTrafficSlots();
+auto& rr2=zceeTrafficNext();
 CityTraffic* T = nullptr;
 for (int i = 0; i < 2; ++i) if (slot[i].seed == w.zcacSeed) T = &slot[i];
-if (!T) { T = &slot[rr2]; rr2 ^= 1; *T = CityTraffic{}; T->seed = w.zcacSeed; }
+if (!T) {
+T=&slot[rr2]; rr2^=1;
+T->t=-1e9f; T->seed=w.zcacSeed;
+T->cars.clear(); T->cell.clear(); T->dirOf.clear();
+}
 if (T->t == animT) return *T;
 float dt = (T->t < -1e8f) ? 0.f : std::min(0.35f, animT - T->t);
 bool first = T->cars.empty();
@@ -1836,11 +2091,15 @@ std::vector<Shoal> shoals;
 std::vector<uint8_t> cell;
 };
 inline const ZccyZcea& zceeZccy(const Zcac& w, float animT) {
-static ZccyZcea slot[2];
-static int rr3 = 0;
+auto* slot=zceeZccySlots();
+auto& rr3=zceeZccyNext();
 ZccyZcea* M = nullptr;
 for (int i = 0; i < 2; ++i) if (slot[i].seed == w.zcacSeed) M = &slot[i];
-if (!M) { M = &slot[rr3]; rr3 ^= 1; *M = ZccyZcea{}; M->seed = w.zcacSeed; }
+if (!M) {
+M=&slot[rr3]; rr3^=1;
+M->t=-1e9f; M->seed=w.zcacSeed;
+M->shoals.clear(); M->cell.clear();
+}
 if (M->t == animT) return *M;
 float dt = (M->t < -1e8f) ? 0.f : std::min(0.35f, animT - M->t);
 bool first = M->shoals.empty();
@@ -1942,7 +2201,7 @@ float handX = 0.f, handY = 0.f;
 float age = 0.f;
 };
 inline const AlienHead& zceeAlienHead(const Zcac& w, float animT) {
-static AlienHead A;
+auto& A=zceeCachedAlien();
 if (A.t == animT) return A;
 A.t = animT;
 const float kEpoch = ALIEN_APPARITION_EPOCH, kDwell = ALIEN_APPARITION_DWELL;
@@ -2097,18 +2356,13 @@ float high = t * t;
 rr += (-2.5f * shadow + 6.0f * high) * amt;
 gg += (-0.5f * shadow + 3.5f * high) * amt;
 bb += ( 8.0f * shadow - 5.0f * high) * amt;
-if (displayBgMode() != 1) {
+if (zceeFrameBg() != 1) {
 float lift = shadow * 7.0f * amt;
 rr += lift * 0.85f; gg += lift * 0.90f; bb += lift;
 }
 }
-inline uint8_t zceeCloudAt(const Zcac& w, int x, int y) {
-int cx = ((int)(((float)x / (float)W) * CW + w.clouds.offX)) % CW;
-int cy = ((int)(((float)y / (float)H) * CH + w.clouds.offY)) % CH;
-if (cx < 0) cx += CW;
-if (cy < 0) cy += CH;
-uint8_t c = w.clouds.field[cy * CW + cx];
-return (uint8_t)std::min<int>(255, (int)(c * w.cloudOpacity));
+inline uint8_t zceeCloudAt(const Zcac& w,int x,int y){
+return uint8_t(std::clamp(float(sampleCloudCell(w.clouds,x,y))*w.cloudOpacity,0.f,255.f));
 }
 struct ZceeZcai { uint8_t r, g, b; };
 inline const ZceeZcai* zceeZcaiList(Zccl bi, int& n) {
@@ -2156,13 +2410,71 @@ r = std::clamp((int)((float)p.r * v + warm), 0, 255);
 g = std::clamp((int)((float)p.g * v), 0, 255);
 b = std::clamp((int)((float)p.b * v - warm), 0, 255);
 }
+struct ZceeWaterglass {
+uint32_t a=0,b=0;
+float intensity=0.f;
+};
+inline ZceeWaterglass zceeWaterglassFrame(const Zcac& w,int tick,double time,float detail){
+if(detail<=0.f||w.zccl==SKY)return {};
+const auto& motion=visualMotionAt(w,time);
+auto phase=[](double cycles){return uint32_t(std::fmod(cycles,1.0)*65536.0);};
+const float sun=std::clamp((zceeFrameZcdv(tick).level-.48f)/.42f,0.f,1.f);
+const float energy=sun*sun*(3.f-2.f*sun)*(1.f-.75f*motion.zcdh);
+return {phase(motion.seconds*.19),phase(motion.seconds*.13),detail*energy};
+}
+inline uint32_t zceeWaterglassFold(uint32_t p){
+p&=65535u;return p<32768u?p:65536u-p;
+}
+inline float zceeWaterglassRidge(int x,int y,const ZceeWaterglass& f){
+const uint32_t u=uint32_t(x),v=uint32_t(y);
+const uint32_t warpA=zceeWaterglassFold(u*6321u-v*4313u+f.b)*3u/4u;
+const uint32_t warpB=zceeWaterglassFold(u*3181u+v*5677u-f.a)*3u/4u;
+auto line=[](uint32_t p){
+float v=std::max(0.f,1.f-float(zceeWaterglassFold(p))/12500.f);
+return v*v*(3.f-2.f*v);
+};
+const float a=line(u*10429u+v*6271u+f.a+warpA);
+const float b=line(u*5731u-v*12329u-f.b+warpB);
+return .74f*std::max(a,b)+.26f*std::min(a,b);
+}
+inline void zceeWaterglassTint(const ZceeWaterglass* f,int x,int y,int depth,
+float clarity,int& r,int& g,int& b){
+if(!f||f->intensity<=0.f||depth>3)return;
+const float lift=f->intensity*clarity*(4-depth)/3.f*zceeWaterglassRidge(x,y,*f);
+r+=int(17.f*lift);g+=int(31.f*lift);b+=int(24.f*lift);
+}
 inline ZceeRGB zceeCellColor(const Zcac& w, int x, int y, int tick,
-float animT = -1.0f) {
-if (animT < 0.0f) animT = (float)tick * 0.2f;
+double visualT = -1.0,
+const ZceeWaterglass* waterglass = nullptr,
+float skyDetail = 0.f) {
+if (visualT < 0.0) visualT = double(tick) * 0.2;
+float animT=float(visualT);
+visualMotionAt(w,visualT);
+if (w.zccl == SKY) {
+float rr=0.f,gg=0.f,bb=0.f;
+Zcdv dl=zceeFrameZcdv(tick);
+zceeSkyCell(w, x, y, visualT, dl, rr, gg, bb, skyDetail);
+zceeHarmonise(rr, gg, bb, zceeFrameHarmony(), 0.0f);
+float lift = zceeFrameLift();
+if (lift > 1.001f) {
+rr = 255.f * (1.f - std::pow(1.f - std::clamp(rr / 255.f, 0.f, 1.f), lift));
+gg = 255.f * (1.f - std::pow(1.f - std::clamp(gg / 255.f, 0.f, 1.f), lift));
+bb = 255.f * (1.f - std::pow(1.f - std::clamp(bb / 255.f, 0.f, 1.f), lift));
+}
+float ck2 = zceeFrameContrast();
+if (ck2 != 1.0f) {
+rr = (rr - 128.f) * ck2 + 128.f;
+gg = (gg - 128.f) * ck2 + 128.f;
+bb = (bb - 128.f) * ck2 + 128.f;
+}
+return ZceeRGB{clampU8((int)rr), clampU8((int)gg), clampU8((int)bb)};
+}
 uint32_t h = hash3((uint32_t)x, (uint32_t)y, w.zcacSeed);
 int j = (int)(h & 15u) - 8;
-Zcdg zcdg = zcdgAt(tick);
-bool liveZcdk = (g_zcdfMode == 1 && liveZcdfNow().zcdl);
+const ZcdgPosition zcdgPos=zceeFrameZcdg(tick);
+Zcdg zcdg=zcdgPos.zcdg;
+const float seasonalEntry=zcdgEntryBlend(zcdgPos.phase);
+bool liveZcdk = zceeFrameLiveZcdk();
 bool zcdm = liveZcdk ||
 (zcdg == ZCDU && w.zccl != ZCDE && w.zccl != ZCCO);
 int r = 0, g = 0, b = 0;
@@ -2193,6 +2505,7 @@ uint32_t oh = hash3((uint32_t)o, 7u, 77u);
 r = 140 + (int)(oh & 0x7F); g = 140 + (int)((oh >> 7) & 0x7F);
 b = 140 + (int)((oh >> 14) & 0x7F);
 } else if (d > 0) {
+const double waterT=w.visualMotion.seconds;
 int dd = std::min<int>(7, d);
 int sh = 7 - dd;
 r = 10 + sh * 4 + j / 2;
@@ -2245,22 +2558,27 @@ bool zcdd = !zcct &&
 (channel || (!zccxZccl && grad >= 2 && d <= 3));
 bool stillZccl = (w.zccl == ZCDA || w.zccl == ZCCO);
 if (zcct) {
-float ph = 0.28f * ((float)x + 0.62f * (float)y) - animT * 0.75f;
+double ph = 0.28 * ((float)x + 0.62f * (float)y) - waterT * .75;
 float ripple = 0.68f * std::sin(ph) +
 0.32f * std::sin(ph * 0.43f + 1.7f);
 int lift = (int)(ripple * 7.f);
 r += lift / 2; g += lift; b += lift;
+zceeWaterglassTint(waterglass,x,y,d,1.f,r,g,b);
 } else if (zcdd) {
 float fx = (float)((gx > 0) - (gx < 0));
 float fy = (float)((gy > 0) - (gy < 0));
-float ph = 0.8f * ((float)x * fx + (float)y * fy) - animT * 2.8f;
+double ph = 0.8 * ((float)x * fx + (float)y * fy) - waterT * 2.8;
 float ripple = std::sin(ph + 0.7f * std::sin(ph * 0.37f + (float)(h & 7u)));
 int lift = (int)(ripple * 14.f);
 r += lift / 2; g += lift; b += lift;
-if (ripple > 0.92f) { r += 50; g += 55; b += 50; }
+if (ripple > .82f) {
+float crest = std::clamp((ripple-.82f)/.18f,0.f,1.f);
+crest = crest*crest*(3.f-2.f*crest);
+r += int(50.f*crest); g += int(55.f*crest); b += int(50.f*crest);
+}
 } else if (!stillZccl) {
 float grp, chop;
-float swell = zceeSwell(w, x, y, animT, &grp, &chop);
+float swell = zceeSwell(w, x, y, visualT, &grp, &chop);
 float shoal = std::clamp((5.f - (float)d) / 4.f, 0.f, 1.f);
 float shore = std::clamp(((float)landNear - 2.f) / 11.f, 0.f, 1.f);
 shoal = std::max(shoal, shore * 0.9f);
@@ -2272,7 +2590,7 @@ static const uint8_t kZccx[12][3] = {
 { 16, 62, 122}, { 20, 78, 140}, { 25, 95, 158}, { 31, 113, 175},
 { 38, 133, 190}, { 47, 152, 202}, { 58, 172, 213}, { 74, 194, 222},
 };
-float offshore = 0.06f + 0.80f * displaySwell();
+float offshore = 0.06f + 0.80f * zceeFrameSwell();
 float gain = offshore + (1.15f - offshore) * shoal;
 float t01 = std::clamp(surf * gain + 0.5f, 0.f, 1.f);
 int lvl = std::clamp((int)(t01 * 11.999f), 0, 11);
@@ -2286,18 +2604,26 @@ r = (int)((float)r + ((float)cor[0] - (float)r) * k);
 g = (int)((float)g + ((float)cor[1] - (float)g) * k);
 b = (int)((float)b + ((float)cor[2] - (float)b) * k);
 }
+if(zccxZccl)zceeWaterglassTint(waterglass,x,y,d,1.f,r,g,b);
 if (surf > 0.28f && surf <= 0.72f && shoal > 0.12f) {
 float f = (surf - 0.28f) / 0.44f * (0.55f * shoal);
 r += (int)(26.f * f); g += (int)(64.f * f); b += (int)(52.f * f);
 }
 if (shoal < 0.45f) {
-float slope = std::fabs(swell) * (1.25f - 0.5f * displaySwell());
-uint32_t gh = hash3((uint32_t)x, (uint32_t)(y + (int)(animT * 4.f)),
+float slope = std::fabs(swell) * (1.25f - 0.5f * zceeFrameSwell());
+double age = waterT*4. + double((h >> 8) & 1023u)/1024.;
+int64_t epoch = int64_t(age);
+uint32_t gh = hash3((uint32_t)x, uint32_t(int64_t(y)+epoch),
 w.zcacSeed ^ 0x611778u);
-uint32_t density = (uint32_t)(90.f - 62.f * slope);
-if (density < 8u) density = 8u;
-if ((gh % density) == 0u) {
-float g2 = 0.35f + 0.65f * slope;
+float density = std::max(8.f,90.f-62.f*slope);
+float q = float(gh)*(1.f/4294967296.f)*density*.82f;
+if (q < 1.18f) {
+float gate = std::clamp((1.18f-q)/.36f,0.f,1.f);
+gate = gate*gate*(3.f-2.f*gate);
+float zcea = float(age-double(epoch));
+float fade = std::clamp(std::min(zcea,1.f-zcea)/.18f,0.f,1.f);
+fade = fade*fade*(3.f-2.f*fade);
+float g2 = (0.35f + 0.65f * slope)*gate*fade;
 r = (int)(r + (210 - r) * g2 * 0.55f);
 g = (int)(g + (232 - g) * g2 * 0.55f);
 b = (int)(b + (246 - b) * g2 * 0.55f);
@@ -2307,15 +2633,20 @@ float thresh = 0.74f - 0.48f * shoal;
 if (surf > thresh) {
 float over = std::clamp((surf - thresh) / std::max(0.12f, 1.f - thresh), 0.f, 1.f);
 uint32_t cellId = hash3((uint32_t)(x / 2), (uint32_t)(y / 2), w.zcacSeed);
-uint32_t epoch = (uint32_t)(animT * 1.7f);
+double age=waterT*1.7;
+uint32_t epoch=uint32_t(int64_t(age));
 uint32_t bh = hash3(cellId, epoch, 0xB2EAu);
-float zcea = (animT * 1.7f) - (float)epoch;
-bool breaking = shoal > 0.55f ||
-(bh % 100u) < (uint32_t)(10.f + 60.f * over);
-if (breaking) {
+float zcea=float(age-std::floor(age));
+float gate = 1.f;
+if (shoal <= 0.55f) {
+float rank = float(bh % 100u) + 1.f;
+gate = std::clamp((10.f + 60.f * over - rank + 6.f) / 12.f, 0.f, 1.f);
+gate = gate * gate * (3.f - 2.f * gate);
+}
+if (gate > 0.f) {
 float fade = shoal > 0.55f ? 1.f
 : std::sin(3.14159f * std::clamp(zcea, 0.f, 1.f));
-float f = std::min(1.f, over * (0.9f + 1.4f * shoal)) * fade;
+float f = std::min(1.f, over * (0.9f + 1.4f * shoal)) * fade * gate;
 r = (int)(r + (236 - r) * f);
 g = (int)(g + (246 - g) * f);
 b = (int)(b + (252 - b) * f);
@@ -2324,8 +2655,8 @@ b = (int)(b + (252 - b) * f);
 if (shore > 0.f) {
 float washPh = surf * 0.5f + 0.5f;
 float wash = shore * (0.35f + 0.45f * grp) * washPh;
-float fn = zceeValueNoiseF((float)x + animT * 1.7f,
-(float)y + animT * 1.1f, 5.5f,
+float fn = zceeValueNoiseF(double(x)+waterT*1.7,
+double(y)+waterT*1.1, 5.5f,
 w.zcacSeed ^ 0xF0AAu);
 if (fn > 0.50f) {
 float k = wash * std::min(1.f, (fn - 0.50f) / 0.18f);
@@ -2334,11 +2665,23 @@ g = (int)(g + (242 - g) * k);
 b = (int)(b + (248 - b) * k);
 }
 }
-if (surf > 0.55f && shoal < 0.5f) {
-uint32_t sp = hash3((uint32_t)x, (uint32_t)(y + (int)(animT * 3.f)),
+if (surf > 0.52f && shoal < 0.5f) {
+double age = waterT * 3. + double((h >> 12) & 1023u) / 1024.;
+int64_t epoch = int64_t(age);
+uint32_t sp = hash3((uint32_t)x, uint32_t(int64_t(y)+epoch),
 w.zcacSeed ^ 0x5D1F7u);
-if ((sp % 90u) == 0u) { r += 55; g += 60; b += 62; }
+if ((sp % 79u) == 0u) {
+float gate = std::clamp((surf - 0.52f) / 0.06f, 0.f, 1.f);
+gate = gate * gate * (3.f - 2.f * gate);
+float zcea = float(age - double(epoch));
+float fade = std::clamp(std::min(zcea, 1.f-zcea) / 0.12f, 0.f, 1.f);
+fade = fade * fade * (3.f - 2.f * fade);
+float f = gate * fade;
+r += int(55.f*f); g += int(60.f*f); b += int(62.f*f);
 }
+}
+} else {
+zceeWaterglassTint(waterglass,x,y,d,.55f,r,g,b);
 }
 }
 } else {
@@ -2454,7 +2797,7 @@ case 'x': r = 70; g = 40; b = 36; break;
 case 's': r = 205 + j; g = 185 + j; b = 130; break;
 case 'c': r = 90; g = 170 + j; b = 100; break;
 default:
-if (displayBgMode() == 1) { r = g = b = 0; }
+if (zceeFrameBg() == 1) { r = g = b = 0; }
 else zceeZcclZceb(w.zccl, j, x, y, w.zcacSeed, r, g, b);
 break;
 }
@@ -2522,7 +2865,7 @@ case '^': case 'B': r = 104; g = 96; b = 128; break;
 case 'M': r = 150; g = 140; b = 178; break;
 case 's': r = 168; g = 150; b = 190; break;
 case '.': default:
-if (displayBgMode() == 1) { r = g = b = 0; }
+if (zceeFrameBg() == 1) { r = g = b = 0; }
 else {
 r = 34 + (int)(14.f * tide2) + j / 2;
 g = 24 + j / 2;
@@ -2531,6 +2874,7 @@ b = 44 + (int)(18.f * tide) + j / 2;
 break;
 }
 }
+float terrainShape = 1.0f;
 if (tintable) {
 int sgx = 0, sgy = 0;
 if (x > 0 && x < W - 1) sgx = (int)w.height[y][x+1] - (int)w.height[y][x-1];
@@ -2546,19 +2890,20 @@ if (n == 'T' || n == 'Y' || n == 'P' || n == '#') ++tall;
 }
 bool selfTall = (t == 'T' || t == 'Y' || t == 'P' || t == '#');
 float ao = 1.0f - (selfTall ? 0.030f : 0.020f) * (float)tall;
-float shape = hill * ao;
-r = (int)(r * shape); g = (int)(g * shape); b = (int)(b * shape);
+terrainShape = hill * ao;
+r = (int)(r * terrainShape); g = (int)(g * terrainShape); b = (int)(b * terrainShape);
 }
+auto seasonalGrade=[&](Zcdg evalZcdg,float sl,int& r,int& g,int& b){
+const bool evalZcdm=liveZcdk||(evalZcdg==ZCDU&&w.zccl!=ZCDE&&w.zccl!=ZCCO);
 if (tintable && w.zccl != ZCDE && w.zccl != ALIEN && w.zccl != CITY) {
 bool zcat = (t == 'T' || t == 'Y' || t == 'P');
 bool zcas = zcat || t == '#';
 bool zcak = (t == ',' || t == '"' || t == ';' || t == ':');
 if (zcas) {
-float sl = zcdgLerp(tick);
 uint32_t th = hash3((uint32_t)(x / 2), (uint32_t)(y / 2),
 w.zcacSeed ^ 0xAC0A17u);
 float own = (float)(th & 255u) / 255.f;
-if (zcdg == ZCDT) {
+if (evalZcdg == ZCDT) {
 float turn = std::clamp(sl * 1.5f - own * 0.45f, 0.f, 1.f);
 int tr, tg, tb;
 switch ((th >> 9) % 4u) {
@@ -2567,16 +2912,20 @@ case 1: tr = 218; tg = 132; tb = 44; break;
 case 2: tr = 176; tg = 86; tb = 40; break;
 default: tr = 196; tg = 62; tb = 46; break;
 }
+if (w.zccl == ZCCN || w.zccl == ZCDA || w.zccl == ZCCP) {
+if (!zcat) { tr = tr * 7 / 10; tg = tg * 3 / 5; tb += 12; }
+tr = int(tr * terrainShape); tg = int(tg * terrainShape); tb = int(tb * terrainShape);
+}
 r = (int)(r + (tr - r) * turn);
 g = (int)(g + (tg - g) * turn);
 b = (int)(b + (tb - b) * turn);
-} else if (zcdg == ZCDU) {
+} else if (evalZcdg == ZCDU) {
 float bare = std::clamp(0.55f + 0.45f * sl, 0.f, 1.f);
 int tr = 104 + (int)(26.f * own), tg = 88 + (int)(20.f * own), tb = 74;
 r = (int)(r + (tr - r) * bare);
 g = (int)(g + (tg - g) * bare);
 b = (int)(b + (tb - b) * bare);
-} else if (zcdg == SPRING) {
+} else if (evalZcdg == SPRING) {
 float fresh = std::clamp(1.f - sl * 0.7f, 0.f, 1.f);
 g = (int)(g + (200 - g) * 0.30f * fresh);
 r = (int)(r + (150 - r) * 0.16f * fresh);
@@ -2592,27 +2941,38 @@ g = (int)(g + (pg - g) * zcai);
 b = (int)(b + (pb - b) * zcai);
 }
 }
-} else if (zcdg == ZCDS) {
+} else if (evalZcdg == ZCDS) {
 g = (int)(g * 0.94f); r = (int)(r * 1.05f);
 }
 } else if (zcak) {
-float sl = zcdgLerp(tick);
 uint32_t gh2 = hash3((uint32_t)(x / 3), (uint32_t)(y / 3),
 w.zcacSeed ^ 0x62A55u);
 float own = (float)(gh2 & 255u) / 255.f;
-if (zcdg == ZCDT) {
+if (evalZcdg == ZCDT) {
 float turn = std::clamp(sl * 1.3f - own * 0.35f, 0.f, 1.f) * 0.70f;
 int tr = 172 + (int)(26.f * own), tg = 148 + (int)(20.f * own), tb = 84;
+if (w.zccl == ZCCN || w.zccl == ZCDA || w.zccl == ZCCP) {
+switch (t) {
+case ',': tr = 164 + int(25.f * own); tg = 151 + int(21.f * own); tb = 73; break;
+case '"': tr = 142 + int(25.f * own); tg = 135 + int(20.f * own); tb = 66; break;
+case ';': tr = 111 + int(22.f * own); tg = 116 + int(18.f * own); tb = 63; break;
+default: tr = 130 + int(24.f * own); tg = 149 + int(20.f * own); tb = 92; break;
+}
+if (w.zccl == ZCDA) { tr -= 15; tg += 3; tb += 14; }
+if (w.zccl == ZCCP) { tr -= 8; tg -= 3; tb += 12; }
+tr = int(tr * terrainShape); tg = int(tg * terrainShape); tb = int(tb * terrainShape);
+turn *= 0.92f;
+}
 r = (int)(r + (tr - r) * turn);
 g = (int)(g + (tg - g) * turn);
 b = (int)(b + (tb - b) * turn);
-} else if (zcdg == ZCDU) {
+} else if (evalZcdg == ZCDU) {
 float zcbl = std::clamp(0.45f + 0.40f * sl, 0.f, 1.f) * 0.78f;
 int tr = 134 + (int)(20.f * own), tg = 120 + (int)(16.f * own), tb = 88;
 r = (int)(r + (tr - r) * zcbl);
 g = (int)(g + (tg - g) * zcbl);
 b = (int)(b + (tb - b) * zcbl);
-} else if (zcdg == SPRING) {
+} else if (evalZcdg == SPRING) {
 float fresh = std::clamp(1.f - sl * 0.6f, 0.f, 1.f);
 g = (int)(g + (190 - g) * 0.22f * fresh);
 b = (int)(b + (110 - b) * 0.10f * fresh);
@@ -2620,16 +2980,16 @@ b = (int)(b + (110 - b) * 0.10f * fresh);
 }
 }
 if (tintable) {
-if (zcdg == ZCDT) { r += 6; g += 1; b -= 4; }
-else if (zcdg == SPRING) { g += 7; b += 2; }
-else if (zcdm) {
+if (evalZcdg == ZCDT) { r += 6; g += 1; b -= 4; }
+else if (evalZcdg == SPRING) { g += 7; b += 2; }
+else if (evalZcdm) {
 r = (int)(r * 0.90f) + 14; g = (int)(g * 0.92f) + 12; b += 22;
 bool ground = (t == ',' || t == '"' || t == ';' || t == '.' ||
 t == ':' || t == 's' ||
 isCityPaved(t) || t == CITY_LOT);
 if (ground) {
 float depth = zceeFbm2(x, y, 7.0f, w.zcacSeed ^ 0x534E4F57u);
-float level = 0.26f + 0.44f * zcdgLerp(tick);
+float level = 0.26f + 0.44f * sl;
 float lay = std::clamp((depth - (1.f - level)) * 3.2f, 0.f, 1.f);
 if (lay > 0.f) {
 float sh2 = 0.82f + 0.18f * zceeValueNoise(x, y, 3.0f, 0x5D0Cu);
@@ -2642,13 +3002,22 @@ b = (int)(b + (sb - b) * lay);
 }
 if (w.zccl == CITY && isCityBuilding(t)) {
 uint32_t sh = hash3((uint32_t)x, (uint32_t)y, 0x524F4F46u);
-float lay = (0.10f + 0.20f * zcdgLerp(tick)) *
+float lay = (0.10f + 0.20f * sl) *
 (0.35f + 0.65f * (float)(sh & 255u) / 255.f);
 r = (int)(r + (232 - r) * lay);
 g = (int)(g + (238 - g) * lay);
 b = (int)(b + (248 - b) * lay);
 }
 }
+}
+};
+if(tintable){
+if(seasonalEntry<1.f){
+int pr=r,pg=g,pb=b;
+seasonalGrade(previousZcdg(zcdg),1.f,pr,pg,pb);
+seasonalGrade(zcdg,zcdgPos.phase,r,g,b);
+r=int(pr+(r-pr)*seasonalEntry);g=int(pg+(g-pg)*seasonalEntry);b=int(pb+(b-pb)*seasonalEntry);
+}else seasonalGrade(zcdg,zcdgPos.phase,r,g,b);
 }
 if (d > 0 && (w.zccl == ZCCW || w.zccv || w.zccl == ZCDE)) {
 const ZccyZcea& M = zceeZccy(w, animT);
@@ -2673,12 +3042,19 @@ break;
 }
 }
 }
-if (d > 0 && zcdm && w.zccl != ZCDE) {
-float sl = zcdgLerp(tick);
+const bool naturalIce=w.zccl!=ZCDE&&w.zccl!=ZCCO;
+float iceZcdg=0.f;
+if(naturalIce){
+if(zcdg==ZCDU)iceZcdg=std::clamp(zcdgPos.phase*1.25f,0.f,1.f)*seasonalEntry;
+else if(zcdg==SPRING)iceZcdg=1.f-seasonalEntry;
+}
+if(liveZcdk&&w.zccl!=ZCDE)
+iceZcdg=std::max(iceZcdg,std::clamp(zcdgPos.phase*1.25f,0.f,1.f));
+if(d>0&&iceZcdg>0.f){
 float depthFactor = (d <= 2) ? 1.0f : (d <= 4 ? 0.45f : 0.10f);
 float rough = 0.78f + 0.22f * zceeFbm2(x, y, 6.0f,
 w.zcacSeed ^ 0x1CE1u);
-float ice = std::clamp(sl * 1.25f, 0.f, 1.f) * depthFactor * rough;
+float ice = iceZcdg * depthFactor * rough;
 if (ice > 0.02f) {
 r = (int)(r + (198 - r) * ice);
 g = (int)(g + (220 - g) * ice);
@@ -2696,40 +3072,21 @@ b = (int)(b + (252 - b) * k);
 }
 }
 float shade = 1.0f - (zceeCloudAt(w, x, y) / 255.0f) * 0.35f;
-Zcdv dl = zcdvNow(tick);
-float bright = shade * (0.38f + 0.62f * dl.level) * displayBrightness();
+Zcdv dl = zceeFrameZcdv(tick);
+float bright = shade * (0.38f + 0.62f * dl.level) * zceeFrameBrightness();
 float rr = (float)r * bright * (1.f + 0.20f * dl.warm);
 float gg = (float)g * bright * (1.f + 0.04f * (dl.warm > 0.f ? dl.warm : 0.f));
 float bb = (float)b * bright * (1.f - 0.18f * dl.warm);
-if (w.zccl == SKY) {
-zceeSkyCell(w, x, y, animT, dl, rr, gg, bb);
-zceeHarmonise(rr, gg, bb, displayHarmony(), 0.0f);
-float lift = displayLift();
-if (lift > 1.001f) {
-rr = 255.f * (1.f - std::pow(1.f - std::clamp(rr / 255.f, 0.f, 1.f), lift));
-gg = 255.f * (1.f - std::pow(1.f - std::clamp(gg / 255.f, 0.f, 1.f), lift));
-bb = 255.f * (1.f - std::pow(1.f - std::clamp(bb / 255.f, 0.f, 1.f), lift));
-}
-float ck2 = displayContrast();
-if (ck2 != 1.0f) {
-rr = (rr - 128.f) * ck2 + 128.f;
-gg = (gg - 128.f) * ck2 + 128.f;
-bb = (bb - 128.f) * ck2 + 128.f;
-}
-return ZceeRGB{clampU8((int)rr), clampU8((int)gg), clampU8((int)bb)};
-}
 if (w.zccl != ZCDE && w.zccl != ALIEN && d == 0 && e == ' ' &&
 (zcdg == ZCDT || zcdg == SPRING)) {
-float br2 = displayBrightness();
-float wx4 = (w.wind.dx == 0 && w.wind.dy == 0) ? 0.6f : (float)w.wind.dx;
-float wy4 = (float)w.wind.dy + 0.55f;
-float drift = 0.9f + 0.45f * (float)w.wind.strength;
-uint32_t lh = hash3((uint32_t)(x - (int)(animT * wx4 * drift)),
-(uint32_t)(y - (int)(animT * wy4 * drift)),
+float br2 = zceeFrameBrightness();
+const auto& motion=visualMotionAt(w,visualT);
+uint32_t lh = hash3((uint32_t)(int64_t(x)-int64_t(motion.leafX)),
+(uint32_t)(int64_t(y)-int64_t(motion.leafY)),
 w.zcacSeed ^ (zcdg == ZCDT ? 0x1EAFu : 0xB1055u));
 if ((lh % (zcdg == ZCDT ? 300u : 420u)) == 0u) {
 float flutter = 0.55f + 0.45f * std::sin(animT * 3.1f + (float)(lh & 31u));
-float p = flutter * br2 * (zcdg == ZCDT ? 0.85f : 0.75f);
+float p = flutter * br2 * (zcdg == ZCDT ? 0.85f : 0.75f) * seasonalEntry * zcdgEntryBlend(1.f-zcdgPos.phase);
 if (zcdg == ZCDT) {
 switch ((lh >> 7) % 3u) {
 case 0: rr += 210.f * p; gg += 140.f * p; bb += 40.f * p; break;
@@ -2744,11 +3101,11 @@ rr += 240.f * p; gg += 200.f * p; bb += 215.f * p;
 if (dl.level < 0.30f && zcdg != ZCDU && d == 0 && e == ' ' &&
 (w.zccl == ZCCN || w.zccl == ZCDA || w.zccl == ZCDE)) {
 uint32_t fh = hash3((uint32_t)x, (uint32_t)y, 0xF12EF1u ^ w.zcacSeed);
-float p = zceeMote(fh, animT, 6.0f, 1600u, 2.0f) * displayBrightness();
+float p = zceeMote(fh, animT, 6.0f, 1600u, 2.0f) * zceeFrameBrightness();
 rr += 200.f * p; gg += 215.f * p; bb += 90.f * p;
 }
 if (w.zccl == CITY) {
-const float br = displayBrightness();
+const float br = zceeFrameBrightness();
 const float night = std::clamp(1.0f - dl.level / 0.60f, 0.0f, 1.0f);
 const float fx = (float)x, fy = (float)y;
 if (dl.level > 0.20f) {
@@ -2979,13 +3336,13 @@ float aph = (float)x * 0.05f + (float)y * 0.02f;
 float a1 = std::sin(aph + animT * 0.50f); a1 = a1 > 0.f ? a1 * a1 : 0.f;
 float a2 = std::sin(aph * 0.7f - animT * 0.33f + 2.1f);
 a2 = a2 > 0.f ? a2 * a2 : 0.f;
-float br = displayBrightness();
+float br = zceeFrameBrightness();
 rr += 14.f * a2 * br;
 gg += (26.f * a1 + 10.f * a2) * br;
 bb += (16.f * a1 + 22.f * a2) * br;
 }
 if (w.zccl == ZCCO && dl.level < 0.25f) {
-float br = displayBrightness();
+float br = zceeFrameBrightness();
 uint32_t st = hash3((uint32_t)x, (uint32_t)y, 0xDE5E27u ^ w.zcacSeed);
 {
 float p = zceeMote(st, animT, 5.0f, 1900u, 3.0f) * br;
@@ -3011,7 +3368,7 @@ rr += 200.f * fade; gg += 205.f * fade; bb += 215.f * fade;
 }
 }
 if (w.zccl == ALIEN) {
-const float br = displayBrightness();
+const float br = zceeFrameBrightness();
 const float dark = std::clamp(1.0f - dl.level, 0.0f, 1.0f);
 if (e == ' ' && d == 0) {
 float emit = 0.f;
@@ -3137,13 +3494,13 @@ uint32_t yy = (uint32_t)((float)y + animT * 1.4f);
 uint32_t sp2 = hash3((uint32_t)x, yy, 0xA11E17u ^ w.zcacSeed);
 if ((sp2 % 1500u) == 0u) {
 float p = (0.55f + 0.45f * std::sin(animT * 1.6f + (float)(sp2 & 63u))) *
-displayBrightness();
+zceeFrameBrightness();
 if (sp2 & 64u) { rr += 90.f * p; gg += 200.f * p; bb += 210.f * p; }
 else { rr += 200.f * p; gg += 80.f * p; bb += 220.f * p; }
 }
 }
 if (dl.level > 0.85f) {
-float br = displayBrightness();
+float br = zceeFrameBrightness();
 if ((w.zccl == ZCCN || w.zccl == ZCDE) && d == 0 && e == ' ' &&
 zcdg != ZCDU) {
 uint32_t bh = hash3((uint32_t)x, (uint32_t)y, 0xB77E12u ^ w.zcacSeed);
@@ -3241,7 +3598,7 @@ bb += (60.f + 60.f * std::sin(base + 4.19f)) * p;
 }
 if (hasOpenZccx(w)) {
 ZceeCast& C = zceeCast(animT);
-float br = displayBrightness();
+float br = zceeFrameBrightness();
 float fx = (float)x, fy = (float)y;
 if (C.zcbvUp) {
 for (int i = 0; i < 6; i += 2) {
@@ -3319,7 +3676,7 @@ rr = 238.f * flap * br; gg = 240.f * flap * br; bb = 244.f * flap * br;
 }
 }
 if (w.ventX >= 0) {
-float br = displayBrightness();
+float br = zceeFrameBrightness();
 float vdx = (float)x - (float)w.ventX, vdy = (float)y - (float)w.ventY;
 float vd2 = vdx * vdx + vdy * vdy;
 bool erupting = (w.eruptEnd > tick);
@@ -3354,13 +3711,13 @@ if (w.zcdf.state == ZCDN && (hash3((uint32_t)tick, 99u, 7u) % 19u) == 0u) {
 rr = rr * 1.5f + 70.f; gg = gg * 1.5f + 70.f; bb = bb * 1.4f + 60.f;
 }
 zceeHarmonise(rr, gg, bb,
-displayHarmony() * (w.zccl == ALIEN ? 0.33f : 1.0f),
+zceeFrameHarmony() * (w.zccl == ALIEN ? 0.33f : 1.0f),
 d > 0 ? 0.0f : 1.0f);
 {
-float lift = displayLift();
+float lift = zceeFrameLift();
 if (lift > 1.001f) {
-static float cachedLift = -1.f;
-static float lut[256];
+auto& cachedLift=zceeCachedLift();
+auto* lut=zceeLiftLut();
 if (cachedLift != lift) {
 cachedLift = lift;
 for (int i = 0; i < 256; ++i)
@@ -3371,7 +3728,7 @@ gg = lut[clampU8((int)gg)];
 bb = lut[clampU8((int)bb)];
 }
 }
-float ck = displayContrast();
+float ck = zceeFrameContrast();
 if (ck != 1.0f) {
 rr = (rr - 128.f) * ck + 128.f;
 gg = (gg - 128.f) * ck + 128.f;
@@ -3379,6 +3736,70 @@ bb = (bb - 128.f) * ck + 128.f;
 }
 return ZceeRGB{clampU8((int)rr), clampU8((int)gg), clampU8((int)bb)};
 }
+struct ZceeCacheState {
+ZceeCast cast;
+ZceeSkyCast skyCast;
+ZceeSkyField skyField;
+std::vector<float> skyScratch;
+CityHarbour harbour[2];
+int harbourNext=0;
+CityBoats boats;
+CityTraffic traffic[2];
+int trafficNext=0;
+ZccyZcea zccy[2];
+int zccyNext=0;
+AlienHead alien;
+float cachedLift=-1.f;
+float liftLut[256]{};
+void prepare(){
+for(auto& grid:skyField.d) grid.reserve((size_t)W*H);
+skyScratch.reserve((size_t)((W+1)/2+1)*((H+1)/2+1));
+for(auto& city:traffic){
+city.cars.reserve((size_t)std::max(8,(W*H)/620));
+city.cell.reserve((size_t)W*H);city.dirOf.reserve((size_t)W*H);
+}
+for(auto& zccw:zccy){
+zccw.shoals.reserve((size_t)std::max(4,(W*H)/1500));
+zccw.cell.reserve((size_t)W*H);
+}
+}
+};
+inline ZceeCacheState zceeDefaultCache;
+inline thread_local ZceeCacheState* zceeBoundCache=&zceeDefaultCache;
+class ZceeCacheScope {
+public:
+explicit ZceeCacheScope(ZceeCacheState& state) noexcept
+: before_(zceeBoundCache){zceeBoundCache=&state;}
+~ZceeCacheScope(){zceeBoundCache=before_;}
+ZceeCacheScope(const ZceeCacheScope&)=delete;
+ZceeCacheScope& operator=(const ZceeCacheScope&)=delete;
+private: ZceeCacheState* before_;
+};
+inline ZceeCast& zceeCachedCast(){return zceeBoundCache->cast;}
+inline ZceeSkyCast& zceeCachedSkyCast(){return zceeBoundCache->skyCast;}
+inline ZceeSkyField& zceeCachedSkyField(){return zceeBoundCache->skyField;}
+inline std::vector<float>& zceeSkyScratch(){return zceeBoundCache->skyScratch;}
+inline CityHarbour* zceeHarbourSlots(){return zceeBoundCache->harbour;}
+inline int& zceeHarbourNext(){return zceeBoundCache->harbourNext;}
+inline CityBoats& zceeCachedBoats(){return zceeBoundCache->boats;}
+inline CityTraffic* zceeTrafficSlots(){return zceeBoundCache->traffic;}
+inline int& zceeTrafficNext(){return zceeBoundCache->trafficNext;}
+inline ZccyZcea* zceeZccySlots(){return zceeBoundCache->zccy;}
+inline int& zceeZccyNext(){return zceeBoundCache->zccyNext;}
+inline AlienHead& zceeCachedAlien(){return zceeBoundCache->alien;}
+inline float& zceeCachedLift(){return zceeBoundCache->cachedLift;}
+inline float* zceeLiftLut(){return zceeBoundCache->liftLut;}
+#if !defined(ZCAB_PICO_FRAME_INPUTS)
+#undef zceeFrameBrightness
+#undef zceeFrameContrast
+#undef zceeFrameLift
+#undef zceeFrameHarmony
+#undef zceeFrameSwell
+#undef zceeFrameBg
+#undef zceeFrameZcdv
+#undef zceeFrameZcdg
+#undef zceeFrameLiveZcdk
+#endif
 }
 namespace zcaa {
 #include <ctime>
@@ -3420,56 +3841,65 @@ if (inBounds(nx,ny) && w[ny][nx]>0) n++;
 }
 return n;
 }
-int g_zcdgMode = 0;
-static void localNow(std::tm& lt) {
-std::time_t now = std::time(nullptr);
+static std::time_t localNow(std::tm& lt) {
+std::time_t now=std::time(nullptr);
+thread_local std::time_t last{};
+thread_local std::tm cached{};
+thread_local bool ready=false;
+if(!ready||last!=now){
 #ifdef _WIN32
-localtime_s(&lt, &now);
+localtime_s(&cached,&now);
 #else
-localtime_r(&now, &lt);
+localtime_r(&now,&cached);
 #endif
+last=now;ready=true;
 }
-Zcdg zcdgAt(int tick) {
-if (g_zcdgMode == 1) {
-return (Zcdg)((std::time(nullptr) / 86400) % 4);
+lt=cached;return now;
 }
-if (g_zcdgMode == 2) {
-std::tm lt{}; localNow(lt);
-int m = lt.tm_mon;
-if (m == 11 || m <= 1) return ZCDU;
-if (m <= 4) return SPRING;
-if (m <= 7) return ZCDS;
-return ZCDT;
+static bool leapYear(int y){return y%4==0&&(y%100!=0||y%400==0);}
+static int daysInMonth(int y,int m){
+constexpr int days[]={31,28,31,30,31,30,31,31,30,31,30,31};
+return days[m]+(m==1&&leapYear(y)?1:0);
 }
-return (Zcdg)((tick / ZCDG_TICKS) % 4);
+static int64_t daysAtYearStart(int y){
+auto leaps=[](int64_t v){return v/4-v/100+v/400;};
+return int64_t(y-1970)*365+leaps(y-1)-leaps(1969);
 }
-float zcdgLerp(int tick) {
-if (g_zcdgMode == 1) {
-std::tm lt{}; localNow(lt);
-return ((float)lt.tm_hour * 3600.f + (float)lt.tm_min * 60.f +
-(float)lt.tm_sec) / 86400.f;
+ZcdgPosition calendarZcdgPosition(const std::tm& lt,int mode){
+int y=lt.tm_year+1900,m=std::clamp(lt.tm_mon,0,11);
+int day=std::clamp(lt.tm_mday,1,daysInMonth(y,m));
+float dayPhase=std::clamp((float(lt.tm_hour)*3600.f+float(lt.tm_min)*60.f+
+float(lt.tm_sec))/86400.f,0.f,1.f);
+if(mode==1){
+int64_t n=daysAtYearStart(y)+day-1;
+for(int i=0;i<m;++i)n+=daysInMonth(y,i);
+return {Zcdg((n%4+4)%4),dayPhase};
 }
-if (g_zcdgMode == 2) {
-std::tm lt{}; localNow(lt);
-int m = lt.tm_mon;
-int intoZcdg = (m == 11) ? 0 : ((m + 1) % 3);
-return ((float)intoZcdg + (float)(lt.tm_mday - 1) / 31.f) / 3.f;
+Zcdg s=(m==11||m<=1)?ZCDU:m<=4?SPRING:m<=7?ZCDS:ZCDT;
+int into=(m==11)?0:((m+1)%3);
+return {s,(float(into)+(float(day-1)+dayPhase)/float(daysInMonth(y,m)))/3.f};
 }
-return float(tick % ZCDG_TICKS) / float(ZCDG_TICKS);
+ZcdgPosition zcdgPositionAt(int tick){
+if(g_zcdgMode==1||g_zcdgMode==2){
+std::tm lt{};const std::time_t now=localNow(lt);
+thread_local std::time_t last{};
+thread_local int mode=-1;
+thread_local ZcdgPosition cached{};
+if(mode!=g_zcdgMode||last!=now){
+cached=calendarZcdgPosition(lt,g_zcdgMode);last=now;mode=g_zcdgMode;
 }
+return cached;
+}
+return {Zcdg((tick/ZCDG_TICKS)%4),float(tick%ZCDG_TICKS)/float(ZCDG_TICKS)};
+}
+Zcdg zcdgAt(int tick){return zcdgPositionAt(tick).zcdg;}
+float zcdgLerp(int tick){return zcdgPositionAt(tick).phase;}
 bool nightish(int tick) { return zcdvNow(tick).level < 0.35f; }
-int g_zcdwMode = 1;
 Zcdv zcdvNow(int tick) {
 float hour;
-if (g_zcdwMode == 2) {
-std::time_t now = std::time(nullptr);
-std::tm lt{};
-#ifdef _WIN32
-localtime_s(&lt, &now);
-#else
-localtime_r(&now, &lt);
-#endif
-hour = (float)lt.tm_hour + (float)lt.tm_min / 60.0f;
+if(g_zcdwMode==2){
+std::tm lt{};localNow(lt);
+hour=float(lt.tm_hour)+float(lt.tm_min)/60.f+float(lt.tm_sec)/3600.f;
 } else if (g_zcdwMode == 1) {
 const int cycle = DAY_TICKS * 8;
 hour = 9.0f + 24.0f * (float)(tick % cycle) / (float)cycle;
@@ -3477,6 +3907,10 @@ if (hour >= 24.0f) hour -= 24.0f;
 } else {
 return {1.0f, 0.0f};
 }
+return zcdvForHour(hour);
+}
+Zcdv zcdvForHour(float hour){
+if(hour<0.f||hour>=24.f){hour=std::fmod(hour,24.f);if(hour<0.f)hour+=24.f;}
 auto smooth = [](float x) {
 x = x < 0.f ? 0.f : (x > 1.f ? 1.f : x);
 return x * x * (3.f - 2.f * x);
@@ -3491,13 +3925,15 @@ if (hour >= 5.f && hour < 8.5f)
 d.warm = 0.8f * (1.f - std::fabs((hour - 6.75f) / 1.75f));
 else if (hour >= 17.5f && hour < 22.f)
 d.warm = 1.0f * (1.f - std::fabs((hour - 19.75f) / 2.25f));
-else if (d.level <= 0.f)
-d.warm = -0.6f;
+else if(hour<5.f)
+d.warm=-.6f*(1.f-smooth(hour-4.f));
+else if(hour>=22.f)
+d.warm=-.6f*smooth(hour-22.f);
 return d;
 }
 int displayBgMode() {
-static int cached = 0;
-static std::chrono::steady_clock::time_point lastRead{};
+static thread_local int cached = 0;
+static thread_local std::chrono::steady_clock::time_point lastRead{};
 auto now = std::chrono::steady_clock::now();
 if (now - lastRead < std::chrono::seconds(1)) return cached;
 lastRead = now;
@@ -3512,10 +3948,9 @@ std::fclose(f);
 }
 return cached;
 }
-int g_zcdfMode = 0;
 const LiveZcdf& liveZcdfNow() {
-static LiveZcdf cached;
-static std::chrono::steady_clock::time_point lastRead{};
+static thread_local LiveZcdf cached;
+static thread_local std::chrono::steady_clock::time_point lastRead{};
 auto now = std::chrono::steady_clock::now();
 if (now - lastRead < std::chrono::seconds(60)) return cached;
 lastRead = now;
@@ -3541,8 +3976,8 @@ cached = lw;
 return cached;
 }
 float displayContrast() {
-static float cached = 1.0f;
-static std::chrono::steady_clock::time_point lastRead{};
+static thread_local float cached = 1.0f;
+static thread_local std::chrono::steady_clock::time_point lastRead{};
 auto now = std::chrono::steady_clock::now();
 if (now - lastRead < std::chrono::seconds(1)) return cached;
 lastRead = now;
@@ -3559,8 +3994,8 @@ cached = 1.0f;
 return cached;
 }
 float displaySwell() {
-static float cached = 0.30f;
-static std::chrono::steady_clock::time_point lastRead{};
+static thread_local float cached = 0.30f;
+static thread_local std::chrono::steady_clock::time_point lastRead{};
 auto now = std::chrono::steady_clock::now();
 if (now - lastRead < std::chrono::seconds(1)) return cached;
 lastRead = now;
@@ -3600,8 +4035,8 @@ sum += e.weight * std::sin(3.14159f * p);
 return clamp01(sum);
 }
 float displayHarmony() {
-static float cached = 1.00f;
-static std::chrono::steady_clock::time_point lastRead{};
+static thread_local float cached = 1.00f;
+static thread_local std::chrono::steady_clock::time_point lastRead{};
 auto now = std::chrono::steady_clock::now();
 if (now - lastRead < std::chrono::seconds(1)) return cached;
 lastRead = now;
@@ -3634,8 +4069,8 @@ else rise = std::max(0.f, (ALIEN_APPARITION_DWELL - age) / 6.f);
 return rise * rise * (3.f - 2.f * rise);
 }
 float displayLift() {
-static float cached = 1.0f;
-static std::chrono::steady_clock::time_point lastRead{};
+static thread_local float cached = 1.0f;
+static thread_local std::chrono::steady_clock::time_point lastRead{};
 auto now = std::chrono::steady_clock::now();
 if (now - lastRead < std::chrono::seconds(1)) return cached;
 lastRead = now;
@@ -3651,8 +4086,8 @@ std::fclose(f);
 return cached;
 }
 PanelGeom displayPanel() {
-static PanelGeom cached;
-static std::chrono::steady_clock::time_point lastRead{};
+static thread_local PanelGeom cached;
+static thread_local std::chrono::steady_clock::time_point lastRead{};
 auto now = std::chrono::steady_clock::now();
 if (now - lastRead < std::chrono::seconds(1)) return cached;
 lastRead = now;
@@ -3672,8 +4107,8 @@ cached = pg;
 return cached;
 }
 float displayBrightness() {
-static float cached = 1.0f;
-static std::chrono::steady_clock::time_point lastRead{};
+static thread_local float cached = 1.0f;
+static thread_local std::chrono::steady_clock::time_point lastRead{};
 auto now = std::chrono::steady_clock::now();
 if (now - lastRead < std::chrono::seconds(1)) return cached;
 lastRead = now;
@@ -3924,7 +4359,14 @@ float dist = std::sqrt(dx*dx+dy*dy);
 rippleE += (rp.amp) * std::exp(-dist/40.0f) * (1.0f - std::min(1.0f, rp.t/3.0f));
 }
 rippleE = std::min(3.0f, rippleE);
-static float prevWater=0, prevZcaf=0, prevStress=0, prevZcbd=0, prevZcbh=0, prevFat=0, prevHealth=0, prevPanic=0;
+auto& prevWater=zcabCore().prevWater;
+auto& prevZcaf=zcabCore().prevZcaf;
+auto& prevStress=zcabCore().prevStress;
+auto& prevZcbd=zcabCore().prevZcbd;
+auto& prevZcbh=zcabCore().prevZcbh;
+auto& prevFat=zcabCore().prevFat;
+auto& prevHealth=zcabCore().prevHealth;
+auto& prevPanic=zcabCore().prevPanic;
 float waterFlux = std::fabs(waterFrac - prevWater);
 float zcafFlux = std::fabs(zcafFrac - prevZcaf);
 float stressFlux= std::fabs(stressMean - prevStress);
@@ -3987,7 +4429,7 @@ float o12= g_modVal[18] * (0.2f + g_modVal[2]);
 float o13= g_modVal[13] * (0.2f + g_modVal[29]);
 float o14= (float)((tick/37)%11)/10.0f;
 float odd[15]={o0,o1,o2,o3,o4,o5,o6,o7,o8,o9,o10,o11,o12,o13,o14};
-static float prev[MOD_N] = {0};
+auto& prev=zcabCore().prevMod;
 for(int i=0;i<15;++i) g_modVal[35+i]=clamp01f(odd[i]);
 {
 Zcdv dl = zcdvNow(tick);
@@ -4133,10 +4575,20 @@ if (waterDepth > 0) return true;
 if (terrain == '*' || terrain == 'B' || terrain == 'M' || terrain == '^' || terrain=='X' || terrain=='c') return true;
 return false;
 }
-void initClouds(Clouds& c, Rng& r, Zccl b) {
+static float zcclCloudMean(Zccl b) {
 float base = (b==ZCDA) ? 110.f : (b==ZCCP ? 80.f : 95.f);
 if (b==ALIEN) base = 105.f;
 if (b==ZCDE) base = 92.f;
+return base;
+}
+static float zcclCloudOpacity(Zccl b) {
+return b==ZCDE ? .40f : b==ZCCO ? .35f : b==ALIEN ? .75f : 1.f;
+}
+static float zcclCloudBias(Zccl b) {
+return b==ZCDE ? 35.f : b==ZCCO ? 25.f : 0.f;
+}
+void initClouds(Clouds& c, Rng& r, Zccl b) {
+float base = zcclCloudMean(b);
 for (int y=0; y<CH; ++y) for (int x=0; x<CW; ++x) {
 float n = r.u01();
 int v = int(base + (n-0.5f)*120.f);
@@ -4144,6 +4596,43 @@ c.field[y*CW + x] = clampU8(v);
 }
 c.offX = r.u01() * CW;
 c.offY = r.u01() * CH;
+c.display = c.field;
+c.displayOffX = c.offX;
+c.displayOffY = c.offY;
+c.displayVx = c.displayVy = 0.f;
+}
+void startZcclMorph(Zcac& w) {
+w.targetZccl = Zccl((int(w.zccl) + 1) % ZCCL_COUNT);
+w.zcclMorphActive = true;
+w.zcclMorphT = 0.f;
+w.bwFrom = w.bw;
+w.bwTo = weightsFor(w.targetZccl);
+w.cloudFromMean = w.cloudClimateMean;
+w.cloudFromOpacity = w.cloudOpacity;
+w.cloudFromBias = w.cloudBias;
+w.zccl = w.targetZccl;
+w.zcclFadeDir = 0;
+w.zcclFade = 0.f;
+}
+void advanceZcclMorph(Zcac& w) {
+if (!w.zcclMorphActive) return;
+w.zcclMorphT = std::min(1.f, w.zcclMorphT + 1.f/42.f);
+if (w.zcclMorphT > 1.f - 0.00001f) w.zcclMorphT = 1.f;
+float t = w.zcclMorphT;
+t = t*t*(3.f-2.f*t);
+auto blend = [t](float a,float b){return a+(b-a)*t;};
+w.bw = lerpZcclWeights(w.bwFrom,w.bwTo,t);
+const float density = blend(w.cloudFromMean,zcclCloudMean(w.targetZccl));
+const int delta = int(std::lround(density))-int(std::lround(w.cloudClimateMean));
+if (delta) for (auto& c : w.clouds.field) c=clampU8(int(c)+delta);
+w.cloudClimateMean = density;
+w.cloudBias = blend(w.cloudFromBias,zcclCloudBias(w.targetZccl));
+if (g_zcdfMode != 1 || !liveZcdfNow().valid)
+w.cloudOpacity = blend(w.cloudFromOpacity,zcclCloudOpacity(w.targetZccl));
+if (w.zcclMorphT >= 1.f) {
+w.zcclMorphActive = false;
+w.bw = w.bwTo;
+}
 }
 static void blurClouds(Clouds& c) {
 std::vector<uint8_t> tmp = c.field;
@@ -4187,6 +4676,21 @@ c.field[idx] = clampU8(v);
 }
 }
 if (tick % 23 == 0) blurClouds(c);
+if (!c.display.empty()) {
+for (size_t i=0; i<c.field.size(); ++i) {
+const int delta=int(c.field[i])-int(c.display[i]);
+const int magnitude=(std::abs(delta)+3)/4;
+c.display[i]=uint8_t(int(c.display[i])+(delta<0?-magnitude:magnitude));
+}
+c.displayVx += (speed*float(w.dx)-c.displayVx)*.25f;
+c.displayVy += (speed*float(w.dy)-c.displayVy)*.25f;
+c.displayOffX += c.displayVx;
+c.displayOffY += c.displayVy;
+if (c.displayOffX<0) c.displayOffX+=CW;
+if (c.displayOffX>=CW) c.displayOffX-=CW;
+if (c.displayOffY<0) c.displayOffY+=CH;
+if (c.displayOffY>=CH) c.displayOffY-=CH;
+}
 }
 static float avgCloud(const Clouds& c) {
 long acc=0;
@@ -4617,13 +5121,14 @@ w.height.assign(H, std::vector<uint8_t>(W, 0));
 w.zced.assign(H, std::vector<uint8_t>(W, 0));
 w.springs.clear();
 w.wind = Wind{0,0,0};
+w.visualMotion=VisualMotion{};
+w.zcefDriftX=w.zcefDriftY=0;
 w.zcdf = Zcdf{};
 w.clouds = Clouds{};
 initClouds(w.clouds, r, zccl);
-w.cloudOpacity = 1.0f;
-if (zccl==ZCDE) w.cloudOpacity = 0.40f;
-if (zccl==ZCCO) w.cloudOpacity = 0.35f;
-if (zccl==ALIEN) w.cloudOpacity = 0.75f;
+w.cloudOpacity = w.cloudFromOpacity = zcclCloudOpacity(zccl);
+w.cloudClimateMean = w.cloudFromMean = zcclCloudMean(zccl);
+w.cloudBias = w.cloudFromBias = zcclCloudBias(zccl);
 genHeight(w, (uint32_t)r.i(0, 0x7fffffff));
 if (zccl == ZCCO) {
 for (int y=0;y<H;++y) for (int x=0;x<W;++x) {
@@ -5034,7 +5539,9 @@ default: return 0.22f;
 }
 }
 static void stepWater(Zcac& w, Rng& r) {
-Water next = w.water;
+const float wetOver = wetFraction(w) -
+(zcclWetTarget(w.zccl) + (w.zccv ? 0.30f : 0.f));
+Water& next = w.water;
 if (hasOpenZccx(w)) {
 for (int x=0; x<W; ++x) {
 if (next[0][x] > 0) next[0][x] = std::max<uint8_t>(next[0][x], 5);
@@ -5045,8 +5552,6 @@ if (next[y][0] > 0) next[y][0] = std::max<uint8_t>(next[y][0], 5);
 if (next[y][W-1] > 0) next[y][W-1] = std::max<uint8_t>(next[y][W-1], 5);
 }
 }
-const float wetOver = wetFraction(w) -
-(zcclWetTarget(w.zccl) + (w.zccv ? 0.30f : 0.f));
 if (!w.springs.empty()) {
 for (auto &p : w.springs) {
 if (wetOver > 0.f && r.u01() < std::min(0.95f, wetOver * 6.f)) continue;
@@ -5138,7 +5643,6 @@ else if (w.wind.strength>=3 && r.oneIn(7) && nd < d) { next[y][x]--; next[bestNy
 else if (r.oneIn(12) && nd < d) { next[y][x]--; next[bestNy][bestNx]++; }
 }
 for (int y=0;y<H;++y) for (int x=0;x<W;++x) next[y][x] = (uint8_t)std::min<int>(7, next[y][x]);
-w.water.swap(next);
 }
 static void waterSinks(Zcac& w, Rng& r, Zcdg s) {
 float evap = 0.00006f;
@@ -5954,12 +6458,15 @@ break;
 }
 }
 void step(Zcac& w, Rng& r, std::string& banner, int tick) {
+advanceZcclMorph(w);
 clearOverlay(w);
 ensureLegendaryCouple(w, r);
 Zcdg s = zcdgAt(tick);
 zcdyClouds(w.clouds, r, w.wind, w.zcdf, tick);
 updateZcdf(w, r, tick);
 updateWind(w, r, tick);
+w.zcefDriftX+=w.wind.dx;
+w.zcefDriftY+=w.wind.dy;
 if (w.zcdf.state == ZCDN && r.oneIn(35)) zcdq(w, r, banner);
 maybeChaos(w, r, banner, s);
 if (w.ventX >= 0) {
@@ -6034,6 +6541,8 @@ static double lastStepSeconds = -1.0;
 static bool seeded = false;
 static std::vector<std::uint8_t> cached[2];
 static float cachedAnimT[2] = {-1.0f, -1.0f};
+static int cachedCellPx[2] = {0, 0};
+static int cachedTick[2] = {-1, -1};
 const int cacheSlot = (cellPx <= 1) ? 0 : 1;
 std::lock_guard<std::mutex> lock(mutex);
 constexpr double kStepSeconds = 1.0 / 9.0;
@@ -6062,9 +6571,12 @@ lastStepSeconds = wallSeconds;
 const float animT = static_cast<float>(wallSeconds);
 const bool animMoved = cachedAnimT[cacheSlot] < 0.0f ||
 (animT - cachedAnimT[cacheSlot]) >= (1.0f / 12.0f);
-if (dirty || animMoved || cached[cacheSlot].empty()) {
+if (dirty || animMoved || cached[cacheSlot].empty() ||
+cachedCellPx[cacheSlot] != cellPx || cachedTick[cacheSlot] != tick) {
 zcaa::renderZcacRgba(zcac, tick, animT, cellPx, cached[cacheSlot]);
 cachedAnimT[cacheSlot] = animT;
+cachedCellPx[cacheSlot] = cellPx;
+cachedTick[cacheSlot] = tick;
 }
 frame.width = zcaa::frameWidthForCellPx(cellPx);
 frame.height = zcaa::frameHeightForCellPx(cellPx);
