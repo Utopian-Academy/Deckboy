@@ -1257,7 +1257,7 @@ struct GpuEffects {
   std::map<int, D3DSlot> d3dSlots;
   timing::D3D11Ring passTiming;   // opt-in, partial GPU command spans, never waits
   std::map<std::uint64_t, IsfD3D> isfD3d;   // by shader id
-  ID3D11SamplerState* isfSampler = nullptr;
+  ID3D11SamplerState* d3dIsfSampler = nullptr;
   // LIVE UPSCALE: what liveUpscaleProbe found on this device (probed once,
   // and again when asked).
   bool upscaleProbed = false;
@@ -1643,7 +1643,7 @@ void d3d11Destroy(GpuEffects* g) {
     releaseCom(p.constants);
   }
   g->isfD3d.clear();
-  releaseCom(g->isfSampler);
+  releaseCom(g->d3dIsfSampler);
   releaseCom(g->constants);
   for (auto*& s : g->shaders) releaseCom(s);
   releaseCom(g->context);
@@ -4136,14 +4136,14 @@ bool d3d11IsfImages(GpuEffects* g, D3DSlot& slot, const isf::Shader& sh) {
   std::size_t used = 0;
   for (const auto& entry : g->d3dSlots) used += entry.second.isfImportBytes;
   if (bytes > kIsfGpuImportBudget || used > kIsfGpuImportBudget - bytes) return false;
-  if (sh.samplerCount() && !g->isfSampler) {
+  if (sh.samplerCount() && !g->d3dIsfSampler) {
     D3D11_SAMPLER_DESC info {};
     info.Filter = D3D11_FILTER_MIN_MAG_LINEAR_MIP_POINT;
     info.AddressU = info.AddressV = info.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
     info.MaxAnisotropy = 1;
     info.ComparisonFunc = D3D11_COMPARISON_NEVER;
     info.MaxLOD = D3D11_FLOAT32_MAX;
-    if (FAILED(g->device->CreateSamplerState(&info, &g->isfSampler))) return false;
+    if (FAILED(g->device->CreateSamplerState(&info, &g->d3dIsfSampler))) return false;
   }
   for (const auto& image : sh.imported) {
     slot.isfImports.emplace_back();
@@ -4227,13 +4227,13 @@ SDL_Texture* d3d11Isf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
   std::array<ID3D11SamplerState*, isf::kMaxSamplers> samplers {};
   for (std::size_t i = 0; i < slot.isfImports.size(); ++i) {
     images[i] = slot.isfImports[i].srv;
-    samplers[i] = g->isfSampler;
+    samplers[i] = g->d3dIsfSampler;
   }
   // A texture updated before either dispatch; both copies see the same spectrum.
   if (plan.shader->audioFftWidth) {
     d3d11IsfAudio(g, slot, plan);
     images[slot.isfImports.size()] = slot.isfAudio.srv;
-    samplers[slot.isfImports.size()] = g->isfSampler;
+    samplers[slot.isfImports.size()] = g->d3dIsfSampler;
   }
   const UINT imageCount = static_cast<UINT>(plan.shader->samplerCount());
   if (!makeBuf(g->device, slot.buf[ALT], w, h)) return nullptr;
