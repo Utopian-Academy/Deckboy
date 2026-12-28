@@ -27,6 +27,7 @@
 #include <utility>
 #include <ctime>
 #include <cmath>
+#include <limits>
 namespace zcaa {
 #include <ctime>
 #ifdef _WIN32
@@ -641,6 +642,7 @@ inline bool zceeFrameLiveZcdk(){return zceeFrameInputs?zceeFrameInputs->liveZcdk
 #define zceeFrameZcdg zcdgPositionAt
 #define zceeFrameLiveZcdk() (g_zcdfMode == 1 && liveZcdfNow().zcdl)
 #endif
+#include <limits>
 struct ZceeRGB {
 uint8_t r = 0, g = 0, b = 0;
 };
@@ -660,6 +662,8 @@ inline int& zceeZccyNext();
 inline AlienHead& zceeCachedAlien();
 inline float& zceeCachedLift();
 inline float* zceeLiftLut();
+struct ZceeContrastMap;
+inline ZceeContrastMap& zceeCachedContrastMap();
 inline float zceeMote(uint32_t h, float animT, float zceaSec,
 uint32_t density, float flutterHz) {
 float t = (animT + (float)(h % 1024u) * 0.037f) / zceaSec;
@@ -2361,6 +2365,43 @@ float lift = shadow * 7.0f * amt;
 rr += lift * 0.85f; gg += lift * 0.90f; bb += lift;
 }
 }
+inline float zceeContrast(float v,float k) {
+if(k<=1.f || v<=0.f || v>=255.f) return (v-128.f)*k+128.f;
+const float x=v-128.f;
+const float t=x<0.f?(-x)*(1.f/128.f):x*(1.f/127.f);
+return 128.f+x*(k-(k-1.f)*t);
+}
+struct ZceeContrastMap {
+static constexpr int binsPerCode=32, binCount=255*binsPerCode;
+static constexpr uint8_t unknown=255;
+float control=-1.f;
+uint8_t code[binCount]{};
+static uint8_t scalar(float v,float k){return clampU8(int(zceeContrast(v,k)));}
+void rebuild(float k){
+static_assert(std::numeric_limits<float>::is_iec559,
+"contrast guard uses IEEE binary32 error bound");
+for(int i=0;i<binCount;++i){
+const float lo=float(i)*(1.f/binsPerCode), hi=float(i+1)*(1.f/binsPerCode);
+const uint8_t a=scalar(std::max(0.f,lo-.002f),k);
+const uint8_t b=scalar(std::min(255.f,hi+.002f),k);
+code[i]=a==b?a:unknown;
+}
+control=k;
+}
+uint8_t map(float v)const{
+if(v<=0.f)return 0;
+if(v>=255.f)return 255;
+const uint8_t y=code[int(v*binsPerCode)];
+return y==unknown?scalar(v,control):y;
+}
+};
+inline ZceeRGB zceeHighContrast(float r,float g,float b,float k){
+if(!(k<=1.8f))return {ZceeContrastMap::scalar(r,k),ZceeContrastMap::scalar(g,k),
+ZceeContrastMap::scalar(b,k)};
+auto& c=zceeCachedContrastMap();
+if(c.control!=k)c.rebuild(k);
+return {c.map(r),c.map(g),c.map(b)};
+}
 inline uint8_t zceeCloudAt(const Zcac& w,int x,int y){
 return uint8_t(std::clamp(float(sampleCloudCell(w.clouds,x,y))*w.cloudOpacity,0.f,255.f));
 }
@@ -2462,10 +2503,11 @@ gg = 255.f * (1.f - std::pow(1.f - std::clamp(gg / 255.f, 0.f, 1.f), lift));
 bb = 255.f * (1.f - std::pow(1.f - std::clamp(bb / 255.f, 0.f, 1.f), lift));
 }
 float ck2 = zceeFrameContrast();
+if (ck2 > 1.0f) return zceeHighContrast(rr,gg,bb,ck2);
 if (ck2 != 1.0f) {
-rr = (rr - 128.f) * ck2 + 128.f;
-gg = (gg - 128.f) * ck2 + 128.f;
-bb = (bb - 128.f) * ck2 + 128.f;
+rr = zceeContrast(rr,ck2);
+gg = zceeContrast(gg,ck2);
+bb = zceeContrast(bb,ck2);
 }
 return ZceeRGB{clampU8((int)rr), clampU8((int)gg), clampU8((int)bb)};
 }
@@ -2922,6 +2964,11 @@ b = (int)(b + (tb - b) * turn);
 } else if (evalZcdg == ZCDU) {
 float bare = std::clamp(0.55f + 0.45f * sl, 0.f, 1.f);
 int tr = 104 + (int)(26.f * own), tg = 88 + (int)(20.f * own), tb = 74;
+if (w.zccl == ZCCN || w.zccl == ZCDA || w.zccl == ZCCP) {
+if (zcat) { tr = 139 + int(22.f * own); tg = 108 + int(16.f * own); tb = 88; }
+else { tr = 77 + int(18.f * own); tg = 91 + int(16.f * own); tb = 72 + int(8.f * own); }
+tr = int(tr * terrainShape); tg = int(tg * terrainShape); tb = int(tb * terrainShape);
+}
 r = (int)(r + (tr - r) * bare);
 g = (int)(g + (tg - g) * bare);
 b = (int)(b + (tb - b) * bare);
@@ -2929,6 +2976,9 @@ b = (int)(b + (tb - b) * bare);
 float fresh = std::clamp(1.f - sl * 0.7f, 0.f, 1.f);
 g = (int)(g + (200 - g) * 0.30f * fresh);
 r = (int)(r + (150 - r) * 0.16f * fresh);
+if (zcat && (w.zccl == ZCCN || w.zccl == ZCDA || w.zccl == ZCCP)) {
+r -= 4; g -= 12; b += 5;
+}
 if (zcat && ((th >> 17) % 3u) == 0u) {
 float zcai = std::clamp(1.3f - sl * 1.8f, 0.f, 1.f);
 uint32_t ph = hash3((uint32_t)x, (uint32_t)y, 0xB105u);
@@ -2943,6 +2993,9 @@ b = (int)(b + (pb - b) * zcai);
 }
 } else if (evalZcdg == ZCDS) {
 g = (int)(g * 0.94f); r = (int)(r * 1.05f);
+if (zcat && (w.zccl == ZCCN || w.zccl == ZCDA || w.zccl == ZCCP)) {
+r = int(r * .93f); g = int(g * .90f); b += 4;
+}
 }
 } else if (zcak) {
 uint32_t gh2 = hash3((uint32_t)(x / 3), (uint32_t)(y / 3),
@@ -3729,10 +3782,11 @@ bb = lut[clampU8((int)bb)];
 }
 }
 float ck = zceeFrameContrast();
+if (ck > 1.0f) return zceeHighContrast(rr,gg,bb,ck);
 if (ck != 1.0f) {
-rr = (rr - 128.f) * ck + 128.f;
-gg = (gg - 128.f) * ck + 128.f;
-bb = (bb - 128.f) * ck + 128.f;
+rr = zceeContrast(rr,ck);
+gg = zceeContrast(gg,ck);
+bb = zceeContrast(bb,ck);
 }
 return ZceeRGB{clampU8((int)rr), clampU8((int)gg), clampU8((int)bb)};
 }
@@ -3751,6 +3805,7 @@ int zccyNext=0;
 AlienHead alien;
 float cachedLift=-1.f;
 float liftLut[256]{};
+ZceeContrastMap contrastMap;
 void prepare(){
 for(auto& grid:skyField.d) grid.reserve((size_t)W*H);
 skyScratch.reserve((size_t)((W+1)/2+1)*((H+1)/2+1));
@@ -3789,6 +3844,7 @@ inline int& zceeZccyNext(){return zceeBoundCache->zccyNext;}
 inline AlienHead& zceeCachedAlien(){return zceeBoundCache->alien;}
 inline float& zceeCachedLift(){return zceeBoundCache->cachedLift;}
 inline float* zceeLiftLut(){return zceeBoundCache->liftLut;}
+inline ZceeContrastMap& zceeCachedContrastMap(){return zceeBoundCache->contrastMap;}
 #if !defined(ZCAB_PICO_FRAME_INPUTS)
 #undef zceeFrameBrightness
 #undef zceeFrameContrast
