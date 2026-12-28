@@ -1978,7 +1978,8 @@ if(BUILD_TESTING)
   set_tests_properties(scopes PROPERTIES TIMEOUT 30)
   # Per-output owner identity and resource retirement without a GPU/window.
   add_executable(deckboy-output-cache-lifecycle-check tools/output_cache_lifecycle_check.cpp
-    native/platform/st2110_output.cpp native/platform/ptp_client.cpp)
+    native/platform/st2110_output.cpp native/platform/ptp_client.cpp
+    native/core/subprocess.cpp native/core/paths.cpp)
   target_include_directories(deckboy-output-cache-lifecycle-check PRIVATE native "${CMAKE_CURRENT_BINARY_DIR}/generated")
   add_dependencies(deckboy-output-cache-lifecycle-check deckboy_generate_version)
   target_compile_definitions(deckboy-output-cache-lifecycle-check PRIVATE DECKBOY_INPROC_DECODE=1)
