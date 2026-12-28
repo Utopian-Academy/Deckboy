@@ -2147,6 +2147,11 @@ kernel void sutekhCompositeMain(LARGS) {
                                                   Y - 1.106f * I + 1.703f * Q), float3(0.0f), float3(1.0f)), 0.0f);
 }
 
+// Match the exact rational CPU/HLSL block-centre sampling.
+int sutekhBlockCoordinate(uint coordinate, uint outSize, uint inSize, uint blockSize) {
+  const uint block = ((2u * coordinate + 1u) * inSize) / (2u * outSize * blockSize);
+  return int(min(inSize - 1u, block * blockSize + blockSize / 2u));
+}
 kernel void sutekhDrawMain(LARGS) {
   if (id.x >= p.width || id.y >= p.height) return;
   const int IW = int(p.srcW), IH = int(p.srcH);
@@ -2166,11 +2171,11 @@ kernel void sutekhDrawMain(LARGS) {
   float3 px = top + (bot - top) * wy;
   const float blockMix = ST_BLOCKMIX;
   if (blockMix > 0.0f) {
-    const float b0 = ST_B0, b1 = ST_B1;
-    const int qx0 = clamp(int((floor((sx + 0.5f) / b0) + 0.5f) * b0), 0, IW - 1);
-    const int qx1 = clamp(int((floor((sx + 0.5f) / b1) + 0.5f) * b1), 0, IW - 1);
-    const int qy0 = clamp(int((floor((sy + 0.5f) / b0) + 0.5f) * b0), 0, IH - 1);
-    const int qy1 = clamp(int((floor((sy + 0.5f) / b1) + 0.5f) * b1), 0, IH - 1);
+    const uint b0 = uint(ST_B0), b1 = uint(ST_B1);
+    const int qx0 = sutekhBlockCoordinate(id.x, p.width, p.srcW, b0);
+    const int qx1 = sutekhBlockCoordinate(id.x, p.width, p.srcW, b1);
+    const int qy0 = sutekhBlockCoordinate(id.y, p.height, p.srcH, b0);
+    const int qy1 = sutekhBlockCoordinate(id.y, p.height, p.srcH, b1);
     const float3 a = sutekhFrom(lumiaA, lumiaB, p.i0, p.i1 + qy0 * IW + qx0).rgb;
     const float3 b = sutekhFrom(lumiaA, lumiaB, p.i0, p.i1 + qy1 * IW + qx1).rgb;
     px += (a + (b - a) * ST_BW - px) * blockMix;

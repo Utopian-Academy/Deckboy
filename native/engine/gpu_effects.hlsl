@@ -2345,6 +2345,12 @@ void sutekhCompositeMain(uint3 id : SV_DispatchThreadID) {
 
 // Up to the output (width x height): render's last stage, from the finished
 // raster (buffer i0, offset i1). Params.frame is the snow's seed.
+// Same rational block centre as the CPU. All supported raster extents
+// (up to 7680) and block sizes fit the unsigned 32-bit products.
+int sutekhBlockCoordinate(uint coordinate, uint outSize, uint inSize, uint blockSize) {
+  const uint block = ((2u * coordinate + 1u) * inSize) / (2u * outSize * blockSize);
+  return int(min(inSize - 1u, block * blockSize + blockSize / 2u));
+}
 [numthreads(8, 8, 1)]
 void sutekhDrawMain(uint3 id : SV_DispatchThreadID) {
   if (id.x >= width || id.y >= height) return;
@@ -2363,11 +2369,11 @@ void sutekhDrawMain(uint3 id : SV_DispatchThreadID) {
   float3 px = top + (bot - top) * wy;
   const float blockMix = ST_BLOCKMIX;
   if (blockMix > 0.0) {
-    const float b0 = ST_B0, b1 = ST_B1;
-    const int qx0 = clamp(int((floor((sx + 0.5) / b0) + 0.5) * b0), 0, IW - 1);
-    const int qx1 = clamp(int((floor((sx + 0.5) / b1) + 0.5) * b1), 0, IW - 1);
-    const int qy0 = clamp(int((floor((sy + 0.5) / b0) + 0.5) * b0), 0, IH - 1);
-    const int qy1 = clamp(int((floor((sy + 0.5) / b1) + 0.5) * b1), 0, IH - 1);
+    const uint b0 = uint(ST_B0), b1 = uint(ST_B1);
+    const int qx0 = sutekhBlockCoordinate(id.x, width, srcW, b0);
+    const int qx1 = sutekhBlockCoordinate(id.x, width, srcW, b1);
+    const int qy0 = sutekhBlockCoordinate(id.y, height, srcH, b0);
+    const int qy1 = sutekhBlockCoordinate(id.y, height, srcH, b1);
     const float3 a = sutekhFrom(i0, i1 + qy0 * IW + qx0).rgb, b = sutekhFrom(i0, i1 + qy1 * IW + qx1).rgb;
     px += (a + (b - a) * ST_BW - px) * blockMix;
   }
