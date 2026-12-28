@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstdio>
 #include <limits>
+#include <string_view>
 
 using namespace deckboy::gpu::timing;
 using namespace deckboy::budget;
@@ -148,7 +149,16 @@ void ring() {
 }
 }  // namespace
 
-int main() {
+int main(int argc, char** argv) {
+  if (argc == 2) {
+    const std::string_view flag(argv[1]);
+    if (flag == "--telemetry-enabled" || flag == "--telemetry-disabled") {
+      check(telemetryEnabled() == (flag == "--telemetry-enabled"), "startup diagnostic environment value");
+      return fails ? 1 : 0;
+    }
+    return 2;
+  }
+  if (argc != 1) return 2;
   budgets();
   ring();
   std::printf("render-budget: %d/%d passed\n", checks-fails, checks);

@@ -14,8 +14,16 @@ namespace deckboy::budget {
 // Startup diagnostic only. Regular shows do not accumulate samples.
 inline bool telemetryEnabled() {
   static const bool enabled = [] {
+#if defined(_MSC_VER)
+    char* value = nullptr;
+    std::size_t len = 0;
+    const bool on = _dupenv_s(&value, &len, "DECKBOY_GPU_TIMING") == 0 && value && *value == '1';
+    std::free(value);
+    return on;
+#else
     const char* value = std::getenv("DECKBOY_GPU_TIMING");
     return value && *value == '1';
+#endif
   }();
   return enabled;
 }
