@@ -277,6 +277,9 @@
     Cue cue;
     cue.kind = CueKind::Pattern;
     cue.name = "pattern-dump";
+    // Keep all existing reference dumps on their original full GPU raster.
+    // A new opt-in raster=detail variant exercises the live Detail route.
+    cue.neonDrift.nativeRaster = true;
     // `fireside:snow` -- a pattern id may carry one variant, the way
     // --effect-dump carries its amount. Without it the hearth's window could
     // only be seen by clicking it in a running app, and a headless dump is the
@@ -402,6 +405,12 @@
           else if (key == "colour") nd.colour = v;
           else if (key == "bright") nd.bright = v;
           else if (key == "detail") nd.detail = std::clamp(static_cast<int>(v), 0, 2);
+          else if (key == "raster") {
+            const auto mode = part.substr(eq + 1);
+            if (mode == "detail") nd.nativeRaster = false;
+            else if (mode == "native") nd.nativeRaster = true;
+            else { std::cerr << "pattern-dump: raster must be detail or native\n"; return 2; }
+          }
           // The swappable parts: a colour set, an object set, MIX (mix1 to
           // mix17), your own colours (c1 to c7 as hex), where the picture
           // shows, and the operator's own files.

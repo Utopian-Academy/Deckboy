@@ -7224,3 +7224,24 @@ shader is not a regular file	シェーダーが通常のファイルではあり
 shader is unreadable or exceeds the source limit	シェーダーを読み込めないか、ソースサイズの上限を超えています
 shader: {1}	シェーダー: {1}
 this shader cannot run: {1}	このシェーダーは実行できません: {1}
+Broad patterns at 0, fine and closely spaced at 100	0では幅広いパターン、100では細かく密集したパターン
+Change the initial shape and phase of the field	場の初期形状と位相を変更
+Collapse/expand the optical laboratory's controls	光学ラボのコントロールを折りたたむ/展開
+Colour of the monochromatic light; violet to red	単色光の色。紫から赤まで
+FIELD	場
+Film thickness changes its interference colours	薄膜の厚さで干渉色が変わる
+Optical path difference changes the polarizer colours	光路差で偏光子の色が変わる
+Overall light intensity before display encoding	表示エンコード前の全体の光強度
+Play the repeating motion forwards, backwards or back and forth	繰り返し動作を順方向、逆方向、または往復で再生
+Polarizer	偏光子
+Rotate the direction of the interference fringes	干渉縞の方向を回転
+Seconds for one full cycle of motion	動きが1周期する時間（秒）
+Thin film	薄膜
+Thin-film colours, two-beam fringes or polarizer colour patterns	薄膜の干渉色、2光束の干渉縞、または偏光子の色パターン
+Turn the analyser relative to the first polarizer	最初の偏光子に対して検光子を回転
+Two beams	2光束
+Raster	ラスター
+raster	ラスター
+Detail raster	細部に合わせるラスター
+Native raster	ネイティブラスター
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	細部に合わせるラスターは「細部」の設定に従い、ネイティブラスターは従来の GPU ラスターを維持します

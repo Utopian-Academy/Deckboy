@@ -7217,3 +7217,24 @@ shader is not a regular file	着色器不是普通文件
 shader is unreadable or exceeds the source limit	着色器无法读取或超出源代码大小限制
 shader: {1}	着色器：{1}
 this shader cannot run: {1}	无法运行此着色器：{1}
+Broad patterns at 0, fine and closely spaced at 100	0 时图案宽疏，100 时细密
+Change the initial shape and phase of the field	改变场的初始形状和相位
+Collapse/expand the optical laboratory's controls	折叠/展开光学实验室控件
+Colour of the monochromatic light; violet to red	单色光的颜色；从紫光到红光
+FIELD	场
+Film thickness changes its interference colours	薄膜厚度改变其干涉色
+Optical path difference changes the polarizer colours	光程差改变偏振片产生的颜色
+Overall light intensity before display encoding	显示编码前的整体光强
+Play the repeating motion forwards, backwards or back and forth	正向、反向或往返播放循环运动
+Polarizer	偏振片
+Rotate the direction of the interference fringes	旋转干涉条纹方向
+Seconds for one full cycle of motion	运动完整一周期的秒数
+Thin film	薄膜
+Thin-film colours, two-beam fringes or polarizer colour patterns	薄膜干涉色、双光束干涉条纹或偏振片的色彩图案
+Turn the analyser relative to the first polarizer	相对于第一片偏振片旋转检偏器
+Two beams	双光束
+Raster	栅格
+raster	栅格
+Detail raster	细节栅格
+Native raster	原生栅格
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	细节栅格遵循“细节”设置；原生栅格保留原有 GPU 栅格

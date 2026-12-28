@@ -1892,6 +1892,18 @@
             double value = 0.0;
             readNumericParam(*selectedCue, row.id, value);
             char text[24];
+            if (row.id == NumericParam::NeonRaster) {
+              // Translated choices may be much longer than the fixed 24-byte
+              // numeric buffer: give the full UTF-8 text to the row renderer.
+              const std::string rasterLabel = value >= 0.5
+                  ? deckboy::core::i18n::translate("Native raster")
+                  : deckboy::core::i18n::translate("Detail raster");
+              ndY += inspDrawQuickRow(ix, ndY, row.key, QuickAction::NumericParamDec, rasterLabel,
+                QuickAction::NumericParamInc, QuickAction::ToggleLoop, false, false,
+                row.tip, true, QuickAction::EditNumericParam, static_cast<int>(row.id));
+              ndY += kInspectorRowStep;
+              continue;
+            }
             if (row.id == NumericParam::NeonView) {
               std::snprintf(text, sizeof(text), "%s", neonDriftViewName(static_cast<int>(value)));
             } else if (row.id == NumericParam::NeonPalette) {
@@ -2096,18 +2108,51 @@
       if (selectedCue->kind == CueKind::Pattern &&
           normalizePatternTypeId(selectedCue->path) == "optical-lab") {
         auto section = beginInspectorSection(ry, "Optical Laboratory", cueSectionMoireOpen_,
-          QuickAction::CueSectionMoireToggle, "");
+          QuickAction::CueSectionMoireToggle, uiCatalogueKey("Collapse/expand the optical laboratory's controls"));
         int y = section.bodyStartY;
         if (cueSectionMoireOpen_) {
-          for (const auto& row : deckboy::params::paramRowsForCue(*selectedCue)) {
+          for (const auto& row : deckboy::params::paramRowsForCue(*selectedCue, true)) {
+            if (row.id == NumericParam::None) {
+              const SDL_Rect head {ix.ctrl.x + ix.inset, y, ix.ctrlW - ix.inset * 2, ix.rowH};
+              drawTextSafe(controlRenderer_, fontSmall_, head, row.key, pal.fgSoft);
+              y += kInspectorRowStep;
+              continue;
+            }
             double value = 0;
             if (!readNumericParam(*selectedCue, row.id, value)) continue;
-            char text[24];
-            std::snprintf(text, sizeof(text), "%.0f", value);
+            char text[40];
+            if (row.id == NumericParam::OpticalMode)
+              std::snprintf(text, sizeof(text), "%s", deckboy::optical::modeName(static_cast<int>(value)));
+            else if (row.id == NumericParam::OpticalMotion)
+              std::snprintf(text, sizeof(text), "%s", deckboy::optical::motionName(static_cast<int>(value)));
+            else if (row.id == NumericParam::OpticalPeriod)
+              std::snprintf(text, sizeof(text), "%.0f s", value);
+            else if (row.id == NumericParam::OpticalSeed)
+              std::snprintf(text, sizeof(text), "%.0f", value);
+            else if (row.id == NumericParam::OpticalThickness || row.id == NumericParam::OpticalLambda)
+              std::snprintf(text, sizeof(text), "%.1f nm", value);
+            else if (row.id == NumericParam::OpticalAngle)
+              std::snprintf(text, sizeof(text), "%.1f deg", value);
+            else
+              std::snprintf(text, sizeof(text), "%.1f%%", value);
+            const int id = static_cast<int>(row.id);
+            if (!deckboy::params::opticalLfoControl(row.id)) {
+              y += inspDrawQuickRow(ix, y, row.key, QuickAction::NumericParamDec, text,
+                QuickAction::NumericParamInc, QuickAction::ToggleLoop, false, false,
+                row.tip, true, QuickAction::EditNumericParam, id);
+              y += kInspectorRowStep;
+              continue;
+            }
+            const auto it = selectedCue->paramLfo.find(id);
+            const deckboy::effects::ParamLfo still;
+            const auto& lfo = it == selectedCue->paramLfo.end() ? still : it->second;
+            const int packed = kParamLfoPackBase + id;
             y += inspDrawQuickRow(ix, y, row.key, QuickAction::NumericParamDec, text,
               QuickAction::NumericParamInc, QuickAction::ToggleLoop, false, false,
-              row.tip, true, QuickAction::EditNumericParam, static_cast<int>(row.id));
+              row.tip, true, QuickAction::EditNumericParam, id,
+              QuickAction::EffectLfoToggle, lfo.on, packed, "~", "Put this control on an oscillator");
             y += kInspectorRowStep;
+            if (lfo.on) y = inspDrawLfoRowFor(ix, y, lfo, packed);
           }
         }
         finishInspectorSection(section, y);

@@ -947,6 +947,8 @@ inline constexpr int kSutekhTweakStride = 80;   // engine/sutekh_tunneller.hpp k
 // rest are 0-1 so an oscillator can swing them (Cue::paramLfo).
 inline constexpr int kNeonDriftViewCount = 2;
 inline const char* neonDriftViewName(int view) { return view == 1 ? "360" : "flat"; }
+inline constexpr int kNeonDriftRasterCount = 2;
+inline const char* neonDriftRasterName(int raster) { return raster == 1 ? "Native raster" : "Detail raster"; }
 constexpr int kNeonDriftMixKinds = 17;   // neondrift::kMixKinds
 constexpr int kNeonDriftPalettes = 7;
 constexpr int kNeonDriftObjectSets = 5;
@@ -985,7 +987,8 @@ struct NeonDriftSettings {
   double fov = 0.5;       // flat view: 60 to 130 degrees across
   double colour = 0.0;    // turns every colour round the wheel
   double bright = 0.5;
-  int detail = 1;         // 0 coarse, 1 normal, 2 fine (the march's steps; the CPU's raster)
+  int detail = 1;         // 0 coarse, 1 normal, 2 fine (the march's steps and Detail raster)
+  bool nativeRaster = false; // new cues use Detail; old serialized cues retain their legacy GPU raster
   // SWAPPABLE (James, 2026-12-21, all five): the colour set (0 club, 1 ice,
   // 2 sunset, 3 acid, 4 mono, 5 candy, 6 your own `colours`), which kinds fly
   // past (0 everything, 1 shapes, 2 lights, 3 toys, 4 only your own) and how

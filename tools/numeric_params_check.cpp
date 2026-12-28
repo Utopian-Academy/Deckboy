@@ -110,7 +110,32 @@ int main() {
   cue.path = "pattern://lumia";
   for (int mode = 0; mode < kLumiaModeCount; ++mode) { cue.lumia.mode = mode; check(cue); }
   cue.path = "pattern://optical-lab";
-  for (int mode=0; mode<3; ++mode) { cue.opticalLab.mode = mode; check(cue); }
+  for (int mode=0; mode<3; ++mode) {
+    cue.opticalLab.mode = mode;
+    check(cue);
+    const auto rows = paramRowsForCue(cue);
+    auto has = [&](NumericParam id) {
+      return std::any_of(rows.begin(), rows.end(), [id](const ParamRow& row) { return row.id == id; });
+    };
+    require(has(NumericParam::OpticalThickness) == (mode != 1), "only relevant optical thickness row");
+    require(has(NumericParam::OpticalLambda) == (mode == 1), "only monochrome wavelength row");
+    require(has(NumericParam::OpticalAngle) == (mode != 0), "only relevant optical angle row");
+    require(has(NumericParam::OpticalDensity) && has(NumericParam::OpticalBrightness), "optical common rows");
+    const auto choices = choiceRowsForCue(cue);
+    require(choices.size() == 2 && choices[0].options.size() == 3 && choices[1].options.size() == 3,
+            "optical named mode/direction choices");
+    for (const auto& row : rows) if (opticalLfoControl(row.id)) {
+      const auto* spec = numericParamSpec(row.id, &cue);
+      require(spec && !spec->integral && spec->precision == 1, "continuous optical control");
+      Cue copy = cue;
+      auto* lfo = paramLfoFor(copy, row.id);
+      require(lfo != nullptr, "optical oscillator uses persisted generic map");
+      if (lfo) { lfo->on = true; require(paramLfosOn(copy), "optical oscillator active"); }
+    }
+  }
+  require(!opticalLfoControl(NumericParam::OpticalMode) && !opticalLfoControl(NumericParam::OpticalMotion) &&
+          !opticalLfoControl(NumericParam::OpticalSeed) && !opticalLfoControl(NumericParam::OpticalPeriod),
+          "no discrete/phase-unsafe optical oscillators");
   const auto oldSeed = cue.opticalLab.seed;
   writeNumericParam(cue, NumericParam::OpticalSeed, std::numeric_limits<double>::quiet_NaN());
   require(cue.opticalLab.seed == oldSeed, "nonfinite optical seed changed");

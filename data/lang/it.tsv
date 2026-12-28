@@ -7170,3 +7170,24 @@ shader is not a regular file	Lo shader non è un file regolare
 shader is unreadable or exceeds the source limit	Lo shader è illeggibile o supera il limite del codice sorgente
 shader: {1}	Errore dello shader: {1}
 this shader cannot run: {1}	Impossibile eseguire questo shader: {1}
+Broad patterns at 0, fine and closely spaced at 100	Motivi ampi a 0, fini e ravvicinati a 100
+Change the initial shape and phase of the field	Cambia la forma iniziale e la fase del campo
+Collapse/expand the optical laboratory's controls	Comprimi/espandi i controlli del laboratorio di ottica
+Colour of the monochromatic light; violet to red	Colore della luce monocromatica; dal violetto al rosso
+FIELD	CAMPO
+Film thickness changes its interference colours	Lo spessore del film cambia i suoi colori d'interferenza
+Optical path difference changes the polarizer colours	La differenza di cammino ottico cambia i colori di polarizzazione
+Overall light intensity before display encoding	Intensità luminosa complessiva prima della codifica per lo schermo
+Play the repeating motion forwards, backwards or back and forth	Riproduci il movimento ripetitivo in avanti, all'indietro o avanti e indietro
+Polarizer	Polarizzatore
+Rotate the direction of the interference fringes	Ruota la direzione delle frange d'interferenza
+Seconds for one full cycle of motion	Secondi per un ciclo completo di movimento
+Thin film	Film sottile
+Thin-film colours, two-beam fringes or polarizer colour patterns	Colori dei film sottili, frange di due fasci o motivi cromatici di polarizzazione
+Turn the analyser relative to the first polarizer	Ruota l'analizzatore rispetto al primo polarizzatore
+Two beams	Due fasci
+Raster	Risoluzione di rendering
+raster	risoluzione di rendering
+Detail raster	Risoluzione secondo il dettaglio
+Native raster	Risoluzione nativa
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	La risoluzione secondo il dettaglio segue l'impostazione Dettaglio; la risoluzione nativa mantiene la precedente griglia di rendering della GPU

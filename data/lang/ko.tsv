@@ -7222,3 +7222,24 @@ shader is not a regular file	셰이더가 일반 파일이 아닙니다
 shader is unreadable or exceeds the source limit	셰이더를 읽을 수 없거나 소스 크기 제한을 초과했습니다
 shader: {1}	셰이더: {1}
 this shader cannot run: {1}	이 셰이더를 실행할 수 없습니다: {1}
+Broad patterns at 0, fine and closely spaced at 100	0에서는 넓은 패턴, 100에서는 가늘고 촘촘한 패턴
+Change the initial shape and phase of the field	장의 초기 모양과 위상 변경
+Collapse/expand the optical laboratory's controls	광학 실험실 컨트롤 접기/펼치기
+Colour of the monochromatic light; violet to red	단색광의 색상, 보라색에서 빨간색까지
+FIELD	장
+Film thickness changes its interference colours	박막 두께가 간섭색을 바꿉니다
+Optical path difference changes the polarizer colours	광로차가 편광판의 색상을 바꿉니다
+Overall light intensity before display encoding	디스플레이 인코딩 전 전체 빛의 세기
+Play the repeating motion forwards, backwards or back and forth	반복 모션을 정방향, 역방향 또는 왕복으로 재생
+Polarizer	편광판
+Rotate the direction of the interference fringes	간섭무늬 방향 회전
+Seconds for one full cycle of motion	모션 한 주기의 시간(초)
+Thin film	박막
+Thin-film colours, two-beam fringes or polarizer colour patterns	박막의 간섭색, 두 빛줄기의 간섭무늬 또는 편광판의 색 패턴
+Turn the analyser relative to the first polarizer	첫 번째 편광판을 기준으로 검광자를 회전
+Two beams	두 빛줄기
+Raster	래스터
+raster	래스터
+Detail raster	세부 설정에 따른 래스터
+Native raster	네이티브 래스터
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	세부 설정에 따른 래스터는 세부 설정을 따르며, 네이티브 래스터는 기존 GPU 래스터를 유지합니다

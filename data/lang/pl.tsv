@@ -7187,3 +7187,24 @@ shader is not a regular file	Shader nie jest zwykłym plikiem
 shader is unreadable or exceeds the source limit	Shader jest nieczytelny lub przekracza limit kodu źródłowego
 shader: {1}	Błąd shadera: {1}
 this shader cannot run: {1}	Nie można uruchomić tego shadera: {1}
+Broad patterns at 0, fine and closely spaced at 100	Szerokie wzory przy 0, drobne i gęsto rozmieszczone przy 100
+Change the initial shape and phase of the field	Zmień początkowy kształt i fazę pola
+Collapse/expand the optical laboratory's controls	Zwiń/rozwiń elementy sterujące laboratorium optycznego
+Colour of the monochromatic light; violet to red	Barwa światła monochromatycznego; od fioletu do czerwieni
+FIELD	POLE
+Film thickness changes its interference colours	Grubość warstwy zmienia jej barwy interferencyjne
+Optical path difference changes the polarizer colours	Różnica dróg optycznych zmienia barwy polaryzacyjne
+Overall light intensity before display encoding	Całkowite natężenie światła przed kodowaniem do wyświetlenia
+Play the repeating motion forwards, backwards or back and forth	Odtwarzaj powtarzający się ruch do przodu, do tyłu lub tam i z powrotem
+Polarizer	Polaryzator
+Rotate the direction of the interference fringes	Obróć kierunek prążków interferencyjnych
+Seconds for one full cycle of motion	Sekundy na jeden pełny cykl ruchu
+Thin film	Cienka warstwa
+Thin-film colours, two-beam fringes or polarizer colour patterns	Barwy cienkiej warstwy, prążki interferencyjne dwóch wiązek lub barwne wzory polaryzacyjne
+Turn the analyser relative to the first polarizer	Obróć analizator względem pierwszego polaryzatora
+Two beams	Dwie wiązki
+Raster	Rozdzielczość renderowania
+raster	rozdzielczość renderowania
+Detail raster	Rozdzielczość według szczegółów
+Native raster	Rozdzielczość natywna
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Rozdzielczość według szczegółów jest zgodna z ustawieniem „Szczegóły”; rozdzielczość natywna zachowuje dotychczasowy raster GPU

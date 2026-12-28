@@ -4144,7 +4144,8 @@
         const auto s = deckboy::optical::normalized(cue.opticalLab);
         key << '|' << s.mode << '|' << s.motion << '|' << s.seed << '|' << s.period
             << '|' << s.density << '|' << s.thickness << '|' << s.wavelength
-            << '|' << s.angle << '|' << s.brightness;
+            << '|' << s.angle << '|' << s.brightness
+            << '|' << serializeParamLfoMap(cue.paramLfo);
       } else if (type == "lumia") {
         const LumiaSettings& l = cue.lumia;
         key << '|' << l.palette << '|' << l.mode << '|' << l.topBottom << '|' << l.listens << '|'

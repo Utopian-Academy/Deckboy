@@ -7142,3 +7142,24 @@ shader is not a regular file	Shaderen er ikke en almindelig fil
 shader is unreadable or exceeds the source limit	Shaderen kan ikke læses eller overskrider kildegrænsen
 shader: {1}	Shaderfejl: {1}
 this shader cannot run: {1}	Denne shader kan ikke køre: {1}
+Broad patterns at 0, fine and closely spaced at 100	Brede mønstre ved 0, fine og tætsiddende ved 100
+Change the initial shape and phase of the field	Skift feltets oprindelige form og fase
+Collapse/expand the optical laboratory's controls	Fold det optiske laboratoriums kontroller sammen/ud
+Colour of the monochromatic light; violet to red	Farven på det monokromatiske lys; violet til rød
+FIELD	FELT
+Film thickness changes its interference colours	Filmens tykkelse ændrer dens interferensfarver
+Optical path difference changes the polarizer colours	Forskellen i optisk vejlængde ændrer farverne ved polarisering
+Overall light intensity before display encoding	Samlet lysintensitet før kodning til skærmen
+Play the repeating motion forwards, backwards or back and forth	Afspil den gentagne bevægelse forlæns, baglæns eller frem og tilbage
+Polarizer	Polarisator
+Rotate the direction of the interference fringes	Drej interferensstribernes retning
+Seconds for one full cycle of motion	Sekunder for én fuld bevægelsescyklus
+Thin film	Tynd film
+Thin-film colours, two-beam fringes or polarizer colour patterns	Tyndfilmsfarver, interferensstriber fra to stråler eller polarisationsfarvemønstre
+Turn the analyser relative to the first polarizer	Drej analysatoren i forhold til den første polarisator
+Two beams	To stråler
+Raster	Renderopløsning
+raster	renderopløsning
+Detail raster	Opløsning efter detalje
+Native raster	Oprindelig opløsning
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Opløsning efter detalje følger indstillingen Detalje; oprindelig opløsning bevarer det hidtidige GPU-raster

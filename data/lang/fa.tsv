@@ -7236,3 +7236,24 @@ shader is not a regular file	سایه‌زن یک فایل عادی نیست
 shader is unreadable or exceeds the source limit	سایه‌زن قابل خواندن نیست یا از محدودیت اندازهٔ کد منبع فراتر می‌رود
 shader: {1}	سایه‌زن: {1}
 this shader cannot run: {1}	این سایه‌زن قابل اجرا نیست: {1}
+Broad patterns at 0, fine and closely spaced at 100	الگوهای پهن در 0، ریز و نزدیک به هم در 100
+Change the initial shape and phase of the field	شکل و فاز آغازین میدان را تغییر دهید
+Collapse/expand the optical laboratory's controls	بستن/بازکردن کنترل‌های آزمایشگاه اپتیک
+Colour of the monochromatic light; violet to red	رنگ نور تک‌فام؛ از بنفش تا قرمز
+FIELD	میدان
+Film thickness changes its interference colours	ضخامت لایه، رنگ‌های تداخلی آن را تغییر می‌دهد
+Optical path difference changes the polarizer colours	اختلاف مسیر نوری، رنگ‌های قطبنده را تغییر می‌دهد
+Overall light intensity before display encoding	شدت کلی نور پیش از کدگذاری نمایشگر
+Play the repeating motion forwards, backwards or back and forth	حرکت تکرارشونده را رو به جلو، معکوس یا رفت‌وبرگشت پخش کنید
+Polarizer	قطبنده
+Rotate the direction of the interference fringes	جهت نوارهای تداخل را بچرخانید
+Seconds for one full cycle of motion	مدت یک چرخهٔ کامل حرکت به ثانیه
+Thin film	لایهٔ نازک
+Thin-film colours, two-beam fringes or polarizer colour patterns	رنگ‌های لایهٔ نازک، نوارهای تداخل دو پرتو یا الگوهای رنگی قطبنده
+Turn the analyser relative to the first polarizer	تحلیل‌گر را نسبت به قطبندهٔ اول بچرخانید
+Two beams	دو پرتو
+Raster	رستر
+raster	رستر
+Detail raster	رستر تابع جزئیات
+Native raster	رستر بومی
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	رستر تابع جزئیات از تنظیم جزئیات پیروی می‌کند؛ رستر بومی رستر پیشین پردازندهٔ گرافیکی را حفظ می‌کند

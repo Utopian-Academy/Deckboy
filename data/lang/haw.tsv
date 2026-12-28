@@ -7115,3 +7115,24 @@ shader is not a regular file	ʻAʻole he waihona maʻamau ka mea hoʻomalumalu
 shader is unreadable or exceeds the source limit	ʻAʻole hiki ke heluhelu i ka mea hoʻomalumalu a i ʻole ua ʻoi aku ma mua o ka palena kumu
 shader: {1}	Hewa mea hoʻomalumalu: {1}
 this shader cannot run: {1}	ʻAʻole hiki ke holo kēia mea hoʻomalumalu: {1}
+Broad patterns at 0, fine and closely spaced at 100	Nā kāpoʻe ākea ma 0, nā kāpoʻe liʻiliʻi pili loa ma 100
+Change the initial shape and phase of the field	Hoʻololi i ke kinona a me ka pae mua o ke kahua
+Collapse/expand the optical laboratory's controls	Pani a wehe paha i nā kāohi o ke keʻena hoʻokolohua mālamalama
+Colour of the monochromatic light; violet to red	Ka waihoʻoluʻu o ka mālamalama kala hoʻokahi; mai ka poni a i ka ʻulaʻula
+FIELD	KAHUA
+Film thickness changes its interference colours	Hoʻololi ka mānoanoa o ka ʻili i nā waihoʻoluʻu o ka hālāwai nalu
+Optical path difference changes the polarizer colours	Hoʻololi ka ʻokoʻa o ka lōʻihi o nā ala mālamalama i nā waihoʻoluʻu o ke kānana hoʻonohonoho nalu
+Overall light intensity before display encoding	Ka ikaika holoʻokoʻa o ka mālamalama ma mua o ka hoʻopāʻālua ʻana no ka papakaumaka
+Play the repeating motion forwards, backwards or back and forth	Hoʻokani i ka neʻe pōʻai i mua, i hope, a i ʻole i mua a i hope
+Polarizer	Kānana hoʻonohonoho nalu mālamalama
+Rotate the direction of the interference fringes	Huli i ke kuhikuhina o nā kaha hālāwai nalu
+Seconds for one full cycle of motion	Nā kekona no hoʻokahi pōʻai piha o ka neʻe
+Thin film	ʻIli lahilahi
+Thin-film colours, two-beam fringes or polarizer colour patterns	Nā waihoʻoluʻu o ka ʻili lahilahi, nā kaha o nā kukuna ʻelua, a i ʻole nā kāpoʻe waihoʻoluʻu o ke kānana nalu
+Turn the analyser relative to the first polarizer	Huli i ke kānana kālailai ke hoʻohālikelike ʻia me ke kānana nalu mua
+Two beams	ʻElua kukuna
+Raster	Makaʻaha
+raster	makaʻaha
+Detail raster	Makaʻaha kikoʻī
+Native raster	Makaʻaha kumu
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Hāhai ka makaʻaha kikoʻī i ka hoʻonohonoho Kikoʻī; mālama ka makaʻaha kumu i ka makaʻaha GPU kahiko

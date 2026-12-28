@@ -7166,3 +7166,24 @@ shader is not a regular file	O shader não é um arquivo regular
 shader is unreadable or exceeds the source limit	O shader não pode ser lido ou excede o limite do código-fonte
 shader: {1}	Erro no shader: {1}
 this shader cannot run: {1}	Este shader não pode ser executado: {1}
+Broad patterns at 0, fine and closely spaced at 100	Padrões largos em 0, finos e bem próximos em 100
+Change the initial shape and phase of the field	Altere a forma inicial e a fase do campo
+Collapse/expand the optical laboratory's controls	Recolha/expanda os controles do laboratório de óptica
+Colour of the monochromatic light; violet to red	Cor da luz monocromática; do violeta ao vermelho
+FIELD	CAMPO
+Film thickness changes its interference colours	A espessura do filme altera suas cores de interferência
+Optical path difference changes the polarizer colours	A diferença de caminho óptico altera as cores de polarização
+Overall light intensity before display encoding	Intensidade total da luz antes da codificação para a tela
+Play the repeating motion forwards, backwards or back and forth	Reproduza o movimento repetitivo para frente, para trás ou de ida e volta
+Polarizer	Polarizador
+Rotate the direction of the interference fringes	Gire a direção das franjas de interferência
+Seconds for one full cycle of motion	Segundos para um ciclo completo de movimento
+Thin film	Filme fino
+Thin-film colours, two-beam fringes or polarizer colour patterns	Cores de filme fino, franjas de dois feixes ou padrões de cores de polarização
+Turn the analyser relative to the first polarizer	Gire o analisador em relação ao primeiro polarizador
+Two beams	Dois feixes
+Raster	Resolução de renderização
+raster	resolução de renderização
+Detail raster	Resolução conforme o detalhe
+Native raster	Resolução nativa
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	A resolução conforme o detalhe segue a configuração Detalhe; a resolução nativa mantém a grade de renderização anterior da GPU

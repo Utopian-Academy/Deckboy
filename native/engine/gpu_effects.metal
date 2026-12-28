@@ -332,6 +332,19 @@ kernel void pointMain(ARGS) {
 
 kernel void downMain(ARGS) {
   if (id.x >= p.width || id.y >= p.height) return;
+  // Matches HLSL: i0=0 is the Neon desk-only completed RGBA8 resample.
+  if (p.i0 == 0) {
+    if (p.srcW == 0 || p.srcH == 0) return;
+    const float2 q = clamp((float2(id) + 0.5f) * float2(p.srcW, p.srcH) / float2(p.width, p.height) - 0.5f,
+                           float2(0.0f), float2(p.srcW - 1, p.srcH - 1));
+    const int2 a = int2(floor(q));
+    const int2 b = min(a + 1, int2(p.srcW - 1, p.srcH - 1));
+    const float2 f = q - float2(a);
+    const float4 top = mix(float4(texel(src, a.x, a.y)), float4(texel(src, b.x, a.y)), f.x);
+    const float4 bot = mix(float4(texel(src, a.x, b.y)), float4(texel(src, b.x, b.y)), f.x);
+    put(dst, id, floor(mix(top, bot, f.y) + 0.5f));
+    return;
+  }
   const int x0 = int(id.x) * p.i0, y0 = int(id.y) * p.i0;
   const int x1 = min(int(p.srcW), x0 + p.i0), y1 = min(int(p.srcH), y0 + p.i0);
   uint4 sum = uint4(0, 0, 0, 0);

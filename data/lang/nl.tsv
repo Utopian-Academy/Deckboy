@@ -7137,3 +7137,24 @@ shader is not a regular file	Shader is geen gewoon bestand
 shader is unreadable or exceeds the source limit	Shader is onleesbaar of overschrijdt de bronlimiet
 shader: {1}	Shaderfout: {1}
 this shader cannot run: {1}	Deze shader kan niet worden uitgevoerd: {1}
+Broad patterns at 0, fine and closely spaced at 100	Brede patronen bij 0, fijne en dicht bij elkaar liggende bij 100
+Change the initial shape and phase of the field	Wijzig de beginvorm en fase van het veld
+Collapse/expand the optical laboratory's controls	Klap de bedieningselementen van het optische laboratorium in/uit
+Colour of the monochromatic light; violet to red	Kleur van het monochromatische licht; violet tot rood
+FIELD	VELD
+Film thickness changes its interference colours	De dikte van de film verandert de interferentiekleuren
+Optical path difference changes the polarizer colours	Het optische weglengteverschil verandert de polarisatiekleuren
+Overall light intensity before display encoding	Totale lichtintensiteit vóór codering voor het scherm
+Play the repeating motion forwards, backwards or back and forth	Speel de herhaalde beweging vooruit, achteruit of heen en weer af
+Polarizer	Polarisator
+Rotate the direction of the interference fringes	Draai de richting van de interferentiebanden
+Seconds for one full cycle of motion	Seconden voor één volledige bewegingscyclus
+Thin film	Dunne film
+Thin-film colours, two-beam fringes or polarizer colour patterns	Kleuren van dunne films, interferentiebanden van twee bundels of kleurpatronen door polarisatie
+Turn the analyser relative to the first polarizer	Draai de analysator ten opzichte van de eerste polarisator
+Two beams	Twee bundels
+Raster	Renderresolutie
+raster	renderresolutie
+Detail raster	Resolutie volgens detail
+Native raster	Oorspronkelijke resolutie
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Resolutie volgens detail volgt de instelling Detail; oorspronkelijke resolutie behoudt het eerdere GPU-raster

@@ -7213,3 +7213,24 @@ shader is not a regular file	Chan e faidhle àbhaisteach a th’ anns an sgàile
 shader is unreadable or exceeds the source limit	Chan urrainnear an sgàileadair a leughadh no tha e os cionn crìoch a’ chòd thùsail
 shader: {1}	Mearachd sgàileadair: {1}
 this shader cannot run: {1}	Chan urrainn don sgàileadair seo ruith: {1}
+Broad patterns at 0, fine and closely spaced at 100	Pàtranan leathann aig 0, pàtranan mìne dlùth ri chèile aig 100
+Change the initial shape and phase of the field	Atharraich cumadh agus ìre thùsail an raoin
+Collapse/expand the optical laboratory's controls	Paisg no leudaich smachdan obair-lann an t-solais
+Colour of the monochromatic light; violet to red	Dath an t-solais aon-datha; bho bhìolait gu dearg
+FIELD	RAON
+Film thickness changes its interference colours	Bidh tiughad an fhilm ag atharrachadh a dhathan eadar-theachd
+Optical path difference changes the polarizer colours	Bidh an diofar eadar faid slighean an t-solais ag atharrachadh dathan a' pholaradair
+Overall light intensity before display encoding	Dianachd iomlan an t-solais mus tèid an taisbeanadh a chòdachadh
+Play the repeating motion forwards, backwards or back and forth	Cluich an gluasad ath-aithriseach air adhart, air ais no a-null ’s a-nall
+Polarizer	Polaradair
+Rotate the direction of the interference fringes	Tionndaidh comhair nan stiallan eadar-theachd
+Seconds for one full cycle of motion	Diogan airson aon chuairt shlàn den ghluasad
+Thin film	Film tana
+Thin-film colours, two-beam fringes or polarizer colour patterns	Dathan film tana, stiallan dà ghath no pàtranan datha a' pholaradair
+Turn the analyser relative to the first polarizer	Tionndaidh an anailisiche an coimeas ris a' chiad pholaradair
+Two beams	Dà ghath
+Raster	Rastar
+raster	rastar
+Detail raster	Rastar mion-fhios
+Native raster	Rastar dùthchasach
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Tha rastar mion-fhios a' leantainn suidheachadh Mion-fhios; cumaidh rastar dùthchasach seann rastar an GPU

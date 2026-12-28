@@ -7217,3 +7217,24 @@ shader is not a regular file	Varjostin ei ole tavallinen tiedosto
 shader is unreadable or exceeds the source limit	Varjostinta ei voi lukea tai sen lähdekoodi ylittää rajan
 shader: {1}	Varjostinvirhe: {1}
 this shader cannot run: {1}	Tätä varjostinta ei voi suorittaa: {1}
+Broad patterns at 0, fine and closely spaced at 100	Leveät kuviot arvolla 0, hienot ja tiheät arvolla 100
+Change the initial shape and phase of the field	Muuta kentän alkumuotoa ja vaihetta
+Collapse/expand the optical laboratory's controls	Piilota/näytä optiikkalaboratorion säätimet
+Colour of the monochromatic light; violet to red	Monokromaattisen valon väri; violetista punaiseen
+FIELD	KENTTÄ
+Film thickness changes its interference colours	Kalvon paksuus muuttaa sen interferenssivärejä
+Optical path difference changes the polarizer colours	Optinen matkaero muuttaa polarisaatiovärejä
+Overall light intensity before display encoding	Valon kokonaisintensiteetti ennen näyttöä varten tehtävää koodausta
+Play the repeating motion forwards, backwards or back and forth	Toista jaksollinen liike eteenpäin, taaksepäin tai edestakaisin
+Polarizer	Polarisaattori
+Rotate the direction of the interference fringes	Kierrä interferenssiraitojen suuntaa
+Seconds for one full cycle of motion	Sekuntia yhtä täyttä liikejaksoa kohti
+Thin film	Ohutkalvo
+Thin-film colours, two-beam fringes or polarizer colour patterns	Ohutkalvon värit, kahden säteen interferenssiraidat tai polarisaatiovärikuviot
+Turn the analyser relative to the first polarizer	Kierrä analysaattoria ensimmäiseen polarisaattoriin nähden
+Two beams	Kaksi sädettä
+Raster	Renderöintitarkkuus
+raster	renderöintitarkkuus
+Detail raster	Yksityiskohtien mukainen tarkkuus
+Native raster	Natiivitarkkuus
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Yksityiskohtien mukainen tarkkuus seuraa Yksityiskohdat-asetusta; natiivitarkkuus säilyttää aiemman GPU-rasterin

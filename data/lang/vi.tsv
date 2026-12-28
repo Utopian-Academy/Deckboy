@@ -7200,3 +7200,24 @@ shader is not a regular file	Shader không phải là tệp thông thường
 shader is unreadable or exceeds the source limit	Không thể đọc shader hoặc mã nguồn vượt quá giới hạn
 shader: {1}	Trình đổ bóng: {1}
 this shader cannot run: {1}	Shader này không thể chạy: {1}
+Broad patterns at 0, fine and closely spaced at 100	Mẫu rộng ở 0, mảnh và sít nhau ở 100
+Change the initial shape and phase of the field	Đổi hình dạng và pha ban đầu của trường
+Collapse/expand the optical laboratory's controls	Thu gọn/mở rộng các điều khiển của phòng thí nghiệm quang học
+Colour of the monochromatic light; violet to red	Màu ánh sáng đơn sắc; từ tím đến đỏ
+FIELD	TRƯỜNG
+Film thickness changes its interference colours	Độ dày màng làm thay đổi màu giao thoa của nó
+Optical path difference changes the polarizer colours	Hiệu quang trình làm đổi màu của kính phân cực
+Overall light intensity before display encoding	Cường độ ánh sáng tổng thể trước khi mã hóa hiển thị
+Play the repeating motion forwards, backwards or back and forth	Phát chuyển động lặp theo chiều tiến, đảo ngược hoặc qua lại
+Polarizer	Kính phân cực
+Rotate the direction of the interference fringes	Xoay hướng vân giao thoa
+Seconds for one full cycle of motion	Số giây cho một chu kỳ chuyển động đầy đủ
+Thin film	Màng mỏng
+Thin-film colours, two-beam fringes or polarizer colour patterns	Màu màng mỏng, vân giao thoa hai chùm tia hoặc mẫu màu kính phân cực
+Turn the analyser relative to the first polarizer	Xoay kính phân tích so với kính phân cực thứ nhất
+Two beams	Hai chùm tia
+Raster	Lưới raster
+raster	lưới raster
+Detail raster	Raster theo chi tiết
+Native raster	Raster gốc
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Raster theo chi tiết tuân theo thiết lập Chi tiết; Raster gốc giữ nguyên raster GPU cũ

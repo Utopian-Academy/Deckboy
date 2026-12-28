@@ -7127,3 +7127,24 @@ shader is not a regular file	ເຊດເດີບໍ່ແມ່ນໄຟລ໌
 shader is unreadable or exceeds the source limit	ເຊດເດີອ່ານບໍ່ໄດ້ ຫຼື ເກີນຂີດຈຳກັດຂອງແຫຼ່ງລະຫັດ
 shader: {1}	ເຊດເດີ: {1}
 this shader cannot run: {1}	ເຊດເດີນີ້ບໍ່ສາມາດແລ່ນໄດ້: {1}
+Broad patterns at 0, fine and closely spaced at 100	ຮູບແບບກວ້າງທີ່ 0, ລະອຽດ ແລະ ຢູ່ຊິດກັນທີ່ 100
+Change the initial shape and phase of the field	ປ່ຽນຮູບຊົງ ແລະ ເຟສເລີ່ມຕົ້ນຂອງສະໜາມ
+Collapse/expand the optical laboratory's controls	ຫຍໍ້/ຂະຫຍາຍຕົວຄວບຄຸມຂອງຫ້ອງທົດລອງແສງ
+Colour of the monochromatic light; violet to red	ສີຂອງແສງສີດຽວ; ຈາກສີມ່ວງຫາສີແດງ
+FIELD	ສະໜາມ
+Film thickness changes its interference colours	ຄວາມໜາຂອງແຜ່ນຟິມປ່ຽນສີຈາກການແຊກສອດ
+Optical path difference changes the polarizer colours	ຜົນຕ່າງຂອງຄວາມຍາວເສັ້ນທາງແສງປ່ຽນສີຂອງແຜ່ນໂພລາໄຣສ໌
+Overall light intensity before display encoding	ຄວາມເຂັ້ມແສງລວມ ກ່ອນເຂົ້າລະຫັດສຳລັບໜ້າຈໍ
+Play the repeating motion forwards, backwards or back and forth	ຫຼິ້ນການເຄື່ອນວົນຊ້ຳໄປໜ້າ, ຖອຍຫຼັງ ຫຼື ໄປກັບ
+Polarizer	ແຜ່ນໂພລາໄຣສ໌
+Rotate the direction of the interference fringes	ໝຸນທິດທາງຂອງແຖບການແຊກສອດ
+Seconds for one full cycle of motion	ວິນາທີຕໍ່ໜຶ່ງຮອບເຕັມຂອງການເຄື່ອນ
+Thin film	ແຜ່ນຟິມບາງ
+Thin-film colours, two-beam fringes or polarizer colour patterns	ສີຂອງແຜ່ນຟິມບາງ, ແຖບແຊກສອດຈາກລຳແສງສອງລຳ ຫຼື ຮູບແບບສີຈາກແຜ່ນໂພລາໄຣສ໌
+Turn the analyser relative to the first polarizer	ໝຸນແຜ່ນວິເຄາະທຽບກັບແຜ່ນໂພລາໄຣສ໌ອັນທຳອິດ
+Two beams	ສອງລຳແສງ
+Raster	ຣາສເຕີ
+raster	ຣາສເຕີ
+Detail raster	ຣາສເຕີລາຍລະອຽດ
+Native raster	ຣາສເຕີຕົ້ນສະບັບ
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	ຣາສເຕີລາຍລະອຽດເຮັດຕາມການຕັ້ງຄ່າລາຍລະອຽດ; ຣາສເຕີຕົ້ນສະບັບຮັກສາຣາສເຕີ GPU ແບບເກົ່າ

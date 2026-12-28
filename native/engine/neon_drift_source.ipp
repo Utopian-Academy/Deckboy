@@ -359,19 +359,19 @@ void buildNeonDrift(DecodedFrame& frame, double animTime, const NeonDriftSetting
 // planNeonDriftSource - one moment of Neon Drift for the card (gpu_effects.hlsl
 // neonMain): the CPU reads the cue's clock and works out the frame's numbers
 // (neondrift::sceneFor, the code the CPU picture runs); the card marches every
-// pixel. Drawn at the size the CPU picture would be (half, while that is above
-// 1200 rows), and the output stretches it as before.
+// pixel. Native retains the legacy >1200-row cap; Detail uses the existing
+// internal raster, with scene aspect held independently of integer rounding.
 static bool planNeonDriftSource(const Cue& cue, double animTime, int width, int height,
                                 deckboy::gpu::SourcePlan& plan) {
-  while (height > 1200 && width % 2 == 0 && height % 2 == 0 && width / 2 >= 320 && height / 2 >= 180) {
-    width /= 2;
-    height /= 2;
-  }
+  const auto raster = deckboy::neondrift::gpuRasterFor(width, height, cue.neonDrift.detail,
+                                                      cue.neonDrift.nativeRaster);
+  width = raster.w;
+  height = raster.h;
   static std::atomic<std::uint64_t> moments {0};
   const deckboy::neondrift::State st = neonDriftStateAt(cue.id, animTime, cue.neonDrift);
   const deckboy::neondrift::Controls c = neonDriftControls(cue.neonDrift, cue.id);
   const NeonMoment own = neonDriftMoment(cue.neonDrift, animTime, true);
-  const deckboy::neondrift::Scene scene = deckboy::neondrift::sceneFor(st, c, width, height, &own.view);
+  const deckboy::neondrift::Scene scene = deckboy::neondrift::sceneFor(st, c, raster.sceneW, raster.sceneH, &own.view);
   plan = deckboy::gpu::SourcePlan {};
   plan.kind = deckboy::gpu::SourcePlan::NeonDrift;
   plan.width = width;

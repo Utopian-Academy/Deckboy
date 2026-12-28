@@ -7225,3 +7225,24 @@ shader is not a regular file	शेडर सामान्य फ़ाइल 
 shader is unreadable or exceeds the source limit	शेडर पढ़ने योग्य नहीं है या स्रोत आकार सीमा पार करता है
 shader: {1}	शेडर: {1}
 this shader cannot run: {1}	यह शेडर चल नहीं सकता: {1}
+Broad patterns at 0, fine and closely spaced at 100	0 पर चौड़े पैटर्न, 100 पर बारीक और पास-पास
+Change the initial shape and phase of the field	क्षेत्र की शुरुआती आकृति और फ़ेज़ बदलें
+Collapse/expand the optical laboratory's controls	प्रकाशिकी प्रयोगशाला के नियंत्रण समेटें/फैलाएँ
+Colour of the monochromatic light; violet to red	एकवर्णी प्रकाश का रंग; बैंगनी से लाल तक
+FIELD	क्षेत्र
+Film thickness changes its interference colours	पतली परत की मोटाई उसके व्यतिकरण के रंग बदलती है
+Optical path difference changes the polarizer colours	प्रकाशीय पथांतर ध्रुवक के रंग बदलता है
+Overall light intensity before display encoding	डिस्प्ले एन्कोडिंग से पहले प्रकाश की कुल तीव्रता
+Play the repeating motion forwards, backwards or back and forth	दोहराती गति को आगे, उलटा या आगे-पीछे चलाएँ
+Polarizer	ध्रुवक
+Rotate the direction of the interference fringes	व्यतिकरण धारियों की दिशा घुमाएँ
+Seconds for one full cycle of motion	गति के एक पूरे चक्र की अवधि सेकंड में
+Thin film	पतली परत
+Thin-film colours, two-beam fringes or polarizer colour patterns	पतली परत के रंग, दो किरणों की व्यतिकरण धारियाँ या ध्रुवक के रंगीन पैटर्न
+Turn the analyser relative to the first polarizer	पहले ध्रुवक के सापेक्ष विश्लेषक घुमाएँ
+Two beams	दो किरणें
+Raster	रास्टर
+raster	रास्टर
+Detail raster	विवरण के अनुसार रास्टर
+Native raster	मूल रास्टर
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	विवरण के अनुसार रास्टर, विवरण सेटिंग का पालन करता है; मूल रास्टर पहले वाला GPU रास्टर बनाए रखता है

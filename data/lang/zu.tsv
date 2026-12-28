@@ -7206,3 +7206,24 @@ shader is not a regular file	Isithunzi asilona ifayela elivamile
 shader is unreadable or exceeds the source limit	Isithunzi asifundeki noma sidlula umkhawulo wekhodi yomthombo
 shader: {1}	Iphutha lesithunzi: {1}
 this shader cannot run: {1}	Lesi sithunzi asikwazi ukusebenza: {1}
+Broad patterns at 0, fine and closely spaced at 100	Amaphethini abanzi ku-0, amancane asondelene ku-100
+Change the initial shape and phase of the field	Shintsha isimo nesigaba sokuqala senkundla
+Collapse/expand the optical laboratory's controls	Goqa noma wandise izilawuli zelabhorethri yokukhanya
+Colour of the monochromatic light; violet to red	Umbala wokukhanya okunombala owodwa; kusukela kokunsomi kuya kokubomvu
+FIELD	INKUNDLA
+Film thickness changes its interference colours	Ubukhulu bongqimba kushintsha imibala yokuphazamisana kwamagagasi
+Optical path difference changes the polarizer colours	Umehluko wobude bezindlela zokukhanya ushintsha imibala yesihlungi sokupholariza
+Overall light intensity before display encoding	Ukuqina kokukhanya kukonke ngaphambi kokufakwa kwekhodi yesikrini
+Play the repeating motion forwards, backwards or back and forth	Dlala ukunyakaza okuphindayo uye phambili, uhlehle noma uye le nale
+Polarizer	Isihlungi sokupholariza
+Rotate the direction of the interference fringes	Zungezisa inkomba yemigqa yokuphazamisana kwamagagasi
+Seconds for one full cycle of motion	Imizuzwana yomjikelezo owodwa ophelele wokunyakaza
+Thin film	Ungqimba oluzacile
+Thin-film colours, two-beam fringes or polarizer colour patterns	Imibala yongqimba oluncane, imigqa yokuphazamisana kwemisebe emibili noma amaphethini emibala yesihlungi sokupholariza
+Turn the analyser relative to the first polarizer	Jikisa isihlungi sokuhlaziya uma siqhathaniswa nesihlungi sokuqala sokupholariza
+Two beams	Imisebe emibili
+Raster	Irasta
+raster	irasta
+Detail raster	Irasta yemininingwane
+Native raster	Irasta yangempela
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Irasta yemininingwane ilandela isilungiselelo semininingwane; irasta yangempela igcina irasta ye-GPU yakudala

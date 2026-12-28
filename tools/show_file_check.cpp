@@ -52,6 +52,51 @@ int main(int argc, char** argv) {
     project = deckboy::showfile::load(seed.string());
     project.title = "Codec\tfixture\\with\nUnicode \xc3\xa9";
     {
+      Project neon;
+      neon.decks.resize(1);
+      Cue fresh;
+      fresh.kind = CueKind::Pattern;
+      fresh.path = "neondrift";
+      fresh.name = "New Detail";
+      require(!fresh.neonDrift.nativeRaster, "new Neon cue defaults to Detail raster");
+      Cue old = fresh;
+      old.name = "Existing Native";
+      old.neonDrift.nativeRaster = true;
+      Cue assets = fresh;
+      assets.name = "Detail with assets";
+      assets.neonDrift.picture = "custom/frame|clip.mp4";
+      assets.neonDrift.logo = "custom/logo%file.png";
+      assets.neonDrift.models = {"custom/a;b.obj", "custom/second.glb"};
+      neon.decks[0].cues = {fresh, old, assets};
+      const auto a = dir / "neon-raster.deckboy";
+      const auto b = dir / "neon-raster-again.deckboy";
+      require(deckboy::showfile::save(a.string(), neon), "save Neon raster modes");
+      const auto reopened = roundTrip(a, b);
+      const auto& cues = reopened.decks[0].cues;
+      require(cues.size() == 3 && !cues[0].neonDrift.nativeRaster &&
+                  cues[1].neonDrift.nativeRaster && !cues[2].neonDrift.nativeRaster,
+              "Neon raster modes roundtrip");
+      require(cues[2].neonDrift == assets.neonDrift, "optional Neon assets retain exact fields");
+      // Restore pre-mode saved strings by removing only the appended token.
+      std::string legacyText = bytes(a);
+      std::size_t at = 0;
+      int removed = 0;
+      while ((at = legacyText.find("|detail\t", at)) != std::string::npos) {
+        legacyText.erase(at, 7);
+        ++removed;
+      }
+      require(removed == 2, "only Detail cues append a mode token");
+      const auto legacy = dir / "neon-raster-legacy.deckboy";
+      { std::ofstream out(legacy, std::ios::binary); out << legacyText; }
+      const auto restored = deckboy::showfile::load(legacy.string());
+      for (const auto& c : restored.decks[0].cues)
+        require(c.neonDrift.nativeRaster, "pre-mode Neon show preserves Native raster");
+      auto oldAssets = assets.neonDrift;
+      oldAssets.nativeRaster = true;
+      require(restored.decks[0].cues[2].neonDrift == oldAssets,
+              "legacy own-asset fields retain their indices");
+    }
+    {
       auto& m=project.decks[0].cues[1];m.cueTransitionStyle="matte";
       m.matteWipe.path="project://mattes/field with spaces.fs";m.matteWipe.layout=deckboy::matte_wipe::Layout::Fill;
       m.matteWipe.feather=0.125;m.matteWipe.invert=true;

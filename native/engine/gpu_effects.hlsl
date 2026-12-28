@@ -374,9 +374,22 @@ void pointMain(uint3 id : SV_DispatchThreadID) {
 
 // ---- a box-averaged copy 1/i0 the size (detail::downsampleRgba) -------------
 // i1 = 1: then each pixel kept by its brightness through tab[0..255] (glow's knee).
+// i0 = 0: Neon desk-only arbitrary-ratio resample of the finished RGBA8 image.
 [numthreads(8, 8, 1)]
 void downMain(uint3 id : SV_DispatchThreadID) {
   if (id.x >= width || id.y >= height) return;
+  if (i0 == 0) {
+    if (srcW == 0 || srcH == 0) return;
+    const float2 q = clamp((float2(id.xy) + 0.5) * float2(srcW, srcH) / float2(width, height) - 0.5,
+                           float2(0.0, 0.0), float2(srcW - 1, srcH - 1));
+    const int2 a = int2(floor(q));
+    const int2 b = min(a + 1, int2(srcW - 1, srcH - 1));
+    const float2 f = q - float2(a);
+    const float4 top = lerp(float4(texel(a.x, a.y)), float4(texel(b.x, a.y)), f.x);
+    const float4 bot = lerp(float4(texel(a.x, b.y)), float4(texel(b.x, b.y)), f.x);
+    put(id.xy, floor(lerp(top, bot, f.y) + 0.5));
+    return;
+  }
   const int x0 = int(id.x) * i0, y0 = int(id.y) * i0;
   const int x1 = min(int(srcW), x0 + i0), y1 = min(int(srcH), y0 + i0);
   uint4 sum = uint4(0, 0, 0, 0);

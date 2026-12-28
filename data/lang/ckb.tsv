@@ -7219,3 +7219,24 @@ shader is not a regular file	شەیدەر فایلێکی ئاسایی نییە
 shader is unreadable or exceeds the source limit	شەیدەر ناخوێندرێتەوە یان لە سنووری سەرچاوە زیاترە
 shader: {1}	شەیدەر: {1}
 this shader cannot run: {1}	ئەم شەیدەرە ناتوانێت جێبەجێ بکرێت: {1}
+Broad patterns at 0, fine and closely spaced at 100	نەخشی فراوان لە 0، نەخشی ورد و نزیک لە یەکتر لە 100
+Change the initial shape and phase of the field	شێوە و فازی سەرەتایی مەیدانەکە بگۆڕە
+Collapse/expand the optical laboratory's controls	کۆنترۆڵەکانی تاقیگەی ئۆپتیک کۆبکەوە یان بڵاویان بکەوە
+Colour of the monochromatic light; violet to red	ڕەنگی ڕووناکی یەکڕەنگ؛ لە مۆرەوە تا سوور
+FIELD	مەیدان
+Film thickness changes its interference colours	ئەستووری چینەکە ڕەنگەکانی تێکەڵبوونی دەگۆڕێت
+Optical path difference changes the polarizer colours	جیاوازیی درێژی ڕێڕەوی ڕووناکی ڕەنگەکانی پۆلارایزەر دەگۆڕێت
+Overall light intensity before display encoding	توندیی گشتی ڕووناکی پێش کۆدکردن بۆ نمایش
+Play the repeating motion forwards, backwards or back and forth	جووڵە دووبارەبووەکە بۆ پێشەوە، پێچەوانە یان بە شێوەی هاتوچۆ لێبدە
+Polarizer	پۆلارایزەر
+Rotate the direction of the interference fringes	ئاراستەی هێڵەکانی تێکەڵبوون بگێڕە
+Seconds for one full cycle of motion	چرکە بۆ یەک خولی تەواوی جووڵە
+Thin film	چینی باریک
+Thin-film colours, two-beam fringes or polarizer colour patterns	ڕەنگەکانی چینی باریک، هێڵەکانی دوو تیشک یان نەخشی ڕەنگی پۆلارایزەر
+Turn the analyser relative to the first polarizer	ئەنالایزەر بە بەراورد بە پۆلارایزەری یەکەم بگێڕە
+Two beams	دوو تیشک
+Raster	ڕاستەر
+raster	ڕاستەر
+Detail raster	ڕاستەری وردەکاری
+Native raster	ڕاستەری ڕەسەن
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	ڕاستەری وردەکاری بەدوای ڕێکخستنی وردەکاری دەڕوات؛ ڕاستەری ڕەسەن ڕاستەری کۆنی GPU دەپارێزێت

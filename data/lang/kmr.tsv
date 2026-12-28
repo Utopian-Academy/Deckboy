@@ -7208,3 +7208,24 @@ shader is not a regular file	şeyder ne peleke asayî ye
 shader is unreadable or exceeds the source limit	şeyder nayê xwendin an ji sînorê çavkaniyê zêdetir e
 shader: {1}	şeyder: {1}
 this shader cannot run: {1}	ev şeyder nikare bixebite: {1}
+Broad patterns at 0, fine and closely spaced at 100	Nexşeyên fireh li 0; yên hûr û nêzî hev li 100
+Change the initial shape and phase of the field	Şikl û qonaxa destpêkê ya qadê biguherîne
+Collapse/expand the optical laboratory's controls	Kontrolên laboratuwara optîkê bigire an fireh bike
+Colour of the monochromatic light; violet to red	Rengê ronahiya yekreng; ji binefşî heta sor
+FIELD	QAD
+Film thickness changes its interference colours	Stûrahiya qatê rengên têkdanê yên wê diguherîne
+Optical path difference changes the polarizer colours	Cudahiya dirêjahiya rêyên ronahiyê rengên parzûna polarîzasyonê diguherîne
+Overall light intensity before display encoding	Tundiya giştî ya ronahiyê berî kodkirina ji bo ekranê
+Play the repeating motion forwards, backwards or back and forth	Tevgera dubarekirî ber bi pêş, berevajî an bi çûnûhatinê bilîze
+Polarizer	Parzûna polarîzasyonê
+Rotate the direction of the interference fringes	Aliyê xêzên têkdanê bizivirîne
+Seconds for one full cycle of motion	Çirke ji bo yek çerxa tam a tevgerê
+Thin film	Qata zirav
+Thin-film colours, two-beam fringes or polarizer colour patterns	Rengên qata zirav, xêzên du tîrêjan an nexşeyên rengê parzûna polarîzasyonê
+Turn the analyser relative to the first polarizer	Parzûna analîzê li gorî parzûna polarîzasyonê ya yekem bizivirîne
+Two beams	Du tîrêj
+Raster	Tora pîkselan
+raster	tora pîkselan
+Detail raster	Tora pîkselan a hûrgiliyê
+Native raster	Tora pîkselan a xwecî
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Tora pîkselan a hûrgiliyê li gorî mîhenga Hûrgilî ye; tora pîkselan a xwecî tora pîkselan a kevn a GPU diparêze

@@ -7225,3 +7225,24 @@ shader is not a regular file	Шейдер не является обычным �
 shader is unreadable or exceeds the source limit	Шейдер невозможно прочитать или превышен предел размера исходного кода
 shader: {1}	Шейдер: {1}
 this shader cannot run: {1}	Этот шейдер не может выполняться: {1}
+Broad patterns at 0, fine and closely spaced at 100	Широкие узоры при 0, мелкие и плотно расположенные при 100
+Change the initial shape and phase of the field	Изменить начальную форму и фазу поля
+Collapse/expand the optical laboratory's controls	Свернуть/развернуть элементы управления оптической лаборатории
+Colour of the monochromatic light; violet to red	Цвет монохроматического света; от фиолетового до красного
+FIELD	ПОЛЕ
+Film thickness changes its interference colours	Толщина плёнки меняет её интерференционные цвета
+Optical path difference changes the polarizer colours	Разность оптических путей меняет цвета при поляризации
+Overall light intensity before display encoding	Общая интенсивность света перед кодированием для экрана
+Play the repeating motion forwards, backwards or back and forth	Воспроизводить повторяющееся движение вперёд, назад или туда-обратно
+Polarizer	Поляризатор
+Rotate the direction of the interference fringes	Повернуть направление интерференционных полос
+Seconds for one full cycle of motion	Секунды на один полный цикл движения
+Thin film	Тонкая плёнка
+Thin-film colours, two-beam fringes or polarizer colour patterns	Цвета тонкой плёнки, полосы от двух пучков или цветные узоры при поляризации
+Turn the analyser relative to the first polarizer	Повернуть анализатор относительно первого поляризатора
+Two beams	Два пучка
+Raster	Разрешение рендеринга
+raster	разрешение рендеринга
+Detail raster	Разрешение по детализации
+Native raster	Нативное разрешение
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Разрешение по детализации следует настройке «Детали»; нативное разрешение сохраняет прежний растр GPU

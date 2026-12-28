@@ -7235,3 +7235,24 @@ shader is not a regular file	shader va vekadora rano
 shader is unreadable or exceeds the source limit	shader vamiri alo mungatala tamtiri
 shader: {1}	shader-patakora: {1}
 this shader cannot run: {1}	shader nakae vapel pati: {1}
+Broad patterns at 0, fine and closely spaced at 100	Vekaretaku vakiso kae 0, kiso so dorsa kiso kae 100
+Change the initial shape and phase of the field	Seti munpata so munnovtokkaea sov lumakaea
+Collapse/expand the optical laboratory's controls	Klui/fesi setaku sov lumamirakaea
+Colour of the monochromatic light; violet to red	Lumadopa sov unaluma; viola go lumnira
+FIELD	LUMAKAEA
+Film thickness changes its interference colours	Lanpatatala seti duavelara lumaku
+Optical path difference changes the polarizer colours	Lumadorsa kaeseta seti lumaku sov velardopapikwia
+Overall light intensity before display encoding	Lumazarsa tamo muna vekadekagra
+Play the repeating motion forwards, backwards or back and forth	Lumakori tiriseta novtoko: dori, vadori o dorvadori
+Polarizer	Velardopapikwia
+Rotate the direction of the interference fringes	Korotiri dopa sov duavelara ranaku
+Seconds for one full cycle of motion	Sekundaku sov una novtoka tamo sov tiriseta
+Thin film	Lanpata kispatatalo
+Thin-film colours, two-beam fringes or polarizer colour patterns	Lanpata kispatatalo lumaku, duavelara ranaku sov dua dopalumaku, o lumavekaretaku sov velardopapikwia
+Turn the analyser relative to the first polarizer	Korotiri velardopamirwia go munvelardopapikwia
+Two beams	Dua dopalumaku
+Raster	Kisvekadeka
+raster	kisvekadeka
+Detail raster	Kismira kisvekadeka
+Native raster	Koro kisvekadeka
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Kismira kisvekadeka dopi seta Kismira; Koro kisvekadeka guri GPU kisvekadeka muno

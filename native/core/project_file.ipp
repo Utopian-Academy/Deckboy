@@ -3752,8 +3752,9 @@ Project loadProject(const fs::path& projectFile,
         if (fields.size() >= static_cast<std::size_t>(vs + 248)) {
           cue.swirl.mode = std::clamp(safeInt(fields, vs + 247, 0), 0, kSwirlModeCount - 1);
         }
-        if (fields.size() >= static_cast<std::size_t>(vs + 249)) {
-          parseNeonDrift(safeString(fields, vs + 248), cue.neonDrift);
+        if (cue.kind == CueKind::Pattern && normalizePatternTypeId(cue.path) == "neondrift") {
+          parseNeonDrift(fields.size() >= static_cast<std::size_t>(vs + 249)
+                             ? safeString(fields, vs + 248) : std::string(), cue.neonDrift);
         }
         if (fields.size() >= static_cast<std::size_t>(vs + 251)) {
           cue.liveUpscale = safeBool(fields, vs + 250, false);

@@ -7209,3 +7209,24 @@ shader is not a regular file	Το shader δεν είναι κανονικό αρ
 shader is unreadable or exceeds the source limit	Δεν είναι δυνατή η ανάγνωση του shader ή υπερβαίνει το όριο μεγέθους πηγαίου κώδικα
 shader: {1}	Shader: {1}
 this shader cannot run: {1}	Αυτό το shader δεν μπορεί να εκτελεστεί: {1}
+Broad patterns at 0, fine and closely spaced at 100	Πλατιά μοτίβα στο 0, λεπτά και πυκνά στο 100
+Change the initial shape and phase of the field	Αλλαγή της αρχικής μορφής και φάσης του πεδίου
+Collapse/expand the optical laboratory's controls	Σύμπτυξη/ανάπτυξη των χειριστηρίων του εργαστηρίου οπτικής
+Colour of the monochromatic light; violet to red	Χρώμα του μονοχρωματικού φωτός· από ιώδες έως κόκκινο
+FIELD	ΠΕΔΙΟ
+Film thickness changes its interference colours	Το πάχος του υμενίου αλλάζει τα χρώματα συμβολής του
+Optical path difference changes the polarizer colours	Η διαφορά οπτικού δρόμου αλλάζει τα χρώματα λόγω πόλωσης
+Overall light intensity before display encoding	Συνολική ένταση φωτός πριν από την κωδικοποίηση για την οθόνη
+Play the repeating motion forwards, backwards or back and forth	Αναπαραγωγή της επαναλαμβανόμενης κίνησης προς τα εμπρός, προς τα πίσω ή μπρος-πίσω
+Polarizer	Πολωτής
+Rotate the direction of the interference fringes	Περιστροφή της κατεύθυνσης των κροσσών συμβολής
+Seconds for one full cycle of motion	Δευτερόλεπτα για έναν πλήρη κύκλο κίνησης
+Thin film	Λεπτό υμένιο
+Thin-film colours, two-beam fringes or polarizer colour patterns	Χρώματα λεπτού υμενίου, κροσσοί από δύο δέσμες ή χρωματικά μοτίβα πόλωσης
+Turn the analyser relative to the first polarizer	Περιστροφή του αναλυτή ως προς τον πρώτο πολωτή
+Two beams	Δύο δέσμες
+Raster	Ανάλυση απεικόνισης
+raster	ανάλυση απεικόνισης
+Detail raster	Ανάλυση βάσει λεπτομέρειας
+Native raster	Εγγενής ανάλυση
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Η ανάλυση βάσει λεπτομέρειας ακολουθεί τη ρύθμιση «Λεπτομέρεια»· η εγγενής ανάλυση διατηρεί το προηγούμενο πλέγμα απεικόνισης της GPU

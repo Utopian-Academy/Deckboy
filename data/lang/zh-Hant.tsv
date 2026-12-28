@@ -7217,3 +7217,24 @@ shader is not a regular file	著色器不是一般檔案
 shader is unreadable or exceeds the source limit	著色器無法讀取或超出原始碼大小限制
 shader: {1}	著色器：{1}
 this shader cannot run: {1}	無法執行此著色器：{1}
+Broad patterns at 0, fine and closely spaced at 100	0 時圖案寬疏，100 時細密
+Change the initial shape and phase of the field	變更場的初始形狀與相位
+Collapse/expand the optical laboratory's controls	摺疊/展開光學實驗室控制項
+Colour of the monochromatic light; violet to red	單色光的顏色；從紫光到紅光
+FIELD	場
+Film thickness changes its interference colours	薄膜厚度改變其干涉色
+Optical path difference changes the polarizer colours	光程差改變偏光片產生的顏色
+Overall light intensity before display encoding	顯示編碼前的整體光強度
+Play the repeating motion forwards, backwards or back and forth	正向、反向或往返播放循環運動
+Polarizer	偏光片
+Rotate the direction of the interference fringes	旋轉干涉條紋方向
+Seconds for one full cycle of motion	運動完整一週期的秒數
+Thin film	薄膜
+Thin-film colours, two-beam fringes or polarizer colour patterns	薄膜干涉色、雙光束干涉條紋或偏光片的色彩圖案
+Turn the analyser relative to the first polarizer	相對於第一片偏光片旋轉檢偏器
+Two beams	雙光束
+Raster	點陣
+raster	點陣
+Detail raster	細節點陣
+Native raster	原生點陣
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	細節點陣依循「細節」設定；原生點陣保留原有 GPU 點陣

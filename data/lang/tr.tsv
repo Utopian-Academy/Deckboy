@@ -7210,3 +7210,24 @@ shader is not a regular file	Gölgelendirici normal bir dosya değil
 shader is unreadable or exceeds the source limit	Gölgelendirici okunamıyor veya kaynak boyutu sınırını aşıyor
 shader: {1}	Gölgelendirici: {1}
 this shader cannot run: {1}	Bu gölgelendirici çalıştırılamaz: {1}
+Broad patterns at 0, fine and closely spaced at 100	0'da geniş desenler, 100'de ince ve sık desenler
+Change the initial shape and phase of the field	Alanın başlangıç biçimini ve fazını değiştir
+Collapse/expand the optical laboratory's controls	Optik laboratuvarının denetimlerini daralt/genişlet
+Colour of the monochromatic light; violet to red	Tek renkli ışığın rengi; mordan kırmızıya
+FIELD	ALAN
+Film thickness changes its interference colours	Filmin kalınlığı girişim renklerini değiştirir
+Optical path difference changes the polarizer colours	Optik yol farkı polarizasyon renklerini değiştirir
+Overall light intensity before display encoding	Ekran için kodlama öncesi toplam ışık şiddeti
+Play the repeating motion forwards, backwards or back and forth	Tekrarlayan hareketi ileri, geri veya ileri geri oynat
+Polarizer	Polarizör
+Rotate the direction of the interference fringes	Girişim saçaklarının yönünü döndür
+Seconds for one full cycle of motion	Bir tam hareket döngüsünün süresi (saniye)
+Thin film	İnce film
+Thin-film colours, two-beam fringes or polarizer colour patterns	İnce film renkleri, iki demetin girişim saçakları veya polarizasyon renk desenleri
+Turn the analyser relative to the first polarizer	Analizörü ilk polarizöre göre döndür
+Two beams	İki ışık demeti
+Raster	Görüntü işleme çözünürlüğü
+raster	görüntü işleme çözünürlüğü
+Detail raster	Ayrıntıya göre çözünürlük
+Native raster	Doğal çözünürlük
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Ayrıntıya göre çözünürlük Ayrıntı ayarını izler; doğal çözünürlük önceki GPU rasterini korur

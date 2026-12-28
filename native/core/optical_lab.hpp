@@ -10,6 +10,21 @@
 
 namespace deckboy::optical {
 constexpr double pi = 3.14159265358979323846;
+// Short operator-facing choices: the serialized integer values stay stable.
+inline const char* modeName(int mode) {
+  switch (mode) {
+    case 1: return "Two beams";
+    case 2: return "Polarizer";
+    default: return "Thin film";
+  }
+}
+inline const char* motionName(int motion) {
+  switch (motion) {
+    case 1: return "reverse";
+    case 2: return "ping-pong";
+    default: return "forward";
+  }
+}
 struct Settings {
   int mode = 0; // soap film, two-beam interference, birefringent polarizer
   int motion = 0; // forward, reverse, ping-pong

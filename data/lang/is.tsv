@@ -7211,3 +7211,24 @@ shader is not a regular file	Skyggnivél er ekki venjuleg skrá
 shader is unreadable or exceeds the source limit	Skyggnivél er ólesanleg eða frumkóði hennar fer yfir hámark
 shader: {1}	Villa í skyggnivél: {1}
 this shader cannot run: {1}	Þessi skyggnivél getur ekki keyrt: {1}
+Broad patterns at 0, fine and closely spaced at 100	Breið mynstur við 0, fíngerð og þétt við 100
+Change the initial shape and phase of the field	Breyta upphafslögun og fasa sviðsins
+Collapse/expand the optical laboratory's controls	Fella saman/opna stýringar ljósfræðistofunnar
+Colour of the monochromatic light; violet to red	Litur einlita ljóssins; frá fjólubláu til rauðs
+FIELD	SVIÐ
+Film thickness changes its interference colours	Þykkt filmunnar breytir samliðunarlitum hennar
+Optical path difference changes the polarizer colours	Munur á optískri leiðarlengd breytir skautunarlitunum
+Overall light intensity before display encoding	Heildarljósstyrkur fyrir kóðun til birtingar
+Play the repeating motion forwards, backwards or back and forth	Spila endurtekna hreyfingu áfram, afturábak eða fram og til baka
+Polarizer	Skautari
+Rotate the direction of the interference fringes	Snúa stefnu samliðunarrandanna
+Seconds for one full cycle of motion	Sekúndur fyrir eina heila hreyfilotu
+Thin film	Þunn filma
+Thin-film colours, two-beam fringes or polarizer colour patterns	Litir þunnrar filmu, samliðunarrendur tveggja geisla eða skautunarlitamynstur
+Turn the analyser relative to the first polarizer	Snúa greininum miðað við fyrsta skautarann
+Two beams	Tveir geislar
+Raster	Upplausn myndgerðar
+raster	upplausn myndgerðar
+Detail raster	Upplausn eftir smáatriðum
+Native raster	Upprunaleg upplausn
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Upplausn eftir smáatriðum fylgir stillingunni Smáatriði; upprunaleg upplausn varðveitir fyrra myndpunktanet skjákortsins

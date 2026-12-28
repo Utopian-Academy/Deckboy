@@ -7176,3 +7176,24 @@ shader is not a regular file	Shader no ta un archivo regular
 shader is unreadable or exceeds the source limit	No por lesa shader of e ta surpasa limite di codigo fuente
 shader: {1}	Error di shader: {1}
 this shader cannot run: {1}	E shader aki no por ehecuta: {1}
+Broad patterns at 0, fine and closely spaced at 100	Patronnan hancho na 0, fini y pega cerca di otro na 100
+Change the initial shape and phase of the field	Cambia e forma y fase inicial di e campo
+Collapse/expand the optical laboratory's controls	Cera/expandi e controlnan di laboratorio optico
+Colour of the monochromatic light; violet to red	Color di e luz monocromatico; di violeta te cora
+FIELD	CAMPO
+Film thickness changes its interference colours	Dikura di e capa ta cambia su colornan di interferencia
+Optical path difference changes the polarizer colours	Diferencia den largura di e camindanan di luz ta cambia e colornan di e polarizador
+Overall light intensity before display encoding	Intensidad total di luz prome cu codificacion pa pantaya
+Play the repeating motion forwards, backwards or back and forth	Toca e movimento repetitivo dilanti, atras of bai y bin
+Polarizer	Polarizador di luz
+Rotate the direction of the interference fringes	Gira direccion di e franjanan di interferencia
+Seconds for one full cycle of motion	Segundonan pa un ciclo completo di movimento
+Thin film	Capa fini
+Thin-film colours, two-beam fringes or polarizer colour patterns	Color di capa fini, franjanan di dos rayo of patronnan di color di polarizador
+Turn the analyser relative to the first polarizer	Gira e analizador compara cu e prome polarizador
+Two beams	Dos rayo
+Raster	Reda di pixel
+raster	reda di pixel
+Detail raster	Reda di pixel di detaye
+Native raster	Reda di pixel original
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Reda di pixel di detaye ta sigui e configuracion Detaye; Reda di pixel original ta mantene e reda di pixel bieuw di GPU

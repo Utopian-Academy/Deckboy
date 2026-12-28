@@ -3687,6 +3687,24 @@ Params lumiaBase(const SourcePlan& plan) {
   return p;
 }
 
+// Neon desk resize samples the finished program texture, not the source
+// asset-buffer dimensions (plan.srcW/srcH). Use the existing box filter
+// for exact bounded integer shrink; zero is the new arbitrary-ratio bilinear mode.
+Params neonDeskResizeParams(const SourcePlan& plan) {
+  Params p;
+  p.width = static_cast<std::uint32_t>(plan.deskW);
+  p.height = static_cast<std::uint32_t>(plan.deskH);
+  p.srcW = static_cast<std::uint32_t>(plan.width);
+  p.srcH = static_cast<std::uint32_t>(plan.height);
+  p.i0 = 0;
+  if (plan.deskW > 0 && plan.deskH > 0 &&
+      plan.width % plan.deskW == 0 && plan.height % plan.deskH == 0) {
+    const int factor = plan.width / plan.deskW;
+    if (factor >= 2 && factor <= 16 && factor == plan.height / plan.deskH) p.i0 = factor;
+  }
+  return p;
+}
+
 // One dispatch of the trace or the draw: its kernel, its numbers, its groups.
 struct LumiaPass {
   Entry entry;
@@ -4033,9 +4051,11 @@ SDL_Texture* d3d11Source(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
   g->context->CSSetUnorderedAccessViews(0, 1 + LB_COUNT, uavs, nullptr);
   g->context->CSSetConstantBuffers(0, 1, &g->constants);
   std::vector<LumiaPass> passes = sourcePasses(slot, plan, trace, fresh);
-  // The desk's copy: the draw again, small, into its own texture.
-  const bool desk = plan.deskW >= 2 && plan.deskH >= 2 && makeBuf(g->device, slot.desk, plan.deskW, plan.deskH);
-  if (desk) {
+  // Neon already traced this moment's program: sample it instead of
+  // marching again. Other sources keep their existing desk draw.
+  bool desk = plan.deskW >= 2 && plan.deskH >= 2 && makeBuf(g->device, slot.desk, plan.deskW, plan.deskH);
+  const bool neonDesk = desk && plan.kind == SourcePlan::NeonDrift;
+  if (desk && !neonDesk) {
     LumiaPass deskPass = passes.back();
     deskPass.params.width = static_cast<std::uint32_t>(plan.deskW);
     deskPass.params.height = static_cast<std::uint32_t>(plan.deskH);
@@ -4045,13 +4065,42 @@ SDL_Texture* d3d11Source(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
   }
   for (std::size_t k = 0; k < passes.size(); ++k) {
     const LumiaPass& pass = passes[k];
-    if (desk && k + 1 == passes.size()) g->context->CSSetUnorderedAccessViews(0, 1, &slot.desk.uav, nullptr);
+    if (desk && !neonDesk && k + 1 == passes.size()) g->context->CSSetUnorderedAccessViews(0, 1, &slot.desk.uav, nullptr);
     D3D11_MAPPED_SUBRESOURCE mapped {};
     if (FAILED(g->context->Map(g->constants, 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped))) return nullptr;
     std::memcpy(mapped.pData, &pass.params, sizeof(Params));
     g->context->Unmap(g->constants, 0);
     g->context->CSSetShader(g->shaders[pass.entry], nullptr, 0);
     g->context->Dispatch(static_cast<UINT>(pass.groupsX), static_cast<UINT>(pass.groupsY), 1);
+  }
+  if (neonDesk) {
+    // ALT is now a read-only source. Unbind ALL program UAVs before binding
+    // its SRV; the resize writes a distinct desk texture with no Lumia buffers.
+    ID3D11UnorderedAccessView* noWrites[1 + LB_COUNT] = {};
+    g->context->CSSetUnorderedAccessViews(0, 1 + LB_COUNT, noWrites, nullptr);
+    if (w == plan.deskW && h == plan.deskH) {
+      g->context->CopyResource(slot.desk.tex, slot.buf[ALT].tex);
+    } else if (!g->shaders[E_DOWN]) {
+      desk = false; // a failed preview must not invalidate the program
+    } else {
+      const Params params = neonDeskResizeParams(plan);
+      D3D11_MAPPED_SUBRESOURCE mapped {};
+      if (FAILED(g->context->Map(g->constants, 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped))) {
+        desk = false;
+      } else {
+        std::memcpy(mapped.pData, &params, sizeof(Params));
+        g->context->Unmap(g->constants, 0);
+        ID3D11ShaderResourceView* reads[2] = {slot.buf[ALT].srv, slot.buf[ALT].srv};
+        g->context->CSSetShaderResources(0, 2, reads);
+        g->context->CSSetUnorderedAccessViews(0, 1, &slot.desk.uav, nullptr);
+        g->context->CSSetShader(g->shaders[E_DOWN], nullptr, 0);
+        g->context->Dispatch(static_cast<UINT>((plan.deskW + 7) / 8),
+                             static_cast<UINT>((plan.deskH + 7) / 8), 1);
+        ID3D11ShaderResourceView* noReads[2] = {};
+        g->context->CSSetShaderResources(0, 2, noReads);
+        g->context->CSSetUnorderedAccessViews(0, 1, noWrites, nullptr);
+      }
+    }
   }
   if (desk) {
     ID3D11Texture2D*& staging = slot.deskStaging[slot.deskNext];
@@ -4488,7 +4537,8 @@ SDL_Texture* sdlSource(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
     SDL_DispatchGPUCompute(cp, static_cast<Uint32>(pass.groupsX), static_cast<Uint32>(pass.groupsY), 1);
     SDL_EndGPUComputePass(cp);
   }
-  // The desk's copy: the draw again, small, then downloaded behind a fence.
+  // Neon desk samples the finished program. Other sources draw again.
+  // The desk texture is still downloaded behind the existing fence.
   bool desk = plan.deskW >= 2 && plan.deskH >= 2;
   reapRetiredDeskFences(g);
   if (desk && (!slot.deskTex || slot.deskW != plan.deskW || slot.deskH != plan.deskH) &&
@@ -4519,7 +4569,33 @@ SDL_Texture* sdlSource(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
     slot.deskDown[k] = SDL_CreateGPUTransferBuffer(g->gpu, &info);
   }
   desk = desk && slot.deskTex && slot.deskDown[k];
-  if (desk) {
+  const bool neonDesk = desk && plan.kind == SourcePlan::NeonDrift;
+  const bool exactDeskCopy = neonDesk && w == plan.deskW && h == plan.deskH;
+  if (neonDesk && !exactDeskCopy) {
+    if (!g->pipelines[E_DOWN]) {
+      desk = false;
+    } else {
+      const Params params = neonDeskResizeParams(plan);
+      SDL_GPUStorageTextureReadWriteBinding smallOut {};
+      smallOut.texture = slot.deskTex;
+      smallOut.cycle = false;
+      // The source compute pass has ended. E_DOWN has two samplers, one
+      // storage-write texture and ZERO storage buffers, not Lumia's five.
+      const SDL_GPUTextureSamplerBinding programViews[2] =
+          {{slot.buf[ALT], g->sampler}, {slot.buf[ALT], g->sampler}};
+      SDL_GPUComputePass* cp = SDL_BeginGPUComputePass(cmd, &smallOut, 1, nullptr, 0);
+      if (!cp) {
+        desk = false;
+      } else {
+        SDL_BindGPUComputePipeline(cp, g->pipelines[E_DOWN]);
+        SDL_BindGPUComputeSamplers(cp, 0, programViews, 2);
+        SDL_PushGPUComputeUniformData(cmd, 0, &params, sizeof(Params));
+        SDL_DispatchGPUCompute(cp, static_cast<Uint32>((plan.deskW + 7) / 8),
+                              static_cast<Uint32>((plan.deskH + 7) / 8), 1);
+        SDL_EndGPUComputePass(cp);
+      }
+    }
+  } else if (desk && !neonDesk) {
     LumiaPass deskPass = passes.back();   // the draw
     deskPass.params.width = static_cast<std::uint32_t>(plan.deskW);
     deskPass.params.height = static_cast<std::uint32_t>(plan.deskH);
@@ -4540,6 +4616,11 @@ SDL_Texture* sdlSource(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
   SDL_GPUTextureLocation to {};
   to.texture = displayTex;
   SDL_CopyGPUTextureToTexture(copy, &from, &to, static_cast<Uint32>(w), static_cast<Uint32>(h), 1, false);
+  if (desk && exactDeskCopy) {
+    SDL_GPUTextureLocation deskTo {};
+    deskTo.texture = slot.deskTex;
+    SDL_CopyGPUTextureToTexture(copy, &from, &deskTo, static_cast<Uint32>(w), static_cast<Uint32>(h), 1, false);
+  }
   if (desk) {
     SDL_GPUTextureRegion region {};
     region.texture = slot.deskTex;

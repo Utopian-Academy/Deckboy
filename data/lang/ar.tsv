@@ -7233,3 +7233,24 @@ shader is not a regular file	المظلّل ليس ملفًا عاديًا
 shader is unreadable or exceeds the source limit	يتعذّر قراءة المظلّل أو يتجاوز حد حجم المصدر
 shader: {1}	المظلّل: {1}
 this shader cannot run: {1}	لا يمكن تشغيل هذا المظلّل: {1}
+Broad patterns at 0, fine and closely spaced at 100	أنماط عريضة عند 0، ودقيقة ومتقاربة عند 100
+Change the initial shape and phase of the field	غيّر الشكل والطور الابتدائيين للحقل
+Collapse/expand the optical laboratory's controls	طيّ/توسيع عناصر تحكّم المختبر البصري
+Colour of the monochromatic light; violet to red	لون الضوء أحادي اللون؛ من البنفسجي إلى الأحمر
+FIELD	الحقل
+Film thickness changes its interference colours	تتحكّم سماكة الغشاء في ألوان تداخله
+Optical path difference changes the polarizer colours	يغيّر فرق المسار البصري ألوان المستقطِب
+Overall light intensity before display encoding	شدة الضوء الكلية قبل ترميز العرض
+Play the repeating motion forwards, backwards or back and forth	شغّل الحركة المتكررة للأمام أو بالعكس أو ذهاباً وإياباً
+Polarizer	مستقطِب
+Rotate the direction of the interference fringes	أدِر اتجاه أهداب التداخل
+Seconds for one full cycle of motion	عدد الثواني لدورة حركة كاملة
+Thin film	غشاء رقيق
+Thin-film colours, two-beam fringes or polarizer colour patterns	ألوان الغشاء الرقيق أو أهداب الشعاعين أو أنماط ألوان المستقطِب
+Turn the analyser relative to the first polarizer	أدِر المُحلِّل بالنسبة إلى المستقطِب الأول
+Two beams	شعاعان
+Raster	أبعاد الصورة
+raster	أبعاد الصورة
+Detail raster	أبعاد حسب التفاصيل
+Native raster	الأبعاد الأصلية
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	تتبع الأبعاد حسب التفاصيل إعداد التفاصيل؛ أما الأبعاد الأصلية فتحافظ على أبعاد التصيير السابقة لوحدة معالجة الرسوميات

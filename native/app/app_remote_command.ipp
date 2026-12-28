@@ -9280,7 +9280,7 @@
     if (command == "NEONDRIFT") {
       static const char* kUsage =
         "STATUS | VIEW FLAT|360 | SPEED|DENSITY|SIZE|SPIN|RIBBONS|WIND|BANK|GLOW|LENS|COLOUR|BRIGHT <0-100> | "
-        "LOOK <0-360> | DETAIL <0-2|coarse|normal|fine> | LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value] | "
+        "LOOK <0-360> | DETAIL <0-2|coarse|normal|fine> | RASTER DETAIL|NATIVE | LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value] | "
         "PALETTE <club|ice|sunset|acid|mono|candy|yours> | PAINT <1-7> <colour> | "
         "OBJECTS <everything|shapes|lights|toys|yours> | MIX <kind> <0-100> | "
         "PICTUREON <panels|screens|lanterns|ribbons> | PICTURE <file|NONE> | LOGO <file|NONE> | "
@@ -9305,7 +9305,8 @@
              : name == "LENS" || name == "FOV" ? NumericParam::NeonFov
              : name == "COLOUR" || name == "COLOR" ? NumericParam::NeonColour
              : name == "BRIGHT" || name == "BRIGHTNESS" ? NumericParam::NeonBright
-             : name == "DETAIL" ? NumericParam::NeonDetail : NumericParam::None;
+             : name == "DETAIL" ? NumericParam::NeonDetail
+             : name == "RASTER" ? NumericParam::NeonRaster : NumericParam::None;
       };
       if (sub == "STATUS" && parts.size() <= 2) {
         const NeonDriftSettings& n = cue->neonDrift;
@@ -9317,6 +9318,7 @@
                << " bank=" << std::lround(n.roll * 100) << " glow=" << std::lround(n.glow * 100)
                << " lens=" << std::lround(n.fov * 100) << " colour=" << std::lround(n.colour * 100)
                << " bright=" << std::lround(n.bright * 100) << " detail=" << n.detail
+               << " raster=" << (n.nativeRaster ? "native" : "detail")
                << " palette=" << neonDriftPaletteName(n.palette) << " objects=" << neonDriftObjectsName(n.objects)
                << " pictureon=" << (n.pictureOn == 0 ? "panels" : neonDriftPictureOnName(n.pictureOn) + 2)
                << " picture=" << (n.picture.empty() ? 0 : 1) << " logo=" << (n.logo.empty() ? 0 : 1)
@@ -9474,6 +9476,10 @@
         const std::string word = toUpper(arg);
         if (word == "FLAT" || word == "0") value = 0.0;
         else if (word == "360" || word == "1" || word == "EQUIRECT" || word == "EQUIRECTANGULAR") value = 1.0;
+      } else if (id == NumericParam::NeonRaster) {
+        const std::string word = toUpper(arg);
+        if (word == "DETAIL" || word == "0") value = 0.0;
+        else if (word == "NATIVE" || word == "1") value = 1.0;
       } else if (id == NumericParam::NeonDetail) {
         const std::string word = toLower(arg);
         if (word == "coarse") value = 0.0;

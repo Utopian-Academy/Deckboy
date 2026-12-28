@@ -6947,3 +6947,24 @@ shader is not a regular file	Šeideris nėra įprastas failas
 shader is unreadable or exceeds the source limit	Šeideris neperskaitomas arba viršija pirminio kodo ribą
 shader: {1}	Šeiderio klaida: {1}
 this shader cannot run: {1}	Šio šeiderio negalima vykdyti: {1}
+Broad patterns at 0, fine and closely spaced at 100	Platūs raštai ties 0, smulkūs ir tankiai išsidėstę ties 100
+Change the initial shape and phase of the field	Keisti pradinę lauko formą ir fazę
+Collapse/expand the optical laboratory's controls	Sutraukti/išskleisti optikos laboratorijos valdiklius
+Colour of the monochromatic light; violet to red	Monochromatinės šviesos spalva; nuo violetinės iki raudonos
+FIELD	LAUKAS
+Film thickness changes its interference colours	Plėvelės storis keičia jos interferencines spalvas
+Optical path difference changes the polarizer colours	Optinių kelių skirtumas keičia poliarizacijos spalvas
+Overall light intensity before display encoding	Bendras šviesos intensyvumas prieš koduojant ekranui
+Play the repeating motion forwards, backwards or back and forth	Atkurti pasikartojantį judesį pirmyn, atgal arba pirmyn ir atgal
+Polarizer	Poliarizatorius
+Rotate the direction of the interference fringes	Pasukti interferencinių juostelių kryptį
+Seconds for one full cycle of motion	Vieno viso judesio ciklo trukmė sekundėmis
+Thin film	Plona plėvelė
+Thin-film colours, two-beam fringes or polarizer colour patterns	Plonų plėvelių spalvos, dviejų spindulių interferencinės juostelės arba poliarizacijos spalvų raštai
+Turn the analyser relative to the first polarizer	Pasukti analizatorių pirmojo poliarizatoriaus atžvilgiu
+Two beams	Du spinduliai
+Raster	Atvaizdavimo raiška
+raster	atvaizdavimo raiška
+Detail raster	Raiška pagal detalumą
+Native raster	Savoji raiška
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Raiška pagal detalumą atitinka nuostatą „Detalumas“; savoji raiška išlaiko ankstesnį GPU rastrą

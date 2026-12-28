@@ -7136,3 +7136,24 @@ shader is not a regular file	Le shader n’est pas un fichier ordinaire
 shader is unreadable or exceeds the source limit	Le shader est illisible ou dépasse la limite du code source
 shader: {1}	Erreur de shader : {1}
 this shader cannot run: {1}	Ce shader ne peut pas s’exécuter : {1}
+Broad patterns at 0, fine and closely spaced at 100	Motifs larges à 0, fins et serrés à 100
+Change the initial shape and phase of the field	Changer la forme initiale et la phase du champ
+Collapse/expand the optical laboratory's controls	Replier/déplier les commandes du laboratoire d'optique
+Colour of the monochromatic light; violet to red	Couleur de la lumière monochromatique ; du violet au rouge
+FIELD	CHAMP
+Film thickness changes its interference colours	L'épaisseur de la couche modifie ses couleurs d'interférence
+Optical path difference changes the polarizer colours	La différence de marche optique modifie les couleurs de polarisation
+Overall light intensity before display encoding	Intensité lumineuse globale avant l'encodage pour l'affichage
+Play the repeating motion forwards, backwards or back and forth	Lire le mouvement répétitif en avant, en arrière ou en aller-retour
+Polarizer	Polariseur
+Rotate the direction of the interference fringes	Modifier l'orientation des franges d'interférence
+Seconds for one full cycle of motion	Secondes pour un cycle complet de mouvement
+Thin film	Couche mince
+Thin-film colours, two-beam fringes or polarizer colour patterns	Couleurs de couche mince, franges à deux faisceaux ou motifs colorés de polarisation
+Turn the analyser relative to the first polarizer	Tourner l'analyseur par rapport au premier polariseur
+Two beams	Deux faisceaux
+Raster	Résolution de rendu
+raster	résolution de rendu
+Detail raster	Résolution selon le détail
+Native raster	Résolution native
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	La résolution selon le détail suit le réglage Détail ; la résolution native conserve l'ancienne trame de rendu GPU

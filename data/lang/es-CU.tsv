@@ -7173,3 +7173,24 @@ shader is not a regular file	El shader no es un archivo normal
 shader is unreadable or exceeds the source limit	El shader no se puede leer o sobrepasa el límite del código fuente
 shader: {1}	Error del shader: {1}
 this shader cannot run: {1}	Este shader no se puede ejecutar: {1}
+Broad patterns at 0, fine and closely spaced at 100	Patrones anchos en 0, finos y muy juntos en 100
+Change the initial shape and phase of the field	Cambia la forma inicial y la fase del campo
+Collapse/expand the optical laboratory's controls	Contrae/expande los controles del laboratorio de óptica
+Colour of the monochromatic light; violet to red	Color de la luz monocromática; de violeta a rojo
+FIELD	CAMPO
+Film thickness changes its interference colours	El grosor de la película cambia sus colores de interferencia
+Optical path difference changes the polarizer colours	La diferencia de camino óptico cambia los colores por polarización
+Overall light intensity before display encoding	Intensidad total de la luz antes de la codificación para la pantalla
+Play the repeating motion forwards, backwards or back and forth	Reproduce el movimiento repetitivo hacia adelante, hacia atrás o de ida y vuelta
+Polarizer	Polarizador
+Rotate the direction of the interference fringes	Gira la dirección de las franjas de interferencia
+Seconds for one full cycle of motion	Segundos para un ciclo completo de movimiento
+Thin film	Película delgada
+Thin-film colours, two-beam fringes or polarizer colour patterns	Colores de película delgada, franjas de dos haces o patrones de color por polarización
+Turn the analyser relative to the first polarizer	Gira el analizador respecto al primer polarizador
+Two beams	Dos haces
+Raster	Resolución de renderizado
+raster	resolución de renderizado
+Detail raster	Resolución según detalle
+Native raster	Resolución nativa
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	La resolución según detalle sigue el ajuste Detalle; la resolución nativa conserva la cuadrícula de renderizado anterior de la GPU
