@@ -959,6 +959,15 @@
     }
   }
 
+  static std::string renderReasonForDisplay(const std::string& why) {
+    constexpr std::string_view suffix=": luminance matte needs the live GPU output; offline render is not supported";
+    if (why.starts_with("Cue ") && why.ends_with(suffix)) {
+      const auto number=why.substr(4,why.size()-4-suffix.size());
+      return deckboy::core::i18n::format("Cue {1}: luminance matte needs the live GPU output; offline render is not supported",{number});
+    }
+    return deckboy::core::i18n::translate(why);
+  }
+
   bool renderDialogPlan(RenderFilePlan& plan, std::string& why) {
     return planRenderFile(renderDlg_.what, renderDlg_.from, renderDlg_.to, renderDlg_.size, kRenderFps[renderDlg_.fps],
                           renderDlg_.codec, renderDlg_.path, plan, why);
@@ -1062,10 +1071,14 @@
                                              std::to_string(plan.width), std::to_string(plan.height)});
         line2 = "Each frame is drawn when the last is written. It is not a recording.";
       } else {
-        line1 = "Not yet: " + why;
+        // The drawing helper will cypher raw text itself; real catalogues use
+        // the explicit translated template and keep the finished line as-is.
+        line1 = deckboy::core::i18n::activeIsCypher() ? "Not yet: " + why
+          : deckboy::core::i18n::format("Not yet: {1}",{renderReasonForDisplay(why)});
         line2 = "Live inputs are refused, because a render steps by frames.";
       }
-      drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {innerX, y, innerW, lineH}, line1, planned ? pal.deep : detail::paletteLiftToContrast(pal.deleteBezel, pal.light, 4.5));
+      drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {innerX, y, innerW, lineH}, line1,
+                   planned ? pal.deep : detail::paletteLiftToContrast(pal.deleteBezel, pal.light, 4.5), false);
       y += lineH;
       drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {innerX, y, innerW, lineH}, line2, pal.inkSoft);
       y += lineH + gap;
@@ -1149,7 +1162,8 @@
       if (renderDialogPlan(plan, why) && startRenderFile(plan, why)) {
         triggerToast("rendering: " + renderCount(plan.totalFrames) + " frames");
       } else if (!why.empty()) {
-        triggerToast("render: " + why, ToastKind::Warning, kToastReadableMs);
+        triggerToastTranslated(deckboy::core::i18n::format("render: {1}",{renderReasonForDisplay(why)}),
+                               ToastKind::Warning,kToastReadableMs);
       }
     }
   }

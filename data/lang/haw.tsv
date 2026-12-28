@@ -7010,3 +7010,88 @@ matte layout: FIT, FILL or STRETCH	Ka hoʻonohonoho mask: FIT, FILL a i ʻole ST
 matte: select an incoming cue first	Mask: koho mua i kahi cue e hiki mai ana
 select an incoming cue first	Koho mua i kahi cue e hiki mai ana
 unknown MATTE command	Kauoha MATTE ʻike ʻole ʻia
+The Shifting Realms	Nā Ao Loli Mau
+private preview	Nāmua pilikino
+isolated projection preview (F9 closes)	Nāmua hoʻolele kiʻi hoʻokaʻawale ʻia (F9 e pani)
+Separate preview unavailable	ʻAʻole loaʻa ka nāmua kaʻawale
+Move the game projection window onto a separate display before fullscreen.	E hoʻoneʻe i ka puka aniani hoʻolele pāʻani i kahi pale ʻokoʻa ma mua o ka hōʻike piha.
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	HOʻOPONOPONO ANA: kauō i nā kihi 4 | F2 kūlana kumu | C haʻalele | F5 mālama lumi
+Invalid / folded corner pin rejected	Ua hōʻole ʻia ke kui kihi hewa a pelu paha
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	PALAPALA ʻĀINA: kaomi hema i ka poligona / Enter laka / kauō ʻākau i ke kihi / Backspace wehe
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	HOʻOHĀLIKELIKE HŌʻAILONA: nā hōʻailona 3 mua / A,D,W a me nā pua / d-pad a i ʻole lāʻau hoʻokele + South
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab palapala ʻāina | C hoʻoponopono ana | F9 puka kiʻi | F10 pale piha | P hoʻomaha | R hoʻonohonoho hou
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 hoʻonohonoho kumu | Esc hoʻopau i ka manaʻo | nā ālai convex: 12 kiko keu loa
+Invalid geometry or room file action rejected.	Ua hōʻole ʻia ke kinona hewa a i ʻole ka hana waihona lumi.
+Room saved / loaded	Ua mālama / hoʻouka ʻia ka lumi
+F5 save room | F6 reload room	F5 mālama lumi | F6 hoʻouka hou i ka lumi
+Use --room FILE.pixroom to enable explicit map saving.	E hoʻohana i --room FILE.pixroom i hiki ke mālama maopopo i ka palapala ʻāina.
+DRAW - R RESET	KAULIKE - R HOʻONOHONOHO HOU
+TEAL WINS - R RESET	LANAKILA KA POLŪ ʻŌMAʻOMAʻO - R HOʻONOHONOHO HOU
+AMBER WINS - R RESET	LANAKILA KA MELEMELE KULA - R HOʻONOHONOHO HOU
+Close every Deckboy instance (including legacy/default builds), then run:	E pani i nā laʻana Deckboy a pau (me nā mana kahiko/kumu), a laila e holo:
+Test only:	No ka hoʻāʻo wale nō:
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	ʻAʻole hiki iā Pixellandia ke hoʻomaka i ka wā e paʻa ai ke kau iā Deckboy, a i ʻole ke loaʻa ʻole ka puka laka o ke kau.
+Invalid room file; no state changed.	Waihona lumi hewa; ʻaʻohe kūlana i loli.
+Unable to load interface language	ʻAʻole hiki ke hoʻouka i ka ʻōlelo o ke kikowaena
+Unable to load interface font	ʻAʻole hiki ke hoʻouka i ke kinona huapalapala o ke kikowaena
+Unable to initialize Pixellandia	ʻAʻole hiki ke hoʻomaka i Pixellandia
+Invalid command line.	Laina kauoha hewa.
+cannot locate per-user LocalAppData	ʻAʻole hiki ke loaʻa ka LocalAppData o ka mea hoʻohana
+session gate already owned	Ua paʻa ʻē ka puka laka o ke kau
+cannot open session gate	ʻAʻole hiki ke wehe i ka puka laka o ke kau
+session gate is not a plain file	ʻAʻole he waihona maʻamau ka puka laka o ke kau
+session gate lock refused	Ua hōʻole ʻia ka laka o ka puka komo o ke kau
+session gate not a regular file owned by this user	ʻAʻole he waihona maʻamau na kēia mea hoʻohana ka puka laka o ke kau
+load image or shader	hoʻouka i ke kiʻi a i ʻole ka mea hoʻomalumalu
+change matte file	hoʻololi i ka waihona mask
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	Koho i ka PNG/JPEG kūloko a i ʻole ka mea hoʻomalumalu ISF; hoʻomākaukau ʻia ka mask ma mua o TAKE
+animated built-in	mea hoʻoneʻe i kūkulu ʻia i loko
+Use the built-in animated luminance field	Hoʻohana i ke kahua ʻālohilohi hoʻoneʻe i kūkulu ʻia i loko
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	Cue {1}: pono ka mask ʻālohilohi i ka puka GPU ola; ʻaʻole kākoʻo ʻia ka hoʻolilo kiʻi waho pūnaewele
+Not yet: {1}	ʻAʻole i kēia manawa: {1}
+render: {1}	hoʻolilo kiʻi: {1}
+matte: {1}	mask: {1}
+bundle: {1}	pūʻolo: {1}
+asset belongs to another project or has a stale URI binding	Na kekahi papahana ʻē ka waihona a i ʻole he loulou URI kahiko kona
+asset changed while reading	Ua loli ka waihona i ka wā e heluhelu ʻia ana
+asset could not be read	ʻAʻole hiki ke heluhelu ʻia ka waihona
+asset destination collision	Kūʻē nā wahi e hoʻonoho ai i ka waihona
+asset folder unavailable	ʻAʻole loaʻa ka waihona waihona
+asset is not a regular file	ʻAʻole he waihona maʻamau kēia
+asset path cannot be made absolute	ʻAʻole hiki ke hoʻolilo i ke ala waihona i ala piha
+bundle asset stage already used	Ua hoʻohana ʻē ʻia ka wahi hoʻomākaukau waihona pūʻolo
+bundle destination folder is unavailable	ʻAʻole loaʻa ka papa kuhikuhi kahi e hoʻonoho ai i ka pūʻolo
+bundle destination has too many sibling entries	Nui loa nā mea i loko o ka papa kuhikuhi makua o kahi pūʻolo
+bundle destination is the live show	ʻO kahi e hoʻonoho ai i ka pūʻolo ka hōʻike ola
+cannot inspect bundle destination folder	ʻAʻole hiki ke nānā i ka papa kuhikuhi wahi pūʻolo
+cannot read staged shader	ʻAʻole hiki ke heluhelu i ka mea hoʻomalumalu i hoʻomākaukau ʻia
+could not create asset folder	ʻAʻole hiki ke hana i ka papa kuhikuhi waihona
+could not create staged asset	ʻAʻole hiki ke hana i ka waihona hoʻomākaukau ʻia
+could not reserve asset group	ʻAʻole hiki ke hoʻokaʻawale i ka pūʻulu waihona
+could not reserve bundle asset directory	ʻAʻole hiki ke hoʻokaʻawale i ka papa kuhikuhi waihona pūʻolo
+could not stage shader/matte bundle assets	ʻAʻole hiki ke hoʻomākaukau i nā waihona mea hoʻomalumalu/mask o ka pūʻolo
+live matte asset budget exceeded (including undo and held TAKEs)	Ua ʻoi aku ka hoʻohana waihona mask ola ma mua o ka palena (me ka hoʻihoʻi a me nā TAKE i paʻa)
+matte asset count budget exceeded	Ua ʻoi aku ka heluna waihona mask ma mua o ka palena
+matte file could not be prepared	ʻAʻole hiki ke hoʻomākaukau i ka waihona mask
+matte file is missing	Ua nalowale ka waihona mask
+matte filename is not portable	ʻAʻole hiki ke lawe i ka inoa waihona mask i kekahi ʻōnaehana ʻē
+matte is not prepared for this source; reload before bundling	ʻAʻole hoʻomākaukau ʻia ka mask no kēia kumu; hoʻouka hou ma mua o ka pūʻolo
+matte must be PNG/JPEG or an ISF shader	Pono ka mask he PNG/JPEG a i ʻole he mea hoʻomalumalu ISF
+matte path cannot be resolved	ʻAʻole hiki ke loaʻa ke ala mask
+matte shader cannot use audioFFT yet	ʻAʻole hiki i ka mea hoʻomalumalu mask ke hoʻohana i audioFFT i kēia manawa
+matte shader exceeds 32 MiB asset budget	Ua ʻoi aku ka mea hoʻomalumalu mask ma mua o ka palena waihona 32 MiB
+no unused bundle asset directory	ʻAʻohe papa kuhikuhi waihona pūʻolo i hoʻohana ʻole ʻia
+prepared matte differs from disk; reload before bundling	ʻOkoʻa ka mask i hoʻomākaukau ʻia mai ko ka pā hōkeo; hoʻouka hou ma mua o ka pūʻolo
+shader bundle decoded asset budget exceeded	Ua ʻoi aku nā waihona pūʻolo mea hoʻomalumalu i wehe ʻia ma mua o ka palena
+shader or matte asset path cannot be resolved	ʻAʻole hiki ke loaʻa ke ala waihona mea hoʻomalumalu a i ʻole mask
+shader unavailable	ʻAʻole loaʻa ka mea hoʻomalumalu
+shader/matte bundle asset count budget exceeded	Ua ʻoi aku ka heluna waihona pūʻolo mea hoʻomalumalu/mask ma mua o ka palena
+shader/matte bundle byte budget exceeded or file unreadable	Ua ʻoi aku ka nui paita o ka pūʻolo mea hoʻomalumalu/mask ma mua o ka palena a i ʻole ʻaʻole hiki ke heluhelu i ka waihona
+staged asset URI is not portable	ʻAʻole hiki ke lawe i ka URI o ka waihona hoʻomākaukau ʻia i kekahi ʻōnaehana ʻē
+staged asset failed destination binding	Ua hāʻule ka hoʻopili ʻana o ka waihona hoʻomākaukau ʻia me kona wahi e hele ai
+staged asset write failed	Ua hāʻule ke kākau ʻana i ka waihona hoʻomākaukau ʻia
+staged shader changed while reading	Ua loli ka mea hoʻomalumalu hoʻomākaukau ʻia i ka wā e heluhelu ʻia ana
+staged shader could not compile	ʻAʻole hiki ke hoʻākoakoa i ka mea hoʻomalumalu hoʻomākaukau ʻia
+staged shader imports changed	Ua loli nā mea i lawe ʻia mai e ka mea hoʻomalumalu hoʻomākaukau ʻia
+staged shader source exceeds limit	Ua ʻoi aku ke kumu o ka mea hoʻomalumalu hoʻomākaukau ʻia ma mua o ka palena
+staged shader/import manifest differs	ʻOkoʻa ka papa inoa o ka mea hoʻomalumalu hoʻomākaukau ʻia a me nā mea i lawe ʻia mai

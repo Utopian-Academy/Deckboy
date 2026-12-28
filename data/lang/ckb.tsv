@@ -7114,3 +7114,88 @@ matte layout: FIT, FILL or STRETCH	شێوازی دانانی matte: FIT، FILL �
 matte: select an incoming cue first	matte: سەرەتا cue ـی داهاتوو هەڵبژێرە
 select an incoming cue first	سەرەتا cue ـی داهاتوو هەڵبژێرە
 unknown MATTE command	فەرمانی MATTE نەناسراوە
+The Shifting Realms	جیهانە گۆڕاوەکان
+private preview	پێشبینینی تایبەت
+isolated projection preview (F9 closes)	پێشبینینی پرۆژەکردنی جیاکراوە (F9 دایدەخات)
+Separate preview unavailable	پێشبینینی جیاواز بەردەست نییە
+Move the game projection window onto a separate display before fullscreen.	پەنجەرەی پرۆژەکردنی یارییەکە بگوازەوە بۆ شاشەیەکی جیاواز، پێش پڕشاشەکردن.
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	ڕێکخستن: 4 گۆشە ڕابکێشە | F2 شێوەی سەرەکی | C دەرچوون | F5 پاشەکەوتی ژوور
+Invalid / folded corner pin rejected	ڕێکخستنی گۆشەی نادروست / قات‌بوو ڕەتکرایەوە
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	نەخشە: کلیکی چەپ بۆ فرەگۆشە / Enter قوفڵکردن / بە کلیکی ڕاست خاڵ ڕابکێشە / Backspace سڕینەوە
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	پێشبڕکێی سیگناڵ: یەکەم 3 سیگناڵ / A,D,W و تیرەکان / d-pad یان جۆیستیک + South
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab نەخشە | C ڕێکخستن | F9 دەرچوون | F10 پڕشاشە | P وەستان | R ڕێکخستنەوە
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 نەخشەی بنەڕەتی | Esc هەڵوەشاندنەوەی ڕەشنووس | بەربەستی کۆژ: زۆرترین 12 خاڵ
+Invalid geometry or room file action rejected.	ئەندازە یان کرداری فایلی ژووری نادروست ڕەتکرایەوە.
+Room saved / loaded	ژوورەکە پاشەکەوت / بارکرا
+F5 save room | F6 reload room	F5 پاشەکەوتی ژوور | F6 بارکردنەوەی ژوور
+Use --room FILE.pixroom to enable explicit map saving.	--room FILE.pixroom بەکاربهێنە بۆ چالاککردنی پاشەکەوتی ڕاستەوخۆی نەخشە.
+DRAW - R RESET	یەکسان - R ڕێکخستنەوە
+TEAL WINS - R RESET	شین‌سەوز بردیەوە - R ڕێکخستنەوە
+AMBER WINS - R RESET	کەهرەبایی بردیەوە - R ڕێکخستنەوە
+Close every Deckboy instance (including legacy/default builds), then run:	هەموو نموونەکانی Deckboy دابخە (لەوانە وەشانە کۆن و بنەڕەتییەکان)، پاشان جێبەجێ بکە:
+Test only:	تاقیکردنەوە تەنها:
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	Pixellandia ناتوانێت دەست پێ بکات کاتێک Deckboy خاوەنی دانیشتنەکەیە، یان دەروازەکە بەردەست نییە
+Invalid room file; no state changed.	فایلی ژووری نادروست؛ هیچ دۆخێک نەگۆڕا.
+Unable to load interface language	نەتوانرا زمانی ڕووکار بار بکرێت
+Unable to load interface font	نەتوانرا فۆنتی ڕووکار بار بکرێت
+Unable to initialize Pixellandia	نەتوانرا Pixellandia دەست پێ بکات
+Invalid command line.	هێڵی فەرمانی نادروست.
+cannot locate per-user LocalAppData	شوێنی LocalAppData ـی بەکارهێنەر نەدۆزرایەوە
+session gate already owned	دەروازەی دانیشتن پێشتر گیراوە
+cannot open session gate	ناتوانرێت دەروازەی دانیشتن بکرێتەوە
+session gate is not a plain file	دەروازەی دانیشتن فایلی ئاسایی نییە
+session gate lock refused	قوفڵکردنی دەروازەی دانیشتن ڕەتکرایەوە
+session gate not a regular file owned by this user	دەروازەی دانیشتن فایلی ئاسایی بە خاوەندارێتی ئەم بەکارهێنەرە نییە
+load image or shader	وێنە یان شەیدەر بار بکە
+change matte file	فایلی matte بگۆڕە
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	PNG/JPEG ـێکی ناوخۆیی یان شەیدەری ISF هەڵبژێرە؛ matte پێش TAKE ئامادە دەکرێت
+animated built-in	جوڵاوەی ناوخۆیی
+Use the built-in animated luminance field	مەیدانی ڕووناکی جوڵاوەی ناوخۆیی بەکاربهێنە
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	Cue {1}: matte ـی ڕووناکی پێویستی بە دەرچوونی GPU ـی ڕاستەوخۆ هەیە؛ ڕەندەری ئۆفلاین پشتگیری ناکرێت
+Not yet: {1}	هێشتا نا: {1}
+render: {1}	ڕەندەر: {1}
+matte: {1}	ماسکی پێکهێنان: {1}
+bundle: {1}	بەستە: {1}
+asset belongs to another project or has a stale URI binding	سەرچاوەکە هی پرۆژەیەکی ترە یان بەستەری URI ـی کۆن هەیە
+asset changed while reading	سەرچاوەکە لە کاتی خوێندنەوە گۆڕا
+asset could not be read	سەرچاوەکە نەخوێندرایەوە
+asset destination collision	پێکدادانی شوێنی مەبەستی سەرچاوە
+asset folder unavailable	بوخچەی سەرچاوە بەردەست نییە
+asset is not a regular file	سەرچاوەکە فایلی ئاسایی نییە
+asset path cannot be made absolute	ڕێڕەوی سەرچاوە ناتوانرێت ڕەها بکرێت
+bundle asset stage already used	قۆناغی سەرچاوەی بەستە پێشتر بەکارهاتووە
+bundle destination folder is unavailable	بوخچەی مەبەستی بەستە بەردەست نییە
+bundle destination has too many sibling entries	مەبەستی بەستە تۆماری هاوتای زۆری هەیە
+bundle destination is the live show	مەبەستی بەستە نمایشە ڕاستەوخۆکەیە
+cannot inspect bundle destination folder	ناتوانرێت بوخچەی مەبەستی بەستە بپشکنرێت
+cannot read staged shader	ناتوانرێت شەیدەری ئامادەکراو بخوێندرێتەوە
+could not create asset folder	بوخچەی سەرچاوە دروست نەکرا
+could not create staged asset	سەرچاوەی ئامادەکراو دروست نەکرا
+could not reserve asset group	نەتوانرا گرووپی سەرچاوە تەرخان بکرێت
+could not reserve bundle asset directory	نەتوانرا پێڕستی سەرچاوەکانی بەستە تەرخان بکرێت
+could not stage shader/matte bundle assets	نەتوانرا سەرچاوەکانی شەیدەر/matte ـی بەستە ئامادە بکرێن
+live matte asset budget exceeded (including undo and held TAKEs)	سنووری سەرچاوەی matte ـی ڕاستەوخۆ تێپەڕێنرا (لەوانە هەڵوەشاندنەوە و TAKE ـە هەڵگیراوەکان)
+matte asset count budget exceeded	سنووری ژمارەی سەرچاوەکانی matte تێپەڕێنرا
+matte file could not be prepared	فایلی matte ئامادە نەکرا
+matte file is missing	فایلی matte ونە
+matte filename is not portable	ناوی فایلی matte گواستنەوەپذیر نییە
+matte is not prepared for this source; reload before bundling	matte بۆ ئەم سەرچاوەیە ئامادە نییە؛ پێش بەستەکردن دووبارە باری بکە
+matte must be PNG/JPEG or an ISF shader	matte دەبێت PNG/JPEG یان شەیدەرێکی ISF بێت
+matte path cannot be resolved	ڕێڕەوی matte ناتوانرێت دیاری بکرێت
+matte shader cannot use audioFFT yet	شەیدەری matte هێشتا ناتوانێت audioFFT بەکاربهێنێت
+matte shader exceeds 32 MiB asset budget	شەیدەری matte لە سنووری سەرچاوەی 32 MiB زیاترە
+no unused bundle asset directory	هیچ پێڕستی سەرچاوەی بەستەی بەکارنەهاتوو نییە
+prepared matte differs from disk; reload before bundling	matte ـی ئامادەکراو لە فایلی سەر دیسک جیاوازە؛ پێش بەستەکردن دووبارە باری بکە
+shader bundle decoded asset budget exceeded	سنووری سەرچاوەی کۆدکراوەی بەستەی شەیدەر تێپەڕێنرا
+shader or matte asset path cannot be resolved	ڕێڕەوی سەرچاوەی شەیدەر یان matte ناتوانرێت دیاری بکرێت
+shader unavailable	شەیدەر بەردەست نییە
+shader/matte bundle asset count budget exceeded	سنووری ژمارەی سەرچاوەکانی بەستەی شەیدەر/matte تێپەڕێنرا
+shader/matte bundle byte budget exceeded or file unreadable	سنووری بایتی بەستەی شەیدەر/matte تێپەڕێنرا یان فایل نەخوێندرایەوە
+staged asset URI is not portable	URI ـی سەرچاوەی ئامادەکراو گواستنەوەپذیر نییە
+staged asset failed destination binding	بەستنی سەرچاوەی ئامادەکراو بە شوێنی مەبەست سەرکەوتوو نەبوو
+staged asset write failed	نووسینی سەرچاوەی ئامادەکراو سەرکەوتوو نەبوو
+staged shader changed while reading	شەیدەری ئامادەکراو لە کاتی خوێندنەوە گۆڕا
+staged shader could not compile	شەیدەری ئامادەکراو کۆمپایل نەکرا
+staged shader imports changed	هاوردەکانی شەیدەری ئامادەکراو گۆڕان
+staged shader source exceeds limit	سەرچاوەی شەیدەری ئامادەکراو لە سنوور زیاترە
+staged shader/import manifest differs	مانیفێستی شەیدەر/هاوردەی ئامادەکراو جیاوازە

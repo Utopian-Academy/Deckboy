@@ -7101,3 +7101,88 @@ matte layout: FIT, FILL or STRETCH	Ukuhlelwa kwemaskhi: FIT, FILL noma STRETCH
 matte: select an incoming cue first	Imaskhi: khetha i-cue engenayo kuqala
 select an incoming cue first	Khetha i-cue engenayo kuqala
 unknown MATTE command	Umyalo MATTE ongaziwa
+The Shifting Realms	Imihlaba Eguqukayo
+private preview	Ukubuka kuqala kwangasese
+isolated projection preview (F9 closes)	Ukubuka kuqala kokuqagela okuhlukanisiwe (F9 kuyavala)
+Separate preview unavailable	Ukubuka kuqala okuhlukile akutholakali
+Move the game projection window onto a separate display before fullscreen.	Hambisa iwindi lokuqagela lomdlalo kusibonisi esihlukile ngaphambi kokusigcwalisa isikrini.
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	UKULINGANISA: hudula amakhona ama-4 | F2 ukubuyisela ukuma kwasekuqaleni | C phuma | F5 gcina igumbi
+Invalid / folded corner pin rejected	Iphini lekhona elingavumelekile noma eligoqiwe linqatshiwe
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	IMEPHU: chofoza kwesokunxele ipholigoni / Enter vala / hudula ichopho ngesokudla / Backspace susa
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	FANISA AMASIGNALI: amasignali amathathu okuqala / A,D,W nemicibisholo / d-pad noma induku yokulawula + South
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab imephu | C linganisa | F9 okukhiphayo | F10 isikrini esigcwele | P misa isikhashana | R setha kabusha
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 ukuhlelwa okuzenzakalelayo | Esc khansela uhlaka | izithiyo ezinokuma okuyiconvex: amaphuzu angu-12 kakhulu
+Invalid geometry or room file action rejected.	Ijiyomethri engavumelekile noma isenzo sefayela legumbi sinqatshiwe.
+Room saved / loaded	Igumbi ligciniwe / lilayishiwe
+F5 save room | F6 reload room	F5 gcina igumbi | F6 layisha igumbi kabusha
+Use --room FILE.pixroom to enable explicit map saving.	Sebenzisa --room FILE.pixroom ukuze ukwazi ukugcina imephu ngokucacile.
+DRAW - R RESET	UKULINGANA - R SETHA KABUSHA
+TEAL WINS - R RESET	OKULUHLAZA OKWESIBHAKABHAKA KUYAWINA - R SETHA KABUSHA
+AMBER WINS - R RESET	OKUPHUZI OKUSAGOLIDE KUYAWINA - R SETHA KABUSHA
+Close every Deckboy instance (including legacy/default builds), then run:	Vala zonke izinhlelo ze-Deckboy ezivuliwe (kuhlanganise nezinguqulo ezindala/ezizenzakalelayo), bese uqalisa:
+Test only:	Okokuhlola kuphela:
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	I-Pixellandia ayikwazi ukuqala lapho i-Deckboy isengumnikazi weseshini, noma isango layo lokukhiya lingatholakali
+Invalid room file; no state changed.	Ifayela legumbi alivumelekile; akukho simo esishintshiwe.
+Unable to load interface language	Ayikwazi ukulayisha ulimi lwesixhumi somsebenzisi
+Unable to load interface font	Ayikwazi ukulayisha ifonti yesixhumi somsebenzisi
+Unable to initialize Pixellandia	Ayikwazi ukuqalisa i-Pixellandia
+Invalid command line.	Umugqa womyalo awuvumelekile.
+cannot locate per-user LocalAppData	Ayikwazi ukuthola i-LocalAppData yomsebenzisi
+session gate already owned	Isango lokukhiya iseshini selinomnikazi
+cannot open session gate	Ayikwazi ukuvula isango lokukhiya iseshini
+session gate is not a plain file	Isango lokukhiya iseshini alilona ifayela elivamile
+session gate lock refused	Ukukhiya isango leseshini kwenqatshiwe
+session gate not a regular file owned by this user	Isango leseshini alilona ifayela elivamile lalo msebenzisi
+load image or shader	layisha isithombe noma isithunzi
+change matte file	shintsha ifayela lemaskhi
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	Khetha i-PNG/JPEG yasendaweni noma isithunzi se-ISF; imaskhi ilungiswa ngaphambi kwe-TAKE
+animated built-in	okwakhelwe ngaphakathi okugqwayizayo
+Use the built-in animated luminance field	Sebenzisa inkambu yokukhanya egqwayizayo eyakhelwe ngaphakathi
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	I-cue {1}: imaskhi yokukhanya idinga okukhiphayo kwe-GPU okubukhoma; ukunikezwa kwesithombe ngaphandle kokudlala bukhoma akusekelwa
+Not yet: {1}	Akukakabi manje: {1}
+render: {1}	ukunikezwa kwesithombe: {1}
+matte: {1}	imaskhi: {1}
+bundle: {1}	iphakheji: {1}
+asset belongs to another project or has a stale URI binding	Ifayela eliyimpahla liwelenye iphrojekthi noma isixhumanisi salo se-URI sesiphelelwe isikhathi
+asset changed while reading	Ifayela eliyimpahla lishintshile ngesikhathi lifundwa
+asset could not be read	Ifayela eliyimpahla alifundekanga
+asset destination collision	Ukushayisana kwezindawo okuyiwa kuzo impahla
+asset folder unavailable	Ifolda yempahla ayitholakali
+asset is not a regular file	Impahla ayilona ifayela elivamile
+asset path cannot be made absolute	Indlela yefayela lempahla ayikwazi ukwenziwa ibe indlela ephelele
+bundle asset stage already used	Indawo yokulungiselela impahla yephakheji isisetshenzisiwe
+bundle destination folder is unavailable	Ifolda okuyiwa kuyo iphakheji ayitholakali
+bundle destination has too many sibling entries	Indawo okuyiwa kuyo iphakheji inezinto eziningi kakhulu ezisefoldeni elifanayo
+bundle destination is the live show	Indawo okuyiwa kuyo iphakheji ingumbukiso obukhoma
+cannot inspect bundle destination folder	Ayikwazi ukuhlola ifolda okuyiwa kuyo iphakheji
+cannot read staged shader	Ayikwazi ukufunda isithunzi esilungisiwe
+could not create asset folder	Ayikwazanga ukudala ifolda yempahla
+could not create staged asset	Ayikwazanga ukudala ifayela lempahla elilungisiwe
+could not reserve asset group	Ayikwazanga ukubekisa iqembu lempahla
+could not reserve bundle asset directory	Ayikwazanga ukubekisa ifolda yempahla yephakheji
+could not stage shader/matte bundle assets	Ayikwazanga ukulungiselela izimpahla zesithunzi/imaskhi zephakheji
+live matte asset budget exceeded (including undo and held TAKEs)	Umkhawulo wempahla yemaskhi ebukhoma weqiwe (kuhlanganise nokuhlehlisa nama-TAKE abanjiwe)
+matte asset count budget exceeded	Umkhawulo wenani lezimpahla zemaskhi weqiwe
+matte file could not be prepared	Ifayela lemaskhi alikwazanga ukulungiswa
+matte file is missing	Ifayela lemaskhi alitholakali
+matte filename is not portable	Igama lefayela lemaskhi alikwazi ukudluliselwa kwezinye izinhlelo
+matte is not prepared for this source; reload before bundling	Imaskhi ayilungiselelwe lo mthombo; layisha kabusha ngaphambi kokupakisha
+matte must be PNG/JPEG or an ISF shader	Imaskhi kufanele ibe yi-PNG/JPEG noma isithunzi se-ISF
+matte path cannot be resolved	Indlela yefayela lemaskhi ayitholakali
+matte shader cannot use audioFFT yet	Isithunzi semaskhi asikwazi ukusebenzisa i-audioFFT okwamanje
+matte shader exceeds 32 MiB asset budget	Isithunzi semaskhi seqe umkhawulo wempahla ongu-32 MiB
+no unused bundle asset directory	Ayikho ifolda engakasetshenziswa yempahla yephakheji
+prepared matte differs from disk; reload before bundling	Imaskhi elungisiwe yehlukile kulena esedisikini; layisha kabusha ngaphambi kokupakisha
+shader bundle decoded asset budget exceeded	Umkhawulo wezimpahla ezihunyushiwe zephakheji yesithunzi weqiwe
+shader or matte asset path cannot be resolved	Indlela yempahla yesithunzi noma yemaskhi ayitholakali
+shader unavailable	Isithunzi asitholakali
+shader/matte bundle asset count budget exceeded	Umkhawulo wenani lezimpahla zephakheji yesithunzi/imaskhi weqiwe
+shader/matte bundle byte budget exceeded or file unreadable	Umkhawulo wamabhayithi wephakheji yesithunzi/imaskhi weqiwe noma ifayela alifundeki
+staged asset URI is not portable	I-URI yempahla elungisiwe ayikwazi ukudluliselwa kwezinye izinhlelo
+staged asset failed destination binding	Ukubophezela impahla elungisiwe endaweni yayo kuhlulekile
+staged asset write failed	Ukubhala impahla elungisiwe kuhlulekile
+staged shader changed while reading	Isithunzi esilungisiwe sishintshile ngesikhathi sifundwa
+staged shader could not compile	Isithunzi esilungisiwe asikwazanga ukuhlanganiswa
+staged shader imports changed	Okungeniswe yisithunzi esilungisiwe kushintshile
+staged shader source exceeds limit	Umthombo wesithunzi esilungisiwe weqe umkhawulo
+staged shader/import manifest differs	Uhlu lwesithunzi esilungisiwe/nokungenisiwe lwehlukile

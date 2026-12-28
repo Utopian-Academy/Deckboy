@@ -7131,3 +7131,88 @@ matte layout: FIT, FILL or STRETCH	چیدمان ماسک: FIT، FILL یا STRETC
 matte: select an incoming cue first	ماسک: ابتدا یک کیوی ورودی را انتخاب کن
 select an incoming cue first	ابتدا یک کیوی ورودی را انتخاب کن
 unknown MATTE command	فرمان MATTE ناشناخته است
+The Shifting Realms	قلمروهای متغیر
+private preview	پیش‌نمایش خصوصی
+isolated projection preview (F9 closes)	پیش‌نمایش مجزای تصویر (F9 برای بستن)
+Separate preview unavailable	پیش‌نمایش جداگانه در دسترس نیست
+Move the game projection window onto a separate display before fullscreen.	پیش از تمام‌صفحه کردن، پنجره تصویر بازی را به نمایشگری جداگانه منتقل کنید.
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	کالیبراسیون: 4 گوشه را بکشید | F2 شکل اصلی | C خروج | F5 ذخیره اتاق
+Invalid / folded corner pin rejected	چیدمان نامعتبر یا تاخورده گوشه‌ها رد شد
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	نقشه: کلیک چپ برای چندضلعی / Enter تثبیت / کشیدن رأس با دکمه راست / Backspace حذف
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	مسابقه سیگنال: 3 سیگنال اول / A,D,W و کلیدهای جهت‌دار / کلیدهای جهت‌دار یا دسته آنالوگ کنترلر + دکمه پایین (South)
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab نقشه | C کالیبراسیون | F9 خروجی | F10 تمام‌صفحه | P مکث | R بازنشانی
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 چیدمان پیش‌فرض | Esc لغو پیش‌نویس | موانع محدب: حداکثر 12 نقطه
+Invalid geometry or room file action rejected.	هندسه نامعتبر یا عملیات فایل اتاق رد شد.
+Room saved / loaded	اتاق ذخیره / بارگذاری شد
+F5 save room | F6 reload room	F5 ذخیره اتاق | F6 بارگذاری مجدد اتاق
+Use --room FILE.pixroom to enable explicit map saving.	برای فعال کردن ذخیره صریح نقشه از --room FILE.pixroom استفاده کنید.
+DRAW - R RESET	مساوی - R بازنشانی
+TEAL WINS - R RESET	فیروزه‌ای برنده شد - R بازنشانی
+AMBER WINS - R RESET	کهربایی برنده شد - R بازنشانی
+Close every Deckboy instance (including legacy/default builds), then run:	همه نمونه‌های Deckboy (از جمله نسخه‌های قدیمی/پیش‌فرض) را ببندید، سپس اجرا کنید:
+Test only:	فقط برای آزمایش:
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	وقتی Deckboy مالک نشست است یا قفل نشست در دسترس نیست، Pixellandia نمی‌تواند شروع شود
+Invalid room file; no state changed.	فایل اتاق نامعتبر؛ وضعیت تغییری نکرد.
+Unable to load interface language	بارگذاری زبان رابط ممکن نیست
+Unable to load interface font	بارگذاری قلم رابط ممکن نیست
+Unable to initialize Pixellandia	راه‌اندازی Pixellandia ممکن نیست
+Invalid command line.	خط فرمان نامعتبر است.
+cannot locate per-user LocalAppData	پوشه LocalAppData کاربر پیدا نشد
+session gate already owned	قفل نشست از قبل در اختیار دیگری است
+cannot open session gate	باز کردن قفل نشست ممکن نیست
+session gate is not a plain file	قفل نشست فایل عادی نیست
+session gate lock refused	قفل کردن نشست رد شد
+session gate not a regular file owned by this user	قفل نشست فایل عادی متعلق به این کاربر نیست
+load image or shader	بارگذاری تصویر یا سایه‌زن
+change matte file	تغییر فایل ماسک
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	PNG/JPEG محلی یا سایه‌زن ISF را انتخاب کنید؛ ماسک پیش از TAKE آماده می‌شود
+animated built-in	پویانمایی داخلی
+Use the built-in animated luminance field	از میدان روشنایی متحرک داخلی استفاده کنید
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	کیو {1}: ماسک روشنایی به خروجی زنده GPU نیاز دارد؛ رندر آفلاین پشتیبانی نمی‌شود
+Not yet: {1}	هنوز نه: {1}
+render: {1}	رندر: {1}
+matte: {1}	ماسک: {1}
+bundle: {1}	بسته: {1}
+asset belongs to another project or has a stale URI binding	منبع به پروژه دیگری تعلق دارد یا اتصال URI آن قدیمی است
+asset changed while reading	منبع هنگام خواندن تغییر کرد
+asset could not be read	خواندن منبع ممکن نبود
+asset destination collision	تداخل در مقصد منبع
+asset folder unavailable	پوشه منبع در دسترس نیست
+asset is not a regular file	منبع یک فایل عادی نیست
+asset path cannot be made absolute	تبدیل مسیر منبع به مسیر مطلق ممکن نیست
+bundle asset stage already used	ناحیه آماده‌سازی منابع بسته قبلاً استفاده شده است
+bundle destination folder is unavailable	پوشه مقصد بسته در دسترس نیست
+bundle destination has too many sibling entries	مقصد بسته تعداد زیادی ورودی هم‌سطح دارد
+bundle destination is the live show	مقصد بسته همان نمایش زنده است
+cannot inspect bundle destination folder	بررسی پوشه مقصد بسته ممکن نیست
+cannot read staged shader	خواندن سایه‌زن آماده‌شده ممکن نیست
+could not create asset folder	ایجاد پوشه منبع ممکن نبود
+could not create staged asset	ایجاد منبع آماده‌شده ممکن نبود
+could not reserve asset group	رزرو گروه منابع ممکن نبود
+could not reserve bundle asset directory	رزرو پوشه منابع بسته ممکن نبود
+could not stage shader/matte bundle assets	آماده‌سازی منابع بسته سایه‌زن/ماسک ممکن نبود
+live matte asset budget exceeded (including undo and held TAKEs)	از سقف منابع ماسک زنده عبور شده است (شامل واگرد و عملیات TAKE نگه‌داشته‌شده)
+matte asset count budget exceeded	از سقف تعداد منابع ماسک عبور شده است
+matte file could not be prepared	آماده‌سازی فایل ماسک ممکن نبود
+matte file is missing	فایل ماسک موجود نیست
+matte filename is not portable	نام فایل ماسک قابل انتقال نیست
+matte is not prepared for this source; reload before bundling	ماسک برای این منبع آماده نشده است؛ پیش از بسته‌بندی دوباره بارگذاری کنید
+matte must be PNG/JPEG or an ISF shader	ماسک باید PNG/JPEG یا سایه‌زن ISF باشد
+matte path cannot be resolved	مسیر ماسک قابل تشخیص نیست
+matte shader cannot use audioFFT yet	سایه‌زن ماسک هنوز نمی‌تواند از audioFFT استفاده کند
+matte shader exceeds 32 MiB asset budget	سایه‌زن ماسک از سقف منابع 32 MiB عبور کرده است
+no unused bundle asset directory	پوشه استفاده‌نشده منابع بسته وجود ندارد
+prepared matte differs from disk; reload before bundling	ماسک آماده‌شده با فایل روی دیسک متفاوت است؛ پیش از بسته‌بندی دوباره بارگذاری کنید
+shader bundle decoded asset budget exceeded	از سقف منابع رمزگشایی‌شده بسته سایه‌زن عبور شده است
+shader or matte asset path cannot be resolved	مسیر منبع سایه‌زن یا ماسک قابل تشخیص نیست
+shader unavailable	سایه‌زن در دسترس نیست
+shader/matte bundle asset count budget exceeded	از سقف تعداد منابع بسته سایه‌زن/ماسک عبور شده است
+shader/matte bundle byte budget exceeded or file unreadable	از سقف بایت‌های بسته سایه‌زن/ماسک عبور شده یا فایل خواندنی نیست
+staged asset URI is not portable	URI منبع آماده‌شده قابل انتقال نیست
+staged asset failed destination binding	اتصال منبع آماده‌شده به مقصد ناموفق بود
+staged asset write failed	نوشتن منبع آماده‌شده ناموفق بود
+staged shader changed while reading	سایه‌زن آماده‌شده هنگام خواندن تغییر کرد
+staged shader could not compile	کامپایل سایه‌زن آماده‌شده ممکن نبود
+staged shader imports changed	واردسازی‌های سایه‌زن آماده‌شده تغییر کرده‌اند
+staged shader source exceeds limit	کد منبع سایه‌زن آماده‌شده از حد مجاز عبور کرده است
+staged shader/import manifest differs	فهرست سایه‌زن آماده‌شده/واردسازی‌ها متفاوت است

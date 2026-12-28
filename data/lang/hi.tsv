@@ -7120,3 +7120,88 @@ matte layout: FIT, FILL or STRETCH	मास्क लेआउट: FIT, FILL �
 matte: select an incoming cue first	मास्क: पहले आने वाला क्यू चुनें
 select an incoming cue first	पहले आने वाला क्यू चुनें
 unknown MATTE command	अज्ञात MATTE कमांड
+The Shifting Realms	बदलते हुए संसार
+private preview	निजी पूर्वावलोकन
+isolated projection preview (F9 closes)	पृथक प्रोजेक्शन पूर्वावलोकन (F9 से बंद करें)
+Separate preview unavailable	अलग पूर्वावलोकन उपलब्ध नहीं है
+Move the game projection window onto a separate display before fullscreen.	फ़ुलस्क्रीन करने से पहले गेम की प्रोजेक्शन विंडो किसी अलग डिस्प्ले पर ले जाएँ।
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	कैलिब्रेशन: 4 कोने खींचें | F2 मूल आकार | C बाहर निकलें | F5 कमरा सहेजें
+Invalid / folded corner pin rejected	अमान्य या मुड़ी हुई कोने की ज्यामिति अस्वीकार की गई
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	मानचित्र: बहुभुज के लिए बायाँ क्लिक / Enter लॉक / दाएँ बटन से शीर्ष खींचें / Backspace हटाएँ
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	सिग्नल मैच: पहले 3 सिग्नल / A,D,W और तीर कुंजियाँ / गेमपैड का डी-पैड या स्टिक + निचला बटन (South)
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab मानचित्र | C कैलिब्रेशन | F9 आउटपुट | F10 फ़ुलस्क्रीन | P रोकें | R रीसेट
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 डिफ़ॉल्ट लेआउट | Esc मसौदा रद्द करें | उत्तल बाधाएँ: अधिकतम 12 बिंदु
+Invalid geometry or room file action rejected.	अमान्य ज्यामिति या रूम फ़ाइल कार्रवाई अस्वीकार की गई।
+Room saved / loaded	कमरा सहेजा / लोड किया गया
+F5 save room | F6 reload room	F5 कमरा सहेजें | F6 कमरा फिर लोड करें
+Use --room FILE.pixroom to enable explicit map saving.	मानचित्र को स्पष्ट रूप से सहेजने के लिए --room FILE.pixroom का उपयोग करें।
+DRAW - R RESET	बराबरी - R रीसेट
+TEAL WINS - R RESET	फ़िरोज़ी टीम जीती - R रीसेट
+AMBER WINS - R RESET	अंबर टीम जीती - R रीसेट
+Close every Deckboy instance (including legacy/default builds), then run:	Deckboy के सभी इंस्टेंस (पुराने/डिफ़ॉल्ट बिल्ड सहित) बंद करें, फिर चलाएँ:
+Test only:	केवल परीक्षण के लिए:
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	जब Deckboy सत्र का स्वामी हो या उसका लॉक उपलब्ध न हो तो Pixellandia शुरू नहीं हो सकता
+Invalid room file; no state changed.	अमान्य रूम फ़ाइल; स्थिति नहीं बदली।
+Unable to load interface language	इंटरफ़ेस की भाषा लोड नहीं हो सकी
+Unable to load interface font	इंटरफ़ेस का फ़ॉन्ट लोड नहीं हो सका
+Unable to initialize Pixellandia	Pixellandia शुरू नहीं हो सका
+Invalid command line.	अमान्य कमांड लाइन।
+cannot locate per-user LocalAppData	उपयोगकर्ता का LocalAppData फ़ोल्डर नहीं मिला
+session gate already owned	सत्र लॉक पहले से किसी के पास है
+cannot open session gate	सत्र लॉक खोल नहीं सके
+session gate is not a plain file	सत्र लॉक सामान्य फ़ाइल नहीं है
+session gate lock refused	सत्र लॉक लगाने से इनकार किया गया
+session gate not a regular file owned by this user	सत्र लॉक इस उपयोगकर्ता की सामान्य फ़ाइल नहीं है
+load image or shader	चित्र या शेडर लोड करें
+change matte file	मास्क फ़ाइल बदलें
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	स्थानीय PNG/JPEG या ISF शेडर चुनें; मास्क TAKE से पहले तैयार होगा
+animated built-in	अंतर्निहित ऐनिमेशन
+Use the built-in animated luminance field	अंतर्निहित ऐनिमेटेड ल्यूमिनेंस फ़ील्ड का उपयोग करें
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	क्यू {1}: ल्यूमिनेंस मास्क को लाइव GPU आउटपुट चाहिए; ऑफ़लाइन रेंडर समर्थित नहीं है
+Not yet: {1}	अभी नहीं: {1}
+render: {1}	रेंडर: {1}
+matte: {1}	मास्क: {1}
+bundle: {1}	बंडल: {1}
+asset belongs to another project or has a stale URI binding	एसेट किसी दूसरे प्रोजेक्ट का है या उसकी URI बाइंडिंग पुरानी है
+asset changed while reading	पढ़ते समय एसेट बदल गया
+asset could not be read	एसेट पढ़ा नहीं जा सका
+asset destination collision	एसेट के गंतव्य में टकराव
+asset folder unavailable	एसेट फ़ोल्डर उपलब्ध नहीं है
+asset is not a regular file	एसेट कोई सामान्य फ़ाइल नहीं है
+asset path cannot be made absolute	एसेट का पथ निरपेक्ष नहीं बनाया जा सकता
+bundle asset stage already used	बंडल एसेट की तैयारी का क्षेत्र पहले इस्तेमाल हो चुका है
+bundle destination folder is unavailable	बंडल का गंतव्य फ़ोल्डर उपलब्ध नहीं है
+bundle destination has too many sibling entries	बंडल के गंतव्य में बहुत अधिक समकक्ष प्रविष्टियाँ हैं
+bundle destination is the live show	बंडल का गंतव्य लाइव शो है
+cannot inspect bundle destination folder	बंडल के गंतव्य फ़ोल्डर की जाँच नहीं हो सकी
+cannot read staged shader	तैयार शेडर नहीं पढ़ा जा सका
+could not create asset folder	एसेट फ़ोल्डर नहीं बनाया जा सका
+could not create staged asset	तैयार एसेट नहीं बनाया जा सका
+could not reserve asset group	एसेट समूह आरक्षित नहीं किया जा सका
+could not reserve bundle asset directory	बंडल एसेट डायरेक्टरी आरक्षित नहीं की जा सकी
+could not stage shader/matte bundle assets	शेडर/मास्क बंडल एसेट तैयार नहीं किए जा सके
+live matte asset budget exceeded (including undo and held TAKEs)	लाइव मास्क एसेट की सीमा पार हो गई (पूर्ववत और रोके गए TAKE सहित)
+matte asset count budget exceeded	मास्क एसेट की संख्या सीमा पार हो गई
+matte file could not be prepared	मास्क फ़ाइल तैयार नहीं हो सकी
+matte file is missing	मास्क फ़ाइल नहीं मिली
+matte filename is not portable	मास्क फ़ाइल का नाम पोर्टेबल नहीं है
+matte is not prepared for this source; reload before bundling	मास्क इस स्रोत के लिए तैयार नहीं है; बंडल बनाने से पहले फिर लोड करें
+matte must be PNG/JPEG or an ISF shader	मास्क PNG/JPEG या ISF शेडर होना चाहिए
+matte path cannot be resolved	मास्क का पथ नहीं मिल सका
+matte shader cannot use audioFFT yet	मास्क शेडर अभी audioFFT इस्तेमाल नहीं कर सकता
+matte shader exceeds 32 MiB asset budget	मास्क शेडर ने 32 MiB की एसेट सीमा पार कर ली है
+no unused bundle asset directory	कोई अप्रयुक्त बंडल एसेट डायरेक्टरी नहीं है
+prepared matte differs from disk; reload before bundling	तैयार मास्क डिस्क की फ़ाइल से अलग है; बंडल बनाने से पहले फिर लोड करें
+shader bundle decoded asset budget exceeded	शेडर बंडल के डीकोड किए गए एसेट की सीमा पार हो गई
+shader or matte asset path cannot be resolved	शेडर या मास्क एसेट का पथ नहीं मिल सका
+shader unavailable	शेडर उपलब्ध नहीं है
+shader/matte bundle asset count budget exceeded	शेडर/मास्क बंडल एसेट की संख्या सीमा पार हो गई
+shader/matte bundle byte budget exceeded or file unreadable	शेडर/मास्क बंडल की बाइट सीमा पार हो गई या फ़ाइल पढ़ी नहीं जा सकती
+staged asset URI is not portable	तैयार एसेट का URI पोर्टेबल नहीं है
+staged asset failed destination binding	तैयार एसेट गंतव्य से नहीं जुड़ सका
+staged asset write failed	तैयार एसेट लिखना विफल रहा
+staged shader changed while reading	पढ़ते समय तैयार शेडर बदल गया
+staged shader could not compile	तैयार शेडर कंपाइल नहीं हो सका
+staged shader imports changed	तैयार शेडर के इम्पोर्ट बदल गए
+staged shader source exceeds limit	तैयार शेडर का सोर्स सीमा से बड़ा है
+staged shader/import manifest differs	तैयार शेडर/इम्पोर्ट का मैनिफ़ेस्ट अलग है

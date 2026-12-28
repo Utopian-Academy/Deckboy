@@ -7112,3 +7112,88 @@ matte layout: FIT, FILL or STRETCH	遮罩版面配置：FIT、FILL 或 STRETCH
 matte: select an incoming cue first	遮罩：請先選擇即將進入的提示項目
 select an incoming cue first	請先選擇即將進入的提示項目
 unknown MATTE command	未知的 MATTE 指令
+The Shifting Realms	變幻諸界
+private preview	私人預覽
+isolated projection preview (F9 closes)	獨立投影預覽（F9 關閉）
+Separate preview unavailable	無法使用獨立預覽
+Move the game projection window onto a separate display before fullscreen.	進入全螢幕前，請將遊戲投影視窗移到另一台顯示器。
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	校正：拖曳 4 個角 | F2 原始形狀 | C 離開 | F5 儲存房間
+Invalid / folded corner pin rejected	已拒絕無效或摺疊的角點定位
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	地圖：左鍵繪製多邊形 / Enter 鎖定 / 右鍵拖曳頂點 / Backspace 移除
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	訊號對戰：先取得 3 個訊號 / A,D,W 和方向鍵 / 控制器方向鍵或搖桿 + 下方按鈕 (South)
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab 地圖 | C 校正 | F9 輸出 | F10 全螢幕 | P 暫停 | R 重設
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 預設版面 | Esc 取消草稿 | 凸形障礙物：最多 12 個點
+Invalid geometry or room file action rejected.	已拒絕無效的幾何形狀或房間檔案操作。
+Room saved / loaded	房間已儲存 / 已載入
+F5 save room | F6 reload room	F5 儲存房間 | F6 重新載入房間
+Use --room FILE.pixroom to enable explicit map saving.	使用 --room FILE.pixroom 啟用明確的地圖儲存。
+DRAW - R RESET	平手 - R 重設
+TEAL WINS - R RESET	青綠色方獲勝 - R 重設
+AMBER WINS - R RESET	琥珀色方獲勝 - R 重設
+Close every Deckboy instance (including legacy/default builds), then run:	關閉所有 Deckboy 執行個體（包括舊版/預設組建），然後執行：
+Test only:	僅供測試：
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	Deckboy 占用工作階段或工作階段鎖定不可用時，無法啟動 Pixellandia
+Invalid room file; no state changed.	房間檔案無效；狀態未變更。
+Unable to load interface language	無法載入介面語言
+Unable to load interface font	無法載入介面字型
+Unable to initialize Pixellandia	無法初始化 Pixellandia
+Invalid command line.	命令列無效。
+cannot locate per-user LocalAppData	找不到使用者的 LocalAppData 目錄
+session gate already owned	工作階段鎖定已被占用
+cannot open session gate	無法開啟工作階段鎖定
+session gate is not a plain file	工作階段鎖定不是一般檔案
+session gate lock refused	工作階段鎖定被拒絕
+session gate not a regular file owned by this user	工作階段鎖定不是此使用者擁有的一般檔案
+load image or shader	載入影像或著色器
+change matte file	變更遮罩檔案
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	選擇本機 PNG/JPEG 或 ISF 著色器；遮罩將在 TAKE 前準備好
+animated built-in	內建動畫
+Use the built-in animated luminance field	使用內建動畫亮度場
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	提示項目 {1}：亮度遮罩需要即時 GPU 輸出；不支援離線算圖
+Not yet: {1}	尚未提供：{1}
+render: {1}	算圖：{1}
+matte: {1}	遮罩：{1}
+bundle: {1}	資源套件：{1}
+asset belongs to another project or has a stale URI binding	素材屬於其他專案或含有過期的 URI 繫結
+asset changed while reading	讀取時素材發生變化
+asset could not be read	無法讀取素材
+asset destination collision	素材目的地位置衝突
+asset folder unavailable	素材資料夾無法使用
+asset is not a regular file	素材不是一般檔案
+asset path cannot be made absolute	無法將素材路徑轉換為絕對路徑
+bundle asset stage already used	資源套件素材暫存區已被使用
+bundle destination folder is unavailable	資源套件目的地資料夾無法使用
+bundle destination has too many sibling entries	資源套件目的地有過多同層項目
+bundle destination is the live show	資源套件目的地是目前直播演出
+cannot inspect bundle destination folder	無法檢查資源套件目的地資料夾
+cannot read staged shader	無法讀取暫存著色器
+could not create asset folder	無法建立素材資料夾
+could not create staged asset	無法建立暫存素材
+could not reserve asset group	無法保留素材群組
+could not reserve bundle asset directory	無法保留資源套件素材目錄
+could not stage shader/matte bundle assets	無法暫存著色器/遮罩資源套件素材
+live matte asset budget exceeded (including undo and held TAKEs)	超出即時遮罩素材預算（包括復原及保留的 TAKE）
+matte asset count budget exceeded	超出遮罩素材數量限制
+matte file could not be prepared	無法準備遮罩檔案
+matte file is missing	遮罩檔案遺失
+matte filename is not portable	遮罩檔案名稱不可移植
+matte is not prepared for this source; reload before bundling	遮罩尚未針對此來源準備；請在打包前重新載入
+matte must be PNG/JPEG or an ISF shader	遮罩必須是 PNG/JPEG 或 ISF 著色器
+matte path cannot be resolved	無法解析遮罩路徑
+matte shader cannot use audioFFT yet	遮罩著色器尚無法使用 audioFFT
+matte shader exceeds 32 MiB asset budget	遮罩著色器超出 32 MiB 素材預算
+no unused bundle asset directory	沒有未使用的資源套件素材目錄
+prepared matte differs from disk; reload before bundling	已準備的遮罩與磁碟上的檔案不同；請在打包前重新載入
+shader bundle decoded asset budget exceeded	超出著色器資源套件解碼素材預算
+shader or matte asset path cannot be resolved	無法解析著色器或遮罩素材路徑
+shader unavailable	著色器無法使用
+shader/matte bundle asset count budget exceeded	超出著色器/遮罩資源套件素材數量限制
+shader/matte bundle byte budget exceeded or file unreadable	超出著色器/遮罩資源套件位元組預算或無法讀取檔案
+staged asset URI is not portable	暫存素材的 URI 不可移植
+staged asset failed destination binding	暫存素材繫結目的地失敗
+staged asset write failed	暫存素材寫入失敗
+staged shader changed while reading	讀取時暫存著色器發生變化
+staged shader could not compile	無法編譯暫存著色器
+staged shader imports changed	暫存著色器的匯入項目已變更
+staged shader source exceeds limit	暫存著色器原始碼超出限制
+staged shader/import manifest differs	暫存著色器/匯入清單不一致

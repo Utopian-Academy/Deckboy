@@ -7130,3 +7130,88 @@ matte layout: FIT, FILL or STRETCH	nirarana kaeseta: FIT, FILL alo STRETCH
 matte: select an incoming cue first	nirarana: muna piki veka novtoko
 select an incoming cue first	Muna piki veka novtoko
 unknown MATTE command	MATTE patakora vamiro
+The Shifting Realms	Kaeaku seto
+private preview	munamira kiso
+isolated projection preview (F9 closes)	vekasenamira alo (F9 klui)
+Separate preview unavailable	senamira alo vapono
+Move the game projection window onto a separate display before fullscreen.	Tiri vekasenafena pataveka kae vekafena alo muna tamfena.
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	RANASETA: tiri 4 rankae | F2 munrana | C fesi | F5 guri karaa
+Invalid / folded corner pin rejected	Ranakaeseta varano / patakluro varpiki
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	KAEKARA: bata dopkae ranapata / Enter klui / tiribata rankae / Backspace niri
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	RETALUMAPATA: muna 3 retalumaku / A,D,W so tiriranku / pad d-pad alo stick + South
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab kaekara | C ranaseti | F9 senadora | F10 tamfena | P halpen | R munseti
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 munkaeseta | Esc klui novgra | ranapataku: tal 12 rankae
+Invalid geometry or room file action rejected.	Ranakora varano alo karavekadora patakora varpiko.
+Room saved / loaded	Karaa guro / tiro
+F5 save room | F6 reload room	F5 guri karaa | F6 novtiri karaa
+Use --room FILE.pixroom to enable explicit map saving.	Pataki --room FILE.pixroom dop grai kaekara guri.
+DRAW - R RESET	DUPIKO - R MUNSETI
+TEAL WINS - R RESET	LUMANIRLUMO PONO - R MUNSETI
+AMBER WINS - R RESET	LUMAGRAZO PONO - R MUNSETI
+Close every Deckboy instance (including legacy/default builds), then run:	Klui ala Deckboy pataku (munapataku so munseto pataku), novtok pati:
+Test only:	Sola miripata:
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	Pixellandia vapon pati muna Deckboy guri patatoka, alo dorpatatoka vapono
+Invalid room file; no state changed.	Karavekadora varano; seti va.
+Unable to load interface language	Vapel tiri holaku mirapata
+Unable to load interface font	Vapel tiri graholaku mirapata
+Unable to initialize Pixellandia	Vapel fesi Pixellandia
+Invalid command line.	Patakora holrana varano.
+cannot locate per-user LocalAppData	LocalAppData kao tu vamiri
+session gate already owned	patatokadora ha guro
+cannot open session gate	vapel fesi patatokadora
+session gate is not a plain file	patatokadora va veka doro
+session gate lock refused	patatokadora klui varpiko
+session gate not a regular file owned by this user	patatokadora va veka doro guro nakae tu
+load image or shader	Tiri veka alo shader
+change matte file	Seti nirarana vekadora
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	Piki PNG/JPEG janakae alo ISF shader; nirarana pono muna TAKE
+animated built-in	Munpataveka tiro
+Use the built-in animated luminance field	Pataki munpataveka luma-tiro
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	Cue {1}: lumanirarana peni GPU senadora lumo; varet vekagra vapono
+Not yet: {1}	Va novtok: {1}
+render: {1}	vekagra: {1}
+matte: {1}	nirarana: {1}
+bundle: {1}	alaklu: {1}
+asset belongs to another project or has a stale URI binding	munga kae patakora alo alo URI klu muno
+asset changed while reading	munga seto kae miri
+asset could not be read	munga vamiri
+asset destination collision	mungakae dagiset
+asset folder unavailable	mungakara vapono
+asset is not a regular file	munga va vekadora rano
+asset path cannot be made absolute	mungadora vapel tama
+bundle asset stage already used	alaklu munga ponkae patnakae
+bundle destination folder is unavailable	alaklu lanakara vapono
+bundle destination has too many sibling entries	alaklu lanakae ala holaku dopa
+bundle destination is the live show	alaklu lanakae vekarana lumo
+cannot inspect bundle destination folder	alaklu lanakara vamiri
+cannot read staged shader	shader pono vamiri
+could not create asset folder	mungakara vapel novguri
+could not create staged asset	munga pono vapel novguri
+could not reserve asset group	mungapataku vapel kaeguri
+could not reserve bundle asset directory	alaklu mungakara vapel kaeguri
+could not stage shader/matte bundle assets	alaklu shader/nirarana mungaku vapel poni
+live matte asset budget exceeded (including undo and held TAKEs)	nirarana lumo mungatala tamtiri (so novseti so TAKE haloku)
+matte asset count budget exceeded	nirarana mungataltala tamtiri
+matte file could not be prepared	nirarana vekadora vapono
+matte file is missing	nirarana vekadora vakae
+matte filename is not portable	nirarana vekadorahola vatiro
+matte is not prepared for this source; reload before bundling	nirarana vapono go munga nakae; novtiri muna alaklu
+matte must be PNG/JPEG or an ISF shader	nirarana peni PNG/JPEG alo ISF shader
+matte path cannot be resolved	niraranadora vamiri
+matte shader cannot use audioFFT yet	nirarana shader vapel audioFFT novtok
+matte shader exceeds 32 MiB asset budget	nirarana shader tamtiri mungatala 32 MiB
+no unused bundle asset directory	alaklu mungakara vapono va patnakae
+prepared matte differs from disk; reload before bundling	nirarana pono alo munbufa; novtiri muna alaklu
+shader bundle decoded asset budget exceeded	shader alaklu mungatala miro tamtiri
+shader or matte asset path cannot be resolved	shader alo nirarana mungadora vamiri
+shader unavailable	shader vapono
+shader/matte bundle asset count budget exceeded	shader/nirarana alaklu mungataltala tamtiri
+shader/matte bundle byte budget exceeded or file unreadable	shader/nirarana alaklu kistala tamtiri alo vekadora vamiri
+staged asset URI is not portable	munga pono URI vatiro
+staged asset failed destination binding	munga pono lanakae klui vapono
+staged asset write failed	munga pono grai vapono
+staged shader changed while reading	shader pono seto kae miri
+staged shader could not compile	shader pono vapel patagri
+staged shader imports changed	shader pono tirmungaku seto
+staged shader source exceeds limit	shader pono munga tala tamtiri
+staged shader/import manifest differs	shader/tirmunga pono holakara alo

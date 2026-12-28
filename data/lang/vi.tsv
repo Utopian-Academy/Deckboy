@@ -7095,3 +7095,88 @@ matte layout: FIT, FILL or STRETCH	bố cục matte: FIT, FILL hoặc STRETCH
 matte: select an incoming cue first	matte: chọn cue sắp phát trước
 select an incoming cue first	chọn cue sắp phát trước
 unknown MATTE command	lệnh MATTE không xác định
+The Shifting Realms	Những Vương Quốc Biến Đổi
+private preview	xem trước riêng tư
+isolated projection preview (F9 closes)	xem trước trình chiếu độc lập (F9 để đóng)
+Separate preview unavailable	Không có cửa sổ xem trước riêng
+Move the game projection window onto a separate display before fullscreen.	Chuyển cửa sổ trình chiếu của trò chơi sang màn hình khác trước khi bật toàn màn hình.
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	HIỆU CHỈNH: kéo 4 góc | F2 đặt lại | C thoát | F5 lưu phòng
+Invalid / folded corner pin rejected	Đã từ chối ghim góc sai / bị gập
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	BẢN ĐỒ: nhấp trái tạo đa giác / Enter khóa / kéo đỉnh bằng nút phải / Backspace xóa
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	ĐẤU TÍN HIỆU: giành 3 tín hiệu trước / A,D,W và phím mũi tên / D-pad hoặc cần điều khiển + nút South
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab bản đồ | C hiệu chỉnh | F9 đầu ra | F10 toàn màn hình | P tạm dừng | R đặt lại
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 bố cục mặc định | Esc hủy bản nháp | vật cản lồi: tối đa 12 điểm
+Invalid geometry or room file action rejected.	Đã từ chối hình học hoặc thao tác tệp phòng không hợp lệ.
+Room saved / loaded	Đã lưu / tải phòng
+F5 save room | F6 reload room	F5 lưu phòng | F6 tải lại phòng
+Use --room FILE.pixroom to enable explicit map saving.	Dùng --room FILE.pixroom để bật lưu bản đồ theo yêu cầu.
+DRAW - R RESET	HÒA - R ĐẶT LẠI
+TEAL WINS - R RESET	XANH NGỌC THẮNG - R ĐẶT LẠI
+AMBER WINS - R RESET	HỔ PHÁCH THẮNG - R ĐẶT LẠI
+Close every Deckboy instance (including legacy/default builds), then run:	Đóng mọi phiên bản Deckboy đang chạy (kể cả bản cũ/mặc định), rồi chạy:
+Test only:	Chỉ để kiểm thử:
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	Pixellandia không thể khởi động khi Deckboy đang giữ phiên, hoặc khóa phiên không khả dụng
+Invalid room file; no state changed.	Tệp phòng không hợp lệ; không thay đổi trạng thái.
+Unable to load interface language	Không thể tải ngôn ngữ giao diện
+Unable to load interface font	Không thể tải phông chữ giao diện
+Unable to initialize Pixellandia	Không thể khởi tạo Pixellandia
+Invalid command line.	Dòng lệnh không hợp lệ.
+cannot locate per-user LocalAppData	không thể tìm LocalAppData của người dùng
+session gate already owned	khóa phiên đã được giữ
+cannot open session gate	không thể mở khóa phiên
+session gate is not a plain file	khóa phiên không phải tệp thường
+session gate lock refused	yêu cầu khóa phiên bị từ chối
+session gate not a regular file owned by this user	khóa phiên không phải tệp thường thuộc sở hữu người dùng này
+load image or shader	tải ảnh hoặc shader
+change matte file	đổi tệp matte
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	Chọn PNG/JPEG hoặc shader ISF cục bộ; matte được chuẩn bị trước TAKE
+animated built-in	hoạt ảnh tích hợp
+Use the built-in animated luminance field	Dùng trường độ chói động tích hợp
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	Cue {1}: matte độ chói cần đầu ra GPU trực tiếp; không hỗ trợ kết xuất ngoại tuyến
+Not yet: {1}	Chưa hỗ trợ: {1}
+render: {1}	kết xuất: {1}
+matte: {1}	mặt nạ: {1}
+bundle: {1}	gói: {1}
+asset belongs to another project or has a stale URI binding	tài nguyên thuộc dự án khác hoặc có liên kết URI đã lỗi thời
+asset changed while reading	tài nguyên đã thay đổi trong khi đọc
+asset could not be read	không thể đọc tài nguyên
+asset destination collision	xung đột đích của tài nguyên
+asset folder unavailable	thư mục tài nguyên không khả dụng
+asset is not a regular file	tài nguyên không phải tệp thường
+asset path cannot be made absolute	không thể chuyển đường dẫn tài nguyên sang đường dẫn tuyệt đối
+bundle asset stage already used	giai đoạn chuẩn bị tài nguyên gói đã được sử dụng
+bundle destination folder is unavailable	thư mục đích của gói không khả dụng
+bundle destination has too many sibling entries	đích của gói có quá nhiều mục cùng cấp
+bundle destination is the live show	đích của gói là show đang phát trực tiếp
+cannot inspect bundle destination folder	không thể kiểm tra thư mục đích của gói
+cannot read staged shader	không thể đọc shader đã chuẩn bị
+could not create asset folder	không thể tạo thư mục tài nguyên
+could not create staged asset	không thể tạo tài nguyên đã chuẩn bị
+could not reserve asset group	không thể dành chỗ cho nhóm tài nguyên
+could not reserve bundle asset directory	không thể dành chỗ cho thư mục tài nguyên gói
+could not stage shader/matte bundle assets	không thể chuẩn bị tài nguyên shader/matte của gói
+live matte asset budget exceeded (including undo and held TAKEs)	vượt giới hạn tài nguyên matte trực tiếp (kể cả lịch sử hoàn tác và TAKE đang giữ)
+matte asset count budget exceeded	vượt giới hạn số tài nguyên matte
+matte file could not be prepared	không thể chuẩn bị tệp matte
+matte file is missing	thiếu tệp matte
+matte filename is not portable	tên tệp matte không có tính di động
+matte is not prepared for this source; reload before bundling	matte chưa được chuẩn bị cho nguồn này; tải lại trước khi đóng gói
+matte must be PNG/JPEG or an ISF shader	matte phải là PNG/JPEG hoặc shader ISF
+matte path cannot be resolved	không thể xác định đường dẫn matte
+matte shader cannot use audioFFT yet	shader matte chưa thể dùng audioFFT
+matte shader exceeds 32 MiB asset budget	shader matte vượt giới hạn tài nguyên 32 MiB
+no unused bundle asset directory	không có thư mục tài nguyên gói chưa sử dụng
+prepared matte differs from disk; reload before bundling	matte đã chuẩn bị khác với tệp trên đĩa; tải lại trước khi đóng gói
+shader bundle decoded asset budget exceeded	vượt giới hạn tài nguyên đã giải mã của gói shader
+shader or matte asset path cannot be resolved	không thể xác định đường dẫn tài nguyên shader hoặc matte
+shader unavailable	shader không khả dụng
+shader/matte bundle asset count budget exceeded	vượt giới hạn số tài nguyên của gói shader/matte
+shader/matte bundle byte budget exceeded or file unreadable	vượt giới hạn byte của gói shader/matte hoặc không đọc được tệp
+staged asset URI is not portable	URI của tài nguyên đã chuẩn bị không có tính di động
+staged asset failed destination binding	không thể liên kết tài nguyên đã chuẩn bị với đích
+staged asset write failed	ghi tài nguyên đã chuẩn bị thất bại
+staged shader changed while reading	shader đã chuẩn bị thay đổi trong khi đọc
+staged shader could not compile	không thể biên dịch shader đã chuẩn bị
+staged shader imports changed	các tệp nhập của shader đã chuẩn bị đã thay đổi
+staged shader source exceeds limit	mã nguồn shader đã chuẩn bị vượt giới hạn
+staged shader/import manifest differs	bản kê shader hoặc tệp nhập đã chuẩn bị không khớp

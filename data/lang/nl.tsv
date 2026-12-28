@@ -7032,3 +7032,88 @@ matte layout: FIT, FILL or STRETCH	Maskerindeling: FIT, FILL of STRETCH
 matte: select an incoming cue first	Masker: selecteer eerst de inkomende cue
 select an incoming cue first	Selecteer eerst de inkomende cue
 unknown MATTE command	Onbekend MATTE-commando
+The Shifting Realms	De veranderende rijken
+private preview	Privévoorbeeld
+isolated projection preview (F9 closes)	Geïsoleerde projectievoorvertoning (F9 sluit)
+Separate preview unavailable	Apart voorbeeld niet beschikbaar
+Move the game projection window onto a separate display before fullscreen.	Verplaats het projectievenster van het spel naar een apart scherm voordat je volledig scherm inschakelt.
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	KALIBRATIE: sleep 4 hoeken | F2 identiteit | C afsluiten | F5 kamer opslaan
+Invalid / folded corner pin rejected	Ongeldige of gevouwen hoekcorrectie geweigerd
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	KAART: linksklik veelhoek / Enter vastzetten / hoekpunt rechts slepen / Backspace verwijderen
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	SIGNAALWEDSTRIJD: eerst 3 signalen / A,D,W en pijlen / navigatieknop of stick + South
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab kaart | C kalibreren | F9 uitvoer | F10 volledig scherm | P pauze | R resetten
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 standaardindeling | Esc concept annuleren | convexe obstakels: max. 12 punten
+Invalid geometry or room file action rejected.	Ongeldige geometrie of kamerbestandsactie geweigerd.
+Room saved / loaded	Kamer opgeslagen / geladen
+F5 save room | F6 reload room	F5 kamer opslaan | F6 kamer opnieuw laden
+Use --room FILE.pixroom to enable explicit map saving.	Gebruik --room FILE.pixroom om expliciet opslaan van kaarten mogelijk te maken.
+DRAW - R RESET	GELIJKSPEL – R RESETTEN
+TEAL WINS - R RESET	TURKOOIS WINT – R RESETTEN
+AMBER WINS - R RESET	AMBER WINT – R RESETTEN
+Close every Deckboy instance (including legacy/default builds), then run:	Sluit alle Deckboy-instanties (ook oudere/standaardversies) en voer dan uit:
+Test only:	Alleen test:
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	Pixellandia kan niet starten zolang Deckboy de sessie bezit of het sessieslot niet beschikbaar is
+Invalid room file; no state changed.	Ongeldig kamerbestand; toestand ongewijzigd.
+Unable to load interface language	Interfacetaal kon niet worden geladen
+Unable to load interface font	Interfacelettertype kon niet worden geladen
+Unable to initialize Pixellandia	Pixellandia kon niet worden geïnitialiseerd
+Invalid command line.	Ongeldige opdrachtregel.
+cannot locate per-user LocalAppData	Gebruikersspecifieke LocalAppData niet gevonden
+session gate already owned	Sessieslot al bezet
+cannot open session gate	Sessieslot kan niet worden geopend
+session gate is not a plain file	Sessieslot is geen gewoon bestand
+session gate lock refused	Sessievergrendeling geweigerd
+session gate not a regular file owned by this user	Sessieslot is geen gewoon bestand van deze gebruiker
+load image or shader	Afbeelding of shader laden
+change matte file	Maskerbestand wijzigen
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	Kies een lokale PNG/JPEG of ISF-shader; het masker wordt voorbereid vóór TAKE
+animated built-in	Ingebouwde animatie
+Use the built-in animated luminance field	Gebruik het ingebouwde geanimeerde luminantieveld
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	Cue {1}: het luminantiemasker vereist live GPU-uitvoer; offline renderen wordt niet ondersteund
+Not yet: {1}	Nog niet mogelijk: {1}
+render: {1}	Renderen: {1}
+matte: {1}	Masker: {1}
+bundle: {1}	Bundel: {1}
+asset belongs to another project or has a stale URI binding	Bron behoort tot een ander project of heeft een verouderde URI-binding
+asset changed while reading	Bron is tijdens het lezen gewijzigd
+asset could not be read	Bron kon niet worden gelezen
+asset destination collision	Conflict op doelpad van bron
+asset folder unavailable	Bronmap niet beschikbaar
+asset is not a regular file	Bron is geen gewoon bestand
+asset path cannot be made absolute	Bronpad kan niet absoluut worden gemaakt
+bundle asset stage already used	Voorbereidingsstap van bundel is al gebruikt
+bundle destination folder is unavailable	Doelmap van bundel niet beschikbaar
+bundle destination has too many sibling entries	Bundeldoel heeft te veel items op hetzelfde niveau
+bundle destination is the live show	Bundeldoel is de actieve show
+cannot inspect bundle destination folder	Doelmap van bundel kan niet worden geïnspecteerd
+cannot read staged shader	Voorbereide shader kan niet worden gelezen
+could not create asset folder	Bronmap kon niet worden aangemaakt
+could not create staged asset	Voorbereide bron kon niet worden aangemaakt
+could not reserve asset group	Brongroep kon niet worden gereserveerd
+could not reserve bundle asset directory	Bronmap voor bundel kon niet worden gereserveerd
+could not stage shader/matte bundle assets	Shader-/maskerbronnen konden niet voor de bundel worden voorbereid
+live matte asset budget exceeded (including undo and held TAKEs)	Budget voor actieve maskerbronnen overschreden (inclusief ongedaan maken en vastgehouden TAKEs)
+matte asset count budget exceeded	Aantalgrens voor maskerbronnen overschreden
+matte file could not be prepared	Maskerbestand kon niet worden voorbereid
+matte file is missing	Maskerbestand ontbreekt
+matte filename is not portable	Bestandsnaam van masker is niet overdraagbaar
+matte is not prepared for this source; reload before bundling	Masker is niet voorbereid voor deze bron; laad opnieuw vóór het bundelen
+matte must be PNG/JPEG or an ISF shader	Masker moet PNG/JPEG of ISF-shader zijn
+matte path cannot be resolved	Maskerpad kan niet worden opgelost
+matte shader cannot use audioFFT yet	Maskershader kan audioFFT nog niet gebruiken
+matte shader exceeds 32 MiB asset budget	Maskershader overschrijdt bronbudget van 32 MiB
+no unused bundle asset directory	Geen ongebruikte bronmap voor bundel
+prepared matte differs from disk; reload before bundling	Voorbereid masker wijkt af van het bestand op schijf; laad opnieuw vóór bundelen
+shader bundle decoded asset budget exceeded	Budget voor gedecodeerde shaderbundelbronnen overschreden
+shader or matte asset path cannot be resolved	Shader- of maskerbronpad kan niet worden opgelost
+shader unavailable	Shader niet beschikbaar
+shader/matte bundle asset count budget exceeded	Aantalgrens voor shader-/maskerbundelbronnen overschreden
+shader/matte bundle byte budget exceeded or file unreadable	Bytebudget van shader-/maskerbundel overschreden of bestand onleesbaar
+staged asset URI is not portable	URI van voorbereide bron is niet overdraagbaar
+staged asset failed destination binding	Voorbereide bron kon niet aan doel worden gekoppeld
+staged asset write failed	Schrijven van voorbereide bron mislukt
+staged shader changed while reading	Voorbereide shader is tijdens het lezen gewijzigd
+staged shader could not compile	Voorbereide shader kon niet worden gecompileerd
+staged shader imports changed	Imports van voorbereide shader zijn gewijzigd
+staged shader source exceeds limit	Broncode van voorbereide shader overschrijdt limiet
+staged shader/import manifest differs	Manifest van voorbereide shader en imports wijkt af

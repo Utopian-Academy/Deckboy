@@ -7022,3 +7022,88 @@ matte layout: FIT, FILL or STRETCH	ການຈັດວາງໜ້າກາກ
 matte: select an incoming cue first	ໜ້າກາກ: ເລືອກ cue ທີ່ຈະເຂົ້າມາກ່ອນ
 select an incoming cue first	ເລືອກ cue ທີ່ຈະເຂົ້າມາກ່ອນ
 unknown MATTE command	ບໍ່ຮູ້ຈັກຄຳສັ່ງ MATTE
+The Shifting Realms	ອານາຈັກທີ່ປ່ຽນຜັນ
+private preview	ພາບຕົວຢ່າງສ່ວນຕົວ
+isolated projection preview (F9 closes)	ພາບຕົວຢ່າງສາຍພາບແຍກຕ່າງຫາກ (F9 ປິດ)
+Separate preview unavailable	ພາບຕົວຢ່າງແຍກຕ່າງຫາກບໍ່ພ້ອມໃຊ້
+Move the game projection window onto a separate display before fullscreen.	ຍ້າຍໜ້າຕ່າງສາຍພາບເກມໄປຈໍອື່ນກ່ອນເປີດເຕັມຈໍ.
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	ປັບທຽບ: ລາກ 4 ມຸມ | F2 ຄືນຄ່າເດີມ | C ອອກ | F5 ບັນທຶກຫ້ອງ
+Invalid / folded corner pin rejected	ປະຕິເສດຈຸດມຸມທີ່ບໍ່ຖືກຕ້ອງ / ພັບກັນ
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	ແຜນທີ່: ຄລິກຊ້າຍສ້າງຮູບຫຼາຍຫຼ່ຽມ / Enter ລັອກ / ຄລິກຂວາລາກຈຸດມຸມ / Backspace ລຶບ
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	ແຂ່ງສັນຍານ: ໄດ້ 3 ສັນຍານກ່ອນ / A,D,W ແລະລູກສອນ / ປຸ່ມທິດທາງ ຫຼືຄັນບັງຄັບ + South
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab ແຜນທີ່ | C ປັບທຽບ | F9 ຂາອອກ | F10 ເຕັມຈໍ | P ຢຸດຊົ່ວຄາວ | R ຕັ້ງໃໝ່
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 ຮູບແບບເດີມ | Esc ຍົກເລີກຮ່າງ | ສິ່ງກີດຂວາງນູນ: ສູງສຸດ 12 ຈຸດ
+Invalid geometry or room file action rejected.	ປະຕິເສດຮູບຮ່າງ ຫຼືການດຳເນີນການກັບໄຟລ໌ຫ້ອງທີ່ບໍ່ຖືກຕ້ອງ.
+Room saved / loaded	ບັນທຶກ / ໂຫຼດຫ້ອງແລ້ວ
+F5 save room | F6 reload room	F5 ບັນທຶກຫ້ອງ | F6 ໂຫຼດຫ້ອງໃໝ່
+Use --room FILE.pixroom to enable explicit map saving.	ໃຊ້ --room FILE.pixroom ເພື່ອເປີດການບັນທຶກແຜນທີ່ເມື່ອສັ່ງ.
+DRAW - R RESET	ສະເໝີ - R ຕັ້ງໃໝ່
+TEAL WINS - R RESET	ສີຂຽວຟ້າຊະນະ - R ຕັ້ງໃໝ່
+AMBER WINS - R RESET	ສີເຫຼືອງອຳພັນຊະນະ - R ຕັ້ງໃໝ່
+Close every Deckboy instance (including legacy/default builds), then run:	ປິດ Deckboy ທຸກອັນທີ່ເປີດຢູ່ (ລວມຮຸ່ນເກົ່າ/ຮຸ່ນມາດຕະຖານ), ແລ້ວເລີ່ມ:
+Test only:	ສຳລັບທົດສອບເທົ່ານັ້ນ:
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	Pixellandia ເລີ່ມບໍ່ໄດ້ໃນຂະນະທີ່ Deckboy ຄອບຄອງເຊດຊັນ ຫຼືຕົວລັອກເຊດຊັນບໍ່ພ້ອມໃຊ້
+Invalid room file; no state changed.	ໄຟລ໌ຫ້ອງບໍ່ຖືກຕ້ອງ; ສະຖານະບໍ່ໄດ້ປ່ຽນ.
+Unable to load interface language	ໂຫຼດພາສາສ່ວນຕິດຕໍ່ບໍ່ໄດ້
+Unable to load interface font	ໂຫຼດແບບຕົວອັກສອນຂອງສ່ວນຕິດຕໍ່ບໍ່ໄດ້
+Unable to initialize Pixellandia	ເລີ່ມ Pixellandia ບໍ່ໄດ້
+Invalid command line.	ບັນທັດຄຳສັ່ງບໍ່ຖືກຕ້ອງ.
+cannot locate per-user LocalAppData	ຊອກຫາ LocalAppData ຂອງຜູ້ໃຊ້ບໍ່ໄດ້
+session gate already owned	ຕົວລັອກເຊດຊັນຖືກຄອບຄອງແລ້ວ
+cannot open session gate	ເປີດຕົວລັອກເຊດຊັນບໍ່ໄດ້
+session gate is not a plain file	ຕົວລັອກເຊດຊັນບໍ່ແມ່ນໄຟລ໌ທຳມະດາ
+session gate lock refused	ການລັອກເຊດຊັນຖືກປະຕິເສດ
+session gate not a regular file owned by this user	ຕົວລັອກເຊດຊັນບໍ່ແມ່ນໄຟລ໌ທຳມະດາຂອງຜູ້ໃຊ້ນີ້
+load image or shader	ໂຫຼດຮູບພາບ ຫຼືໂປຣແກຣມສ້າງພາບ
+change matte file	ປ່ຽນໄຟລ໌ໜ້າກາກ
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	ເລືອກ PNG/JPEG ຫຼືໂປຣແກຣມສ້າງພາບ ISF ໃນເຄື່ອງ; ກຽມໜ້າກາກກ່ອນ TAKE
+animated built-in	ພາບເຄື່ອນໄຫວທີ່ມີໃນໂປຣແກຣມ
+Use the built-in animated luminance field	ໃຊ້ສະໜາມຄວາມສະຫວ່າງເຄື່ອນໄຫວທີ່ມີໃນໂປຣແກຣມ
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	Cue {1}: ໜ້າກາກຕາມຄວາມສະຫວ່າງຕ້ອງການຂາອອກ GPU ສົດ; ບໍ່ຮອງຮັບການສ້າງພາບອອບລາຍ
+Not yet: {1}	ຍັງບໍ່ໄດ້: {1}
+render: {1}	ສ້າງພາບ: {1}
+matte: {1}	ໜ້າກາກ: {1}
+bundle: {1}	ຊຸດໄຟລ໌: {1}
+asset belongs to another project or has a stale URI binding	ຊັບພະຍາກອນເປັນຂອງໂຄງການອື່ນ ຫຼືມີການຜູກ URI ທີ່ລ້າສະໄໝ
+asset changed while reading	ຊັບພະຍາກອນປ່ຽນແປງໃນຂະນະອ່ານ
+asset could not be read	ອ່ານຊັບພະຍາກອນບໍ່ໄດ້
+asset destination collision	ປາຍທາງຂອງຊັບພະຍາກອນຊ້ຳກັນ
+asset folder unavailable	ໂຟນເດີຊັບພະຍາກອນບໍ່ພ້ອມໃຊ້
+asset is not a regular file	ຊັບພະຍາກອນບໍ່ແມ່ນໄຟລ໌ທຳມະດາ
+asset path cannot be made absolute	ປ່ຽນເສັ້ນທາງຊັບພະຍາກອນເປັນເສັ້ນທາງແບບເຕັມບໍ່ໄດ້
+bundle asset stage already used	ຂັ້ນຕອນກຽມຊັບພະຍາກອນຊຸດໄຟລ໌ຖືກໃຊ້ແລ້ວ
+bundle destination folder is unavailable	ໂຟນເດີປາຍທາງຊຸດໄຟລ໌ບໍ່ພ້ອມໃຊ້
+bundle destination has too many sibling entries	ປາຍທາງຊຸດໄຟລ໌ມີລາຍການໃນລະດັບດຽວກັນຫຼາຍເກີນໄປ
+bundle destination is the live show	ປາຍທາງຊຸດໄຟລ໌ແມ່ນລາຍການສົດ
+cannot inspect bundle destination folder	ກວດໂຟນເດີປາຍທາງຊຸດໄຟລ໌ບໍ່ໄດ້
+cannot read staged shader	ອ່ານໂປຣແກຣມສ້າງພາບທີ່ກຽມໄວ້ບໍ່ໄດ້
+could not create asset folder	ສ້າງໂຟນເດີຊັບພະຍາກອນບໍ່ໄດ້
+could not create staged asset	ສ້າງຊັບພະຍາກອນທີ່ກຽມໄວ້ບໍ່ໄດ້
+could not reserve asset group	ຈອງກຸ່ມຊັບພະຍາກອນບໍ່ໄດ້
+could not reserve bundle asset directory	ຈອງໂຟນເດີຊັບພະຍາກອນຊຸດໄຟລ໌ບໍ່ໄດ້
+could not stage shader/matte bundle assets	ກຽມຊັບພະຍາກອນຊຸດໄຟລ໌ຂອງໂປຣແກຣມສ້າງພາບ/ໜ້າກາກບໍ່ໄດ້
+live matte asset budget exceeded (including undo and held TAKEs)	ເກີນຂີດຈຳກັດຊັບພະຍາກອນໜ້າກາກສົດ (ລວມປະຫວັດຍ້ອນຄືນ ແລະ TAKE ທີ່ຖືກພັກໄວ້)
+matte asset count budget exceeded	ເກີນຂີດຈຳກັດຈຳນວນຊັບພະຍາກອນໜ້າກາກ
+matte file could not be prepared	ກຽມໄຟລ໌ໜ້າກາກບໍ່ໄດ້
+matte file is missing	ບໍ່ພົບໄຟລ໌ໜ້າກາກ
+matte filename is not portable	ຊື່ໄຟລ໌ໜ້າກາກໃຊ້ຂ້າມລະບົບບໍ່ໄດ້
+matte is not prepared for this source; reload before bundling	ໜ້າກາກຍັງບໍ່ໄດ້ກຽມສຳລັບແຫຼ່ງນີ້; ໂຫຼດໃໝ່ກ່ອນຈັດຊຸດໄຟລ໌
+matte must be PNG/JPEG or an ISF shader	ໜ້າກາກຕ້ອງເປັນ PNG/JPEG ຫຼືໂປຣແກຣມສ້າງພາບ ISF
+matte path cannot be resolved	ຊອກຫາເສັ້ນທາງໜ້າກາກບໍ່ໄດ້
+matte shader cannot use audioFFT yet	ໂປຣແກຣມສ້າງພາບຂອງໜ້າກາກຍັງໃຊ້ audioFFT ບໍ່ໄດ້
+matte shader exceeds 32 MiB asset budget	ໂປຣແກຣມສ້າງພາບຂອງໜ້າກາກເກີນຂີດຈຳກັດຊັບພະຍາກອນ 32 MiB
+no unused bundle asset directory	ບໍ່ມີໂຟນເດີຊັບພະຍາກອນຊຸດໄຟລ໌ທີ່ຍັງວ່າງ
+prepared matte differs from disk; reload before bundling	ໜ້າກາກທີ່ກຽມໄວ້ຕ່າງຈາກໄຟລ໌ໃນດິສກ໌; ໂຫຼດໃໝ່ກ່ອນຈັດຊຸດໄຟລ໌
+shader bundle decoded asset budget exceeded	ເກີນຂີດຈຳກັດຊັບພະຍາກອນທີ່ຖອດລະຫັດຂອງຊຸດໂປຣແກຣມສ້າງພາບ
+shader or matte asset path cannot be resolved	ຊອກຫາເສັ້ນທາງຊັບພະຍາກອນໂປຣແກຣມສ້າງພາບ ຫຼືໜ້າກາກບໍ່ໄດ້
+shader unavailable	ໂປຣແກຣມສ້າງພາບບໍ່ພ້ອມໃຊ້
+shader/matte bundle asset count budget exceeded	ເກີນຂີດຈຳກັດຈຳນວນຊັບພະຍາກອນຊຸດໄຟລ໌ໂປຣແກຣມສ້າງພາບ/ໜ້າກາກ
+shader/matte bundle byte budget exceeded or file unreadable	ເກີນຂີດຈຳກັດໄບຕ໌ຊຸດໄຟລ໌ໂປຣແກຣມສ້າງພາບ/ໜ້າກາກ ຫຼືອ່ານໄຟລ໌ບໍ່ໄດ້
+staged asset URI is not portable	URI ຂອງຊັບພະຍາກອນທີ່ກຽມໄວ້ໃຊ້ຂ້າມລະບົບບໍ່ໄດ້
+staged asset failed destination binding	ຜູກຊັບພະຍາກອນທີ່ກຽມໄວ້ກັບປາຍທາງບໍ່ສຳເລັດ
+staged asset write failed	ຂຽນຊັບພະຍາກອນທີ່ກຽມໄວ້ບໍ່ສຳເລັດ
+staged shader changed while reading	ໂປຣແກຣມສ້າງພາບທີ່ກຽມໄວ້ປ່ຽນແປງໃນຂະນະອ່ານ
+staged shader could not compile	ຄອມໄພລ໌ໂປຣແກຣມສ້າງພາບທີ່ກຽມໄວ້ບໍ່ໄດ້
+staged shader imports changed	ລາຍການນຳເຂົ້າຂອງໂປຣແກຣມສ້າງພາບທີ່ກຽມໄວ້ປ່ຽນແປງ
+staged shader source exceeds limit	ລະຫັດຕົ້ນສະບັບໂປຣແກຣມສ້າງພາບທີ່ກຽມໄວ້ເກີນຂີດຈຳກັດ
+staged shader/import manifest differs	ບັນຊີລາຍການໂປຣແກຣມສ້າງພາບ/ການນຳເຂົ້າທີ່ກຽມໄວ້ບໍ່ກົງກັນ

@@ -7119,3 +7119,88 @@ matte layout: FIT, FILL or STRETCH	マットの配置：FIT、FILL または STR
 matte: select an incoming cue first	マット：先に次のキューを選択してください
 select an incoming cue first	先に次のキューを選択してください
 unknown MATTE command	不明な MATTE コマンド
+The Shifting Realms	移ろう世界
+private preview	プライベートプレビュー
+isolated projection preview (F9 closes)	独立した投影プレビュー（F9 で閉じる）
+Separate preview unavailable	別のプレビューを使用できません
+Move the game projection window onto a separate display before fullscreen.	全画面表示にする前に、ゲームの投影ウィンドウを別のディスプレイへ移動してください。
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	キャリブレーション：4 つの角をドラッグ | F2 初期形状 | C 終了 | F5 部屋を保存
+Invalid / folded corner pin rejected	無効または折り返されたコーナーピンは拒否されました
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	マップ：左クリックで多角形 / Enter で確定 / 右ドラッグで頂点を移動 / Backspace で削除
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	シグナルマッチ：先に 3 シグナル / A,D,W と矢印キー / ゲームパッドの方向キーまたはスティック + 下側ボタン（South）
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab マップ | C キャリブレーション | F9 出力 | F10 全画面 | P 一時停止 | R リセット
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 初期レイアウト | Esc 下書きをキャンセル | 凸形の障害物：最大 12 点
+Invalid geometry or room file action rejected.	無効な形状または部屋ファイルの操作は拒否されました。
+Room saved / loaded	部屋を保存 / 読み込みました
+F5 save room | F6 reload room	F5 部屋を保存 | F6 部屋を再読み込み
+Use --room FILE.pixroom to enable explicit map saving.	明示的なマップ保存を有効にするには --room FILE.pixroom を使用してください。
+DRAW - R RESET	引き分け - R リセット
+TEAL WINS - R RESET	青緑チームの勝利 - R リセット
+AMBER WINS - R RESET	琥珀色チームの勝利 - R リセット
+Close every Deckboy instance (including legacy/default builds), then run:	Deckboy の全インスタンス（旧版・既定ビルドを含む）を終了してから、次を実行してください：
+Test only:	テスト専用：
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	Deckboy がセッションを使用中、またはロックが利用できないため、Pixellandia を起動できません
+Invalid room file; no state changed.	無効な部屋ファイルです。状態は変更されませんでした。
+Unable to load interface language	インターフェイスの言語を読み込めません
+Unable to load interface font	インターフェイスのフォントを読み込めません
+Unable to initialize Pixellandia	Pixellandia を初期化できません
+Invalid command line.	無効なコマンドラインです。
+cannot locate per-user LocalAppData	ユーザーの LocalAppData が見つかりません
+session gate already owned	セッションロックはすでに取得されています
+cannot open session gate	セッションロックを開けません
+session gate is not a plain file	セッションロックは通常のファイルではありません
+session gate lock refused	セッションロックの取得が拒否されました
+session gate not a regular file owned by this user	セッションロックはこのユーザーが所有する通常のファイルではありません
+load image or shader	画像またはシェーダーを読み込む
+change matte file	マットファイルを変更
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	ローカルの PNG/JPEG または ISF シェーダーを選択。マットは TAKE 前に準備されます
+animated built-in	内蔵アニメーション
+Use the built-in animated luminance field	内蔵のアニメーション輝度フィールドを使用
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	キュー {1}：輝度マットにはライブ GPU 出力が必要です。オフラインレンダリングは非対応です
+Not yet: {1}	まだ利用できません：{1}
+render: {1}	レンダリング：{1}
+matte: {1}	マット：{1}
+bundle: {1}	バンドル：{1}
+asset belongs to another project or has a stale URI binding	素材は別のプロジェクトに属しているか、URI の関連付けが古くなっています
+asset changed while reading	読み込み中に素材が変更されました
+asset could not be read	素材を読み込めませんでした
+asset destination collision	素材の配置先が競合しています
+asset folder unavailable	素材フォルダーを利用できません
+asset is not a regular file	素材は通常のファイルではありません
+asset path cannot be made absolute	素材のパスを絶対パスにできません
+bundle asset stage already used	バンドル素材の準備領域はすでに使用されています
+bundle destination folder is unavailable	バンドルの保存先フォルダーを利用できません
+bundle destination has too many sibling entries	バンドルの保存先に同階層の項目が多すぎます
+bundle destination is the live show	バンドルの保存先が実行中のショーです
+cannot inspect bundle destination folder	バンドルの保存先フォルダーを確認できません
+cannot read staged shader	準備済みシェーダーを読み込めません
+could not create asset folder	素材フォルダーを作成できませんでした
+could not create staged asset	準備済み素材を作成できませんでした
+could not reserve asset group	素材グループを確保できませんでした
+could not reserve bundle asset directory	バンドル素材ディレクトリを確保できませんでした
+could not stage shader/matte bundle assets	シェーダー/マットのバンドル素材を準備できませんでした
+live matte asset budget exceeded (including undo and held TAKEs)	ライブマット素材の上限を超えました（取り消しと保持された TAKE を含む）
+matte asset count budget exceeded	マット素材の個数上限を超えました
+matte file could not be prepared	マットファイルを準備できませんでした
+matte file is missing	マットファイルが見つかりません
+matte filename is not portable	マットのファイル名に移植性がありません
+matte is not prepared for this source; reload before bundling	このソース用にマットが準備されていません。バンドル前に再読み込みしてください
+matte must be PNG/JPEG or an ISF shader	マットは PNG/JPEG または ISF シェーダーである必要があります
+matte path cannot be resolved	マットのパスを解決できません
+matte shader cannot use audioFFT yet	マットシェーダーはまだ audioFFT を使用できません
+matte shader exceeds 32 MiB asset budget	マットシェーダーが素材の上限 32 MiB を超えています
+no unused bundle asset directory	未使用のバンドル素材ディレクトリがありません
+prepared matte differs from disk; reload before bundling	準備済みマットがディスク上のファイルと異なります。バンドル前に再読み込みしてください
+shader bundle decoded asset budget exceeded	シェーダーバンドルのデコード済み素材の上限を超えました
+shader or matte asset path cannot be resolved	シェーダーまたはマット素材のパスを解決できません
+shader unavailable	シェーダーを利用できません
+shader/matte bundle asset count budget exceeded	シェーダー/マットバンドルの素材個数上限を超えました
+shader/matte bundle byte budget exceeded or file unreadable	シェーダー/マットバンドルのバイト上限を超えたか、ファイルが読み込めません
+staged asset URI is not portable	準備済み素材の URI に移植性がありません
+staged asset failed destination binding	準備済み素材を保存先に関連付けられませんでした
+staged asset write failed	準備済み素材への書き込みに失敗しました
+staged shader changed while reading	読み込み中に準備済みシェーダーが変更されました
+staged shader could not compile	準備済みシェーダーをコンパイルできませんでした
+staged shader imports changed	準備済みシェーダーのインポートが変更されました
+staged shader source exceeds limit	準備済みシェーダーのソースが上限を超えています
+staged shader/import manifest differs	準備済みシェーダー/インポートのマニフェストが異なります

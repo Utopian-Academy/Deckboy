@@ -7108,3 +7108,88 @@ matte layout: FIT, FILL or STRETCH	Cruth a’ mhasga: FIT, FILL no STRETCH
 matte: select an incoming cue first	Masg: tagh cue a tha a’ tighinn a-steach an toiseach
 select an incoming cue first	Tagh cue a tha a’ tighinn a-steach an toiseach
 unknown MATTE command	Àithne MATTE neo-aithnichte
+The Shifting Realms	Na Rìoghachdan Caochlaideach
+private preview	Ro-shealladh prìobhaideach
+isolated projection preview (F9 closes)	Ro-shealladh tilgeadh fa leth (dùinidh F9 e)
+Separate preview unavailable	Chan eil ro-shealladh fa leth ri fhaighinn
+Move the game projection window onto a separate display before fullscreen.	Gluais uinneag tilgeadh a’ gheama gu taisbeanadh fa leth mus tèid i làn-sgrìn.
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	CALABRADH: slaod 4 oiseanan | F2 cruth tùsail | C fàg | F5 glèidh an seòmar
+Invalid / folded corner pin rejected	Chaidh prìne oisein mì-dhligheach no fillte a dhiùltadh
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	MAPA: briog clì air poileagan / Enter glas / slaod deas an stùc / Backspace thoir air falbh
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	MAIDSEADH CHOMHARRAN: a’ chiad 3 comharran / A,D,W agus saighdean / d-pad no maide-smachd + South
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab mapa | C calabraich | F9 às-chur | F10 làn-sgrìn | P stad sealach | R ath-shuidhich
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 cruth bunaiteach | Esc sguir den dreachd | cnapan-starra convex: 12 puing aig a’ char as motha
+Invalid geometry or room file action rejected.	Chaidh geoimeatraidh mì-dhligheach no gnìomh faidhle an t-seòmair a dhiùltadh.
+Room saved / loaded	Chaidh an seòmar a ghlèidheadh / a luchdadh
+F5 save room | F6 reload room	F5 glèidh an seòmar | F6 ath-luchdaich an seòmar
+Use --room FILE.pixroom to enable explicit map saving.	Cleachd --room FILE.pixroom gus mapa a ghlèidheadh gu soilleir.
+DRAW - R RESET	CO-IONANN - R ATH-SHUIDHICH
+TEAL WINS - R RESET	BUANNAICHIDH AN GORM-UAINE - R ATH-SHUIDHICH
+AMBER WINS - R RESET	BUANNAICHIDH AN ÒMAR - R ATH-SHUIDHICH
+Close every Deckboy instance (including legacy/default builds), then run:	Dùin gach lethbhreac ruith de Deckboy (a’ gabhail a-steach tionndaidhean dìleib/bunaiteach), an uair sin ruith:
+Test only:	Airson deuchainn a-mhàin:
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	Chan urrainn do Pixellandia tòiseachadh fhad ’s a tha an seisean aig Deckboy, no mura h-eil glas an t-seisein ri fhaighinn
+Invalid room file; no state changed.	Faidhle seòmair mì-dhligheach; cha deach staid atharrachadh.
+Unable to load interface language	Cha ghabh cànan na h-eadar-aghaidh a luchdadh
+Unable to load interface font	Cha ghabh cruth-clò na h-eadar-aghaidh a luchdadh
+Unable to initialize Pixellandia	Cha ghabh Pixellandia a thòiseachadh
+Invalid command line.	Loidhne-àithne mì-dhligheach.
+cannot locate per-user LocalAppData	Chan urrainnear LocalAppData an neach-cleachdaidh a lorg
+session gate already owned	Tha sealbh air glas an t-seisein mu thràth
+cannot open session gate	Chan urrainnear glas an t-seisein fhosgladh
+session gate is not a plain file	Chan e faidhle àbhaisteach a th’ ann an glas an t-seisein
+session gate lock refused	Chaidh glasadh an t-seisein a dhiùltadh
+session gate not a regular file owned by this user	Chan e faidhle àbhaisteach leis a’ chleachdaiche seo a th’ ann an glas an t-seisein
+load image or shader	luchdaich ìomhaigh no sgàileadair
+change matte file	atharraich faidhle a’ mhasga
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	Tagh PNG/JPEG ionadail no sgàileadair ISF; thèid am masg ullachadh ro TAKE
+animated built-in	beothaichte togte a-steach
+Use the built-in animated luminance field	Cleachd an raon luminance beothaichte togte a-steach
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	Cue {1}: feumaidh am masg luminance às-chur beò an GPU; chan eil taic ri reandaradh far loidhne
+Not yet: {1}	Chan eil fhathast: {1}
+render: {1}	reandaradh: {1}
+matte: {1}	masg: {1}
+bundle: {1}	pasgan: {1}
+asset belongs to another project or has a stale URI binding	Buinidh a’ mhaoin do phròiseact eile no tha ceangal URI seann-fhasanta aice
+asset changed while reading	Dh’atharraich a’ mhaoin fhad ’s a bhathar ga leughadh
+asset could not be read	Cha ghabhadh a’ mhaoin a leughadh
+asset destination collision	Còmhstri air ceann-uidhe na maoine
+asset folder unavailable	Chan eil pasgan na maoine ri fhaighinn
+asset is not a regular file	Chan e faidhle àbhaisteach a th’ anns a’ mhaoin
+asset path cannot be made absolute	Chan urrainnear slighe na maoine a dhèanamh na slighe iomlan
+bundle asset stage already used	Chaidh àite ullachaidh maoin a’ phasgain a chleachdadh mu thràth
+bundle destination folder is unavailable	Chan eil pasgan ceann-uidhe a’ phasgain ri fhaighinn
+bundle destination has too many sibling entries	Tha cus innteartan co-aoiseach aig ceann-uidhe a’ phasgain
+bundle destination is the live show	Is e an taisbeanadh beò ceann-uidhe a’ phasgain
+cannot inspect bundle destination folder	Chan urrainnear pasgan ceann-uidhe a’ phasgain a sgrùdadh
+cannot read staged shader	Chan urrainnear an sgàileadair ullaichte a leughadh
+could not create asset folder	Cha ghabhadh pasgan na maoine a chruthachadh
+could not create staged asset	Cha ghabhadh maoin ullaichte a chruthachadh
+could not reserve asset group	Cha ghabhadh buidheann maoine a ghlèidheadh
+could not reserve bundle asset directory	Cha ghabhadh eòlaire maoin a’ phasgain a ghlèidheadh
+could not stage shader/matte bundle assets	Cha ghabhadh maoin sgàileadair/masg a’ phasgain ullachadh
+live matte asset budget exceeded (including undo and held TAKEs)	Chaidh crìoch maoin a’ mhasga bheò thairis (a’ gabhail a-steach neo-dhèanamh agus TAKE air an cumail)
+matte asset count budget exceeded	Chaidh crìoch àireamh maoin a’ mhasga thairis
+matte file could not be prepared	Cha ghabhadh faidhle a’ mhasga ullachadh
+matte file is missing	Tha faidhle a’ mhasga a dhìth
+matte filename is not portable	Chan eil ainm faidhle a’ mhasga so-ghiùlain
+matte is not prepared for this source; reload before bundling	Chan eil am masg ullaichte airson an tùis seo; ath-luchdaich mus tèid a phasgadh
+matte must be PNG/JPEG or an ISF shader	Feumaidh am masg a bhith na PNG/JPEG no na sgàileadair ISF
+matte path cannot be resolved	Chan urrainnear slighe a’ mhasga fhuasgladh
+matte shader cannot use audioFFT yet	Chan urrainn do sgàileadair a’ mhasga audioFFT a chleachdadh fhathast
+matte shader exceeds 32 MiB asset budget	Tha sgàileadair a’ mhasga os cionn crìoch maoine 32 MiB
+no unused bundle asset directory	Chan eil eòlaire maoin pasgain gun chleachdadh ann
+prepared matte differs from disk; reload before bundling	Tha am masg ullaichte eadar-dhealaichte bhon fhear air an diosg; ath-luchdaich mus tèid a phasgadh
+shader bundle decoded asset budget exceeded	Chaidh crìoch maoin a chaidh a dhì-chòdachadh ann am pasgan an sgàileadair thairis
+shader or matte asset path cannot be resolved	Chan urrainnear slighe maoin an sgàileadair no a’ mhasga fhuasgladh
+shader unavailable	Chan eil an sgàileadair ri fhaighinn
+shader/matte bundle asset count budget exceeded	Chaidh crìoch àireamh maoin pasgan sgàileadair/masg thairis
+shader/matte bundle byte budget exceeded or file unreadable	Chaidh crìoch baidhtichean pasgan sgàileadair/masg thairis no chan urrainnear am faidhle a leughadh
+staged asset URI is not portable	Chan eil URI na maoine ullaichte so-ghiùlain
+staged asset failed destination binding	Dh’fhàillig ceangal na maoine ullaichte ris a’ cheann-uidhe
+staged asset write failed	Dh’fhàillig sgrìobhadh na maoine ullaichte
+staged shader changed while reading	Dh’atharraich an sgàileadair ullaichte fhad ’s a bhathar ga leughadh
+staged shader could not compile	Cha ghabhadh an sgàileadair ullaichte a chur ri chèile
+staged shader imports changed	Dh’atharraich in-mhalairtean an sgàileadair ullaichte
+staged shader source exceeds limit	Tha tùs an sgàileadair ullaichte os cionn na crìche
+staged shader/import manifest differs	Tha clàr an sgàileadair ullaichte agus nan in-mhalairt eadar-dhealaichte

@@ -7117,3 +7117,88 @@ matte layout: FIT, FILL or STRETCH	매트 배치: FIT, FILL 또는 STRETCH
 matte: select an incoming cue first	매트: 먼저 들어오는 큐를 선택하세요
 select an incoming cue first	먼저 들어오는 큐를 선택하세요
 unknown MATTE command	알 수 없는 MATTE 명령
+The Shifting Realms	변화하는 세계
+private preview	비공개 미리보기
+isolated projection preview (F9 closes)	격리된 프로젝션 미리보기 (F9로 닫기)
+Separate preview unavailable	별도 미리보기를 사용할 수 없습니다
+Move the game projection window onto a separate display before fullscreen.	전체 화면으로 전환하기 전에 게임 프로젝션 창을 별도 디스플레이로 옮기세요.
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	보정: 모서리 4개 끌기 | F2 기본 형태 | C 종료 | F5 방 저장
+Invalid / folded corner pin rejected	잘못되었거나 접힌 코너 핀이 거부되었습니다
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	맵: 왼쪽 클릭으로 다각형 / Enter 고정 / 오른쪽 끌기로 꼭짓점 이동 / Backspace 제거
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	신호 매치: 먼저 신호 3개 / A,D,W 및 화살표 / 게임패드 방향키 또는 스틱 + 아래쪽 버튼 (South)
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab 맵 | C 보정 | F9 출력 | F10 전체 화면 | P 일시 정지 | R 초기화
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 기본 배치 | Esc 초안 취소 | 볼록 장애물: 최대 12점
+Invalid geometry or room file action rejected.	잘못된 지오메트리 또는 방 파일 작업이 거부되었습니다.
+Room saved / loaded	방 저장 / 불러오기 완료
+F5 save room | F6 reload room	F5 방 저장 | F6 방 다시 불러오기
+Use --room FILE.pixroom to enable explicit map saving.	맵을 명시적으로 저장하려면 --room FILE.pixroom을 사용하세요.
+DRAW - R RESET	무승부 - R 초기화
+TEAL WINS - R RESET	청록색 팀 승리 - R 초기화
+AMBER WINS - R RESET	호박색 팀 승리 - R 초기화
+Close every Deckboy instance (including legacy/default builds), then run:	모든 Deckboy 인스턴스(이전/기본 빌드 포함)를 닫은 다음 실행하세요:
+Test only:	테스트 전용:
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	Deckboy가 세션을 소유하거나 세션 잠금을 사용할 수 없는 동안 Pixellandia를 시작할 수 없습니다
+Invalid room file; no state changed.	잘못된 방 파일입니다. 상태가 변경되지 않았습니다.
+Unable to load interface language	인터페이스 언어를 불러올 수 없습니다
+Unable to load interface font	인터페이스 글꼴을 불러올 수 없습니다
+Unable to initialize Pixellandia	Pixellandia를 초기화할 수 없습니다
+Invalid command line.	잘못된 명령줄입니다.
+cannot locate per-user LocalAppData	사용자의 LocalAppData 폴더를 찾을 수 없습니다
+session gate already owned	세션 잠금이 이미 사용 중입니다
+cannot open session gate	세션 잠금을 열 수 없습니다
+session gate is not a plain file	세션 잠금이 일반 파일이 아닙니다
+session gate lock refused	세션 잠금이 거부되었습니다
+session gate not a regular file owned by this user	세션 잠금이 이 사용자가 소유한 일반 파일이 아닙니다
+load image or shader	이미지 또는 셰이더 불러오기
+change matte file	매트 파일 변경
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	로컬 PNG/JPEG 또는 ISF 셰이더를 선택하세요. 매트는 TAKE 전에 준비됩니다
+animated built-in	내장 애니메이션
+Use the built-in animated luminance field	내장 애니메이션 휘도 필드 사용
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	큐 {1}: 휘도 매트에는 실시간 GPU 출력이 필요합니다. 오프라인 렌더링은 지원되지 않습니다
+Not yet: {1}	아직 없음: {1}
+render: {1}	렌더링: {1}
+matte: {1}	매트: {1}
+bundle: {1}	번들: {1}
+asset belongs to another project or has a stale URI binding	에셋이 다른 프로젝트에 속하거나 오래된 URI 연결을 사용합니다
+asset changed while reading	읽는 도중 에셋이 변경되었습니다
+asset could not be read	에셋을 읽을 수 없습니다
+asset destination collision	에셋 저장 위치 충돌
+asset folder unavailable	에셋 폴더를 사용할 수 없습니다
+asset is not a regular file	에셋이 일반 파일이 아닙니다
+asset path cannot be made absolute	에셋 경로를 절대 경로로 만들 수 없습니다
+bundle asset stage already used	번들 에셋 준비 영역이 이미 사용되었습니다
+bundle destination folder is unavailable	번들 대상 폴더를 사용할 수 없습니다
+bundle destination has too many sibling entries	번들 대상의 같은 계층 항목이 너무 많습니다
+bundle destination is the live show	번들 대상이 현재 진행 중인 쇼입니다
+cannot inspect bundle destination folder	번들 대상 폴더를 검사할 수 없습니다
+cannot read staged shader	준비된 셰이더를 읽을 수 없습니다
+could not create asset folder	에셋 폴더를 만들 수 없습니다
+could not create staged asset	준비된 에셋을 만들 수 없습니다
+could not reserve asset group	에셋 그룹을 예약할 수 없습니다
+could not reserve bundle asset directory	번들 에셋 디렉터리를 예약할 수 없습니다
+could not stage shader/matte bundle assets	셰이더/매트 번들 에셋을 준비할 수 없습니다
+live matte asset budget exceeded (including undo and held TAKEs)	라이브 매트 에셋 한도를 초과했습니다(실행 취소 및 유지된 TAKE 포함)
+matte asset count budget exceeded	매트 에셋 개수 한도를 초과했습니다
+matte file could not be prepared	매트 파일을 준비할 수 없습니다
+matte file is missing	매트 파일이 없습니다
+matte filename is not portable	매트 파일 이름을 다른 환경으로 이전할 수 없습니다
+matte is not prepared for this source; reload before bundling	이 소스에 대해 매트가 준비되지 않았습니다. 번들 생성 전에 다시 불러오세요
+matte must be PNG/JPEG or an ISF shader	매트는 PNG/JPEG 또는 ISF 셰이더여야 합니다
+matte path cannot be resolved	매트 경로를 확인할 수 없습니다
+matte shader cannot use audioFFT yet	매트 셰이더는 아직 audioFFT를 사용할 수 없습니다
+matte shader exceeds 32 MiB asset budget	매트 셰이더가 32 MiB 에셋 한도를 초과했습니다
+no unused bundle asset directory	사용하지 않은 번들 에셋 디렉터리가 없습니다
+prepared matte differs from disk; reload before bundling	준비된 매트가 디스크 파일과 다릅니다. 번들 생성 전에 다시 불러오세요
+shader bundle decoded asset budget exceeded	셰이더 번들의 디코딩된 에셋 한도를 초과했습니다
+shader or matte asset path cannot be resolved	셰이더 또는 매트 에셋 경로를 확인할 수 없습니다
+shader unavailable	셰이더를 사용할 수 없습니다
+shader/matte bundle asset count budget exceeded	셰이더/매트 번들 에셋 개수 한도를 초과했습니다
+shader/matte bundle byte budget exceeded or file unreadable	셰이더/매트 번들 바이트 한도를 초과했거나 파일을 읽을 수 없습니다
+staged asset URI is not portable	준비된 에셋 URI를 다른 환경으로 이전할 수 없습니다
+staged asset failed destination binding	준비된 에셋의 대상 연결에 실패했습니다
+staged asset write failed	준비된 에셋 쓰기에 실패했습니다
+staged shader changed while reading	읽는 도중 준비된 셰이더가 변경되었습니다
+staged shader could not compile	준비된 셰이더를 컴파일할 수 없습니다
+staged shader imports changed	준비된 셰이더의 가져오기 항목이 변경되었습니다
+staged shader source exceeds limit	준비된 셰이더 소스가 한도를 초과했습니다
+staged shader/import manifest differs	준비된 셰이더/가져오기 매니페스트가 다릅니다

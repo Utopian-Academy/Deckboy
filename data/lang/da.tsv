@@ -7037,3 +7037,88 @@ matte layout: FIT, FILL or STRETCH	Maskelayout: FIT, FILL eller STRETCH
 matte: select an incoming cue first	Maske: vælg først den indkommende cue
 select an incoming cue first	Vælg først den indkommende cue
 unknown MATTE command	Ukendt MATTE-kommando
+The Shifting Realms	De skiftende riger
+private preview	Privat forhåndsvisning
+isolated projection preview (F9 closes)	Isoleret projektionsvisning (F9 lukker)
+Separate preview unavailable	Separat forhåndsvisning er ikke tilgængelig
+Move the game projection window onto a separate display before fullscreen.	Flyt spillets projektionsvindue til en separat skærm, før du går i fuld skærm.
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	KALIBRERING: træk 4 hjørner | F2 identitet | C afslut | F5 gem rum
+Invalid / folded corner pin rejected	Ugyldig eller foldet hjørnejustering afvist
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	KORT: venstreklik polygon / Enter fastlås / træk hjørne med højreknap / Backspace fjern
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	SIGNALKAMP: først 3 signaler / A,D,W og pile / styrekryds eller pind + South
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab kort | C kalibrér | F9 udgang | F10 fuld skærm | P pause | R nulstil
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 standardlayout | Esc annullér kladde | konvekse forhindringer: maks. 12 punkter
+Invalid geometry or room file action rejected.	Ugyldig geometri eller handling for rumfil afvist.
+Room saved / loaded	Rum gemt / indlæst
+F5 save room | F6 reload room	F5 gem rum | F6 genindlæs rum
+Use --room FILE.pixroom to enable explicit map saving.	Brug --room FILE.pixroom til at aktivere eksplicit lagring af kort.
+DRAW - R RESET	UAFGJORT – R NULSTIL
+TEAL WINS - R RESET	TURKIS VINDER – R NULSTIL
+AMBER WINS - R RESET	RAVGUL VINDER – R NULSTIL
+Close every Deckboy instance (including legacy/default builds), then run:	Luk alle Deckboy-forekomster (inklusive ældre/standard-builds), og kør derefter:
+Test only:	Kun test:
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	Pixellandia kan ikke starte, mens Deckboy ejer sessionen, eller sessionslåsen ikke er tilgængelig
+Invalid room file; no state changed.	Ugyldig rumfil; tilstanden er uændret.
+Unable to load interface language	Kunne ikke indlæse grænsefladens sprog
+Unable to load interface font	Kunne ikke indlæse grænsefladens skrifttype
+Unable to initialize Pixellandia	Kunne ikke initialisere Pixellandia
+Invalid command line.	Ugyldig kommandolinje.
+cannot locate per-user LocalAppData	Kan ikke finde brugerens LocalAppData
+session gate already owned	Sessionslåsen er allerede optaget
+cannot open session gate	Kan ikke åbne sessionslåsen
+session gate is not a plain file	Sessionslåsen er ikke en almindelig fil
+session gate lock refused	Sessionslåsen blev afvist
+session gate not a regular file owned by this user	Sessionslåsen er ikke en almindelig fil ejet af denne bruger
+load image or shader	Indlæs billede eller shader
+change matte file	Skift maskefil
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	Vælg en lokal PNG/JPEG eller ISF-shader; masken klargøres før TAKE
+animated built-in	Indbygget animation
+Use the built-in animated luminance field	Brug det indbyggede animerede luminansfelt
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	Cue {1}: luminansmasken kræver aktiv GPU-udgang; offline-rendering understøttes ikke
+Not yet: {1}	Endnu ikke muligt: {1}
+render: {1}	Rendering: {1}
+matte: {1}	Maske: {1}
+bundle: {1}	Pakke: {1}
+asset belongs to another project or has a stale URI binding	Ressourcen tilhører et andet projekt eller har en forældet URI-binding
+asset changed while reading	Ressourcen ændrede sig under læsning
+asset could not be read	Ressourcen kunne ikke læses
+asset destination collision	Konflikt i ressourcens destinationssti
+asset folder unavailable	Ressourcemappen er ikke tilgængelig
+asset is not a regular file	Ressourcen er ikke en almindelig fil
+asset path cannot be made absolute	Ressourcens sti kan ikke gøres absolut
+bundle asset stage already used	Pakkens ressourceklargøring er allerede brugt
+bundle destination folder is unavailable	Pakkens destinationsmappe er ikke tilgængelig
+bundle destination has too many sibling entries	Pakkens destination har for mange naboposter
+bundle destination is the live show	Pakkens destination er det aktive show
+cannot inspect bundle destination folder	Kan ikke undersøge pakkens destinationsmappe
+cannot read staged shader	Kan ikke læse den klargjorte shader
+could not create asset folder	Kunne ikke oprette ressourcemappen
+could not create staged asset	Kunne ikke oprette den klargjorte ressource
+could not reserve asset group	Kunne ikke reservere ressourcegruppen
+could not reserve bundle asset directory	Kunne ikke reservere pakkens ressourcemappe
+could not stage shader/matte bundle assets	Kunne ikke klargøre pakkens shader-/maskeressourcer
+live matte asset budget exceeded (including undo and held TAKEs)	Budget for levende maskeressourcer overskredet (inklusive fortrydelse og fastholdte TAKEs)
+matte asset count budget exceeded	Antalsgrænsen for maskeressourcer er overskredet
+matte file could not be prepared	Maskefilen kunne ikke klargøres
+matte file is missing	Maskefilen mangler
+matte filename is not portable	Maskefilens navn kan ikke flyttes sikkert
+matte is not prepared for this source; reload before bundling	Masken er ikke klargjort til denne kilde; genindlæs før pakning
+matte must be PNG/JPEG or an ISF shader	Masken skal være PNG/JPEG eller en ISF-shader
+matte path cannot be resolved	Maskens sti kan ikke opløses
+matte shader cannot use audioFFT yet	Maskens shader kan endnu ikke bruge audioFFT
+matte shader exceeds 32 MiB asset budget	Maskens shader overskrider ressourcebudgettet på 32 MiB
+no unused bundle asset directory	Ingen ubrugt ressourcemappe til pakken
+prepared matte differs from disk; reload before bundling	Den klargjorte maske afviger fra diskfilen; genindlæs før pakning
+shader bundle decoded asset budget exceeded	Budget for afkodede shaderpakkeressourcer overskredet
+shader or matte asset path cannot be resolved	Stien til shader- eller maskeressourcen kan ikke opløses
+shader unavailable	Shader ikke tilgængelig
+shader/matte bundle asset count budget exceeded	Antalsgrænsen for shader-/maskepakkens ressourcer overskredet
+shader/matte bundle byte budget exceeded or file unreadable	Shader-/maskepakkens bytebudget er overskredet, eller filen kan ikke læses
+staged asset URI is not portable	Den klargjorte ressources URI kan ikke flyttes sikkert
+staged asset failed destination binding	Den klargjorte ressource kunne ikke bindes til destinationen
+staged asset write failed	Skrivning af klargjort ressource mislykkedes
+staged shader changed while reading	Den klargjorte shader ændrede sig under læsning
+staged shader could not compile	Den klargjorte shader kunne ikke kompileres
+staged shader imports changed	Den klargjorte shaders importer ændrede sig
+staged shader source exceeds limit	Den klargjorte shaders kildekode overskrider grænsen
+staged shader/import manifest differs	Manifestet for den klargjorte shader og dens importer afviger

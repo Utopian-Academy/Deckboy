@@ -1706,7 +1706,8 @@
     std::string assetProblem;
     if (!shaderAssets.stage(bundledProject,assetProblem)) {
       SDL_Log("shader bundle: %s",assetProblem.c_str());
-      if(withToast) {triggerToast("bundle: "+assetProblem,ToastKind::Warning,kToastReadableMs);}
+      if(withToast) triggerToastTranslated(deckboy::core::i18n::format("bundle: {1}",{deckboy::core::i18n::translate(assetProblem)}),
+                                           ToastKind::Warning,kToastReadableMs);
       return false;
     }
     fs::path mediaDirName = bundleProjectFile.stem().string() + "_media";

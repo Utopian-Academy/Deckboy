@@ -6841,3 +6841,89 @@ select an incoming cue first	Pirma pasirinkite įeinantį cue
 unknown MATTE command	Nežinoma MATTE komanda
 bundle: disarm outputs and stop playback before preparing shader assets	Paketas: prieš ruošiant šešėlių programų išteklius, išjunkite išvestis ir sustabdykite atkūrimą
 fit	Sutalpinti
+The Shifting Realms	Kintančios karalystės
+private preview	Privati peržiūra
+isolated projection preview (F9 closes)	Atskira projekcijos peržiūra (F9 uždaro)
+Separate preview unavailable	Atskira peržiūra neprieinama
+Move the game projection window onto a separate display before fullscreen.	Prieš įjungdami viso ekrano režimą, žaidimo projekcijos langą perkelkite į atskirą ekraną.
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	KALIBRAVIMAS: vilkite 4 kampus | F2 tapatybė | C išeiti | F5 išsaugoti kambarį
+Invalid / folded corner pin rejected	Netinkamas arba užlenktas kampų koregavimas atmestas
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	ŽEMĖLAPIS: kairiuoju pelės mygtuku daugiakampis / Enter fiksuoti / dešiniuoju vilkti viršūnę / Backspace pašalinti
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	SIGNALŲ VARŽYBOS: pirmi 3 signalai / A,D,W ir rodyklės / krypties valdiklis arba svirtelė + South
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab žemėlapis | C kalibruoti | F9 išvestis | F10 visas ekranas | P pauzė | R atkurti
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 numatytasis išdėstymas | Esc atšaukti juodraštį | iškilios kliūtys: daugiausia 12 taškų
+Invalid geometry or room file action rejected.	Netinkama geometrija ar kambario failo operacija atmesta.
+Room saved / loaded	Kambarys išsaugotas / įkeltas
+F5 save room | F6 reload room	F5 išsaugoti kambarį | F6 iš naujo įkelti kambarį
+Use --room FILE.pixroom to enable explicit map saving.	Naudokite --room FILE.pixroom, kad būtų galima aiškiai išsaugoti žemėlapį.
+DRAW - R RESET	LYGIOSIOS – R ATKURTI
+TEAL WINS - R RESET	ŽALSVA LAIMI – R ATKURTI
+AMBER WINS - R RESET	GINTARINĖ LAIMI – R ATKURTI
+Close every Deckboy instance (including legacy/default builds), then run:	Uždarykite visus Deckboy egzempliorius (įskaitant ankstesnes/numatytąsias versijas), tada vykdykite:
+Test only:	Tik testas:
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	Pixellandia negali paleisti, kol sesija priklauso Deckboy arba sesijos užraktas neprieinamas
+Invalid room file; no state changed.	Netinkamas kambario failas; būsena nepakeista.
+Unable to load interface language	Nepavyko įkelti sąsajos kalbos
+Unable to load interface font	Nepavyko įkelti sąsajos šrifto
+Unable to initialize Pixellandia	Nepavyko inicijuoti Pixellandia
+Invalid command line.	Netinkama komandinė eilutė.
+cannot locate per-user LocalAppData	Nepavyksta rasti naudotojo LocalAppData
+session gate already owned	Sesijos užraktas jau užimtas
+cannot open session gate	Nepavyksta atidaryti sesijos užrakto
+session gate is not a plain file	Sesijos užraktas nėra paprastas failas
+session gate lock refused	Sesijos užraktas atmestas
+session gate not a regular file owned by this user	Sesijos užraktas nėra įprastas šio naudotojo failas
+load image or shader	Įkelti vaizdą arba šeiderį
+change matte file	Keisti kaukės failą
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	Pasirinkite vietinį PNG/JPEG arba ISF šeiderį; kaukė paruošiama prieš TAKE
+animated built-in	Animuotas įtaisytasis laukas
+Use the built-in animated luminance field	Naudoti įtaisytąjį animuotą skaisčio lauką
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	Cue {1}: skaisčio kaukei reikalinga tiesioginė GPU išvestis; išankstinis generavimas į failą nepalaikomas
+Not yet: {1}	Dar negalima: {1}
+render: {1}	Generavimas: {1}
+matte: {1}	Kaukė: {1}
+bundle: {1}	Paketas: {1}
+on	įjungta
+asset belongs to another project or has a stale URI binding	Išteklius priklauso kitam projektui arba turi pasenusią URI sąsają
+asset changed while reading	Išteklius pasikeitė skaitant
+asset could not be read	Nepavyko perskaityti ištekliaus
+asset destination collision	Ištekliaus paskirties kelio konfliktas
+asset folder unavailable	Išteklių aplankas neprieinamas
+asset is not a regular file	Išteklius nėra įprastas failas
+asset path cannot be made absolute	Nepavyksta nustatyti absoliutaus ištekliaus kelio
+bundle asset stage already used	Paketo išteklių paruošimo etapas jau panaudotas
+bundle destination folder is unavailable	Paketo paskirties aplankas neprieinamas
+bundle destination has too many sibling entries	Paketo paskirties aplanke per daug to paties lygio įrašų
+bundle destination is the live show	Paketo paskirtis yra veikiantis šou
+cannot inspect bundle destination folder	Nepavyksta patikrinti paketo paskirties aplanko
+cannot read staged shader	Nepavyksta perskaityti paruošto šeiderio
+could not create asset folder	Nepavyko sukurti išteklių aplanko
+could not create staged asset	Nepavyko sukurti paruošto ištekliaus
+could not reserve asset group	Nepavyko rezervuoti išteklių grupės
+could not reserve bundle asset directory	Nepavyko rezervuoti paketo išteklių katalogo
+could not stage shader/matte bundle assets	Nepavyko paruošti šeiderių / kaukių paketo išteklių
+live matte asset budget exceeded (including undo and held TAKEs)	Viršytas aktyvių kaukių išteklių biudžetas (įskaitant atšaukimą ir išlaikytus TAKE)
+matte asset count budget exceeded	Viršyta kaukių išteklių skaičiaus riba
+matte file could not be prepared	Nepavyko paruošti kaukės failo
+matte file is missing	Trūksta kaukės failo
+matte filename is not portable	Kaukės failo vardas neperkeliamas
+matte is not prepared for this source; reload before bundling	Kaukė neparuošta šiam šaltiniui; prieš pakuodami įkelkite iš naujo
+matte must be PNG/JPEG or an ISF shader	Kaukė turi būti PNG/JPEG arba ISF šeideris
+matte path cannot be resolved	Nepavyksta nustatyti kaukės kelio
+matte shader cannot use audioFFT yet	Kaukės šeideris dar negali naudoti audioFFT
+matte shader exceeds 32 MiB asset budget	Kaukės šeideris viršija 32 MiB išteklių biudžetą
+no unused bundle asset directory	Nėra nenaudojamo paketo išteklių katalogo
+prepared matte differs from disk; reload before bundling	Paruošta kaukė skiriasi nuo failo diske; prieš pakuodami įkelkite iš naujo
+shader bundle decoded asset budget exceeded	Viršytas dekoduotų šeiderių paketo išteklių biudžetas
+shader or matte asset path cannot be resolved	Nepavyksta nustatyti šeiderio ar kaukės ištekliaus kelio
+shader unavailable	Šeideris neprieinamas
+shader/matte bundle asset count budget exceeded	Viršyta šeiderių / kaukių paketo išteklių skaičiaus riba
+shader/matte bundle byte budget exceeded or file unreadable	Viršytas šeiderių / kaukių paketo baitų biudžetas arba failas neperskaitomas
+staged asset URI is not portable	Paruošto ištekliaus URI neperkeliamas
+staged asset failed destination binding	Nepavyko susieti paruošto ištekliaus su paskirtimi
+staged asset write failed	Nepavyko įrašyti paruošto ištekliaus
+staged shader changed while reading	Paruoštas šeideris pasikeitė skaitant
+staged shader could not compile	Nepavyko sukompiliuoti paruošto šeiderio
+staged shader imports changed	Paruošto šeiderio importai pasikeitė
+staged shader source exceeds limit	Paruošto šeiderio pirminis kodas viršija ribą
+staged shader/import manifest differs	Paruošto šeiderio ir importų manifestas skiriasi

@@ -7106,3 +7106,88 @@ matte layout: FIT, FILL or STRETCH	Útlit grímu: FIT, FILL eða STRETCH
 matte: select an incoming cue first	Gríma: veldu fyrst aðkomandi cue
 select an incoming cue first	Veldu fyrst aðkomandi cue
 unknown MATTE command	Óþekkt MATTE-skipun
+The Shifting Realms	Hin síbreytilegu ríki
+private preview	Einkaforskoðun
+isolated projection preview (F9 closes)	Einangruð myndvörpunarforskoðun (F9 lokar)
+Separate preview unavailable	Sérstök forskoðun er ekki tiltæk
+Move the game projection window onto a separate display before fullscreen.	Færðu myndvörpunarglugga leiksins á sérstakan skjá áður en fullur skjár er valinn.
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	KVÖRÐUN: dragðu 4 horn | F2 sjálfgefin vörpun | C hætta | F5 vista herbergi
+Invalid / folded corner pin rejected	Ógildri eða brotinni hornvörpun hafnað
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	KORT: vinstrismellur marghyrningur / Enter festa / hægrismellur og draga horn / Backspace fjarlægja
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	MERKJAKEPPNI: fyrst 3 merki / A,D,W og örvar / stýripúði eða stöng + South
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab kort | C kvarða | F9 úttak | F10 fullur skjár | P hlé | R endurstilla
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 sjálfgefið útlit | Esc hætta við drög | kúptar hindranir: mest 12 punktar
+Invalid geometry or room file action rejected.	Ógildri rúmfræði eða aðgerð á herbergisskrá hafnað.
+Room saved / loaded	Herbergi vistað / hlaðið
+F5 save room | F6 reload room	F5 vista herbergi | F6 endurhlaða herbergi
+Use --room FILE.pixroom to enable explicit map saving.	Notaðu --room FILE.pixroom til að virkja beina vistun korts.
+DRAW - R RESET	JAFNTEFLI – R ENDURSTILLA
+TEAL WINS - R RESET	GRÆNBLÁTT VINNUR – R ENDURSTILLA
+AMBER WINS - R RESET	RAFGULT VINNUR – R ENDURSTILLA
+Close every Deckboy instance (including legacy/default builds), then run:	Lokaðu öllum Deckboy-tilvikum (þar með talið eldri/sjálfgefnum útgáfum), keyrðu síðan:
+Test only:	Aðeins prófun:
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	Pixellandia getur ekki ræst meðan Deckboy á lotuna eða lotulásinn er ekki tiltækur
+Invalid room file; no state changed.	Ógild herbergisskrá; ástand óbreytt.
+Unable to load interface language	Ekki tókst að hlaða tungumáli viðmóts
+Unable to load interface font	Ekki tókst að hlaða letri viðmóts
+Unable to initialize Pixellandia	Ekki tókst að frumstilla Pixellandia
+Invalid command line.	Ógild skipanalína.
+cannot locate per-user LocalAppData	Finn ekki LocalAppData fyrir notandann
+session gate already owned	Lotulás þegar í notkun
+cannot open session gate	Ekki hægt að opna lotulás
+session gate is not a plain file	Lotulás er ekki venjuleg skrá
+session gate lock refused	Lotulás hafnað
+session gate not a regular file owned by this user	Lotulás er ekki venjuleg skrá í eigu þessa notanda
+load image or shader	Hlaða mynd eða skyggnivél
+change matte file	Breyta grímuskrá
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	Veldu staðbundna PNG/JPEG eða ISF-skyggnivél; gríman er undirbúin fyrir TAKE
+animated built-in	Innbyggð hreyfimynd
+Use the built-in animated luminance field	Nota innbyggt hreyfibirtusvið
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	Cue {1}: birtustigsgríma þarfnast lifandi GPU-úttaks; ótengd myndvinnsla er ekki studd
+Not yet: {1}	Ekki enn mögulegt: {1}
+render: {1}	Myndvinnsla: {1}
+matte: {1}	Gríma: {1}
+bundle: {1}	Pakki: {1}
+asset belongs to another project or has a stale URI binding	Eign tilheyrir öðru verkefni eða er með úrelta URI-tengingu
+asset changed while reading	Eign breyttist við lestur
+asset could not be read	Ekki tókst að lesa eign
+asset destination collision	Árekstur á áfangastað eignar
+asset folder unavailable	Eignamappa ekki tiltæk
+asset is not a regular file	Eign er ekki venjuleg skrá
+asset path cannot be made absolute	Ekki er hægt að gera eignaslóð algilda
+bundle asset stage already used	Undirbúningsstig pakkans hefur þegar verið notað
+bundle destination folder is unavailable	Áfangamappa pakkans er ekki tiltæk
+bundle destination has too many sibling entries	Of margar systurfærslur í áfangamöppu pakkans
+bundle destination is the live show	Áfangastaður pakkans er virka sýningin
+cannot inspect bundle destination folder	Ekki hægt að skoða áfangamöppu pakkans
+cannot read staged shader	Ekki hægt að lesa undirbúna skyggnivél
+could not create asset folder	Ekki tókst að búa til eignamöppu
+could not create staged asset	Ekki tókst að búa til undirbúna eign
+could not reserve asset group	Ekki tókst að taka frá eignahóp
+could not reserve bundle asset directory	Ekki tókst að taka frá eignamöppu pakkans
+could not stage shader/matte bundle assets	Ekki tókst að undirbúa eignir skyggnivél-/grímupakkans
+live matte asset budget exceeded (including undo and held TAKEs)	Hámark virkra grímueigna farið yfir (þar með talið afturköllun og haldin TAKE)
+matte asset count budget exceeded	Fjöldahámark grímueigna farið yfir
+matte file could not be prepared	Ekki tókst að undirbúa grímuskrá
+matte file is missing	Grímuskrá vantar
+matte filename is not portable	Heiti grímuskrár er ekki færanlegt
+matte is not prepared for this source; reload before bundling	Gríma er ekki undirbúin fyrir þessa uppsprettu; endurhlaðið fyrir pökkun
+matte must be PNG/JPEG or an ISF shader	Gríma verður að vera PNG/JPEG eða ISF-skyggnivél
+matte path cannot be resolved	Ekki hægt að leysa slóð grímu
+matte shader cannot use audioFFT yet	Grímuskyggnivél getur ekki enn notað audioFFT
+matte shader exceeds 32 MiB asset budget	Grímuskyggnivél fer yfir 32 MiB eignahámark
+no unused bundle asset directory	Engin ónotuð eignamappa pakkans
+prepared matte differs from disk; reload before bundling	Undirbúin gríma er frábrugðin því sem er á diski; endurhlaðið fyrir pökkun
+shader bundle decoded asset budget exceeded	Hámark afkóðaðra eigna skyggnivélapakkans farið yfir
+shader or matte asset path cannot be resolved	Ekki hægt að leysa slóð skyggnivél- eða grímueignar
+shader unavailable	Skyggnivél ekki tiltæk
+shader/matte bundle asset count budget exceeded	Fjöldahámark eigna skyggnivél-/grímupakkans farið yfir
+shader/matte bundle byte budget exceeded or file unreadable	Bætahámark skyggnivél-/grímupakkans farið yfir eða skrá ólesanleg
+staged asset URI is not portable	URI undirbúinnar eignar er ekki færanleg
+staged asset failed destination binding	Ekki tókst að tengja undirbúna eign við áfangastað
+staged asset write failed	Ritun undirbúinnar eignar mistókst
+staged shader changed while reading	Undirbúin skyggnivél breyttist við lestur
+staged shader could not compile	Ekki tókst að þýða undirbúna skyggnivél
+staged shader imports changed	Innfluttar eignir undirbúinnar skyggnivél breyttust
+staged shader source exceeds limit	Frumkóði undirbúinnar skyggnivél fer yfir hámark
+staged shader/import manifest differs	Skrá yfir undirbúna skyggnivél og innfluttar eignir er frábrugðin

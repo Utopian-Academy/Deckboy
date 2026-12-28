@@ -7128,3 +7128,88 @@ matte layout: FIT, FILL or STRETCH	تخطيط القناع: FIT أو FILL أو S
 matte: select an incoming cue first	القناع: اختر إشارة الدخول أولًا
 select an incoming cue first	اختر إشارة الدخول أولًا
 unknown MATTE command	أمر MATTE غير معروف
+The Shifting Realms	العوالم المتحولة
+private preview	معاينة خاصة
+isolated projection preview (F9 closes)	معاينة إسقاط معزولة (F9 للإغلاق)
+Separate preview unavailable	المعاينة المنفصلة غير متاحة
+Move the game projection window onto a separate display before fullscreen.	انقل نافذة إسقاط اللعبة إلى شاشة منفصلة قبل وضع ملء الشاشة.
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	المعايرة: اسحب 4 زوايا | F2 الشكل الأصلي | C خروج | F5 حفظ الغرفة
+Invalid / folded corner pin rejected	رُفض تحديد الزوايا غير الصالح أو المطوي
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	الخريطة: نقر أيسر لرسم مضلع / Enter للتثبيت / سحب الرأس بالزر الأيمن / Backspace للإزالة
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	مباراة الإشارات: أول 3 إشارات / A,D,W والأسهم / لوحة اتجاهات وحدة التحكم أو عصاها + الزر السفلي (South)
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab الخريطة | C المعايرة | F9 الإخراج | F10 ملء الشاشة | P إيقاف مؤقت | R إعادة ضبط
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 التخطيط الافتراضي | Esc إلغاء المسودة | عوائق محدبة: 12 نقطة كحد أقصى
+Invalid geometry or room file action rejected.	رُفضت هندسة غير صالحة أو عملية ملف الغرفة.
+Room saved / loaded	تم حفظ الغرفة / تحميلها
+F5 save room | F6 reload room	F5 حفظ الغرفة | F6 إعادة تحميل الغرفة
+Use --room FILE.pixroom to enable explicit map saving.	استخدم --room FILE.pixroom لتمكين حفظ الخريطة صراحةً.
+DRAW - R RESET	تعادل - R إعادة ضبط
+TEAL WINS - R RESET	فاز الفريق الفيروزي - R إعادة ضبط
+AMBER WINS - R RESET	فاز الفريق الكهرماني - R إعادة ضبط
+Close every Deckboy instance (including legacy/default builds), then run:	أغلق جميع نُسخ Deckboy (بما فيها الإصدارات القديمة/الافتراضية)، ثم شغّل:
+Test only:	للاختبار فقط:
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	لا يمكن بدء Pixellandia عندما يملك Deckboy الجلسة أو لا يتوفر قفلها
+Invalid room file; no state changed.	ملف غرفة غير صالح؛ لم تتغير الحالة.
+Unable to load interface language	تعذّر تحميل لغة الواجهة
+Unable to load interface font	تعذّر تحميل خط الواجهة
+Unable to initialize Pixellandia	تعذّر تهيئة Pixellandia
+Invalid command line.	سطر أوامر غير صالح.
+cannot locate per-user LocalAppData	تعذّر تحديد مجلد LocalAppData الخاص بالمستخدم
+session gate already owned	قفل الجلسة مشغول بالفعل
+cannot open session gate	تعذّر فتح قفل الجلسة
+session gate is not a plain file	قفل الجلسة ليس ملفًا عاديًا
+session gate lock refused	رُفض تأمين قفل الجلسة
+session gate not a regular file owned by this user	قفل الجلسة ليس ملفًا عاديًا يملكه هذا المستخدم
+load image or shader	تحميل صورة أو مُظلّل
+change matte file	تغيير ملف القناع
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	اختر PNG/JPEG محليًا أو مُظلّل ISF؛ يُحضَّر القناع قبل TAKE
+animated built-in	متحرك مدمج
+Use the built-in animated luminance field	استخدم مجال النصوع المتحرك المدمج
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	الإشارة {1}: يتطلب قناع النصوع إخراج GPU الحي؛ العرض دون اتصال غير مدعوم
+Not yet: {1}	ليس بعد: {1}
+render: {1}	العرض: {1}
+matte: {1}	القناع: {1}
+bundle: {1}	الحزمة: {1}
+asset belongs to another project or has a stale URI binding	الأصل تابع لمشروع آخر أو له ارتباط URI قديم
+asset changed while reading	تغيّر الأصل أثناء القراءة
+asset could not be read	تعذّرت قراءة الأصل
+asset destination collision	تعارض في وجهة الأصل
+asset folder unavailable	مجلد الأصل غير متاح
+asset is not a regular file	الأصل ليس ملفًا عاديًا
+asset path cannot be made absolute	تعذّر تحويل مسار الأصل إلى مسار مطلق
+bundle asset stage already used	سبق استخدام منطقة تجهيز أصول الحزمة
+bundle destination folder is unavailable	مجلد وجهة الحزمة غير متاح
+bundle destination has too many sibling entries	تحتوي وجهة الحزمة على عدد كبير جدًا من العناصر الشقيقة
+bundle destination is the live show	وجهة الحزمة هي العرض الحي
+cannot inspect bundle destination folder	تعذّر فحص مجلد وجهة الحزمة
+cannot read staged shader	تعذّرت قراءة المُظلّل المجهّز
+could not create asset folder	تعذّر إنشاء مجلد الأصل
+could not create staged asset	تعذّر إنشاء الأصل المجهّز
+could not reserve asset group	تعذّر حجز مجموعة الأصول
+could not reserve bundle asset directory	تعذّر حجز دليل أصول الحزمة
+could not stage shader/matte bundle assets	تعذّر تجهيز أصول حزمة المُظلّل/القناع
+live matte asset budget exceeded (including undo and held TAKEs)	تم تجاوز ميزانية أصول القناع الحية (بما فيها التراجع وعمليات TAKE المحتفظ بها)
+matte asset count budget exceeded	تم تجاوز الحد الأقصى لعدد أصول القناع
+matte file could not be prepared	تعذّر تحضير ملف القناع
+matte file is missing	ملف القناع مفقود
+matte filename is not portable	اسم ملف القناع غير قابل للنقل
+matte is not prepared for this source; reload before bundling	القناع غير مجهّز لهذا المصدر؛ أعد تحميله قبل إنشاء الحزمة
+matte must be PNG/JPEG or an ISF shader	يجب أن يكون القناع PNG/JPEG أو مُظلّل ISF
+matte path cannot be resolved	تعذّر تحديد مسار القناع
+matte shader cannot use audioFFT yet	لا يمكن لمُظلّل القناع استخدام audioFFT بعد
+matte shader exceeds 32 MiB asset budget	يتجاوز مُظلّل القناع ميزانية الأصول البالغة 32 MiB
+no unused bundle asset directory	لا يوجد دليل غير مستخدم لأصول الحزمة
+prepared matte differs from disk; reload before bundling	القناع المجهّز مختلف عن الملف على القرص؛ أعد تحميله قبل إنشاء الحزمة
+shader bundle decoded asset budget exceeded	تم تجاوز ميزانية الأصول المفكوكة لحزمة المُظلّل
+shader or matte asset path cannot be resolved	تعذّر تحديد مسار أصل المُظلّل أو القناع
+shader unavailable	المُظلّل غير متاح
+shader/matte bundle asset count budget exceeded	تم تجاوز الحد الأقصى لعدد أصول حزمة المُظلّل/القناع
+shader/matte bundle byte budget exceeded or file unreadable	تم تجاوز ميزانية البايتات لحزمة المُظلّل/القناع أو أن الملف غير قابل للقراءة
+staged asset URI is not portable	URI الأصل المجهّز غير قابل للنقل
+staged asset failed destination binding	تعذّر ربط الأصل المجهّز بالوجهة
+staged asset write failed	فشلت كتابة الأصل المجهّز
+staged shader changed while reading	تغيّر المُظلّل المجهّز أثناء القراءة
+staged shader could not compile	تعذّر تجميع المُظلّل المجهّز
+staged shader imports changed	تغيّرت الملفات المستوردة للمُظلّل المجهّز
+staged shader source exceeds limit	يتجاوز المصدر المجهّز للمُظلّل الحد المسموح
+staged shader/import manifest differs	بيان المُظلّل المجهّز/الاستيرادات مختلف

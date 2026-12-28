@@ -6,28 +6,119 @@
 #include <SDL3/SDL_main.h>
 #include "room.hpp"
 #include "session_gate.hpp"
+#include "ui_text.hpp"
+#include "core/paths.hpp"
+#include "render/font_fallbacks.hpp"
+#include "render/text_shaper.hpp"
+#include <map>
+#include <tuple>
+#include <sstream>
+#include <SDL3_ttf/SDL_ttf.h>
 #include <filesystem>
 #include <cstdlib>
 #include <iostream>
 #include <string>
 
 namespace p=deckboy::pixellandia;
+namespace loc=deckboy::core::i18n;
+namespace shape=deckboy::render::shaping;
+using p::UiKey;
+using p::pxText;
 namespace {
 constexpr int canvasW=960, canvasH=540;
 constexpr float unit=60.f;
 constexpr SDL_Color ink{194,220,236,255}, teal{35,227,211,255}, gold{255,165,83,255};
 constexpr SDL_Color green{158,239,125,255}, magenta{247,100,177,255};
+// Every label goes through the same UTF-8, glyph coverage, shaping and bidi
+// implementation used by Deckboy. Font and text textures live only here.
+TTF_Font* uiFont=nullptr;
+struct UiFont {
+ bool open(const dbfs::path& data) {
+   if(!TTF_Init()){detail=SDL_GetError();return false;}
+   initialized=true;
+   const auto latin=data/"fonts"/"LiberationSans-Regular.ttf";
+   std::string primary=latin.string(), found;
+   for(const auto& name:loc::activeFontCandidates()) {
+     for(const auto& path:{data/"fonts"/name,deckboy::core::Paths::systemFontDir()/name}) {
+       std::error_code ec;
+       if(dbfs::is_regular_file(path,ec)&&!ec){found=path.string();break;}
+     }
+     if(!found.empty()) break;
+   }
+   loc::noteFontResolved(!found.empty());
+   if(!found.empty()&&!loc::activeIsCypher()) primary=found;
+   uiFont=TTF_OpenFont(primary.c_str(),20.f);
+   if(!uiFont&&primary!=latin.string()) {
+     primary=latin.string();uiFont=TTF_OpenFont(primary.c_str(),20.f);
+   }
+   if(!uiFont){detail=SDL_GetError();return false;}
+   shape::setFallbackChain(deckboy::render::scriptFallbacks(loc::activeCode(),data));
+   shape::registerFace(uiFont,primary,20.f);
+   const bool canShape=TTF_SetFontDirection(uiFont,TTF_DIRECTION_RTL);
+   TTF_SetFontDirection(uiFont,TTF_DIRECTION_LTR);
+   loc::noteShapingAvailable(canShape);
+   loc::noteRtlSupported(loc::activeIsRtl()&&canShape);
+   // Complex scripts require real shaping, not merely glyph coverage.
+   const bool complex=loc::activeIsRtl()||loc::activeCode()=="hi"||loc::activeCode()=="lo";
+   if(complex&&!canShape){detail=SDL_GetError();return false;}
+   for(size_t i=0;i<p::uiEnglish.size();++i) {
+     std::vector<char32_t> missing;
+     if(!shape::covers(uiFont,pxText(static_cast<UiKey>(i)),&missing)){
+       std::ostringstream diagnostic;diagnostic<<i;
+       for(auto cp:missing)diagnostic<<" U+"<<std::uppercase<<std::hex<<static_cast<uint32_t>(cp);
+       detail=diagnostic.str();return false;
+     }
+   }
+   return shape::covers(uiFont,"Pixellandia");
+ }
+ ~UiFont(){
+   if(uiFont){shape::forgetFace(uiFont);TTF_CloseFont(uiFont);uiFont=nullptr;}
+   if(initialized) TTF_Quit();
+ }
+ bool initialized=false;
+ std::string detail;
+};
 struct Surface {
  SDL_Window* win=nullptr; SDL_Renderer* draw=nullptr;
- bool open(const char* title,bool testing) {
-   win=SDL_CreateWindow(title,canvasW,canvasH,SDL_WINDOW_RESIZABLE|SDL_WINDOW_HIGH_PIXEL_DENSITY|(testing?SDL_WINDOW_HIDDEN:0));
+ struct Label{SDL_Texture* texture=nullptr;float w=0,h=0;};
+ std::map<std::tuple<std::string,Uint8,Uint8,Uint8,Uint8>,Label> labels;
+ bool textFailed=false;
+ void text(const std::string& raw,float x,float y,SDL_Color color,float width=928,bool centre=false) {
+   // Bidi isolates keep the literal CLI option and filename together in RTL
+   // operator prose. The actual command/path and TSV key remain unchanged.
+   std::string value=raw;
+   if(loc::activeIsRtl()){
+     constexpr std::string_view token="--room FILE.pixroom";
+     const auto at=value.find(token);
+     if(at!=std::string::npos) value.replace(at,token.size(),
+       std::string("\xE2\x81\xA6")+std::string(token)+"\xE2\x81\xA9");
+   }
+   const auto key=std::make_tuple(value,color.r,color.g,color.b,color.a);
+   auto it=labels.find(key);
+   if(it==labels.end()){
+     auto* pixels=shape::renderText(uiFont,value.c_str(),value.size(),color);
+     if(!pixels){textFailed=true;return;}
+     Label l{SDL_CreateTextureFromSurface(draw,pixels),float(pixels->w),float(pixels->h)};
+     SDL_DestroySurface(pixels);
+     if(!l.texture||l.w<=0||l.h<=0){if(l.texture) SDL_DestroyTexture(l.texture);textFailed=true;return;}
+     it=labels.emplace(key,l).first;
+   }
+   const auto& l=it->second;
+   // Preserve complete labels, including long translations. Fit within the
+   // established one-line 14 px row; no character clipping or wrapping.
+   const float k=std::min({1.f,width/l.w,24.f/l.h});
+   SDL_FRect dst{centre?x-l.w*k/2:x,y,l.w*k,l.h*k};
+   if(!SDL_RenderTexture(draw,l.texture,nullptr,&dst)) textFailed=true;
+ }
+ bool open(const std::string& title,bool testing) {
+   win=SDL_CreateWindow(title.c_str(),canvasW,canvasH,SDL_WINDOW_RESIZABLE|SDL_WINDOW_HIGH_PIXEL_DENSITY|(testing?SDL_WINDOW_HIDDEN:0));
    if(!win){return false;}
    draw=testing?SDL_CreateRenderer(win,"software"):deckboyCreateRenderer(win);
    if(!draw){close();return false;}
    if(!SDL_SetRenderLogicalPresentation(draw,canvasW,canvasH,SDL_LOGICAL_PRESENTATION_LETTERBOX)){close();return false;}
    return true;
  }
- void close(){if(draw){SDL_DestroyRenderer(draw);draw=nullptr;}if(win){SDL_DestroyWindow(win);win=nullptr;}}
+ void close(){for(auto& [key,label]:labels){SDL_DestroyTexture(label.texture);}labels.clear();textFailed=false;if(draw){SDL_DestroyRenderer(draw);draw=nullptr;}if(win){SDL_DestroyWindow(win);win=nullptr;}}
  ~Surface(){close();}
  Surface()=default;Surface(const Surface&)=delete;Surface& operator=(const Surface&)=delete;
  SDL_WindowID id() const {return win?SDL_GetWindowID(win):0;}
@@ -119,7 +210,7 @@ struct App {
  int invalidFrames=0;
  ~App(){for(auto& slot:pads){if(slot.handle){SDL_CloseGamepad(slot.handle);}}}
  bool open(bool test){
-   testing=test;if(!preview.open("Pixellandia: The Shifting Realms - private preview",test)){return false;}
+   testing=test;if(!preview.open("Pixellandia: "+pxText(UiKey::Subtitle)+" - "+pxText(UiKey::Preview),test)){return false;}
    if(!testing){int n=0;SDL_JoystickID* ids=SDL_GetGamepads(&n);for(int i=0;i<n;++i){addPad(ids[i]);}SDL_free(ids);}
    return true;
  }
@@ -133,8 +224,8 @@ struct App {
  void closeOutput(){output.close();fullscreenDisplay=0;}
  void toggleOutput(){
    if(output.win){closeOutput();return;}
-   if(!output.open("Pixellandia - isolated projection preview (F9 closes)",testing)){
-     std::cerr<<"Separate preview unavailable: "<<SDL_GetError()<<'\n';
+   if(!output.open("Pixellandia - "+pxText(UiKey::Projection),testing)){
+     std::cerr<<pxText(UiKey::SeparatePreview)<<": "<<SDL_GetError()<<'\n';
    }
  }
  void invalidate(){invalidFrames=120;}
@@ -217,7 +308,7 @@ struct App {
        // Explicit operator action on an independently identified display,
        // never fullscreen over the game operator preview's own display.
        if(!chosen||!deskDisplay||chosen==deskDisplay){
-         std::cerr<<"Move the game projection window onto a separate display before fullscreen.\n";
+         std::cerr<<pxText(UiKey::MoveProjection)<<'\n';
          invalidate();return;
        }
        if(SDL_SetWindowFullscreen(output.win,true)){fullscreenDisplay=chosen;}else{invalidate();}
@@ -304,8 +395,8 @@ struct App {
        const auto uv=projection.corners[i];const float x=float(uv.x*canvasW),y=float(uv.y*canvasH);
        color(r,i==size_t(pinDrag)?gold:green);SDL_FRect mark{x-6,y-6,12,12};SDL_RenderRect(r,&mark);
      }
-     if(!projected){color(r,ink);SDL_RenderDebugText(r,16,18,"CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room");}
-     if(!projected&&invalidFrames){color(r,gold);SDL_RenderDebugText(r,16,32,"Invalid / folded corner pin rejected");}
+     if(!projected){s.text(pxText(UiKey::Calibration),16,18,ink);}
+     if(!projected&&invalidFrames){s.text(pxText(UiKey::FoldedPin),16,44,gold);}
      if(present){SDL_RenderPresent(r);}return;
    }
    // Preview-only inset grid for mapping; projector stays dark except actual game geometry.
@@ -345,29 +436,64 @@ struct App {
      const double progress=std::min(1.,double(arena.tick)/(120.*60.));
      draw.rect({6.2,.28},3.6,.08,{65,82,96,255});draw.rect({6.2,.28},3.6*(1.-progress),.08,green);
    }
-   // Debug-font labels are intentionally confined to the standalone English
-   // prototype. Desk UI integration requires native i18n/palette/scale checks.
    if(!projected){
-     color(r,ink);
-     SDL_RenderDebugText(r,16,34,"PIXELLANDIA / THE SHIFTING REALMS");
-     SDL_RenderDebugText(r,16,48,editing?"MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove":"SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South");
-     SDL_RenderDebugText(r,16,62,"Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset");
-     if(editing){SDL_RenderDebugText(r,16,76,"F2 default layout | Esc cancel draft | convex obstacles: max 12 points");}
-     if(invalidFrames){color(r,gold);SDL_RenderDebugText(r,16,90,"Invalid geometry or room file action rejected.");}
-     if(!roomPath.empty()){color(r,ink);SDL_RenderDebugText(r,16,104,savedFrames?"Room saved / loaded":"F5 save room | F6 reload room");}
-     else if(!editing){SDL_RenderDebugText(r,16,104,"Use --room FILE.pixroom to enable explicit map saving.");}
-     if(paused){color(r,gold);SDL_RenderDebugText(r,canvasW/2.f-24,84,"PAUSED");}
-     }
-   if(!editing&&arena.winner>=0){color(r,arena.winner==0?teal:arena.winner==1?gold:ink);SDL_RenderDebugText(r,canvasW/2.f-74,100,arena.winner==2?"DRAW - R RESET":arena.winner==0?"TEAL WINS - R RESET":"AMBER WINS - R RESET");}
+     s.text("Pixellandia / "+pxText(UiKey::Subtitle),16,34,ink);
+     s.text(pxText(editing?UiKey::Map:UiKey::Match),16,60,ink);
+     s.text(pxText(UiKey::Controls),16,86,ink);
+     if(editing) s.text(pxText(UiKey::MapControls),16,112,ink);
+     if(invalidFrames) s.text(pxText(UiKey::InvalidGeometry),16,138,gold);
+     if(!roomPath.empty()) s.text(pxText(savedFrames?UiKey::RoomSaved:UiKey::RoomControls),16,164,ink);
+     else if(!editing) s.text(pxText(UiKey::RoomHint),16,164,ink);
+     if(paused) s.text(pxText(UiKey::Paused),canvasW/2.f,190,gold,500,true);
+   }
+   if(!editing&&arena.winner>=0)
+     s.text(pxText(arena.winner==2?UiKey::Draw:arena.winner==0?UiKey::TealWins:UiKey::AmberWins),
+            canvasW/2.f,100,arena.winner==0?teal:arena.winner==1?gold:ink,600,true);
    if(present){SDL_RenderPresent(r);}
  }
 };
 bool require(bool b,const char* why){if(!b){std::cerr<<"FAIL "<<why<<": "<<SDL_GetError()<<'\n';}return b;}
 bool saveFrame(App& app,Surface& surface,bool output,const std::string& file){
- app.paint(surface,output,false);auto* frame=SDL_RenderReadPixels(surface.draw,nullptr);
+ app.paint(surface,output,false);if(!require(!surface.textFailed,"localized text texture")) return false;auto* frame=SDL_RenderReadPixels(surface.draw,nullptr);
  if(!require(frame!=nullptr,"native readback")){return false;}
  const bool ok=SDL_SaveBMP(frame,file.c_str());SDL_DestroySurface(frame);SDL_RenderPresent(surface.draw);
  return require(ok,"save BMP");
+}
+int localeTest(const std::string& proof){
+ App app;
+ if(!require(app.open(true),"localized SDL preview")) return 1;
+ if(!require(std::string(SDL_GetWindowTitle(app.preview.win))==
+    "Pixellandia: "+pxText(UiKey::Subtitle)+" - "+pxText(UiKey::Preview),"localized window title")) return 1;
+ app.toggleOutput();
+ if(!require(app.output.win&&std::string(SDL_GetWindowTitle(app.output.win))==
+    "Pixellandia - "+pxText(UiKey::Projection),"localized output title")) return 1;
+ // All operator labels (including long/help/error variants) produce real
+ // SDL textures through the shared shaper, never an ASCII debug font.
+ for(size_t i=0;i<p::uiEnglish.size();++i)
+   app.preview.text(pxText(static_cast<UiKey>(i)),16,20,ink);
+ if(!require(!app.preview.textFailed&&!app.preview.labels.empty(),"localized key texture coverage")) return 1;
+ app.paint(app.preview,false,false);
+ auto* pixels=SDL_RenderReadPixels(app.preview.draw,nullptr);
+ if(!require(pixels!=nullptr,"localized readback")) return 1;
+ unsigned count=0;
+ for(int y=34;y<188;++y)for(int x=16;x<896;++x){
+   Uint8 r=0,g=0,b=0,a=0;
+   if(SDL_ReadSurfacePixel(pixels,x,y,&r,&g,&b,&a)&&r>135&&g>145&&b>145) ++count;
+ }
+ const bool proofOk=proof.empty()||SDL_SaveBMP(pixels,proof.c_str());
+ SDL_DestroySurface(pixels);
+ if(!require(proofOk&&count>200,"visible localized preview ink")) return 1;
+ app.calibrating=true;app.invalidFrames=1;app.paint(app.preview,false);
+ app.calibrating=false;app.editing=true;app.paint(app.preview,false);
+ app.editing=false;app.paused=true;app.roomPath="fixture.pixroom";app.savedFrames=1;app.paint(app.preview,false);
+ for(int winner=0;winner<3;++winner){app.arena.winner=winner;app.paint(app.output,true);}
+ if(!require(!app.preview.textFailed&&!app.output.textFailed,"localized operator modes and winner")) return 1;
+ int hbMajor=0,hbMinor=0,hbPatch=0;
+ TTF_GetHarfBuzzVersion(&hbMajor,&hbMinor,&hbPatch);
+ std::cout<<"SHAPING "<<hbMajor<<"."<<hbMinor<<"."<<hbPatch<<" "<<shape::stats().itemised<<'\n'
+          <<"UI_TITLE "<<SDL_GetWindowTitle(app.preview.win)<<'\n'
+          <<"PASS Pixellandia locale "<<loc::activeCode()<<", UTF-8 title, all key textures and visible readback\n";
+ return 0;
 }
 int selfTest(const char* prefix){
  App app;if(!require(app.open(true),"SDL offscreen preview")){return 1;}
@@ -515,20 +641,40 @@ int selfTest(const char* prefix){
 }
 }
 int main(int argc,char** argv){
- const bool test=argc==3&&std::string(argv[1])=="--self-test";
- const bool confirmed=argc>=2&&std::string(argv[1])=="--confirm-decks-closed";
- const bool room=argc==4&&confirmed&&std::string(argv[2])=="--room";
- if(!test&&!(confirmed&&(argc==2||room))){
-   std::cerr<<"Close every Deckboy instance (including legacy/default builds), then run:\n"
-            <<"  Pixellandia --confirm-decks-closed [--room file.pixroom]\n"
-            <<"Test only: Pixellandia --self-test BMP-prefix\n";return 2;
+ bool test=false,localeFixture=false,confirmed=false,valid=true;
+ std::string room, prefix, proof, code="en";
+ dbfs::path data=deckboy::core::Paths::dataDir();
+ bool langGiven=false,dataGiven=false,roomGiven=false;
+ for(int i=1;i<argc&&valid;++i){
+   const std::string arg=argv[i];
+   if(arg=="--confirm-decks-closed"&&!confirmed&&!test) confirmed=true;
+   else if(arg=="--self-test"&&!confirmed&&!test&&i+1<argc){test=true;prefix=argv[++i];}
+   else if(arg=="--locale-test"&&!confirmed&&!test){test=true;localeFixture=true;}
+   else if(arg=="--proof"&&proof.empty()&&i+1<argc){proof=argv[++i];if(proof.empty()) valid=false;}
+   else if(arg=="--room"&&!roomGiven&&i+1<argc){roomGiven=true;room=argv[++i];if(room.empty())valid=false;}
+   else if(arg=="--lang"&&!langGiven&&i+1<argc){langGiven=true;code=argv[++i];}
+   else if(arg=="--data-dir"&&!dataGiven&&i+1<argc){dataGiven=true;data=dbfs::path(argv[++i]);if(data.empty())valid=false;}
+   else valid=false;
+ }
+ const bool safeCode=!code.empty()&&code.size()<=32&&
+   code.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-")==std::string::npos;
+ std::string languageError;
+ if(!safeCode||!loc::setLanguage(code,data,languageError)){
+   std::cerr<<pxText(UiKey::LanguageFailed)<<": "<<code<<'\n';return 2;
+ }
+ if(!valid||(!test&&!confirmed)||(!localeFixture&&!proof.empty())||(test&&((!localeFixture&&prefix.empty())||!room.empty()))){
+   std::cerr<<pxText(UiKey::InvalidCLI)<<'\n'<<pxText(UiKey::ConfirmClose)<<'\n'
+            <<"  Pixellandia --confirm-decks-closed [--room FILE.pixroom] [--lang CODE] [--data-dir PATH]\n"
+            <<pxText(UiKey::TestOnly)<<" Pixellandia --self-test BMP-prefix [--lang CODE] [--data-dir PATH]\n"
+            <<"  Pixellandia --locale-test [--lang CODE] [--data-dir PATH] [--proof FILE.bmp]\n";
+   return 2;
  }
  // This process owns the game and controller lifecycle. Never start it
  // alongside a qualifying Desk (shared gates, even multi-instance mode).
  // Legacy/default Desk builds do not participate: close them explicitly.
  p::SessionGate gate;
  if(gate.acquire(p::SessionMode::game)!=p::GateResult::acquired){
-   std::cerr<<"Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable: "<<gate.reason()<<'\n';
+   std::cerr<<pxText(UiKey::GateBlocked)<<": "<<p::localizedGateReason(gate.reason())<<'\n';
    return 2;
  }
  // The hidden self-test has no foreground window. SDL otherwise suppresses
@@ -536,12 +682,16 @@ int main(int argc,char** argv){
  SDL_SetHintWithPriority(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS,test?"1":"0",SDL_HINT_OVERRIDE);
  SDL_SetHint(SDL_HINT_VIDEO_MINIMIZE_ON_FOCUS_LOSS,"0");
  SDL_SetHint(SDL_HINT_RENDER_DIRECT3D_THREADSAFE,"1");
- if(!SDL_Init(SDL_INIT_VIDEO|SDL_INIT_GAMEPAD)){std::cerr<<SDL_GetError()<<'\n';return 1;}
+ if(!SDL_Init(SDL_INIT_VIDEO|SDL_INIT_GAMEPAD)){std::cerr<<pxText(UiKey::InitFailed)<<": "<<SDL_GetError()<<'\n';return 1;}
  int result=0;
- if(test){result=selfTest(argv[2]);}
+ {
+ UiFont font;
+ if(!font.open(data)){std::cerr<<pxText(UiKey::FontFailed)<<": "<<code<<" ("<<font.detail<<")\n";result=2;}
+ else if(localeFixture){result=localeTest(proof);}
+ else if(test){result=selfTest(prefix.c_str());}
  else{
-   App app;if(room&&!app.loadRoom(argv[3],true)){std::cerr<<"Invalid room file; no state changed.\n";result=2;}
-   else if(!app.open(false)){std::cerr<<SDL_GetError()<<'\n';result=1;}
+   App app;if(!room.empty()&&!app.loadRoom(room,true)){std::cerr<<pxText(UiKey::InvalidRoom)<<'\n';result=2;}
+   else if(!app.open(false)){std::cerr<<pxText(UiKey::InitFailed)<<": "<<SDL_GetError()<<'\n';result=1;}
    else{
      Uint64 last=SDL_GetTicksNS();double accumulator=0.;
      while(app.running){
@@ -550,9 +700,11 @@ int main(int argc,char** argv){
        accumulator+=std::min(.05,double(now-last)*1e-9);last=now;
        while(accumulator>=p::step){app.update();accumulator-=p::step;}
        app.paint(app.preview,false);app.paint(app.output,true);
+       if(app.preview.textFailed||app.output.textFailed){std::cerr<<pxText(UiKey::FontFailed)<<'\n';result=2;break;}
        SDL_Delay(8);
      }
    }
  }
+ } // destroy game font before SDL shutdown
  SDL_Quit();return result;
 }

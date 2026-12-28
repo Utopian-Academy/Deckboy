@@ -4557,9 +4557,9 @@
             !selectedCue->matteWipe.path.empty())) {
       int y = inspectorSectionBottomMax_ + kInspectorSectionGap;
       y = drawInspectorMessageRow(y,"LUMINANCE MATTE");
-      y = drawInspectorActionRow(y,selectedCue->matteWipe.path.empty() ? "load image or shader" : "change matte file",
-          QuickAction::MatteLoad,"Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE");
-      y = drawInspectorActionRow(y,"animated built-in",QuickAction::MatteBuiltin,"Use the built-in animated luminance field");
+      y = drawInspectorActionRow(y,selectedCue->matteWipe.path.empty() ? uiCatalogueKey("load image or shader") : uiCatalogueKey("change matte file"),
+          QuickAction::MatteLoad,uiCatalogueKey("Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE"));
+      y = drawInspectorActionRow(y,uiCatalogueKey("animated built-in"),QuickAction::MatteBuiltin,uiCatalogueKey("Use the built-in animated luminance field"));
       y = drawChoiceRow(y,"fit",matteLayoutName(selectedCue->matteWipe.layout),QuickAction::MatteLayout,
             "Stretch, fit with transparent-black bars, or fill with a centred crop");
       y = drawChoiceRow(y,"invert",selectedCue->matteWipe.invert?"on":"off",QuickAction::MatteInvert,"Reveal light pixels first");

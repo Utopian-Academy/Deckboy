@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Matte transition cue controls and local asset preparation. Part of App.
 
+  // The draw helpers localize this literal when they paint it. This marker
+  // also makes variable/ternary labels visible to the catalogue scanner,
+  // without translating a second time (including cypher languages).
+  static constexpr const char* uiCatalogueKey(const char* key) {return key;}
+
   static const char* matteLayoutName(deckboy::matte_wipe::Layout layout) {
     using L=deckboy::matte_wipe::Layout;
     return layout==L::Stretch?"stretch":layout==L::Fill?"fill":"fit";
@@ -34,9 +39,9 @@
       if(cue.matteWipe.path.empty()) {cue.matteAsset.reset();continue;}
       const auto path=cue.matteProjectBinding ? (cue.matteProjectBinding->ok()?cue.matteProjectBinding->path:std::string())
                                               : matteFilePath(cue.matteWipe.path);
-      if(path.empty()) {cue.matteAsset=matteFailure(cue.matteWipe.path,"matte path cannot be resolved");continue;}
+      if(path.empty()) {cue.matteAsset=matteFailure(cue.matteWipe.path,uiCatalogueKey("matte path cannot be resolved"));continue;}
       if(auto it=prepared.find(path);it!=prepared.end()) {cue.matteAsset=it->second;continue;}
-      if(prepared.size()>=kMatteAssetCount) {cue.matteAsset=matteFailure(path,"matte asset count budget exceeded");continue;}
+      if(prepared.size()>=kMatteAssetCount) {cue.matteAsset=matteFailure(path,uiCatalogueKey("matte asset count budget exceeded"));continue;}
       auto a=cue.matteAsset && cue.matteAsset->ok() && cue.matteAsset->path==path
         ? cue.matteAsset : deckboy::matte_wipe::loadAsset(path);
       if(a->ok() && a->bytes>kMatteAssetBudget-bytes) a=matteFailure(path,"matte asset memory budget exceeded");
@@ -88,14 +93,16 @@
     }
     Cue* cue=selectedCueMutable();if(!cue)return true;
     if(action==QuickAction::MatteLoad) {
-      static const std::vector<SDL_DialogFileFilter> filters={{"Luminance matte","png;jpg;jpeg;fs;frag;glsl"},{"All files","*"}};
+      static const std::vector<SDL_DialogFileFilter> filters={{uiCatalogueKey("Luminance matte"),"png;jpg;jpeg;fs;frag;glsl"},{uiCatalogueKey("All files"),"*"}};
       // Selection may change while the dialog is open; don't modify another cue.
       const std::string id=cue->id;
       showOpenFileDialog(filters,false,[this,id](std::vector<std::string> files){
         if(files.empty() || !selectedCuePtr() || selectedCuePtr()->id!=id) return;
         std::string why;
-        if(!selectMatteFile(files.front(),why)) triggerToast("matte: "+why,ToastKind::Warning,kToastReadableMs);
-      });
+        if(!selectMatteFile(files.front(),why))
+          triggerToastTranslated(deckboy::core::i18n::format("matte: {1}",{deckboy::core::i18n::translate(why)}),
+                                 ToastKind::Warning,kToastReadableMs);
+      },true);
       return true;
     }
     pushUndoSnapshot();
@@ -120,7 +127,11 @@
       return;
     }
     if(sub=="LOAD" && parts.size()>=3) {
-      std::string why;if(!selectMatteFile(joinParts(parts,2),why)) failRemoteCommand("matte: "+why);
+      std::string why;if(!selectMatteFile(joinParts(parts,2),why)) {
+        remoteCommandError_="matte: "+why; // machine response stays canonical English
+        triggerToastTranslated(deckboy::core::i18n::format("matte: {1}",{deckboy::core::i18n::translate(why)}),
+                               ToastKind::Warning,kToastReadableMs);
+      }
       else remoteCommandDetail_="matte prepared";
       return;
     }

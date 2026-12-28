@@ -7112,3 +7112,88 @@ matte layout: FIT, FILL or STRETCH	Maskin asettelu: FIT, FILL tai STRETCH
 matte: select an incoming cue first	Maski: valitse ensin saapuva cue
 select an incoming cue first	Valitse ensin saapuva cue
 unknown MATTE command	Tuntematon MATTE-komento
+The Shifting Realms	Muuttuvat valtakunnat
+private preview	Yksityinen esikatselu
+isolated projection preview (F9 closes)	Erillinen projektion esikatselu (F9 sulkee)
+Separate preview unavailable	Erillinen esikatselu ei ole käytettävissä
+Move the game projection window onto a separate display before fullscreen.	Siirrä pelin projektioikkuna erilliselle näytölle ennen koko näytön tilaa.
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	KALIBROINTI: vedä 4 kulmaa | F2 identiteetti | C poistu | F5 tallenna huone
+Invalid / folded corner pin rejected	Virheellinen tai taittunut kulmakorjaus hylättiin
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	KARTTA: vasen napsautus monikulmio / Enter lukitse / oikealla vedä kärkeä / Backspace poista
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	SIGNAALIKISA: ensin 3 signaalia / A,D,W ja nuolet / ristiohjain tai sauva + South
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab kartta | C kalibroi | F9 ulostulo | F10 koko näyttö | P tauko | R nollaa
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 oletusasettelu | Esc peru luonnos | kuperat esteet: enint. 12 pistettä
+Invalid geometry or room file action rejected.	Virheellinen geometria tai huonetiedoston toiminto hylättiin.
+Room saved / loaded	Huone tallennettu / ladattu
+F5 save room | F6 reload room	F5 tallenna huone | F6 lataa huone uudelleen
+Use --room FILE.pixroom to enable explicit map saving.	Käytä --room FILE.pixroom ottaaksesi kartan erillisen tallennuksen käyttöön.
+DRAW - R RESET	TASAPELI – R NOLLAA
+TEAL WINS - R RESET	TURKOOSI VOITTAA – R NOLLAA
+AMBER WINS - R RESET	MERIPIHKANVÄRINEN VOITTAA – R NOLLAA
+Close every Deckboy instance (including legacy/default builds), then run:	Sulje kaikki Deckboy-esiintymät (myös vanhat/oletusversiot) ja suorita sitten:
+Test only:	Vain testi:
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	Pixellandia ei voi käynnistyä, kun Deckboy omistaa istunnon tai istuntolukko ei ole käytettävissä
+Invalid room file; no state changed.	Virheellinen huonetiedosto; tilaa ei muutettu.
+Unable to load interface language	Käyttöliittymän kieltä ei voitu ladata
+Unable to load interface font	Käyttöliittymän fonttia ei voitu ladata
+Unable to initialize Pixellandia	Pixellandiaa ei voitu alustaa
+Invalid command line.	Virheellinen komentorivi.
+cannot locate per-user LocalAppData	Käyttäjäkohtaista LocalAppDataa ei löydy
+session gate already owned	Istuntolukko on jo varattu
+cannot open session gate	Istuntolukkoa ei voi avata
+session gate is not a plain file	Istuntolukko ei ole tavallinen tiedosto
+session gate lock refused	Istuntolukitus evättiin
+session gate not a regular file owned by this user	Istuntolukko ei ole tämän käyttäjän omistama tavallinen tiedosto
+load image or shader	Lataa kuva tai varjostin
+change matte file	Vaihda maskitiedosto
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	Valitse paikallinen PNG/JPEG tai ISF-varjostin; maski valmistellaan ennen TAKE-toimintoa
+animated built-in	Animoitu sisäänrakennettu kenttä
+Use the built-in animated luminance field	Käytä sisäänrakennettua animoitua luminanssikenttää
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	Cue {1}: luminanssimaski tarvitsee reaaliaikaisen GPU-ulostulon; offline-renderöintiä ei tueta
+Not yet: {1}	Ei vielä mahdollista: {1}
+render: {1}	Renderöinti: {1}
+matte: {1}	Maski: {1}
+bundle: {1}	Paketti: {1}
+asset belongs to another project or has a stale URI binding	Resurssi kuuluu toiseen projektiin tai sen URI-sidonta on vanhentunut
+asset changed while reading	Resurssi muuttui lukemisen aikana
+asset could not be read	Resurssia ei voitu lukea
+asset destination collision	Resurssin kohdepolku on ristiriidassa
+asset folder unavailable	Resurssikansio ei ole käytettävissä
+asset is not a regular file	Resurssi ei ole tavallinen tiedosto
+asset path cannot be made absolute	Resurssin polkua ei voi muuttaa absoluuttiseksi
+bundle asset stage already used	Paketin resurssien valmistelu on jo käytetty
+bundle destination folder is unavailable	Paketin kohdekansio ei ole käytettävissä
+bundle destination has too many sibling entries	Paketin kohteessa on liian monta rinnakkaista merkintää
+bundle destination is the live show	Paketin kohde on käynnissä oleva show
+cannot inspect bundle destination folder	Paketin kohdekansiota ei voida tarkastaa
+cannot read staged shader	Valmisteltua varjostinta ei voi lukea
+could not create asset folder	Resurssikansiota ei voitu luoda
+could not create staged asset	Valmisteltua resurssia ei voitu luoda
+could not reserve asset group	Resurssiryhmää ei voitu varata
+could not reserve bundle asset directory	Paketin resurssihakemistoa ei voitu varata
+could not stage shader/matte bundle assets	Varjostin-/maskipaketin resursseja ei voitu valmistella
+live matte asset budget exceeded (including undo and held TAKEs)	Aktiivisten maskiresurssien budjetti ylitetty (ml. kumoaminen ja pidetyt TAKEt)
+matte asset count budget exceeded	Maskiresurssien lukumääräraja ylitetty
+matte file could not be prepared	Maskitiedostoa ei voitu valmistella
+matte file is missing	Maskitiedosto puuttuu
+matte filename is not portable	Maskitiedoston nimi ei ole siirrettävä
+matte is not prepared for this source; reload before bundling	Maskia ei ole valmisteltu tälle lähteelle; lataa uudelleen ennen pakkaamista
+matte must be PNG/JPEG or an ISF shader	Maskin on oltava PNG/JPEG tai ISF-varjostin
+matte path cannot be resolved	Maskin polkua ei voi ratkaista
+matte shader cannot use audioFFT yet	Maskivarjostin ei vielä voi käyttää audioFFT:tä
+matte shader exceeds 32 MiB asset budget	Maskivarjostin ylittää 32 MiB:n resurssibudjetin
+no unused bundle asset directory	Ei käyttämätöntä paketin resurssihakemistoa
+prepared matte differs from disk; reload before bundling	Valmisteltu maski poikkeaa levyllä olevasta; lataa uudelleen ennen pakkaamista
+shader bundle decoded asset budget exceeded	Varjostinpaketin purettujen resurssien budjetti ylitetty
+shader or matte asset path cannot be resolved	Varjostin- tai maskiresurssin polkua ei voi ratkaista
+shader unavailable	Varjostin ei ole käytettävissä
+shader/matte bundle asset count budget exceeded	Varjostin-/maskipaketin resurssien lukumääräraja ylitetty
+shader/matte bundle byte budget exceeded or file unreadable	Varjostin-/maskipaketin tavubudjetti ylitetty tai tiedostoa ei voi lukea
+staged asset URI is not portable	Valmistellun resurssin URI ei ole siirrettävä
+staged asset failed destination binding	Valmistellun resurssin sidonta kohteeseen epäonnistui
+staged asset write failed	Valmistellun resurssin kirjoittaminen epäonnistui
+staged shader changed while reading	Valmisteltu varjostin muuttui lukemisen aikana
+staged shader could not compile	Valmisteltua varjostinta ei voitu kääntää
+staged shader imports changed	Valmistellun varjostimen tuonnit muuttuivat
+staged shader source exceeds limit	Valmistellun varjostimen lähdekoodi ylittää rajan
+staged shader/import manifest differs	Valmistellun varjostimen ja tuontien luettelo poikkeaa alkuperäisestä

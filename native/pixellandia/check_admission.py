@@ -47,7 +47,7 @@ def main():
             db.commands("OUTPUT ON", "SELECT 2", "TAKE")
             before = db.saved()
             assert "DECK 1 " in db.send("STATUS")
-            result = subprocess.run([str(game), "--self-test", str(prefix)],
+            result = subprocess.run([str(game), "--self-test", str(prefix), "--data-dir", str(ROOT / "data")],
                 env=game_env, capture_output=True, text=True, timeout=15)
             assert result.returncode==2, result.stderr
             assert not list(root.glob("blocked-game*")), "game began despite Desk ownership"
@@ -56,7 +56,7 @@ def main():
         # After the Desk has closed, genuine game/calibration self-test runs,
         # writing only its own explicitly supplied temporary fixture paths.
         before = files_at(root/"show")
-        result = subprocess.run([str(game), "--self-test", str(root/"game")],
+        result = subprocess.run([str(game), "--self-test", str(root/"game"), "--data-dir", str(ROOT / "data")],
             env=game_env, capture_output=True, text=True, timeout=30)
         assert result.returncode==0, result.stderr
         assert before==files_at(root/"show"), "game changed a show/asset"

@@ -2083,6 +2083,17 @@
   struct SdlDialogRequest {
     App* app = nullptr;
     std::function<void(std::vector<std::string>)> onResult;
+    std::vector<std::string> filterLabels;
+    std::vector<SDL_DialogFileFilter> localizedFilters;
+    SdlDialogRequest(App* owner,std::function<void(std::vector<std::string>)> cb)
+      : app(owner),onResult(std::move(cb)) {}
+    void localize(const std::vector<SDL_DialogFileFilter>& filters) {
+      filterLabels.reserve(filters.size());
+      localizedFilters.reserve(filters.size());
+      for (const auto& f:filters) filterLabels.push_back(deckboy::core::i18n::translate(f.name ? f.name : ""));
+      for (std::size_t i=0;i<filters.size();++i)
+        localizedFilters.push_back({filterLabels[i].c_str(),filters[i].pattern});
+    }
   };
 
   static void sdlDialogTrampoline(void* userdata, const char* const* filelist, int /*filter*/) {
@@ -2130,15 +2141,18 @@
   // open; the result callback may land on another thread, which is why
   // sdlDialogOpen_ is atomic and results are marshalled through a locked queue.
   void showOpenFileDialog(const std::vector<SDL_DialogFileFilter>& filters, bool allowMany,
-                          std::function<void(std::vector<std::string>)> onResult) {
+                          std::function<void(std::vector<std::string>)> onResult,
+                          bool localizeNames = false) {
     if (sdlDialogOpen_.load(std::memory_order_acquire)) {
       return;  // one native dialog at a time; a second click is a no-op
     }
     sdlDialogOpen_.store(true, std::memory_order_release);
     auto* req = new SdlDialogRequest{this, std::move(onResult)};
+    if (localizeNames) req->localize(filters);
+    const auto& shownFilters=localizeNames ? req->localizedFilters : filters;
     SDL_ShowOpenFileDialog(&App::sdlDialogTrampoline, req, controlWindow_,
-                           filters.empty() ? nullptr : filters.data(),
-                           static_cast<int>(filters.size()), nullptr, allowMany);
+                           shownFilters.empty() ? nullptr : shownFilters.data(),
+                           static_cast<int>(shownFilters.size()), nullptr, allowMany);
   }
 
   void showSaveFileDialog(const std::vector<SDL_DialogFileFilter>& filters,

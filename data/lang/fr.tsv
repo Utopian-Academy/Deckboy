@@ -7031,3 +7031,88 @@ matte layout: FIT, FILL or STRETCH	disposition du cache : FIT, FILL ou STRETCH
 matte: select an incoming cue first	cache : sélectionnez d’abord un cue entrant
 select an incoming cue first	sélectionnez d’abord un cue entrant
 unknown MATTE command	commande MATTE inconnue
+The Shifting Realms	Les Royaumes changeants
+private preview	aperçu privé
+isolated projection preview (F9 closes)	aperçu de projection isolé (F9 ferme)
+Separate preview unavailable	Aperçu séparé indisponible
+Move the game projection window onto a separate display before fullscreen.	Déplacez la fenêtre de projection du jeu vers un autre écran avant le plein écran.
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	CALIBRATION : glisser les 4 coins | F2 identité | C quitter | F5 enregistrer la salle
+Invalid / folded corner pin rejected	Coin de calibration invalide ou replié refusé
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	CARTE : clic gauche polygone / Enter valider / glisser un sommet au clic droit / Backspace supprimer
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	MATCH DE SIGNAUX : 3 signaux pour gagner / A,D,W et flèches / croix ou stick + bouton South de la manette
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab carte | C calibrer | F9 sortie | F10 plein écran | P pause | R réinitialiser
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 disposition par défaut | Esc annuler le tracé | obstacles convexes : 12 points max.
+Invalid geometry or room file action rejected.	Géométrie invalide ou action sur le fichier de salle refusée.
+Room saved / loaded	Salle enregistrée / chargée
+F5 save room | F6 reload room	F5 enregistrer la salle | F6 recharger la salle
+Use --room FILE.pixroom to enable explicit map saving.	Utilisez --room FILE.pixroom pour activer l’enregistrement explicite de la carte.
+DRAW - R RESET	ÉGALITÉ - R RÉINITIALISER
+TEAL WINS - R RESET	TURQUOISE GAGNE - R RÉINITIALISER
+AMBER WINS - R RESET	AMBRE GAGNE - R RÉINITIALISER
+Close every Deckboy instance (including legacy/default builds), then run:	Fermez toutes les instances de Deckboy (y compris anciennes et par défaut), puis lancez :
+Test only:	Test uniquement :
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	Pixellandia ne peut pas démarrer tant que Deckboy détient la session, ou le verrou de session est indisponible
+Invalid room file; no state changed.	Fichier de salle invalide ; aucun état modifié.
+Unable to load interface language	Impossible de charger la langue de l’interface
+Unable to load interface font	Impossible de charger la police de l’interface
+Unable to initialize Pixellandia	Impossible d’initialiser Pixellandia
+Invalid command line.	Ligne de commande invalide.
+cannot locate per-user LocalAppData	impossible de localiser LocalAppData de l’utilisateur
+session gate already owned	verrou de session déjà détenu
+cannot open session gate	impossible d’ouvrir le verrou de session
+session gate is not a plain file	le verrou de session n’est pas un fichier ordinaire
+session gate lock refused	verrouillage de session refusé
+session gate not a regular file owned by this user	le verrou de session n’est pas un fichier régulier appartenant à cet utilisateur
+load image or shader	charger une image ou un shader
+change matte file	changer le fichier de cache
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	Sélectionnez un fichier PNG/JPEG ou un shader ISF local ; le cache est préparé avant TAKE
+animated built-in	animation intégrée
+Use the built-in animated luminance field	Utiliser le champ de luminance animé intégré
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	Cue {1} : le cache de luminance exige une sortie GPU en direct ; le rendu hors ligne n’est pas pris en charge
+Not yet: {1}	Pas encore : {1}
+render: {1}	rendu : {1}
+matte: {1}	cache : {1}
+bundle: {1}	paquet : {1}
+asset belongs to another project or has a stale URI binding	la ressource appartient à un autre projet ou son association URI est obsolète
+asset changed while reading	la ressource a changé pendant la lecture
+asset could not be read	impossible de lire la ressource
+asset destination collision	conflit de destination de ressource
+asset folder unavailable	dossier de ressources indisponible
+asset is not a regular file	la ressource n’est pas un fichier régulier
+asset path cannot be made absolute	impossible de rendre absolu le chemin de la ressource
+bundle asset stage already used	l’étape de préparation des ressources du paquet a déjà été utilisée
+bundle destination folder is unavailable	dossier de destination du paquet indisponible
+bundle destination has too many sibling entries	la destination du paquet comporte trop d’entrées au même niveau
+bundle destination is the live show	la destination du paquet est le show en direct
+cannot inspect bundle destination folder	impossible d’examiner le dossier de destination du paquet
+cannot read staged shader	impossible de lire le shader préparé
+could not create asset folder	impossible de créer le dossier de ressources
+could not create staged asset	impossible de créer la ressource préparée
+could not reserve asset group	impossible de réserver le groupe de ressources
+could not reserve bundle asset directory	impossible de réserver le dossier de ressources du paquet
+could not stage shader/matte bundle assets	impossible de préparer les ressources de shader/cache du paquet
+live matte asset budget exceeded (including undo and held TAKEs)	budget des ressources de cache en direct dépassé (y compris annulations et TAKE maintenus)
+matte asset count budget exceeded	nombre maximal de ressources de cache dépassé
+matte file could not be prepared	impossible de préparer le fichier de cache
+matte file is missing	fichier de cache manquant
+matte filename is not portable	nom de fichier de cache non portable
+matte is not prepared for this source; reload before bundling	le cache n’est pas préparé pour cette source ; rechargez avant la création du paquet
+matte must be PNG/JPEG or an ISF shader	le cache doit être un PNG/JPEG ou un shader ISF
+matte path cannot be resolved	impossible de résoudre le chemin du cache
+matte shader cannot use audioFFT yet	le shader du cache ne peut pas encore utiliser audioFFT
+matte shader exceeds 32 MiB asset budget	le shader du cache dépasse le budget de ressources de 32 MiB
+no unused bundle asset directory	aucun dossier de ressources du paquet inutilisé
+prepared matte differs from disk; reload before bundling	le cache préparé diffère de celui sur disque ; rechargez avant la création du paquet
+shader bundle decoded asset budget exceeded	budget des ressources décodées du paquet de shaders dépassé
+shader or matte asset path cannot be resolved	impossible de résoudre le chemin de la ressource de shader ou de cache
+shader unavailable	shader indisponible
+shader/matte bundle asset count budget exceeded	nombre maximal de ressources du paquet de shaders/caches dépassé
+shader/matte bundle byte budget exceeded or file unreadable	budget en octets du paquet de shaders/caches dépassé ou fichier illisible
+staged asset URI is not portable	l’URI de la ressource préparée n’est pas portable
+staged asset failed destination binding	échec de l’association à la destination de la ressource préparée
+staged asset write failed	échec de l’écriture de la ressource préparée
+staged shader changed while reading	le shader préparé a changé pendant la lecture
+staged shader could not compile	impossible de compiler le shader préparé
+staged shader imports changed	les imports du shader préparé ont changé
+staged shader source exceeds limit	la source du shader préparé dépasse la limite
+staged shader/import manifest differs	le manifeste du shader préparé ou de ses imports diffère

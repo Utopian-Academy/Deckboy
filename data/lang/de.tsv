@@ -7058,3 +7058,88 @@ matte layout: FIT, FILL or STRETCH	Maskenlayout: FIT, FILL oder STRETCH
 matte: select an incoming cue first	Maske: zuerst den eingehenden Cue auswählen
 select an incoming cue first	Zuerst den eingehenden Cue auswählen
 unknown MATTE command	Unbekannter MATTE-Befehl
+The Shifting Realms	Die wandelnden Reiche
+private preview	Private Vorschau
+isolated projection preview (F9 closes)	Isolierte Projektionsvorschau (F9 schließt)
+Separate preview unavailable	Separate Vorschau nicht verfügbar
+Move the game projection window onto a separate display before fullscreen.	Verschiebe das Projektionsfenster des Spiels vor dem Vollbild auf eine separate Anzeige.
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	KALIBRIERUNG: 4 Ecken ziehen | F2 Identität | C beenden | F5 Raum speichern
+Invalid / folded corner pin rejected	Ungültige oder gefaltete Eckverzerrung abgelehnt
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	KARTE: Polygon per Linksklick / Enter festlegen / Eckpunkt mit rechter Taste ziehen / Backspace entfernen
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	SIGNALDUELL: zuerst 3 Signale / A,D,W und Pfeiltasten / Steuerkreuz oder Stick + South
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab Karte | C kalibrieren | F9 Ausgabe | F10 Vollbild | P Pause | R zurücksetzen
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 Standardlayout | Esc Entwurf verwerfen | konvexe Hindernisse: max. 12 Punkte
+Invalid geometry or room file action rejected.	Ungültige Geometrie oder Raumdatei-Aktion abgelehnt.
+Room saved / loaded	Raum gespeichert / geladen
+F5 save room | F6 reload room	F5 Raum speichern | F6 Raum neu laden
+Use --room FILE.pixroom to enable explicit map saving.	--room FILE.pixroom verwenden, um ausdrückliches Kartenspeichern zuzulassen.
+DRAW - R RESET	UNENTSCHIEDEN – R ZURÜCKSETZEN
+TEAL WINS - R RESET	TÜRKIS GEWINNT – R ZURÜCKSETZEN
+AMBER WINS - R RESET	BERNSTEIN GEWINNT – R ZURÜCKSETZEN
+Close every Deckboy instance (including legacy/default builds), then run:	Alle Deckboy-Instanzen (auch ältere/Standard-Builds) schließen, dann ausführen:
+Test only:	Nur Test:
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	Pixellandia kann nicht starten, solange Deckboy die Sitzung besitzt oder deren Sperre nicht verfügbar ist
+Invalid room file; no state changed.	Ungültige Raumdatei; Zustand unverändert.
+Unable to load interface language	Oberflächensprache konnte nicht geladen werden
+Unable to load interface font	Oberflächenschrift konnte nicht geladen werden
+Unable to initialize Pixellandia	Pixellandia konnte nicht initialisiert werden
+Invalid command line.	Ungültige Befehlszeile.
+cannot locate per-user LocalAppData	Benutzerspezifisches LocalAppData nicht gefunden
+session gate already owned	Sitzungssperre bereits belegt
+cannot open session gate	Sitzungssperre kann nicht geöffnet werden
+session gate is not a plain file	Sitzungssperre ist keine gewöhnliche Datei
+session gate lock refused	Sitzungssperre verweigert
+session gate not a regular file owned by this user	Sitzungssperre ist keine reguläre Datei dieses Benutzers
+load image or shader	Bild oder Shader laden
+change matte file	Maskendatei ändern
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	Lokales PNG/JPEG oder ISF-Shader wählen; die Maske wird vor TAKE vorbereitet
+animated built-in	Animiertes integriertes Muster
+Use the built-in animated luminance field	Integriertes animiertes Luminanzfeld verwenden
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	Cue {1}: Die Luminanzmaske benötigt die Live-GPU-Ausgabe; Offline-Rendering wird nicht unterstützt
+Not yet: {1}	Noch nicht möglich: {1}
+render: {1}	Rendern: {1}
+matte: {1}	Maske: {1}
+bundle: {1}	Paket: {1}
+asset belongs to another project or has a stale URI binding	Ressource gehört zu einem anderen Projekt oder hat eine veraltete URI-Bindung
+asset changed while reading	Ressource hat sich beim Lesen geändert
+asset could not be read	Ressource konnte nicht gelesen werden
+asset destination collision	Kollision am Ziel der Ressource
+asset folder unavailable	Ressourcenordner nicht verfügbar
+asset is not a regular file	Ressource ist keine reguläre Datei
+asset path cannot be made absolute	Ressourcenpfad kann nicht absolut aufgelöst werden
+bundle asset stage already used	Paket-Ressourcenstufe bereits verwendet
+bundle destination folder is unavailable	Paket-Zielordner nicht verfügbar
+bundle destination has too many sibling entries	Paket-Zielordner enthält zu viele benachbarte Einträge
+bundle destination is the live show	Paketziel ist die laufende Show
+cannot inspect bundle destination folder	Paket-Zielordner kann nicht geprüft werden
+cannot read staged shader	Vorbereiteten Shader kann man nicht lesen
+could not create asset folder	Ressourcenordner konnte nicht erstellt werden
+could not create staged asset	Vorbereitete Ressource konnte nicht erstellt werden
+could not reserve asset group	Ressourcengruppe konnte nicht reserviert werden
+could not reserve bundle asset directory	Paket-Ressourcenverzeichnis konnte nicht reserviert werden
+could not stage shader/matte bundle assets	Shader-/Maskenressourcen konnten nicht für das Paket vorbereitet werden
+live matte asset budget exceeded (including undo and held TAKEs)	Budget für aktive Maskenressourcen überschritten (inklusive Rückgängig und gehaltener TAKEs)
+matte asset count budget exceeded	Anzahlbudget für Maskenressourcen überschritten
+matte file could not be prepared	Maskendatei konnte nicht vorbereitet werden
+matte file is missing	Maskendatei fehlt
+matte filename is not portable	Maskendateiname ist nicht portabel
+matte is not prepared for this source; reload before bundling	Maske ist für diese Quelle nicht vorbereitet; vor dem Verpacken neu laden
+matte must be PNG/JPEG or an ISF shader	Maske muss PNG/JPEG oder ein ISF-Shader sein
+matte path cannot be resolved	Maskenpfad kann nicht aufgelöst werden
+matte shader cannot use audioFFT yet	Masken-Shader kann audioFFT noch nicht nutzen
+matte shader exceeds 32 MiB asset budget	Masken-Shader überschreitet Ressourcenbudget von 32 MiB
+no unused bundle asset directory	Kein unbenutztes Paket-Ressourcenverzeichnis
+prepared matte differs from disk; reload before bundling	Vorbereitete Maske weicht vom Datenträger ab; vor dem Verpacken neu laden
+shader bundle decoded asset budget exceeded	Budget für dekodierte Shader-Paketressourcen überschritten
+shader or matte asset path cannot be resolved	Shader- oder Maskenressourcenpfad kann nicht aufgelöst werden
+shader unavailable	Shader nicht verfügbar
+shader/matte bundle asset count budget exceeded	Anzahlbudget für Shader-/Masken-Paketressourcen überschritten
+shader/matte bundle byte budget exceeded or file unreadable	Bytebudget des Shader-/Maskenpakets überschritten oder Datei unlesbar
+staged asset URI is not portable	URI der vorbereiteten Ressource ist nicht portabel
+staged asset failed destination binding	Vorbereitete Ressource konnte nicht ans Ziel gebunden werden
+staged asset write failed	Schreiben der vorbereiteten Ressource fehlgeschlagen
+staged shader changed while reading	Vorbereiteter Shader hat sich beim Lesen geändert
+staged shader could not compile	Vorbereiteter Shader konnte nicht kompiliert werden
+staged shader imports changed	Importe des vorbereiteten Shaders haben sich geändert
+staged shader source exceeds limit	Quelltext des vorbereiteten Shaders überschreitet das Limit
+staged shader/import manifest differs	Manifest des vorbereiteten Shaders bzw. seiner Importe weicht ab

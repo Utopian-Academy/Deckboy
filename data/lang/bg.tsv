@@ -7113,3 +7113,88 @@ matte layout: FIT, FILL or STRETCH	Оформление на маската: FIT
 matte: select an incoming cue first	Маска: първо избери входящ сигнал
 select an incoming cue first	Първо избери входящ сигнал
 unknown MATTE command	Неизвестна команда MATTE
+The Shifting Realms	Променливите царства
+private preview	Частен преглед
+isolated projection preview (F9 closes)	Изолиран преглед на проекцията (F9 затваря)
+Separate preview unavailable	Отделният преглед не е наличен
+Move the game projection window onto a separate display before fullscreen.	Премести прозореца за проекция на играта на отделен дисплей, преди да преминеш на цял екран.
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	КАЛИБРИРАНЕ: плъзни 4 ъгъла | F2 без деформация | C изход | F5 запази стаята
+Invalid / folded corner pin rejected	Невалидна или прегъната геометрия на ъглите е отхвърлена
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	КАРТА: ляв клик за многоъгълник / Enter заключва / плъзгане на връх с десен бутон / Backspace премахва
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	МАЧ ЗА СИГНАЛИ: първи 3 сигнала / A,D,W и стрелките / контролер с кръстачка или стик + долен бутон (South)
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab карта | C калибриране | F9 изход | F10 цял екран | P пауза | R нулиране
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 оформление по подразбиране | Esc отмени черновата | изпъкнали препятствия: макс. 12 точки
+Invalid geometry or room file action rejected.	Невалидна геометрия или операция с файла на стаята е отхвърлена.
+Room saved / loaded	Стаята е запазена / заредена
+F5 save room | F6 reload room	F5 запази стаята | F6 презареди стаята
+Use --room FILE.pixroom to enable explicit map saving.	Използвай --room FILE.pixroom, за да активираш изрично запазване на картата.
+DRAW - R RESET	РАВЕНСТВО - R НУЛИРАНЕ
+TEAL WINS - R RESET	ТЮРКОАЗЕНИТЕ ПЕЧЕЛЯТ - R НУЛИРАНЕ
+AMBER WINS - R RESET	КЕХЛИБАРЕНИТЕ ПЕЧЕЛЯТ - R НУЛИРАНЕ
+Close every Deckboy instance (including legacy/default builds), then run:	Затвори всички екземпляри на Deckboy (включително стари/стандартни версии), след което изпълни:
+Test only:	Само за тест:
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	Pixellandia не може да стартира, докато Deckboy държи сесията или заключването ѝ не е достъпно
+Invalid room file; no state changed.	Невалиден файл на стаята; състоянието не е променено.
+Unable to load interface language	Езикът на интерфейса не може да бъде зареден
+Unable to load interface font	Шрифтът на интерфейса не може да бъде зареден
+Unable to initialize Pixellandia	Pixellandia не може да бъде инициализирана
+Invalid command line.	Невалиден команден ред.
+cannot locate per-user LocalAppData	Не може да бъде намерена потребителската папка LocalAppData
+session gate already owned	Заключването на сесията вече е заето
+cannot open session gate	Заключването на сесията не може да бъде отворено
+session gate is not a plain file	Заключването на сесията не е обикновен файл
+session gate lock refused	Заключването на сесията е отказано
+session gate not a regular file owned by this user	Заключването на сесията не е обикновен файл, собственост на този потребител
+load image or shader	зареди изображение или шейдър
+change matte file	смени файла на маската
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	Избери локален PNG/JPEG или ISF шейдър; маската се подготвя преди TAKE
+animated built-in	вградена анимация
+Use the built-in animated luminance field	Използвай вграденото анимирано поле на яркостта
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	Сигнал {1}: маската по яркост изисква жив GPU изход; офлайн рендерирането не се поддържа
+Not yet: {1}	Още не: {1}
+render: {1}	рендериране: {1}
+matte: {1}	маска: {1}
+bundle: {1}	пакет: {1}
+asset belongs to another project or has a stale URI binding	Ресурсът принадлежи на друг проект или има остаряла връзка с URI
+asset changed while reading	Ресурсът се промени по време на четене
+asset could not be read	Ресурсът не може да бъде прочетен
+asset destination collision	Конфликт в местоназначението на ресурса
+asset folder unavailable	Папката на ресурса не е достъпна
+asset is not a regular file	Ресурсът не е обикновен файл
+asset path cannot be made absolute	Пътят на ресурса не може да бъде преобразуван в абсолютен
+bundle asset stage already used	Подготвителната област за ресурсите на пакета вече е използвана
+bundle destination folder is unavailable	Целевата папка на пакета не е достъпна
+bundle destination has too many sibling entries	Целевата папка на пакета има твърде много съседни записи
+bundle destination is the live show	Целевото местоположение на пакета е активното шоу
+cannot inspect bundle destination folder	Целевата папка на пакета не може да бъде проверена
+cannot read staged shader	Подготвеният шейдър не може да бъде прочетен
+could not create asset folder	Папката на ресурса не може да бъде създадена
+could not create staged asset	Подготвеният ресурс не може да бъде създаден
+could not reserve asset group	Групата ресурси не може да бъде резервирана
+could not reserve bundle asset directory	Директорията за ресурсите на пакета не може да бъде резервирана
+could not stage shader/matte bundle assets	Ресурсите на шейдъра/маската не могат да бъдат подготвени за пакетиране
+live matte asset budget exceeded (including undo and held TAKEs)	Надхвърлен е лимитът за активни ресурси на маската (включително отмяна и задържани TAKE)
+matte asset count budget exceeded	Надхвърлен е лимитът за броя ресурси на маската
+matte file could not be prepared	Файлът на маската не може да бъде подготвен
+matte file is missing	Файлът на маската липсва
+matte filename is not portable	Името на файла на маската не е преносимо
+matte is not prepared for this source; reload before bundling	Маската не е подготвена за този източник; презареди преди пакетиране
+matte must be PNG/JPEG or an ISF shader	Маската трябва да бъде PNG/JPEG или ISF шейдър
+matte path cannot be resolved	Пътят до маската не може да бъде определен
+matte shader cannot use audioFFT yet	Шейдърът на маската все още не може да използва audioFFT
+matte shader exceeds 32 MiB asset budget	Шейдърът на маската надхвърля лимита от 32 MiB за ресурси
+no unused bundle asset directory	Няма неизползвана директория за ресурсите на пакета
+prepared matte differs from disk; reload before bundling	Подготвената маска се различава от файла на диска; презареди преди пакетиране
+shader bundle decoded asset budget exceeded	Надхвърлен е лимитът за декодирани ресурси в пакета на шейдъра
+shader or matte asset path cannot be resolved	Пътят до ресурса на шейдъра или маската не може да бъде определен
+shader unavailable	Шейдърът не е наличен
+shader/matte bundle asset count budget exceeded	Надхвърлен е лимитът за броя ресурси в пакета на шейдъра/маската
+shader/matte bundle byte budget exceeded or file unreadable	Надхвърлен е лимитът в байтове на пакета на шейдъра/маската или файлът не може да бъде прочетен
+staged asset URI is not portable	URI на подготвения ресурс не е преносим
+staged asset failed destination binding	Подготвеният ресурс не може да бъде свързан с местоназначението
+staged asset write failed	Записът на подготвения ресурс е неуспешен
+staged shader changed while reading	Подготвеният шейдър се промени по време на четене
+staged shader could not compile	Подготвеният шейдър не можа да бъде компилиран
+staged shader imports changed	Импортираните файлове на подготвения шейдър са променени
+staged shader source exceeds limit	Изходният код на подготвения шейдър надхвърля лимита
+staged shader/import manifest differs	Манифестът на подготвения шейдър/импортите се различава

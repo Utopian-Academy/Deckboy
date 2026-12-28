@@ -7105,3 +7105,88 @@ matte layout: FIT, FILL or STRETCH	Maske yerleşimi: FIT, FILL veya STRETCH
 matte: select an incoming cue first	Maske: önce gelen işareti seçin
 select an incoming cue first	Önce gelen işareti seçin
 unknown MATTE command	Bilinmeyen MATTE komutu
+The Shifting Realms	Değişen Diyarlar
+private preview	özel önizleme
+isolated projection preview (F9 closes)	yalıtılmış projeksiyon önizlemesi (F9 kapatır)
+Separate preview unavailable	Ayrı önizleme kullanılamıyor
+Move the game projection window onto a separate display before fullscreen.	Tam ekrana geçmeden önce oyunun projeksiyon penceresini ayrı bir ekrana taşıyın.
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	KALİBRASYON: 4 köşeyi sürükle | F2 özgün biçim | C çıkış | F5 odayı kaydet
+Invalid / folded corner pin rejected	Geçersiz veya katlanmış köşe geometrisi reddedildi
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	HARİTA: çokgen için sol tık / Enter kilitle / köşeyi sağ tuşla sürükle / Backspace kaldır
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	SİNYAL MAÇI: ilk 3 sinyal / A,D,W ve oklar / oyun kumandası yön tuşu veya çubuk + alt düğme (South)
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab harita | C kalibre et | F9 çıkış | F10 tam ekran | P duraklat | R sıfırla
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 varsayılan yerleşim | Esc taslağı iptal et | dışbükey engeller: en çok 12 nokta
+Invalid geometry or room file action rejected.	Geçersiz geometri veya oda dosyası işlemi reddedildi.
+Room saved / loaded	Oda kaydedildi / yüklendi
+F5 save room | F6 reload room	F5 odayı kaydet | F6 odayı yeniden yükle
+Use --room FILE.pixroom to enable explicit map saving.	Haritayı açıkça kaydetmeyi etkinleştirmek için --room FILE.pixroom kullanın.
+DRAW - R RESET	BERABERLİK - R SIFIRLA
+TEAL WINS - R RESET	TURKUAZ KAZANDI - R SIFIRLA
+AMBER WINS - R RESET	KEHRİBAR KAZANDI - R SIFIRLA
+Close every Deckboy instance (including legacy/default builds), then run:	Tüm Deckboy örneklerini (eski/varsayılan derlemeler dahil) kapatın, ardından çalıştırın:
+Test only:	Yalnızca test:
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	Deckboy oturumun sahibiyken veya oturum kilidi kullanılamıyorken Pixellandia başlatılamaz
+Invalid room file; no state changed.	Geçersiz oda dosyası; durum değişmedi.
+Unable to load interface language	Arayüz dili yüklenemedi
+Unable to load interface font	Arayüz yazı tipi yüklenemedi
+Unable to initialize Pixellandia	Pixellandia başlatılamadı
+Invalid command line.	Geçersiz komut satırı.
+cannot locate per-user LocalAppData	Kullanıcıya ait LocalAppData bulunamadı
+session gate already owned	Oturum kilidi zaten alındı
+cannot open session gate	Oturum kilidi açılamadı
+session gate is not a plain file	Oturum kilidi normal bir dosya değil
+session gate lock refused	Oturum kilitleme isteği reddedildi
+session gate not a regular file owned by this user	Oturum kilidi bu kullanıcıya ait normal bir dosya değil
+load image or shader	görüntü veya gölgelendirici yükle
+change matte file	maske dosyasını değiştir
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	Yerel PNG/JPEG veya ISF gölgelendirici seçin; maske TAKE öncesinde hazırlanır
+animated built-in	yerleşik animasyon
+Use the built-in animated luminance field	Yerleşik animasyonlu parlaklık alanını kullan
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	İşaret {1}: parlaklık maskesi canlı GPU çıkışı gerektirir; çevrimdışı işleme desteklenmez
+Not yet: {1}	Henüz değil: {1}
+render: {1}	işleme: {1}
+matte: {1}	maske: {1}
+bundle: {1}	paket: {1}
+asset belongs to another project or has a stale URI binding	Varlık başka bir projeye ait veya eski bir URI bağlantısı içeriyor
+asset changed while reading	Varlık okunurken değişti
+asset could not be read	Varlık okunamadı
+asset destination collision	Varlık hedefinde çakışma
+asset folder unavailable	Varlık klasörü kullanılamıyor
+asset is not a regular file	Varlık normal bir dosya değil
+asset path cannot be made absolute	Varlık yolu mutlak yola dönüştürülemiyor
+bundle asset stage already used	Paket varlık hazırlama alanı zaten kullanılmış
+bundle destination folder is unavailable	Paketin hedef klasörü kullanılamıyor
+bundle destination has too many sibling entries	Paket hedefinde aynı düzeyde çok fazla girdi var
+bundle destination is the live show	Paketin hedefi canlı gösterinin kendisi
+cannot inspect bundle destination folder	Paketin hedef klasörü incelenemiyor
+cannot read staged shader	Hazırlanan gölgelendirici okunamıyor
+could not create asset folder	Varlık klasörü oluşturulamadı
+could not create staged asset	Hazırlanan varlık oluşturulamadı
+could not reserve asset group	Varlık grubu ayrılamadı
+could not reserve bundle asset directory	Paket varlık dizini ayrılamadı
+could not stage shader/matte bundle assets	Gölgelendirici/maske paket varlıkları hazırlanamadı
+live matte asset budget exceeded (including undo and held TAKEs)	Canlı maske varlığı sınırı aşıldı (geri alma ve tutulan TAKE işlemleri dahil)
+matte asset count budget exceeded	Maske varlığı sayısı sınırı aşıldı
+matte file could not be prepared	Maske dosyası hazırlanamadı
+matte file is missing	Maske dosyası eksik
+matte filename is not portable	Maske dosya adı taşınabilir değil
+matte is not prepared for this source; reload before bundling	Maske bu kaynak için hazırlanmadı; paketlemeden önce yeniden yükleyin
+matte must be PNG/JPEG or an ISF shader	Maske PNG/JPEG veya ISF gölgelendirici olmalı
+matte path cannot be resolved	Maske yolu çözümlenemiyor
+matte shader cannot use audioFFT yet	Maske gölgelendiricisi henüz audioFFT kullanamıyor
+matte shader exceeds 32 MiB asset budget	Maske gölgelendiricisi 32 MiB varlık sınırını aşıyor
+no unused bundle asset directory	Kullanılmamış paket varlık dizini yok
+prepared matte differs from disk; reload before bundling	Hazırlanan maske disktekinden farklı; paketlemeden önce yeniden yükleyin
+shader bundle decoded asset budget exceeded	Gölgelendirici paketinin kodu çözülmüş varlık sınırı aşıldı
+shader or matte asset path cannot be resolved	Gölgelendirici veya maske varlığı yolu çözümlenemiyor
+shader unavailable	Gölgelendirici kullanılamıyor
+shader/matte bundle asset count budget exceeded	Gölgelendirici/maske paket varlığı sayısı sınırı aşıldı
+shader/matte bundle byte budget exceeded or file unreadable	Gölgelendirici/maske paketinin bayt sınırı aşıldı veya dosya okunamıyor
+staged asset URI is not portable	Hazırlanan varlığın URI'si taşınabilir değil
+staged asset failed destination binding	Hazırlanan varlığın hedefe bağlanması başarısız oldu
+staged asset write failed	Hazırlanan varlık yazılamadı
+staged shader changed while reading	Hazırlanan gölgelendirici okunurken değişti
+staged shader could not compile	Hazırlanan gölgelendirici derlenemedi
+staged shader imports changed	Hazırlanan gölgelendiricinin içe aktarmaları değişti
+staged shader source exceeds limit	Hazırlanan gölgelendirici kaynağı sınırı aşıyor
+staged shader/import manifest differs	Hazırlanan gölgelendirici/içe aktarma bildirim listesi farklı

@@ -7103,3 +7103,88 @@ matte layout: FIT, FILL or STRETCH	rêzkirina matte: FIT, FILL an STRETCH
 matte: select an incoming cue first	matte: pêşî cueya bê hilbijêre
 select an incoming cue first	pêşî cueya bê hilbijêre
 unknown MATTE command	fermána MATTE nayê naskirin
+The Shifting Realms	Cîhanên Guhêrbar
+private preview	pêşdîtina taybet
+isolated projection preview (F9 closes)	pêşdîtina projeksiyona veqetandî (F9 digire)
+Separate preview unavailable	pêşdîtina cuda peyda nabe
+Move the game projection window onto a separate display before fullscreen.	Paceya projeksiyona lîstikê berî tam-ekranê bibe ser ekranekî cuda.
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	KALÎBRASYON: 4 quncikan bikişîne | F2 şêwaza bingehîn | C derkeve | F5 odeyê tomar bike
+Invalid / folded corner pin rejected	Sazkirina quncikên nederbasdar / qatbûyî hat redkirin
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	NEXŞE: klîka çep pirgoşe / Enter qefil bike / bi klîka rast xalê bikişîne / Backspace jê bibe
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	PÊŞBAZIYA SÎNYALÊ: 3 sînyalên pêşî / A,D,W û tîr / pad d-pad an stick + South
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab nexşe | C kalîbre bike | F9 derketin | F10 tam-ekran | P raweste | R ji nû ve
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 plana bingehîn | Esc pêşnûmeyê betal bike | astengên konveks: herî zêde 12 xal
+Invalid geometry or room file action rejected.	Geometrî an çalakiya pelê odeyê ya nederbasdar hat redkirin.
+Room saved / loaded	Ode hat tomarkirin / barkirin
+F5 save room | F6 reload room	F5 odeyê tomar bike | F6 odeyê ji nû ve bar bike
+Use --room FILE.pixroom to enable explicit map saving.	Ji bo tomarkirina eşkere ya nexşeyê --room FILE.pixroom bikar bîne.
+DRAW - R RESET	HEVSAN - R JI NÛ VE
+TEAL WINS - R RESET	ŞÎN-KESK BI SER KET - R JI NÛ VE
+AMBER WINS - R RESET	KEHREBAR BI SER KET - R JI NÛ VE
+Close every Deckboy instance (including legacy/default builds), then run:	Hemû mînakên Deckboy bigire (herwiha guhertoyên kevn/bingehîn), paşê bimeşîne:
+Test only:	Tenê ceribandin:
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	Pixellandia nikare dest pê bike heger Deckboy xwediyê danişînê ye, an deriyê wê peyda nabe
+Invalid room file; no state changed.	Pelê odeyê nederbasdar e; rewş neguherî.
+Unable to load interface language	Zimanê navrûyê nehat barkirin
+Unable to load interface font	Fonta navrûyê nehat barkirin
+Unable to initialize Pixellandia	Pixellandia dest pê nekir
+Invalid command line.	Rêza fermanê nederbasdar e.
+cannot locate per-user LocalAppData	LocalAppData ya bikarhêner nayê dîtin
+session gate already owned	deriyê danişînê jixwe hatiye girtin
+cannot open session gate	deriyê danişînê nayê vekirin
+session gate is not a plain file	deriyê danişînê ne pelekî asayî ye
+session gate lock refused	qefilandina deriyê danişînê hat redkirin
+session gate not a regular file owned by this user	deriyê danişînê ne pelê asayî yê vî bikarhênerî ye
+load image or shader	wêne an şeyderê bar bike
+change matte file	pelê matte biguherîne
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	PNG/JPEG ya herêmî an şeyderê ISF hilbijêre; matte berî TAKE tê amadekirin
+animated built-in	anîmasyona hundirîn
+Use the built-in animated luminance field	qada rohnahiya anîmasyonkirî ya hundirîn bikar bîne
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	Cue {1}: matte ya ronahiyê derketina GPU ya zindî dixwaze; rendera offline nayê piştgirîkirin
+Not yet: {1}	Hê na: {1}
+render: {1}	Amadekirina wêneyê: {1}
+matte: {1}	Maskeya pêkhatinê: {1}
+bundle: {1}	pakêt: {1}
+asset belongs to another project or has a stale URI binding	çavkanî ji projeyeke din e an girêdana URI ya kevn heye
+asset changed while reading	çavkanî dema xwendinê guherî
+asset could not be read	çavkanî nehat xwendin
+asset destination collision	pevçûna cihê armanca çavkaniyê
+asset folder unavailable	peldanka çavkaniyan peyda nabe
+asset is not a regular file	çavkanî ne peleke asayî ye
+asset path cannot be made absolute	rêça çavkaniyê nikare mutlaq bibe
+bundle asset stage already used	qonaxa çavkaniya pakêtê jixwe hatiye bikaranîn
+bundle destination folder is unavailable	peldanka armanca pakêtê peyda nabe
+bundle destination has too many sibling entries	armanca pakêtê pir zêde navnîşên hevast heye
+bundle destination is the live show	armanca pakêtê pêşandana zindî ye
+cannot inspect bundle destination folder	peldanka armanca pakêtê nayê kontrolkirin
+cannot read staged shader	şeyderê amadekirî nayê xwendin
+could not create asset folder	peldanka çavkaniyan nehat afirandin
+could not create staged asset	çavkaniya amadekirî nehat afirandin
+could not reserve asset group	koma çavkaniyan nehat veqetandin
+could not reserve bundle asset directory	peldanka çavkaniyên pakêtê nehat veqetandin
+could not stage shader/matte bundle assets	çavkaniyên pakêtê yên şeyder/matte nehatin amadekirin
+live matte asset budget exceeded (including undo and held TAKEs)	sînorê çavkaniyên matte yên zindî derbas bû (tevî vegerandin û TAKE yên hatine girtin)
+matte asset count budget exceeded	sînorê hejmara çavkaniyên matte derbas bû
+matte file could not be prepared	pelê matte nehat amadekirin
+matte file is missing	pelê matte winda ye
+matte filename is not portable	navê pelê matte ne veguhêzbar e
+matte is not prepared for this source; reload before bundling	matte ji bo vê çavkaniyê amade nîne; berî pakêtkirinê ji nû ve bar bike
+matte must be PNG/JPEG or an ISF shader	matte divê PNG/JPEG an şeyderekî ISF be
+matte path cannot be resolved	rêça matte nayê çareserkirin
+matte shader cannot use audioFFT yet	şeyderê matte hê nikare audioFFT bikar bîne
+matte shader exceeds 32 MiB asset budget	şeyderê matte ji sînorê çavkaniyê 32 MiB zêdetir e
+no unused bundle asset directory	peldanka çavkaniyên pakêtê ya bikarneanî tune ye
+prepared matte differs from disk; reload before bundling	matte ya amadekirî ji pelê li dîskê cuda ye; berî pakêtkirinê ji nû ve bar bike
+shader bundle decoded asset budget exceeded	sînorê çavkaniya dekodkirî ya pakêta şeyderê derbas bû
+shader or matte asset path cannot be resolved	rêça çavkaniya şeyder an matte nayê çareserkirin
+shader unavailable	şeyder peyda nabe
+shader/matte bundle asset count budget exceeded	sînorê hejmara çavkaniyên pakêtê yên şeyder/matte derbas bû
+shader/matte bundle byte budget exceeded or file unreadable	sînorê baytê pakêta şeyder/matte derbas bû an pel nayê xwendin
+staged asset URI is not portable	URI ya çavkaniya amadekirî ne veguhêzbar e
+staged asset failed destination binding	girêdana çavkaniya amadekirî bi armancê bi ser neket
+staged asset write failed	nivîsandina çavkaniya amadekirî bi ser neket
+staged shader changed while reading	şeyderê amadekirî dema xwendinê guherî
+staged shader could not compile	şeyderê amadekirî nehat kompaylkirin
+staged shader imports changed	importên şeyderê amadekirî guherîn
+staged shader source exceeds limit	çavkaniya şeyderê amadekirî ji sînorê zêdetir e
+staged shader/import manifest differs	manîfesta şeyder/importa amadekirî cuda ye
