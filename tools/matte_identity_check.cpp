@@ -58,8 +58,10 @@ int main(int argc,char** argv) {
   auto loaded=show::load(original.string());
   if(loaded.decks.empty()||loaded.decks[0].cues.size()!=2)return 2;
   auto& first=loaded.decks[0].cues[0];
+  const auto canonicalMask=fs::canonical(home/"mask.png",ec);
+  if(ec)return 2;
   expect(first.matteProjectBinding && first.matteProjectBinding->ok() &&
-         first.matteProjectBinding->path==(home/"mask.png").string(),"load binds relative matte to actual project folder");
+         first.matteProjectBinding->path==canonicalMask.string(),"load binds relative matte to actual project folder");
   expect(show::save((home/"same-folder.deckboy").string(),loaded),"same-folder save preserves bound matte");
   expect(!show::save((other/"wrong.deckboy").string(),loaded) && !fs::exists(other/"wrong.deckboy"),"cross-folder save rejects existing same-named different asset");
   // Malformed cue with empty path is ignored by actual loader. Its extra row
@@ -104,6 +106,30 @@ int main(int argc,char** argv) {
   first.matteAsset=matte::loadAsset((home/"mask.png").string());
   expect(first.matteAsset&&first.matteAsset->ok(),"actual local matte preflight");
   expect(matte::canPasteCueMatte(first,original.string()),"same project clipboard allowed");
+  namespace paths=deckboy::isf::project_assets;
+  expect(paths::sameLocalAssetPath((home/"mask.png").generic_string(),canonicalMask.string()),
+         "alternate separator spelling identifies same actual file");
+  Cue alternate=first;
+  alternate.matteAsset=matte::loadAsset((home/"mask.png").generic_string());
+  expect(matte::canPasteCueMatte(alternate,original.string()),"same project clipboard accepts native versus generic separators");
+  const auto relativeMask=fs::relative(home/"mask.png",fs::current_path(ec),ec);
+  if(ec || relativeMask.empty())return 2;
+  alternate.matteAsset=matte::loadAsset(relativeMask.string());
+  expect(matte::canPasteCueMatte(alternate,original.string()),"same project clipboard accepts actual relative file spelling");
+  const auto caseMask=home/"MASK.PNG";
+  const bool caseAlias=fs::equivalent(caseMask,canonicalMask,ec)&&!ec;
+  ec.clear();
+  expect(paths::sameLocalAssetPath(caseMask.string(),canonicalMask.string())==caseAlias,
+         "case spelling follows actual filesystem identity, not string folding alone");
+  if(caseAlias) {
+    alternate.matteAsset=matte::loadAsset(caseMask.string());
+    expect(matte::canPasteCueMatte(alternate,original.string()),"same project clipboard accepts real case alias");
+  } else {
+    alternate.matteAsset=matte::loadAsset(caseMask.string());
+    expect(!matte::canPasteCueMatte(alternate,original.string()),"case-distinct or absent file cannot be substituted");
+  }
+  expect(!paths::sameLocalAssetPath((other/"mask.png").string(),canonicalMask.string()),"same name in another folder is not the prepared file");
+
   expect(!matte::canPasteCueMatte(first,(other/"show.deckboy").string()),"new show with same URI rejects stale old-project clipboard");
   Cue target=b;
   matte::copyCueMatte(target,first);

@@ -107,6 +107,13 @@ int main(int argc,char** argv) {
   }
   const auto before=countAssets(dst);
   {
+    Project wrong=source;
+    wrong.decks[0].cues[0].matteAsset=matte::loadAsset((src/"images/texture.png").string());
+    assets::BundleStage tx(sourceShow.string(),(dst/"wrong-prepared-path.deckboy").string());
+    expect(!tx.stage(wrong,why)&&why.find("not prepared")!=std::string::npos&&countAssets(dst)==before,
+           "identical pixels prepared from a different lexical file are refused");
+  }
+  {
     Project rollback=source;Cue missing=image;missing.id="missing";missing.matteWipe.path="project://absent.png";
     rollback.decks[0].cues.push_back(missing);
     const auto unchanged=show::serializedProject(rollback);

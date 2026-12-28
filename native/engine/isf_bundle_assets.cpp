@@ -193,7 +193,7 @@ bool BundleStage::stage(Project& project,std::string& why) {
         why="asset belongs to another project or has a stale URI binding";return false;
       }
       const auto prepared=matte?cue.matteAsset:nullptr;
-      if(matte&&(!prepared||!prepared->ok()||prepared->path!=lexical.string())) {
+      if(matte&&(!prepared||!prepared->ok()||!sameLocalAssetPath(prepared->path,lexical.string()))) {
         why="matte is not prepared for this source; reload before bundling";return false;
       }
       const bool shader=!matte||bool(prepared->shader);

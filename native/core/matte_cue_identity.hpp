@@ -13,11 +13,11 @@ inline bool canPasteCueMatte(const Cue& source,const std::string& destinationPro
   if (source.matteWipe.path.empty()) { return true; }
   if (!source.matteAsset || !source.matteAsset->ok()) { return false; }
   if (source.matteWipe.path.rfind("project://",0)!=0) {
-    return !source.matteProjectBinding && source.matteAsset->path==source.matteWipe.path;
+    return !source.matteProjectBinding && isf::project_assets::sameLocalAssetPath(source.matteAsset->path,source.matteWipe.path);
   }
   const auto& from=source.matteProjectBinding;
   if (!from || !from->ok() || from->cuePath!=isf::cuePathFor(source.matteWipe.path) ||
-      from->path!=source.matteAsset->path) { return false; }
+      !isf::project_assets::sameLocalAssetPath(from->path,source.matteAsset->path)) { return false; }
   const auto into=isf::project_assets::bindMatte(source.matteWipe.path,destinationProject);
   return into && into->ok() && into->projectFolder==from->projectFolder && into->path==from->path;
 }

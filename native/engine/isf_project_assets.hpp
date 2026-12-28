@@ -66,6 +66,38 @@ inline bool below(const dbfs::path& root, const dbfs::path& path) {
 }
 } // namespace detail
 
+// Compare lexical asset identities, not raw separator spellings. Keep the
+// lexical containing directory (ISF imports use it) and never accept an
+// unrelated symlink/hardlink merely because its target happens to be the
+// same. Alternative relative/case spellings must name the same actual file
+// AND parent on this filesystem; case-folding alone proves nothing.
+inline bool sameLocalAssetPath(const std::string& a, const std::string& b) {
+  if (a.empty() || b.empty()) return false;
+  if (a == b) return true;
+  namespace fs = dbfs;
+  try {
+    auto left = fs::u8path(a), right = fs::u8path(b);
+    left.make_preferred();
+    right.make_preferred();
+    if (left == right) return true;
+    std::error_code ec;
+    const auto absLeft = fs::absolute(left, ec);
+    if (ec) return false;
+    const auto absRight = fs::absolute(right, ec);
+    if (ec) return false;
+    const auto normalLeft = absLeft.lexically_normal();
+    const auto normalRight = absRight.lexically_normal();
+    if (normalLeft != normalRight &&
+        detail::asciiFold(normalLeft.generic_string()) != detail::asciiFold(normalRight.generic_string()))
+      return false;
+    if (!fs::equivalent(left, right, ec) || ec) return false;
+    const auto leftParent = left.parent_path();
+    const auto rightParent = right.parent_path();
+    return fs::equivalent(leftParent.empty() ? fs::path(".") : leftParent,
+                          rightParent.empty() ? fs::path(".") : rightParent, ec) && !ec;
+  } catch (const std::exception&) { return false; }
+}
+
 inline std::string cuePathForProjectAsset(const std::string& relative) {
   return detail::relativeName(relative) ? cuePathFor(std::string(detail::kProjectPrefix) + relative) : std::string();
 }
@@ -94,7 +126,8 @@ inline Resolution resolve(const std::string& cuePath, const std::string& project
       out.problem = "invalid project-relative shader path";
       return out;
     }
-    const auto lexical = folder / fs::u8path(relative);
+    auto lexical = folder / fs::u8path(relative);
+    lexical.make_preferred();
     // The lexical parent's canonical directory is also the scope for imported
     // textures. A link chain that returns the file itself into the project
     // must not leave its asset directory outside it.
