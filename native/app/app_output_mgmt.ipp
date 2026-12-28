@@ -3945,6 +3945,38 @@
     // Trying to reposition a still-fullscreen output window is unstable on
     // some window managers and especially noisy on Windows multi-monitor hops.
     bool canApplyGeometry = !fullscreen;
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+    // SDL 3.4's GPU renderer on the *offscreen video driver* can retain a
+    // hidden window's old backing buffer after a resize. The new size/pitch
+    // is reported by SDL_RenderReadPixels, but pixels beyond the old extent
+    // are stale/corrupted. A fresh renderer at the requested size is correct.
+    // There is no real desktop here: keep measurement windows hidden, but
+    // use the established output teardown/rebuild when their raster changes.
+    // Never do this on a real display, on a software renderer, or for a
+    // screenless output (its compositor already has the requested size).
+    // The createOutputRuntime path calls this with allowFullscreenTransition
+    // false, so the rebuild cannot recursively recreate itself.
+    const char* videoDriver = SDL_GetCurrentVideoDriver();
+    if (allowFullscreenTransition && canApplyGeometry && !screenless &&
+        windowsHiddenForMeasurement() && (flags & SDL_WINDOW_HIDDEN) &&
+        videoDriver && std::string_view(videoDriver) == "offscreen" &&
+        runtime->outputRenderer &&
+        SDL_GetPointerProperty(SDL_GetRendererProperties(runtime->outputRenderer),
+                               SDL_PROP_RENDERER_GPU_DEVICE_POINTER, nullptr)) {
+      int oldW = 0, oldH = 0;
+      if (SDL_GetWindowSize(runtime->outputWindow, &oldW, &oldH) &&
+          (oldW != targetW || oldH != targetH)) {
+        std::cerr << "output-renderer: rebuilding hidden offscreen GPU output "
+                  << outputIndex + 1 << " after resize " << oldW << 'x' << oldH
+                  << " -> " << targetW << 'x' << targetH << std::endl;
+        if (!recreateOutputRuntime(outputIndex)) {
+          setOutputHealthState(outputIndex, OutputHealthState::Error,
+                               "display switch failed");
+        }
+        return;
+      }
+    }
+#endif
     if (windowOutputEnabled && reenterFullscreenAfterMove) {
       runtime->pendingDisplayMoveFullscreen = true;
       runtime->displayMoveRetryAtMs = now + (canApplyGeometry ? 0 : 180);
