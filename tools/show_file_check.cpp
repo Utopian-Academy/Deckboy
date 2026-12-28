@@ -67,7 +67,22 @@ int main(int argc, char** argv) {
       assets.neonDrift.picture = "custom/frame|clip.mp4";
       assets.neonDrift.logo = "custom/logo%file.png";
       assets.neonDrift.models = {"custom/a;b.obj", "custom/second.glb"};
-      neon.decks[0].cues = {fresh, old, assets};
+      // Match the desk and the main fixture above: initialize generated
+      // identities/defaults before applying the values under test. The codec
+      // normalizes them on load, so comparing an unseeded first save against
+      // a normalized second save would fail for unrelated fields.
+      neon.decks[0].cues = {fresh, fresh, fresh};
+      const auto neonSeed = dir / "neon-raster-seed.deckboy";
+      require(deckboy::showfile::save(neonSeed.string(), neon), "seed Neon raster fixture");
+      neon = deckboy::showfile::load(neonSeed.string());
+      require(neon.decks.size() == 1 && neon.decks[0].cues.size() == 3,
+              "Neon seed retains all three cues");
+      const Cue values[] = {fresh, old, assets};
+      for (int i = 0; i < 3; ++i) {
+        auto& cue = neon.decks[0].cues[i];
+        cue.name = values[i].name;
+        cue.neonDrift = values[i].neonDrift;
+      }
       const auto a = dir / "neon-raster.deckboy";
       const auto b = dir / "neon-raster-again.deckboy";
       require(deckboy::showfile::save(a.string(), neon), "save Neon raster modes");
@@ -95,6 +110,25 @@ int main(int argc, char** argv) {
       oldAssets.nativeRaster = true;
       require(restored.decks[0].cues[2].neonDrift == oldAssets,
               "legacy own-asset fields retain their indices");
+      // An unrecognized appended mode must fall back to Native just as an
+      // absent token does, without corrupting the existing own-asset fields.
+      std::string invalidText = bytes(a);
+      at = 0;
+      int replaced = 0;
+      while ((at = invalidText.find("|detail\t", at)) != std::string::npos) {
+        invalidText.replace(at, 7, "|unknown-raster");
+        ++replaced;
+      }
+      require(replaced == 2, "invalid raster fixture edits only Detail tokens");
+      const auto invalid = dir / "neon-raster-invalid.deckboy";
+      { std::ofstream out(invalid, std::ios::binary); out << invalidText; }
+      const auto fallback = deckboy::showfile::load(invalid.string());
+      require(fallback.decks.size() == 1 && fallback.decks[0].cues.size() == 3,
+              "unknown raster mode retains all cues");
+      for (const auto& c : fallback.decks[0].cues)
+        require(c.neonDrift.nativeRaster, "unknown raster mode falls back to Native");
+      require(fallback.decks[0].cues[2].neonDrift == oldAssets,
+              "unknown raster mode leaves own-assets intact");
     }
     {
       auto& m=project.decks[0].cues[1];m.cueTransitionStyle="matte";
