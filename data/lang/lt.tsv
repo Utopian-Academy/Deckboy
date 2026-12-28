@@ -6927,3 +6927,23 @@ staged shader could not compile	Nepavyko sukompiliuoti paruošto šeiderio
 staged shader imports changed	Paruošto šeiderio importai pasikeitė
 staged shader source exceeds limit	Paruošto šeiderio pirminis kodas viršija ribą
 staged shader/import manifest differs	Paruošto šeiderio ir importų manifestas skiriasi
+cannot read shader	Nepavyksta perskaityti šeiderio
+cannot resolve project folder	Nepavyksta nustatyti projekto aplanko
+cannot resolve project-relative shader	Nepavyksta nustatyti projekto atžvilgiu santykinio šeiderio kelio
+cannot resolve shader folder	Nepavyksta nustatyti šeiderių aplanko
+case-insensitive asset destination collision: {1}	Ištekliaus paskirties konfliktas nepaisant raidžių dydžio: {1}
+could not inspect shader assets	Nepavyko patikrinti šeiderio išteklių
+cue has no shader path	Cue neturi šeiderio kelio
+imported image collides with shader filename	Importuotas vaizdas konfliktuoja su šeiderio failo vardu
+imported image escapes shader folder: {1}	Importuotas vaizdas yra už šeiderių aplanko ribų: {1}
+imported image path is not portable: {1}	Importuoto vaizdo kelias neperkeliamas: {1}
+invalid project-relative shader path	Netinkamas projekto atžvilgiu santykinis šeiderio kelias
+project shader is missing or outside project folder	Projekto šeiderio nėra arba jis yra už projekto aplanko ribų
+project shader's asset folder is outside project folder	Projekto šeiderio išteklių aplankas yra už projekto aplanko ribų
+project-relative shader must be resolved by opening its show	Projekto atžvilgiu santykinį šeiderį reikia nustatyti atidarant jo šou
+shader changed while reading	Šeideris pasikeitė skaitant
+shader filename is not portable	Šeiderio failo vardas neperkeliamas
+shader is not a regular file	Šeideris nėra įprastas failas
+shader is unreadable or exceeds the source limit	Šeideris neperskaitomas arba viršija pirminio kodo ribą
+shader: {1}	Šeiderio klaida: {1}
+this shader cannot run: {1}	Šio šeiderio negalima vykdyti: {1}

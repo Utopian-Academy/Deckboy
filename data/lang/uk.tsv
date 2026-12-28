@@ -7205,3 +7205,23 @@ staged shader could not compile	Не вдалося скомпілювати п�
 staged shader imports changed	Імпорти підготовленого шейдера змінилися
 staged shader source exceeds limit	Вихідний код підготовленого шейдера перевищує ліміт
 staged shader/import manifest differs	Маніфест підготовленого шейдера/імпортів відрізняється
+cannot read shader	Не вдалося прочитати шейдер
+cannot resolve project folder	Не вдалося визначити теку проєкту
+cannot resolve project-relative shader	Не вдалося знайти шейдер за відносним шляхом проєкту
+cannot resolve shader folder	Не вдалося визначити теку шейдера
+case-insensitive asset destination collision: {1}	Конфлікт цільових шляхів ресурсів без урахування регістру: {1}
+could not inspect shader assets	Не вдалося перевірити ресурси шейдера
+cue has no shader path	К'ю не має шляху до шейдера
+imported image collides with shader filename	Ім'я імпортованого зображення збігається з іменем файлу шейдера
+imported image escapes shader folder: {1}	Імпортоване зображення перебуває поза текою шейдера: {1}
+imported image path is not portable: {1}	Шлях імпортованого зображення не є переносним: {1}
+invalid project-relative shader path	Неприпустимий відносний шлях до шейдера проєкту
+project shader is missing or outside project folder	Шейдер проєкту відсутній або перебуває поза текою проєкту
+project shader's asset folder is outside project folder	Тека ресурсів шейдера проєкту перебуває поза текою проєкту
+project-relative shader must be resolved by opening its show	Відкрийте шоу, щоб визначити відносний шлях до шейдера
+shader changed while reading	Шейдер змінився під час читання
+shader filename is not portable	Ім'я файлу шейдера не є переносним
+shader is not a regular file	Шейдер не є звичайним файлом
+shader is unreadable or exceeds the source limit	Шейдер неможливо прочитати або перевищено обмеження розміру вихідного коду
+shader: {1}	Шейдер: {1}
+this shader cannot run: {1}	Цей шейдер не може виконуватися: {1}

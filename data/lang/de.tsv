@@ -7143,3 +7143,23 @@ staged shader could not compile	Vorbereiteter Shader konnte nicht kompiliert wer
 staged shader imports changed	Importe des vorbereiteten Shaders haben sich geändert
 staged shader source exceeds limit	Quelltext des vorbereiteten Shaders überschreitet das Limit
 staged shader/import manifest differs	Manifest des vorbereiteten Shaders bzw. seiner Importe weicht ab
+cannot read shader	Shader kann nicht gelesen werden
+cannot resolve project folder	Projektordner kann nicht aufgelöst werden
+cannot resolve project-relative shader	Projekt-relativer Shader kann nicht aufgelöst werden
+cannot resolve shader folder	Shader-Ordner kann nicht aufgelöst werden
+case-insensitive asset destination collision: {1}	Groß-/Kleinschreibung-unabhängige Kollision am Ressourcenziel: {1}
+could not inspect shader assets	Shader-Ressourcen konnten nicht geprüft werden
+cue has no shader path	Cue hat keinen Shader-Pfad
+imported image collides with shader filename	Importbild kollidiert mit dem Shader-Dateinamen
+imported image escapes shader folder: {1}	Importbild liegt außerhalb des Shader-Ordners: {1}
+imported image path is not portable: {1}	Importbildpfad ist nicht portabel: {1}
+invalid project-relative shader path	Ungültiger projekt-relativer Shader-Pfad
+project shader is missing or outside project folder	Projekt-Shader fehlt oder liegt außerhalb des Projektordners
+project shader's asset folder is outside project folder	Ressourcenordner des Projekt-Shaders liegt außerhalb des Projektordners
+project-relative shader must be resolved by opening its show	Projekt-relativer Shader muss durch Öffnen seiner Show aufgelöst werden
+shader changed while reading	Shader hat sich beim Lesen geändert
+shader filename is not portable	Shader-Dateiname ist nicht portabel
+shader is not a regular file	Shader ist keine reguläre Datei
+shader is unreadable or exceeds the source limit	Shader ist unlesbar oder überschreitet das Quelltextlimit
+shader: {1}	Shader-Fehler: {1}
+this shader cannot run: {1}	Dieser Shader kann nicht ausgeführt werden: {1}

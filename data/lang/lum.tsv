@@ -7215,3 +7215,23 @@ staged shader could not compile	shader pono vapel patagri
 staged shader imports changed	shader pono tirmungaku seto
 staged shader source exceeds limit	shader pono munga tala tamtiri
 staged shader/import manifest differs	shader/tirmunga pono holakara alo
+cannot read shader	shader vamiri
+cannot resolve project folder	patakora kara vamiri
+cannot resolve project-relative shader	patakora dop-shader vamiri
+cannot resolve shader folder	shader kara vamiri
+case-insensitive asset destination collision: {1}	mungakae dagiset, va holarana tamo/kiso: {1}
+could not inspect shader assets	shader mungaku vapel miri
+cue has no shader path	veka va shaderdora
+imported image collides with shader filename	tiriveka hola dagiset so shader vekadorahola
+imported image escapes shader folder: {1}	tiriveka bra shader kara: {1}
+imported image path is not portable: {1}	tirivekadora vatiro: {1}
+invalid project-relative shader path	patakora dop-shaderdora varano
+project shader is missing or outside project folder	patakora shader vakae alo bra patakora kara
+project shader's asset folder is outside project folder	patakora shader mungakara bra patakora kara
+project-relative shader must be resolved by opening its show	patakora dop-shader peni fesi vekarana go miri
+shader changed while reading	shader seto kae miri
+shader filename is not portable	shader vekadorahola vatiro
+shader is not a regular file	shader va vekadora rano
+shader is unreadable or exceeds the source limit	shader vamiri alo mungatala tamtiri
+shader: {1}	shader-patakora: {1}
+this shader cannot run: {1}	shader nakae vapel pati: {1}

@@ -7216,3 +7216,23 @@ staged shader could not compile	کامپایل سایه‌زن آماده‌شد
 staged shader imports changed	واردسازی‌های سایه‌زن آماده‌شده تغییر کرده‌اند
 staged shader source exceeds limit	کد منبع سایه‌زن آماده‌شده از حد مجاز عبور کرده است
 staged shader/import manifest differs	فهرست سایه‌زن آماده‌شده/واردسازی‌ها متفاوت است
+cannot read shader	خواندن سایه‌زن ممکن نیست
+cannot resolve project folder	تعیین پوشهٔ پروژه ممکن نیست
+cannot resolve project-relative shader	یافتن سایه‌زن با مسیر نسبی پروژه ممکن نیست
+cannot resolve shader folder	تعیین پوشهٔ سایه‌زن ممکن نیست
+case-insensitive asset destination collision: {1}	تداخل مقصد دارایی‌ها بدون در نظر گرفتن بزرگی و کوچکی حروف: {1}
+could not inspect shader assets	بررسی دارایی‌های سایه‌زن ممکن نیست
+cue has no shader path	کیو مسیر سایه‌زن ندارد
+imported image collides with shader filename	نام تصویر واردشده با نام فایل سایه‌زن تداخل دارد
+imported image escapes shader folder: {1}	تصویر واردشده خارج از پوشهٔ سایه‌زن است: {1}
+imported image path is not portable: {1}	مسیر تصویر واردشده قابل انتقال نیست: {1}
+invalid project-relative shader path	مسیر نسبی سایه‌زن در پروژه نامعتبر است
+project shader is missing or outside project folder	سایه‌زن پروژه وجود ندارد یا خارج از پوشهٔ پروژه است
+project shader's asset folder is outside project folder	پوشهٔ دارایی‌های سایه‌زن پروژه خارج از پوشهٔ پروژه است
+project-relative shader must be resolved by opening its show	برای تعیین مسیر نسبی سایه‌زن باید نمایش آن را باز کنید
+shader changed while reading	سایه‌زن هنگام خواندن تغییر کرد
+shader filename is not portable	نام فایل سایه‌زن قابل انتقال نیست
+shader is not a regular file	سایه‌زن یک فایل عادی نیست
+shader is unreadable or exceeds the source limit	سایه‌زن قابل خواندن نیست یا از محدودیت اندازهٔ کد منبع فراتر می‌رود
+shader: {1}	سایه‌زن: {1}
+this shader cannot run: {1}	این سایه‌زن قابل اجرا نیست: {1}

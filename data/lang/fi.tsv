@@ -7197,3 +7197,23 @@ staged shader could not compile	Valmisteltua varjostinta ei voitu kääntää
 staged shader imports changed	Valmistellun varjostimen tuonnit muuttuivat
 staged shader source exceeds limit	Valmistellun varjostimen lähdekoodi ylittää rajan
 staged shader/import manifest differs	Valmistellun varjostimen ja tuontien luettelo poikkeaa alkuperäisestä
+cannot read shader	Varjostinta ei voi lukea
+cannot resolve project folder	Projektikansiota ei voi ratkaista
+cannot resolve project-relative shader	Projektin suhteellista varjostinpolkua ei voi ratkaista
+cannot resolve shader folder	Varjostinkansion polkua ei voi ratkaista
+case-insensitive asset destination collision: {1}	Resurssin kohdepolun kirjainkoosta riippumaton ristiriita: {1}
+could not inspect shader assets	Varjostinresursseja ei voitu tarkastaa
+cue has no shader path	Cuella ei ole varjostinpolkua
+imported image collides with shader filename	Tuotu kuva on ristiriidassa varjostimen tiedostonimen kanssa
+imported image escapes shader folder: {1}	Tuotu kuva on varjostinkansion ulkopuolella: {1}
+imported image path is not portable: {1}	Tuodun kuvan polku ei ole siirrettävä: {1}
+invalid project-relative shader path	Virheellinen projektin suhteellinen varjostinpolku
+project shader is missing or outside project folder	Projektin varjostin puuttuu tai on projektikansion ulkopuolella
+project shader's asset folder is outside project folder	Projektin varjostimen resurssikansio on projektikansion ulkopuolella
+project-relative shader must be resolved by opening its show	Projektin suhteellinen varjostin on ratkaistava avaamalla sen show
+shader changed while reading	Varjostin muuttui lukemisen aikana
+shader filename is not portable	Varjostimen tiedostonimi ei ole siirrettävä
+shader is not a regular file	Varjostin ei ole tavallinen tiedosto
+shader is unreadable or exceeds the source limit	Varjostinta ei voi lukea tai sen lähdekoodi ylittää rajan
+shader: {1}	Varjostinvirhe: {1}
+this shader cannot run: {1}	Tätä varjostinta ei voi suorittaa: {1}

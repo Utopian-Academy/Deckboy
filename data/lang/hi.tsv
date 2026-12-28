@@ -7205,3 +7205,23 @@ staged shader could not compile	तैयार शेडर कंपाइल 
 staged shader imports changed	तैयार शेडर के इम्पोर्ट बदल गए
 staged shader source exceeds limit	तैयार शेडर का सोर्स सीमा से बड़ा है
 staged shader/import manifest differs	तैयार शेडर/इम्पोर्ट का मैनिफ़ेस्ट अलग है
+cannot read shader	शेडर पढ़ा नहीं जा सका
+cannot resolve project folder	प्रोजेक्ट फ़ोल्डर निर्धारित नहीं किया जा सका
+cannot resolve project-relative shader	प्रोजेक्ट के सापेक्ष पथ से शेडर नहीं मिला
+cannot resolve shader folder	शेडर फ़ोल्डर निर्धारित नहीं किया जा सका
+case-insensitive asset destination collision: {1}	बड़े और छोटे अक्षरों की अनदेखी करने पर एसेट गंतव्यों में टकराव: {1}
+could not inspect shader assets	शेडर एसेट की जाँच नहीं हो सकी
+cue has no shader path	क्यू में शेडर पथ नहीं है
+imported image collides with shader filename	इंपोर्ट की गई इमेज का नाम शेडर फ़ाइल के नाम से टकराता है
+imported image escapes shader folder: {1}	इंपोर्ट की गई इमेज शेडर फ़ोल्डर से बाहर है: {1}
+imported image path is not portable: {1}	इंपोर्ट की गई इमेज का पथ पोर्टेबल नहीं है: {1}
+invalid project-relative shader path	प्रोजेक्ट के सापेक्ष शेडर पथ अमान्य है
+project shader is missing or outside project folder	प्रोजेक्ट शेडर गुम है या प्रोजेक्ट फ़ोल्डर से बाहर है
+project shader's asset folder is outside project folder	प्रोजेक्ट शेडर का एसेट फ़ोल्डर प्रोजेक्ट फ़ोल्डर से बाहर है
+project-relative shader must be resolved by opening its show	प्रोजेक्ट के सापेक्ष शेडर पथ निर्धारित करने के लिए उसका शो खोलना होगा
+shader changed while reading	पढ़ते समय शेडर बदल गया
+shader filename is not portable	शेडर का फ़ाइल नाम पोर्टेबल नहीं है
+shader is not a regular file	शेडर सामान्य फ़ाइल नहीं है
+shader is unreadable or exceeds the source limit	शेडर पढ़ने योग्य नहीं है या स्रोत आकार सीमा पार करता है
+shader: {1}	शेडर: {1}
+this shader cannot run: {1}	यह शेडर चल नहीं सकता: {1}

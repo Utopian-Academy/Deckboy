@@ -7122,3 +7122,23 @@ staged shader could not compile	Den klargjorte shader kunne ikke kompileres
 staged shader imports changed	Den klargjorte shaders importer ændrede sig
 staged shader source exceeds limit	Den klargjorte shaders kildekode overskrider grænsen
 staged shader/import manifest differs	Manifestet for den klargjorte shader og dens importer afviger
+cannot read shader	Kan ikke læse shaderen
+cannot resolve project folder	Kan ikke opløse projektmappen
+cannot resolve project-relative shader	Kan ikke opløse den projektrelative shader
+cannot resolve shader folder	Kan ikke opløse shadermappen
+case-insensitive asset destination collision: {1}	Konflikt på ressourcens destinationssti uden skelnen mellem store og små bogstaver: {1}
+could not inspect shader assets	Kunne ikke undersøge shaderressourcerne
+cue has no shader path	Cue har ingen shadersti
+imported image collides with shader filename	Importeret billede kolliderer med shaderfilens navn
+imported image escapes shader folder: {1}	Importeret billede ligger uden for shadermappen: {1}
+imported image path is not portable: {1}	Det importerede billedes sti kan ikke flyttes sikkert: {1}
+invalid project-relative shader path	Ugyldig projektrelativ shadersti
+project shader is missing or outside project folder	Projektshaderen mangler eller ligger uden for projektmappen
+project shader's asset folder is outside project folder	Projektshaderens ressourcemappe ligger uden for projektmappen
+project-relative shader must be resolved by opening its show	Den projektrelative shader skal opløses ved at åbne dens show
+shader changed while reading	Shaderen ændrede sig under læsning
+shader filename is not portable	Shaderfilens navn kan ikke flyttes sikkert
+shader is not a regular file	Shaderen er ikke en almindelig fil
+shader is unreadable or exceeds the source limit	Shaderen kan ikke læses eller overskrider kildegrænsen
+shader: {1}	Shaderfejl: {1}
+this shader cannot run: {1}	Denne shader kan ikke køre: {1}

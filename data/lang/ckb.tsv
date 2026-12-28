@@ -7199,3 +7199,23 @@ staged shader could not compile	شەیدەری ئامادەکراو کۆمپای
 staged shader imports changed	هاوردەکانی شەیدەری ئامادەکراو گۆڕان
 staged shader source exceeds limit	سەرچاوەی شەیدەری ئامادەکراو لە سنوور زیاترە
 staged shader/import manifest differs	مانیفێستی شەیدەر/هاوردەی ئامادەکراو جیاوازە
+cannot read shader	ناتوانرێت شەیدەر بخوێندرێتەوە
+cannot resolve project folder	بوخچەی پرۆژە ناتوانرێت دیاری بکرێت
+cannot resolve project-relative shader	شەیدەری بە ڕێڕەوی ڕێژەیی بە پرۆژە ناتوانرێت دیاری بکرێت
+cannot resolve shader folder	بوخچەی شەیدەر ناتوانرێت دیاری بکرێت
+case-insensitive asset destination collision: {1}	پێکدادانی شوێنی مەبەستی سەرچاوە بە بێ جیاوازیی پیتی گەورە و بچووک: {1}
+could not inspect shader assets	نەتوانرا سەرچاوەکانی شەیدەر بپشکنرێن
+cue has no shader path	cue ڕێڕەوی شەیدەری نییە
+imported image collides with shader filename	ناوی وێنەی هاوردەکراو لەگەڵ ناوی فایلی شەیدەر پێکدەدات
+imported image escapes shader folder: {1}	وێنەی هاوردەکراو لە بوخچەی شەیدەر دەچێتە دەرەوە: {1}
+imported image path is not portable: {1}	ڕێڕەوی وێنەی هاوردەکراو گواستنەوەپذیر نییە: {1}
+invalid project-relative shader path	ڕێڕەوی شەیدەر بە پێی پرۆژە نادروستە
+project shader is missing or outside project folder	شەیدەری پرۆژە ونە یان لە دەرەوەی بوخچەی پرۆژەیە
+project shader's asset folder is outside project folder	بوخچەی سەرچاوەی شەیدەری پرۆژە لە دەرەوەی بوخچەی پرۆژەیە
+project-relative shader must be resolved by opening its show	شەیدەری بە ڕێڕەوی ڕێژەیی بە پرۆژە دەبێت بە کردنەوەی نمایشەکە دیاری بکرێت
+shader changed while reading	شەیدەر لە کاتی خوێندنەوە گۆڕا
+shader filename is not portable	ناوی فایلی شەیدەر گواستنەوەپذیر نییە
+shader is not a regular file	شەیدەر فایلێکی ئاسایی نییە
+shader is unreadable or exceeds the source limit	شەیدەر ناخوێندرێتەوە یان لە سنووری سەرچاوە زیاترە
+shader: {1}	شەیدەر: {1}
+this shader cannot run: {1}	ئەم شەیدەرە ناتوانێت جێبەجێ بکرێت: {1}

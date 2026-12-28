@@ -7202,3 +7202,23 @@ staged shader could not compile	준비된 셰이더를 컴파일할 수 없습�
 staged shader imports changed	준비된 셰이더의 가져오기 항목이 변경되었습니다
 staged shader source exceeds limit	준비된 셰이더 소스가 한도를 초과했습니다
 staged shader/import manifest differs	준비된 셰이더/가져오기 매니페스트가 다릅니다
+cannot read shader	셰이더를 읽을 수 없습니다
+cannot resolve project folder	프로젝트 폴더를 확인할 수 없습니다
+cannot resolve project-relative shader	프로젝트 상대 경로의 셰이더를 확인할 수 없습니다
+cannot resolve shader folder	셰이더 폴더를 확인할 수 없습니다
+case-insensitive asset destination collision: {1}	대소문자를 구분하지 않는 에셋 대상 경로 충돌: {1}
+could not inspect shader assets	셰이더 에셋을 검사할 수 없습니다
+cue has no shader path	큐에 셰이더 경로가 없습니다
+imported image collides with shader filename	가져온 이미지 이름이 셰이더 파일 이름과 충돌합니다
+imported image escapes shader folder: {1}	가져온 이미지가 셰이더 폴더 밖에 있습니다: {1}
+imported image path is not portable: {1}	가져온 이미지의 경로를 다른 시스템에서 사용할 수 없습니다: {1}
+invalid project-relative shader path	잘못된 프로젝트 상대 셰이더 경로입니다
+project shader is missing or outside project folder	프로젝트 셰이더가 없거나 프로젝트 폴더 밖에 있습니다
+project shader's asset folder is outside project folder	프로젝트 셰이더의 에셋 폴더가 프로젝트 폴더 밖에 있습니다
+project-relative shader must be resolved by opening its show	프로젝트 상대 셰이더를 확인하려면 해당 쇼를 열어야 합니다
+shader changed while reading	읽는 동안 셰이더가 변경되었습니다
+shader filename is not portable	셰이더 파일 이름을 다른 시스템에서 사용할 수 없습니다
+shader is not a regular file	셰이더가 일반 파일이 아닙니다
+shader is unreadable or exceeds the source limit	셰이더를 읽을 수 없거나 소스 크기 제한을 초과했습니다
+shader: {1}	셰이더: {1}
+this shader cannot run: {1}	이 셰이더를 실행할 수 없습니다: {1}

@@ -7150,3 +7150,23 @@ staged shader could not compile	impossibile compilare lo shader preparato
 staged shader imports changed	le importazioni dello shader preparato sono cambiate
 staged shader source exceeds limit	il codice sorgente dello shader preparato supera il limite
 staged shader/import manifest differs	il manifesto dello shader preparato o delle sue importazioni è diverso
+cannot read shader	Impossibile leggere lo shader
+cannot resolve project folder	Impossibile risolvere la cartella del progetto
+cannot resolve project-relative shader	Impossibile risolvere lo shader relativo al progetto
+cannot resolve shader folder	Impossibile risolvere la cartella dello shader
+case-insensitive asset destination collision: {1}	Conflitto di destinazione della risorsa senza distinzione tra maiuscole e minuscole: {1}
+could not inspect shader assets	Impossibile ispezionare le risorse dello shader
+cue has no shader path	Il cue non ha un percorso shader
+imported image collides with shader filename	L’immagine importata è in conflitto con il nome del file dello shader
+imported image escapes shader folder: {1}	L’immagine importata è fuori dalla cartella dello shader: {1}
+imported image path is not portable: {1}	Il percorso dell’immagine importata non è portabile: {1}
+invalid project-relative shader path	Percorso shader relativo al progetto non valido
+project shader is missing or outside project folder	Lo shader del progetto manca o è fuori dalla cartella del progetto
+project shader's asset folder is outside project folder	La cartella delle risorse dello shader del progetto è fuori dalla cartella del progetto
+project-relative shader must be resolved by opening its show	Lo shader relativo al progetto va risolto aprendo il suo show
+shader changed while reading	Lo shader è cambiato durante la lettura
+shader filename is not portable	Il nome del file dello shader non è portabile
+shader is not a regular file	Lo shader non è un file regolare
+shader is unreadable or exceeds the source limit	Lo shader è illeggibile o supera il limite del codice sorgente
+shader: {1}	Errore dello shader: {1}
+this shader cannot run: {1}	Impossibile eseguire questo shader: {1}

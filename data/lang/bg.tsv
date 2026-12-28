@@ -7198,3 +7198,23 @@ staged shader could not compile	Подготвеният шейдър не мо�
 staged shader imports changed	Импортираните файлове на подготвения шейдър са променени
 staged shader source exceeds limit	Изходният код на подготвения шейдър надхвърля лимита
 staged shader/import manifest differs	Манифестът на подготвения шейдър/импортите се различава
+cannot read shader	Не може да се прочете шейдърът
+cannot resolve project folder	Не може да се определи папката на проекта
+cannot resolve project-relative shader	Не може да се намери шейдърът с относителен път спрямо проекта
+cannot resolve shader folder	Не може да се определи папката на шейдъра
+case-insensitive asset destination collision: {1}	Конфликт на целеви пътища на ресурси без разлика между главни и малки букви: {1}
+could not inspect shader assets	Ресурсите на шейдъра не могат да бъдат проверени
+cue has no shader path	Кюто няма път до шейдър
+imported image collides with shader filename	Името на импортираното изображение съвпада с името на файла на шейдъра
+imported image escapes shader folder: {1}	Импортираното изображение е извън папката на шейдъра: {1}
+imported image path is not portable: {1}	Пътят на импортираното изображение не е преносим: {1}
+invalid project-relative shader path	Невалиден относителен път до шейдър спрямо проекта
+project shader is missing or outside project folder	Шейдърът на проекта липсва или е извън папката на проекта
+project shader's asset folder is outside project folder	Папката с ресурси на шейдъра е извън папката на проекта
+project-relative shader must be resolved by opening its show	Отворете шоуто, за да се определи относителният път до шейдъра
+shader changed while reading	Шейдърът се промени по време на четене
+shader filename is not portable	Името на файла на шейдъра не е преносимо
+shader is not a regular file	Шейдърът не е обикновен файл
+shader is unreadable or exceeds the source limit	Шейдърът не може да се прочете или надвишава ограничението за размер на изходния код
+shader: {1}	Шейдър: {1}
+this shader cannot run: {1}	Този шейдър не може да се изпълни: {1}

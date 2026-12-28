@@ -7167,3 +7167,23 @@ staged shader could not compile	Nie udało się skompilować przygotowanego shad
 staged shader imports changed	Importy przygotowanego shadera uległy zmianie
 staged shader source exceeds limit	Kod źródłowy przygotowanego shadera przekracza limit
 staged shader/import manifest differs	Manifest przygotowanego shadera i importów różni się
+cannot read shader	Nie można odczytać shadera
+cannot resolve project folder	Nie można ustalić folderu projektu
+cannot resolve project-relative shader	Nie można ustalić ścieżki shadera względem projektu
+cannot resolve shader folder	Nie można ustalić folderu shadera
+case-insensitive asset destination collision: {1}	Kolizja ścieżki docelowej zasobu bez rozróżniania wielkości liter: {1}
+could not inspect shader assets	Nie udało się sprawdzić zasobów shadera
+cue has no shader path	Cue nie ma ścieżki shadera
+imported image collides with shader filename	Importowany obraz koliduje z nazwą pliku shadera
+imported image escapes shader folder: {1}	Importowany obraz jest poza folderem shadera: {1}
+imported image path is not portable: {1}	Ścieżka importowanego obrazu nie jest przenośna: {1}
+invalid project-relative shader path	Nieprawidłowa ścieżka shadera względem projektu
+project shader is missing or outside project folder	Shader projektu nie istnieje lub jest poza folderem projektu
+project shader's asset folder is outside project folder	Folder zasobów shadera projektu znajduje się poza folderem projektu
+project-relative shader must be resolved by opening its show	Ścieżkę shadera względem projektu należy ustalić, otwierając jego pokaz
+shader changed while reading	Shader zmienił się podczas odczytu
+shader filename is not portable	Nazwa pliku shadera nie jest przenośna
+shader is not a regular file	Shader nie jest zwykłym plikiem
+shader is unreadable or exceeds the source limit	Shader jest nieczytelny lub przekracza limit kodu źródłowego
+shader: {1}	Błąd shadera: {1}
+this shader cannot run: {1}	Nie można uruchomić tego shadera: {1}

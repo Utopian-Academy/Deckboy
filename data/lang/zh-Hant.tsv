@@ -7197,3 +7197,23 @@ staged shader could not compile	無法編譯暫存著色器
 staged shader imports changed	暫存著色器的匯入項目已變更
 staged shader source exceeds limit	暫存著色器原始碼超出限制
 staged shader/import manifest differs	暫存著色器/匯入清單不一致
+cannot read shader	無法讀取著色器
+cannot resolve project folder	無法確定專案資料夾
+cannot resolve project-relative shader	無法解析專案相對路徑的著色器
+cannot resolve shader folder	無法確定著色器資料夾
+case-insensitive asset destination collision: {1}	不區分大小寫時資源目的地路徑發生衝突：{1}
+could not inspect shader assets	無法檢查著色器資源
+cue has no shader path	提示項沒有著色器路徑
+imported image collides with shader filename	匯入的影像名稱與著色器檔名衝突
+imported image escapes shader folder: {1}	匯入的影像位於著色器資料夾之外：{1}
+imported image path is not portable: {1}	匯入的影像路徑不可移植：{1}
+invalid project-relative shader path	專案相對著色器路徑無效
+project shader is missing or outside project folder	專案著色器遺失或位於專案資料夾之外
+project shader's asset folder is outside project folder	專案著色器的資源資料夾位於專案資料夾之外
+project-relative shader must be resolved by opening its show	必須開啟相應演出才能解析專案相對著色器
+shader changed while reading	讀取時著色器已變更
+shader filename is not portable	著色器檔名不可移植
+shader is not a regular file	著色器不是一般檔案
+shader is unreadable or exceeds the source limit	著色器無法讀取或超出原始碼大小限制
+shader: {1}	著色器：{1}
+this shader cannot run: {1}	無法執行此著色器：{1}

@@ -7193,3 +7193,23 @@ staged shader could not compile	Cha ghabhadh an sgàileadair ullaichte a chur ri
 staged shader imports changed	Dh’atharraich in-mhalairtean an sgàileadair ullaichte
 staged shader source exceeds limit	Tha tùs an sgàileadair ullaichte os cionn na crìche
 staged shader/import manifest differs	Tha clàr an sgàileadair ullaichte agus nan in-mhalairt eadar-dhealaichte
+cannot read shader	Chan urrainnear an sgàileadair a leughadh
+cannot resolve project folder	Chan urrainnear slighe pasgan a’ phròiseict fhuasgladh
+cannot resolve project-relative shader	Chan urrainnear an sgàileadair co-cheangailte ris a’ phròiseact fhuasgladh
+cannot resolve shader folder	Chan urrainnear slighe pasgan an sgàileadair fhuasgladh
+case-insensitive asset destination collision: {1}	Còmhstri air ceann-uidhe na maoine gun aire do litrichean mòra is beaga: {1}
+could not inspect shader assets	Cha ghabhadh maoin an sgàileadair a sgrùdadh
+cue has no shader path	Chan eil slighe sgàileadair aig a’ cue
+imported image collides with shader filename	Tha an dealbh a chaidh a thoirt a-steach a’ strì ri ainm faidhle an sgàileadair
+imported image escapes shader folder: {1}	Tha an dealbh a chaidh a thoirt a-steach taobh a-muigh pasgan an sgàileadair: {1}
+imported image path is not portable: {1}	Chan eil slighe an deilbh a chaidh a thoirt a-steach so-ghiùlain: {1}
+invalid project-relative shader path	Slighe sgàileadair co-cheangailte ris a’ phròiseact mì-dhligheach
+project shader is missing or outside project folder	Tha sgàileadair a’ phròiseict a dhìth no taobh a-muigh pasgan a’ phròiseict
+project shader's asset folder is outside project folder	Tha pasgan maoin sgàileadair a’ phròiseict taobh a-muigh pasgan a’ phròiseict
+project-relative shader must be resolved by opening its show	Feumar an sgàileadair co-cheangailte ris a’ phròiseact fhuasgladh le bhith a’ fosgladh an taisbeanaidh aige
+shader changed while reading	Dh’atharraich an sgàileadair fhad ’s a bhathar ga leughadh
+shader filename is not portable	Chan eil ainm faidhle an sgàileadair so-ghiùlain
+shader is not a regular file	Chan e faidhle àbhaisteach a th’ anns an sgàileadair
+shader is unreadable or exceeds the source limit	Chan urrainnear an sgàileadair a leughadh no tha e os cionn crìoch a’ chòd thùsail
+shader: {1}	Mearachd sgàileadair: {1}
+this shader cannot run: {1}	Chan urrainn don sgàileadair seo ruith: {1}

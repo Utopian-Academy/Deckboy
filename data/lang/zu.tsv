@@ -7186,3 +7186,23 @@ staged shader could not compile	Isithunzi esilungisiwe asikwazanga ukuhlanganisw
 staged shader imports changed	Okungeniswe yisithunzi esilungisiwe kushintshile
 staged shader source exceeds limit	Umthombo wesithunzi esilungisiwe weqe umkhawulo
 staged shader/import manifest differs	Uhlu lwesithunzi esilungisiwe/nokungenisiwe lwehlukile
+cannot read shader	Isithunzi asifundeki
+cannot resolve project folder	Indlela yefolda yephrojekthi ayitholakali
+cannot resolve project-relative shader	Indlela yesithunzi ehlobene nephrojekthi ayitholakali
+cannot resolve shader folder	Indlela yefolda yesithunzi ayitholakali
+case-insensitive asset destination collision: {1}	Ukushayisana kwezindawo okuyiwa kuzo impahla ngaphandle kokuhlukanisa izinhlamvu ezinkulu nezincane: {1}
+could not inspect shader assets	Izimpahla zesithunzi azikwazanga ukuhlolwa
+cue has no shader path	I-cue ayinayo indlela yesithunzi
+imported image collides with shader filename	Isithombe esingenisiwe sishayisana negama lefayela lesithunzi
+imported image escapes shader folder: {1}	Isithombe esingenisiwe singaphandle kwefolda yesithunzi: {1}
+imported image path is not portable: {1}	Indlela yesithombe esingenisiwe ayikwazi ukudluliselwa kwezinye izinhlelo: {1}
+invalid project-relative shader path	Indlela yesithunzi ehlobene nephrojekthi ayivumelekile
+project shader is missing or outside project folder	Isithunzi sephrojekthi asikho noma singaphandle kwefolda yephrojekthi
+project shader's asset folder is outside project folder	Ifolda yempahla yesithunzi sephrojekthi ingaphandle kwefolda yephrojekthi
+project-relative shader must be resolved by opening its show	Indlela yesithunzi ehlobene nephrojekthi kufanele itholakale ngokuvula umbukiso waso
+shader changed while reading	Isithunzi sishintshile ngesikhathi sifundwa
+shader filename is not portable	Igama lefayela lesithunzi alikwazi ukudluliselwa kwezinye izinhlelo
+shader is not a regular file	Isithunzi asilona ifayela elivamile
+shader is unreadable or exceeds the source limit	Isithunzi asifundeki noma sidlula umkhawulo wekhodi yomthombo
+shader: {1}	Iphutha lesithunzi: {1}
+this shader cannot run: {1}	Lesi sithunzi asikwazi ukusebenza: {1}

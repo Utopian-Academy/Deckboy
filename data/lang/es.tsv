@@ -7154,3 +7154,23 @@ staged shader could not compile	no se pudo compilar el shader preparado
 staged shader imports changed	las importaciones del shader preparado cambiaron
 staged shader source exceeds limit	la fuente del shader preparado supera el límite
 staged shader/import manifest differs	el manifiesto del shader preparado o de sus importaciones es distinto
+cannot read shader	No se puede leer el shader
+cannot resolve project folder	No se puede resolver la carpeta del proyecto
+cannot resolve project-relative shader	No se puede resolver el shader relativo al proyecto
+cannot resolve shader folder	No se puede resolver la carpeta del shader
+case-insensitive asset destination collision: {1}	Conflicto de destino de recurso sin distinguir mayúsculas y minúsculas: {1}
+could not inspect shader assets	No se pudieron inspeccionar los recursos del shader
+cue has no shader path	El cue no tiene ruta de shader
+imported image collides with shader filename	La imagen importada entra en conflicto con el nombre de archivo del shader
+imported image escapes shader folder: {1}	La imagen importada está fuera de la carpeta del shader: {1}
+imported image path is not portable: {1}	La ruta de la imagen importada no es portable: {1}
+invalid project-relative shader path	Ruta de shader relativa al proyecto no válida
+project shader is missing or outside project folder	El shader del proyecto no existe o está fuera de la carpeta del proyecto
+project shader's asset folder is outside project folder	La carpeta de recursos del shader del proyecto está fuera de la carpeta del proyecto
+project-relative shader must be resolved by opening its show	El shader relativo al proyecto debe resolverse abriendo su espectáculo
+shader changed while reading	El shader cambió durante la lectura
+shader filename is not portable	El nombre de archivo del shader no es portable
+shader is not a regular file	El shader no es un archivo normal
+shader is unreadable or exceeds the source limit	El shader no se puede leer o supera el límite del código fuente
+shader: {1}	Error de shader: {1}
+this shader cannot run: {1}	Este shader no se puede ejecutar: {1}

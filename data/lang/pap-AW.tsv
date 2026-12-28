@@ -7156,3 +7156,23 @@ staged shader could not compile	No por a compila shader prepara
 staged shader imports changed	Importacionnan di shader prepara a cambia
 staged shader source exceeds limit	Codigo fuente di shader prepara ta surpasa limite
 staged shader/import manifest differs	Manifiesto di shader prepara i su importacionnan ta diferente
+cannot read shader	No por lesa shader
+cannot resolve project folder	No por determina folder di proyecto
+cannot resolve project-relative shader	No por determina shader relativo na proyecto
+cannot resolve shader folder	No por determina folder di shader
+case-insensitive asset destination collision: {1}	Conflicto na destino di recurso sin distingui letter grandi i chikito: {1}
+could not inspect shader assets	No por a inspecta recursonan di shader
+cue has no shader path	Cue no tin ruta di shader
+imported image collides with shader filename	Imagen importa ta conflicta cu nomber di archivo di shader
+imported image escapes shader folder: {1}	Imagen importa ta pafor di folder di shader: {1}
+imported image path is not portable: {1}	Ruta di imagen importa no ta portabel: {1}
+invalid project-relative shader path	Ruta di shader relativo na proyecto ta invalido
+project shader is missing or outside project folder	Shader di proyecto ta falta of ta pafor di folder di proyecto
+project shader's asset folder is outside project folder	Folder di recursonan di shader di proyecto ta pafor di folder di proyecto
+project-relative shader must be resolved by opening its show	Mester determina shader relativo na proyecto habriendo su show
+shader changed while reading	Shader a cambia durante lesamento
+shader filename is not portable	Nomber di archivo di shader no ta portabel
+shader is not a regular file	Shader no ta un archivo regular
+shader is unreadable or exceeds the source limit	No por lesa shader of e ta surpasa limite di codigo fuente
+shader: {1}	Error di shader: {1}
+this shader cannot run: {1}	E shader aki no por ehecuta: {1}

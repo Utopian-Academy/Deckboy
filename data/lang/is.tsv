@@ -7191,3 +7191,23 @@ staged shader could not compile	Ekki tókst að þýða undirbúna skyggnivél
 staged shader imports changed	Innfluttar eignir undirbúinnar skyggnivél breyttust
 staged shader source exceeds limit	Frumkóði undirbúinnar skyggnivél fer yfir hámark
 staged shader/import manifest differs	Skrá yfir undirbúna skyggnivél og innfluttar eignir er frábrugðin
+cannot read shader	Ekki hægt að lesa skyggnivél
+cannot resolve project folder	Ekki hægt að leysa slóð verkefnismöppu
+cannot resolve project-relative shader	Ekki hægt að leysa verkefnishlutfallslega skyggnivél
+cannot resolve shader folder	Ekki hægt að leysa slóð skyggnivélarmöppu
+case-insensitive asset destination collision: {1}	Árekstur á áfangastað eignar óháð há- og lágstöfum: {1}
+could not inspect shader assets	Ekki tókst að skoða eignir skyggnivél
+cue has no shader path	Cue hefur enga slóð skyggnivél
+imported image collides with shader filename	Innflutt mynd rekst á skráarheiti skyggnivél
+imported image escapes shader folder: {1}	Innflutt mynd liggur utan skyggnivélarmöppu: {1}
+imported image path is not portable: {1}	Slóð innfluttrar myndar er ekki færanleg: {1}
+invalid project-relative shader path	Ógild verkefnishlutfallsleg slóð skyggnivélarmöppu
+project shader is missing or outside project folder	Skyggnivél verkefnis vantar eða er utan verkefnismöppu
+project shader's asset folder is outside project folder	Eignamappa skyggnivél verkefnis er utan verkefnismöppu
+project-relative shader must be resolved by opening its show	Verkefnishlutfallslega skyggnivél þarf að leysa með því að opna sýningu hennar
+shader changed while reading	Skyggnivél breyttist við lestur
+shader filename is not portable	Skráarheiti skyggnivél er ekki færanlegt
+shader is not a regular file	Skyggnivél er ekki venjuleg skrá
+shader is unreadable or exceeds the source limit	Skyggnivél er ólesanleg eða frumkóði hennar fer yfir hámark
+shader: {1}	Villa í skyggnivél: {1}
+this shader cannot run: {1}	Þessi skyggnivél getur ekki keyrt: {1}

@@ -7180,3 +7180,23 @@ staged shader could not compile	không thể biên dịch shader đã chuẩn b�
 staged shader imports changed	các tệp nhập của shader đã chuẩn bị đã thay đổi
 staged shader source exceeds limit	mã nguồn shader đã chuẩn bị vượt giới hạn
 staged shader/import manifest differs	bản kê shader hoặc tệp nhập đã chuẩn bị không khớp
+cannot read shader	Không thể đọc shader
+cannot resolve project folder	Không xác định được thư mục dự án
+cannot resolve project-relative shader	Không xác định được shader theo đường dẫn tương đối với dự án
+cannot resolve shader folder	Không xác định được thư mục shader
+case-insensitive asset destination collision: {1}	Xung đột đích của tài nguyên khi không phân biệt chữ hoa và chữ thường: {1}
+could not inspect shader assets	Không thể kiểm tra tài nguyên shader
+cue has no shader path	Cue không có đường dẫn shader
+imported image collides with shader filename	Ảnh nhập vào trùng tên tệp shader
+imported image escapes shader folder: {1}	Ảnh nhập vào nằm ngoài thư mục shader: {1}
+imported image path is not portable: {1}	Đường dẫn ảnh nhập vào không thể chuyển sang máy khác: {1}
+invalid project-relative shader path	Đường dẫn shader tương đối với dự án không hợp lệ
+project shader is missing or outside project folder	Shader của dự án bị thiếu hoặc nằm ngoài thư mục dự án
+project shader's asset folder is outside project folder	Thư mục tài nguyên của shader dự án nằm ngoài thư mục dự án
+project-relative shader must be resolved by opening its show	Phải mở show tương ứng để xác định shader theo đường dẫn tương đối với dự án
+shader changed while reading	Shader đã thay đổi trong khi đọc
+shader filename is not portable	Tên tệp shader không thể chuyển sang máy khác
+shader is not a regular file	Shader không phải là tệp thông thường
+shader is unreadable or exceeds the source limit	Không thể đọc shader hoặc mã nguồn vượt quá giới hạn
+shader: {1}	Trình đổ bóng: {1}
+this shader cannot run: {1}	Shader này không thể chạy: {1}

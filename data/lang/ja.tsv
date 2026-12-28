@@ -7204,3 +7204,23 @@ staged shader could not compile	準備済みシェーダーをコンパイルで
 staged shader imports changed	準備済みシェーダーのインポートが変更されました
 staged shader source exceeds limit	準備済みシェーダーのソースが上限を超えています
 staged shader/import manifest differs	準備済みシェーダー/インポートのマニフェストが異なります
+cannot read shader	シェーダーを読み込めません
+cannot resolve project folder	プロジェクトフォルダーを特定できません
+cannot resolve project-relative shader	プロジェクト相対パスのシェーダーを解決できません
+cannot resolve shader folder	シェーダーフォルダーを特定できません
+case-insensitive asset destination collision: {1}	大文字と小文字を区別しない素材の保存先の衝突: {1}
+could not inspect shader assets	シェーダーの素材を確認できませんでした
+cue has no shader path	キューにシェーダーのパスがありません
+imported image collides with shader filename	インポートした画像の名前がシェーダーのファイル名と重複しています
+imported image escapes shader folder: {1}	インポートした画像がシェーダーフォルダーの外にあります: {1}
+imported image path is not portable: {1}	インポートした画像のパスに移植性がありません: {1}
+invalid project-relative shader path	プロジェクト相対シェーダーパスが無効です
+project shader is missing or outside project folder	プロジェクトのシェーダーが見つからないか、プロジェクトフォルダーの外にあります
+project shader's asset folder is outside project folder	プロジェクトのシェーダー素材フォルダーがプロジェクトフォルダーの外にあります
+project-relative shader must be resolved by opening its show	プロジェクト相対シェーダーを解決するには、そのショーを開く必要があります
+shader changed while reading	読み込み中にシェーダーが変更されました
+shader filename is not portable	シェーダーのファイル名に移植性がありません
+shader is not a regular file	シェーダーが通常のファイルではありません
+shader is unreadable or exceeds the source limit	シェーダーを読み込めないか、ソースサイズの上限を超えています
+shader: {1}	シェーダー: {1}
+this shader cannot run: {1}	このシェーダーは実行できません: {1}

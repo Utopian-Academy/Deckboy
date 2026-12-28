@@ -7188,3 +7188,23 @@ staged shader could not compile	şeyderê amadekirî nehat kompaylkirin
 staged shader imports changed	importên şeyderê amadekirî guherîn
 staged shader source exceeds limit	çavkaniya şeyderê amadekirî ji sînorê zêdetir e
 staged shader/import manifest differs	manîfesta şeyder/importa amadekirî cuda ye
+cannot read shader	şeyder nayê xwendin
+cannot resolve project folder	peldanka projeyê nayê çareserkirin
+cannot resolve project-relative shader	şeyderê bi rêça nisbî ya projeyê nayê çareserkirin
+cannot resolve shader folder	peldanka şeyderê nayê çareserkirin
+case-insensitive asset destination collision: {1}	pevçûna cihê armanca çavkaniyê bê cudahiya tîpên mezin û biçûk: {1}
+could not inspect shader assets	çavkaniyên şeyderê nehatin kontrolkirin
+cue has no shader path	cue rêça şeyderê tune ye
+imported image collides with shader filename	navê wêneya importkirî bi navê pelê şeyderê re pev dikeve
+imported image escapes shader folder: {1}	wêneya importkirî ji peldanka şeyderê derdikeve: {1}
+imported image path is not portable: {1}	rêça wêneya importkirî ne veguhêzbar e: {1}
+invalid project-relative shader path	rêça nisbî ya şeyderê ya projeyê nederbasdar e
+project shader is missing or outside project folder	şeyderê projeyê winda ye an li derveyî peldanka projeyê ye
+project shader's asset folder is outside project folder	peldanka çavkaniya şeyderê projeyê li derveyî peldanka projeyê ye
+project-relative shader must be resolved by opening its show	şeyderê bi rêça nisbî ya projeyê divê bi vekirina pêşandana xwe bê çareserkirin
+shader changed while reading	şeyder dema xwendinê guherî
+shader filename is not portable	navê pelê şeyderê ne veguhêzbar e
+shader is not a regular file	şeyder ne peleke asayî ye
+shader is unreadable or exceeds the source limit	şeyder nayê xwendin an ji sînorê çavkaniyê zêdetir e
+shader: {1}	şeyder: {1}
+this shader cannot run: {1}	ev şeyder nikare bixebite: {1}

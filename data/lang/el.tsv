@@ -7189,3 +7189,23 @@ staged shader could not compile	Δεν ήταν δυνατή η μεταγλώτ
 staged shader imports changed	Οι εισαγωγές του προετοιμασμένου shader άλλαξαν
 staged shader source exceeds limit	Ο πηγαίος κώδικας του προετοιμασμένου shader υπερβαίνει το όριο
 staged shader/import manifest differs	Το δηλωτικό του προετοιμασμένου shader/εισαγωγών διαφέρει
+cannot read shader	Δεν είναι δυνατή η ανάγνωση του shader
+cannot resolve project folder	Δεν είναι δυνατός ο εντοπισμός του φακέλου του έργου
+cannot resolve project-relative shader	Δεν είναι δυνατός ο εντοπισμός του shader με σχετική διαδρομή έργου
+cannot resolve shader folder	Δεν είναι δυνατός ο εντοπισμός του φακέλου του shader
+case-insensitive asset destination collision: {1}	Σύγκρουση προορισμών πόρων χωρίς διάκριση πεζών-κεφαλαίων: {1}
+could not inspect shader assets	Δεν ήταν δυνατός ο έλεγχος των πόρων του shader
+cue has no shader path	Το cue δεν έχει διαδρομή shader
+imported image collides with shader filename	Το όνομα της εισαγόμενης εικόνας συμπίπτει με το όνομα αρχείου του shader
+imported image escapes shader folder: {1}	Η εισαγόμενη εικόνα βρίσκεται εκτός του φακέλου του shader: {1}
+imported image path is not portable: {1}	Η διαδρομή της εισαγόμενης εικόνας δεν είναι φορητή: {1}
+invalid project-relative shader path	Μη έγκυρη σχετική διαδρομή shader στο έργο
+project shader is missing or outside project folder	Το shader του έργου λείπει ή βρίσκεται εκτός του φακέλου του έργου
+project shader's asset folder is outside project folder	Ο φάκελος πόρων του shader του έργου βρίσκεται εκτός του φακέλου του έργου
+project-relative shader must be resolved by opening its show	Ανοίξτε το show για να επιλυθεί η σχετική διαδρομή του shader
+shader changed while reading	Το shader άλλαξε κατά την ανάγνωση
+shader filename is not portable	Το όνομα αρχείου του shader δεν είναι φορητό
+shader is not a regular file	Το shader δεν είναι κανονικό αρχείο
+shader is unreadable or exceeds the source limit	Δεν είναι δυνατή η ανάγνωση του shader ή υπερβαίνει το όριο μεγέθους πηγαίου κώδικα
+shader: {1}	Shader: {1}
+this shader cannot run: {1}	Αυτό το shader δεν μπορεί να εκτελεστεί: {1}

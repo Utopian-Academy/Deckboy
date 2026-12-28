@@ -7107,3 +7107,23 @@ staged shader could not compile	ຄອມໄພລ໌ໂປຣແກຣມສ້
 staged shader imports changed	ລາຍການນຳເຂົ້າຂອງໂປຣແກຣມສ້າງພາບທີ່ກຽມໄວ້ປ່ຽນແປງ
 staged shader source exceeds limit	ລະຫັດຕົ້ນສະບັບໂປຣແກຣມສ້າງພາບທີ່ກຽມໄວ້ເກີນຂີດຈຳກັດ
 staged shader/import manifest differs	ບັນຊີລາຍການໂປຣແກຣມສ້າງພາບ/ການນຳເຂົ້າທີ່ກຽມໄວ້ບໍ່ກົງກັນ
+cannot read shader	ບໍ່ສາມາດອ່ານເຊດເດີໄດ້
+cannot resolve project folder	ບໍ່ສາມາດລະບຸໂຟນເດີຂອງໂຄງການໄດ້
+cannot resolve project-relative shader	ບໍ່ສາມາດຫາເຊດເດີຈາກພາທສຳພັນກັບໂຄງການໄດ້
+cannot resolve shader folder	ບໍ່ສາມາດລະບຸໂຟນເດີຂອງເຊດເດີໄດ້
+case-insensitive asset destination collision: {1}	ປາຍທາງຊັບພະຍາກອນຊ້ຳກັນເມື່ອບໍ່ແຍກຕົວພິມໃຫຍ່ນ້ອຍ: {1}
+could not inspect shader assets	ບໍ່ສາມາດກວດສອບຊັບພະຍາກອນຂອງເຊດເດີໄດ້
+cue has no shader path	ຄິວບໍ່ມີພາທເຊດເດີ
+imported image collides with shader filename	ຮູບທີ່ນຳເຂົ້າມີຊື່ໄຟລ໌ຊ້ຳກັບເຊດເດີ
+imported image escapes shader folder: {1}	ຮູບທີ່ນຳເຂົ້າຢູ່ນອກໂຟນເດີເຊດເດີ: {1}
+imported image path is not portable: {1}	ພາທຂອງຮູບທີ່ນຳເຂົ້າບໍ່ສາມາດຍ້າຍໃຊ້ທີ່ອື່ນໄດ້: {1}
+invalid project-relative shader path	ພາທເຊດເດີສຳພັນກັບໂຄງການບໍ່ຖືກຕ້ອງ
+project shader is missing or outside project folder	ເຊດເດີຂອງໂຄງການຫາຍໄປ ຫຼື ຢູ່ນອກໂຟນເດີໂຄງການ
+project shader's asset folder is outside project folder	ໂຟນເດີຊັບພະຍາກອນຂອງເຊດເດີຢູ່ນອກໂຟນເດີໂຄງການ
+project-relative shader must be resolved by opening its show	ຕ້ອງເປີດໂຊຂອງມັນເພື່ອລະບຸເຊດເດີທີ່ມີພາທສຳພັນກັບໂຄງການ
+shader changed while reading	ເຊດເດີປ່ຽນແປງໃນຂະນະທີ່ອ່ານ
+shader filename is not portable	ຊື່ໄຟລ໌ເຊດເດີບໍ່ສາມາດຍ້າຍໃຊ້ທີ່ອື່ນໄດ້
+shader is not a regular file	ເຊດເດີບໍ່ແມ່ນໄຟລ໌ປົກກະຕິ
+shader is unreadable or exceeds the source limit	ເຊດເດີອ່ານບໍ່ໄດ້ ຫຼື ເກີນຂີດຈຳກັດຂອງແຫຼ່ງລະຫັດ
+shader: {1}	ເຊດເດີ: {1}
+this shader cannot run: {1}	ເຊດເດີນີ້ບໍ່ສາມາດແລ່ນໄດ້: {1}

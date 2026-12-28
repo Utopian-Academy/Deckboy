@@ -7190,3 +7190,23 @@ staged shader could not compile	Hazırlanan gölgelendirici derlenemedi
 staged shader imports changed	Hazırlanan gölgelendiricinin içe aktarmaları değişti
 staged shader source exceeds limit	Hazırlanan gölgelendirici kaynağı sınırı aşıyor
 staged shader/import manifest differs	Hazırlanan gölgelendirici/içe aktarma bildirim listesi farklı
+cannot read shader	Gölgelendirici okunamıyor
+cannot resolve project folder	Proje klasörü belirlenemiyor
+cannot resolve project-relative shader	Projeye göreli gölgelendirici yolu çözümlenemiyor
+cannot resolve shader folder	Gölgelendirici klasörü belirlenemiyor
+case-insensitive asset destination collision: {1}	Büyük/küçük harf farkı gözetilmediğinde varlık hedefi çakışması: {1}
+could not inspect shader assets	Gölgelendirici varlıkları incelenemedi
+cue has no shader path	Cue için gölgelendirici yolu yok
+imported image collides with shader filename	İçe aktarılan görselin adı gölgelendirici dosya adıyla çakışıyor
+imported image escapes shader folder: {1}	İçe aktarılan görsel gölgelendirici klasörünün dışında: {1}
+imported image path is not portable: {1}	İçe aktarılan görselin yolu taşınabilir değil: {1}
+invalid project-relative shader path	Geçersiz projeye göreli gölgelendirici yolu
+project shader is missing or outside project folder	Projenin gölgelendiricisi eksik veya proje klasörünün dışında
+project shader's asset folder is outside project folder	Proje gölgelendiricisinin varlık klasörü proje klasörünün dışında
+project-relative shader must be resolved by opening its show	Projeye göreli gölgelendiriciyi çözümlemek için ilgili şovu açın
+shader changed while reading	Gölgelendirici okunurken değişti
+shader filename is not portable	Gölgelendirici dosya adı taşınabilir değil
+shader is not a regular file	Gölgelendirici normal bir dosya değil
+shader is unreadable or exceeds the source limit	Gölgelendirici okunamıyor veya kaynak boyutu sınırını aşıyor
+shader: {1}	Gölgelendirici: {1}
+this shader cannot run: {1}	Bu gölgelendirici çalıştırılamaz: {1}

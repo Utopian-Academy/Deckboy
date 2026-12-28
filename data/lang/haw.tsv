@@ -7095,3 +7095,23 @@ staged shader could not compile	ʻAʻole hiki ke hoʻākoakoa i ka mea hoʻomalu
 staged shader imports changed	Ua loli nā mea i lawe ʻia mai e ka mea hoʻomalumalu hoʻomākaukau ʻia
 staged shader source exceeds limit	Ua ʻoi aku ke kumu o ka mea hoʻomalumalu hoʻomākaukau ʻia ma mua o ka palena
 staged shader/import manifest differs	ʻOkoʻa ka papa inoa o ka mea hoʻomalumalu hoʻomākaukau ʻia a me nā mea i lawe ʻia mai
+cannot read shader	ʻAʻole hiki ke heluhelu i ka mea hoʻomalumalu
+cannot resolve project folder	ʻAʻole hiki ke loaʻa ke ala o ka papa kuhikuhi papahana
+cannot resolve project-relative shader	ʻAʻole hiki ke loaʻa ke ala pili papahana o ka mea hoʻomalumalu
+cannot resolve shader folder	ʻAʻole hiki ke loaʻa ke ala o ka papa kuhikuhi mea hoʻomalumalu
+case-insensitive asset destination collision: {1}	Kūʻē nā wahi waihona me ka nānā ʻole i ka nui a me ka liʻiliʻi o nā huapalapala: {1}
+could not inspect shader assets	ʻAʻole hiki ke nānā i nā waihona mea hoʻomalumalu
+cue has no shader path	ʻAʻohe ala mea hoʻomalumalu o ke cue
+imported image collides with shader filename	Kūʻē ke kiʻi i hoʻokomo ʻia i ka inoa waihona mea hoʻomalumalu
+imported image escapes shader folder: {1}	Aia ke kiʻi i hoʻokomo ʻia ma waho o ka papa kuhikuhi mea hoʻomalumalu: {1}
+imported image path is not portable: {1}	ʻAʻole hiki ke lawe i ke ala o ke kiʻi i hoʻokomo ʻia i kekahi ʻōnaehana ʻē: {1}
+invalid project-relative shader path	He ala pili papahana hewa no ka mea hoʻomalumalu
+project shader is missing or outside project folder	Ua nalowale ka mea hoʻomalumalu papahana a i ʻole aia ma waho o ka papa kuhikuhi papahana
+project shader's asset folder is outside project folder	Aia ka papa kuhikuhi waihona o ka mea hoʻomalumalu papahana ma waho o ka papa kuhikuhi papahana
+project-relative shader must be resolved by opening its show	Pono e wehe i kona hōʻike e loaʻa ai ke ala pili papahana o ka mea hoʻomalumalu
+shader changed while reading	Ua loli ka mea hoʻomalumalu i ka wā e heluhelu ʻia ana
+shader filename is not portable	ʻAʻole hiki ke lawe i ka inoa waihona mea hoʻomalumalu i kekahi ʻōnaehana ʻē
+shader is not a regular file	ʻAʻole he waihona maʻamau ka mea hoʻomalumalu
+shader is unreadable or exceeds the source limit	ʻAʻole hiki ke heluhelu i ka mea hoʻomalumalu a i ʻole ua ʻoi aku ma mua o ka palena kumu
+shader: {1}	Hewa mea hoʻomalumalu: {1}
+this shader cannot run: {1}	ʻAʻole hiki ke holo kēia mea hoʻomalumalu: {1}

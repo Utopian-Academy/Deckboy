@@ -7117,3 +7117,23 @@ staged shader could not compile	Voorbereide shader kon niet worden gecompileerd
 staged shader imports changed	Imports van voorbereide shader zijn gewijzigd
 staged shader source exceeds limit	Broncode van voorbereide shader overschrijdt limiet
 staged shader/import manifest differs	Manifest van voorbereide shader en imports wijkt af
+cannot read shader	Shader kan niet worden gelezen
+cannot resolve project folder	Projectmap kan niet worden opgelost
+cannot resolve project-relative shader	Projectrelatieve shader kan niet worden opgelost
+cannot resolve shader folder	Shadermap kan niet worden opgelost
+case-insensitive asset destination collision: {1}	Hoofdletterongevoelig conflict op doelpad van bron: {1}
+could not inspect shader assets	Shaderbronnen konden niet worden geïnspecteerd
+cue has no shader path	Cue heeft geen shaderpad
+imported image collides with shader filename	Geïmporteerde afbeelding conflicteert met bestandsnaam van shader
+imported image escapes shader folder: {1}	Geïmporteerde afbeelding ligt buiten de shadermap: {1}
+imported image path is not portable: {1}	Pad van geïmporteerde afbeelding is niet overdraagbaar: {1}
+invalid project-relative shader path	Ongeldig projectrelatief shaderpad
+project shader is missing or outside project folder	Projectshader ontbreekt of ligt buiten projectmap
+project shader's asset folder is outside project folder	Bronmap van de projectshader ligt buiten projectmap
+project-relative shader must be resolved by opening its show	Projectrelatieve shader moet door openen van zijn show worden opgelost
+shader changed while reading	Shader is tijdens het lezen gewijzigd
+shader filename is not portable	Bestandsnaam van shader is niet overdraagbaar
+shader is not a regular file	Shader is geen gewoon bestand
+shader is unreadable or exceeds the source limit	Shader is onleesbaar of overschrijdt de bronlimiet
+shader: {1}	Shaderfout: {1}
+this shader cannot run: {1}	Deze shader kan niet worden uitgevoerd: {1}

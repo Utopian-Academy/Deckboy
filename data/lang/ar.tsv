@@ -7213,3 +7213,23 @@ staged shader could not compile	تعذّر تجميع المُظلّل المج�
 staged shader imports changed	تغيّرت الملفات المستوردة للمُظلّل المجهّز
 staged shader source exceeds limit	يتجاوز المصدر المجهّز للمُظلّل الحد المسموح
 staged shader/import manifest differs	بيان المُظلّل المجهّز/الاستيرادات مختلف
+cannot read shader	تعذّرت قراءة المظلّل
+cannot resolve project folder	تعذّر تحديد مجلد المشروع
+cannot resolve project-relative shader	تعذّر العثور على المظلّل بمسار نسبي للمشروع
+cannot resolve shader folder	تعذّر تحديد مجلد المظلّل
+case-insensitive asset destination collision: {1}	تعارض في وجهة الأصول دون تمييز حالة الأحرف: {1}
+could not inspect shader assets	تعذّر فحص أصول المظلّل
+cue has no shader path	لا تحتوي الإشارة على مسار للمظلّل
+imported image collides with shader filename	اسم الصورة المستوردة يتعارض مع اسم ملف المظلّل
+imported image escapes shader folder: {1}	الصورة المستوردة خارج مجلد المظلّل: {1}
+imported image path is not portable: {1}	مسار الصورة المستوردة غير قابل للنقل: {1}
+invalid project-relative shader path	مسار المظلّل النسبي للمشروع غير صالح
+project shader is missing or outside project folder	مظلّل المشروع مفقود أو خارج مجلد المشروع
+project shader's asset folder is outside project folder	مجلد أصول مظلّل المشروع خارج مجلد المشروع
+project-relative shader must be resolved by opening its show	يجب فتح العرض لتحديد مسار المظلّل النسبي للمشروع
+shader changed while reading	تغيّر المظلّل أثناء القراءة
+shader filename is not portable	اسم ملف المظلّل غير قابل للنقل
+shader is not a regular file	المظلّل ليس ملفًا عاديًا
+shader is unreadable or exceeds the source limit	يتعذّر قراءة المظلّل أو يتجاوز حد حجم المصدر
+shader: {1}	المظلّل: {1}
+this shader cannot run: {1}	لا يمكن تشغيل هذا المظلّل: {1}
