@@ -311,14 +311,21 @@ def main():
              (st["deck"].get("status"), held, st["deck"].get("pos")))
         names = re.findall(r'CUE \d+ kind=\S+ end=\S+ name="([^"]*)"', pocket.send("STATUS"))
         note("the new copy has the edit", names == ["red", "Lime opener", "blue"], names)
-        edited_text = named_backup.read_text(errors="replace")
+        # Preserve the exact on-disk revision *at the edit*, before STOP or
+        # another save can repair it from the running in-memory local list.
+        persisted_at_edit = named_backup.with_name("qualification-persisted-at-edit.deckboy")
+        persisted_at_edit.write_bytes(named_backup.read_bytes())
+        edited_text = persisted_at_edit.read_text(errors="replace")
         edited_links = cue_links(edited_text)
         note("edited named backup holds ONLY copied local files and the edit",
              own_links(edited_text, home / "media" / "carried", media, names)
              and all(digest(local) == digest(original) for (_, local), original in zip(edited_links, media)),
              edited_links)
         rollback = Path(str(named_backup) + ".bak")
-        rollback_text = rollback.read_text(errors="replace") if rollback.is_file() else ""
+        rollback_at_edit = named_backup.with_name("qualification-rollback-at-edit.deckboy")
+        if rollback.is_file():
+            rollback_at_edit.write_bytes(rollback.read_bytes())
+        rollback_text = rollback_at_edit.read_text(errors="replace") if rollback_at_edit.is_file() else ""
         rollback_links = cue_links(rollback_text)
         note("named backup rollback exists and has ONLY copied local files",
              rollback.is_file() and
@@ -458,12 +465,14 @@ def main():
         note("stopped and set to PLAY ALONG: the list from before comes back", back == own and len(own) > 3, (own[:3], back[:3]))
         note("and its output is its own again", st["output"].get("dark") == "off", st["output"])
 
-        # Reopen the actual persisted named show, not the in-memory copy.
-        reply = pocket.send(f"SHOW OPEN {named_backup}")
+        # Reopen byte-exact persisted named-show contents captured at the
+        # edit, not a later save of the working list after STOP. Same folder
+        # retains the original path resolution base.
+        reply = pocket.send(f"SHOW OPEN {persisted_at_edit}")
         st = pocket.status()
         reopened = re.findall(r'CUE \d+ kind=\S+ end=\S+ name="([^"]*)"', pocket.send("STATUS"))
         note("persisted backup reopens with edit while original media are gone",
-             reply.startswith("OK") and Path(st["show"]["file"]) == named_backup and
+             reply.startswith("OK") and Path(st["show"]["file"]) == persisted_at_edit and
              reopened == ["red", "Lime opener", "blue"], (reply, reopened))
         reply = pocket.send("TAKE 1")
         st = pocket.wait(lambda s: s["deck"].get("cue") == "red" and
@@ -474,6 +483,36 @@ def main():
              reply.startswith("OK") and later.get("cue") == "red" and
              later.get("status") == "Playing" and later.get("pos", "") > st["deck"].get("pos", ""),
              (reply, st["deck"], later))
+        # Transport time alone can advance on a missing or stale picture.
+        # The full-screen Pocket renderer must show the actual red video.
+        note("full-screen output selected for real copied-video picture",
+             pocket.send("VIEW FULL").startswith("OK"))
+        time.sleep(3.7)  # normal ghost UI has faded; this is not a release timing gate
+        snap = home / "state" / "qualification-reopened-red.bmp"
+        reply = pocket.send("SNAP qualification-reopened-red.bmp")
+        deadline = time.monotonic() + 5
+        while not snap.is_file() and time.monotonic() < deadline:
+            time.sleep(.1)
+        red = False
+        pixels = []
+        if snap.is_file():
+            data = snap.read_bytes()
+            if data[:2] == b"BM" and len(data) >= 54:
+                offset, = struct.unpack_from("<I", data, 10)
+                width, height = struct.unpack_from("<ii", data, 18)
+                bits, = struct.unpack_from("<H", data, 28)
+                if width > 16 and abs(height) > 16 and bits in (24, 32):
+                    stride = ((width * bits + 31) // 32) * 4
+                    for y in range(abs(height)//2-5, abs(height)//2+6):
+                        for x in range(width//2-5, width//2+6):
+                            i = offset + y*stride + x*(bits//8)
+                            if i+3 <= len(data):
+                                pixels.append(tuple(data[i:i+3][::-1]))
+                    red = len(pixels) == 121 and all(r >= 200 and g <= 40 and b <= 40
+                                                     for r, g, b in pixels)
+        note("actual reopened persisted clone renders red copied-video pixels",
+             reply.startswith("OK") and red, (reply, pixels[:5]))
+        pocket.send("VIEW HOME")
     finally:
         for source, hidden in reversed(offline):
             if hidden.exists():
