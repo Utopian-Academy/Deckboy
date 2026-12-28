@@ -100,8 +100,7 @@
         if(files.empty() || !selectedCuePtr() || selectedCuePtr()->id!=id) return;
         std::string why;
         if(!selectMatteFile(files.front(),why))
-          triggerToastTranslated(deckboy::core::i18n::format("matte: {1}",{deckboy::core::i18n::translate(why)}),
-                                 ToastKind::Warning,kToastReadableMs);
+          assetProblemToast("matte: {1}", "matte: ", why);
       },true);
       return true;
     }
@@ -129,8 +128,7 @@
     if(sub=="LOAD" && parts.size()>=3) {
       std::string why;if(!selectMatteFile(joinParts(parts,2),why)) {
         remoteCommandError_="matte: "+why; // machine response stays canonical English
-        triggerToastTranslated(deckboy::core::i18n::format("matte: {1}",{deckboy::core::i18n::translate(why)}),
-                               ToastKind::Warning,kToastReadableMs);
+        assetProblemToast("matte: {1}", "matte: ", why);
       }
       else remoteCommandDetail_="matte prepared";
       return;

@@ -221,6 +221,7 @@ const bool paramsShaderLookupInstalled = [] {
 #include "platform/ptp_client.hpp"
 #include "platform/asio_audio.hpp"
 #include "core/i18n.hpp"
+#include "core/asset_ui_reason.hpp"
 #include "platform/nmos_node.hpp"
 #include "render/primitives.hpp"
 #include "render/font_fallbacks.hpp"
@@ -5220,7 +5221,8 @@ class App {
   }
 
   int inspDrawStatusRow(const InspectorCtx& ix, int rowY,
-                        const std::string& label, const std::string& value, bool warning) {
+                        const std::string& label, const std::string& value, bool warning,
+                        bool valueAlreadyLocalized = false) {
     int gap = ix.ellipsize ? 8 : 6;
     int contentW = ix.ctrlW - ix.inset * 2;
     int labelW = inspLabelColumnWidth(ix, contentW, gap);
@@ -5232,9 +5234,12 @@ class App {
     SDL_Rect valueTextRect {valueRect.x + uiScaled(6), valueRect.y,
                             valueRect.w - uiScaled(12), valueRect.h};
     SDL_Color valueColor = warning ? SDL_Color {140, 40, 20, 255} : pal.deep;
-    std::string displayValue = ix.ellipsize
+    std::string displayValue = ix.ellipsize && !valueAlreadyLocalized
       ? ellipsizeToPixelWidth(ix.valueFont, value, valueTextRect.w) : value;
-    drawTextSafe(controlRenderer_, ix.valueFont, valueTextRect, displayValue, valueColor);
+    // The paint path fits the localized string before clipping; no second
+    // translation of technical detail or its wrapped fragments.
+    drawTextSafe(controlRenderer_, ix.valueFont, valueTextRect, displayValue, valueColor,
+                 !valueAlreadyLocalized);
     return rowY + ix.rowStep;
   }
 

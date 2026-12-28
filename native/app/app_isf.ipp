@@ -68,7 +68,7 @@
     markProjectDirty();
     const auto shader = shaderOfCue(cue);
     if (shader && !shader->problem.empty()) {
-      triggerToast("shader: " + shader->problem, ToastKind::Warning, kToastReadableMs);
+      assetProblemToast("shader: {1}", "shader: ", shader->problem);
     }
   }
 
@@ -123,7 +123,8 @@
   }
 
   // Word wrap to a pixel width, for a message under a row.
-  std::vector<std::string> wrapForWidth(TTF_Font* font, const std::string& text, int width) {
+  std::vector<std::string> wrapForWidth(TTF_Font* font, const std::string& text, int width,
+                                        bool alreadyLocalized = false) {
     std::vector<std::string> lines;
     std::string line;
     std::size_t pos = 0;
@@ -132,7 +133,8 @@
       const std::string word = text.substr(pos, space == std::string::npos ? std::string::npos : space - pos);
       const std::string trial = line.empty() ? word : line + " " + word;
       int tw = 0;
-      textSizeShown(font, trial.c_str(), 0, &tw, nullptr);
+      if (alreadyLocalized) deckboy::render::shaping::textSize(font,trial.c_str(),trial.size(),&tw,nullptr);
+      else textSizeShown(font, trial.c_str(), 0, &tw, nullptr);
       if (tw > width && !line.empty()) {
         lines.push_back(line);
         line = word;
@@ -285,7 +287,9 @@
       return;
     }
     if (!shader || !shader->ok()) {
-      failRemoteCommand("this shader cannot run: " + (shader ? shader->problem : std::string("not loaded")));
+      const auto raw=shader ? shader->problem : std::string("not loaded");
+      remoteCommandError_="this shader cannot run: "+raw;
+      assetProblemToast("this shader cannot run: {1}", "this shader cannot run: ", raw);
       return;
     }
     if ((sub != "SET" && sub != "LFO") || parts.size() < 3) {

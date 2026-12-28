@@ -1706,8 +1706,7 @@
     std::string assetProblem;
     if (!shaderAssets.stage(bundledProject,assetProblem)) {
       SDL_Log("shader bundle: %s",assetProblem.c_str());
-      if(withToast) triggerToastTranslated(deckboy::core::i18n::format("bundle: {1}",{deckboy::core::i18n::translate(assetProblem)}),
-                                           ToastKind::Warning,kToastReadableMs);
+      if(withToast) assetProblemToast("bundle: {1}", "bundle: ", assetProblem);
       return false;
     }
     fs::path mediaDirName = bundleProjectFile.stem().string() + "_media";
@@ -3533,6 +3532,17 @@
                               Uint32 durationMs = 1200) {
     triggerToast(std::move(message), kind, durationMs);
     toast_.translated = true;
+  }
+
+  // Only the operator's envelope is localized; raw machine errors remain
+  // canonical at the command and engine boundaries.
+  void assetProblemToast(const std::string& key, const std::string& rawPrefix,
+                         const std::string& raw) {
+    if(deckboy::core::i18n::activeIsCypher())
+      triggerToast(rawPrefix+raw,ToastKind::Warning,kToastReadableMs);
+    else
+      triggerToastTranslated(deckboy::core::i18n::format(key,{deckboy::core::asset_ui::reasonForDisplay(raw)}),
+                             ToastKind::Warning,kToastReadableMs);
   }
 
   void queueUiPattern(const std::vector<std::pair<double, int>>& notes, float level = 0.13f) {

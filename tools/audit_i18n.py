@@ -496,6 +496,30 @@ def asset_ui_reason_strings():
     return found
 
 
+def registered_asset_ui_strings():
+    """Exact display-only asset phrases/templates, never raw diagnostic data."""
+    rel = "native/core/asset_ui_reason.hpp"
+    path = os.path.join(ROOT, rel)
+    if not os.path.isfile(path):
+        return {}
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    found = {}
+    for m in re.finditer(r'\bASSET_UI_REASON\(' + LITERAL.pattern + r'\)', text):
+        found[m.group(1)] = rel
+    for m in re.finditer(r'\bASSET_UI_DETAIL\(' + LITERAL.pattern +
+                         r'\s*,\s*' + LITERAL.pattern + r'\)', text):
+        found[m.group(2)] = rel
+    # assetProblemToast(key, rawPrefix, raw) deliberately keeps its second
+    # machine diagnostic prefix untranslated. Register the first argument.
+    for _name, source, code in source_files():
+        for m in re.finditer(r'\bassetProblemToast\(\s*' + LITERAL.pattern + r'\s*,', code):
+            found[m.group(1)] = source
+    if not found:
+        raise ValueError("asset display reason key table is empty")
+    return found
+
+
 def pixellandia_ui_strings():
     """The separate opt-in SDL UI has one explicit, complete key table."""
     path = os.path.join(ROOT, "native", "pixellandia", "ui_text.hpp")
@@ -656,7 +680,7 @@ def spoken_strings():
 def variable_strings():
     """Every string that reaches the screen through a variable, not a draw call."""
     found = {}
-    for part in (table_strings(), error_strings(), asset_ui_reason_strings(), pixellandia_ui_strings(), spec_strings(), shader_strings(), spoken_strings(), mini_strings()):
+    for part in (table_strings(), error_strings(), asset_ui_reason_strings(), registered_asset_ui_strings(), pixellandia_ui_strings(), spec_strings(), shader_strings(), spoken_strings(), mini_strings()):
         for s, where in part.items():
             found.setdefault(s, where)
     return found
@@ -804,12 +828,12 @@ def gate(write):
     for code in tr.FULL:
         for k in tr.missing_for(code, keys, keep):
             gaps.add(code + "\t" + k)
-        # Registered game phrases are complete UI messages, not fragments.
+        # Registered game/asset phrases are complete UI messages, not fragments.
         # A composite lookup may translate only part of a line, which is
         # insufficient for its UTF-8 glyph preflight and layout fixture.
         cat, _ = tr.catalogue(code)
         direct = {k.lower(): v for k, v in cat.items() if v}
-        for k in pixellandia_ui_strings():
+        for k in set(pixellandia_ui_strings()) | set(registered_asset_ui_strings()):
             if k.lower() not in direct or direct[k.lower()] == k:
                 gaps.add(code + "\t" + k)
     if write:

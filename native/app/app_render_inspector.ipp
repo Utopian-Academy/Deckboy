@@ -491,8 +491,9 @@
       return inspDrawEditableRow(ix, rowY, label, value, action, tip, valueColor);
     };
 
-    auto drawInspectorStatusRow = [&](int rowY, const std::string& label, const std::string& value, bool warning) {
-      return inspDrawStatusRow(ix, rowY, label, value, warning);
+    auto drawInspectorStatusRow = [&](int rowY, const std::string& label, const std::string& value, bool warning,
+                                      bool valueAlreadyLocalized = false) {
+      return inspDrawStatusRow(ix, rowY, label, value, warning, valueAlreadyLocalized);
     };
 
     auto drawCueTagRow = [&](int rowY, const Cue& cue, const std::string& tip) {
@@ -2139,12 +2140,14 @@
           }
           if (!shader || !shader->problem.empty()) {
             const PaletteNotice look = paletteNotice(true);
-            const auto lines = wrapForWidth(fontSmall_, shader ? shader->problem : std::string("not loaded"), textW - uiScaled(12));
+            const auto rawReason = shader ? shader->problem : std::string("not loaded");
+            const auto lines = wrapForWidth(fontSmall_, deckboy::core::asset_ui::reasonForDisplay(rawReason),
+                                            textW - uiScaled(12), !deckboy::core::i18n::activeIsCypher());
             SDL_Rect box {textX, shY, textW, static_cast<int>(lines.size()) * proseH + uiScaled(8)};
             drawUIPanel(box, look.fill, look.border, look.border);
             int ly = box.y + uiScaled(4);
             for (const auto& line : lines) {
-              drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {textX + uiScaled(6), ly, textW - uiScaled(12), proseH}, line, look.ink);
+              drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {textX + uiScaled(6), ly, textW - uiScaled(12), proseH}, line, look.ink, false);
               ly += proseH;
             }
             shY += box.h + uiScaled(8);
@@ -4569,8 +4572,9 @@
       y+=kInspectorRowStep;
       if (!selectedCue->matteWipe.path.empty()) {
         const bool ready=selectedCue->matteAsset&&selectedCue->matteAsset->ok();
-        y=drawInspectorStatusRow(y,"source",ready?fs::path(selectedCue->matteAsset->path).filename().string():
-            (selectedCue->matteAsset?selectedCue->matteAsset->problem:std::string("unavailable")),!ready);
+        const auto value=ready ? fs::path(selectedCue->matteAsset->path).filename().string() :
+          deckboy::core::asset_ui::reasonForDisplay(selectedCue->matteAsset ? selectedCue->matteAsset->problem : std::string("unavailable"));
+        y=drawInspectorStatusRow(y,"source",value,!ready,true);
       }
       inspectorSectionBottomMax_=y;
     }
