@@ -7723,9 +7723,80 @@ bool looksLikeHttpRequestLine(const std::string& line) {
 
   // Tell every follower this desk has stopped leading on purpose, so a backup
   // does not take a deliberate stop (LEAD OFF, the desk closing) for a
-  // failure. Mini and Pocket ignore the line.
-  void endSyncLead(const std::string& why) {
-    for (const auto& f : syncFollowers_) sendCompanionLine(f.socket, "SYNC END " + why, f.generation);
+  // failure. Pocket and Desk disarm a backup on the complete line.
+  void endSyncLead(const std::string& why, bool closing = false) {
+    if (!closing) {
+      for (const auto& f : syncFollowers_)
+        sendCompanionLine(f.socket, "SYNC END " + why, f.generation);
+      return;
+    }
+    if (syncFollowers_.empty() || !companionThread_.joinable()) return;
+
+    // Only the network thread writes sockets, including on shutdown.
+    // Queue the final ordered line and retain only the corresponding live
+    // socket generations. All reply maps are protected by the same mutex
+    // used by their existing sender; no wait or sleep owns that mutex.
+    struct Target { SocketHandle socket; std::uint64_t generation; };
+    std::vector<Target> waiting;
+    std::size_t failed = 0;
+    const std::string payload = "SYNC END " + why + "\n";
+    {
+      std::lock_guard<std::mutex> lk(companionClientsMutex_);
+      for (const auto& f : syncFollowers_) {
+        const auto current = companionClientGenerations_.find(f.socket);
+        if (current == companionClientGenerations_.end() ||
+            current->second != f.generation ||
+            std::find(companionClients_.begin(), companionClients_.end(), f.socket) == companionClients_.end())
+          continue; // no longer a connected follower
+        if (companionDrainingClients_.count(f.socket)) {
+          ++failed;
+          continue;
+        }
+        const auto oldSize = companionClientReplies_[f.socket].size();
+        queueCompanionReplyLocked(f.socket, payload);
+        if (companionDrainingClients_.count(f.socket) ||
+            companionClientReplies_[f.socket].size() != oldSize + payload.size()) {
+          ++failed;  // e.g. the existing bounded reply queue rejected END
+          continue;
+        }
+        waiting.push_back({f.socket, f.generation});
+      }
+    }
+
+    // A select snapshot can be up to 100 ms old. Give the existing sender
+    // a short bounded opportunity to accept the complete ordered reply into
+    // TCP before the normal shutdown stops/joins the network thread.
+    // A stalled or lost receiver cannot hold shutdown forever.
+    constexpr Uint64 kCloseDrainMs = 300;
+    const Uint64 deadline = SDL_GetTicks() + kCloseDrainMs;
+    while (!waiting.empty()) {
+      {
+        std::lock_guard<std::mutex> lk(companionClientsMutex_);
+        for (auto it = waiting.begin(); it != waiting.end();) {
+          const auto current = companionClientGenerations_.find(it->socket);
+          const auto reply = companionClientReplies_.find(it->socket);
+          if (current == companionClientGenerations_.end() ||
+              current->second != it->generation ||
+              reply == companionClientReplies_.end() ||
+              companionDrainingClients_.count(it->socket)) {
+            ++failed; // a dropped queue or recycled descriptor is not delivery
+            it = waiting.erase(it);
+          } else if (reply->second.empty()) {
+            it = waiting.erase(it); // successful local send; not a peer ACK
+          } else {
+            ++it;
+          }
+        }
+      }
+      if (waiting.empty()) break;
+      if (SDL_GetTicks() >= deadline) {
+        failed += waiting.size();
+        break;
+      }
+      SDL_Delay(5);
+    }
+    if (failed)
+      std::cerr << "sync: graceful close could not flush END to " << failed << " follower(s)\n";
   }
 
   // ── SYNC: this desk as a FOLLOWER of another desk ──

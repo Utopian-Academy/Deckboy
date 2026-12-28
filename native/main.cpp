@@ -2828,13 +2828,14 @@ class App {
 
   void shutdown() {
     clearShowOpeningMarker();   // a normal quit: whatever opened last did not crash us
+    // Announce deliberate shutdown before potentially slow worker joins.
+    endSyncLead("the leading desk closed", true);
     mediaScanGeneration_.fetch_add(1);  // signal a running scan worker to bail
     if (mediaScanThread_.joinable()) {
       mediaScanThread_.join();
     }
     stopIntegrationBridges();
     stopHyperDeckServer();
-    endSyncLead("the leading desk closed");
     // Phones fetching media: stop sending and give the threads a moment to close.
     stopSyncMedia();
     if (carriedWriter_.joinable()) carriedWriter_.join();
