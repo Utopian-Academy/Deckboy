@@ -1080,6 +1080,34 @@
     // a controller staged since the last tick. Early-outs when NMOS is off.
     syncNmosNode();
 
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_WITNESS)
+    // Fixture-only demand on the desk thread. A private file selects on/off
+    // or dummy live capture; no production UI, command, or persisted controls.
+    const char* witnessFile=SDL_getenv("DECKBOY_MUSICAL_WITNESS_FILE");
+    static std::string witnessMode="off";
+    static Uint64 witnessReadAt=0,witnessReportAt=0;
+    static bool witnessOpenedInput=false;
+    if(witnessFile && *witnessFile) {
+      if(now>=witnessReadAt) {
+        witnessReadAt=now+200;
+        std::ifstream in(fs::u8path(witnessFile));
+        std::string mode;
+        in>>mode;
+        if(mode!="playlist"&&mode!="live")mode="off";
+        if(mode!=witnessMode) {
+          if(witnessOpenedInput){stopAudioInput();witnessOpenedInput=false;}
+          if(mode=="live") {
+            const char* driver=SDL_GetCurrentAudioDriver();
+            if(driver&&std::string_view(driver)=="dummy")witnessOpenedInput=startAudioInput();
+            if(!witnessOpenedInput)mode="off";
+          }
+          witnessMode=mode;
+        }
+      }
+      if(witnessMode!="off")
+        (void)deckboy::effects::lfoMusicalUnit(deckboy::experimental::musical::Signal::Level);
+    }
+#endif
 #if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
     {
       namespace music = deckboy::experimental::musical;
@@ -1398,6 +1426,26 @@
     }
 #if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
     musicalRuntime_.poll(SDL_GetTicks());
+#endif
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_WITNESS)
+    if(witnessFile&&*witnessFile&&now>=witnessReportAt) {
+      witnessReportAt=now+200;
+      namespace music=deckboy::experimental::musical;
+      const auto stamp=SDL_GetTicks();
+      const auto w=musicalRuntime_.witness(stamp);
+      auto& hub=music::signalHub();
+      SDL_Log("MUSICAL-WITNESS now=%llu mode=%s focus=%d selected=%d feed=%u rate=%u epoch=%llu have=%d clock=%d fresh=%d at=%llu end=%llu frameEpoch=%llu frameEnd=%llu disc=%llu droppedLive=%llu droppedPlaylist=%llu level=%.6f bass=%.6f mid=%.6f treble=%.6f centroid=%.6f silence=%.6f",
+        static_cast<unsigned long long>(stamp),witnessMode.c_str(),project_.focusedDeckIndex,w.selected,w.feed,w.rate,
+        static_cast<unsigned long long>(w.epoch),w.have,w.clockOK,w.fresh,
+        static_cast<unsigned long long>(w.at),static_cast<unsigned long long>(w.end),
+        static_cast<unsigned long long>(w.frameEpoch),static_cast<unsigned long long>(w.frameEnd),
+        static_cast<unsigned long long>(w.discontinuities),
+        static_cast<unsigned long long>(musicalRuntime_.droppedFrames(music::Feed::Live)),
+        static_cast<unsigned long long>(musicalRuntime_.droppedFrames(music::Feed::Playlist)),
+        static_cast<double>(hub.witnessPeek(music::Signal::Level)),static_cast<double>(hub.witnessPeek(music::Signal::Bass)),
+        static_cast<double>(hub.witnessPeek(music::Signal::Mid)),static_cast<double>(hub.witnessPeek(music::Signal::Treble)),
+        static_cast<double>(hub.witnessPeek(music::Signal::Centroid)),static_cast<double>(hub.witnessPeek(music::Signal::Silence)));
+    }
 #endif
     // Auto-follow: reveal the focused deck's live cue in the playlist when it
     // changes (take / auto-advance / shuffle), only if it scrolled off-screen.

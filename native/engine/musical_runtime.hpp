@@ -17,6 +17,13 @@ public:
     asked_.store(true,std::memory_order_relaxed);
     return values_[i].load(std::memory_order_relaxed);
   }
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_WITNESS)
+  // Owner-side diagnostic reads never create demand.
+  float witnessPeek(Signal s) const noexcept {
+    const auto i=static_cast<unsigned>(s);
+    return i<values_.size()?values_[i].load(std::memory_order_relaxed):0;
+  }
+#endif
   bool begin(std::uint64_t now) noexcept {
     if(asked_.exchange(false,std::memory_order_relaxed)){seen_=true;lastAsk_=now;}
     return seen_&&now>=lastAsk_&&now-lastAsk_<1000;
@@ -136,6 +143,26 @@ public:
     }
     signalHub().publish(latest_.frame);
   }
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_WITNESS)
+  // Read only, on the owner/desk thread; no producer calls or pointer identity exposed.
+  struct Witness {
+    bool selected=false,have=false,fresh=false,clockOK=false;
+    unsigned feed=0,rate=0;
+    std::uint64_t epoch=0,frameEpoch=0,at=0,end=0,frameEnd=0,discontinuities=0;
+  };
+  Witness witness(std::uint64_t now) const noexcept {
+    Witness out;
+    out.selected=selected_.load(std::memory_order_acquire)!=0;
+    out.have=have_;out.epoch=epoch_;
+    if(!out.selected || !source_.identity)return out;
+    out.feed=static_cast<unsigned>(source_.feed);out.rate=source_.rate;
+    const auto& p=producers_[out.feed];
+    out.clockOK=p.clock(epoch_,out.at,out.end);
+    if(have_){out.frameEpoch=latest_.epoch;out.frameEnd=latest_.frame.sampleEnd;out.discontinuities=latest_.discontinuities;}
+    out.fresh=have_&&out.clockOK&&now>=out.at&&now-out.at<=150&&Worker::fresh(latest_,epoch_,source_.rate,out.end,source_.rate*150u/1000u);
+    return out;
+  }
+#endif
   std::uint64_t droppedFrames(Feed f) const noexcept {
     return producers_[static_cast<unsigned>(f)].droppedFrames.load(std::memory_order_relaxed);
   }

@@ -200,6 +200,10 @@ option(DECKBOY_REQUIRE_INPROC_DECODE "Fail the configure if libav is not found" 
 # cdb (tools/deckboy_harness.py). Never packaged: package_windows.ps1 copies
 # the exe and the DLLs only.
 option(DECKBOY_EXPERIMENTAL_MUSICAL_BUS "Build private opt-in musical modulation bus (no UI)" OFF)
+option(DECKBOY_EXPERIMENTAL_MUSICAL_WITNESS "Private fixture-only musical tap diagnostics" OFF)
+if(DECKBOY_EXPERIMENTAL_MUSICAL_WITNESS AND NOT DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+  message(FATAL_ERROR "Musical witness requires experimental musical bus")
+endif()
 option(DECKBOY_RELEASE_PDB "Write a .pdb for MSVC Release builds" OFF)
 if(MSVC AND DECKBOY_RELEASE_PDB)
   add_compile_options("$<$<CONFIG:Release>:/Zi>" "$<$<CONFIG:Release>:/FS>")
@@ -684,6 +688,9 @@ add_executable(deckboy-native
 )
 if(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
   target_compile_definitions(deckboy-native PRIVATE DECKBOY_EXPERIMENTAL_MUSICAL_BUS=1)
+endif()
+if(DECKBOY_EXPERIMENTAL_MUSICAL_WITNESS)
+  target_compile_definitions(deckboy-native PRIVATE DECKBOY_EXPERIMENTAL_MUSICAL_WITNESS=1)
 endif()
 
 
