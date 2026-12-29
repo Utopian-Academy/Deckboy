@@ -199,6 +199,7 @@ option(DECKBOY_REQUIRE_INPROC_DECODE "Fail the configure if libav is not found" 
 # exe. CI turns it on so a test that hangs prints every thread's stack through
 # cdb (tools/deckboy_harness.py). Never packaged: package_windows.ps1 copies
 # the exe and the DLLs only.
+option(DECKBOY_EXPERIMENTAL_MUSICAL_BUS "Build private opt-in musical modulation bus (no UI)" OFF)
 option(DECKBOY_RELEASE_PDB "Write a .pdb for MSVC Release builds" OFF)
 if(MSVC AND DECKBOY_RELEASE_PDB)
   add_compile_options("$<$<CONFIG:Release>:/Zi>" "$<$<CONFIG:Release>:/FS>")
@@ -681,6 +682,10 @@ add_executable(deckboy-native
   native/render/waveform_renderer.cpp
   native/render/output_renderer.cpp
 )
+if(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+  target_compile_definitions(deckboy-native PRIVATE DECKBOY_EXPERIMENTAL_MUSICAL_BUS=1)
+endif()
+
 
 set_target_properties(deckboy-native PROPERTIES OUTPUT_NAME "Deckboy")
 
@@ -1499,6 +1504,16 @@ if(DECKBOY_BUILD_POCKET)
 endif()
 
 include(CTest)
+if(BUILD_TESTING AND DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+  find_package(Threads REQUIRED)
+  foreach(test musical_feature_bus musical_pcm_bridge musical_worker musical_runtime)
+    add_executable(deckboy-${test}-check tools/${test}_check.cpp)
+    target_compile_definitions(deckboy-${test}-check PRIVATE DECKBOY_EXPERIMENTAL_MUSICAL_BUS=1)
+    target_include_directories(deckboy-${test}-check PRIVATE native)
+    target_link_libraries(deckboy-${test}-check PRIVATE Threads::Threads)
+    add_test(NAME ${test} COMMAND deckboy-${test}-check)
+  endforeach()
+endif()
 # Separate optional game process, never allocated/launched by the Desk.
 # Opt-in builds share a one-time process gate; default builds unchanged.
 option(DECKBOY_ENABLE_PIXELLANDIA "Build the opt-in standalone Pixellandia experience" OFF)

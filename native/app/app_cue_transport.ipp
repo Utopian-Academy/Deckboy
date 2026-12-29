@@ -645,6 +645,9 @@
     showLog("RERACK", showLogCueRef(project_.focusedDeckIndex, focusedDeck().activeIndex));
     MediaEngine* engine = focusedMediaEngine();
     if (!engine) return;
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+    musicalRuntime_.invalidate(deckboy::experimental::musical::Feed::Playlist);
+#endif
     engine->seek(0.0);
     engine->pause();
     triggerToast("reracked - holding first frame");
@@ -3502,6 +3505,12 @@
     if (deck.selectedIndex < 0 || deck.selectedIndex >= static_cast<int>(deck.cues.size())) {
       return;
     }
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+    if (const auto* rt = runtimeForDeck(deckIndex)) {
+      musicalRuntime_.invalidate(deckboy::experimental::musical::Feed::Playlist,
+          reinterpret_cast<std::uintptr_t>(rt->slot.get()));
+    }
+#endif
     if (!auditionStarting_ && !preloadStarting_) {
       vjTake_.cancelDeck(deck.runtimeKey);
     }

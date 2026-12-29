@@ -3011,6 +3011,9 @@
   }
 
   void clearVuMeterState(bool resetDisplay = false) {
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+    musicalRuntime_.invalidate(deckboy::experimental::musical::Feed::Playlist);
+#endif
     std::lock_guard<std::mutex> lock(vuSamplesMutex_);
     vuSamples_.clear();
     isfPlaylistSpectrum_.clear();

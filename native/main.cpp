@@ -147,6 +147,9 @@ const bool paramsShaderLookupInstalled = [] {
 #include "core/system_browser.hpp"
 #include "engine/media_engine.hpp"
 #include "engine/isf_audio.hpp"
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+#include "engine/musical_runtime.hpp"
+#endif
 #include "engine/record_input.hpp"
 #include "core/isf_cue.hpp"
 #include "core/sha256.hpp"
@@ -2827,6 +2830,9 @@ class App {
   }
 
   void shutdown() {
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+    musicalRuntime_.stop();
+#endif
     clearShowOpeningMarker();   // a normal quit: whatever opened last did not crash us
     // Announce deliberate shutdown before potentially slow worker joins.
     endSyncLead("the leading desk closed", true);
@@ -9635,6 +9641,9 @@ class App {
   fs::path currentProjectFile_;
   std::string currentThemeName_;
   Project project_;
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+  deckboy::experimental::musical::Runtime musicalRuntime_;
+#endif
   std::vector<DeckRuntime> deckRuntimes_;
   std::vector<OutputRuntime> outputRuntimes_;
   // Async loudness-normalize results (worker threads → main tick). Keyed by

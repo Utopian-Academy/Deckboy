@@ -27,8 +27,17 @@
 #include <memory>
 #include <vector>
 #include "../engine/motion_field.hpp"
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+#include "../engine/musical_runtime.hpp"
+#endif
 
 namespace deckboy::effects {
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+// Internal typed modulation input; not a persisted LfoShape or UI control.
+inline float lfoMusicalUnit(deckboy::experimental::musical::Signal signal) noexcept {
+  return deckboy::experimental::musical::signalHub().request(signal);
+}
+#endif
 
 // ---------------------------------------------------------------------------
 // A low-frequency oscillator, per parameter.

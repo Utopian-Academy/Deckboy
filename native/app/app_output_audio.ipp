@@ -701,6 +701,9 @@
   }
 
   void stopAudioInput() {
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+    musicalRuntime_.invalidate(deckboy::experimental::musical::Feed::Live);
+#endif
     if (!audioInputStream_) return;
     SDL_DestroyAudioStream(audioInputStream_);
     audioInputStream_ = nullptr;
@@ -755,6 +758,12 @@
         audioInputScratch_[i + 1] = m;
       }
     }
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+    if (musicalRuntime_.wanted(deckboy::experimental::musical::Feed::Live)) {
+      musicalRuntime_.push(deckboy::experimental::musical::Feed::Live, 1,
+                           audioInputScratch_.data(), n / 2, SDL_GetTicks());
+    }
+#endif
     if (isfSpectrumCaptureWanted_.load(std::memory_order_relaxed)) {
       isfLiveSpectrum_.push(audioInputScratch_.data(), n / 2, 0, SDL_GetTicks());
     }

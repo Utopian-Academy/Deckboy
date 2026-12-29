@@ -727,6 +727,10 @@
     cache::remap(layerFxShrinkFrame_, slots);
   }
   void destroyDeckRuntime(DeckRuntime& runtime, bool retireOutputCaches = true) {
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+    musicalRuntime_.invalidate(deckboy::experimental::musical::Feed::Playlist,
+        reinterpret_cast<std::uintptr_t>(runtime.slot.get()));
+#endif
     // Its LANES first: their engines' textures live on this runtime's hidden
     // renderer, which a lane shares and must never destroy (destroyLane).
     for (auto& entry : runtime.lanes) destroyLane(entry.second, retireOutputCaches);
@@ -1970,6 +1974,10 @@
     }
     runtime->patchSignature = plan.routing.active ? plan.signature : std::string();
     if (runtime->mediaEngine) {
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+      musicalRuntime_.invalidate(deckboy::experimental::musical::Feed::Playlist,
+          reinterpret_cast<std::uintptr_t>(runtime->slot.get()));
+#endif
       // Hot-swap the output device on the existing engine so a device change
       // mid-cue keeps playing instead of tearing the engine down.
       runtime->mediaEngine->setAudioDevice(newMain, mainChannels);
@@ -1999,6 +2007,15 @@
                 isfPlaylistSpectrum_.push(samples.data(), samples.size() / 2,
                     slot->load(std::memory_order_relaxed), vuSamplesUpdatedAtMs_);
               }
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+              // Existing VU mutex serializes focused-engine producer changes.
+              if (musicalRuntime_.wanted(deckboy::experimental::musical::Feed::Playlist) &&
+                  slot->load(std::memory_order_relaxed) == vuFocusedDeck_.load(std::memory_order_relaxed)) {
+                musicalRuntime_.push(deckboy::experimental::musical::Feed::Playlist,
+                    reinterpret_cast<std::uintptr_t>(slot.get()), samples.data(),
+                    samples.size() / 2, vuSamplesUpdatedAtMs_);
+              }
+#endif
               // The ~ band shapes read the playlist's last 85 ms.
               if (lfoPlaylistHistoryWanted_.load(std::memory_order_relaxed)) {
                 appendLfoHistory(lfoPlaylistHistory_, samples.data(), samples.size() / 2,

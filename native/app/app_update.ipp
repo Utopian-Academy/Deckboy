@@ -1080,6 +1080,20 @@
     // a controller staged since the last tick. Early-outs when NMOS is off.
     syncNmosNode();
 
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+    {
+      namespace music = deckboy::experimental::musical;
+      music::Source source;
+      if (audioInputRunning()) {
+        source = {music::Feed::Live, 1, kAudioRate};
+      } else if (auto* rt = runtimeForDeck(project_.focusedDeckIndex);
+                 rt && rt->mediaEngine && rt->mediaEngine->state() == TransportState::Playing) {
+        source = {music::Feed::Playlist, reinterpret_cast<std::uintptr_t>(rt->slot.get()),
+                  static_cast<unsigned>(rt->mediaEngine->audioRate())};
+      }
+      musicalRuntime_.select(now, source);
+    }
+#endif
     // Demand is sampled once on the desk, before any audio input is pumped.
     const bool isfSpectrumWanted = deckboy::isf::spectrumHub().begin(now);
     const bool isfSpectrumWasWanted = isfSpectrumCaptureWanted_.exchange(isfSpectrumWanted, std::memory_order_relaxed);
@@ -1382,6 +1396,9 @@
       }
       deckboy::isf::spectrumHub().publish(pcm, source);
     }
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+    musicalRuntime_.poll(SDL_GetTicks());
+#endif
     // Auto-follow: reveal the focused deck's live cue in the playlist when it
     // changes (take / auto-advance / shuffle), only if it scrolled off-screen.
     followLiveCueIfChanged();
