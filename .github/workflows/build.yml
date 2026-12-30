@@ -507,7 +507,67 @@ jobs:
         run: python3 tools/check_dj_tempo.py --exe ./build/Deckboy
 
       - name: Beat-quantised TAKE identity and STOP cancellation
-        run: python3 tools/check_quantised_take.py --exe ./build/Deckboy
+        run: xvfb-run -a python3 tools/check_quantised_take.py --exe ./build/Deckboy
+
+      - name: The diary of what happened
+        if: matrix.features == 'all'
+        timeout-minutes: 8
+        run: xvfb-run -a python3 tools/check_incident_trail.py --exe ./build/Deckboy
+
+      - name: Screens against the show (CHECK DISPLAYS)
+        if: matrix.features == 'all'
+        timeout-minutes: 8
+        run: xvfb-run -a python3 tools/check_display_preflight.py --exe ./build/Deckboy
+
+      - name: Commands from other machines keep their limits when nested
+        if: matrix.features == 'all'
+        timeout-minutes: 8
+        run: xvfb-run -a python3 tools/check_dispatch_guard.py --exe ./build/Deckboy
+
+      - name: Art-Net pixels as a picture
+        if: matrix.features == 'all'
+        timeout-minutes: 8
+        run: xvfb-run -a python3 tools/check_artnet_pixels.py --exe ./build/Deckboy --work-dir "$RUNNER_TEMP/artnet-pixels"
+
+      - name: DEVAMP at the seam
+        if: matrix.features == 'all'
+        timeout-minutes: 8
+        run: xvfb-run -a python3 tools/check_devamp_seam.py --exe ./build/Deckboy --work-dir "$RUNNER_TEMP/devamp-seam"
+
+      - name: A clip ends on the frame before its out point
+        if: matrix.features == 'all'
+        timeout-minutes: 8
+        run: DECKBOY_OUTPUT_RENDERER=gpu SDL_GPU_DRIVER=vulkan xvfb-run -a python3 tools/check_outpoint_picture.py --exe ./build/Deckboy --work "$RUNNER_TEMP/outpoint"
+
+      - name: The Optical Laboratory on the graphics card
+        if: matrix.features == 'all'
+        timeout-minutes: 8
+        run: DECKBOY_OUTPUT_RENDERER=gpu SDL_GPU_DRIVER=vulkan xvfb-run -a python3 tools/check_optical_lab_gpu.py --exe ./build/Deckboy
+
+      - name: Luminance matte transition
+        if: matrix.features == 'all'
+        timeout-minutes: 8
+        run: DECKBOY_OUTPUT_RENDERER=gpu SDL_GPU_DRIVER=vulkan xvfb-run -a python3 tools/check_matte_wipe_live.py --exe ./build/Deckboy --work "$RUNNER_TEMP/matte"
+
+      - name: Flow Mosh in a cue
+        if: matrix.features == 'all'
+        timeout-minutes: 8
+        run: DECKBOY_OUTPUT_RENDERER=gpu SDL_GPU_DRIVER=vulkan xvfb-run -a python3 tools/check_flow_mosh_app.py --exe ./build/Deckboy --work "$RUNNER_TEMP/flow-mosh"
+
+      - name: Playlists removed and moved keep their own pictures
+        if: matrix.features == 'all'
+        timeout-minutes: 8
+        run: DECKBOY_OUTPUT_RENDERER=gpu SDL_GPU_DRIVER=vulkan xvfb-run -a python3 tools/check_gpu_deck_lifecycle.py --exe ./build/Deckboy
+
+      - name: Shaders hear the sound
+        if: matrix.features == 'all'
+        timeout-minutes: 8
+        run: DECKBOY_OUTPUT_RENDERER=gpu SDL_GPU_DRIVER=vulkan xvfb-run -a python3 tools/check_isf_audio_live.py --exe ./build/Deckboy --repo . --work "$RUNNER_TEMP/isf-audio"
+
+      - name: Shaders travel with the show
+        if: matrix.features == 'all'
+        timeout-minutes: 8
+        run: DECKBOY_OUTPUT_RENDERER=gpu SDL_GPU_DRIVER=vulkan xvfb-run -a python3 tools/check_isf_project_read.py --exe ./build/Deckboy --work "$RUNNER_TEMP/isf-project"
 
       # The bidi algorithm against Unicode's own conformance files, for the
       # Unicode version its tables were generated from: about 860,000 cases,
