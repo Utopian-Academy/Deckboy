@@ -200,6 +200,14 @@
 - The desk's media browser and Mini's now list a folder with the same code, so both show it the same way.
 - Fixed: **animated patterns move in Mini.** Swirl, Neon Drift and the other moving patterns showed one still picture for the length of each take. They are now drawn on their own thread, as in Pocket, so a pattern a slow machine cannot keep up with changes less often and the remote and the keys stay live.
 
+### Installers
+- New: **the installers share one look**: Dr. Pixel, Deckboy and Prof. Video on a dot-matrix screen, on Windows, Mac and Linux.
+- New: Windows setup follows the system's dark setting, and shows the three of them while it downloads and installs. That part of the window was empty.
+- Fixed: the Mac disk image's window was too short, so it opened with scroll bars and cut off the README's name.
+- Fixed: Linux software centres showed Deckboy as version 0.99.357. A package now carries its own version.
+- Fixed: the play mark in the small icons was a hammer, not a triangle. From 32 pixels up they are now the painted cartridge.
+- Fixed: Pocket's icon was a plain block on Android home screens with themed icons, and lost its corners in round ones.
+
 ### Tips and manual
 - Fixed: the tips on the transport's `|<`, `<<` and `>>` buttons named the Home, Left and Right keys. Left and Right take the previous and the next cue, and Home does nothing there. The buttons have no key.
 - Fixed: the colour tag's tip on a video cue named C, which clears the show. The key is K.

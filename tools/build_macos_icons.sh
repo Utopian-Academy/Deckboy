@@ -11,14 +11,14 @@ OUT="$(cd "$OUT" && pwd)"
 TEMP="$(mktemp -d)"
 trap 'rm -rf "$TEMP"' EXIT
 if [ "$MODE" != --modern-only ]; then
-  for kind in deckboy show; do
+  for kind in deckboy show disk; do
     SET="$TEMP/$kind.iconset"
     mkdir -p "$SET"
     for points in 16 32 128 256 512; do
       cp "$ROOT/art/macos/icons/$kind-$points.png" "$SET/icon_${points}x$points.png"
       cp "$ROOT/art/macos/icons/$kind-$((points * 2)).png" "$SET/icon_${points}x$points@2x.png"
     done
-    case "$kind" in deckboy) name=Deckboy ;; show) name=DeckboyShow ;; esac
+    case "$kind" in deckboy) name=Deckboy ;; show) name=DeckboyShow ;; disk) name=DeckboyDisk ;; esac
     iconutil -c icns "$SET" -o "$OUT/$name.icns"
     test -s "$OUT/$name.icns"
   done
