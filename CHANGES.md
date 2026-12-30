@@ -244,6 +244,10 @@ The biggest Deckboy yet.
 - Fixed: Companion's help and its connection error said Settings > Network > REMOTE. The setting is Settings > Control > **Listen on**, with the port, the passphrase and the trusted controllers beside it.
 - Fixed: the manual's keys for the output window and for Open, and what the end action Stop does with hold on.
 
+### Video School
+- New: **Video School** on the website: a short history of video in eight stops, four labs that run in the page, and a field guide to cables, EDID and spec sheets, with Dr. Pixel and Prof. Video. It is free, and nothing you do there is sent anywhere.
+- New: **a 12-week course, Video signal engineering,** for anyone who wants the arithmetic. Sampling, colour, codecs, timing, networks, measurement and the tracker, with eight labs, worked problems and a 90-second show to finish. Each module has an exercise in Deckboy that you read on its own scopes: a filter flattening the finest stripe, the luma equation drawn by a test pattern, a stream sent to yourself and counted.
+
 ## 2026-12-20 - v0.99.437 (the Time Tunneller on the graphics card, its machines' own controls, see-through glow and styles, Light Sweep)
 
 ### The Sutekh Time Tunneller

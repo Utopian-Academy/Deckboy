@@ -1,0 +1,102 @@
+/* The 12-week course. style.css and learn.css come first. */
+/* Extend the existing Video School palette and original site fonts. */
+.advanced #main { max-width: 1250px; }
+.advanced .school-hero { grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); }
+.advanced .school-hero h1 {font-size:clamp(1.35rem,3.2vw,2.5rem);}
+.advanced .school-hero h1,.advanced h2,.advanced h3 {overflow-wrap:anywhere;}
+.advanced .grad-card {padding:1.25rem;background:#0b2412;border:2px solid var(--school-border);box-shadow:8px 8px 0 #07180b;}
+.advanced .grad-card h2 {margin:.4rem 0 .8rem;}
+.advanced .grad-card ul {padding-left:1.4rem;}
+.advanced .grad-note {background:#1b4629;border-left:3px solid var(--school-pink);padding:.85rem 1rem;margin:1rem 0;color:var(--school-white);}
+.advanced .grad-index {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;margin:1rem 0 2rem;}
+.advanced .grad-index a {padding:.65rem 1rem;background:var(--school-panel);border:1px solid var(--school-border);display:block;text-decoration:none;}
+.advanced .grad-index a:hover {border-color:var(--school-accent);}
+.advanced .grad-index b {display:block;color:var(--school-accent);font-size:.8rem;}
+.advanced .grad-index span {color:var(--school-white);font-size:.88rem;}
+.advanced .grad-unit {padding:2.5rem 0;border-top:2px solid var(--school-border);scroll-margin-top:1.2rem;}
+.advanced .grad-unit h2 {font:clamp(1.1rem,2.5vw,1.5rem)/1.7 var(--pixel);color:var(--school-accent);margin:.55rem 0 .85rem;}
+.advanced .grad-unit h3,.advanced .grad-unit h4 {color:var(--school-white);margin:1.1rem 0 .5rem;}
+.advanced .grad-unit p {max-width:96ch;margin:.45rem 0 .85rem;}
+.advanced .grad-outcomes {border-left:4px solid var(--school-accent);padding:1rem 1.2rem;background:var(--school-panel);margin:1.2rem 0;}
+.advanced .grad-outcomes ul,.advanced .grad-reading ul,.advanced .grad-capstone ul,.advanced .grad-capstone ol {padding-left:1.3rem;}
+.advanced .grad-outcomes li,.advanced .grad-reading li,.advanced .grad-capstone li {margin:.35rem 0;}
+.advanced .grad-lecture {max-width:96ch;}
+.advanced .grad-lecture h3 {font-size:1.14rem;color:var(--school-pink);}
+.advanced .grad-formulas {display:grid;grid-template-columns:1fr;gap:.55rem;margin:1.2rem 0;}
+.advanced .grad-equation {padding:.7rem 1rem;background:#0d2917;border:1px solid var(--school-border);min-width:0;}
+.advanced .grad-equation strong {display:block;font-size:.8rem;color:var(--school-pink);margin-bottom:.25rem;}
+.advanced .grad-equation code {white-space:normal;overflow-wrap:anywhere;font-size:.92rem;color:var(--school-accent);}
+.advanced .grad-lab {padding:1rem;border:2px solid var(--school-border);background:var(--school-panel);margin:1.6rem 0;min-width:0;}
+.advanced .grad-lab h3 {margin:.2rem 0 .7rem;}
+.advanced .grad-plot {background:#0b2412;border:1px solid var(--school-border);margin:1rem 0;min-width:0;}
+.advanced .grad-plot svg {display:block;width:100%;height:auto;aspect-ratio:560/165;}
+.advanced .grad-controls {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem 1rem;}
+.advanced .grad-controls label {display:flex;justify-content:space-between;align-items:flex-start;gap:.4rem;font-size:.82rem;font-weight:bold;}
+.advanced .grad-controls output {color:var(--school-accent);flex-shrink:0;}
+.advanced .grad-controls input {display:block;width:100%;min-height:32px;accent-color:var(--school-accent);margin:.25rem 0;}
+.advanced .grad-result {display:block;border-left:3px solid var(--school-accent);padding:.7rem .8rem;background:#102b18;color:var(--school-white);overflow-wrap:anywhere;font-weight:bold;margin:1rem 0;}
+.advanced button {min-height:40px;padding:.4rem .9rem;font:inherit;color:var(--school-white);background:#0b2412;border:1px solid var(--school-border);cursor:pointer;}
+.advanced button:hover {border-color:var(--school-accent);}
+.advanced .grad-assignment {padding:1rem;border:1px solid var(--school-border);background:#14341d;margin:1.2rem 0;}
+.advanced .grad-assignment h3 {margin:0 0 .6rem;}
+.advanced .grad-assignment details,.advanced .grad-capstone details {border-top:1px solid var(--school-border);padding:.65rem 0;}
+.advanced summary {cursor:pointer;color:var(--school-accent);font-weight:bold;padding:.35rem 0;min-height:32px;}
+.advanced summary:focus-visible {outline:3px solid var(--school-accent);outline-offset:3px;}
+.advanced .grad-reading li span {display:block;color:#d3e4af;font-size:.82rem;}
+.advanced .grad-reading li a {overflow-wrap:anywhere;}
+.advanced .grad-toc-link {font-size:.78rem;}
+.advanced .grad-capstone {border:2px solid var(--school-accent);padding:1.25rem;background:#102b18;}
+.advanced .grad-rubric {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;}
+.advanced .grad-rubric div {background:var(--school-panel);padding:.8rem;border:1px solid var(--school-border);}
+.advanced .grad-rubric b {display:block;color:var(--school-accent);}
+.advanced .grad-footer {margin-top:2rem;}
+@media(max-width:760px){
+ .advanced .school-hero,.advanced .grad-controls,.advanced .grad-index,.advanced .grad-rubric {grid-template-columns:1fr;}
+ .advanced .grad-unit {padding:1.7rem 0;}
+ .advanced .grad-lab,.advanced .grad-assignment,.advanced .grad-capstone {padding:.8rem;}
+ .advanced .grad-card {box-shadow:4px 4px 0 #07180b;}
+ .advanced .grad-plot svg {min-height:90px;}
+}
+/* Long notation, rational vectors and signal-path strings must wrap on phones. */
+.advanced #main { overflow-wrap:anywhere; }
+.advanced .grad-controls label { min-width:0; }
+
+
+.academy {background-image:none}
+.academy .academy-cards {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.academy-card,.academy-track {border:1px solid var(--school-border);background:var(--school-panel);padding:clamp(.75rem,3vw,1.4rem)}
+.academy-card h3,.academy-track h3 {color:var(--school-accent);margin:.5rem 0;font:700 1.3rem/1.45 var(--mono)}
+.academy-notice {background:#0e2916;border-left:3px solid var(--school-pink);padding:.8rem 1rem;margin:1rem 0}
+.academy-track {margin:1.25rem 0}
+.academy-track progress {display:block;width:100%;height:1.15rem;accent-color:var(--school-accent);margin:.45rem 0 1rem}
+.academy-tasks {list-style:none;padding:0;margin:.7rem 0}
+.academy-task {border-top:1px solid var(--school-border);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.7rem;padding:.8rem 0;align-items:center}
+.academy-task a {font-weight:bold;display:inline-block;text-decoration:underline;overflow-wrap:anywhere;}
+.academy-task p {font-size:.86rem;margin-top:.25rem;line-height:1.6}
+.academy-check {display:flex;align-items:center;gap:.45rem;min-height:44px;cursor:pointer;padding:.35rem .45rem;color:var(--school-white)}
+.academy-check input {width:1.25rem;height:1.25rem;accent-color:var(--school-accent)}
+.academy-task:has(:checked) {border-left:3px solid var(--school-accent);padding-left:.65rem}
+.academy-actions {display:flex;gap:.75rem;align-items:center;flex-wrap:wrap}
+.academy-actions button {font:inherit;min-height:44px;padding:.5rem .7rem;color:var(--school-bg);background:var(--school-accent);border:2px solid var(--school-accent);font-weight:bold;cursor:pointer}
+.academy-actions button:disabled {opacity:.65;cursor:auto}
+.academy-actions input[type=file] {font:inherit;color:var(--school-white);width:100%;max-width:30rem;min-height:44px}
+.academy-actions details {flex-basis:100%;margin-top:.3rem}
+.academy-actions details summary {cursor:pointer;padding:.7rem 0;text-decoration:underline}
+.academy-actions p,.academy #action-status{padding:.4rem 0}
+.academy-links {padding-left:1.45rem}
+.academy-links li {margin:.7rem 0}
+.academy a:focus-visible,.academy button:focus-visible,.academy input:focus-visible,.academy summary:focus-visible {outline:3px solid var(--school-pink);outline-offset:4px}
+@media(max-width:600px){.academy .academy-cards{grid-template-columns:1fr}.academy-task{grid-template-columns:minmax(0,1fr)}.academy-check{justify-self:start}.academy .school-card-center{width:62%}}
+@media print{.academy{background:#fff!important;color:#000!important;font:12pt sans-serif!important}.academy header,.academy .navbar,.academy .school-intro,.academy #tracks,.academy #worksheet-title,.academy .academy-links,.academy .academy-actions,.academy .school-footer,.academy .school-skip{display:none!important}.academy main,.academy .academy-track,.academy .academy-notice{background:#fff!important;color:#000!important;border-color:#333!important;box-shadow:none!important}.academy h2,.academy h3,.academy a,.academy p,.academy label,.academy strong,.academy .school-kicker{color:#000!important}.academy-task{break-inside:avoid}.academy .academy-track{break-before:auto}.academy #notebook{padding:0}.academy #storage-status{display:none}}
+.advanced .grad-voice {display:grid;grid-template-columns:72px minmax(0,1fr);gap:.9rem;align-items:center;margin:1rem 0;max-width:96ch;}
+.advanced .grad-voice img {width:72px;height:72px;image-rendering:pixelated;border:2px solid var(--school-border);}
+.advanced .grad-voice p {margin:0;}
+.advanced .grad-voice b {display:block;color:var(--school-accent);font-size:.8rem;}
+.advanced .grad-voice.prof b {color:var(--school-pink);}
+.advanced .grad-desk {border:2px solid var(--school-pink);background:#0b2412;padding:1rem;margin:1.6rem 0;min-width:0;}
+.advanced .grad-desk h3 {margin:.2rem 0 .7rem;color:var(--school-accent);}
+.advanced .grad-desk ol {padding-left:1.5rem;max-width:92ch;}
+.advanced .grad-desk li {margin:.5rem 0;}
+.advanced .grad-desk pre {background:#0d2917;border:1px solid var(--school-border);padding:.7rem 1rem;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--school-accent);font:inherit;font-size:.88rem;}
+.advanced .grad-desk .see {border-left:3px solid var(--school-accent);padding:.6rem .9rem;background:var(--school-panel);max-width:92ch;}
+@media (max-width:760px){.advanced .grad-desk{padding:.8rem;}}

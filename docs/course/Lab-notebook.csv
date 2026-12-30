@@ -1,0 +1,9 @@
+module,experiment,parameter_values,prediction,units,observed,residual,method,assumptions,reference,limitation,conclusion
+01,aliasing,,,,,,,,,,
+02,linear-light blend,,,,,,,,,,
+03,resampling,,,,,,,,,,
+04,rate-distortion,,,,,,,,,,
+05,clock drift,,,,,,,,,,
+06,IP budget,,,,,,,,,,
+07,measurement,,,,,,,,,,
+08,tracker timing,,,,,,,,,,
