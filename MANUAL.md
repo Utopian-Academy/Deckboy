@@ -2671,7 +2671,7 @@ setting you spent time on, bypass takes it out of the chain and gives it back.
 | motion puppet | Driven by another clip's movement |
 | slit scan | One open slit crosses the frame, smearing a long moment across it. Narrow is a scanner; wide is barely an effect |
 | motion mosh | Holds the previous frame and the smear between them, so a held cue smears into itself instead of sitting still |
-| flow mosh | (*new in v0.99.438, experimental*) The held picture is carried along by the movement in the clip until it is let back in: a datamosh you can steer, live. It runs on the graphics card only; where it can't, the picture goes through untouched. Its **operator** is off at first: **Confidence Fracture** breaks the picture where the movement is hard to follow, **Chromatic Slip** pulls the colours apart along it |
+| flow mosh | (*new in v0.99.438, experimental*) The held picture is carried along by the movement in the clip until it is let back in: a datamosh you can steer, live. It runs on the graphics card only; where it can't, the picture goes through untouched, and RENDER refuses the cue by name. Its **operator** is off at first: **Confidence Fracture** breaks the picture where the movement is hard to follow, **Chromatic Slip** pulls the colours apart along it |
 | ferrofluid | The highlights lift away from the surface into spikes, as iron filings do in a field |
 | shatter | The picture breaks into shards that slide and turn. Small is frosted glass; large is a dropped plate |
 | edge ignite | Edges catch and burn, the flame guttering frame to frame. Low sets the whole picture alight, high only the hardest lines |
