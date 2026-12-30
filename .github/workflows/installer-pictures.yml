@@ -74,6 +74,14 @@ jobs:
           bash shots/mac_shot.sh old/*.dmg out/before
       - if: hashFiles('shots/after') != ''
         run: bash shots/mac_after.sh
+      - if: hashFiles('shots/real') != ''
+        uses: actions/download-artifact@v4
+        with: { name: deckboy-macos-portable-macos-15, path: package, run-id: 52803117668, github-token: "${{ github.token }}" }
+      - if: hashFiles('shots/real') != ''
+        uses: actions/download-artifact@v4
+        with: { name: deckboy-macos-icons, path: icons, run-id: 52839570681, github-token: "${{ github.token }}" }
+      - if: hashFiles('shots/real') != ''
+        run: bash shots/mac_real.sh
       - if: always()
         shell: bash
         run: |
