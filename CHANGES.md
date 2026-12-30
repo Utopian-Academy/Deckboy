@@ -2,165 +2,6 @@
 
 ## Unreleased
 
-- Fixed: inactive shader revisions no longer accumulate indefinitely in the CPU compiler cache or native graphics program caches. Keep the active slots, retire least recently used inactive revisions past the cache limits, and leave the ordinary per-frame cache hit allocation-free.
-
-- Fixed: overlapping shader loads and explicit shader reload/LOAD no longer publish stale assets or assign multiple IDs to the same revision. A slow older load may finish its own already-planned frame but cannot replace a newer cached shader, reset another deck's clock, or revive an evicted revision.
-
-- New: single-pass ISF shader cues can sample up to four file-local `IMPORTED` PNG/JPEG still images using the standard image helpers. Imports are limited to 2048 × 2048 and 16 MiB per file, and 256 MiB of imported textures per graphics device; local assets are refreshed on explicit Shader LOAD. Parent/absolute/network paths, live image inputs and persistent buffers are not supported by this first texture implementation.
-
-- Fixed: each shader cue activation owns its frame clock. Redrawing a frame or drawing the desk's copy no longer changes its frame/date, another deck cannot advance it, and a re-take, rewind or new shader revision starts its frame count again. The existing TIME origin is unchanged.
-
-- New: shader cues can load local standalone Shadertoy Image-tab code (`.frag` or `.glsl`) through the existing Shader file picker or `SHADER LOAD`. This first subset supplies resolution and time/frame/date uniforms; channel textures, mouse input, multipass and custom vertex shaders are not yet supported. Shader import also rejects oversized, excessively nested, malformed or ambiguous input metadata before compiling.
-
-- Better: 4K HDR clips play at more of their frame rate where they are turned into SDR on the processor (every phone HLG clip): the next frame is decoded and brought off the graphics card while the one before it is converted, instead of in turn, and the big buffers are used again rather than made new for each frame.
-
-- Better: a 60 fps HDR clip that the computer cannot convert whole settles on every second frame, an even 30, instead of whichever frames were ready. On a 30 Hz output nothing is lost by it.
-
-- Better: portrait HDR clips from a phone are turned upright inside Deckboy, as they are converted, and play as smoothly as landscape ones. A second program used to turn every frame first, which left a 4K 60 fps clip short of an even 30. A mirrored clip, or one that is not a plain quarter turn, still goes through it.
-
-- Fixed: the second or two that a screen is dark while it changes its refresh rate (`VIDEO HZ`) no longer counts as frames the output missed, and no longer brings up the missing frames warning. STATUS has those as `switch_missed`. Any gap of a quarter second or more in what an output shows is written to the log with what was going on: the screen changing mode, a take, or neither.
-
-- Better: a clip being converted on the processor (H.264, H.265, ProRes and the rest) keeps to half of the processor while a deck plays, and has all of it again when the deck stops. At a low priority alone it still cost a laptop's output frames.
-
-- Fixed: reverse/bounce copies and scratch copies preserve the original picture's matrix and video range. A 709 clip no longer gets 601 colours by mistake, a same-sized limited-range 601 clip no longer loses its dark levels, and the JPEG scaler is reused rather than rebuilt for each frame.
-
-- Fixed: queued and running media probes follow their playlist when another playlist is removed. Playback receives the right clip's length, picture and sound metadata even after the playlist moves; old probes cannot update a different playlist or mark a new show's files as unreadable.
-
-- Fixed: FIND, FINDNEXT and FINDTAKE resolve their matches against the current playlist, not stale row numbers left after an edit. A deleted or renamed search hit cannot take a different cue or index past the end of the list; FINDTAKE with no match answers with an error.
-
-- Fixed: a watched folder now follows its own playlist when another playlist is removed. Previously undone arrivals do not reappear, and a newly opened show starts its own watch history even when it watches the same folder as the last show.
-
-- Fixed: in-points, loops and frame seeks in the in-process decoder use the file's time origin. Clips such as broadcast transport streams that begin at a nonzero timestamp no longer play the previous picture or untrimmed sound.
-
-- Fixed: STOP during an in-process decoder open cannot be lost when the all-mono audio join is created. Its open and rewind share the pipeline's cancellation flag, so the desk no longer races the join's lifetime when stopping a cue; a decoder cancelled before its worker begins will not open the media.
-
-- Fixed: a media probe keeps the first picture stream's size, frame rate and transparency together, and describes the first sound track's channels and sample rate rather than a later track's. Switching sound tracks updates both values; cycling uses the same probe answer instead of reading the file twice.
-
-- Fixed: selecting the first sound track now plays that track with the in-process decoder, even when the file marks a later language or clean feed as its default. The cue's track choice and actual sound agree with the pipe decoder.
-
-- Fixed: a silent mounted media drive no longer starts a separate blocked worker for each clip folder under the same conventional Linux or macOS mount. Windows drive and UNC root aliases also share the same worker. Other mounted drives can still answer while the lost drive is silent.
-
-- Fixed: the desk limits concurrent Pocket media transfers to three, even during a burst of requests. Refusals use the existing remote reply queue instead of creating transfer threads, and stalled filesystem reads no longer retain a destroyed desk at shutdown.
-
-- Fixed: Pocket backup keeps separate copies of clips with the same filename from different folders or desks, so a failover cannot silently play the other clip. In-flight downloads cannot replace a newer backup show, and a failed file replacement leaves the previous copy intact.
-
-- New shader: **Scan Relief**, an original GPU-only projected procedural heightfield of overlapping illuminated raster traces. Depth, scan density, width, signed speed and palette are adjustable. This standalone generator does not accept a picture or live camera input.
-
-- New shader: **Beam Lab**, an original GPU-only virtual raster generator with independent signed horizontal/vertical deflection, twist, scan density, glow, two colours and reversible oscillator slip. Set speed to zero for a locked picture. It is a procedural generator, not an analogue decoder or live-image effect.
-
-### The desk
-- Fixed: **an external tool that closes its output but does not exit no longer defeats its timeout or Cancel.** Timed captures stop waiting even if another process has kept their pipe open. Captured tools on macOS and Linux are stopped with the helpers in their own process group.
-
-### Cue endings
-- New: **Goto is an end action.** Click END ACTION (or press X) until it reads goto, and set the cue in the **goto target** row right under it: its number, id or part of its name. The row shows the cue it found. Works on clips, sounds, pictures, patterns, live sources and composites. Remote: `ENDACTION GOTO <cue>`. Thank you to visualcrespo-coder, who looked for it where the manual said it was (discussion #63).
-- Changed: the goto target row has moved up, from under next xfade to right under the end action, and sound cues, stills and composites have it too. It says when the end action will not go there, and when no cue answers to it.
-- Changed: an end action of inherit shows what it comes to, for example *inherit (hold last)*.
-- A goto with no target, or whose cue is gone, keeps the last picture up and says so. It never plays another cue instead. CHECK lists both.
-- Fixed: the end action row on a picture, a pattern, a live source and a composite did nothing when clicked.
-- Shows you already have play as they did: an auto next with a goto target still goes to it, and any other end action still does not.
-
-- **A look that changes in shows you already have: STOP now fades a cue that has a fade out**, picture and sound, over the cue's own fade out. It used to cut to black. A second STOP cuts, and PLAY during the fade brings the cue back. The STOP button, the S key, STOPALL, a target cue, Companion and MIDI all do the same. A cue with no fade out stops at once, as before, and CLEAR and PANIC do not wait for a fade.
-- Fixed: **a disarmed cue no longer stops the playlist.** Auto next, goto, a continue, shuffle, SKIP, the arrow keys and a clicker step over it, in both directions and in groups. They used to land on it, do nothing and stay there.
-- Fixed: a loop that has played its repeats, or was let out by Devamp, goes on to the next cue when its hold is off, as it would with no loop. It used to go to black and stop the playlist.
-- Fixed: **repeats** works on pictures, patterns, live sources and composites, where the row did nothing, and `LOOPCOUNT` works on sounds and those too. On a cue with no repeats it now answers with an error. A number turns loop on; with loop off the row reads *once*.
-- Fixed: **STOPALL stops a group that plays in layers.** STOPALL, a Stop all target cue and Ctrl+Shift+Space passed over a playlist whose group plays as layers, a mosaic or a timeline, or whose only cue plays on an output of its own. PAUSEALL and RESUMEALL did too. The playlist's own STOP worked.
-- Fixed: Pocket keeps a desk show's running order: it steps over disarmed cues and separators, and follows pre-waits, post-waits and continues.
-
-### Tips and manual
-- Fixed: the tips on the transport's `|<`, `<<` and `>>` buttons named the Home, Left and Right keys. Left and Right take the previous and the next cue, and Home does nothing there. The buttons have no key.
-- Fixed: the colour tag's tip on a video cue named C, which clears the show. The key is K.
-- Fixed: Companion's help and its connection error said Settings > Network > REMOTE. The setting is Settings > Control > **Listen on**, with the port, the passphrase and the trusted controllers beside it.
-- Fixed: the manual's keys for the output window and for Open, and what the end action Stop does with hold on.
-
-### The Sutekh Time Tunneller
-- New: **each machine's own controls move by remote.** `SUTEKH LFO <machine> <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value]` sets the **~** on one machine's control, the way `SUTEKH SET` sets its value: for example `SUTEKH LFO Scanimate bend ON`, then `SUTEKH LFO Scanimate bend RATE 0.25`. The global controls keep `SUTEKH LFO <control>`.
-
-### Deckboy Mini
-- New: **A browses for files** in Mini's terminal. The folder takes the list's place in the panel: arrows pick, typing narrows it (every word you type must be in the name), Enter opens a folder or adds a file and stays there, Left or Backspace goes up a folder, and Esc closes. Tab switches to typing a path, as A did before. Mini opens where you last browsed, or where the picked cue's file is.
-- The desk's media browser and Mini's now list a folder with the same code, so both show it the same way.
-- Fixed: **animated patterns move in Mini.** Swirl, Neon Drift and the other moving patterns showed one still picture for the length of each take. They are now drawn on their own thread, as in Pocket, so a pattern a slow machine cannot keep up with changes less often and the remote and the keys stay live.
-
-### Scopes
-- New: **each scopes screen picks its own panel.** An output set to SCOPES has **Scope panel** under **Shows**: DESK (the same panels as the desk) or one panel filling the screen alone (waveform, parade, vector, diamond, histogram or false colour). Two scopes screens can now show the waveform and the vectorscope at once. Saved with the show. Remote: `OUTPUT SCOPES [DESK|WAVEFORM|PARADE|VECTOR|DIAMOND|HISTOGRAM|FALSECOLOUR]`. Every screen still measures the one signal SOURCE picks.
-
-### The media encoder
-- New: **the Encoder page starts from the job**: play smoothly, keep transparency, jump and reverse, send to an editor, a small file, or sound only. The format, quality and the rest follow, and each can still be set by hand. See MANUAL §6.
-- New: **every copy is checked against its original before a cue uses it**: length, frames, frame rate, size, ten-bit, HDR, transparency, sound tracks, and the picture and sound at five moments. One that fails is thrown away and the page says why in plain words.
-- New: **the way back.** A cue that was given a copy has USE ORIGINAL on the page and ORIGINAL in its inspector, saved with the show. Remote: `ENCODEBACK`.
-- New: **PLAY SMOOTHLY proves it**: the copy is timed on this computer, and when it is not smooth an easier one is made (eight bits, then a smaller picture). The page shows how fast the clip plays now and after. `STATUS ENCODER` has it as `plays=`.
-- New: **before and after**, from a real trial of a few seconds, with the expected size, the time it will take and the room on the drive. COMPARE puts the two in one large picture with a line that follows the pointer.
-- New: a cue that plays a copy is converted from its first file, never from the copy.
-- New: **only clips that are slow on this computer are flagged.** A heavy-looking clip is timed when nothing is playing, instead of being called poor for its codec.
-- New: HDR to SDR as Deckboy shows it, ten-bit kept where the format can, and fit, bars, fill or stretch when the shape changes.
-- New: the graphics card encodes with Intel, AMD, Apple and (on Linux) VAAPI cards as well as NVIDIA, and the CPU takes over when a card refuses.
-- New: settings for one clip, your own presets, and **watched folders** that convert whatever lands in them.
-- Remote: `ENCODEGOAL`, `ENCODESET`, `ENCODEBACK` and `ENCODECANCEL`; `ENCODEPRESET` takes your own presets; `STATUS ENCODER` adds the time left and what came of the last jobs. The older verbs work as before.
-- Fixed: a clip that broke off half way was taken as converted, and the cue changed to the half file.
-- Fixed: two clips with the same name overwrote each other's copy, and both cues played the last one.
-- Fixed: a cue that was on air changed file under itself when its copy was ready.
-- Fixed: converting to a sound file, a GIF or a PNG sequence put that in the video cue's place; a PNG sequence was always reported as failed.
-- Fixed: only the first sound track was kept in formats that hold more, clips with an odd width or height failed, and RGB clips came back with shifted colours.
-- Fixed: a waiting job took the settings on the page when it started, not those it was queued with.
-
-### The desk
-- Fixed: the tails of letters such as g and y were cut off by a pixel in many labels.
-- Fixed: a message no longer covers the X that closes Settings.
-- Fixed: **the offer to convert a show to HAP no longer opens over a live desk.** It came up in the middle of the window when a second video went on air, and took the next click. It now waits until nothing is playing.
-- Fixed: **a network drive that drops out no longer freezes the desk.** The check for missing files, TAKE and the encoder page asked the drive from the same thread that runs the show, and a lost share does not answer. They now ask on the side; the drive is reported as `the drive stopped answering`, a TAKE of a clip on it is refused after a quarter of a second, and an encode on it fails while the queue goes on.
-- Fixed: **nor does one that drops out under the clip on air.** The next TAKE, and STOP, waited for the lost drive to give its last read back, with every output standing still. Clips on a network drive are now read on a thread that can be left behind. Choosing another sound track of a clip on a silent drive is refused, not waited for.
-- Fixed: a share is known by the system's own list of mounts, whatever folder it is mounted in.
-- Fixed: a file with two video tracks plays the first in every decoder. The in-process one took the biggest, at the first one's size.
-- Fixed: **an external tool that closes its output but does not exit no longer defeats its timeout or Cancel.** Timed captures stop waiting even if another process has kept their pipe open. Captured tools on macOS and Linux are stopped with the helpers in their own process group.
-
-### AI upscale
-- New: **a sharper, bigger copy of a video cue**, made by Real-ESRGAN in the encoder queue. `UPSCALE 2|3|4 [GENERAL|ANIMATION]` on the selected cue: **general** is for film and camera pictures, **animation** for drawn ones. The copy arrives as a new cue right after the original, which keeps its own file, with the original's sound. It is never made bigger than 3840x2160, and a job the drive has no room for is refused before it starts. Real-ESRGAN's realesrgan-ncnn-vulkan goes in an `upscaler` folder beside Deckboy (or `DECKBOY_UPSCALER`); `UPSCALE STATUS` says whether it was found.
-
-### Turntables
-- New: **a deck can be a turntable.** In the Clip Grid, TURNTABLE on a deck's picture puts a record there. Hold it with the mouse, a finger or a DJ controller's jog wheel, pull it back, push it on, spin it back and let go: the clip's picture and sound follow it both ways, from one place, with the pitch following the speed. Push the platter's edge to bend the speed. Remote: `TURNTABLE`. See MANUAL, *Turntables*.
-- New: **a turntable deck can follow a control record.** NEEDLE beside the platter picks the sound input, SET UP listens to the record and finds its make and direction, and a scope shows what the needle hears. Lift the needle and the clip plays on; INTERNAL takes over at any time. Relative only: the needle's place on the record is not read. **Tested with a simulated record only; no real turntable has been tried.** Remote: `TURNTABLE A NEEDLE`.
-- New: **the records have looks**, one per deck, saved with the show: black, colour, marble, splatter, split, smoke, your own picture, or the clip playing on the record itself; a label with the clip's name, rings, a target or your picture; ten ready-made ones.
-- Clips that can only be played forwards get a scratch copy (Motion JPEG, at most 1920 pixels on the longest side) in `_converted/` the first time they are live on a turntable.
-- New in the MIDI map: a **jog wheel** way of reading, whose steps add up into `{value}`, and a ready-made map for the platters of the Pioneer DDJ-400 and DDJ-FLX4 (from published numbers, not yet tried on one).
-
-### The desk
-- Recordings no longer stall at the start with ffmpeg 6.1, the version Ubuntu 24.04 installs: every take there was an empty file.
-- Fixed: **the recording stays put if its post-take rewrite cannot be installed.** The finished copy is renamed over the original without deleting it first, keeps every picture and sound track and the recording timecode, and stays beside the recording if the original changed or is locked. Rapid take restarts get distinct names and refuse to overwrite existing files.
-- A clip in Motion JPEG converts its colours with one scaler for the whole clip, not a new one for every frame.
-- Fixed: **Undo leaves the faders where they are.** Ctrl+Z after renaming a cue also put the crossfader, the decks' EQ and KILLs, a playlist's level, the master volume and the dimmer back where they stood at the rename, on air. Moving a fader is not an edit, and Undo no longer touches one.
-- Fixed: in Lao, Persian and Sorani, IMPORT, SOURCE, PATTERN and CLEAR in the bottom bar were cut to English letters ("I...", "P..."). They read whole, in the desk's language.
-- Fixed: buttons in capitals stay in capitals in every language with capital letters. A row could read "BEARBEITEN folgen Laden".
-- Fixed: the program monitor's PROGRAM button covered INFO on a narrow monitor, and INFO's words were dark over the face's eyes.
-- Fixed: **a path the computer can't look up no longer ends Deckboy**: a file name that is too long, a folder nobody may read, a network drive that has gone away. A command that goes wrong now answers ERR.
-- Fixed: a remote that sends "nan" or a word where a number belongs is answered with ERR. `VJ MIX`, `MATRIX SET`, `TIMER SET` and others took it as 0 and said OK; `TIMER SET 1:30` set one second.
-- Fixed: a script that opens a new connection for every command could be turned away without a word after 32 of them in a second, and more than eight at once made some answer a second late.
-- New: CHECK, before doors, also finds a tracker instrument whose clip is gone, a plugin the song needs that isn't on this computer, a turntable whose picture is missing, and a scoreboard that has gone quiet. INFO has a scoreboard line while a show uses one.
-- Changed: on a laptop's screen INFO is one readable list, the worst first, instead of three columns of cut-off words; the LIVE sign no longer hides under INFO; and buttons and labels across the desk are as wide as their words need, in every language.
-
-### Object audio
-- New: **a cue can stand in the room.** The named outputs are speakers in a square room seen from above, and a cue's **room** (AUDIO section) places it there: every speaker its playlist is patched to plays it, louder the nearer it is, at the same total level wherever it stands (distance-based amplitude panning). Drag it in the inspector's room, where each speaker brightens with its share; **spread** takes it from a point to a side of the room. The first cue turned on lays the outputs out, the first pair in front and the rest behind; **lay out speakers** does it again. The room has a size in metres (`SPEAKER ROOM <width> <depth>`, 10 by 10 until set), and the sharing is worked out in metres. Remote: `OBJECT ON|OFF|AT <x> <y> [<seconds>]|X|Y|AED|AZIM|DIST|SPREAD|STOP` (a number of seconds glides it there), `OBJECT PLAYLIST <n> ...` for the cue playing on playlist n, and `SPEAKER [<name> AT <x> <y>|<name> OFF|LAYOUT|ROOM]`. See MANUAL, "Object audio".
-- New: **each speaker plays in its own time**: held back by its extra distance from the cue at the speed of sound, so the nearest speaker is heard first and the ear places the sound there. The nearest is not delayed, keeping the sound in step with the picture; the others follow by up to 100 ms. A move crossfades each delay over 30 ms, so it never clicks or bends in pitch. The inspector shows each speaker's delay. `SPEAKER DELAY OFF` shares by level alone.
-- New: **ADM-OSC.** `/adm/obj/<n>/xyz`, `/x`, `/y`, `/aed`, `/azim`, `/dist` and `/w` on the OSC port place the cue playing on playlist n, so an L-ISA or Spacemap controller or a performer tracker can move it. Moves at a tracker's rate are saved once they stop.
-- Improved: **a gain change in the patch or a cue's matrix glides across one buffer instead of stepping**, so moving a sound, or changing a crosspoint while it plays, no longer clicks.
-- Fixed: Pocket’s Android build now includes the optional NDI integration by default. The operator still supplies the NDI runtime; the APK does not bundle it. Developers can build without NDI using `-DPOCKET_ENABLE_NDI=OFF`.
-- Fixed: Pocket validates the exact NDI library it was given before replacing the installed copy. A bad replacement no longer removes the working runtime or silently loads a different library on the system.
-
-=======
-### Shaders
-- New shader: **Scan Relief**, an original GPU-only projected procedural heightfield of overlapping illuminated raster traces. Depth, scan density, width, signed speed and palette are adjustable. This standalone generator does not accept a picture or live camera input.
-- New shader: **Beam Lab**, an original GPU-only virtual raster generator with independent signed horizontal/vertical deflection, twist, scan density, glow, two colours and reversible oscillator slip. Set speed to zero for a locked picture. It is a procedural generator, not an analogue decoder or live-image effect.
-
-
-
-
-
->>
-||||||| merged common ancestors
-### The desk
-- Fixed: **an external tool that closes its output but does not exit no longer defeats its timeout or Cancel.** Timed captures stop waiting even if another process has kept their pipe open. Captured tools on macOS and Linux are stopped with the helpers in their own process group.
-
->>>>>>>>> Temporary merge branch 2
-=======
->>>>>>> origin/claude/encoder-rebuild
 ### Tracker
 - New: **RENDER shows how far it is**, in percent on its button and in the `MUSIC` answer. A long song at full size takes minutes, and the button only lit up.
 - New: **the music tracker's clip editor.** Pressing an instrument's **REGION** opens its whole file: a waveform with a strip of pictures, where its start, hit, end and loop are dragged and heard, and the tile's framing is dragged on the picture (with keys, to move as it plays). **FIND** finds every note or hit in a long take, each cut from just before its hit to before the next, and **MAKE** turns them into instruments, tuned. **LEVEL** and **LEVEL ALL** bring instruments to one loudness, to the ear. Remote: `MUSIC CLIP`. See MANUAL §11a, The clip editor.
@@ -187,42 +28,72 @@
 - Changed: **the tracker takes the whole window.** On a laptop all six channels of a song are in sight, where three were; the letters come down a little before a channel is hidden, and the monitor gives the pattern its room. A red frame stands round the pattern while EDIT is on. The mixer's meters and faders have decibel marks.
 - Changed: the clip editor shows the picture you are framing sharp, up to 360 lines (it was 90).
 
-### Companion 1.3.0
-- New buttons for a playlist's EQ (a kill and back on one key), a track's tempo and sync, the VJ crossfader's sound, turntables (hold the record while the key is down), the music tracker (play, loop and stop its song, mute, solo, faders, pan, sends, tempo, an effect on or off), scores set by hand, end actions with Goto, AI upscale, live upscale, the encoder (convert, what the copies are for, presets, pause, cancel, back to the original), placing a sound in the room, the routing map, a scopes screen's panel, one Sutekh machine's LFO, and the little companion.
-- New lights and readouts: a killed band, a held record, the song playing, VJ mode and its sound, and each track's tempo. Ready-made **DJ**, **Music tracker**, **Room** and **Encoder** keys.
-- Every button you have already keeps working. Encryption (HTTPS) does not touch this connection.
-- `STATUS` says more: `vj`, `vj_mix`, `vj_sound`, `vj_bpm` and `music` for the desk, and `eq_low`, `eq_mid`, `eq_high`, `turntable`, `needle` and `cue_bpm` for each playlist.
+### The media encoder
+- New: **the Encoder page starts from the job**: play smoothly, keep transparency, jump and reverse, send to an editor, a small file, or sound only. The format, quality and the rest follow, and each can still be set by hand. See MANUAL §6.
+- New: **every copy is checked against its original before a cue uses it**: length, frames, frame rate, size, ten-bit, HDR, transparency, sound tracks, and the picture and sound at five moments. One that fails is thrown away and the page says why in plain words.
+- New: **the way back.** A cue that was given a copy has USE ORIGINAL on the page and ORIGINAL in its inspector, saved with the show. Remote: `ENCODEBACK`.
+- New: **PLAY SMOOTHLY proves it**: the copy is timed on this computer, and when it is not smooth an easier one is made (eight bits, then a smaller picture). The page shows how fast the clip plays now and after. `STATUS ENCODER` has it as `plays=`.
+- New: **before and after**, from a real trial of a few seconds, with the expected size, the time it will take and the room on the drive. COMPARE puts the two in one large picture with a line that follows the pointer.
+- New: a cue that plays a copy is converted from its first file, never from the copy.
+- New: **only clips that are slow on this computer are flagged.** A heavy-looking clip is timed when nothing is playing, instead of being called poor for its codec.
+- New: HDR to SDR as Deckboy shows it, ten-bit kept where the format can, and fit, bars, fill or stretch when the shape changes.
+- New: the graphics card encodes with Intel, AMD, Apple and (on Linux) VAAPI cards as well as NVIDIA, and the CPU takes over when a card refuses.
+- New: settings for one clip, your own presets, and **watched folders** that convert whatever lands in them.
+- Remote: `ENCODEGOAL`, `ENCODESET`, `ENCODEBACK` and `ENCODECANCEL`; `ENCODEPRESET` takes your own presets; `STATUS ENCODER` adds the time left and what came of the last jobs. The older verbs work as before.
+- Fixed: a clip that broke off half way was taken as converted, and the cue changed to the half file.
+- Fixed: two clips with the same name overwrote each other's copy, and both cues played the last one.
+- Fixed: a cue that was on air changed file under itself when its copy was ready.
+- Fixed: converting to a sound file, a GIF or a PNG sequence put that in the video cue's place; a PNG sequence was always reported as failed.
+- Fixed: only the first sound track was kept in formats that hold more, clips with an odd width or height failed, and RGB clips came back with shifted colours.
+- Fixed: a waiting job took the settings on the page when it started, not those it was queued with.
+- Better: a clip being converted on the processor (H.264, H.265, ProRes and the rest) keeps to half of the processor while a deck plays, and has all of it again when the deck stops. At a low priority alone it still cost a laptop's output frames.
 
-### Picture
-- New: **live upscale.** A video cue's new **live upscale** row sends the picture through the graphics card's own video upscaler as it plays, whenever an output draws it bigger than its own size. On Windows: NVIDIA's RTX Video Super Resolution (RTX cards; turn on Video Super Resolution in the NVIDIA app) and Intel's video super resolution (Xe graphics and later). Deckboy checks on a test picture that the card really changes it, and the row says what is happening: upscaling and by how much, not needed, or why not. On a card that falls behind, the clip plays without it until its next take, and a message says so. 8-bit SDR video without effects. Remote: `LIVEUPSCALE ON|OFF|STATUS|PROBE`. `--live-upscale-check` asks every graphics card in the computer.
+### Turntables
+- New: **a deck can be a turntable.** In the Clip Grid, TURNTABLE on a deck's picture puts a record there. Hold it with the mouse, a finger or a DJ controller's jog wheel, pull it back, push it on, spin it back and let go: the clip's picture and sound follow it both ways, from one place, with the pitch following the speed. Push the platter's edge to bend the speed. Remote: `TURNTABLE`. See MANUAL, *Turntables*.
+- New: **a turntable deck can follow a control record.** NEEDLE beside the platter picks the sound input, SET UP listens to the record and finds its make and direction, and a scope shows what the needle hears. Lift the needle and the clip plays on; INTERNAL takes over at any time. Relative only: the needle's place on the record is not read. **Tested with a simulated record only; no real turntable has been tried.** Remote: `TURNTABLE A NEEDLE`.
+- New: **the records have looks**, one per deck, saved with the show: black, colour, marble, splatter, split, smoke, your own picture, or the clip playing on the record itself; a label with the clip's name, rings, a target or your picture; ten ready-made ones.
+- Clips that can only be played forwards get a scratch copy (Motion JPEG, at most 1920 pixels on the longest side) in `_converted/` the first time they are live on a turntable.
+- New in the MIDI map: a **jog wheel** way of reading, whose steps add up into `{value}`, and a ready-made map for the platters of the Pioneer DDJ-400 and DDJ-FLX4 (from published numbers, not yet tried on one).
 
-### Sources
-- New (macOS): **a Syphon/Spout source cue receives a Syphon server**, as it receives a Spout sender on Windows. Name the server as `SYPHON LIST` spells it ("App - Server"), or leave the name empty for the first one; a server that is not running yet is taken when it starts, and again if it restarts. Syphon's client code is built in from its own sources (BSD licence, its notice in the app).
-- New: `SYPHON LIST` (or `SPOUT LIST`) answers with the app feeds a source cue can name right now: Syphon servers on the Mac, Spout senders on Windows.
+### Object audio
+- New: **a cue can stand in the room.** The named outputs are speakers in a square room seen from above, and a cue's **room** (AUDIO section) places it there: every speaker its playlist is patched to plays it, louder the nearer it is, at the same total level wherever it stands (distance-based amplitude panning). Drag it in the inspector's room, where each speaker brightens with its share; **spread** takes it from a point to a side of the room. The first cue turned on lays the outputs out, the first pair in front and the rest behind; **lay out speakers** does it again. The room has a size in metres (`SPEAKER ROOM <width> <depth>`, 10 by 10 until set), and the sharing is worked out in metres. Remote: `OBJECT ON|OFF|AT <x> <y> [<seconds>]|X|Y|AED|AZIM|DIST|SPREAD|STOP` (a number of seconds glides it there), `OBJECT PLAYLIST <n> ...` for the cue playing on playlist n, and `SPEAKER [<name> AT <x> <y>|<name> OFF|LAYOUT|ROOM]`. See MANUAL, "Object audio".
+- New: **each speaker plays in its own time**: held back by its extra distance from the cue at the speed of sound, so the nearest speaker is heard first and the ear places the sound there. The nearest is not delayed, keeping the sound in step with the picture; the others follow by up to 100 ms. A move crossfades each delay over 30 ms, so it never clicks or bends in pitch. The inspector shows each speaker's delay. `SPEAKER DELAY OFF` shares by level alone.
+- New: **ADM-OSC.** `/adm/obj/<n>/xyz`, `/x`, `/y`, `/aed`, `/azim`, `/dist` and `/w` on the OSC port place the cue playing on playlist n, so an L-ISA or Spacemap controller or a performer tracker can move it. Moves at a tracker's rate are saved once they stop.
+- Improved: **a gain change in the patch or a cue's matrix glides across one buffer instead of stepping**, so moving a sound, or changing a crosspoint while it plays, no longer clicks.
+>>
+||||||| merged common ancestors
 
 ### HDR
 - Changed: **HDR video that the processor makes SDR takes under half the time it did.** That is every HDR clip on macOS and Linux, and on Windows HLG video and phone clips filmed upright; at 4K the conversion alone used to take longer than a 30 fps frame lasts. The picture is the same to within one step in 255.
 - Fixed: **HDR video decoded by the processor keeps its highlights on an HDR output.** On macOS and Linux, and on Windows for HLG video and any clip the graphics card does not decode, an HDR output showed the clip's SDR picture: everything above SDR white clipped at 203 nits, and the dark greys too bright (0.5 nits sent at 1.5). It now gets the picture in linear light, made in the same pass as the SDR picture: measured on Windows, through Direct3D 11 and through SDL's Vulkan renderer (the one an HDR output uses on Linux), every grey from 0.5 to 4000 nits arrives at its own brightness, PQ and HLG. HDR stream feeds (a stream cue's **HDR input**) too. A clip with a grade, a key or effects keeps its SDR picture.
 - Fixed: **a rotated HDR clip** (a phone's portrait HDR10 or HLG video) is no longer dim and grey. The desk decodes it through the ffmpeg program, which turns it upright, and it arrived as 8-bit with the HDR curve still in it, on every output. It is now converted like any HDR clip: right on an SDR output, highlights kept on an HDR one.
+- Better: 4K HDR clips play at more of their frame rate where they are turned into SDR on the processor (every phone HLG clip): the next frame is decoded and brought off the graphics card while the one before it is converted, instead of in turn, and the big buffers are used again rather than made new for each frame.
+- Better: a 60 fps HDR clip that the computer cannot convert whole settles on every second frame, an even 30, instead of whichever frames were ready. On a 30 Hz output nothing is lost by it.
+- Better: portrait HDR clips from a phone are turned upright inside Deckboy, as they are converted, and play as smoothly as landscape ones. A second program used to turn every frame first, which left a 4K 60 fps clip short of an even 30. A mirrored clip, or one that is not a plain quarter turn, still goes through it.
 
 ### Picture
+- New: **live upscale.** A video cue's new **live upscale** row sends the picture through the graphics card's own video upscaler as it plays, whenever an output draws it bigger than its own size. On Windows: NVIDIA's RTX Video Super Resolution (RTX cards; turn on Video Super Resolution in the NVIDIA app) and Intel's video super resolution (Xe graphics and later). Deckboy checks on a test picture that the card really changes it, and the row says what is happening: upscaling and by how much, not needed, or why not. On a card that falls behind, the clip plays without it until its next take, and a message says so. 8-bit SDR video without effects. Remote: `LIVEUPSCALE ON|OFF|STATUS|PROBE`. `--live-upscale-check` asks every graphics card in the computer.
 - Changed: **video and pictures drawn bigger or smaller than their own size are scaled smoothly.** They were drawn with hard pixels: a 640x360 clip on a 1080p output showed 3x3 blocks, and a 4K clip on a 1080p output shimmered. A picture shown at its own size is unchanged. **A look that changes in shows you already have:** a cue that relied on the blocks (pixel art) needs its new **scaling** row set to **hard pixels**. Remote: `SCALING SMOOTH|HARD|STATUS`.
+- Fixed: reversed, bounced and scratched clips keep their colours. The copy Deckboy makes to play a clip backwards gave an HD clip slightly wrong greens and reds, and an SD clip lost its darkest levels.
 
-### Swirl
-- New: **Echo**, a fourth Swirl mode, after James's spiral clip: rings of strong colour laid down again and again, each one shrinking and turning into the eye, so they sweep into smooth spiral sheets with a fine lit line for every ring. Each sheet casts a shadow on the ones behind it and the deeper ones darken, so the eye reads as a tunnel. The colour walks through the palette and slowly round the wheel. Flow brings a second and third eye in now and then, folding the bands round them in marbled curls; twist sets how tightly the arms wind, zoom the size of the rings, speed how fast they fall. Echo is drawn per pixel with soft edges, at the output's full size on the graphics card (like Lumia, Illusion and the Tunneller), and on the CPU where there is no card, at up to 960 pixels across and stretched smoothly. Its picture is not made of cells, so **pixels** does not apply to it. Remote: `SWIRL MODE 3`. Companion: Echo in **Swirl: mode** and a SWIRL ECHO preset.
-- New: **Swirl's Strata and Paint are drawn on the graphics card** too, like Echo, with the same picture as on the CPU, cell for cell. The original Swirl mode stays on the CPU.
+### AI upscale
+- New: **a sharper, bigger copy of a video cue**, made by Real-ESRGAN in the encoder queue. `UPSCALE 2|3|4 [GENERAL|ANIMATION]` on the selected cue: **general** is for film and camera pictures, **animation** for drawn ones. The copy arrives as a new cue right after the original, which keeps its own file, with the original's sound. It is never made bigger than 3840x2160, and a job the drive has no room for is refused before it starts. Real-ESRGAN's realesrgan-ncnn-vulkan goes in an `upscaler` folder beside Deckboy (or `DECKBOY_UPSCALER`); `UPSCALE STATUS` says whether it was found.
 
-### Outputs
-- New: **the routing map.** ROUTES draws every playlist, every output with the playlists it carries, and where each output goes, on one card over the desk. A playlist that reaches nothing and an output nothing reaches stand out. Open it from a playlist's routing menu, or with `ROUTES [OPEN|CLOSE|TOGGLE]`; plain `ROUTES` answers with the map as text. See MANUAL §12.
-- Changed (Windows): **an output that Windows flips straight to its screen no longer waits in its present.** It draws only once its last frame is on its screen and skips the desk's passes between, so it keeps its screen's own clock beside a desk on another screen's (59.94 beside 60), instead of the two taking turns waiting. An output Windows composes with the desktop presents as before. STATUS: `ready_skips=`. `DECKBOY_PRESENT_WHEN_READY=0` turns it off.
+### Pocket
+- New: **Pocket as a backup.** MENU > SYNC > BACKUP makes the phone a backup that fits in your pocket. It carries the show: it fetches the desk's playlists (never its settings or passphrases) and a copy of every cue's file, plays in step with its output dark and its sound silent, and takes over where it is if the desk is quiet for a second (0.5, 2 or 4) or its connection drops. It stays live until RE-ARM, which it takes only once the desk leads again; DRILL rehearses it and TAKE OVER does it by hand. The desk's Phones list shows each backup and whether it carries the whole show. Remote: `SYNC FOLLOW <desk> BACKUP|OUTPUT`, `SYNC DRILL`, `SYNC LIVE`, `SYNC REARM`, `SYNC TAKEOVER <ms>`. See MANUAL, *Following a desk*.
+- New: **Pocket sends over NDI.** Add NDI's library for Android once (MENU > OUTPUT > NDI > ADD NDI LIBRARY: pick `libndi.so` from the `arm64-v8a` folder of NDI's free SDK); Deckboy does not carry it. Pocket checks it is a 64-bit ARM library, keeps a private read-only copy and loads it. NDI: ON sends the program at 1280x720 (or 1920x1080, or the program's size) at its frame rate with the sound, reading the picture back only while a receiver is connected, and compressing on a thread of its own. Black under BLACK, black and silent while a backup is dark. The receivers and the switcher's tally show on the phone. Remote: `NDI ...`. See MANUAL §26, *NDI*.
+- Fixed: a backup phone keeps clips of the same name from different folders apart, and a copy that fails to arrive leaves the last good one in place.
+- Fixed: the desk sends at most three clips to phones at a time, so many phones asking at once no longer slow it.
+- Fixed: the Android version of Pocket has the NDI output in it (NDI's own library is still yours to add), and a library that does not fit no longer replaces one that works.
 
-### DJ decks
-- New: **the crossfader on sound.** The **SOUND** button under the VJ bar sets what the crossfader does to deck A's and deck B's sound: **off** (both at full, as before), **smooth** (an even-loudness fade) or **cut** (full until the last tenth of the fader). Saved with the show. Remote: `VJ SOUND [OFF|SMOOTH|CUT]`.
-- New: **each playlist's EQ**: bass, mid and treble, from -6 to +6 dB in 3 dB steps, and a KILL for each, in the inspector. It works on clips, sounds and the music tracker's song. A playlist whose EQ was never moved passes its sound untouched. Saved with the show. Remote: `DECKEQ`.
-- New: **a track's tempo.** A clip or a sound has a **tempo** row: click it and Deckboy finds the track's beats per minute and its first beat from its sound, and keeps them with the cue. **-** and **+** halve and double it, since the sound cannot tell 87 from 174. Remote: `TEMPO DETECT`, `TEMPO SET <bpm>`, `TEMPO HALF|DOUBLE`.
-- New: **sync.** The **sync** row sets the cue's speed so it plays at the VJ tempo (tap, typed BPM or Ableton Link), with its pitch kept. Remote: `TEMPO SYNC`.
-- New: **a sound cue shows its speed** under PLAYBACK, as a clip always did.
-- New: **beat-aligned takes.** In VJ mode with QUANTISE on, a track with a tempo starts on the beat of its own bar that matches the desk's, so two synced decks' bars fall together. Remote: `TEMPO` reports where the last take started it.
+### Shaders
+- New: **code from Shadertoy plays as a cue.** Save the Image tab of a shader as a `.frag` or `.glsl` file and load it like any other shader. The picture, the time, the frame count and the date work; its channels, the mouse and extra passes do not yet, and Deckboy names what is missing.
+- New: **a shader can bring its own pictures**: up to four PNG or JPEG stills named in its header (`IMPORTED`), kept in the shader's own folder, each up to 2048 pixels a side.
+- New shader: **Beam Lab**, a figure drawn by one bent beam of light, after the oscilloscope and raster art of the 1970s: bend, twist, lines, glow, two colours, and a slow slip that runs either way. Speed 0 holds it still.
+- New shader: **Scan Relief**, glowing lines that climb over a moving landscape, in the manner of the Rutt/Etra scan processor: depth, number of lines, their width, speed and colours.
+- Fixed: a shader's own clock belongs to its cue. The desk's small copy, a second output or another deck no longer moves its frame count on, and a cue taken again starts from its first frame.
+- Fixed: a shader file loaded again while it is still being read shows the newest version on every deck, and a long evening of edits no longer fills the graphics card's memory with old versions.
+- Changed: a shader file is read up to 1 MB. Inputs after the 32nd stay at the shader's own settings.
 
 ### Neon Drift
 - New: **Neon Drift**, under SOURCE > MADE BY DECKBOY. A flight in 3D through an endless neon space: dark cubes, slabs and pillars with glowing edges and screens, neon frames and triangles, lanterns of lit window panes in brass, spiral discs, marbled balls, rings, crystals, brass cages with a lit core, striped pills, stars, drums, arrows and lamps, each turning on its own axis, with striped ribbons winding round the path. Nothing ever touches the camera, a ribbon or another thing.
@@ -232,20 +103,107 @@
 - New: **colours** picks a colour set (club, ice, sunset, acid, mono, candy) or **yours**: seven colours, each picked with the colour picker. **objects** picks which kinds fly past (everything, shapes, lights, toys, or only yours), and a number for each kind sets how many: 0 none, 50 as built, 100 twice as many.
 - Remote: `NEONDRIFT` (`STATUS`, `VIEW FLAT|360`, a control and a value, `LFO`, `PALETTE`, `PAINT`, `OBJECTS`, `MIX`, `PICTUREON`, and `PICTURE`, `LOGO` and `MODEL`, which take a file path only from this computer). Companion: Neon Drift add, view, set, colour set, one of your colours, object set, how many of one kind, where your picture shows, and your picture, logo or model.
 
-### Audio
-- New: **up to 24 channels from one file.** A multichannel track kept whole, or a file's mono tracks played as one source, can now bring in up to 24 channels (it was eight), each routable on its own row of the cue's matrix: a 24-track recording, a 22.2 or 7.1.4 mix. Remote: `MATRIX SET <source 1-24> <dest> <0-100>`.
-- Fixed: **the matrix's cells show their level** in the default colours. A full cell was filled with the same colour as an empty one, so a routed crosspoint looked unrouted.
-
 ### Lower thirds
 - New: **live scores in lower thirds and text cues.** Write a field in double braces, such as `LIONS {{Home Score}} - {{Away Score}} BEARS`, and the words on air carry its current value from a scoreboard feed: a file (read again when it changes) or an http or https address (read twice a second). It reads the shapes scoreboard readers like OSO and ScoreSight write: JSON (flat, nested, or ScoreSight's name and text list), XML, CSV and plain `name = value` lines. Names ignore case and spaces, and away, guest and visitor stand for each other, as do clock and time. If the feed stops or a file is caught half-written, the last scores stay on air. The show file keeps the source. Remote: `SCOREFEED` (`FILE`, `URL`, `OFF`, `SET`, `CLEAR`, `FIELDS`, `TEXT`). See MANUAL §16.
-
 - Fixed: **a scoreboard feed caught half-written keeps its last complete values.** Incomplete JSON, XML and CSV snapshots no longer put partial scores on air, escaped JSON team names keep their accents and Unicode characters, and a late reply from the old address cannot overwrite a newly selected feed. Reading a scoreboard file happens off the show thread, so a stalled share does not hold the desk. Oversized files are refused instead of truncated.
+
+### DJ decks
+- New: **the crossfader on sound.** The **SOUND** button under the VJ bar sets what the crossfader does to deck A's and deck B's sound: **off** (both at full, as before), **smooth** (an even-loudness fade) or **cut** (full until the last tenth of the fader). Saved with the show. Remote: `VJ SOUND [OFF|SMOOTH|CUT]`.
+- New: **each playlist's EQ**: bass, mid and treble, from -6 to +6 dB in 3 dB steps, and a KILL for each, in the inspector. It works on clips, sounds and the music tracker's song. A playlist whose EQ was never moved passes its sound untouched. Saved with the show. Remote: `DECKEQ`.
+- New: **a track's tempo.** A clip or a sound has a **tempo** row: click it and Deckboy finds the track's beats per minute and its first beat from its sound, and keeps them with the cue. **-** and **+** halve and double it, since the sound cannot tell 87 from 174. Remote: `TEMPO DETECT`, `TEMPO SET <bpm>`, `TEMPO HALF|DOUBLE`.
+- New: **sync.** The **sync** row sets the cue's speed so it plays at the VJ tempo (tap, typed BPM or Ableton Link), with its pitch kept. Remote: `TEMPO SYNC`.
+- New: **a sound cue shows its speed** under PLAYBACK, as a clip always did.
+- New: **beat-aligned takes.** In VJ mode with QUANTISE on, a track with a tempo starts on the beat of its own bar that matches the desk's, so two synced decks' bars fall together. Remote: `TEMPO` reports where the last take started it.
+
+### Outputs
+- New: **the routing map.** ROUTES draws every playlist, every output with the playlists it carries, and where each output goes, on one card over the desk. A playlist that reaches nothing and an output nothing reaches stand out. Open it from a playlist's routing menu, or with `ROUTES [OPEN|CLOSE|TOGGLE]`; plain `ROUTES` answers with the map as text. See MANUAL §12.
+- Changed (Windows): **an output that Windows flips straight to its screen no longer waits in its present.** It draws only once its last frame is on its screen and skips the desk's passes between, so it keeps its screen's own clock beside a desk on another screen's (59.94 beside 60), instead of the two taking turns waiting. An output Windows composes with the desktop presents as before. STATUS: `ready_skips=`. `DECKBOY_PRESENT_WHEN_READY=0` turns it off.
+- Fixed: the second or two that a screen is dark while it changes its refresh rate (`VIDEO HZ`) no longer counts as frames the output missed, and no longer brings up the missing frames warning. STATUS has those as `switch_missed`. Any gap of a quarter second or more in what an output shows is written to the log with what was going on: the screen changing mode, a take, or neither.
 
 ### Web Monitor and phone control
 - New: **encryption (HTTPS).** **Settings → Network → WEB MONITOR → Encryption** serves the Web Monitor, phone control and the crew pages over HTTPS on a port of their own (8443 unless you change it), so a phone's passphrase and its commands are encrypted on the network. The addresses and QR codes become `https://`, a phone on the network that asks over plain HTTP is sent to HTTPS, and a command sent over plain HTTP from the network is refused. The certificate is the desk's own (a browser warns once; the fingerprint on the HTTPS port row is how to check it), or one you give it, such as `tailscale cert` makes, which phones already trust. Its key stays in the desk's settings folder, never in the show file. Remote, from this computer only: `WEBMONITOR HTTPS [ON|OFF|PORT|CERT|OWN]`. See MANUAL §22. Mbed TLS (Apache-2.0) does the encryption.
 
 ### The face
 - New: **make the little companion yours.** **Settings → System → FACE** sets its eyes (bars, dots, wide, sleepy), mouth (smile, grin, flat, oh), size (60% to 150%, never past what fits), colour (the theme's or one of ten), its stars, how much it moves (still to lively), whether it tires over the hours and reacts to pokes, and what it talks about: the tips, lines you write for it, both in turn, or nothing. It starts as the familiar face, and **Start again** puts it back. The face is the desk's setting, never the show's, and changes nothing about playback, routing or outputs. Remote: `FACE`. See MANUAL §21.
+
+### Cue endings
+- New: **Goto is an end action.** Click END ACTION (or press X) until it reads goto, and set the cue in the **goto target** row right under it: its number, id or part of its name. The row shows the cue it found. Works on clips, sounds, pictures, patterns, live sources and composites. Remote: `ENDACTION GOTO <cue>`. Thank you to visualcrespo-coder, who looked for it where the manual said it was (discussion #63).
+- Changed: the goto target row has moved up, from under next xfade to right under the end action, and sound cues, stills and composites have it too. It says when the end action will not go there, and when no cue answers to it.
+- Changed: an end action of inherit shows what it comes to, for example *inherit (hold last)*.
+- A goto with no target, or whose cue is gone, keeps the last picture up and says so. It never plays another cue instead. CHECK lists both.
+- Fixed: the end action row on a picture, a pattern, a live source and a composite did nothing when clicked.
+- Shows you already have play as they did: an auto next with a goto target still goes to it, and any other end action still does not.
+- **A look that changes in shows you already have: STOP now fades a cue that has a fade out**, picture and sound, over the cue's own fade out. It used to cut to black. A second STOP cuts, and PLAY during the fade brings the cue back. The STOP button, the S key, STOPALL, a target cue, Companion and MIDI all do the same. A cue with no fade out stops at once, as before, and CLEAR and PANIC do not wait for a fade.
+- Fixed: **a disarmed cue no longer stops the playlist.** Auto next, goto, a continue, shuffle, SKIP, the arrow keys and a clicker step over it, in both directions and in groups. They used to land on it, do nothing and stay there.
+- Fixed: a loop that has played its repeats, or was let out by Devamp, goes on to the next cue when its hold is off, as it would with no loop. It used to go to black and stop the playlist.
+- Fixed: **repeats** works on pictures, patterns, live sources and composites, where the row did nothing, and `LOOPCOUNT` works on sounds and those too. On a cue with no repeats it now answers with an error. A number turns loop on; with loop off the row reads *once*.
+- Fixed: **STOPALL stops a group that plays in layers.** STOPALL, a Stop all target cue and Ctrl+Shift+Space passed over a playlist whose group plays as layers, a mosaic or a timeline, or whose only cue plays on an output of its own. PAUSEALL and RESUMEALL did too. The playlist's own STOP worked.
+
+### The desk
+- Fixed: **a helper program that hangs no longer holds up the desk.** Its time limit and Cancel stop it, and anything it started, even when it has closed its own output.
+- Fixed: the tails of letters such as g and y were cut off by a pixel in many labels.
+- Fixed: a message no longer covers the X that closes Settings.
+- Fixed: **the offer to convert a show to HAP no longer opens over a live desk.** It came up in the middle of the window when a second video went on air, and took the next click. It now waits until nothing is playing.
+- Fixed: **a network drive that drops out no longer freezes the desk.** The check for missing files, TAKE and the encoder page asked the drive from the same thread that runs the show, and a lost share does not answer. They now ask on the side; the drive is reported as `the drive stopped answering`, a TAKE of a clip on it is refused after a quarter of a second, and an encode on it fails while the queue goes on.
+- Fixed: **nor does one that drops out under the clip on air.** The next TAKE, and STOP, waited for the lost drive to give its last read back, with every output standing still. Clips on a network drive are now read on a thread that can be left behind. Choosing another sound track of a clip on a silent drive is refused, not waited for.
+- Fixed: a share is known by the system's own list of mounts, whatever folder it is mounted in.
+- Fixed: a file with two video tracks plays the first in every decoder. The in-process one took the biggest, at the first one's size.
+- Recordings no longer stall at the start with ffmpeg 6.1, the version Ubuntu 24.04 installs: every take there was an empty file.
+- Fixed: **the recording stays put if its post-take rewrite cannot be installed.** The finished copy is renamed over the original without deleting it first, keeps every picture and sound track and the recording timecode, and stays beside the recording if the original changed or is locked. Rapid take restarts get distinct names and refuse to overwrite existing files.
+- A clip in Motion JPEG converts its colours with one scaler for the whole clip, not a new one for every frame.
+- Fixed: **Undo leaves the faders where they are.** Ctrl+Z after renaming a cue also put the crossfader, the decks' EQ and KILLs, a playlist's level, the master volume and the dimmer back where they stood at the rename, on air. Moving a fader is not an edit, and Undo no longer touches one.
+- Fixed: in Lao, Persian and Sorani, IMPORT, SOURCE, PATTERN and CLEAR in the bottom bar were cut to English letters ("I...", "P..."). They read whole, in the desk's language.
+- Fixed: buttons in capitals stay in capitals in every language with capital letters. A row could read "BEARBEITEN folgen Laden".
+- Fixed: the program monitor's PROGRAM button covered INFO on a narrow monitor, and INFO's words were dark over the face's eyes.
+- Fixed: **a path the computer can't look up no longer ends Deckboy**: a file name that is too long, a folder nobody may read, a network drive that has gone away. A command that goes wrong now answers ERR.
+- Fixed: a remote that sends "nan" or a word where a number belongs is answered with ERR. `VJ MIX`, `MATRIX SET`, `TIMER SET` and others took it as 0 and said OK; `TIMER SET 1:30` set one second.
+- Fixed: a script that opens a new connection for every command could be turned away without a word after 32 of them in a second, and more than eight at once made some answer a second late.
+- New: CHECK, before doors, also finds a tracker instrument whose clip is gone, a plugin the song needs that isn't on this computer, a turntable whose picture is missing, and a scoreboard that has gone quiet. INFO has a scoreboard line while a show uses one.
+- Changed: on a laptop's screen INFO is one readable list, the worst first, instead of three columns of cut-off words; the LIVE sign no longer hides under INFO; and buttons and labels across the desk are as wide as their words need, in every language.
+>>>>>>>>> Temporary merge branch 2
+>>>>>>> origin/claude/encoder-rebuild
+- Fixed: when a playlist is removed while clips are still being read, every clip keeps its own length, size and sound details.
+- Fixed: FIND, FINDNEXT and FINDTAKE go by the list as it is now. After an edit they could take a different cue; with no match, FINDTAKE answers with an error.
+- Fixed: a watched folder stays with its own playlist when another one is removed, and a clip you undid does not come back.
+- Fixed: recordings of broadcast streams (`.ts`) obey their in point, loop and jumps in picture and sound alike.
+- Fixed: choosing a clip's first sound track plays the first track, also when the file marks another language as its default; and a clip with several tracks shows the channels and sample rate of the one that plays.
+- Fixed: STOP pressed at the moment a clip opens always stops it.
+- Fixed: a network drive that has gone silent holds up nothing but itself: clips on other drives still open.
+
+### Companion 1.3.0
+- New buttons for a playlist's EQ (a kill and back on one key), a track's tempo and sync, the VJ crossfader's sound, turntables (hold the record while the key is down), the music tracker (play, loop and stop its song, mute, solo, faders, pan, sends, tempo, an effect on or off), scores set by hand, end actions with Goto, AI upscale, live upscale, the encoder (convert, what the copies are for, presets, pause, cancel, back to the original), placing a sound in the room, the routing map, a scopes screen's panel, one Sutekh machine's LFO, and the little companion.
+- New lights and readouts: a killed band, a held record, the song playing, VJ mode and its sound, and each track's tempo. Ready-made **DJ**, **Music tracker**, **Room** and **Encoder** keys.
+- Every button you have already keeps working. Encryption (HTTPS) does not touch this connection.
+- `STATUS` says more: `vj`, `vj_mix`, `vj_sound`, `vj_bpm` and `music` for the desk, and `eq_low`, `eq_mid`, `eq_high`, `turntable`, `needle` and `cue_bpm` for each playlist.
+
+### Sources
+- New (macOS): **a Syphon/Spout source cue receives a Syphon server**, as it receives a Spout sender on Windows. Name the server as `SYPHON LIST` spells it ("App - Server"), or leave the name empty for the first one; a server that is not running yet is taken when it starts, and again if it restarts. Syphon's client code is built in from its own sources (BSD licence, its notice in the app).
+- New: `SYPHON LIST` (or `SPOUT LIST`) answers with the app feeds a source cue can name right now: Syphon servers on the Mac, Spout senders on Windows.
+
+### Audio
+- New: **up to 24 channels from one file.** A multichannel track kept whole, or a file's mono tracks played as one source, can now bring in up to 24 channels (it was eight), each routable on its own row of the cue's matrix: a 24-track recording, a 22.2 or 7.1.4 mix. Remote: `MATRIX SET <source 1-24> <dest> <0-100>`.
+- Fixed: **the matrix's cells show their level** in the default colours. A full cell was filled with the same colour as an empty one, so a routed crosspoint looked unrouted.
+
+### Swirl
+- New: **Echo**, a fourth Swirl mode, after James's spiral clip: rings of strong colour laid down again and again, each one shrinking and turning into the eye, so they sweep into smooth spiral sheets with a fine lit line for every ring. Each sheet casts a shadow on the ones behind it and the deeper ones darken, so the eye reads as a tunnel. The colour walks through the palette and slowly round the wheel. Flow brings a second and third eye in now and then, folding the bands round them in marbled curls; twist sets how tightly the arms wind, zoom the size of the rings, speed how fast they fall. Echo is drawn per pixel with soft edges, at the output's full size on the graphics card (like Lumia, Illusion and the Tunneller), and on the CPU where there is no card, at up to 960 pixels across and stretched smoothly. Its picture is not made of cells, so **pixels** does not apply to it. Remote: `SWIRL MODE 3`. Companion: Echo in **Swirl: mode** and a SWIRL ECHO preset.
+- New: **Swirl's Strata and Paint are drawn on the graphics card** too, like Echo, with the same picture as on the CPU, cell for cell. The original Swirl mode stays on the CPU.
+
+### The Sutekh Time Tunneller
+- New: **each machine's own controls move by remote.** `SUTEKH LFO <machine> <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value]` sets the **~** on one machine's control, the way `SUTEKH SET` sets its value: for example `SUTEKH LFO Scanimate bend ON`, then `SUTEKH LFO Scanimate bend RATE 0.25`. The global controls keep `SUTEKH LFO <control>`.
+
+### Scopes
+- New: **each scopes screen picks its own panel.** An output set to SCOPES has **Scope panel** under **Shows**: DESK (the same panels as the desk) or one panel filling the screen alone (waveform, parade, vector, diamond, histogram or false colour). Two scopes screens can now show the waveform and the vectorscope at once. Saved with the show. Remote: `OUTPUT SCOPES [DESK|WAVEFORM|PARADE|VECTOR|DIAMOND|HISTOGRAM|FALSECOLOUR]`. Every screen still measures the one signal SOURCE picks.
+
+### Deckboy Mini
+- New: **A browses for files** in Mini's terminal. The folder takes the list's place in the panel: arrows pick, typing narrows it (every word you type must be in the name), Enter opens a folder or adds a file and stays there, Left or Backspace goes up a folder, and Esc closes. Tab switches to typing a path, as A did before. Mini opens where you last browsed, or where the picked cue's file is.
+- The desk's media browser and Mini's now list a folder with the same code, so both show it the same way.
+- Fixed: **animated patterns move in Mini.** Swirl, Neon Drift and the other moving patterns showed one still picture for the length of each take. They are now drawn on their own thread, as in Pocket, so a pattern a slow machine cannot keep up with changes less often and the remote and the keys stay live.
+
+### Tips and manual
+- Fixed: the tips on the transport's `|<`, `<<` and `>>` buttons named the Home, Left and Right keys. Left and Right take the previous and the next cue, and Home does nothing there. The buttons have no key.
+- Fixed: the colour tag's tip on a video cue named C, which clears the show. The key is K.
+- Fixed: Companion's help and its connection error said Settings > Network > REMOTE. The setting is Settings > Control > **Listen on**, with the port, the passphrase and the trusted controllers beside it.
+- Fixed: the manual's keys for the output window and for Open, and what the end action Stop does with hold on.
 
 ## 2026-12-20 - v0.99.437 (the Time Tunneller on the graphics card, its machines' own controls, see-through glow and styles, Light Sweep)
 
@@ -312,8 +270,6 @@
 - Fixed: **phone control's address prefers Wi-Fi.** On a computer on both a wired network and Wi-Fi, the QR code and the phone server used the wired address, which a phone on the Wi-Fi cannot reach, so pairing failed.
 
 ### Pocket
-- New: **Pocket sends over NDI.** Add NDI's library for Android once (MENU > OUTPUT > NDI > ADD NDI LIBRARY: pick `libndi.so` from the `arm64-v8a` folder of NDI's free SDK); Deckboy does not carry it. Pocket checks it is a 64-bit ARM library, keeps a private read-only copy and loads it. NDI: ON sends the program at 1280x720 (or 1920x1080, or the program's size) at its frame rate with the sound, reading the picture back only while a receiver is connected, and compressing on a thread of its own. Black under BLACK, black and silent while a backup is dark. The receivers and the switcher's tally show on the phone. Remote: `NDI ...`. See MANUAL §26, *NDI*.
-- New: **Pocket as a backup.** MENU > SYNC > BACKUP makes the phone a backup that fits in your pocket. It carries the show: it fetches the desk's playlists (never its settings or passphrases) and a copy of every cue's file, plays in step with its output dark and its sound silent, and takes over where it is if the desk is quiet for a second (0.5, 2 or 4) or its connection drops. It stays live until RE-ARM, which it takes only once the desk leads again; DRILL rehearses it and TAKE OVER does it by hand. The desk's Phones list shows each backup and whether it carries the whole show. Remote: `SYNC FOLLOW <desk> BACKUP|OUTPUT`, `SYNC DRILL`, `SYNC LIVE`, `SYNC REARM`, `SYNC TAKEOVER <ms>`. See MANUAL, *Following a desk*.
 - Fixed: **a tap while you type does not press the control under the text.** Setting the remote passphrase (MENU > PHONE), a tap to finish, or any tap after Android's Back had put the keyboard away, went through to the button underneath, such as < MENU, and the PHONE page was gone. A tap on the text brings the keyboard back; a tap anywhere else keeps what you typed, as Enter does. The same goes for the desk address and every name.
 
 ### Mini

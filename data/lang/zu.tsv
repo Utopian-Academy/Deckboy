@@ -7046,12 +7046,5 @@ Could not keep the library.	Akukwazanga ukugcina umtapo.
 That is not NDI's library ({1}).	Lokhu akuwona umtapo we-NDI ({1}).
 NDI could not make the sender	I-NDI ayikwazanga ukwakha umthumeli
 NDI ON PROGRAM	NDI KUSAKAZWA
-line width	ububanzi bomugqa
-=======
-||||||| merged common ancestors
-||||||||| 4f02ccee
-=========
-=======
-line width	ububanzi bomugqa
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	I-raster ebonakalayo enokuchezuka okuvundlile nokuqondile okuzimele, ukusonteka, ukuskena, ukukhanya nemibala emibili. Setha isivinini kuqanda ukuze ugcine inkambu inganyakazi.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Imigqa ye-raster ekhanyayo evezwa phezu kwenkambu yokuphakama eyenziwe ngenqubo. Lungisa ukujula, ukuminyana kokuskena, ububanzi bomugqa, ukunyakaza nephalethi yemibala.

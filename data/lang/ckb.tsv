@@ -7059,12 +7059,5 @@ Could not keep the library.	کتێبخانەکە هەڵنەگیرا.
 That is not NDI's library ({1}).	ئەمە کتێبخانەی NDI نییە ({1}).
 NDI could not make the sender	NDI نەیتوانی نێرەر دروست بکات
 NDI ON PROGRAM	NDI لەسەر شاشە
-line width	پانی هێڵ
-=======
-||||||| merged common ancestors
-||||||||| 4f02ccee
-=========
-=======
-line width	پانی هێڵ
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	ڕاستەرێکی مەجازی بە لادانی ئاسۆیی و ستوونیی سەربەخۆ، لوولانەوە، سکان، درەوشانەوە و دوو ڕەنگ. خێرایی بکە سفر بۆ ڕاگرتنی مەیدانەکە.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	هێڵە ڕووناکەکانی ڕاستەر لەسەر مەیدانێکی بەرزیی بە شێوەی پرۆسەیی دروستکراو دەردەکەون. قووڵی، چڕیی سکان، پانی هێڵ، جووڵە و پالێت ڕێک بخە.

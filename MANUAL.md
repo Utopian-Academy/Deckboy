@@ -4546,9 +4546,16 @@ inspector says "made by Deckboy" in place of a pattern picker.
   card, in the ISF format (`.fs` files; see isf.video). SOURCE > MADE BY
   DECKBOY lists **Shader (.fs)...**, which asks for a file, then **Shader:
   <name>** for each shader Deckboy ships and each one in your own shader
-  folder. Deckboy ships seven: **deckboy_plasma**, **deckboy_lava_lamp**,
+  folder. Deckboy ships nine: **deckboy_plasma**, **deckboy_lava_lamp**,
   **deckboy_starfield**, **deckboy_scanline_sunset**, **deckboy_pixel_rain**,
-  **deckboy_dream_machine** and **deckboy_circuit_bend**.
+  **deckboy_dream_machine**, **deckboy_circuit_bend**, **deckboy_beam_lab**
+  and **deckboy_scan_relief**.
+
+  **deckboy_beam_lab** draws a figure with one bent beam of light, after the
+  oscilloscope and raster art of the 1970s: bend it across and up, twist it,
+  and let it slip slowly either way. With **speed** at 0 it holds still.
+  **deckboy_scan_relief** draws glowing lines over a moving landscape, in the
+  manner of the Rutt/Etra scan processor.
 
   **deckboy_dream_machine** is Brion Gysin's Dream Machine (1961): a paper
   cylinder with cut-outs turns on a record player round a lamp. **view** picks
@@ -4584,8 +4591,22 @@ inspector says "made by Deckboy" in place of a pattern picker.
   `gl_FragColor` work. A shader runs at the size of the output, on every
   output that runs GPU effects: Direct3D 11 on Windows, and SDL_GPU with Metal
   or Vulkan. The desk shows a smaller copy of the same picture.
+  The first 32 inputs get a row; any after them stay at the shader's own
+  settings.
 
-  **What does not run yet.** Shaders with image inputs (filters), with more than
+  **Pictures of its own.** A shader can name up to four stills in its header:
+  `"IMPORTED": { "plate": { "PATH": "images/plate.png" } }`, then
+  `IMG_NORM_PIXEL(plate, isf_FragNormCoord)`. They are PNG or JPEG files, at
+  most 2048 pixels a side and 16 MB each, in the shader's own folder or one
+  inside it. Load the shader again after changing one.
+
+  **From Shadertoy.** Paste the **Image** tab of a shader into a text file,
+  save it as `.frag` or `.glsl` and load it like any other. `iResolution`,
+  `iTime`, `iTimeDelta`, `iFrame`, `iFrameRate` and `iDate` work. Channels
+  (`iChannel0` and so on), `iMouse` and extra tabs do not yet; the cue shows
+  the line that asks for one. Check that the author lets you use it.
+
+  **What does not run yet.** Shaders with live image inputs (filters), with more than
   one pass, or with a picture kept from frame to frame: Deckboy says so on the
   cue. Direct3D 12 outputs cannot run shaders yet (they need a different
   compiled form); use Direct3D 11 there. A shader needs an output on the

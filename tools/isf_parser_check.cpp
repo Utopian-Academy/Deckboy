@@ -9,6 +9,7 @@
 #include <iostream>
 #include <fstream>
 #include <string>
+#include <vector>
 
 namespace isf = deckboy::isf;
 int main(int argc, char** argv) {
@@ -28,16 +29,30 @@ int main(int argc, char** argv) {
          "ISF accepts valid headers with comments and trailing commas");
   expect(good->glsl.find("isf_shader_main();") != std::string::npos &&
          good->glsl.find("#define iTime") == std::string::npos, "old ISF wrapper is retained");
-  reject("{} true", "trailing JSON content is refused");
-  reject("{\"DESCRIPTION\":\"a\" \"CREDIT\":\"b\"}", "object requires a comma");
-  reject("{\"CATEGORIES\":[\"a\" \"b\"]}", "array requires a comma");
-  reject("{\"DESCRIPTION\":\"a\",\"DESCRIPTION\":\"b\"}", "duplicate JSON key refused");
+  // Headers that ran before stay running: shows hold shaders typed by hand.
+  const std::string knob = "\"INPUTS\":[{\"NAME\":\"speed\",\"TYPE\":\"float\",\"DEFAULT\":0.5}]";
+  auto keeps = [&](const std::string& header, const std::string& label) {
+    const auto sh = parse(header);
+    expect(sh->problem.empty() && sh->inputs.size() == 1 && sh->inputs[0].def[0] == 0.5f, label);
+  };
+  keeps("{" + knob + "} written by hand", "words after the header are let be");
+  keeps("{\"DESCRIPTION\":\"a\" \"CREDIT\":\"b\" " + knob + "}", "a missing comma between names is let be");
+  keeps("{\"CATEGORIES\":[\"a\" \"b\"]," + knob + "}", "a missing comma in a list is let be");
+  keeps("{\"DESCRIPTION\":\"two\n\tlines\"," + knob + "}", "a line break and a tab inside a description are let be");
+  keeps("{\"DESCRIPTION\":\"C:\\Shaders \\q\"," + knob + "}", "an unknown escape reads as the letter itself");
+  keeps("{\"DESCRIPTION\":\"\\uD800x \\u12xy\"," + knob + "}", "a broken Unicode escape reads as a question mark");
+  expect(parse("{\"DESCRIPTION\":\"a\",\"DESCRIPTION\":\"b\"}")->description == "a", "a name given twice keeps the first, as before");
+  {
+    const auto sh = parse("{\"INPUTS\":[{\"NAME\":\"k\",\"TYPE\":\"long\",\"VALUES\":[1,3.5],\"DEFAULT\":2}]}");
+    expect(sh->problem.empty() && sh->inputs[0].def[0] == 2.0f && sh->inputs[0].values == std::vector<int>({1, 3}),
+           "a choice whose default is not on its list still starts there");
+  }
+  reject("{\"DESCRIPTION\":\"a\"", "a header that never ends is refused");
   reject("{\"nested\":" + std::string(100, '[') + "0" + std::string(100, ']') + "}", "deep JSON refused");
   reject("{\"INPUTS\":[{\"NAME\":\"speed\",\"TYPE\":\"float\",\"DEFAULT\":NaN}]}", "nonfinite number refused");
   reject("{\"INPUTS\":[{\"NAME\":\"speed\",\"TYPE\":\"float\",\"DEFAULT\":1e100}]}", "float overflow refused");
   reject("{\"INPUTS\":[{\"NAME\":\"k\",\"TYPE\":\"long\",\"VALUES\":[2147483648]}]}", "oversized choice refused");
   reject("{\"INPUTS\":[{\"NAME\":\"k\",\"TYPE\":\"long\",\"VALUES\":[2147483647]}]}", "choice not representable in float settings refused");
-  reject("{\"INPUTS\":[{\"NAME\":\"k\",\"TYPE\":\"long\",\"VALUES\":[1,3],\"DEFAULT\":2}]}", "choice default outside choices refused");
   reject("{\"INPUTS\":[{\"NAME\":\"TIME\",\"TYPE\":\"float\"}]}", "reserved input name refused");
   reject("{\"INPUTS\":[{\"NAME\":\"n\",\"TYPE\":\"float\"},{\"NAME\":\"n\",\"TYPE\":\"bool\"}]}", "duplicate input name refused");
   std::string many = "{\"INPUTS\":[";
@@ -46,7 +61,15 @@ int main(int argc, char** argv) {
     many += "{\"NAME\":\"n" + std::to_string(i) + "\",\"TYPE\":\"float\"}";
   }
   expect(parse(many + "]}")->inputs.size() == 32, "32 inputs accepted");
-  reject(many + ",{\"NAME\":\"n32\",\"TYPE\":\"float\"}]}", "33 inputs refused");
+  {
+    const auto more = parse(many + ",{\"NAME\":\"n32\",\"TYPE\":\"float\",\"DEFAULT\":0.25},{\"NAME\":\"n33\",\"TYPE\":\"bool\",\"DEFAULT\":true}]}");
+    expect(more->problem.empty() && more->inputs.size() == 32 &&
+           more->glsl.find("const float n32 = 2.500000000e-01;") != std::string::npos &&
+           more->glsl.find("const bool n33 = true;") != std::string::npos, "inputs past the 32 with a knob keep their defaults");
+    std::string flood = "{\"INPUTS\":[";
+    for (unsigned i = 0; i < 257; ++i) flood += "{\"NAME\":\"n" + std::to_string(i) + "\",\"TYPE\":\"float\"},";
+    reject(flood + "]}", "257 inputs refused");
+  }
   expect(!isf::parseShader("/*{}*/" + std::string(1024 * 1024, ' '), "large.fs")->problem.empty(), "oversize source refused");
   expect(!isf::parseShader(std::string("/*{}*/\0", 7) + main, "nul.fs")->problem.empty(), "NUL source refused");
   const std::string toy = "// User-provided Image tab\nvoid mainImage(out vec4 col, in vec2 pos) {\n  col = vec4(pos / iResolution.xy, iTime + float(iFrame) + iFrameRate + iTimeDelta, 1.0);\n}\n";
@@ -61,9 +84,6 @@ int main(int argc, char** argv) {
   expect(!isf::parseShader("/*{malformed}*/" + toy, "user.frag")->problem.empty(), "bad ISF header is not disguised as Shadertoy");
   expect(parse("{\"DESCRIPTION\":\"\\u0416 \\uD83D\\uDE00\"}")->description == "\xD0\x96 \xF0\x9F\x98\x80",
          "JSON Unicode escapes preserve UTF-8 metadata and filenames");
-  reject("{\"DESCRIPTION\":\"\\uD800x\"}", "invalid surrogate pair is refused");
-  reject("{\"DESCRIPTION\":\"\\u12xy\"}", "invalid Unicode hex is refused");
-  reject("{\"DESCRIPTION\":\"\\q\"}", "unknown JSON escape is refused");
   const auto imported = parse("{\"IMPORTED\":{\"plate\":{\"PATH\":\"images/plate.png\"}}}");
   expect(imported->problem.empty() && !imported->assetsReady && imported->imported.size() == 1 &&
          imported->glsl.find("layout(set = 0, binding = 0) uniform sampler2D plate;") != std::string::npos &&

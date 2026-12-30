@@ -7040,12 +7040,5 @@ Could not keep the library.	Không giữ được thư viện.
 That is not NDI's library ({1}).	Đó không phải thư viện của NDI ({1}).
 NDI could not make the sender	NDI không tạo được bên gửi
 NDI ON PROGRAM	NDI ĐANG PHÁT
-line width	độ rộng đường
-=======
-||||||| merged common ancestors
-||||||||| 4f02ccee
-=========
-=======
-line width	độ rộng đường
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Raster ảo có độ lệch ngang và dọc độc lập, xoắn, quét, phát sáng và hai màu. Đặt tốc độ về 0 để giữ trường đứng yên.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Các đường raster phát sáng được chiếu lên trường độ cao tạo theo thủ tục. Điều chỉnh độ sâu, mật độ quét, độ rộng đường, chuyển động và bảng màu.

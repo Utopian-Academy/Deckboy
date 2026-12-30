@@ -6976,12 +6976,5 @@ Could not keep the library.	De bibliotheek kon niet worden bewaard.
 That is not NDI's library ({1}).	Dat is niet NDI's bibliotheek ({1}).
 NDI could not make the sender	NDI kon de zender niet maken
 NDI ON PROGRAM	NDI IN BEELD
-line width	lijnbreedte
-=======
-||||||| merged common ancestors
-||||||||| 4f02ccee
-=========
-=======
-line width	lijnbreedte
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Een virtueel raster met onafhankelijke horizontale en verticale afbuiging, verdraaiing, scanning, gloed en twee kleuren. Zet de snelheid op nul om het veld vast te zetten.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Lichtgevende rasterlijnen geprojecteerd over een procedureel hoogteveld. Pas diepte, scandichtheid, lijnbreedte, beweging en kleurenpalet aan.

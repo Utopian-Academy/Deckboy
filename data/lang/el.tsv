@@ -7049,12 +7049,5 @@ Could not keep the library.	Δεν κρατήθηκε η βιβλιοθήκη.
 That is not NDI's library ({1}).	Αυτή δεν είναι η βιβλιοθήκη του NDI ({1}).
 NDI could not make the sender	Το NDI δεν μπόρεσε να φτιάξει τον πομπό
 NDI ON PROGRAM	NDI ΣΤΟΝ ΑΕΡΑ
-line width	πλάτος γραμμής
-=======
-||||||| merged common ancestors
-||||||||| 4f02ccee
-=========
-=======
-line width	πλάτος γραμμής
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Ένα εικονικό ράστερ με ανεξάρτητη οριζόντια και κατακόρυφη εκτροπή, περιστροφή, σάρωση, λάμψη και δύο χρώματα. Ρύθμισε την ταχύτητα στο μηδέν για να παγώσεις το πεδίο.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Φωτεινές γραμμές ράστερ που προβάλλονται πάνω σε διαδικαστικά παραγόμενο πεδίο ύψους. Ρύθμισε το βάθος, την πυκνότητα σάρωσης, το πλάτος γραμμής, την κίνηση και την παλέτα.

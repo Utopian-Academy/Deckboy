@@ -12,6 +12,8 @@
 #include "core/fs.hpp"   // dbfs: the Intel Mac build runs on 10.13, before std::filesystem
 #include <fstream>
 #include <limits>
+#include <locale>
+#include <iomanip>
 #include <set>
 #include <map>
 #include <mutex>
@@ -50,13 +52,16 @@ namespace {
 // Bound untrusted shader text before reading or recursing through its header.
 constexpr std::size_t kMaxShaderBytes = 1024 * 1024;
 constexpr int kMaxHeaderDepth = 64;
-constexpr std::size_t kMaxInputCount = 32;  // Cue::isf / kIsfMaxInputs
+constexpr std::size_t kMaxInputCount = 32;  // Cue::isf / kIsfMaxInputs: the ones with a knob
+constexpr std::size_t kMaxNamedInputs = 256;
 constexpr std::size_t kMaxImportedFileBytes = 16 * 1024 * 1024;
 constexpr int kMaxImportedDimension = 2048;
 
 // ---------------------------------------------------------------------------
 // A small tolerant JSON reader: ISF headers are written by hand, so a
-// trailing comma or a comment must not sink a shader.
+// trailing comma, a missing one, a line break inside a description, a name
+// given twice (the first counts) or a comment must not sink a shader that ran
+// before. What is bounded is how much it reads, not how neatly it was typed.
 struct Json {
   enum Type { Null, Bool, Num, Str, Arr, Obj } type = Null;
   bool b = false;
@@ -76,8 +81,7 @@ class JsonReader {
   explicit JsonReader(const std::string& t) : t_(t) {}
   bool parse(Json& out) {
     if (!value(out)) return false;
-    ws();
-    return i_ == t_.size() || fail("trailing text");
+    return true;
   }
   std::string error;
 
@@ -105,16 +109,17 @@ class JsonReader {
     }
     return false;
   }
-  bool hex4(unsigned& result) {
-    if (i_ + 4 > t_.size()) return fail("short Unicode escape");
+  // Four hex digits at `at`, read without moving on.
+  bool hex4(std::size_t at, unsigned& result) const {
+    if (at + 4 > t_.size()) return false;
     result = 0;
-    for (int k = 0; k < 4; ++k) {
-      const unsigned char c = static_cast<unsigned char>(t_[i_++]);
+    for (std::size_t k = 0; k < 4; ++k) {
+      const unsigned char c = static_cast<unsigned char>(t_[at + k]);
       unsigned digit = 0;
       if (c >= '0' && c <= '9') digit = c - '0';
       else if (c >= 'a' && c <= 'f') digit = c - 'a' + 10;
       else if (c >= 'A' && c <= 'F') digit = c - 'A' + 10;
-      else return fail("invalid Unicode escape");
+      else return false;
       result = result * 16 + digit;
     }
     return true;
@@ -151,25 +156,22 @@ class JsonReader {
           case '\\': out += '\\'; break;
           case '/': out += '/'; break;
           case 'u': {
-            unsigned code = 0;
-            if (!hex4(code)) return false;
-            if (code >= 0xD800 && code <= 0xDBFF) {
-              if (t_.compare(i_, 2, "\\u") != 0) return fail("missing low surrogate");
-              i_ += 2;
-              unsigned low = 0;
-              if (!hex4(low)) return false;
-              if (low < 0xDC00 || low > 0xDFFF) return fail("invalid low surrogate");
+            // A code that is not one reads as '?', and the text goes on.
+            unsigned code = 0, low = 0;
+            if (!hex4(i_, code)) { out += '?'; break; }
+            i_ += 4;
+            if (code >= 0xD800 && code <= 0xDBFF && t_.compare(i_, 2, "\\u") == 0 && hex4(i_ + 2, low) &&
+                low >= 0xDC00 && low <= 0xDFFF) {
+              i_ += 6;
               code = 0x10000 + ((code - 0xD800) << 10) + low - 0xDC00;
-            } else if (code >= 0xDC00 && code <= 0xDFFF) {
-              return fail("unexpected low surrogate");
             }
+            if (code >= 0xD800 && code <= 0xDFFF) { out += '?'; break; }
             appendUtf8(out, code);
             break;
           }
-          default: return fail("invalid string escape");
+          default: out += t_[i_ - 1]; break;
         }
       } else {
-        if (c < 0x20) return fail("unescaped control character");
         out += static_cast<char>(c);
       }
     }
@@ -197,11 +199,9 @@ class JsonReader {
         ++i_;
         Json child;
         if (!value(child, depth + 1)) return false;
-        if (!keys.insert(key).second) return fail("duplicate name");
-        v.o.emplace_back(std::move(key), std::move(child));
+        if (keys.insert(key).second) v.o.emplace_back(std::move(key), std::move(child));
         ws();
         if (i_ < t_.size() && t_[i_] == ',') ++i_;
-        else if (i_ >= t_.size() || t_[i_] != '}') return fail("expected comma or closing brace");
       }
     }
     if (c == '[') {
@@ -215,7 +215,6 @@ class JsonReader {
         v.a.push_back(std::move(child));
         ws();
         if (i_ < t_.size() && t_[i_] == ',') ++i_;
-        else if (i_ >= t_.size() || t_[i_] != ']') return fail("expected comma or closing bracket");
       }
     }
     if (c == '"') {
@@ -379,11 +378,12 @@ std::shared_ptr<Shader> parseShader(const std::string& text, const std::string& 
       return sh;
     }
   }
+  std::vector<Input> fixed;   // past the knobs a cue has: these stay at their defaults
   std::set<std::string> names = {"TIME", "TIMEDELTA", "FRAMEINDEX", "PASSINDEX", "RENDERSIZE", "DATE", "vv_FragNormCoord",
                                  "IMG_SIZE", "IMG_NORM_PIXEL", "IMG_PIXEL", "IMG_THIS_PIXEL", "IMG_THIS_NORM_PIXEL"};
   if (const Json* in = root.get("INPUTS"); in && in->type == Json::Arr) {
-    if (in->a.size() > kMaxInputCount) {
-      sh->problem = "shader has more than 32 inputs";
+    if (in->a.size() > kMaxNamedInputs) {
+      sh->problem = "shader has more than 256 inputs";
       return sh;
     }
     for (const auto& e : in->a) {
@@ -443,9 +443,9 @@ std::shared_ptr<Shader> parseShader(const std::string& text, const std::string& 
       } else if (input.type == InputType::Long) {
         if (const Json* v = e.get("VALUES"); v && v->type == Json::Arr)
           for (const auto& x : v->a) {
-            const double number = x.type == Json::Num ? x.n : numOf(&x, 0);
+            const double number = std::trunc(x.type == Json::Num ? x.n : numOf(&x, 0));
             if (number < std::numeric_limits<int>::min() || number > std::numeric_limits<int>::max() ||
-                std::trunc(number) != number || static_cast<double>(static_cast<float>(number)) != number) {
+                static_cast<double>(static_cast<float>(number)) != number) {
               sh->problem = "choice value is not a representable integer: " + input.name;
               return sh;
             }
@@ -459,16 +459,10 @@ std::shared_ptr<Shader> parseShader(const std::string& text, const std::string& 
         }
         while (input.labels.size() < input.values.size()) input.labels.push_back(std::to_string(input.values[input.labels.size()]));
         input.def[0] = numOf(def, static_cast<float>(input.values[0]));
-        if (std::none_of(input.values.begin(), input.values.end(), [&](int n) {
-              return static_cast<float>(n) == input.def[0];
-            })) {
-          sh->problem = "choice default is not one of its values: " + input.name;
-          return sh;
-        }
       } else {   // bool, event
         input.def[0] = numOf(def, 0.0f) != 0.0f ? 1.0f : 0.0f;
       }
-      sh->inputs.push_back(std::move(input));
+      (sh->inputs.size() < kMaxInputCount ? sh->inputs : fixed).push_back(std::move(input));
     }
   }
 
@@ -517,6 +511,24 @@ std::shared_ptr<Shader> parseShader(const std::string& text, const std::string& 
   for (const auto& in : sh->inputs)
     if (in.type == InputType::Bool || in.type == InputType::Event)
       g << "#define " << in.name << " (isf_u_" << in.name << " != 0)\n";
+  for (const auto& in : fixed) {
+    const auto number = [](float v) {
+      std::ostringstream one;
+      one.imbue(std::locale::classic());
+      one << std::scientific << std::setprecision(9) << v;
+      return one.str();
+    };
+    g << "const ";
+    switch (in.type) {
+      case InputType::Float: g << "float " << in.name << " = " << number(in.def[0]); break;
+      case InputType::Point2D: g << "vec2 " << in.name << " = vec2(" << number(in.def[0]) << ", " << number(in.def[1]) << ")"; break;
+      case InputType::Color: g << "vec4 " << in.name << " = vec4(" << number(in.def[0]) << ", " << number(in.def[1]) << ", "
+                               << number(in.def[2]) << ", " << number(in.def[3]) << ")"; break;
+      case InputType::Long: g << "int " << in.name << " = " << std::to_string(static_cast<int>(in.def[0])); break;
+      default: g << "bool " << in.name << " = " << (in.def[0] != 0.0f ? "true" : "false"); break;
+    }
+    g << ";\n";
+  }
   g << "vec4 isf_FragColor = vec4(0.0);\n"
        "vec4 isf_FragCoord = vec4(0.0);\n"
        "vec2 isf_FragNormCoord = vec2(0.0);\n"

@@ -6955,12 +6955,5 @@ Could not keep the library.	ʻAʻole hiki ke mālama i ka waihona.
 That is not NDI's library ({1}).	ʻAʻole kēia ka waihona o NDI ({1}).
 NDI could not make the sender	ʻAʻole hiki iā NDI ke hana i ka mea hoʻouna
 NDI ON PROGRAM	NDI MA KA LEWA
-line width	ākea laina
-=======
-||||||| merged common ancestors
-||||||||| 4f02ccee
-=========
-=======
-line width	ākea laina
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	He raster kamepiula me ka hoʻoneʻe kūʻokoʻa ma ka ʻaoʻao a ma ke kū, ka wili, ka nānā laina, ka ʻōlinolino a me ʻelua waihoʻoluʻu. Hoʻonoho i ka māmā i 0 e paʻa ai ke kahua.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Nā laina raster ʻālohilohi i hoʻolele ʻia ma luna o kahi kahua kiʻekiʻe i hana ʻia e ke kaʻina hana. Hoʻololi i ka hohonu, ka mānoanoa o ka nānā laina, ka ākea laina, ka neʻe a me ka papa waihoʻoluʻu.
