@@ -1,0 +1,32 @@
++ test -d /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.fiEkSs3Vug/Deckboy.app
++ test -L /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.fiEkSs3Vug/Applications
++ ls -la /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.fiEkSs3Vug
+total 5392
+drwxr-xr-x@   8 runner  staff      340 Dec 30 23:29 .
+drwx------@ 122 runner  staff     3904 Dec 30 23:29 ..
+-rw-r--r--    1 runner  staff   999728 Dec 30 23:28 .background.tiff
+-rw-r--r--    1 runner  staff    16388 Dec 30 23:29 .DS_Store
+-rw-r--r--    1 runner  staff  1724678 Dec 30 23:28 .VolumeIcon.icns
+lrwxr-xr-x    1 runner  staff       13 Dec 30 23:29 Applications -> /Applications
+drwxr-xr-x    3 runner  staff      102 Dec 30 19:41 Deckboy.app
+-rw-r--r--    1 runner  staff      963 Dec 30 19:42 README.txt
++ codesign --verify --deep --strict /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.fiEkSs3Vug/Deckboy.app
++ echo 'signature ok'
+signature ok
++ /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.fiEkSs3Vug/Deckboy.app/Contents/MacOS/Deckboy --self-check
++ head -12
+Deckboy self-check
+languages: 49 available; 14 unreviewed by a speaker (nv moh kmr mus pap-AW sjn kab tlh haw fa ckb lo chr zgh)
+version: v0.99.438
+project-root: "/private/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.fiEkSs3Vug/Deckboy.app/Contents/Resources"
+font-sans: ok
+font-mono: ok
+font-pixel: ok
+ffmpeg: ok
+inproc-decode: yes
+ffprobe: ok
+ndi-sdk: headers detected (runtime loads when NDI is enabled)
+midi-runtime: rtmidi ok (0 input ports) via rtmidi (MTC/MMC sysex remain ALSA-only)
++ cmp /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.fiEkSs3Vug/.VolumeIcon.icns /Users/runner/work/Deckboy/Deckboy/dist/staging/DeckboyDisk.icns
++ echo 'disk icon ok'
+disk icon ok
