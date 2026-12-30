@@ -7063,6 +7063,7 @@ That is not NDI's library ({1}).	NDI의 라이브러리가 아닙니다 ({1}).
 NDI could not make the sender	NDI가 송신기를 만들지 못했습니다
 NDI ON PROGRAM	NDI 송출 중
 line width	선 너비
+=======
 ||||||| merged common ancestors
 ||||||||| 4f02ccee
 =========
