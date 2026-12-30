@@ -10,7 +10,7 @@ Packaging uses the checked-in files, so no build needs an image library.
 
 What it draws from, and changes nothing in:
   art/windows/icons/deckboy_app_master.png   the painted cartridge
-  docs/images/zine/cover.png, back.png       Dr. Pixel, Deckboy and Prof. Video, who
+  art/zine/cover.png, back.png               Dr. Pixel, Deckboy and Prof. Video, who
                                              gets his moustache here (MOUSTACHE)
   data/PressStart2P.ttf                      the lettering
 
@@ -293,7 +293,7 @@ HIS_LIP = {"cover.png": (394, 134), "back.png": (362, 158)}
 
 
 def zine(name, scale=1.0):
-    art = Image.open(ROOT / "docs/images/zine" / name).convert("RGBA")
+    art = Image.open(ROOT / "art/zine" / name).convert("RGBA")
     left, top = HIS_LIP[name]
     for r, row in enumerate(MOUSTACHE_SMALL if scale < .5 else MOUSTACHE):
         for c, mark in enumerate(row):
@@ -311,7 +311,7 @@ def friends(name, height=None, width=None):
 
 def deckboy_alone():
     """Deckboy off the cover, down to where he stands behind the phone's edge."""
-    art = Image.open(ROOT / "docs/images/zine/cover.png").convert("RGBA").crop((168, 8, 348, 208))
+    art = Image.open(ROOT / "art/zine/cover.png").convert("RGBA").crop((168, 8, 348, 208))
     a = np.array(art)
     todo, seen = [(90, 90)], np.zeros(a.shape[:2], bool)
     while todo:

@@ -264,6 +264,7 @@ The biggest Deckboy yet.
 
 ### Installers
 - New: **the installers share one look**: Dr. Pixel, Deckboy and Prof. Video on a dot-matrix screen, on Windows, Mac and Linux.
+- Fixed: Prof. Video has his moustache in every picture. The site and the Pocket zine showed him without it.
 - New: Windows setup follows the system's dark setting, and shows the three of them while it downloads and installs. That part of the window was empty.
 - Fixed: the Mac disk image's window was too short, so it opened with scroll bars and cut off the README's name.
 - Fixed: Linux software centres showed Deckboy as version 0.99.357. A package now carries its own version.
