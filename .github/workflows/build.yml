@@ -2827,9 +2827,13 @@ jobs:
           if-no-files-found: error
 
   # A new user's first fifteen minutes with this run's Windows zip, on a
-  # machine that has never had Deckboy (fresh-machine.yml). A tag waits for it.
+  # machine that has never had Deckboy, and the setup.exe installed, upgraded,
+  # repaired and removed on another (fresh-machine.yml). A tag waits for both.
   fresh-machine:
     needs: [windows-build]
+    permissions:
+      contents: read
+      actions: read   # the installer check reads its package by run
     uses: ./.github/workflows/fresh-machine.yml
     with:
       artifact: deckboy-windows-packages
