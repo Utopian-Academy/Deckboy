@@ -1468,7 +1468,7 @@ takes a PNG, a JPEG or a shader instead. It is made ready before the TAKE.
 **Feather** softens the edge, **invert** starts with the dark parts, and the
 layout fits, fills or stretches the matte over the output. It is drawn by the
 graphics card. Where it can't run (the software renderer, an HDR output, a
-warped layer, a rendered file) the cue cuts, or RENDER says so before it
+warped layer, or a cue going out with an effect on it) you get an ordinary dissolve, and RENDER says so before it
 starts. Remote: `MATTE STATUS`, `MATTE BUILTIN`, `MATTE LOAD <file>`,
 `MATTE FEATHER 0..0.5`, `MATTE LAYOUT FIT|FILL|STRETCH`, `MATTE INVERT ON|OFF`.
 
