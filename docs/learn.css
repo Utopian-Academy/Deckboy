@@ -18,52 +18,55 @@
 .school-hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(1.5rem, 5vw, 4rem); align-items: center; padding: clamp(2.5rem, 7vw, 5.5rem) 0 2.75rem; }
 .school-hero h1 { font-size: clamp(1.4rem, 4.1vw, 3rem); line-height: 1.5; margin: 12px 0 18px; text-wrap: balance; }
 .school-hero-copy > p:not(.school-kicker) { max-width: 38rem; font-size: clamp(.95rem, 1.4vw, 1.12rem); }
-.school-kicker { color: #c3d6a0; font-size: .78rem; letter-spacing: .08em; font-weight: bold; line-height: 1.5; }
+.school-kicker { color: #c3d6a0; font-size: .8rem; letter-spacing: .08em; font-weight: bold; line-height: 1.5; }
 .school-lamp { display: inline-block; width: .7rem; height: .7rem; background: var(--school-accent); border-radius: 50%; margin-right: 5px; box-shadow: 0 0 10px #fcfe1f70; }
 .school-pink { color: var(--school-pink); }
 .school-button { display: inline-flex; align-items: center; gap: .75rem; background: var(--school-accent); color: #152b18 !important; font-weight: bold; border: 2px solid var(--school-accent); padding: .65rem 1rem; margin-top: 1.5rem; text-decoration: none; }
 .school-button:hover { background: var(--school-white); border-color: var(--school-white); }
-.school-monitor { background: #0b170e; border: 3px solid #668557; border-radius: 10px; box-shadow: 9px 9px 0 #07180b; padding: 13px; font-size: .66rem; color: #c3d6a0; }
+.school-monitor { background: #0b170e; border: 3px solid #668557; border-radius: 10px; box-shadow: 9px 9px 0 #07180b; padding: 13px; font-size: .75rem; color: #c3d6a0; }
 .school-monitor-label,.school-monitor-foot { display: flex; justify-content: space-between; gap: .5rem; padding: .5rem .2rem; }
 .school-monitor-label span:last-child { color: #ff99ab; }
 .school-testcard { min-height: 220px; aspect-ratio: 4 / 3; position: relative; overflow: hidden; isolation: isolate; border-radius: 15px; border: 3px solid #0d2713; display: grid; place-items: center; background: #eee; }
-.school-bars { position: absolute; inset: 0; background: linear-gradient(90deg,#dedede 0 14.28%,#dacd28 14.28% 28.56%,#359a92 28.56% 42.84%,#41a35a 42.84% 57.12%,#bb5891 57.12% 71.4%,#c43d41 71.4% 85.68%,#354c8d 85.68% 100%); }
-.school-raster { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 4px); }
+/* 75% bars, in their broadcast order and at their real values: 191 of 255. */
+.school-bars { position: absolute; inset: 0; background: linear-gradient(90deg,rgb(191,191,191) 0.000% 14.286%,rgb(191,191,0) 14.286% 28.571%,rgb(0,191,191) 28.571% 42.857%,rgb(0,191,0) 42.857% 57.143%,rgb(191,0,191) 57.143% 71.429%,rgb(191,0,0) 71.429% 85.714%,rgb(0,0,191) 85.714% 100.000%); }
+.school-raster { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 4px); }
 .school-card-center { z-index: 1; border: 4px solid #dedfc4; border-radius: 50%; aspect-ratio: 1; width: 67%; background: #122b18; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 9px; text-align: center; box-shadow: 0 0 0 4px #152b18; line-height: 1.5; color: var(--school-white); }
 .school-card-center strong { font: clamp(.8rem, 1.9vw, 1.75rem)/1.6 var(--pixel); color: var(--school-accent); }
 .school-card-center span:first-child { letter-spacing: .35em; }
-.school-card-center span:last-child { font-size: clamp(.45rem, 1vw, .65rem); }
+.school-card-center span:last-child { font-size: .75rem; }
 .school-knobs { letter-spacing: .25rem; }
 .school-intro { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding: 0 0 2rem; }
 .school-speech { display: grid; grid-template-columns: 78px 1fr; align-items: center; gap: 1rem; padding: 1rem; border: 1px solid var(--school-border); border-left: 4px solid var(--school-accent); background: #173b23; }
 .school-speech img { width: 78px; height: 78px; object-fit: contain; background: #cbd984; border: 2px solid #081a0b; image-rendering: pixelated; }
 .school-prof.school-speech { border-left-color: var(--school-pink); }
 .school-prof.school-speech img { background: #e69bb6; }
-.school-speaker { font-size: .73rem; letter-spacing: .05em; color: var(--school-accent); font-weight: bold; margin-bottom: .35rem; }
+.school-speaker { font-size: .78rem; letter-spacing: .05em; color: var(--school-accent); font-weight: bold; margin-bottom: .35rem; }
 .school-prof .school-speaker { color: var(--school-pink); }
 .school-speech p:not(.school-speaker) { font-size: .87rem; color: var(--school-white); }
 .school-unit { padding: 2.75rem 0; border-top: 1px solid #5f8250; }
 .school-unit h2 { font: clamp(1rem, 2.1vw, 1.45rem)/1.7 var(--pixel); color: var(--school-accent); margin: .65rem 0 .9rem; }
 .school-lead { max-width: 58rem; color: #e0ebc7; margin: .25rem 0 1.3rem; }
 .school-jump { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.2rem 0 2rem; }
-.school-jump a { background: var(--school-panel); border: 1px solid var(--school-border); padding: .35rem .55rem; font-size: .8rem; text-decoration: none; }
+.school-jump a { background: var(--school-panel); border: 1px solid var(--school-border); padding: .6rem .7rem; font-size: .8rem; text-decoration: none; }
 .school-jump a:hover { border-color: var(--school-accent); }
 .school-era { display: grid; grid-template-columns: 116px 1fr; gap: 1.25rem; border-top: 1px solid #63854f; padding: 1.4rem 0; scroll-margin-top: 1.5rem; }
 .school-era-index { display: flex; flex-direction: column; gap: .4rem; color: var(--school-accent); }
 .school-era-index span { font: 1.65rem/1.45 var(--pixel); }
 .school-era-index small { font: .76rem/1.4 var(--mono); font-weight: bold; letter-spacing: .06em; color: #d4dfac; }
-.school-tag { color: #c3d6a0; font-size: .72rem; font-weight: bold; letter-spacing: .05em; }
+.school-tag { color: #c3d6a0; font-size: .78rem; font-weight: bold; letter-spacing: .05em; }
 .school-era-text h3 { font: bold clamp(1.1rem,2.3vw,1.6rem)/1.3 var(--mono); color: var(--school-white); margin: .3rem 0 .75rem; }
 .school-era-text > p:not(.school-tag) { max-width: 80ch; margin-bottom: .8rem; }
 .school-takeaway { border-left: 3px solid var(--school-accent); background: var(--school-panel); padding: .7rem .9rem; margin: .9rem 0; font-size: .9rem; }
 .school-takeaway b { color: var(--school-accent); }
 .school-takeaway.school-prof { border-color: var(--school-pink); }
 .school-takeaway.school-prof b { color: var(--school-pink); }
-.school-source { font-size: .8rem; line-height: 1.6; color: #d3e4af; }
+.school-source { font-size: .8rem; line-height: 1.9; color: #d3e4af; }
+.school-goofy { border: 1px dashed var(--school-border); padding: .7rem .9rem; font-size: .9rem; }
+.school-goofy b { color: var(--school-white); }
 .school-finale .school-era-index span { color: var(--school-pink); }
 .school-labs { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.4rem; }
 .school-lab { min-width: 0; border: 1px solid var(--school-border); background: var(--school-panel); padding: 1rem; }
-.school-lab-heading span { display: block; font-size: .72rem; color: #d2e5af; }
+.school-lab-heading span { display: block; font-size: .78rem; color: #d2e5af; }
 .school-lab-heading h3 { line-height: 1.35; font-size: 1.12rem; margin: .15rem 0 .8rem; color: #fffde8; }
 .school-lab-screen { border: 3px solid #0a1c0d; background: #0a1d0f; aspect-ratio: 300/170; display: grid; align-items: center; margin: .6rem 0 1rem; }
 .school-lab-screen svg { width: 100%; height: 100%; display: block; }
@@ -80,13 +83,15 @@
 .school-status { color: var(--school-accent); font-size: .83rem; }
 .school-codec-screen .school-status { min-height: 2.5em; }
 .school-switch-screen { padding: .6rem; }
-.school-switch-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: .7rem; text-align: center; font-size: .7rem; color: #ecf6cb; }
+.school-switch-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: .7rem; text-align: center; font-size: .75rem; color: #ecf6cb; }
 .school-signal { margin: .35rem 0 0; width: 100%; min-width: 0; min-height: 0; aspect-ratio: 5/3; border: 2px solid #e4e7c4; display: grid; place-items: center; font: 1.4rem var(--pixel); }
+.school-pgm { border: 4px solid #ff5f5f; }
+.school-pvw { border: 4px solid #63e07a; }
 .school-signal.a { background: #274b8b; color: #ddedff; }
 .school-signal.b { background: #8b204e; color: #fff1f5; }
 .school-signal.c { background: #b8ba29; color: #16230d; }
 .school-controls { display: flex; gap: .4rem; flex-wrap: wrap; }
-.school-controls button { font: bold .8rem var(--mono); background: #102d1a; color: var(--school-white); border: 1px solid var(--school-border); padding: .55rem .65rem; cursor: pointer; }
+.school-controls button { min-height: 44px; font: bold .8rem var(--mono); background: #102d1a; color: var(--school-white); border: 1px solid var(--school-border); padding: .55rem .65rem; cursor: pointer; }
 .school-controls button:hover { border-color: var(--school-accent); }
 .school-controls #take { color: #102b18; background: var(--school-accent); border-color: var(--school-accent); }
 .school-checks { display: grid; grid-template-columns: repeat(4,1fr); gap: .8rem; margin: 1.4rem 0; }
@@ -145,3 +150,21 @@
   .school-spec dl > div { grid-template-columns: 1fr; gap: .2rem; }
   .school-guide-link { margin-left: 0; }
 }
+
+.school-guide-link { padding: .6rem .2rem; }
+.school-chroma { margin: 1.2rem 0; padding: 1rem; border: 1px solid var(--school-border); background: #0b2412; }
+.school-chroma-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.6rem, 4vw, 2.5rem); max-width: 760px; margin: 0 auto; }
+.school-chroma-row b { color: var(--school-accent); }
+.school-chroma-row span { font-size: .8rem; color: #e0ebc7; }
+.school-chroma-row svg { display: block; width: 100%; height: auto; margin: .3rem 0; }
+.school-chroma figcaption { max-width: 760px; margin: .8rem auto 0; font-size: .85rem; color: #e0ebc7; }
+.school-walk-screen { aspect-ratio: 300/110; margin: .7rem 0; }
+#walk-wall { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.school-walk { display: flex; justify-content: space-between; gap: .4rem; font-size: .86rem; font-weight: bold; color: var(--school-white); }
+.school-walk output { color: var(--school-accent); text-align: right; }
+.school-guide-grid input[type="range"] { display: block; width: 100%; min-height: 28px; margin: .5rem 0; accent-color: var(--school-accent); }
+.school-checks p b { color: var(--school-white); }
+@media (max-width: 760px) { .school-eye-grid { grid-template-columns: 1fr; } }
+#ball-track { position: relative; width: 100%; height: 100%; }
+#ball { position: absolute; left: 0; top: calc(50% - 4%); width: 8%; aspect-ratio: 1; transform: translateY(-25%); background: var(--school-accent); border-radius: 50%; }
+.school-era-text > p.school-goofy { max-width: none; }
