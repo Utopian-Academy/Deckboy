@@ -1237,6 +1237,17 @@ hold last	задръж последния
 end action	в края
 cue id	ID на cue
 goto target	цел на скока
+goto	отиди на
+end: goto. Now set its goto target	край: отиди на. Сега задай целта на скока
+goto target: {1}. To go there at the end, set end action to goto	цел на скока: {1}. За да отиде там накрая, избери „отиди на“ за действие в края
+goto: no cue "{1}", so the playlist stopped here	отиди на: няма cue "{1}", затова плейлистът спря тук
+goto: no target set, so the playlist stopped here	отиди на: няма зададена цел, затова плейлистът спря тук
+{1}: not at the end	{1}: не в края
+{1}: no such cue	{1}: няма такова cue
+click to choose a cue	щракни, за да избереш cue
+Cue to go to: its number, id or name (blank = none)	Към кое cue: номер, id или име (празно = без)
+ENDACTION: expected INHERIT, STOP, LOOP, HOLD, NEXT or GOTO	ENDACTION: очаква се INHERIT, STOP, LOOP, HOLD, NEXT или GOTO
+ENDACTION: this kind of cue has no end action	ENDACTION: този вид cue няма действие в края
 set	задай
 send	изпрати
 run	изпълни

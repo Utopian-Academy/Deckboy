@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Playback moves the selection to ONE cue, and an off output reports no rate.
 
-ENDACTION, too: it changes only video and audio cues, and says so for anything
-else, where it used to answer OK and change nothing.
+ENDACTION, too: it changes only cues that play for a length, and says so for
+anything else, where it used to answer OK and change nothing.
 
 When a cue ends and the deck moves to the next one, the next cue is selected.
 It used to be selected ALONGSIDE the one that ended: the inspector read
@@ -110,7 +110,11 @@ def main():
         db.send("PATTERN ADD checkerboard")
         db.send(f"SELECT {len(media) + 1}")
         why = refused("ENDACTION NEXT")
-        note("...and a cue that has no end action", "only video and audio" in why, why or "answered OK")
+        note("ENDACTION sets a pattern's, which shows one in the inspector", not why, why)
+        db.send("MEMOCUE wait for the lights")
+        db.send(f"SELECT {len(media) + 2}")
+        why = refused("ENDACTION NEXT")
+        note("...and refuses a cue that has no end action", "has no end action" in why, why or "answered OK")
 
         db.send("STOP")
         db.send("OUTPUT ON")

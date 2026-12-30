@@ -1256,9 +1256,18 @@
           bool shouldAdvance = cueAdvancesWhenFinished(*rule) || autoFollow;
           if (nextChild >= 0) shouldAdvance = true;
 
+          // End action GOTO whose cue cannot be found: hold here and say so.
+          const bool gotoMissed = nextChild < 0 && cueGoesToTargetAtEnd(*rule) && !gotoTargetIndex(deck, *rule);
+          if (gotoMissed) {
+            keepEndedFrameVisible = true;
+            warnGotoHasNoCue(deckIndex, deck.activeIndex, *rule);
+          }
+
           // Goto target / shuffle / adjacent + missing-media walk — shared
           // with the manual SKIP action (resolveAutoAdvanceIndex).
-          int nextIndex = nextChild >= 0 ? nextChild : resolveAutoAdvanceIndex(deck, *rule, shouldAdvance);
+          int nextIndex = nextChild >= 0 ? nextChild
+                        : gotoMissed     ? -1
+                                         : resolveAutoAdvanceIndex(deck, *rule, shouldAdvance);
 
           // A sequence's next child is taken without moving the operator's
           // selection, which TAKE already put after the group.

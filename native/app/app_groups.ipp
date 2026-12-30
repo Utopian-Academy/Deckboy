@@ -695,6 +695,10 @@
     const bool autoFollow = group.continueMode == CueContinueMode::AutoFollow;
     const bool advance = cueAdvancesWhenFinished(group) || autoFollow;
     if (!advance) return;
+    if (cueGoesToTargetAtEnd(group) && !gotoTargetIndex(deck, group)) {
+      warnGotoHasNoCue(deckIndex, groupIndex, group);
+      return;
+    }
     const int nextIndex = resolveAutoAdvanceIndex(deck, group, true);
     if (nextIndex < 0) return;
     selectOnlyCue(deck, nextIndex);

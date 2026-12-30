@@ -1214,6 +1214,17 @@ repeats	nā hana hou
 hold last	paʻa ka hope
 end action	hana hope
 goto target	pahuhopu goto
+goto	hele i
+end: goto. Now set its goto target	hopena: hele i. E hoʻonoho i ka pahuhopu goto i kēia manawa
+goto target: {1}. To go there at the end, set end action to goto	pahuhopu goto: {1}. No ka hele ʻana i laila ma ka hopena, e hoʻonoho i ka hana hope i "hele i"
+goto: no cue "{1}", so the playlist stopped here	hele i: ʻaʻohe cue "{1}", no laila ua kū ka papa helu ma ʻaneʻi
+goto: no target set, so the playlist stopped here	hele i: ʻaʻohe pahuhopu i hoʻonoho ʻia, no laila ua kū ka papa helu ma ʻaneʻi
+{1}: not at the end	{1}: ʻaʻole ma ka hopena
+{1}: no such cue	{1}: ʻaʻohe cue pēlā
+click to choose a cue	kaomi e koho i cue
+Cue to go to: its number, id or name (blank = none)	Ka cue e hele ai: kona helu, id a inoa paha (hakahaka = ʻaʻohe)
+ENDACTION: expected INHERIT, STOP, LOOP, HOLD, NEXT or GOTO	ENDACTION: pono ʻo INHERIT, STOP, LOOP, HOLD, NEXT a i ʻole GOTO
+ENDACTION: this kind of cue has no end action	ENDACTION: ʻaʻohe hana hope o kēia ʻano cue
 set	hoʻonoho
 send	hoʻouna
 run	holo

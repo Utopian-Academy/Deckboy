@@ -2032,6 +2032,35 @@
       setCueEndActionKeepingSwitches(c, CueEndAction::Stop);
       expect(!c.loop && !cueLoopsAtEnd(c) && !cueHoldsAtEnd(c) && c.pauseOnLastFrame,
              "end: choosing Stop turns Loop off; Hold shows off and keeps an overlay's frame");
+
+      // GOTO (discussion #63): plays another cue at the end, is neither a loop
+      // nor a hold, and is saved by name. An auto next with a target is what a
+      // goto was before it was a choice, and stays one.
+      setCueEndActionKeepingSwitches(c, CueEndAction::Goto);
+      expect(cueAdvancesWhenFinished(c) && cueGoesToTargetAtEnd(c) && !cueLoopsAtEnd(c) && !cueHoldsAtEnd(c),
+             "end: Goto plays another cue, whatever the Hold switch says");
+      expect(parseCueEndAction(cueEndActionToken(CueEndAction::Goto)) == CueEndAction::Goto,
+             "end: Goto is saved and read back by name");
+      setCueHoldsAtEnd(c, true);
+      expect(cueHoldsAtEnd(c) && !cueAdvancesWhenFinished(c), "end: Hold on takes Goto off");
+      setCueEndActionKeepingSwitches(c, CueEndAction::AutoNext);
+      expect(cueAdvancesWhenFinished(c) && !cueGoesToTargetAtEnd(c), "end: Auto next is not Goto");
+
+      std::vector<Cue> cues;
+      for (const char* name : {"one", "two", "three"}) {
+        Cue cue;
+        cue.kind = CueKind::Video;
+        cue.id = std::string("id-") + name;
+        cue.name = name;
+        cues.push_back(cue);
+      }
+      cues[2].cueId = "Q12";
+      expect(!cueIndexForToken(cues, " "), "goto: no target is no cue");
+      for (const char* token : {"3", "q12", "Q1", "ID-THREE", "thr"}) {
+        expect(cueIndexForToken(cues, token) == std::optional<int>(2),
+               std::string("goto: \"") + token + "\" finds cue 3");
+      }
+      expect(!cueIndexForToken(cues, "Q99"), "goto: a cue that is gone is no cue");
     }
 
     // ── The Colour effect: neutral is nothing, and each knob does its job ──

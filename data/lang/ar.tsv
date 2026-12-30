@@ -1250,6 +1250,17 @@ hold last	تثبيت الأخير
 end action	إجراء النهاية
 cue id	معرّف cue
 goto target	هدف الانتقال
+goto	اذهب إلى
+end: goto. Now set its goto target	النهاية: اذهب إلى. حدد الآن هدف الانتقال
+goto target: {1}. To go there at the end, set end action to goto	هدف الانتقال: {1}. للانتقال إليه عند النهاية، اضبط إجراء النهاية على «اذهب إلى»
+goto: no cue "{1}", so the playlist stopped here	اذهب إلى: لا يوجد كيو "{1}"، لذا توقفت قائمة التشغيل هنا
+goto: no target set, so the playlist stopped here	اذهب إلى: لم يُحدد هدف، لذا توقفت قائمة التشغيل هنا
+{1}: not at the end	{1}: ليس عند النهاية
+{1}: no such cue	{1}: لا يوجد كيو بهذا الاسم
+click to choose a cue	انقر لاختيار كيو
+Cue to go to: its number, id or name (blank = none)	الكيو المطلوب: رقمه أو معرّفه أو اسمه (فارغ = لا شيء)
+ENDACTION: expected INHERIT, STOP, LOOP, HOLD, NEXT or GOTO	ENDACTION: المتوقع INHERIT أو STOP أو LOOP أو HOLD أو NEXT أو GOTO
+ENDACTION: this kind of cue has no end action	ENDACTION: هذا النوع من الكيو ليس له إجراء نهاية
 set	تعيين
 send	إرسال
 run	تنفيذ

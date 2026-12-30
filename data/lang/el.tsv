@@ -1237,6 +1237,17 @@ hold last	κράτα τελευταίο
 end action	ενέργεια τέλους
 cue id	ID cue
 goto target	στόχος μετάβασης
+goto	μετάβαση
+end: goto. Now set its goto target	τέλος: μετάβαση. Όρισε τώρα τον στόχο μετάβασης
+goto target: {1}. To go there at the end, set end action to goto	στόχος μετάβασης: {1}. Για να πάει εκεί στο τέλος, βάλε «μετάβαση» στην ενέργεια τέλους
+goto: no cue "{1}", so the playlist stopped here	μετάβαση: δεν υπάρχει cue "{1}", γι' αυτό η λίστα σταμάτησε εδώ
+goto: no target set, so the playlist stopped here	μετάβαση: δεν ορίστηκε στόχος, γι' αυτό η λίστα σταμάτησε εδώ
+{1}: not at the end	{1}: όχι στο τέλος
+{1}: no such cue	{1}: δεν υπάρχει τέτοιο cue
+click to choose a cue	κλικ για επιλογή cue
+Cue to go to: its number, id or name (blank = none)	Σε ποιο cue: αριθμός, id ή όνομα (κενό = κανένα)
+ENDACTION: expected INHERIT, STOP, LOOP, HOLD, NEXT or GOTO	ENDACTION: αναμενόταν INHERIT, STOP, LOOP, HOLD, NEXT ή GOTO
+ENDACTION: this kind of cue has no end action	ENDACTION: αυτό το είδος cue δεν έχει ενέργεια τέλους
 set	ορισμός
 send	αποστολή
 run	εκτέλεση

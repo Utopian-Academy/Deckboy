@@ -1197,6 +1197,17 @@ full screen	agdil ačuran
 gain (each)	asegmi (yal yiwen)
 glitch down	glitch d akessar
 goto target	iswi n uneggez
+goto	ddu ɣer
+end: goto. Now set its goto target	taggara: ddu ɣer. Tura sbadu iswi n uneggez
+goto target: {1}. To go there at the end, set end action to goto	iswi n uneggez: {1}. I wakken ad iddu ɣer din di taggara, err tigawt n taggara ɣer "ddu ɣer"
+goto: no cue "{1}", so the playlist stopped here	ddu ɣer: ulac cue "{1}", ihi playlist teḥbes dagi
+goto: no target set, so the playlist stopped here	ddu ɣer: ulac iswi yettusbadun, ihi playlist teḥbes dagi
+{1}: not at the end	{1}: mačči di taggara
+{1}: no such cue	{1}: ulac cue am wagi
+click to choose a cue	sit i ufran n cue
+Cue to go to: its number, id or name (blank = none)	Cue i wumi ara teddu: uṭṭun, asulay neɣ isem (d ilem = ulac)
+ENDACTION: expected INHERIT, STOP, LOOP, HOLD, NEXT or GOTO	ENDACTION: ilaq INHERIT, STOP, LOOP, HOLD, NEXT neɣ GOTO
+ENDACTION: this kind of cue has no end action	ENDACTION: anaw-agi n cue ur yesɛi ara tigawt n taggara
 link aspect	qqen tuɣzint
 LOW LATENCY	AƐETTEB AMEẒẒYAN
 Mirror rate	Asnerni n lemri

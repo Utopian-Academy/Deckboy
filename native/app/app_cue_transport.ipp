@@ -89,19 +89,37 @@
     }
   }
 
+  // Where a cue's goto target points on its deck. Nothing when it has none,
+  // when no cue answers to it, or when it names an overlay (a lower third or a
+  // PIP), which a playlist never moves to.
+  std::optional<int> gotoTargetIndex(const Deck& deck, const Cue& cue) const {
+    const auto found = cueIndexByTokenInOverlayRole(deck, cue.gotoTarget, false);
+    if (!found || *found < 0 || *found >= static_cast<int>(deck.cues.size()) ||
+        cueIsOverlayOnly(deck.cues[static_cast<std::size_t>(*found)])) {
+      return std::nullopt;
+    }
+    return found;
+  }
+
+  // END ACTION GOTO WITH NOWHERE TO GO. Playing whatever comes next would put
+  // a cue nobody chose on air, and going to black looks like a fault, so the
+  // last picture stays up and the desk says what is missing. CHECK finds the
+  // same thing before the show.
+  void warnGotoHasNoCue(int deckIndex, int cueIndex, const Cue& cue) {
+    const std::string target = trim(cue.gotoTarget);
+    showLog("GOTO MISSED", showLogCueRef(deckIndex, cueIndex) + " target \"" + target + "\"");
+    triggerToast(target.empty()
+      ? std::string("goto: no target set, so the playlist stopped here")
+      : deckboy::core::i18n::format("goto: no cue \"{1}\", so the playlist stopped here", {target}),
+      ToastKind::Warning, kToastReadableMs);
+  }
+
   // Resolve where a deck's playback naturally goes after activeCue: goto
   // target first, then shuffle (when advancing), then the adjacent playable
   // cue; finally a bounded walk past missing-media cues so one dead drive
   // doesn't stop the show. Shared by end-of-cue auto-advance and manual SKIP.
   int resolveAutoAdvanceIndex(Deck& deck, const Cue& activeCue, bool shouldAdvance) {
-    int nextIndex = -1;
-    if (!trim(activeCue.gotoTarget).empty()) {
-      if (auto resolved = cueIndexByTokenInOverlayRole(deck, activeCue.gotoTarget, false); resolved) {
-        if (!cueIsOverlayOnly(deck.cues[*resolved])) {
-          nextIndex = *resolved;
-        }
-      }
-    }
+    int nextIndex = gotoTargetIndex(deck, activeCue).value_or(-1);
     if (nextIndex < 0) {
       auto playableIndices = cueIndicesForOverlayRole(deck, false);
       // A heading is never shuffled to (cueIsSeparator).
@@ -4148,8 +4166,12 @@
         // A goto that points at nothing. The cue plays and then the show stops
         // where nobody expected it to, which is the hardest kind to find later.
         const std::string goto_ = trim(cue.gotoTarget);
-        if (!goto_.empty() && !cueIndexByTokenInOverlayRole(deck, goto_, false)) {
+        if (!goto_.empty() && !gotoTargetIndex(deck, cue)) {
           out.push_back({d, c, "goto \"" + goto_ + "\" matches no cue"});
+        }
+        // End action goto with no target: the cue holds at its end.
+        if (goto_.empty() && cueGoesToTargetAtEnd(cue)) {
+          out.push_back({d, c, "end action is goto, with no target"});
         }
 
         // A master pointing at a cue that has been deleted or moved to another
@@ -5167,52 +5189,8 @@
       }
     }
 
-    try {
-      int index = std::stoi(trimmed);
-      if (index >= 1 && index <= static_cast<int>(deck.cues.size())) {
-        return index - 1;
-      }
-    } catch (...) {
-    }
-
-    if (auto byId = cueIndexById(deck, trimmed); byId) {
-      return byId;
-    }
-
-    // Exact match on operator-facing short cue id / cue number
-    std::string needle = toUpper(trimmed);
-    for (int index = 0; index < static_cast<int>(deck.cues.size()); ++index) {
-      if (!deck.cues[index].cueId.empty() && toUpper(deck.cues[index].cueId) == needle) {
-        return index;
-      }
-      if (!deck.cues[index].cueNumber.empty() && toUpper(deck.cues[index].cueNumber) == needle) {
-        return index;
-      }
-    }
-
-    // Prefix match on short cue id / cue number (operator-friendly shorthand)
-    for (int index = 0; index < static_cast<int>(deck.cues.size()); ++index) {
-      if (!deck.cues[index].cueId.empty()) {
-        std::string cueIdShort = toUpper(deck.cues[index].cueId);
-        if (cueIdShort.rfind(needle, 0) == 0) {
-          return index;
-        }
-      }
-      if (!deck.cues[index].cueNumber.empty()) {
-        std::string cueNum = toUpper(deck.cues[index].cueNumber);
-        if (cueNum.rfind(needle, 0) == 0) {
-          return index;
-        }
-      }
-    }
-
-    // Partial match on name
-    for (int index = 0; index < static_cast<int>(deck.cues.size()); ++index) {
-      if (toUpper(deck.cues[index].name).find(needle) != std::string::npos) {
-        return index;
-      }
-    }
-    return std::nullopt;
+    // Its number, id, short id or part of its name: shared with Pocket.
+    return cueIndexForToken(deck.cues, trimmed);
   }
 
   std::optional<int> cueIndexByToken(const Deck& deck, const std::string& token) const {

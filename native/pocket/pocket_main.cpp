@@ -709,6 +709,7 @@ EndMode endModeOf(const Cue& c) {
   switch (resolvedCueEndAction(c)) {
     case CueEndAction::Loop: return EndMode::Loop;
     case CueEndAction::AutoNext: return EndMode::Next;
+    case CueEndAction::Goto: return EndMode::Next;   // to the cue it names: followEnd
     case CueEndAction::Stop: return EndMode::Stop;
     default: return EndMode::Hold;
   }
@@ -4555,6 +4556,21 @@ class Pocket {
       endAfter_ = false;
       notice_ = "Stopped after that cue, as asked";
       noticeUntil_ = SDL_GetTicks() + 2500;
+      return;
+    }
+    // A desk show's end action GOTO: the cue it names and no other, as on the
+    // desk. When the show has no such cue the picture holds, and says why.
+    if (cueGoesToTargetAtEnd(c)) {
+      const std::optional<int> to = cueIndexForToken(cues_, c.gotoTarget);
+      if (!to) {
+        const std::string target = deckboy::core::utils::trim(c.gotoTarget);
+        notice_ = target.empty() ? std::string("goto: no target set, so the playlist stopped here")
+          : deckboy::core::i18n::format("goto: no cue \"{1}\", so the playlist stopped here", {target});
+        noticeUntil_ = SDL_GetTicks() + 4000;
+        return;
+      }
+      take(*to);
+      advanceFrom(active_);
       return;
     }
     if (listEnded_ && selected_ == active_) {   // the end of the list: the song goes on, or hold here

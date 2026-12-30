@@ -1246,6 +1246,17 @@ hold last	garder la fin
 end action	action de fin
 cue id	ID du cue
 goto target	cible du saut
+goto	aller à
+end: goto. Now set its goto target	fin : aller à. Réglez maintenant la cible du saut
+goto target: {1}. To go there at the end, set end action to goto	cible du saut : {1}. Pour y aller à la fin, réglez l'action de fin sur « aller à »
+goto: no cue "{1}", so the playlist stopped here	aller à : aucun cue "{1}", la playlist s'est donc arrêtée ici
+goto: no target set, so the playlist stopped here	aller à : aucune cible réglée, la playlist s'est donc arrêtée ici
+{1}: not at the end	{1} : pas à la fin
+{1}: no such cue	{1} : ce cue n'existe pas
+click to choose a cue	cliquez pour choisir un cue
+Cue to go to: its number, id or name (blank = none)	Cue où aller : son numéro, son id ou son nom (vide = aucun)
+ENDACTION: expected INHERIT, STOP, LOOP, HOLD, NEXT or GOTO	ENDACTION : attendu INHERIT, STOP, LOOP, HOLD, NEXT ou GOTO
+ENDACTION: this kind of cue has no end action	ENDACTION : ce type de cue n'a pas d'action de fin
 set	définir
 send	envoyer
 run	exécuter

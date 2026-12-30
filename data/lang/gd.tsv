@@ -2014,6 +2014,17 @@ Toggle loop	Toglaich lùb
 Video Synth	Synth bhidio
 audio meter	meatair fuaime
 goto target	targaid goto
+goto	rach gu
+end: goto. Now set its goto target	crìoch: rach gu. Suidhich an targaid goto a-nis
+goto target: {1}. To go there at the end, set end action to goto	targaid goto: {1}. Gus a dhol ann aig an deireadh, cuir an gnìomh deireannach gu "rach gu"
+goto: no cue "{1}", so the playlist stopped here	rach gu: chan eil cue "{1}" ann, is stad an liosta an-seo
+goto: no target set, so the playlist stopped here	rach gu: cha deach targaid a shuidheachadh, is stad an liosta an-seo
+{1}: not at the end	{1}: chan ann aig an deireadh
+{1}: no such cue	{1}: chan eil a leithid de cue ann
+click to choose a cue	briog gus cue a thaghadh
+Cue to go to: its number, id or name (blank = none)	An cue gus a dhol ann: àireamh, id no ainm (bàn = gin)
+ENDACTION: expected INHERIT, STOP, LOOP, HOLD, NEXT or GOTO	ENDACTION: bha dùil ri INHERIT, STOP, LOOP, HOLD, NEXT no GOTO
+ENDACTION: this kind of cue has no end action	ENDACTION: chan eil gnìomh deireannach aig an t-seòrsa cue seo
 on the desk	air an deasg
 tile height	àirde leac
 (no monitor)	(gun sgrùdair)

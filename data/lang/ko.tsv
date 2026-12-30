@@ -1241,6 +1241,17 @@ hold last	마지막 유지
 end action	종료 동작
 cue id	큐 ID
 goto target	이동 대상
+goto	지정 큐로
+end: goto. Now set its goto target	종료: 지정 큐로. 이제 이동 대상을 설정하세요
+goto target: {1}. To go there at the end, set end action to goto	이동 대상: {1}. 끝날 때 이동하려면 종료 동작을 "지정 큐로"로 설정하세요
+goto: no cue "{1}", so the playlist stopped here	지정 큐로: "{1}" 큐가 없어 플레이리스트가 여기서 멈췄습니다
+goto: no target set, so the playlist stopped here	지정 큐로: 대상이 설정되지 않아 플레이리스트가 여기서 멈췄습니다
+{1}: not at the end	{1}: 끝날 때는 이동 안 함
+{1}: no such cue	{1}: 해당 큐 없음
+click to choose a cue	클릭하여 큐 선택
+Cue to go to: its number, id or name (blank = none)	이동할 큐: 번호, id 또는 이름 (비우면 없음)
+ENDACTION: expected INHERIT, STOP, LOOP, HOLD, NEXT or GOTO	ENDACTION: INHERIT, STOP, LOOP, HOLD, NEXT, GOTO 중 하나여야 합니다
+ENDACTION: this kind of cue has no end action	ENDACTION: 이 종류의 큐에는 종료 동작이 없습니다
 set	설정
 send	전송
 run	실행
