@@ -82,6 +82,12 @@ def main():
         else:
             shutil.copyfile(original, destination)
         installed[relative.as_posix()] = digest(destination)
+    # What an earlier Deckboy put here and this one no longer has: its SVG icon
+    # would go on being shown in place of the new ones. Edited files stay.
+    for relative, expected in (previous["files"] if previous else {}).items():
+        path = (data / relative).resolve()
+        if relative not in installed and path.is_relative_to(data) and path.is_file() and digest(path) == expected:
+            path.unlink()
     state.parent.mkdir(parents=True, exist_ok=True)
     state.write_text(json.dumps({"bundle": str(bundle), "files": installed}, indent=2) + "\n")
     refresh(data)
