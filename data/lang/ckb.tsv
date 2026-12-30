@@ -6617,3 +6617,6 @@ effect stack full (6)	کەڵەکەی کاریگەری پڕە (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: کلیپی خۆی نییە
 that plugin is an effect: add it to a channel	ئەو پێوەکراوە کاریگەرییە: بیخەرە سەر کەناڵێک
 to slide, the first and the last row need the same effect	بۆ خلیسکان، دەبێت ڕیزی یەکەم و کۆتایی هەمان کاریگەرییان هەبێت
+line width	پانی هێڵ
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	ڕاستەرێکی مەجازی بە لادانی ئاسۆیی و ستوونیی سەربەخۆ، لوولانەوە، سکان، درەوشانەوە و دوو ڕەنگ. خێرایی بکە سفر بۆ ڕاگرتنی مەیدانەکە.
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	هێڵە ڕووناکەکانی ڕاستەر لەسەر مەیدانێکی بەرزیی بە شێوەی پرۆسەیی دروستکراو دەردەکەون. قووڵی، چڕیی سکان، پانی هێڵ، جووڵە و پالێت ڕێک بخە.

@@ -6603,3 +6603,6 @@ effect stack full (6)	isitaki semiphumela sigcwele (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: ayinayo iklip yayo
 that plugin is an effect: add it to a channel	leyo plugin iwumphumela: yengeze esiteshini
 to slide, the first and the last row need the same effect	ukuze ushelele, umugqa wokuqala nowokugcina kudingeka ube nomphumela ofanayo
+line width	ububanzi bomugqa
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	I-raster ebonakalayo enokuchezuka okuvundlile nokuqondile okuzimele, ukusonteka, ukuskena, ukukhanya nemibala emibili. Setha isivinini kuqanda ukuze ugcine inkambu inganyakazi.
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Imigqa ye-raster ekhanyayo evezwa phezu kwenkambu yokuphakama eyenziwe ngenqubo. Lungisa ukujula, ukuminyana kokuskena, ububanzi bomugqa, ukunyakaza nephalethi yemibala.

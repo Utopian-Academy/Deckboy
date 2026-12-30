@@ -6580,3 +6580,6 @@ effect stack full (6)	stack di efectonan yen (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: e no tin su mes clip
 that plugin is an effect: add it to a channel	e plugin ey ta un efecto: agrege na un canal
 to slide, the first and the last row need the same effect	pa slip, e prome y e ultimo rij mester tin e mesun efecto
+line width	anchura di liña
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Un raster virtual cu desviacion horizontal y vertical independiente, torsion, scan, resplandor y dos color. Pone velocidad na cero pa tene e campo fiho.
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Liñanan luminoso di raster proyecta riba un campo di altura genera cu procedimiento. Ahusta profundidad, densidad di scan, anchura di liña, movemento y paleta.

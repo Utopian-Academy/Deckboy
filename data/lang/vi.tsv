@@ -6599,3 +6599,6 @@ effect stack full (6)	chồng hiệu ứng đã đầy (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: nó không có clip riêng
 that plugin is an effect: add it to a channel	plugin đó là hiệu ứng: hãy thêm nó vào một kênh
 to slide, the first and the last row need the same effect	để trượt, hàng đầu và hàng cuối cần có cùng một hiệu ứng
+line width	độ rộng đường
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Raster ảo có độ lệch ngang và dọc độc lập, xoắn, quét, phát sáng và hai màu. Đặt tốc độ về 0 để giữ trường đứng yên.
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Các đường raster phát sáng được chiếu lên trường độ cao tạo theo thủ tục. Điều chỉnh độ sâu, mật độ quét, độ rộng đường, chuyển động và bảng màu.

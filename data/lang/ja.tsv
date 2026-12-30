@@ -6621,3 +6621,6 @@ effect stack full (6)	エフェクトスタックが満杯（6）
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: 自分のクリップがありません
 that plugin is an effect: add it to a channel	そのプラグインはエフェクトです: チャンネルに追加してください
 to slide, the first and the last row need the same effect	スライドするには、最初の行と最後の行に同じエフェクトが必要です
+line width	線の幅
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	水平・垂直の偏向を個別に設定できる仮想ラスターで、ねじれ、走査、発光、2色に対応します。速度を0にすると場が固定されます。
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	手続き的に生成した高さ場に明るいラスターの軌跡を投影します。奥行き、走査密度、線の幅、動き、パレットを調整します。

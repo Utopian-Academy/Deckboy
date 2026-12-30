@@ -6514,3 +6514,6 @@ that plugin is an effect: add it to a channel	he hopena kēlā pākuʻi: hoʻohu
 to slide, the first and the last row need the same effect	no ka paheʻe ʻana, pono e like ka hopena o ka lālani mua a me ka lālani hope
 
 PATTERN@tracker	PATTERN
+line width	ākea laina
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	He raster kamepiula me ka hoʻoneʻe kūʻokoʻa ma ka ʻaoʻao a ma ke kū, ka wili, ka nānā laina, ka ʻōlinolino a me ʻelua waihoʻoluʻu. Hoʻonoho i ka māmā i 0 e paʻa ai ke kahua.
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Nā laina raster ʻālohilohi i hoʻolele ʻia ma luna o kahi kahua kiʻekiʻe i hana ʻia e ke kaʻina hana. Hoʻololi i ka hohonu, ka mānoanoa o ka nānā laina, ka ākea laina, ka neʻe a me ka papa waihoʻoluʻu.

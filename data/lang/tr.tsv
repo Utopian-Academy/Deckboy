@@ -6609,3 +6609,6 @@ effect stack full (6)	efekt yığını dolu (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: kendine ait klibi yok
 that plugin is an effect: add it to a channel	o eklenti bir efekt: onu bir kanala ekleyin
 to slide, the first and the last row need the same effect	kaydırmak için ilk ve son satırda aynı efekt olmalı
+line width	çizgi genişliği
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Yatay ve dikey sapmaları bağımsız, bükülme, tarama, parlama ve iki renk içeren sanal bir raster. Alanı sabitlemek için hızı sıfıra ayarla.
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	İşlemsel bir yükseklik alanına yansıtılan ışıklı raster çizgileri. Derinliği, tarama yoğunluğunu, çizgi genişliğini, hareketi ve paleti ayarla.
