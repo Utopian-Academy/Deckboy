@@ -36,11 +36,11 @@ def click(h,labels):
     for c,k,t in kids(h):
         if "Button" in k and t.replace("&","") in labels and u.IsWindowEnabled(c): u.PostMessageW(c,0xF5,0,0); return t
 def find(sub):
-    for h,k,t in wins():
+    for h,k,t in sorted(wins(),key=lambda x:x[1]=="TWizardForm"):
         if k in("TWizardForm","TUninstallProgressForm","TSelectLanguageForm","TSetupForm","TTaskDialogForm","TMessageForm","#32770") and sub(k,t): return h,k,t
 p=subprocess.Popen([setup,"/SP-","/NORESTART",*extra])
 last=None; done=False; t0=time.time(); inst=0
-while time.time()-t0<240 and not done:
+while time.time()-t0<110 and not done:
     f=find(lambda k,t:"eckboy" in t or "Setup" in t)
     if not f: 
         if p.poll() is not None: break
@@ -53,12 +53,13 @@ while time.time()-t0<240 and not done:
     st=[x[2] for x in ks if "StaticText" in x[1]]
     if any("Next" in b for b in btn) or "Install" in btn or "Finish" in btn:
         time.sleep(.6)
+        if "Finish" in btn: subprocess.run(["taskkill","/f","/im","Deckboy.exe"],capture_output=True); time.sleep(1)
         name="finish" if "Finish" in btn else ("ready" if "Install" in btn else "page")
         shot(h,name); print(btn,flush=True)
         done="Finish" in btn
         click(h,("Next","Next >","Install","Finish")); time.sleep(.5)
     else:
         inst+=1
-        if inst in(1,3,8,20): shot(h,"installing")
-        time.sleep(.4)
+        if inst in(1,2,4,7,12,20,35): shot(h,"installing")
+        time.sleep(.15)
 time.sleep(3)

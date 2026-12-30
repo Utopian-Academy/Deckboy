@@ -34,6 +34,21 @@ jobs:
           python shots\win_uninst.py out\before-uninstall light "$env:LOCALAPPDATA\Programs\Deckboy\unins000.exe"
           python shots\win_shots.py $s out\before-dark dark /CURRENTUSER
           Get-Process Deckboy -ErrorAction SilentlyContinue | Stop-Process -Force
+      - shell: pwsh
+        if: hashFiles('shots/after') != ''
+        run: |
+          $v = (Get-Content VERSION -Raw).Trim(); $st = "dist\staging\Deckboy-$v-windows-x64"
+          New-Item -Force -ItemType Directory $st | Out-Null
+          Copy-Item C:\Windows\System32\timeout.exe "$st\Deckboy.exe"
+          python -c "import os,sys; [open(sys.argv[1]+'/stand-in-%d.bin'%i,'wb').write(os.urandom(12000000)) for i in range(40)]" $st
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /Q "/DDeckboyVersion=$v" tools\deckboy.iss
+          if ($LASTEXITCODE) { exit 1 }
+          $s = (Get-Item dist\*-setup.exe).FullName
+          foreach ($run in @(@("light",100),@("dark",100),@("light",150),@("dark",150),@("light",125),@("light",175))) {
+            python shots\set_dpi.py $run[1]
+            python shots\win_shots.py $s "out\after-$($run[0])-$($run[1])" $run[0] /CURRENTUSER "/LOG=out\after-$($run[0])-$($run[1]).log"
+            python shots\win_uninst.py "out\after-uninstall-$($run[0])-$($run[1])" $run[0] "$env:LOCALAPPDATA\Programs\Deckboy\unins000.exe"
+          }
       - if: always()
         shell: bash
         run: |
@@ -55,6 +70,8 @@ jobs:
         run: |
           gh release download v0.99.437 --repo $GITHUB_REPOSITORY --pattern "*-macos-arm64.dmg" --dir old
           bash shots/mac_shot.sh old/*.dmg out/before
+      - if: hashFiles('shots/after') != ''
+        run: bash shots/mac_after.sh
       - if: always()
         shell: bash
         run: |

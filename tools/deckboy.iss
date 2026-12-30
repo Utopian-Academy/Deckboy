@@ -17,6 +17,10 @@
   #define DeckboyVersion "0.0.0"
 #endif
 
+#if Ver < EncodeVer(6,7,0)
+  #error Deckboy's installer needs Inno Setup 6.7 or later (jrsoftware.org)
+#endif
+
 #define AppName "Deckboy"
 #define AppPublisher "Utopian Academy"
 #define AppURL "https://github.com/Utopian-Academy/Deckboy"
@@ -40,10 +44,15 @@ SetupIconFile=..\art\windows\icons\deckboy_app.ico
 UninstallDisplayIcon={app}\Deckboy.exe
 Compression=lzma2/max
 SolidCompression=yes
-WizardStyle=modern
-; Native raster variants for Inno 6 font/DPI combinations, including 150%.
-WizardImageFile=..\art\windows\installer\wizard-164.bmp,..\art\windows\installer\wizard-202.bmp,..\art\windows\installer\wizard-240.bmp,..\art\windows\installer\wizard-269.bmp,..\art\windows\installer\wizard-290.bmp,..\art\windows\installer\wizard-315.bmp,..\art\windows\installer\wizard-336.bmp,..\art\windows\installer\wizard-366.bmp,..\art\windows\installer\wizard-403.bmp,..\art\windows\installer\wizard-416.bmp,..\art\windows\installer\wizard-430.bmp,..\art\windows\installer\wizard-498.bmp,..\art\windows\installer\wizard-534.bmp
-WizardSmallImageFile=..\art\windows\installer\small-58.bmp,..\art\windows\installer\small-71.bmp,..\art\windows\installer\small-77.bmp,..\art\windows\installer\small-85.bmp,..\art\windows\installer\small-97.bmp,..\art\windows\installer\small-103.bmp,..\art\windows\installer\small-112.bmp,..\art\windows\installer\small-116.bmp,..\art\windows\installer\small-124.bmp,..\art\windows\installer\small-129.bmp,..\art\windows\installer\small-143.bmp,..\art\windows\installer\small-147.bmp,..\art\windows\installer\small-159.bmp
+; THE LOOK. It follows Windows' own light or dark setting, and the pictures are
+; drawn by tools\generate_platform_art.py, one for each size Windows scales to
+; (100 to 250 percent). Dark mode and the picture on the Installing page need
+; Inno Setup 6.7, which GitHub's machines have.
+WizardStyle=modern dynamic windows11 excludelightcontrols
+WizardBackColor=#fbfdf0
+WizardBackColorDynamicDark=#141c14
+WizardImageFile=..\art\windows\installer\wizard-*.png
+WizardSmallImageFile=..\art\windows\installer\small-*.png
 ChangesAssociations=yes
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
@@ -84,6 +93,8 @@ Type: filesandordirs; Name: "{app}\data\models"
 ; data\, LICENSE. recursesubdirs pulls in data\ and its subfolders.
 Source: "{#StageDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
 Source: "..\art\windows\icons\deckboy_show.ico"; DestDir: "{app}"; Flags: ignoreversion
+; Shown while the files go in (ShowScene, below), never installed.
+Source: "..\art\windows\installer\scene-*.png"; Flags: dontcopy noencryption
 
 [Icons]
 Name: "{group}\Deckboy"; Filename: "{app}\Deckboy.exe"
@@ -154,6 +165,52 @@ begin
     'Downloading the speech models you ticked. Cancel to skip: turning captions on fetches them later.', nil);
 end;
 
+// ── THE PICTURE WHILE PEOPLE WAIT ──────────────────────────────────────────
+// The Installing page, and the download before it, are the ones people look at
+// longest, and below the progress bar they are empty. The picture is clear
+// everywhere else, so the words above it and the buttons below are left alone.
+// Setup picks the size that fits the screen.
+// Anything that goes wrong here (a high-contrast theme has no styles to draw
+// on) leaves the page plain and the install going.
+var
+  SceneShown: Boolean;
+
+procedure ShowScene(Show: Boolean);
+var
+  Sizes: TArrayOfString;
+  Scenes: TArrayOfGraphic;
+  i, n: Integer;
+begin
+  if WizardSilent or (Show = SceneShown) then
+    Exit;
+  SceneShown := Show;
+  try
+    if Show then
+    begin
+      Sizes := ['596', '796', '994', '1193', '1272', '1471', '1630'];
+      n := GetArrayLength(Sizes);
+      SetArrayLength(Scenes, n);
+      try
+        for i := 0 to n - 1 do
+        begin
+          Scenes[i] := TPngImage.Create;
+          ExtractTemporaryFile('scene-' + Sizes[i] + '.png');
+          Scenes[i].LoadFromFile(ExpandConstant('{tmp}\scene-' + Sizes[i] + '.png'));
+        end;
+        WizardSetBackImage(Scenes, True, True, 255);
+      finally
+        for i := 0 to n - 1 do
+          if Scenes[i] <> nil then
+            Scenes[i].Free;
+      end;
+    end
+    else
+      WizardSetBackImage([], True, True, 255);
+  except
+    Log('No picture while installing: ' + GetExceptionMessage);
+  end;
+end;
+
 procedure AddCaptionModel(const Task, Model: String);
 var
   n: Integer;
@@ -184,6 +241,7 @@ begin
     AddCaptionModel('captions\anybest', 'small');
     if GetArrayLength(CaptionModels) > 0 then
     begin
+      ShowScene(True);
       CaptionsPage.Show;
       try
         try
@@ -215,6 +273,10 @@ var
   i: Integer;
   dir: String;
 begin
+  if CurStep = ssInstall then
+    ShowScene(True)
+  else if CurStep = ssPostInstall then
+    ShowScene(False);
   if (CurStep = ssPostInstall) and (GetArrayLength(CaptionModels) > 0) then
   begin
     dir := ExpandConstant('{app}\data\models');

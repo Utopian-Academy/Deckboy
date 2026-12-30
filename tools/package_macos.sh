@@ -306,6 +306,9 @@ bash "$REPO_ROOT/tools/fetch_caption_model.sh" "$RESOURCES_DIR/data"
 
 # --- App and show-file icons -------------------------------------------------
 bash "$REPO_ROOT/tools/build_macos_icons.sh" "$RESOURCES_DIR"
+# The mounted disk's own icon belongs to the disk image, not to the app.
+DISK_ICON="$OUTPUT_DIR/staging/DeckboyDisk.icns"
+mv "$RESOURCES_DIR/DeckboyDisk.icns" "$DISK_ICON"
 ICON_PLIST_ENTRY='  <key>CFBundleIconFile</key><string>Deckboy</string>'
 if [ -s "$RESOURCES_DIR/Assets.car" ]; then
   ICON_PLIST_ENTRY="$ICON_PLIST_ENTRY
@@ -619,7 +622,7 @@ echo "Wrote $MINI_ZIP (runs on its own as v$mini_got)"
 
 # --- Disk image --------------------------------------------------------------
 # dmgbuild writes Finder's layout records directly; CI needs no GUI session.
-# A multi-resolution TIFF keeps the 640x480-point background crisp on Retina.
+# A multi-resolution TIFF keeps the 640x524-point background crisp on Retina.
 DMGBUILD="${DECKBOY_DMGBUILD:-dmgbuild}"
 command -v "$DMGBUILD" >/dev/null || {
   echo "dmgbuild is required (python3 -m pip install dmgbuild==1.6.7)" >&2; exit 1;
@@ -632,6 +635,7 @@ DMG_OK=0
 for attempt in 1 2 3; do
   if "$DMGBUILD" -s "$REPO_ROOT/tools/dmg_settings.py" \
       -D "app=$APP" -D "art=$DMG_ART" -D "readme=$STAGE_DIR/README-macOS.txt" \
+      -D "disk_icon=$DISK_ICON" \
       "Deckboy $VERSION" "$DMG_PATH"; then
     DMG_OK=1
     break
