@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 #include "core/dmx_pixels.hpp"
-#include <atomic>
+#include "core/shared_slot.hpp"
 #include <charconv>
 #include <chrono>
 #include <string>
@@ -81,7 +81,7 @@ class PixelSourceMailbox {
     } else {width=height=2;rgba={0,0,0,255,0,0,0,255,0,0,0,255,0,0,0,255};}
   }
  private:
-  std::atomic<std::shared_ptr<const PixelFrame>> frame_;
+  SharedSlot<const PixelFrame> frame_;
 };
 inline PixelSourceMailbox& programPixelSource(){static PixelSourceMailbox mailbox;return mailbox;}
 inline std::string pixelSourceStatus(const std::optional<PixelMap>& config,bool running,
