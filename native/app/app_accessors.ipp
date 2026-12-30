@@ -628,7 +628,7 @@
           // Where the time went, of the loop that draws the desk and the
           // outputs: the rest of the gap is this output's own drawing and
           // its wait for the screen.
-          const auto spent = [](Uint64 now, Uint64 before) { return static_cast<double>(now - before) / 1.0e6; };
+          const auto spent = [](Uint64 total, Uint64 seen) { return static_cast<double>(total - seen) / 1.0e6; };
           SDL_Log("output %d: no new frame for %.0f ms (%s; events %.0f ms, update %.0f ms, desk %.0f ms)",
                   outputIndex + 1, gapMs,
                   switching ? "its screen was changing mode"
