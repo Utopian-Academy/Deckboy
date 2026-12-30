@@ -36,8 +36,9 @@ std::string readFile(const fs::path& path) {
 std::vector<std::uint8_t> bytesOf(const std::vector<std::string>& args, const Cancel& cancel) {
   std::vector<std::uint8_t> out;
   ChildProcess proc;
-  if (!spawnPipeProcess(proc, args)) return out;
-  proc.lowerPriority();
+  SpawnOptions options = SpawnOptions::pipedStdout();
+  options.background = true;
+  if (!spawnProcess(proc, args, options)) return out;
   std::array<std::uint8_t, 65536> chunk {};
   while (true) {
     if (stopped(cancel)) {
@@ -61,12 +62,12 @@ bool runEncoder(std::vector<std::string> args, double totalSeconds, const std::s
   SpawnOptions options = SpawnOptions::pipedStdout();
   options.stderrMode = StdioMode::File;
   options.stderrPath = logPath;
+  options.background = true;
   ChildProcess proc;
   if (!spawnProcess(proc, args, options)) {
     std::ofstream(fs::path(logPath)) << "ffmpeg could not be started\n";
     return false;
   }
-  proc.lowerPriority();
   std::string pending;
   std::array<char, 4096> chunk {};
   bool roomMade = false;
@@ -116,8 +117,9 @@ std::string findHardCuts(const std::string& src, const Cancel& cancel, const Can
                                  "-vf", "scale=160:-2,select=gt(scene\\,0.20),metadata=print:file=-",
                                  "-f", "null", "-"};
   ChildProcess proc;
-  if (!spawnPipeProcess(proc, args)) return {};
-  proc.lowerPriority();
+  SpawnOptions options = SpawnOptions::pipedStdout();
+  options.background = true;
+  if (!spawnProcess(proc, args, options)) return {};
   proc.makeRoom(stopped(show));
   std::string cuts, pending;
   std::array<char, 4096> chunk {};
@@ -304,6 +306,7 @@ Machine thisMachine() {
   static Machine machine;
   std::lock_guard<std::mutex> lock(mutex);
   if (!asked) {
+    machine.logicalCpus = std::thread::hardware_concurrency();
     machine.h264Card = waitForCard(HardwareCodec::H264);
     machine.hevcCard = waitForCard(HardwareCodec::Hevc10);
     if (machine.h264Card.empty()) machine.h264Card = vaapiEncoder(false, machine.vaapiDevice);
@@ -511,6 +514,7 @@ EncodeResult encodeMedia(const EncodeJob& job, const Progress& progress, const C
   if (!fs::exists(fs::path(job.source), ec)) return fail(phrase("the clip is not there any more"));
   r.source = probeFacts(job.source);
   Machine machine = thisMachine();
+  machine.showLive = stopped(job.busy);
   machine.lutFile = hdrTable(r.source, job.stateDir);
 
   const fs::path outDir(job.outputDir);

@@ -443,7 +443,19 @@ struct Machine {
   std::string vaapiDevice = "/dev/dri/renderD128";
   std::set<std::string> encoders;   // what ffmpeg lists
   std::string lutFile;              // the HDR to SDR table for this clip's transfer
+  unsigned logicalCpus = 0;         // zero when the machine cannot say
+  bool showLive = false;            // a deck plays as the job starts
 };
+
+// Leave most of the processor to a live desk. x264 on automatic starts more
+// workers than there are cores, alongside another automatic pool for the
+// decoder and one for the filters, so a job that starts beside a show gets a
+// few of each. With nothing on air it keeps them all: a copy made before doors
+// should not take three times as long. A show that starts during a job is
+// looked after as it runs (ChildProcess::makeRoom).
+inline unsigned x264WorkerBudget(unsigned logicalCpus) {
+  return std::clamp(logicalCpus / 4u, 1u, 4u);
+}
 
 struct Attempt {
   std::vector<std::string> args;   // whole command; the output file is the last one
@@ -1024,6 +1036,11 @@ inline Plan planEncode(const Facts& f, const Settings& s, const Machine& m, cons
     attempt.card = isCardEncoder(encoder);
     std::vector<std::string>& a = attempt.args;
     a = head;
+    if (encoder == "libx264" && m.showLive) {
+      // Input-scoped decoder threads and global filter threads, before -i.
+      // The output-scoped encoder limit belongs after -i, below.
+      a.insert(a.begin() + 1, {"-filter_threads", "1", "-threads:v", "1"});
+    }
     auto add = [&a](std::initializer_list<std::string> more) { a.insert(a.end(), more); };
     if (!wantsVideo) {
       add({"-vn", "-map", "0:a:0"});
@@ -1044,6 +1061,7 @@ inline Plan planEncode(const Facts& f, const Settings& s, const Machine& m, cons
       // time, for a somewhat bigger file. Where the point is playing, a good trade.
       if ((encoder == "libx264" || encoder == "libx265") && mustPlayHere(s)) add({"-tune", "fastdecode"});
       if (encoder == "libx264") {
+        if (m.showLive) add({"-threads:v", std::to_string(x264WorkerBudget(m.logicalCpus))});
         add({"-preset", id == "proxy" ? "veryfast" : "medium"});
         if (!mosh) add({"-profile:v", "high"});
       }

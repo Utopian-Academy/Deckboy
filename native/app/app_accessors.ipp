@@ -961,7 +961,7 @@
   // second, so the output's present missed its vblank: 25 of 35 slow passes
   // on a quiet PC on 2026-11-01. With two in flight that present does not
   // wait (Codex's bench the same night: stalls of up to 4.6 ms with one, about
-  // 0.07 ms with two). Outputs keep one: their presents pace the loop.
+  // 0.07 ms with two). Outputs have their own say, below.
   // DECKBOY_DESK_FRAMES=1 puts it back, to compare.
   void applyDeskFrameLatency() {
 #ifdef _WIN32
@@ -974,6 +974,32 @@
       SDL_GetPointerProperty(SDL_GetRendererProperties(controlRenderer_), SDL_PROP_RENDERER_D3D11_DEVICE_POINTER,
                              nullptr),
       frames);
+#endif
+  }
+
+  // AN OUTPUT QUEUES TWO FRAMES TOO (Windows, Direct3D 11). With one, the
+  // present waits until the compositor has taken the frame before, and a frame
+  // whose drawing finishes just after the compositor looked costs a whole
+  // refresh: the pass sat 31 ms in its present, and that frame was lost.
+  // Measured on a laptop on 2026-12-30, a 4K60 HDR10 clip on an output Windows
+  // composes: 164 such passes of 1,673 with the desk open, 41 of 1,850 with it
+  // minimized, 54 to 56 frames a second. A second frame in hand covers a late
+  // one. Presents still wait when both are full, so they still pace the loop,
+  // and the picture is at most one refresh later. An output flipped straight to
+  // its screen is not changed: outputReadyForFrame holds it to one.
+  // DECKBOY_OUTPUT_FRAMES=1 puts it back, to compare.
+  void applyOutputFrameLatency(SDL_Renderer* renderer) const {
+#ifdef _WIN32
+    if (!renderer) {
+      return;
+    }
+    const char* env = std::getenv("DECKBOY_OUTPUT_FRAMES");
+    const unsigned frames = env && *env ? static_cast<unsigned>(std::clamp(std::atoi(env), 1, 3)) : 2u;
+    deckboy::platform::setDeviceFrameLatency(
+      SDL_GetPointerProperty(SDL_GetRendererProperties(renderer), SDL_PROP_RENDERER_D3D11_DEVICE_POINTER, nullptr),
+      frames);
+#else
+    (void) renderer;
 #endif
   }
 

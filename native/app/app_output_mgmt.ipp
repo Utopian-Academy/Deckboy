@@ -3285,6 +3285,7 @@
       // run unthrottled and are paced by their own rate (per-renderer vsync
       // is an SDL3 runtime property).
       SDL_SetRenderVSync(runtime.outputRenderer, 1);
+      applyOutputFrameLatency(runtime.outputRenderer);
     }
     if (!runtime.outputRenderer) {
       setOutputHealthState(outputIndex, OutputHealthState::Error, "renderer create failed");

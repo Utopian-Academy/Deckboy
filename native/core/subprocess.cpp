@@ -180,14 +180,6 @@ bool ChildProcess::finish(int timeoutMs) {
   return clean;
 }
 
-void ChildProcess::lowerPriority() {
-#ifdef _WIN32
-  if (hProcess != INVALID_HANDLE_VALUE) SetPriorityClass(hProcess, BELOW_NORMAL_PRIORITY_CLASS);
-#else
-  if (pid > 0) setpriority(PRIO_PROCESS, static_cast<id_t>(pid), 10);
-#endif
-}
-
 void ChildProcess::makeRoom(bool room) {
 #if defined(_WIN32)
   DWORD_PTR now = 0, all = 0;

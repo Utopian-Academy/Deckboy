@@ -49,6 +49,22 @@ inline std::optional<ArtPacket> parseArtPacket(std::span<const std::uint8_t> byt
                     bytes[12], bytes.subspan(18, count)};
 }
 
+// THE TRIGGERS READ WHAT THEY ALWAYS READ. Lighting desks and small controllers
+// already fire cues with packets the strict reader above refuses: an odd
+// number of channels, a length that is wrong, no protocol version. A picture
+// must not be built from those, but a cue they fired yesterday has to fire
+// today. Never used for a universe that carries pixels.
+inline std::optional<ArtPacket> parseTriggerPacket(std::span<const std::uint8_t> bytes) {
+  if (bytes.size() < 18 || std::memcmp(bytes.data(), "Art-Net\0", 8) != 0 ||
+      (unsigned(bytes[8]) | (unsigned(bytes[9]) << 8)) != 0x5000) {
+    return std::nullopt;
+  }
+  const std::size_t declared = (std::size_t(bytes[16]) << 8) | bytes[17];
+  const std::size_t count = std::min({declared, std::size_t(kSlots), bytes.size() - 18});
+  return ArtPacket {ArtPacketKind::Dmx, int(bytes[14]) | (int(bytes[15] & 0x7f) << 8),
+                    bytes[12], bytes.subspan(18, count)};
+}
+
 enum class PixelOrder { RGB, GRB, RGBW };
 struct PixelMap {
   int width = 1, height = 1;
@@ -242,8 +258,11 @@ class ArtNetIngress {
   template<class EventSink>
   bool ingest(std::span<const std::uint8_t> bytes, std::uint32_t source, std::uint64_t nowMs,
               EventSink&& event) {
-    const auto packet = parseArtPacket(bytes);
-    if (!packet) return false;
+    auto packet = parseArtPacket(bytes);
+    if (!packet) {
+      packet = parseTriggerPacket(bytes);
+      if (!packet || (pixels_ && pixels_->contains(packet->universe))) return false;
+    }
     if (packet->kind == ArtPacketKind::Sync ||
         (pixels_ && pixels_->contains(packet->universe))) {
       return pixels_ && pixels_->ingest(*packet, source, nowMs);

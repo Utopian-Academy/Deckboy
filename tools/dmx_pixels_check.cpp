@@ -137,6 +137,23 @@ void pure() {
         events[1].channel == 1 && events[2].channel == 9 && events[2].value == 9,
         "legacy threshold, held key, re-arm and nonzero values preserved");
 
+  // Desks that fire cues with packets the picture reader refuses go on
+  // firing them: an odd count, no protocol version, a length too long.
+  events.clear();
+  const auto fires = [&](std::vector<std::uint8_t> rough, const char* what) {
+    ingress.ingest(buildArtDmxPacket(3, fill(10,0), 0), kLoop, 6, sink);
+    events.clear();
+    ingress.ingest(rough, kLoop, 7, sink);
+    check(events.size() == 1 && events[0].channel == 2 && events[0].value == 200, what);
+  };
+  const auto sound = buildArtDmxPacket(3, {0,200,0,0}, 0);
+  auto odd = sound; odd.pop_back(); odd[17] = 3;
+  fires(odd, "an odd channel count still fires a cue");
+  auto old = sound; old[10] = old[11] = 0;
+  fires(old, "a packet with no protocol version still fires a cue");
+  auto longer = sound; longer[16] = 2; longer[17] = 0;
+  fires(longer, "a declared length past the packet still fires a cue");
+
   RouteConfig cfg;
   cfg.pixels = map(2,1,20);
   check(!ingress.configure(cfg), "legacy any-universe trigger mixed with pixels rejected");
@@ -154,6 +171,10 @@ void pure() {
   ingress.ingest(buildArtDmxPacket(20, fill(10,255), 1), kOther, 11, sink);
   ingress.ingest(buildArtDmxPacket(21, fill(10,255), 1), kLoop, 11, sink);
   check(ingress.latest() == first && events.empty(), "wrong-source or unrelated universe cannot fire transport");
+  auto roughPixels = buildArtDmxPacket(20, fill(10,255), 0);
+  roughPixels[11] = 0;
+  ingress.ingest(roughPixels, kLoop, 11, sink);
+  check(ingress.latest() == first && events.empty(), "a rough packet on a pixel universe makes neither a picture nor a cue");
   ingress.ingest(buildArtDmxPacket(20, fill(10,255), 1), kLoop, 12, sink);
   auto wrapped = ingress.latest();
   check(wrapped && wrapped != first && pixel(wrapped,0,255,255,255) && events.empty(), "sequence wraps 255->1, white does not fire PANIC");

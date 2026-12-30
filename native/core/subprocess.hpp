@@ -81,12 +81,6 @@ struct ChildProcess {
   // Close stdin and wait (up to timeoutMs) for a clean exit, then stop.
   bool finish(int timeoutMs);
 
-  /// STEP BACK for the show. A converter or a test encode uses every core it
-  /// is given; at a lower priority it takes only what playback and the outputs
-  /// leave. Call it straight after spawning: on Linux a priority belongs to a
-  /// thread, and the threads ffmpeg starts later inherit the first one's.
-  void lowerPriority();
-
   /// HALF THE PROCESSOR FOR THE SHOW, while a show is on. Priority alone does
   /// not keep a heavy encoder off a picture due in 16 ms: its threads hold every
   /// core at the moment one is wanted, and the memory with them, and a laptop's
