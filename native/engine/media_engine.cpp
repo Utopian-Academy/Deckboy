@@ -184,6 +184,7 @@ MediaEngine::~MediaEngine() {
 // clear audio queue, and reset all state to defaults. Called by destructor
 // and when the deck is cleared (no cue loaded).
 void MediaEngine::stopAll() {
+  isfClock_.reset();
   stopDecoderThreads();
   // Native captures too -- they run on their own threads and
   // stopDecoderThreads knows nothing about them.
@@ -244,6 +245,7 @@ void MediaEngine::loadCue(const Cue* cue, bool autoplay, double transitionSecond
   externalAudioTime_ = 0.0;   // outside sound's fades count from this take
   drawClock_ = 0.0;           // a drawing replays from its start at every TAKE
   drawClockWall_ = -1.0;
+  isfClock_.reset();         // same cue taken again is a new shader activation
   loopPassesPlayed_ = 0;      // and so do the repeats it has played
   liveOutgoing_ = false;      // a held frame from here on is this engine's own, frozen
   float outgoingGain = transitionSourceGainForLoadCue(activeCue_, state_, visualFadeGainAt(position()));
@@ -5222,7 +5224,7 @@ void MediaEngine::rebuildPatternFrame(const Cue& cue, double wallSeconds) {
                            (madeType != "neondrift" || deckboy::gpu::gpuNeonReady());
   if (sourcesOnGpu_ && !lookOnCpu && cardCanDraw && cueMadeOnGpu(cue) && fallbackW >= 2 && fallbackH >= 2) {
     auto plan = std::make_shared<deckboy::gpu::SourcePlan>();
-    if (planGpuSource(cue, animTime, fallbackW, fallbackH, *plan)) {
+    if (planGpuSource(cue, animTime, fallbackW, fallbackH, *plan, &isfClock_)) {
       const int sw = std::min(fallbackW, 640);
       const int sh = std::max(1, static_cast<int>(std::lround(static_cast<double>(fallbackH) * sw / fallbackW)));
       plan->deskW = sw;

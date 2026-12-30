@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Fixed: inactive shader revisions no longer accumulate indefinitely in the CPU compiler cache or native graphics program caches. Keep the active slots, retire least recently used inactive revisions past the cache limits, and leave the ordinary per-frame cache hit allocation-free.
+
+- Fixed: overlapping shader loads and explicit shader reload/LOAD no longer publish stale assets or assign multiple IDs to the same revision. A slow older load may finish its own already-planned frame but cannot replace a newer cached shader, reset another deck's clock, or revive an evicted revision.
+
+- New: single-pass ISF shader cues can sample up to four file-local `IMPORTED` PNG/JPEG still images using the standard image helpers. Imports are limited to 2048 × 2048 and 16 MiB per file, and 256 MiB of imported textures per graphics device; local assets are refreshed on explicit Shader LOAD. Parent/absolute/network paths, live image inputs and persistent buffers are not supported by this first texture implementation.
+
+- Fixed: each shader cue activation owns its frame clock. Redrawing a frame or drawing the desk's copy no longer changes its frame/date, another deck cannot advance it, and a re-take, rewind or new shader revision starts its frame count again. The existing TIME origin is unchanged.
+
+- New: shader cues can load local standalone Shadertoy Image-tab code (`.frag` or `.glsl`) through the existing Shader file picker or `SHADER LOAD`. This first subset supplies resolution and time/frame/date uniforms; channel textures, mouse input, multipass and custom vertex shaders are not yet supported. Shader import also rejects oversized, excessively nested, malformed or ambiguous input metadata before compiling.
+
 - Better: 4K HDR clips play at more of their frame rate where they are turned into SDR on the processor (every phone HLG clip): the next frame is decoded and brought off the graphics card while the one before it is converted, instead of in turn, and the big buffers are used again rather than made new for each frame.
 
 - Better: a 60 fps HDR clip that the computer cannot convert whole settles on every second frame, an even 30, instead of whichever frames were ready. On a 30 Hz output nothing is lost by it.
