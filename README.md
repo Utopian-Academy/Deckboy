@@ -44,7 +44,7 @@ by musicians on film.
 
 <a href="https://utopian-academy.github.io/Deckboy/images/readme/tracker/deckboy-collage.mp4"><img src="docs/images/readme/tracker/deckboy-collage.gif" width="300" alt="Deckboy's music tracker playing Deckboy Collage: the pattern scrolls above the output, where each note sets off a film of a real player. Tap to watch it with sound"></a>
 
-<sub>Recorded from Deckboy itself. [Tap the picture to watch it with sound](https://utopian-academy.github.io/Deckboy/images/readme/tracker/deckboy-collage.mp4). Players on film, from Wikimedia Commons: concert marimba, Evert Van Eynde ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)); Ecuadorian marimba, KijadaStudio (CC BY 3.0); bombarde and tabor, Soinuenea Fundazioa ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)); ophicleide, St Cecilia's Hall (CC BY 3.0); tabla, tabladrumsonline (CC BY 3.0); metronome, Daniel Eriksson (CC BY 4.0); typewriter, Sounds of Changes (CC BY 3.0); log xylophone, RelanceK; taiko, OtharLuin; and a pool break (all three [CC0](https://creativecommons.org/publicdomain/zero/1.0/)). Cut to single notes and hits and sequenced for Deckboy; no endorsement implied. [Full credits](data/demos/collage-clean/CREDITS.txt).</sub>
+<sub>Recorded from Deckboy itself. [Tap the picture to watch it with sound](https://utopian-academy.github.io/Deckboy/images/readme/tracker/deckboy-collage.mp4). Players on film, from Wikimedia Commons: concert marimba, Evert Van Eynde ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)); Ecuadorian marimba, KijadaStudio (CC BY 3.0); bombarde and tabor, Soinuenea Fundazioa ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)); ophicleide, St Cecilia's Hall (CC BY 3.0); tabla, tabladrumsonline (CC BY 3.0); metronome, Daniel Eriksson (CC BY 4.0); typewriter, Sounds of Changes (CC BY 3.0); log xylophone, RelanceK; taiko, OtharLuin; and a pool break (all three [CC0](https://creativecommons.org/publicdomain/zero/1.0/)). Cut to single notes and hits and sequenced for Deckboy; no endorsement implied. [Full credits](data/demos), in the two collage folders.</sub>
 
 ### What's new in 0.99.438
 
@@ -85,11 +85,10 @@ stand in the room** and move across it.
 - **Steadier.** A network drive that drops out no longer freezes the desk, plugins open without holding
   up the show, and Undo leaves the faders where they are.
 
-Built and checked, but not yet tried on the real thing: a control record on a turntable, a DJ
-controller's jog wheels, a venue's scoreboard, a sound placed in a room of speakers, Pocket as a
-backup or over NDI on a phone, Syphon in from another Mac app, HDR on a Mac's or a Linux computer's
-own HDR screen, an output beside a desk whose screens run at different rates, and the new Companion
-buttons in Companion itself. If you have any of these,
+**Not tried on the real thing yet:** Pocket as a backup or over NDI on a phone,
+a control record on a turntable, touch, jog wheels and DJ controllers, sound placed in a room with
+real speakers, a venue's scoreboard, Syphon in from a real app, live upscale on an Intel card, an HDR
+screen on macOS or Linux, and two screens at different refresh rates. If you have any of these,
 [tell us how it went](https://github.com/Utopian-Academy/Deckboy/discussions).
 
 ### What's new in 0.99.437

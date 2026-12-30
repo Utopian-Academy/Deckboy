@@ -2164,8 +2164,9 @@ the show. Each output is one of:
 - **Scopes** — the picture scopes on a screen of their own
   ([Picture Scopes](#picture-scopes)).
 - **DeckLink** — SDI/HDMI out via a Blackmagic card.
-- **Spout** (Windows) — share the output as a GPU texture to another app. Syphon
-  on macOS is not built yet.
+- **Spout** (Windows) — share the output as a GPU texture to another app. Sending
+  over Syphon on macOS is not in the downloads yet; receiving from it is
+  (§5).
 - **NDI** — network video send, optionally with a separate key/alpha source.
   Needs the NDI runtime on the machine (see *Running Deckboy*).
 

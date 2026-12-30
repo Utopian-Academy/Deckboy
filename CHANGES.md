@@ -2,6 +2,19 @@
 
 ## 2026-12-30 - v0.99.438 (the tracker plays people; DJ decks and turntables; the encoder rebuilt; sound placed in the room; Neon Drift; live scores)
 
+The biggest Deckboy yet.
+
+- **The music tracker plays people.** Every note sets off a film clip with its own sound. It has a mixer, VST3 instruments and a clip editor. [Watch it with sound](https://utopian-academy.github.io/Deckboy/images/readme/tracker/deckboy-collage.mp4).
+- **A deck can be a turntable.** Hold the record, pull it back, let it go. Picture and sound follow your hand.
+- **The media encoder is rebuilt.** Say what the copy is for. Every copy is checked against its original before a cue uses it.
+- **A sound can stand in the room.** Place a cue between your speakers and move it.
+- **DJ decks.** Tempo and sync, a crossfader for sound, and bass, mid and treble with a KILL each.
+- **Also new:** Neon Drift, live scores, live and AI upscaling, HDR fixes, up to 24 channels from one file, HTTPS, a routing map, Goto as an end action, Syphon in on macOS, and Pocket as a backup.
+
+**Check your old shows once:** pictures now scale smoothly. If a cue needs its hard pixels, set its scaling row to hard pixels.
+
+**Not tried on the real thing yet:** Pocket as a backup or over NDI on a phone, a control record on a turntable, touch, jog wheels and DJ controllers, sound placed in a room with real speakers, a venue's scoreboard, Syphon in from a real app, live upscale on an Intel card, an HDR screen on macOS or Linux, and two screens at different refresh rates. If you have any of these, [tell us how it went](https://github.com/Utopian-Academy/Deckboy/discussions).
+
 ### Tracker
 - New: **RENDER shows how far it is**, in percent on its button and in the `MUSIC` answer. A long song at full size takes minutes, and the button only lit up.
 - New: **the music tracker's clip editor.** Pressing an instrument's **REGION** opens its whole file: a waveform with a strip of pictures, where its start, hit, end and loop are dragged and heard, and the tile's framing is dragged on the picture (with keys, to move as it plays). **FIND** finds every note or hit in a long take, each cut from just before its hit to before the next, and **MAKE** turns them into instruments, tuned. **LEVEL** and **LEVEL ALL** bring instruments to one loudness, to the ear. Remote: `MUSIC CLIP`. See MANUAL §11a, The clip editor.
@@ -27,6 +40,7 @@
 - Fixed: in several languages the dashboard's **TRACKER** tab read as a GPS tracker, and the trackers' **PATTERN** (the music mixer's way back to the page, and the step tracker's pattern view) read as the desk's test pattern. They now use the trackers' own words; the desk's PATTERN cue is unchanged.
 - Changed: **the tracker takes the whole window.** On a laptop all six channels of a song are in sight, where three were; the letters come down a little before a channel is hidden, and the monitor gives the pattern its room. A red frame stands round the pattern while EDIT is on. The mixer's meters and faders have decibel marks.
 - Changed: the clip editor shows the picture you are framing sharp, up to 360 lines (it was 90).
+- A plugin installed as both `.vst3` and `.dll` under one name opens as the `.vst3`.
 
 ### The media encoder
 - New: **the Encoder page starts from the job**: play smoothly, keep transparency, jump and reverse, send to an editor, a small file, or sound only. The format, quality and the rest follow, and each can still be set by hand. See MANUAL §6.
@@ -85,6 +99,8 @@
 - Fixed: Pocket keeps a desk show's running order: it steps over disarmed cues and separators, and follows pre-waits, post-waits and continues.
 - Fixed: the desk sends at most three clips to phones at a time, so many phones asking at once no longer slow it.
 - Fixed: the Android version of Pocket has the NDI output in it (NDI's own library is still yours to add), and a library that does not fit no longer replaces one that works.
+- Fixed: Pocket ends a cue the way the desk does. A cue with no end action held where the desk went on.
+- Fixed: Pocket refuses a number that isn't one, which could leave it black.
 
 ### Shaders
 - New: **code from Shadertoy plays as a cue.** Save the Image tab of a shader as a `.frag` or `.glsl` file and load it like any other shader. The picture, the time, the frame count and the date work; its channels, the mouse and extra passes do not yet, and Deckboy names what is missing.
@@ -124,9 +140,11 @@
 - Fixed: a screen that is already at the rate you ask for is left as it is. It used to be sent through a change of mode, and counted as one.
 - Better: a 60 fps HDR clip on an output at 30 Hz or less turns only the frames the screen will show into its colours, from its first frame on. All sixty a second went through the processor at the TAKE.
 - New: when an output waits a quarter of a second or more for a picture, the log says what held it up.
+- Fixed (Linux, Raspberry Pi): a 10-bit clip no longer freezes the output on its last picture.
 
 ### Web Monitor and phone control
 - New: **encryption (HTTPS).** **Settings → Network → WEB MONITOR → Encryption** serves the Web Monitor, phone control and the crew pages over HTTPS on a port of their own (8443 unless you change it), so a phone's passphrase and its commands are encrypted on the network. The addresses and QR codes become `https://`, a phone on the network that asks over plain HTTP is sent to HTTPS, and a command sent over plain HTTP from the network is refused. The certificate is the desk's own (a browser warns once; the fingerprint on the HTTPS port row is how to check it), or one you give it, such as `tailscale cert` makes, which phones already trust. Its key stays in the desk's settings folder, never in the show file. Remote, from this computer only: `WEBMONITOR HTTPS [ON|OFF|PORT|CERT|OWN]`. See MANUAL §22. Mbed TLS (Apache-2.0) does the encryption.
+- Fixed: **phone control comes back by itself after a Wi-Fi drop.** It could need a restart of the desk.
 
 ### The face
 - New: **make the little companion yours.** **Settings → System → FACE** sets its eyes (bars, dots, wide, sleepy), mouth (smile, grin, flat, oh), size (60% to 150%, never past what fits), colour (the theme's or one of ten), its stars, how much it moves (still to lively), whether it tires over the hours and reacts to pokes, and what it talks about: the tips, lines you write for it, both in turn, or nothing. It starts as the familiar face, and **Start again** puts it back. The face is the desk's setting, never the show's, and changes nothing about playback, routing or outputs. Remote: `FACE`. See MANUAL §21.
@@ -172,6 +190,16 @@
 - Fixed: choosing a clip's first sound track plays the first track, also when the file marks another language as its default; and a clip with several tracks shows the channels and sample rate of the one that plays.
 - Fixed: STOP pressed at the moment a clip opens always stops it.
 - Fixed: a network drive that has gone silent holds up nothing but itself: clips on other drives still open.
+- Fixed: **SEEK +10 and SEEK -10 move from the playhead.** They went to 0:10, and so did Companion's "+10 s" button.
+- Fixed: **NDI triggers fire on Windows**, and on their own switch.
+- Fixed: Tally's **When taken off air** changes again when you click it.
+- Fixed: one vMix panel that stops reading no longer stalls the others.
+- Fixed: the sound input's CLIP light can be cleared: click the gain, or change it.
+- Fixed: a show, a MIDI map or Mini's list is replaced whole or not at all if the computer stops while it is written. The file of paired phones can be read by its owner alone.
+- Fixed: a playlist you remove lets go of its motion clip.
+- Fixed: a damaged oscillator in a show file is dropped, instead of moving another control. `SUBTITLE` answers ERR when it did nothing.
+- Fixed: a damaged Keynote file is refused in words, instead of becoming a wrong PDF.
+- Stream Deck: the transport keys show what the focused playlist is doing, a key shows its tick only once Deckboy has said OK, and a key can carry a passphrase for a locked desk. Keys without settings no longer send the others back to this computer.
 
 ### Companion 1.3.0
 - New buttons for a playlist's EQ (a kill and back on one key), a track's tempo and sync, the VJ crossfader's sound, turntables (hold the record while the key is down), the music tracker (play, loop and stop its song, mute, solo, faders, pan, sends, tempo, an effect on or off), scores set by hand, end actions with Goto, AI upscale, live upscale, the encoder (convert, what the copies are for, presets, pause, cancel, back to the original), placing a sound in the room, the routing map, a scopes screen's panel, one Sutekh machine's LFO, and the little companion.
