@@ -85,8 +85,12 @@ stand in the room** and move across it.
 - **Steadier.** A network drive that drops out no longer freezes the desk, plugins open without holding
   up the show, and Undo leaves the faders where they are.
 
-Tried so far only with simulated signals: a control record on a real turntable, and a real
-scoreboard. If you have either, [tell us how it went](https://github.com/Utopian-Academy/Deckboy/discussions).
+Built and checked, but not yet tried on the real thing: a control record on a turntable, a DJ
+controller's jog wheels, a venue's scoreboard, a sound placed in a room of speakers, Pocket as a
+backup or over NDI on a phone, Syphon in from another Mac app, HDR on a Mac's or a Linux computer's
+own HDR screen, an output beside a desk whose screens run at different rates, and the new Companion
+buttons in Companion itself. If you have any of these,
+[tell us how it went](https://github.com/Utopian-Academy/Deckboy/discussions).
 
 ### What's new in 0.99.437
 

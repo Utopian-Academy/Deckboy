@@ -8,7 +8,7 @@
 # A line left out falls through to FRENCH (#fallback fr), not English: it is
 # the language Kabyle readers already work in.
 #
-# PART OF THE INTERFACE, ON PURPOSE: only the words its writer was sure of.
+# The interface is now translated in full.
 # NOT YET REVIEWED BY A KABYLE SPEAKER, so the picker says so. Additions and
 # corrections are very welcome.
 NEW	AMAYNUT

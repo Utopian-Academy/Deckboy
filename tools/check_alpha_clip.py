@@ -54,6 +54,26 @@ def read_bmp(path):
     return width, height, pixel
 
 
+def centre_of(path):
+    w, h, px = read_bmp(path)
+    return px(w // 2, h // 2)
+
+
+def say_when_it_came(db, snap):
+    status = db.send("STATUS")
+    print("    nothing after 2 s. The desk says: " + " | ".join(
+        line for line in str(status).replace("\\n", "\n").splitlines()
+        if line.startswith(("DECK 1", "output 1", "OUTPUT 1")))[:600], flush=True)
+    begun = time.monotonic()
+    while time.monotonic() - begun < 15:
+        db.snapshot(snap, output=True)
+        if min(centre_of(snap)) > 150:
+            print("    the disc came %.1f s later" % (time.monotonic() - begun), flush=True)
+            return
+        time.sleep(0.3)
+    print("    and none in the 15 s after that", flush=True)
+
+
 def make_sources(folder):
     """The disc: white inside, alpha 0 and green outside, as RGBA frames."""
     raw = folder / "disc.rgba"
@@ -94,6 +114,10 @@ def main():
             time.sleep(2.0)
             snap = folder / "out.bmp"
             db.snapshot(snap, output=True)
+            # Still a failure when the disc is not up by now; what follows only
+            # says which one it is: a late first picture, or none at all.
+            if min(centre_of(snap)) <= 150:
+                say_when_it_came(db, folder / "late.bmp")
         w, h, px = read_bmp(snap)
         corner = px(w // 12, h // 2)          # outside the disc
         centre = px(w // 2, h // 2)          # inside it
