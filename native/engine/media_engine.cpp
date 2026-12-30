@@ -8867,14 +8867,16 @@ bool MediaEngine::buildSourceCapturePlan(const Cue& cue, int w, int h,
 //
 // Video pipeline:
 //   ffmpeg -hwaccel auto -ss <start> -i <path> -map 0:v:0 -an
-//          -vf scale=<w>:<h>:flags=fast_bilinear[,setpts=...]
+//          -vf scale=<w>:<h>:flags=bilinear[,setpts=...]
 //          -f rawvideo -pix_fmt {nv12|rgba} pipe:1
 //   → videoThread_ reads raw frames via readExact() → frameQueue_
 //
 // Scaling stays inside ffmpeg so the pipe never carries more bytes than the
 // output needs (a 4K source through a 1080p output ships ~250 MB/s, not 1 GB/s).
-// The scaler is fast_bilinear, not bicubic: bicubic is ~3–4× the CPU cost and
-// indistinguishable at deck-output sizes for moving video. If a still-image
+// The scaler is bilinear, not bicubic: bicubic is ~3–4× the CPU cost and
+// indistinguishable at deck-output sizes for moving video. Not fast_bilinear
+// either: that one blurs a picture that only changes its format (see
+// scalerFlags in libav_decoder.cpp). If a still-image
 // path ever shares this code, give it its own filter — neighbor/bicubic stays
 // in the still-image helpers further down.
 //
@@ -9010,7 +9012,7 @@ void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, 
     return;
   }
   std::string scaleFilter = "scale=" + std::to_string(decodeW) + ":" + std::to_string(decodeH)
-                          + ":flags=fast_bilinear";
+                          + ":flags=bilinear";
   double speed = playerSpeed_ > 0 ? playerSpeed_ : std::clamp(cue.playbackSpeed, 0.25, 4.0);
   // Raw source frames retain their source cadence; update() applies speed.
   // Pixel format is per-cue (see cueDecodesAsRgba) and fixed for the life of

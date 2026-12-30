@@ -2377,7 +2377,8 @@ clear the cell	falamhaich an cealla
 companion ping	ping Companion
 fire this row	cuir an sreath seo gu dol
 insert a row	cuir a-steach sreath
-live lane  |  I/O set trim  |  click or drag to seek	sreath bheò  |  I/O a' suidheachadh na bearraidh  |  briog no slaod gus lorg
+live lane  |  {1} / {2} set trim  |  click or drag to seek	sreath bheò  |  {1} / {2} a' suidheachadh na bearraidh  |  briog no slaod gus lorg
+live lane  |  click or drag to seek	sreath bheò  |  briog no slaod gus lorg
 media in	meadhanan a-steach
 move the cursor	gluais an cùrsair
 mute / solo a column	mùch / solo colbh

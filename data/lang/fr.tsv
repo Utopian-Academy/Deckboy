@@ -2371,7 +2371,8 @@ clear the cell	vider la cellule
 companion ping	ping Companion
 fire this row	déclencher cette ligne
 insert a row	insérer une ligne
-live lane  |  I/O set trim  |  click or drag to seek	piste live  |  I/O règle le trim  |  cliquer ou glisser pour naviguer
+live lane  |  {1} / {2} set trim  |  click or drag to seek	piste live  |  {1} / {2} règle le trim  |  cliquer ou glisser pour naviguer
+live lane  |  click or drag to seek	piste live  |  cliquer ou glisser pour naviguer
 media in	ajouter des médias
 move the cursor	déplacer le curseur
 mute / solo a column	muet / solo d'une colonne

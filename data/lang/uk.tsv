@@ -2369,7 +2369,8 @@ clear the cell	очистити клітинку
 companion ping	пінг Companion
 fire this row	запустити цей рядок
 insert a row	вставити рядок
-live lane  |  I/O set trim  |  click or drag to seek	жива доріжка  |  I/O задає обрізку  |  клацніть або тягніть для перемотування
+live lane  |  {1} / {2} set trim  |  click or drag to seek	жива доріжка  |  {1} / {2} задає обрізку  |  клацніть або тягніть для перемотування
+live lane  |  click or drag to seek	жива доріжка  |  клацніть або тягніть для перемотування
 media in	медіа всередину
 move the cursor	рухати курсор
 mute / solo a column	заглушити / соло стовпця

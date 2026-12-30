@@ -2370,7 +2370,8 @@ clear the cell	清空儲存格
 companion ping	Companion ping
 fire this row	執行這一列
 insert a row	插入一列
-live lane  |  I/O set trim  |  click or drag to seek	直播軌道  |  I/O 設定修剪  |  按一下或拖曳以定位
+live lane  |  {1} / {2} set trim  |  click or drag to seek	直播軌道  |  {1} / {2} 設定修剪  |  按一下或拖曳以定位
+live lane  |  click or drag to seek	直播軌道  |  按一下或拖曳以定位
 media in	匯入媒體
 move the cursor	移動游標
 mute / solo a column	靜音 / 獨奏一欄

@@ -2368,7 +2368,8 @@ clear the cell	изчисти клетката
 companion ping	пинг от Companion
 fire this row	задействай този ред
 insert a row	вмъкни ред
-live lane  |  I/O set trim  |  click or drag to seek	жива писта  |  I/O задава изрязване  |  щракнете или плъзнете за превъртане
+live lane  |  {1} / {2} set trim  |  click or drag to seek	жива писта  |  {1} / {2} задава изрязване  |  щракнете или плъзнете за превъртане
+live lane  |  click or drag to seek	жива писта  |  щракнете или плъзнете за превъртане
 media in	медия вътре
 move the cursor	мести курсора
 mute / solo a column	заглуши / соло колона

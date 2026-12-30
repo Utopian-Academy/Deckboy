@@ -2372,7 +2372,8 @@ clear the cell	hreinsa reitinn
 companion ping	Companion-ping
 fire this row	ræsa þessa röð
 insert a row	setja inn röð
-live lane  |  I/O set trim  |  click or drag to seek	beinlína  |  I/O stillir klippingu  |  smelltu eða dragðu til að leita
+live lane  |  {1} / {2} set trim  |  click or drag to seek	beinlína  |  {1} / {2} stillir klippingu  |  smelltu eða dragðu til að leita
+live lane  |  click or drag to seek	beinlína  |  smelltu eða dragðu til að leita
 media in	miðlar inn
 move the cursor	færa bendilinn
 mute / solo a column	þagga / sóló dálk

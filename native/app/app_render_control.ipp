@@ -2818,6 +2818,14 @@
     hoverTipReqBelow_ = below;
   }
 
+  // A window drawn over the whole desk calls this before its own controls.
+  // The desk underneath still draws, and a button the pointer happens to be
+  // above would otherwise say its tip on top of the dashboard that hides it.
+  void coverHoverTips() {
+    hoverTipPending_.clear();
+    toolbarHoverTip_.clear();
+  }
+
   void paintHoverTip() {
     const std::string tip = hoverTipPending_;
     const int ax = hoverTipReqAnchorX_;
@@ -3506,6 +3514,7 @@
     if (updateInstallStage_ == UpdateInstallStage::None) {
       return;
     }
+    coverHoverTips();
     ++updateInstallFramesShown_;
     ++updateInstallCardFrames_;
     SDL_Color dim = pal.deep;

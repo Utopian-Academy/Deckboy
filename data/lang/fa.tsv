@@ -2379,7 +2379,8 @@ clear the cell	خانه را پاک کن
 companion ping	پینگ از Companion
 fire this row	این ردیف را اجرا کن
 insert a row	یک ردیف درج کن
-live lane  |  I/O set trim  |  click or drag to seek	مسیر زنده  |  I/O برش را تنظیم می‌کند  |  برای جستجو کلیک کنید یا بکشید
+live lane  |  {1} / {2} set trim  |  click or drag to seek	مسیر زنده  |  {1} / {2} برش را تنظیم می‌کند  |  برای جستجو کلیک کنید یا بکشید
+live lane  |  click or drag to seek	مسیر زنده  |  برای جستجو کلیک کنید یا بکشید
 media in	ورود رسانه
 move the cursor	مکان‌نما را جابه‌جا کن
 mute / solo a column	بی‌صدا / تکی‌کردن یک ستون

@@ -74,6 +74,17 @@ extern "C" {
 
 namespace deckboy::libav {
 
+// WHICH SCALER, for a picture that may not need one. The fast one is not
+// exact at its own size: it steps across a line a hair short of one pixel at a
+// time and is half a pixel off by the end of 1920. A clip that only changes
+// its format here (ProRes, 10-bit, 4:2:2, 4:4:4) lost the finest detail in the
+// middle and the right of the picture. The plain one copies a line of the same
+// width as it is, for the same time (MEASURED, 1080p 4:2:2 10-bit to NV12:
+// 2.7 ms and 2.8). A picture that does change size keeps the fast one.
+int scalerFlags(int srcW, int dstW) {
+  return srcW == dstW ? SWS_BILINEAR : SWS_FAST_BILINEAR;
+}
+
 // SPARE BYTES PAST A SCALER'S DESTINATION. sws_scale writes in whole SIMD
 // blocks: converting a 200x120 JPEG to RGBA it wrote 32 bytes past the last
 // row (measured 2026-11-25). Every buffer it writes into keeps this much
@@ -1092,7 +1103,7 @@ struct VideoPipeline::Impl {
     if (turned) *turned = straight;
     if (!straight) {
       hdrSwsCtx = sws_getCachedContext(hdrSwsCtx, src->width, src->height, srcFormat,
-                                       dstW, dstH, AV_PIX_FMT_YUV444P16LE, SWS_FAST_BILINEAR,
+                                       dstW, dstH, AV_PIX_FMT_YUV444P16LE, scalerFlags(src->width, dstW),
                                        nullptr, nullptr, nullptr);
       if (!hdrSwsCtx) return false;
       hdrPlanes.reserve(plane * 3 + kScalerSlack);   // see kScalerSlack
@@ -1162,7 +1173,7 @@ struct VideoPipeline::Impl {
     turnScratch.reserve(static_cast<std::size_t>(sw) * sh * 4 + kScalerSlack);   // see kScalerSlack
     turnScratch.resize(static_cast<std::size_t>(sw) * sh * 4);
     swsCtx = sws_getCachedContext(swsCtx, src->width, src->height, srcFormat, sw, sh, AV_PIX_FMT_RGBA,
-                                  SWS_FAST_BILINEAR, nullptr, nullptr, nullptr);
+                                  scalerFlags(src->width, sw), nullptr, nullptr, nullptr);
     if (!swsCtx) return false;
     const int matrix = frame->colorspace == AVCOL_SPC_UNSPECIFIED
       ? (frame->height <= 576 ? SWS_CS_ITU601 : SWS_CS_ITU709) : frame->colorspace;
@@ -1513,7 +1524,7 @@ struct VideoPipeline::Impl {
                                     : srcFormat == AV_PIX_FMT_YUVJ422P ? AV_PIX_FMT_YUV422P
                                     : srcFormat == AV_PIX_FMT_YUVJ444P ? AV_PIX_FMT_YUV444P : srcFormat;
     swsCtx = sws_getCachedContext(swsCtx, src->width, src->height, plainFormat,
-                                  dstW, dstH, dstFormat, SWS_FAST_BILINEAR,
+                                  dstW, dstH, dstFormat, scalerFlags(src->width, dstW),
                                   nullptr, nullptr, nullptr);
     if (!swsCtx) {
       return false;

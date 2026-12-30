@@ -2393,7 +2393,8 @@ clear the cell	ⵙⴼⴹ ⵜⴰⵅⵅⴰⵎⵜ
 companion ping	ping ⵏ Companion
 fire this row	ⵙⵏⴽⵔ ⴰⵣⵔⵉⴳ ⴰ
 insert a row	ⵙⴽⵛⵎ ⴰⵣⵔⵉⴳ
-live lane  |  I/O set trim  |  click or drag to seek	ⴰⴱⵔⵉⴷ ⵓⵙⵔⵉⴷ  |  I/O ⵉⵙⴱⴷⴷ ⴰⴱⵜⵜⵓ  |  ⵙⵏⴹⵕ ⵏⵖ ⵣⵓⵖⵔ ⴰⴷ ⵜⵔⵣⵓⴷ
+live lane  |  {1} / {2} set trim  |  click or drag to seek	ⴰⴱⵔⵉⴷ ⵓⵙⵔⵉⴷ  |  {1} / {2} ⵉⵙⴱⴷⴷ ⴰⴱⵜⵜⵓ  |  ⵙⵏⴹⵕ ⵏⵖ ⵣⵓⵖⵔ ⴰⴷ ⵜⵔⵣⵓⴷ
+live lane  |  click or drag to seek	ⴰⴱⵔⵉⴷ ⵓⵙⵔⵉⴷ  |  ⵙⵏⴹⵕ ⵏⵖ ⵣⵓⵖⵔ ⴰⴷ ⵜⵔⵣⵓⴷ
 media in	ⵉⵎⵉⴷⵢⴰⵜⵏ ⵖⵔ ⵓⴳⵏⵙ
 move the cursor	ⵙⵎⵓⵜⵜⵉ ⵜⵉⵙⵏⵜⵍ
 mute / solo a column	ⵙⵙⵓⵙⵎ / solo ⵏ ⵜⴳⵊⴷⵉⵜ

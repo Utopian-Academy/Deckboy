@@ -2379,7 +2379,8 @@ clear the cell	svuota la cella
 companion ping	ping di Companion
 fire this row	lancia questa riga
 insert a row	inserisci una riga
-live lane  |  I/O set trim  |  click or drag to seek	corsia live  |  I/O imposta il trim  |  clic o trascina per cercare
+live lane  |  {1} / {2} set trim  |  click or drag to seek	corsia live  |  {1} / {2} imposta il trim  |  clic o trascina per cercare
+live lane  |  click or drag to seek	corsia live  |  clic o trascina per cercare
 media in	aggiungi media
 move the cursor	muovi il cursore
 mute / solo a column	muto / solo di una colonna

@@ -2368,7 +2368,8 @@ clear the cell	καθάρισε το κελί
 companion ping	ping από το Companion
 fire this row	ενεργοποίηση γραμμής
 insert a row	εισαγωγή γραμμής
-live lane  |  I/O set trim  |  click or drag to seek	ζωντανή λωρίδα  |  I/O ορίζει το trim  |  κλικ ή σύρσιμο για αναζήτηση
+live lane  |  {1} / {2} set trim  |  click or drag to seek	ζωντανή λωρίδα  |  {1} / {2} ορίζει το trim  |  κλικ ή σύρσιμο για αναζήτηση
+live lane  |  click or drag to seek	ζωντανή λωρίδα  |  κλικ ή σύρσιμο για αναζήτηση
 media in	εισαγωγή μέσων
 move the cursor	μετακίνηση δρομέα
 mute / solo a column	σίγαση / σόλο στήλης

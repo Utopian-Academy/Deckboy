@@ -136,6 +136,7 @@
   // card, as wide as reads well and as tall as the longest column needs.
   void renderRoutingMap(int width, int height) {
     if (!routingMapOpen_ || width <= 0 || height <= 0) return;
+    coverHoverTips();
     SDL_Color scrim = pal.shellShadow;
     scrim.a = 215;
     Primitives::fillRect(controlRenderer_, SDL_Rect {0, 0, width, height}, scrim);

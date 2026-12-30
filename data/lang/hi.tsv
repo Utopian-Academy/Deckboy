@@ -2370,7 +2370,8 @@ clear the cell	सेल साफ़ करें
 companion ping	Companion पिंग
 fire this row	यह पंक्ति चलाएँ
 insert a row	पंक्ति डालें
-live lane  |  I/O set trim  |  click or drag to seek	लाइव लेन  |  I/O ट्रिम सेट करें  |  खोजने के लिए क्लिक करें या खींचें
+live lane  |  {1} / {2} set trim  |  click or drag to seek	लाइव लेन  |  {1} / {2} ट्रिम सेट करें  |  खोजने के लिए क्लिक करें या खींचें
+live lane  |  click or drag to seek	लाइव लेन  |  खोजने के लिए क्लिक करें या खींचें
 media in	मीडिया अंदर
 move the cursor	कर्सर हिलाएँ
 mute / solo a column	कॉलम म्यूट / सोलो

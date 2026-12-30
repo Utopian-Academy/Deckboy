@@ -2568,6 +2568,16 @@
                      QuickAction::ToggleLoop, false, false, "Auto-advance duration — 0 = hold until taken");
         playbackY += kRowStep;
 
+        // Pixel art is mostly stills, and this row was on video only.
+        if (selectedCue->kind != CueKind::Composite) {
+          drawQuickRow(playbackY, "scaling", QuickAction::ToggleHardPixels,
+                       selectedCue->hardPixels ? "hard pixels" : "smooth",
+                       QuickAction::ToggleHardPixels, QuickAction::ToggleHardPixels, true, selectedCue->hardPixels,
+                       "Smooth for video and photos. Hard pixels keeps every pixel square when the picture is "
+                       "drawn bigger or smaller: for pixel art");
+          playbackY += kRowStep;
+        }
+
         bool hasCueTrans = selectedCue->cueTransitionSeconds >= 0.0;
         std::string tranVal = hasCueTrans ? formatSeconds(selectedCue->cueTransitionSeconds) : "deck";
         drawQuickRow(playbackY, "transition", QuickAction::TransDec, tranVal, QuickAction::TransInc,

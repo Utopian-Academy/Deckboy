@@ -476,6 +476,7 @@
     if (!depPrompt_.active) {
       return;
     }
+    coverHoverTips();
     int width = 0, height = 0;
     SDL_GetWindowSize(controlWindow_, &width, &height);
 
@@ -1649,6 +1650,7 @@
     dashModalRect_ = SDL_Rect {};
     dashCloseRect_ = SDL_Rect {};
     if (!dashboardOverlayOpen_) return;
+    coverHoverTips();
     int ww = 0, wh = 0;
     SDL_GetWindowSize(controlWindow_, &ww, &wh);
     const double t = static_cast<double>(animationNow_) / 1000.0;
@@ -1935,6 +1937,7 @@
 
   void renderShortcutsOverlay() {
     if (!shortcutsOverlayOpen_) return;
+    coverHoverTips();
     int ww = 0, wh = 0;
     SDL_GetWindowSize(controlWindow_, &ww, &wh);
     SDL_SetRenderDrawBlendMode(controlRenderer_, SDL_BLENDMODE_BLEND);

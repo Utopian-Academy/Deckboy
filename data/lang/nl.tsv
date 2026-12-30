@@ -2382,7 +2382,8 @@ clear the cell	cel wissen
 companion ping	Companion-ping
 fire this row	deze rij afvuren
 insert a row	rij invoegen
-live lane  |  I/O set trim  |  click or drag to seek	live-baan  |  I/O zet trim  |  klik of sleep om te zoeken
+live lane  |  {1} / {2} set trim  |  click or drag to seek	live-baan  |  {1} / {2} zet trim  |  klik of sleep om te zoeken
+live lane  |  click or drag to seek	live-baan  |  klik of sleep om te zoeken
 media in	media erin
 move the cursor	cursor verplaatsen
 mute / solo a column	kolom dempen / solo

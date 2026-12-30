@@ -2369,7 +2369,8 @@ clear the cell	xaneyê paqij bike
 companion ping	pinga Companion
 fire this row	vê rêzê pêxe
 insert a row	rêzekê têxe
-live lane  |  I/O set trim  |  click or drag to seek	xeta zindî  |  I/O birrînê datîne  |  ji bo lêgerînê bitikîne an bikişîne
+live lane  |  {1} / {2} set trim  |  click or drag to seek	xeta zindî  |  {1} / {2} birrînê datîne  |  ji bo lêgerînê bitikîne an bikişîne
+live lane  |  click or drag to seek	xeta zindî  |  ji bo lêgerînê bitikîne an bikişîne
 media in	medya hundir
 move the cursor	nîşanderê bilivîne
 mute / solo a column	stûnekê bêdeng / solo bike

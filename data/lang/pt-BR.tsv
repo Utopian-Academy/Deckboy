@@ -2372,7 +2372,8 @@ clear the cell	limpar a célula
 companion ping	ping do Companion
 fire this row	disparar esta linha
 insert a row	inserir uma linha
-live lane  |  I/O set trim  |  click or drag to seek	trilha ao vivo  |  I/O define o corte  |  clique ou arraste para buscar
+live lane  |  {1} / {2} set trim  |  click or drag to seek	trilha ao vivo  |  {1} / {2} define o corte  |  clique ou arraste para buscar
+live lane  |  click or drag to seek	trilha ao vivo  |  clique ou arraste para buscar
 media in	trazer mídia
 move the cursor	mover o cursor
 mute / solo a column	mudo / solo de uma coluna

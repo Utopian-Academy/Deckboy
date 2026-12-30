@@ -2393,7 +2393,8 @@ clear the cell	sula iseli
 companion ping	i-ping ye-Companion
 fire this row	qalisa lo mugqa
 insert a row	faka umugqa
-live lane  |  I/O set trim  |  click or drag to seek	umzila obukhoma  |  I/O isetha ukusika  |  chofoza noma hudula ukuze useshe
+live lane  |  {1} / {2} set trim  |  click or drag to seek	umzila obukhoma  |  {1} / {2} isetha ukusika  |  chofoza noma hudula ukuze useshe
+live lane  |  click or drag to seek	umzila obukhoma  |  chofoza noma hudula ukuze useshe
 media in	imidiya ingene
 move the cursor	hambisa ikhesa
 mute / solo a column	thulisa / solo ikholomu

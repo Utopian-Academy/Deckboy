@@ -9,7 +9,11 @@ On a hidden 1920x1080 output (DECKBOY_HIDE_WINDOWS), each on one paused frame:
   1. a 640x360 clip: SMOOTH must not be blocky, HARD must be (3x3 blocks);
   2. a 320x180 still (pixel art): the same, 6x6 blocks;
   3. a 1920x1080 clip at its own size: SMOOTH and HARD must be the same
-     picture -- native size is never softened.
+     picture -- native size is never softened;
+  4. one-pixel stripes at 1920x1080 in the formats a card can't take as they
+     are (4:4:4, ProRes 4:2:2, 10-bit 4:2:0): black and white from the left edge to
+     the right. The converter's fast mode slid half a pixel along each line and
+     turned the middle grey.
 Blockiness = the mean jump between neighbours across a block edge over the
 mean jump inside a block: about 1 when smooth, very large when blocky.
 
@@ -155,6 +159,22 @@ def main():
     diff = float(np.abs(s - h).mean())
     print("      1920x1080 at its own size: smooth and hard differ by %.3f levels on average" % diff)
     check(diff < 0.5, "a clip at its own size is the same picture smooth or hard (never softened)", diff)
+
+    stripes = "nullsrc=size=1920x1080:rate=30:duration=4,format=gray,geq=lum='255*mod(X,2)'"
+    for label, fmt, codec in (("stripes444", "yuv444p", ["-c:v", "libx264", "-qp", "0", "-preset", "ultrafast"]),
+                              ("stripes422", "yuv422p10le", ["-c:v", "prores_ks", "-profile:v", "3", "-q:v", "1"]),
+                              ("stripes10", "yuv420p10le", ["-c:v", "ffv1"])):
+        clip = os.path.join(root, label + (".mov" if "prores_ks" in codec else ".mkv"))
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", stripes, "-vf",
+                        "scale=out_color_matrix=bt709:out_range=tv,format=" + fmt] + codec +
+                       ["-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
+                        "-color_range", "tv", clip], check=True)
+        s, _ = run_case(exe, args.port, root, keep, clip, label, 3)
+        # The jump between neighbours, a quarter of the width at a time.
+        jumps = np.abs(np.diff(s[400:680], axis=1))[:, :1916].reshape(280, 4, 479).mean(axis=(0, 2))
+        print("      %s: black to white, left to right: %s" % (label, " ".join("%.0f" % j for j in jumps)))
+        check(jumps.min() > 230, "%s at its own size keeps one-pixel detail across the whole width" % fmt,
+              ["%.0f" % j for j in jumps])
 
     shutil.rmtree(root, ignore_errors=True)
     print("%s: %d failure(s)" % ("PASS" if failures == 0 else "FAIL", failures))

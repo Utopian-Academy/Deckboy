@@ -2374,7 +2374,8 @@ clear the cell	ryd cellen
 companion ping	Companion-ping
 fire this row	affyr denne række
 insert a row	indsæt en række
-live lane  |  I/O set trim  |  click or drag to seek	livebane  |  I/O sætter trim  |  klik eller træk for at søge
+live lane  |  {1} / {2} set trim  |  click or drag to seek	livebane  |  {1} / {2} sætter trim  |  klik eller træk for at søge
+live lane  |  click or drag to seek	livebane  |  klik eller træk for at søge
 media in	medier ind
 move the cursor	flyt markøren
 mute / solo a column	mute / solo en kolonne

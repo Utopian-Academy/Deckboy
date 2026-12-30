@@ -2417,7 +2417,8 @@ clear the cell	kara klusi
 companion ping	Companion lumi
 fire this row	rana bati
 insert a row	rana novi
-live lane  |  I/O set trim  |  click or drag to seek	lumrana  |  I/O ranhal  |  bati au tiri, tokpiki
+live lane  |  {1} / {2} set trim  |  click or drag to seek	lumrana  |  {1} / {2} ranhal  |  bati au tiri, tokpiki
+live lane  |  click or drag to seek	lumrana  |  bati au tiri, tokpiki
 media in	vekaku halpora
 move the cursor	dora tiriset
 mute / solo a column	vasoni / una kan

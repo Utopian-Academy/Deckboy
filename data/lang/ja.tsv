@@ -2371,7 +2371,8 @@ clear the cell	セルを消去
 companion ping	Companionからのping
 fire this row	この行を実行
 insert a row	行を挿入
-live lane  |  I/O set trim  |  click or drag to seek	ライブレーン  |  I/O でトリム設定  |  クリックかドラッグでシーク
+live lane  |  {1} / {2} set trim  |  click or drag to seek	ライブレーン  |  {1} / {2} でトリム設定  |  クリックかドラッグでシーク
+live lane  |  click or drag to seek	ライブレーン  |  クリックかドラッグでシーク
 media in	メディア投入
 move the cursor	カーソル移動
 mute / solo a column	列をミュート / ソロ

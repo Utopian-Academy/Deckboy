@@ -607,6 +607,11 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_alpha_clip.py --exe ./build/Deckboy
 
+      - name: Smooth or hard pixels, and none lost at a clip's own size
+        if: matrix.features == 'all'
+        timeout-minutes: 10
+        run: xvfb-run -a python3 tools/check_video_scaling.py --exe ./build/Deckboy
+
       - name: Sequences on a dashboard tile
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_sequences.py --exe ./build/Deckboy

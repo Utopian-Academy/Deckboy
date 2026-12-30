@@ -2370,7 +2370,8 @@ clear the cell	xóa ô
 companion ping	ping từ Companion
 fire this row	kích hoạt hàng này
 insert a row	chèn một hàng
-live lane  |  I/O set trim  |  click or drag to seek	làn trực tiếp  |  I/O đặt trim  |  nhấp hoặc kéo để tua
+live lane  |  {1} / {2} set trim  |  click or drag to seek	làn trực tiếp  |  {1} / {2} đặt trim  |  nhấp hoặc kéo để tua
+live lane  |  click or drag to seek	làn trực tiếp  |  nhấp hoặc kéo để tua
 media in	thêm phương tiện
 move the cursor	di chuyển con trỏ
 mute / solo a column	tắt tiếng / solo một cột

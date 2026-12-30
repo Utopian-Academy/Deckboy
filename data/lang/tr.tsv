@@ -2371,7 +2371,8 @@ clear the cell	hücreyi temizle
 companion ping	Companion pingi
 fire this row	bu satırı ateşle
 insert a row	satır ekle
-live lane  |  I/O set trim  |  click or drag to seek	canlı şerit  |  I/O kırpmayı ayarlar  |  aramak için tıklayın veya sürükleyin
+live lane  |  {1} / {2} set trim  |  click or drag to seek	canlı şerit  |  {1} / {2} kırpmayı ayarlar  |  aramak için tıklayın veya sürükleyin
+live lane  |  click or drag to seek	canlı şerit  |  aramak için tıklayın veya sürükleyin
 media in	medya içeri
 move the cursor	imleci taşı
 mute / solo a column	sütunu sustur / solo

@@ -975,6 +975,7 @@
 
   void renderRenderDialog() {
     if (!renderDlg_.open) return;
+    coverHoverTips();
     int width = 0, height = 0;
     SDL_GetWindowSize(controlWindow_, &width, &height);
     SDL_SetRenderDrawBlendMode(controlRenderer_, SDL_BLENDMODE_BLEND);

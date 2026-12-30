@@ -2393,7 +2393,8 @@ clear the cell	limpia e cel
 companion ping	ping di Companion
 fire this row	dispara e rij aki
 insert a row	pone un rij
-live lane  |  I/O set trim  |  click or drag to seek	carril na bibo  |  I/O ta pone e corte  |  klek of hala pa busca
+live lane  |  {1} / {2} set trim  |  click or drag to seek	carril na bibo  |  {1} / {2} ta pone e corte  |  klek of hala pa busca
+live lane  |  click or drag to seek	carril na bibo  |  klek of hala pa busca
 media in	media aden
 move the cursor	move e cursor
 mute / solo a column	silencia / solo un colom

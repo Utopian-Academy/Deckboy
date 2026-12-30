@@ -2380,7 +2380,8 @@ clear the cell	tyhjennä solu
 companion ping	Companion-ping
 fire this row	laukaise tämä rivi
 insert a row	lisää rivi
-live lane  |  I/O set trim  |  click or drag to seek	livekaista  |  I/O asettaa trimmin  |  napsauta tai vedä hakeaksesi
+live lane  |  {1} / {2} set trim  |  click or drag to seek	livekaista  |  {1} / {2} asettaa trimmin  |  napsauta tai vedä hakeaksesi
+live lane  |  click or drag to seek	livekaista  |  napsauta tai vedä hakeaksesi
 media in	media sisään
 move the cursor	siirrä kohdistinta
 mute / solo a column	mykistä / soolo sarake

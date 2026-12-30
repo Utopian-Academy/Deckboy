@@ -2371,7 +2371,8 @@ clear the cell	خانەکە پاک بکەوە
 companion ping	پینگی Companion
 fire this row	ئەم ڕیزە کارپێبکە
 insert a row	ڕیزێک زیاد بکە
-live lane  |  I/O set trim  |  click or drag to seek	هێڵی ڕاستەوخۆ  |  I/O بڕین دادەنێت  |  کرتە بکە یان ڕابکێشە بۆ گەڕان
+live lane  |  {1} / {2} set trim  |  click or drag to seek	هێڵی ڕاستەوخۆ  |  {1} / {2} بڕین دادەنێت  |  کرتە بکە یان ڕابکێشە بۆ گەڕان
+live lane  |  click or drag to seek	هێڵی ڕاستەوخۆ  |  کرتە بکە یان ڕابکێشە بۆ گەڕان
 media in	هێنانی میدیا
 move the cursor	نیشاندەر بجووڵێنە
 mute / solo a column	بێدەنگ / تاکی ستوونێک

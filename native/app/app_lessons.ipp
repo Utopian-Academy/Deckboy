@@ -808,6 +808,7 @@
 
   void renderLessonsList(int width, int height) {
     if (!lessonsListOpen_) return;
+    coverHoverTips();
     const auto& defs = lessonDefs();
     const LessonsProgress progress = readLessonsProgress();
     SDL_SetRenderDrawBlendMode(controlRenderer_, SDL_BLENDMODE_BLEND);

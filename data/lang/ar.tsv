@@ -2382,7 +2382,8 @@ clear the cell	امسح الخلية
 companion ping	نداء من Companion
 fire this row	أطلق هذا الصف
 insert a row	أدرج صفًا
-live lane  |  I/O set trim  |  click or drag to seek	المسار الحي  |  I/O يضبط القص  |  انقر أو اسحب للتنقل
+live lane  |  {1} / {2} set trim  |  click or drag to seek	المسار الحي  |  {1} / {2} يضبط القص  |  انقر أو اسحب للتنقل
+live lane  |  click or drag to seek	المسار الحي  |  انقر أو اسحب للتنقل
 media in	إدخال الوسائط
 move the cursor	حرّك المؤشر
 mute / solo a column	كتم / عزل عمود

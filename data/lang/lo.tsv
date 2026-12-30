@@ -2373,7 +2373,8 @@ clear the cell	ລ້າງຊ່ອງ
 companion ping	ping ຈາກ Companion
 fire this row	ເລີ່ມແຖວນີ້
 insert a row	ແຊກແຖວ
-live lane  |  I/O set trim  |  click or drag to seek	ເລນສົດ  |  I/O ຕັ້ງການຕັດ  |  ຄລິກ ຫຼື ລາກເພື່ອຂ້າມໄປ
+live lane  |  {1} / {2} set trim  |  click or drag to seek	ເລນສົດ  |  {1} / {2} ຕັ້ງການຕັດ  |  ຄລິກ ຫຼື ລາກເພື່ອຂ້າມໄປ
+live lane  |  click or drag to seek	ເລນສົດ  |  ຄລິກ ຫຼື ລາກເພື່ອຂ້າມໄປ
 media in	ສື່ເຂົ້າ
 move the cursor	ຍ້າຍເຄີເຊີ
 mute / solo a column	ປິດສຽງ / ໂຊໂລ ຖັນ

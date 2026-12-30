@@ -2376,7 +2376,8 @@ clear the cell	sfeḍ taxxamt
 companion ping	ping n Companion
 fire this row	senker izirig-a
 insert a row	sekcem izirig
-live lane  |  I/O set trim  |  click or drag to seek	abrid usrid  |  I/O yesbadu tigzemt  |  sit neɣ zuɣer akken ad tnadiḍ
+live lane  |  {1} / {2} set trim  |  click or drag to seek	abrid usrid  |  {1} / {2} yesbadu tigzemt  |  sit neɣ zuɣer akken ad tnadiḍ
+live lane  |  click or drag to seek	abrid usrid  |  sit neɣ zuɣer akken ad tnadiḍ
 media in	imidyaten s daxel
 move the cursor	smutti taḥnaccaṭ
 mute / solo a column	ssusem / solo n tgejdit

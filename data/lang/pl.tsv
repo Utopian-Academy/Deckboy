@@ -2376,7 +2376,8 @@ clear the cell	wyczyść komórkę
 companion ping	ping Companion
 fire this row	odpal ten wiersz
 insert a row	wstaw wiersz
-live lane  |  I/O set trim  |  click or drag to seek	ścieżka na żywo  |  I/O ustawia przycięcie  |  kliknij lub przeciągnij, by przewinąć
+live lane  |  {1} / {2} set trim  |  click or drag to seek	ścieżka na żywo  |  {1} / {2} ustawia przycięcie  |  kliknij lub przeciągnij, by przewinąć
+live lane  |  click or drag to seek	ścieżka na żywo  |  kliknij lub przeciągnij, by przewinąć
 media in	wrzuć media
 move the cursor	przesuń kursor
 mute / solo a column	wycisz / solo kolumny

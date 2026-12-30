@@ -2319,7 +2319,8 @@ clear the cell	holoi i ke keʻena
 companion ping	ping Companion
 fire this row	hoʻomaka i kēia lālani
 insert a row	hoʻokomo i lālani
-live lane  |  I/O set trim  |  click or drag to seek	ala ola  |  I/O hoʻonoho i ka ʻoki  |  kaomi a kauō paha e ʻimi
+live lane  |  {1} / {2} set trim  |  click or drag to seek	ala ola  |  {1} / {2} hoʻonoho i ka ʻoki  |  kaomi a kauō paha e ʻimi
+live lane  |  click or drag to seek	ala ola  |  kaomi a kauō paha e ʻimi
 media in	media i loko
 move the cursor	hoʻoneʻe i ka pehu
 mute / solo a column	hoʻomumule / solo i kekahi kolamu

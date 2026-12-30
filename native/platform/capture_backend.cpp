@@ -459,7 +459,7 @@ class WindowsDshowCameraBackend final : public SourceCaptureBackend {
       "-loglevel", "error",
       "-f", "dshow",
       "-i", "video=" + device,
-      "-vf", "scale=" + std::to_string(request.width) + ":" + std::to_string(request.height) + ":flags=fast_bilinear",
+      "-vf", "scale=" + std::to_string(request.width) + ":" + std::to_string(request.height) + ":flags=bilinear",
       "-f", "rawvideo",
       "-pix_fmt", "rgba",
       "pipe:1"

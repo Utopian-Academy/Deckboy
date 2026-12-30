@@ -4244,11 +4244,16 @@
         drawTCtrl("RESET", uiScaled(56), QuickAction::TrimReset, "Clear in/out trim points");
       }
       SDL_Rect noteRect {btnX + 8, btnY, std::max(0, innerW - (btnX - x) - 8), kTBtnH};
-      std::string note = timelineCue == activeCue
-        ? "live lane  |  I/O set trim  |  click or drag to seek"
-        : "selected cue lane  |  TAKE to make it live";
+      // The keys as they are set now (Settings > Keys), not as somebody
+      // remembered them: this said "I/O set trim" long after I had become
+      // Import and the two trims had moved to Ctrl.
+      const std::string inKey = shortcutKeyOf("set_in"), outKey = shortcutKeyOf("set_out");
+      std::string note = timelineCue != activeCue
+        ? shownText("selected cue lane  |  TAKE to make it live")
+        : inKey.empty() || outKey.empty()
+        ? shownText("live lane  |  click or drag to seek")
+        : deckboy::core::i18n::format("live lane  |  {1} / {2} set trim  |  click or drag to seek", {inKey, outKey});
       // Whole parts or none: "live lan..." told nobody anything.
-      note = shownText(note);
       while (measuredWidthIn(fontSmall_, note) > safeTextRect(noteRect).w) {
         const std::size_t bar = note.rfind("  |  ");
         note.resize(bar == std::string::npos ? 0 : bar);
