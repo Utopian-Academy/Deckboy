@@ -4298,8 +4298,8 @@
           const auto phase = projectionCalibration_.phase();
           const bool active = projectionCalibration_.active();
           const int previewH = uiScaled(100);
-          const int height = sectionH({sRowH,previewH,sRowH,sRowH,sRowH,sRowH,sRowH,sRowH,sRowH,sRowH});
-          const SDL_Rect section{cx,sy,subContentW,height};
+          const int projectionSectionHeight = sectionH({sRowH,previewH,sRowH,sRowH,sRowH,sRowH,sRowH,sRowH,sRowH,sRowH});
+          const SDL_Rect section{cx,sy,subContentW,projectionSectionHeight};
           const SDL_Rect body=drawSectionFrame(section,"Projection calibration (simulator)");
           VerticalLayout layout(body,kRowGap);
           drawCenteredTextSafe(controlRenderer_,fontSmall_,layout.takeFixed(sRowH),
@@ -4340,7 +4340,7 @@
             drawActionBtn(p3,"Cancel calibration",kSettingsActionProjectionCalibrationCancel);
           }
           drawCenteredTextSafe(controlRenderer_,fontSmall_,p4,"Simulator only: not metric depth",pal.light);
-          sy+=height+kSectionGap;
+          sy+=projectionSectionHeight+kSectionGap;
         }
 #endif
 
