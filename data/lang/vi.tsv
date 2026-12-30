@@ -6690,3 +6690,6 @@ plays at {1}x here	chạy {1}x ở đây
 Made smaller, so this computer plays it smoothly.	Đã thu nhỏ để máy này phát mượt.
 Still slow here: pick a smaller size.	Ở đây vẫn chậm: chọn kích thước nhỏ hơn.
 SIDE BY SIDE	CẠNH NHAU
+line width	độ rộng đường
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Raster ảo có độ lệch ngang và dọc độc lập, xoắn, quét, phát sáng và hai màu. Đặt tốc độ về 0 để giữ trường đứng yên.
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Các đường raster phát sáng được chiếu lên trường độ cao tạo theo thủ tục. Điều chỉnh độ sâu, mật độ quét, độ rộng đường, chuyển động và bảng màu.

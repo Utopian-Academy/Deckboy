@@ -6724,3 +6724,6 @@ plays at {1}x here	اینجا {1}x پخش می‌شود
 Made smaller, so this computer plays it smoothly.	کوچک‌تر شد تا این رایانه روان پخشش کند.
 Still slow here: pick a smaller size.	هنوز اینجا کند است: اندازهٔ کوچک‌تری برگزینید.
 SIDE BY SIDE	کنار هم
+line width	عرض خط
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	یک رستر مجازی با انحراف افقی و عمودی مستقل، پیچش، پویش، درخشش و دو رنگ. برای ثابت نگه داشتن میدان، سرعت را روی صفر بگذارید.
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	خطوط روشن رستر که روی یک میدان ارتفاع رویه‌ای نمایش داده می‌شوند. عمق، تراکم پویش، عرض خط، حرکت و پالت رنگ را تنظیم کنید.

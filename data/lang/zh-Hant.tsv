@@ -6705,3 +6705,6 @@ plays at {1}x here	在這裡播放為 {1}x
 Made smaller, so this computer plays it smoothly.	已縮小，使這台電腦能流暢播放。
 Still slow here: pick a smaller size.	在這裡仍然偏慢：請選較小的尺寸。
 SIDE BY SIDE	並排
+line width	線條寬度
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	具有獨立水平和垂直偏轉、扭曲、掃描、發光及兩種顏色的虛擬光柵。將速度設為零即可固定場。
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	將發光的光柵線投影到程序生成的高度場上。調整深度、掃描密度、線條寬度、運動和調色盤。

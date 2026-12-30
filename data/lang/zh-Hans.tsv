@@ -6705,3 +6705,6 @@ plays at {1}x here	在这里播放为 {1}x
 Made smaller, so this computer plays it smoothly.	已缩小，使这台电脑能流畅播放。
 Still slow here: pick a smaller size.	在这里仍然偏慢：请选更小的尺寸。
 SIDE BY SIDE	并排
+line width	线条宽度
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	具有独立水平和垂直偏转、扭曲、扫描、发光及两种颜色的虚拟光栅。将速度设为零即可固定场。
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	将发光的光栅线投影到程序生成的高度场上。调节深度、扫描密度、线条宽度、运动和调色板。

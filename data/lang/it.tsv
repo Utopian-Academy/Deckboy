@@ -6660,3 +6660,6 @@ plays at {1}x here	va a {1}x qui
 Made smaller, so this computer plays it smoothly.	Rimpicciolito, così questo computer lo riproduce fluido.
 Still slow here: pick a smaller size.	Ancora lento qui: scegli una dimensione più piccola.
 SIDE BY SIDE	AFFIANCATI
+line width	larghezza linea
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Un raster virtuale con deflessione orizzontale e verticale indipendenti, torsione, scansione, bagliore e due colori. Imposta la velocità a zero per bloccare il campo.
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Linee raster luminose proiettate su un campo di altezze procedurale. Regola profondità, densità di scansione, larghezza linea, movimento e tavolozza.

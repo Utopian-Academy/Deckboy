@@ -6713,3 +6713,6 @@ plays at {1}x here	यहाँ {1}x पर चलती है
 Made smaller, so this computer plays it smoothly.	छोटा किया गया, ताकि यह कंप्यूटर इसे सहज चलाए।
 Still slow here: pick a smaller size.	यहाँ अब भी धीमी: छोटा आकार चुनें।
 SIDE BY SIDE	साथ-साथ
+line width	रेखा चौड़ाई
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	एक आभासी रास्टर जिसमें स्वतंत्र क्षैतिज और ऊर्ध्वाधर विक्षेपण, घुमाव, स्कैनिंग, चमक और दो रंग हैं। क्षेत्र को स्थिर रखने के लिए गति शून्य पर सेट करें।
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	प्रक्रियात्मक रूप से बनाए गए ऊँचाई क्षेत्र पर प्रक्षेपित चमकदार रास्टर रेखाएँ। गहराई, स्कैन घनत्व, रेखा चौड़ाई, गति और रंगपट्टिका समायोजित करें।

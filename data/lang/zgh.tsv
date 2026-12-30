@@ -6643,3 +6643,6 @@ plays at {1}x here	ⴰⵔ ⵉⵍⴳⴳⵡⵉ ⵙ {1}x ⴷⴰ
 Made smaller, so this computer plays it smoothly.	ⵉⵜⵜⵓⵙⵎⵥⵉ, ⴰⴼⴰⴷ ⴰⴷ ⵜ ⵉⵙⵡⵓⵔⵉ ⵓⵎⵙⵙⵓⴷⵙ ⴰⴷ ⵎⵣⵢⴰⵏ.
 Still slow here: pick a smaller size.	ⵙⵓⵍ ⵉⵥⵥⴰⵢ ⴷⴰ: ⵙⵜⵉ ⵜⵉⴷⴷⵉ ⵉⵎⵥⵥⵉⵏ.
 SIDE BY SIDE	ⵜⴰⵙⴳⴰ ⵙ ⵜⵙⴳⴰ
+line width	ⵜⴰⵍⴱⴰⴹⵜ ⵏ ⵉⵣⵉⵔⵉ
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	ⴰⵔⴰⵙⵜⵔ ⵓⵏⵍⵉⵏ ⵙ ⵓⵙⵎⵓⵜⵜⵉ ⴰⴳⵍⴰⵡⴰⵏ ⴷ ⵓⴱⴷⵉⴷ, ⴽⵔⴰⵢⴳⴰⵜⵜ ⵢⴰⵏ ⵉⵎⴰⵏ ⵏⵏⵙ, ⴰⵙⵏⵏⴹ, ⴰⵙⵉⴹⵏ, ⵜⴰⴼⴰⵡⵜ ⴷ ⵙⵉⵏ ⵉⵏⵉⵜⵏ. ⵙⴱⴷⴷ ⴰⵣⵣⴰⵍ ⵖⵔ 0 ⵃⵎⴰ ⴰⴷ ⵜⵟⵟⴼⵜ ⴰⵏⵏⴰⵔ.
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	ⵉⵣⵉⵔⵉⴳⵏ ⵏ ⵓⵔⴰⵙⵜⵔ ⵏ ⵜⴰⴼⴰⵡⵜ ⵉⵜⵜⵓⵙⴽⵔⵏ ⴼ ⵓⵏⵏⴰⵔ ⵏ ⵜⵖⵣⵉ ⵉⵜⵜⵓⵙⴽⵔⵏ ⵙ ⵜⴽⴰⵍⴰ. ⵙⴳⴳⴷ ⵜⴰⵣⵔⴰⵔⵜ, ⵜⴰⵥⴰⵢⵜ ⵏ ⵓⵙⵉⴹⵏ, ⵜⴰⵍⴱⴰⴹⵜ ⵏ ⵉⵣⵉⵔⵉ, ⴰⵎⵓⵙⵙⵓ ⴷ ⵜⴰⵏⴰⵢⵜ.

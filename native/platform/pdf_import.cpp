@@ -357,10 +357,16 @@ bool convertWithLibreOffice(const fs::path& soffice, const fs::path& source,
     "-env:UserInstallation=file:///" + profile.generic_string();
   std::string output;
   bool timedOut = false;
-  const bool ran = runQuietly({
-    soffice.string(), profileUrl, "--headless", "--norestore",
-    "--convert-to", "pdf:impress_pdf_Export",
-    "--outdir", outputDir.string(), source.string()}, output, kConvertTimeoutMs, &timedOut);
+  std::vector<std::string> args{
+    soffice.string(), profileUrl, "--headless", "--norestore"};
+  // A corrupt .key can otherwise be autodetected as plain Writer text and
+  // exported as a successful but unrelated PDF. Require the Keynote reader.
+  if (lowerExtension(source) == ".key") {
+    args.emplace_back("--infilter=Apple Keynote");
+  }
+  args.insert(args.end(), {"--convert-to", "pdf:impress_pdf_Export",
+                           "--outdir", outputDir.string(), source.string()});
+  const bool ran = runQuietly(args, output, kConvertTimeoutMs, &timedOut);
   if (cancelRequested()) {
     error = "cancelled";
     return false;

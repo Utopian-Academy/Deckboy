@@ -6636,3 +6636,6 @@ plays at {1}x here	kører {1}x her
 Made smaller, so this computer plays it smoothly.	Gjort mindre, så denne computer afspiller det jævnt.
 Still slow here: pick a smaller size.	Stadig langsomt her: vælg en mindre størrelse.
 SIDE BY SIDE	SIDE OM SIDE
+line width	linjebredde
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Et virtuelt raster med uafhængig vandret og lodret afbøjning, vridning, scanning, glød og to farver. Sæt hastigheden til nul for at fastholde feltet.
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Belyste rasterlinjer projiceret over et proceduralt højdefelt. Juster dybde, scanningstæthed, linjebredde, bevægelse og farvepalet.

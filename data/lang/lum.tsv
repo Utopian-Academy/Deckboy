@@ -6723,3 +6723,6 @@ plays at {1}x here	kori {1}x kae
 Made smaller, so this computer plays it smoothly.	Mini tama, ka kae kori lumiso.
 Still slow here: pick a smaller size.	Vapel lumiso kae: holti mini tama.
 SIDE BY SIDE	LATI A LATI
+line width	ranaran
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Mirvekata raster kae rano tiriseta e satrano tiriseta, una una, ranaveli, ranamira, lumafesa e lumaku dua. Seti zara 0, hali vekara.
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Lumoranaku raster lan altamara, janapatakora grato. Seti dora, ranamiratal, ranaran, tiriseta e lumkar.

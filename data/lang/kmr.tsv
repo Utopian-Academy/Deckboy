@@ -6698,3 +6698,6 @@ plays at {1}x here	li vir bi {1}x dilîze
 Made smaller, so this computer plays it smoothly.	Hat biçûkkirin, da ku ev kompîtur wê bi nermî bilîze.
 Still slow here: pick a smaller size.	Hê jî li vir hêdî ye: mezinahiyeke biçûktir hilbijêre.
 SIDE BY SIDE	LI KÊLEKA HEV
+line width	firehiya xêzê
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Rasterekî mecazî bi tewandina asoyî û stûnî ya serbixwe, pêçandin, skankirin, biriqîn û du rengan. Lezê bike sifir da ku qad bisekine.
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Xêzên rasterê yên ronî li ser qadeke bilindahiyê ya bi pêvajoyê hatî çêkirin tên projeyekirin. Kûrahî, têrbûna skanê, firehiya xêzê, tevger û paletê eyar bike.

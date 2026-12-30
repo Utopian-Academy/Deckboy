@@ -6700,3 +6700,6 @@ plays at {1}x here	burada {1}x oynuyor
 Made smaller, so this computer plays it smoothly.	Bu bilgisayar akıcı oynatsın diye küçültüldü.
 Still slow here: pick a smaller size.	Burada hâlâ yavaş: daha küçük bir boyut seçin.
 SIDE BY SIDE	YAN YANA
+line width	çizgi genişliği
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Yatay ve dikey sapmaları bağımsız, bükülme, tarama, parlama ve iki renk içeren sanal bir raster. Alanı sabitlemek için hızı sıfıra ayarla.
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	İşlemsel bir yükseklik alanına yansıtılan ışıklı raster çizgileri. Derinliği, tarama yoğunluğunu, çizgi genişliğini, hareketi ve paleti ayarla.

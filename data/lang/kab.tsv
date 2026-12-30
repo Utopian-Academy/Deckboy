@@ -6640,3 +6640,6 @@ plays at {1}x here	yetteddu s {1}x da
 Made smaller, so this computer plays it smoothly.	Yettwasemẓi, akken aselkim-a ad t-yeɣr s tleggwaɣt.
 Still slow here: pick a smaller size.	Mazal ẓẓay da: fren teɣzi tamecṭuḥt.
 SIDE BY SIDE	IDIS ƔER YIDIS
+line width	tehri n yizirig
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Raster uhlis s usmutti aglawan d ubdid, yal yiwen iman-is, azzi, aselken, tafat d sin n yiniyen. Err arured d 0 akken ad teṭṭfeḍ annar.
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Izirigen n raster yettfeǧǧiǧen, yettwasenɣen ɣef wannar n teɣzi yettwarnan s ukala. Seɣti tazurt, taẓayt n uselken, tehri n yizirig, amussu d tanayt.

@@ -6627,3 +6627,6 @@ plays at {1}x here	passe à {1}x ici
 Made smaller, so this computer plays it smoothly.	Réduit, pour que cet ordinateur le lise de façon fluide.
 Still slow here: pick a smaller size.	Encore lent ici : choisissez une taille plus petite.
 SIDE BY SIDE	CÔTE À CÔTE
+line width	largeur de ligne
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Une trame virtuelle avec déflexions horizontale et verticale indépendantes, torsion, balayage, lueur et deux couleurs. Règle la vitesse sur zéro pour figer le champ.
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Des lignes de trame lumineuses projetées sur un champ de hauteurs généré procéduralement. Règle la profondeur, la densité de balayage, la largeur de ligne, le mouvement et la palette.
