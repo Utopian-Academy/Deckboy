@@ -53,7 +53,9 @@ int main() {
            "Full White\tBLANC\n"
            "motion\tMOUVEMENT\n"
            "New media joins {1} by itself\t{1} PREND LES MEDIAS\n"
-           "Apply\tAPPLIQUER\n";
+           "Apply\tAPPLIQUER\n"
+           "PATTERN\tMIRE\n"
+           "PATTERN@tracker\tMOTIF\n";
   }
   std::string error;
   if (!i18n::setLanguage("xx", root, error)) {
@@ -90,6 +92,18 @@ int main() {
   expect("Deck", "Deck");
   // Asked twice: the remembered answer is the same answer.
   expect("Deck 2", "DECK-2");
+  // A word one place of the desk says differently: the trackers' PATTERN is
+  // a page of notes, the desk's a test pattern.
+  {
+    const std::string page = i18n::translateFor("tracker", "PATTERN");
+    const std::string other = i18n::translateFor("tracker", "Apply");
+    if (page != "MOTIF" || other != "APPLIQUER" || i18n::translate("PATTERN") != "MIRE") {
+      std::printf("FAIL  translateFor: \"%s\", \"%s\"\n", page.c_str(), other.c_str());
+      ++failures;
+    } else {
+      std::printf("ok    translateFor -> \"%s\", and the desk's own word stays\n", page.c_str());
+    }
+  }
   // format(): the template is translated, the name goes in as given.
   {
     const std::string got = i18n::format("New media joins {1} by itself", {"Drums"});
@@ -103,6 +117,10 @@ int main() {
   // Back to English: everything passes through, and nothing is remembered from before.
   i18n::setLanguage("en", root, error);
   expect("Deck 2", "Deck 2");
+  if (i18n::translateFor("tracker", "PATTERN") != "PATTERN") {
+    std::printf("FAIL  English translateFor\n");
+    ++failures;
+  }
   {
     const std::string got = i18n::format("New media joins {1} by itself", {"Drums"});
     if (got != "New media joins Drums by itself") {

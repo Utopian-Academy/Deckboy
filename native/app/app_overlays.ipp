@@ -1392,8 +1392,12 @@
       for (const TransportButton& b : buttons) {
         SDL_Rect r {bx, fullArea.y, uiScaled(b.w), barH};
         drawUIPanel(r, b.lit ? pal.dark : pal.mid, pal.deep, pal.light);
-        drawCenteredTextSafe(controlRenderer_, fontSmall_, r, b.label,
-                             b.lit ? pal.light : pal.deep);
+        // PATTERN here is the tracker's page of steps, not the desk's test
+        // pattern, which the catalogues' "PATTERN" means.
+        const bool page = std::string(b.label) == "PATTERN";
+        drawCenteredTextSafe(controlRenderer_, fontSmall_, r,
+                             page ? deckboy::core::i18n::translateFor("tracker", b.label) : std::string(b.label),
+                             b.lit ? pal.light : pal.deep, !page);
         dashButtons_.push_back({r, b.action, b.tip});
         bx += r.w + uiScaled(6);
       }

@@ -597,6 +597,37 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_tracker_music.py --exe ./build/Deckboy --out build/tracker-music
 
+      # The song through its cue's AUDIO FX on air, with a VST3 of our own whose
+      # level and lateness are known: how loud, how late, and with the plugin gone.
+      - name: The tracker's song through its cue's effects
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_tracker_fx.py --exe ./build/Deckboy
+
+      # The mixer: faders, a VST3 on one channel, a send, the master, a plugin
+      # that crashes and one that is missing -- each measured in the sound.
+      - name: The music tracker's picture effects
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_tracker_picture.py --exe ./build/Deckboy
+
+      - name: The music tracker's mixer
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_tracker_mix.py --exe ./build/Deckboy
+
+      - name: The music tracker's VST3 instruments
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_tracker_instrument.py --exe ./build/Deckboy
+
+      - name: The knobs the music tracker's pattern turns
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_tracker_knobs.py --exe ./build/Deckboy
+
+      # The tracker lesson (the Collage song as its practice show): a picture
+      # of every card, the swap and the note read back from the song, and the
+      # first pattern rendered before and after them, uploaded with the above.
+      - name: The tracker lesson
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_tracker_lesson.py --exe ./build/Deckboy --out build/tracker-music
+
       - name: Upload the music mode's pictures and clips
         if: always() && matrix.features == 'all'
         continue-on-error: true
@@ -1305,6 +1336,9 @@ jobs:
             --work "$RUNNER_TEMP/gpu-sources"
           python3 tools/check_gpu_sources.py --exe ./build/Deckboy --skip-app --only neondrift \
             --work "$RUNNER_TEMP/gpu-sources"
+          # The music tracker's channel effects on this card, against the processor's.
+          ./build/Deckboy --tracker-picture-bench glow 10 1080x1920 30
+          ./build/Deckboy --tracker-picture-bench colour,mosaic,scanlines 10 1080x1920 30
 
       # CoreGraphics only ever scales a PDF page down; every slide imported on
       # a Mac from v0.89.0 came out at its own size in a white frame.
@@ -2297,6 +2331,11 @@ jobs:
           python tools/check_gpu_sources.py --exe build\Release\Deckboy.exe --skip-app --only neondrift `
             --work "$env:RUNNER_TEMP/gpu-sources"
           if ($LASTEXITCODE -ne 0) { Fail-Check "Neon Drift on Direct3D 11 failed" }
+          # The music tracker's channel effects on this card, against the processor's.
+          build\Release\Deckboy.exe --tracker-picture-bench glow 10 1080x1920 30 | Out-Host
+          if ($LASTEXITCODE -ne 0) { Fail-Check "the tracker's picture effects on Direct3D 11 failed" }
+          build\Release\Deckboy.exe --tracker-picture-bench "colour,mosaic,scanlines" 10 1080x1920 30 | Out-Host
+          if ($LASTEXITCODE -ne 0) { Fail-Check "the tracker's picture effects on Direct3D 11 failed" }
           Remove-Item Env:DECKBOY_OUTPUT_RENDERER
           # A lead on the dissolve above, printed, not judged: any Deckboy or
           # ffmpeg still running once every check here has closed its own.
