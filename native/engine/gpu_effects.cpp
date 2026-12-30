@@ -1190,7 +1190,7 @@ struct GpuEffects {
   };
   std::map<std::uint64_t, IsfSdlProgram> isfPipes;
   SDL_GPUSampler* sampler = nullptr;
-  SDL_GPUSampler* isfSampler = nullptr;
+  SDL_GPUSampler* isfGpuSampler = nullptr;
   struct SdlSlot : SlotBase {
     std::vector<SDL_GPUTexture*> isfImports;
     std::uint64_t isfImportId = 0;
@@ -1883,8 +1883,8 @@ void sdlDestroy(GpuEffects* g) {
   }
   if (g->sampler) SDL_ReleaseGPUSampler(g->gpu, g->sampler);
   g->sampler = nullptr;
-  if (g->isfSampler) SDL_ReleaseGPUSampler(g->gpu, g->isfSampler);
-  g->isfSampler = nullptr;
+  if (g->isfGpuSampler) SDL_ReleaseGPUSampler(g->gpu, g->isfGpuSampler);
+  g->isfGpuSampler = nullptr;
 }
 
 SDL_Texture* sdlRun(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, int w, int h,
@@ -4032,13 +4032,13 @@ bool sdlIsfImages(GpuEffects* g, GpuEffects::SdlSlot& slot, const isf::Shader& s
   for (const auto& entry : g->sdlSlots) used += entry.second.isfImportBytes;
   if (bytes > kIsfGpuImportBudget || used > kIsfGpuImportBudget - bytes) return false;
   if (sh.imported.empty()) { slot.isfImportId = sh.id; return true; }
-  if (!g->isfSampler) {
+  if (!g->isfGpuSampler) {
     SDL_GPUSamplerCreateInfo info {};
     info.min_filter = info.mag_filter = SDL_GPU_FILTER_LINEAR;
     info.mipmap_mode = SDL_GPU_SAMPLERMIPMAPMODE_NEAREST;
     info.address_mode_u = info.address_mode_v = info.address_mode_w = SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE;
-    g->isfSampler = SDL_CreateGPUSampler(g->gpu, &info);
-    if (!g->isfSampler) return false;
+    g->isfGpuSampler = SDL_CreateGPUSampler(g->gpu, &info);
+    if (!g->isfGpuSampler) return false;
   }
   std::vector<SDL_GPUTransferBuffer*> uploads;
   const auto finish = [&](bool success) {
@@ -4113,7 +4113,7 @@ SDL_Texture* sdlIsf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
   if (switching) trimSdlIsfPrograms(g, plan.shader->id);
   prog.problem.clear();
   std::array<SDL_GPUTextureSamplerBinding, isf::kMaxImportedImages> images {};
-  for (std::size_t i = 0; i < slot.isfImports.size(); ++i) images[i] = {slot.isfImports[i], g->isfSampler};
+  for (std::size_t i = 0; i < slot.isfImports.size(); ++i) images[i] = {slot.isfImports[i], g->isfGpuSampler};
   const Uint32 imageCount = static_cast<Uint32>(slot.isfImports.size());
   auto makeTex = [&](int tw, int th) {
     SDL_GPUTextureCreateInfo info {};
