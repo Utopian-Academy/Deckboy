@@ -324,9 +324,9 @@ def wizard_small(whole):
     n = whole - room
     img = lcd(n, n, max(2, round(n / 24)), (.5, .5), .7)
     art = deckboy_alone()
-    k = n * 1.02 / art.width
+    k = n * .95 / art.width
     art = art.resize((round(art.width * k), round(art.height * k)), LANCZOS)
-    over(img, art, (n - art.width) // 2 + round(n * .02), round(n * .07))
+    over(img, art, (n - art.width) // 2, round(n * .1))
     corner = Image.new("L", (n * 4, n * 4), 0)
     ImageDraw.Draw(corner).rounded_rectangle((0, 0, 4 * n - 1, 4 * n - 1), 4 * n * .14, 255)
     img.putalpha(corner.resize((n, n), LANCZOS))
