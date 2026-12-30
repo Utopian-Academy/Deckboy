@@ -205,7 +205,7 @@
 - New: Windows setup follows the system's dark setting, and shows the three of them while it downloads and installs. That part of the window was empty.
 - Fixed: the Mac disk image's window was too short, so it opened with scroll bars and cut off the README's name.
 - Fixed: Linux software centres showed Deckboy as version 0.99.357. A package now carries its own version.
-- Fixed: the play mark in the small icons was a hammer, not a triangle. From 32 pixels up they are now the painted cartridge.
+- Fixed: the play mark in the small icons did not look like a triangle. From 32 pixels up they are now the painted cartridge.
 - Fixed: Pocket's icon was a plain block on Android home screens with themed icons, and lost its corners in round ones.
 
 ### Tips and manual

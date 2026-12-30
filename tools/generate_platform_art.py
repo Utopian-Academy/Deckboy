@@ -317,8 +317,11 @@ def wizard(w, h):
     return img
 
 
-def wizard_small(n):
-    """The square at the top of every page: Deckboy, looking out of his tile."""
+def wizard_small(whole):
+    """The square at the top of every page: Deckboy, looking out of his tile.
+    Setup sets it hard in the corner, so the room around it is in the picture."""
+    room = round(whole * .1)
+    n = whole - room
     img = lcd(n, n, max(2, round(n / 24)), (.5, .5), .7)
     art = deckboy_alone()
     k = n * 1.02 / art.width
@@ -327,7 +330,9 @@ def wizard_small(n):
     corner = Image.new("L", (n * 4, n * 4), 0)
     ImageDraw.Draw(corner).rounded_rectangle((0, 0, 4 * n - 1, 4 * n - 1), 4 * n * .14, 255)
     img.putalpha(corner.resize((n, n), LANCZOS))
-    return img
+    out = canvas(whole, whole)
+    over(out, img, 0, room)
+    return out
 
 
 def banner(w, h, s):
