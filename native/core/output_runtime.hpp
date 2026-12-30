@@ -786,6 +786,9 @@ struct OutputRuntime {
   // that gap are counted here (STATUS switch_missed=) and not as missed ones.
   Uint64 screenSwitchNs = 0;
   std::uint64_t presentsInSwitch = 0;
+  Uint64 loopEventsSeen = 0;      // the loop's clocks at its last present (App::loopEventsNs_)
+  Uint64 loopUpdateSeen = 0;
+  Uint64 loopDeskSeen = 0;
   double presentTargetHz = 0.0;
   double worstPresentGapMs = 0.0;
   Uint64 lastMissNs = 0;
@@ -811,6 +814,8 @@ struct OutputRuntime {
   // makes Windows compose it (serviceOutputOnTop). Raises counts the times
   // another program's window had to be put back under it.
   bool onTop = false;
+  bool fillsScreen = false;       // Windows was told it is full screen (serviceOutputOnTop)
+  int taskbarChecks = 0;          // times running that a taskbar was over it all the same
   Uint64 onTopCheckedMs = 0;
   std::uint64_t onTopRaises = 0;
   Uint64 streamFpsSampleStartedAtMs = 0;

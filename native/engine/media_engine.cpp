@@ -250,7 +250,9 @@ void MediaEngine::loadCue(const Cue* cue, bool autoplay, double transitionSecond
   liveOutgoing_ = false;      // a held frame from here on is this engine's own, frozen
   float outgoingGain = transitionSourceGainForLoadCue(activeCue_, state_, visualFadeGainAt(position()));
   outgoingCueSnapshot_ = activeCueSnapshot_;
+  const auto closeStarted = std::chrono::steady_clock::now();
   stopDecoderThreads();
+  lastCloseMs_ = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - closeStarted).count();
   beginTransition(transitionSeconds, transitionStyle, outgoingGain);
   clearTexture();
   clearAudio();

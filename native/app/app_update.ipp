@@ -1944,9 +1944,11 @@
       }
     }
     if (drawControl) {
+      const Uint64 deskT0 = SDL_GetTicksNS();
       renderControlWindow();
       renderMonitorsWindow();
       renderScreensWindow();
+      loopDeskNs_ += SDL_GetTicksNS() - deskT0;
     }
 
     ensureOutputRuntimesSynced();
@@ -1975,6 +1977,7 @@
         // window — this is the path STOP RECORDING takes.
         stopEgressForDisabledOutput(outputIndex);
         clearDisabledOutputWindow(outputIndex);
+        if (OutputRuntime* off = runtimeForOutput(outputIndex); off && off->fillsScreen) serviceOutputOnTop(outputIndex, *off);
         if (outputIndex == monitorOnly) {
           renderOutputWindow(outputIndex, /*monitorOnly=*/true);
         } else if (OutputRuntime* idle = runtimeForOutput(outputIndex); idle && idle->previewTapSerial != 0) {

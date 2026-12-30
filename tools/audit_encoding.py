@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Find text that was encoded to UTF-8 twice, and non-ASCII in drawn labels.
+"""Find text encoded to UTF-8 twice, non-ASCII in drawn labels, and merge marks.
 
 WHY THIS EXISTS. Twice now a character has gone into the source double-encoded
 and the app has drawn mojibake on a control: the effect-move arrows, and the
@@ -7,7 +7,7 @@ degree sign on the Orientation button ("0 (Normal)" arrived on screen as
 "0A-circumflex-degree (Normal)"). Neither was caught by a compiler, a test or a
 screenshot -- both were caught by somebody eventually looking at the button.
 
-Two checks:
+Three checks:
 
   1. DOUBLE ENCODING. A character encoded to UTF-8, then read back as Latin-1
      and encoded again, always begins with C3 82 or C3 83 followed by C2..C5.
@@ -19,6 +19,10 @@ Two checks:
      renderer. In a string literal passed to a draw call they depend on the
      font having the glyph, which the bundled UI font often does not.
 
+  3. MERGE MARKS LEFT BEHIND, in any text file git keeps. A compiler catches one
+     in the source; nothing caught the four that sat in CHANGES.md, which is the
+     text the release page shows (2026-12-30).
+
 Usage:
     python tools/audit_encoding.py            # report
     python tools/audit_encoding.py --strict   # non-zero exit on any finding
@@ -26,6 +30,8 @@ Usage:
 
 import argparse
 import os
+import re
+import subprocess
 import sys
 
 # Anything under here is somebody else's code, with somebody else's rules.
@@ -146,6 +152,29 @@ def find_nonascii_literals(path, data):
     return out
 
 
+MERGE_MARK = re.compile(rb"^(<{7,}|>{7,}|\|{7,})( .*)?\r?$|^={7}\r?$|^>>\r?$", re.M)
+TEXT_SUFFIXES = SOURCE_SUFFIXES + (
+    ".c", ".m", ".mm", ".md", ".html", ".css", ".js", ".mjs", ".json", ".tsv", ".txt",
+    ".py", ".sh", ".ps1", ".yml", ".yaml", ".cmake", ".fs", ".frag", ".glsl", ".hlsl")
+
+
+def find_merge_marks():
+    try:
+        names = subprocess.run(["git", "ls-files", "-z"], stdout=subprocess.PIPE, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return []   # a source archive has no git, and was checked before it was made
+    out = []
+    for raw in names.split(b"\0"):
+        path = raw.decode("utf-8", "replace")
+        if not path.endswith(TEXT_SUFFIXES) or not os.path.isfile(path):
+            continue
+        with open(path, "rb") as handle:
+            data = handle.read()
+        out += [(path, line_of(data, m.start()), context(data, m.start(), 0, 50))
+                for m in MERGE_MARK.finditer(data)]
+    return out
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--strict", action="store_true",
@@ -169,7 +198,13 @@ def main():
     for path, line, text in literals:
         print("    %s:%d  %s" % (path, line, text))
 
-    if not doubles and not literals:
+    marks = find_merge_marks()
+    print()
+    print("[3] merge marks left behind: %d" % len(marks))
+    for path, line, text in marks:
+        print("    %s:%d  %s" % (path, line, text))
+
+    if not doubles and not literals and not marks:
         print("\nclean")
         return 0
     # [1] IS ALWAYS FATAL, and it used to need --strict to be fatal at all --
@@ -183,6 +218,9 @@ def main():
     # promotes [2] to a failure.
     if doubles:
         print("\n%d double-encoded sequence(s): these draw as mojibake." % len(doubles))
+        return 1
+    if marks:
+        print("\n%d merge mark(s): take them out, and look at what was joined there." % len(marks))
         return 1
     if args.strict and literals:
         return 1

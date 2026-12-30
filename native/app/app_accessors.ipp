@@ -588,6 +588,11 @@
   }
 
   Uint64 lastTakeNs_ = 0;   // when a cue was last taken, on any deck
+  // What the main loop has spent since it began, by part, so that a gap in an
+  // output's frames can say which part held it (recordOutputFramePresented).
+  Uint64 loopEventsNs_ = 0;
+  Uint64 loopUpdateNs_ = 0;
+  Uint64 loopDeskNs_ = 0;
 
   void recordOutputFramePresented(int outputIndex) {
     OutputRuntime* runtime = runtimeForOutput(outputIndex);
@@ -620,9 +625,16 @@
         // show's log says whether it was the screen, a take or something else.
         if (gapMs > 250.0 && !windowsHiddenForMeasurement()) {
           const double sinceTake = lastTakeNs_ != 0 ? static_cast<double>(nowNs - lastTakeNs_) / 1.0e6 : 1.0e12;
-          SDL_Log("output %d: no new frame for %.0f ms (%s)", outputIndex + 1, gapMs,
+          // Where the time went, of the loop that draws the desk and the
+          // outputs: the rest of the gap is this output's own drawing and
+          // its wait for the screen.
+          const auto spent = [](Uint64 now, Uint64 before) { return static_cast<double>(now - before) / 1.0e6; };
+          SDL_Log("output %d: no new frame for %.0f ms (%s; events %.0f ms, update %.0f ms, desk %.0f ms)",
+                  outputIndex + 1, gapMs,
                   switching ? "its screen was changing mode"
-                            : sinceTake < gapMs + 3000.0 ? "within 3 s of a take" : "no take or screen change near it");
+                            : sinceTake < gapMs + 3000.0 ? "within 3 s of a take" : "no take or screen change near it",
+                  spent(loopEventsNs_, runtime->loopEventsSeen), spent(loopUpdateNs_, runtime->loopUpdateSeen),
+                  spent(loopDeskNs_, runtime->loopDeskSeen));
         }
         if (switching) {
           runtime->presentsInSwitch += static_cast<std::uint64_t>(missed);
@@ -658,6 +670,9 @@
       }
     }
     runtime->lastPresentNs = nowNs;
+    runtime->loopEventsSeen = loopEventsNs_;
+    runtime->loopUpdateSeen = loopUpdateNs_;
+    runtime->loopDeskSeen = loopDeskNs_;
     Uint64 elapsedMs = now - runtime->fpsSampleStartedAtMs;
     if (elapsedMs >= 750) {
       runtime->presentTargetHz = outputPresentTargetHz(outputIndex, *runtime);
@@ -787,22 +802,28 @@
     runtime.presentClockSuspect = followsCompositor;
   }
 
-  // AN EXPERIMENT, OFF UNLESS DECKBOY_OUTPUT_ON_TOP=1 (Windows): keep a
-  // full-screen output on its own screen on top of everything.
+  // NO TASKBAR OVER A LIVE OUTPUT (Windows).
   //
-  // Windows composes an output on a 59.94 Hz screen beside a 60 Hz desk, so it
-  // is presented on the compositor's 60.001 Hz clock and its screen drops or
-  // doubles a frame every 15 s (2026-11-01). The taskbar on that screen sat
-  // over it, and SDL places a full-screen window HWND_NOTOPMOST, so this keeps
-  // it always-on-top, tells the shell it is full screen, and puts it back on
-  // top whenever another program's window comes over it.
+  // Windows puts a taskbar on every screen and keeps it above every ordinary
+  // window. It only steps back for a full-screen window it has seen brought to
+  // the front, and an output never is: it opens without taking the focus from
+  // the desk. So the audience's screen could show a taskbar along the bottom
+  // of the show (seen on a laptop's grab of a live output, 2026-12-30; the
+  // window is placed as it was in 0.99.437). Now the output says it is full
+  // screen, in the call Windows has for it (ITaskbarList2::MarkFullscreenWindow),
+  // and where a taskbar still sits over it a moment later, the output goes on
+  // top of it. Each step is in the log.
   //
-  // MEASURED 2026-11-02 on that PC: it does not help. On top, nothing over it,
-  // covering its screen, drawn on the GPU that drives it, the output was still
-  // composed at 60.001 -- and a bare test window with the taskbars over it
-  // kept the screen's 59.94 (tools/output_flip_lab.cpp). Something else about
-  // the output window keeps it composed; the lab is finding what. Kept, off,
-  // so that work can switch it on to compare.
+  // Not while the desk is open on the same screen: there the taskbar belongs
+  // to whoever is working, and the output must not cover the desk.
+  //
+  // DECKBOY_OUTPUT_ON_TOP=1 IS AN EXPERIMENT ON TOP OF THAT: above every other
+  // program's windows as well. Windows composes an output on a 59.94 Hz screen
+  // beside a 60 Hz desk, so it is presented on the compositor's 60.001 Hz clock
+  // and its screen drops or doubles a frame every 15 s (2026-11-01). MEASURED
+  // 2026-11-02: being on top, with nothing over it, does not change that (a
+  // bare test window with the taskbars over it kept 59.94,
+  // tools/output_flip_lab.cpp). It did keep the taskbar off.
   void serviceOutputOnTop(int outputIndex, OutputRuntime& runtime) {
 #ifdef _WIN32
     if (!runtime.outputWindow || !controlWindow_) {
@@ -813,29 +834,44 @@
       return;
     }
     runtime.onTopCheckedMs = nowMs;
-    static const bool enabled = [] {
+    static const bool experiment = [] {
       const char* env = std::getenv("DECKBOY_OUTPUT_ON_TOP");
       return env && (std::strcmp(env, "1") == 0 || std::strcmp(env, "on") == 0);
     }();
     const SDL_WindowFlags flags = SDL_GetWindowFlags(runtime.outputWindow);
     const SDL_DisplayID screen = SDL_GetDisplayForWindow(runtime.outputWindow);
-    const bool want = enabled && outputIndex >= 0 &&
-                      outputIndex < static_cast<int>(project_.outputs.size()) &&
-                      project_.outputs[outputIndex].enabled && (flags & SDL_WINDOW_FULLSCREEN) != 0 &&
-                      (flags & (SDL_WINDOW_HIDDEN | SDL_WINDOW_MINIMIZED)) == 0 && screen != 0 &&
-                      screen != SDL_GetDisplayForWindow(controlWindow_);
+    const bool deskHere = screen == SDL_GetDisplayForWindow(controlWindow_) &&
+                          (SDL_GetWindowFlags(controlWindow_) & (SDL_WINDOW_HIDDEN | SDL_WINDOW_MINIMIZED)) == 0;
+    const bool fills = outputIndex >= 0 && outputIndex < static_cast<int>(project_.outputs.size()) &&
+                       project_.outputs[outputIndex].enabled && (flags & SDL_WINDOW_FULLSCREEN) != 0 &&
+                       (flags & (SDL_WINDOW_HIDDEN | SDL_WINDOW_MINIMIZED)) == 0 && screen != 0 && !deskHere;
     void* hwnd = SDL_GetPointerProperty(SDL_GetWindowProperties(runtime.outputWindow),
                                         SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
+    const auto note = [&](const char* what) {
+      const std::string line = "output " + std::to_string(outputIndex + 1) + ": " + what;
+      SDL_Log("%s", line.c_str());
+      renderDiagnosticLog(line);
+      tracePresentInfo(line);
+    };
+    if (fills != runtime.fillsScreen) {
+      runtime.fillsScreen = fills;
+      runtime.taskbarChecks = 0;
+      deckboy::platform::markFullscreenWindow(hwnd, fills);
+      note(fills ? "Windows is told it fills its screen" : "Windows is told it no longer fills its screen");
+    }
+    const bool taskbarOver = fills && deckboy::platform::taskbarOverWindow(hwnd);
+    if (taskbarOver && !runtime.onTop && ++runtime.taskbarChecks == 2) {
+      note("a taskbar is still over it: kept on top from here");
+    } else if (!taskbarOver && !runtime.onTop) {
+      runtime.taskbarChecks = 0;
+    }
+    const bool want = fills && (experiment || runtime.taskbarChecks >= 2);
     if (want != runtime.onTop) {
       runtime.onTop = want;
       SDL_SetWindowAlwaysOnTop(runtime.outputWindow, want);
-      deckboy::platform::markFullscreenWindow(hwnd, want);
-      const std::string line = "output " + std::to_string(outputIndex + 1) +
-                               (want ? " kept on top of its screen" : " no longer kept on top");
-      renderDiagnosticLog(line);
-      tracePresentInfo(line);
+      note(want ? "kept on top of its screen" : "no longer kept on top");
     }
-    if (want && deckboy::platform::windowCoveredOnItsScreen(hwnd)) {
+    if (want && (taskbarOver || (experiment && deckboy::platform::windowCoveredOnItsScreen(hwnd)))) {
       deckboy::platform::raiseOutputWindow(hwnd);
       runtime.onTopRaises += 1;
     }

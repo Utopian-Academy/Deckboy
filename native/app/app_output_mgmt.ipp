@@ -2951,11 +2951,28 @@
     bool wantsExclusiveMode = project_.outputRefreshRateHz > 0.0;
     SDL_DisplayMode selectedMode {};
     bool sizeAvailable = false;
-    if (wantsExclusiveMode && selectDisplayModeForOutput(outputIndex, selectedMode, &sizeAvailable)) {
+    const SDL_DisplayID screen = SDL_GetDisplayForWindow(runtime->outputWindow);
+    // THE SCREEN'S OWN MODE WILL DO when it already runs at the rate the
+    // switch would give it (30 Hz asked for, 60 the nearest this size has, on a
+    // screen at 60): the rate is all that was asked for, and a switch would
+    // darken the screen, and shrink a 4K one to the output's size, for nothing.
+    const SDL_DisplayMode* ownMode = screen != 0 ? SDL_GetDesktopDisplayMode(screen) : nullptr;
+    const bool modeFound = wantsExclusiveMode && selectDisplayModeForOutput(outputIndex, selectedMode, &sizeAvailable);
+    const bool ownModeWillDo = modeFound && ownMode && ownMode->refresh_rate > 1.0f &&
+                               std::abs(ownMode->refresh_rate - selectedMode.refresh_rate) < 0.005f;
+    // Only a mode the screen really changed to counts as a switch
+    // (screenSwitchNs): asked for again, or refused, it never went dark.
+    const auto modeNow = [screen]() {
+      const SDL_DisplayMode* mode = screen != 0 ? SDL_GetCurrentDisplayMode(screen) : nullptr;
+      return mode ? std::array<float, 3> {static_cast<float>(mode->w), static_cast<float>(mode->h), mode->refresh_rate}
+                  : std::array<float, 3> {};
+    };
+    const std::array<float, 3> modeBefore = modeNow();
+    if (modeFound && !ownModeWillDo) {
       // SDL3: exclusive fullscreen = set an explicit mode, then fullscreen.
       SDL_SetWindowFullscreenMode(runtime->outputWindow, &selectedMode);
       const bool switched = SDL_SetWindowFullscreen(runtime->outputWindow, true);
-      runtime->screenSwitchNs = SDL_GetTicksNS();   // after the call: the switch happens inside it
+      if (modeNow() != modeBefore) runtime->screenSwitchNs = SDL_GetTicksNS();   // after the call: it happens inside it
       if (switched) {
         runtime->lastRecoveryAttemptMs = runtime->lastFullscreenRequestMs;
         setOutputHealthState(outputIndex, OutputHealthState::Live);
@@ -2964,7 +2981,7 @@
         }
         return true;
       }
-    } else if (wantsExclusiveMode && sizeAvailable && project_.outputRefreshRateHz > 0.0 && outputIndex >= 0 &&
+    } else if (!modeFound && wantsExclusiveMode && sizeAvailable && project_.outputRefreshRateHz > 0.0 && outputIndex >= 0 &&
                outputIndex < 32 && !((refreshUnavailableWarned_ >> outputIndex) & 1u)) {
       // Asked for a rate this screen has neither exactly nor as a whole
       // multiple: the screen keeps its own mode, and the operator is told
@@ -2980,15 +2997,14 @@
 
     // SDL3: borderless fullscreen desktop = NULL mode, then fullscreen. Out of
     // a mode of its own, the screen changes back.
-    const bool hadOwnMode = SDL_GetWindowFullscreenMode(runtime->outputWindow) != nullptr;
     SDL_SetWindowFullscreenMode(runtime->outputWindow, nullptr);
     const bool filled = SDL_SetWindowFullscreen(runtime->outputWindow, true);
-    if (hadOwnMode) runtime->screenSwitchNs = SDL_GetTicksNS();
+    if (modeNow() != modeBefore) runtime->screenSwitchNs = SDL_GetTicksNS();
     if (filled) {
       runtime->lastRecoveryAttemptMs = runtime->lastFullscreenRequestMs;
       setOutputHealthState(outputIndex, OutputHealthState::Live);
       if (withToast) {
-        triggerToast("big screen");
+        triggerToast(ownModeWillDo ? "big screen @" + formatRefreshRateLabel(selectedMode.refresh_rate) : std::string("big screen"));
       }
       return true;
     }

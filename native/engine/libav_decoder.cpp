@@ -812,7 +812,13 @@ struct VideoPipeline::Impl {
       // Windows can arrange today: the frame stays a D3D11 surface and the
       // compositor wraps it as a texture. Elsewhere the frame is downloaded --
       // which still moves the expensive half, the decode itself, off the CPU.
-      if (params.d3dDevice && params.format == FramePixelFormat::NV12) {
+      //
+      // NOT FOR A PICTURE THAT COMES OFF THE CARD ANYWAY: an HLG clip and a
+      // turned one are converted on the processor. On the output's own device
+      // every one of those copies, and the opening of the decoder, held the
+      // lock the output draws under, so the output waited for the clip.
+      const bool leavesTheCard = quarterTurns != 0 || stream->codecpar->color_trc == AVCOL_TRC_ARIB_STD_B67;
+      if (params.d3dDevice && params.format == FramePixelFormat::NV12 && !leavesTheCard) {
         hwDevice = adoptD3D11Device(params.d3dDevice);
         zeroCopy = hwDevice != nullptr;
       }

@@ -2984,13 +2984,17 @@ class App {
       auto ms = [](const auto& duration) {
         return std::chrono::duration<double, std::milli>(duration).count();
       };
+      const Uint64 loopT0 = SDL_GetTicksNS();
       processEvents();
       auto afterEvents = std::chrono::steady_clock::now();
+      const Uint64 loopT1 = SDL_GetTicksNS();
+      loopEventsNs_ += loopT1 - loopT0;
       drainPickers();
       auto afterPickers = std::chrono::steady_clock::now();
       update();
       tickSoak();
       auto afterUpdate = std::chrono::steady_clock::now();
+      loopUpdateNs_ += SDL_GetTicksNS() - loopT1;
       render();
       tickUiDump();
       tickContrastCheck();

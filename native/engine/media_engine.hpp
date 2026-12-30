@@ -245,6 +245,7 @@ class MediaEngine {
   // its beat rather than at its in point. Ignored by every cue that is not
   // decoded from a file, and cleared by that loadCue either way.
   void setNextStartOffset(double fileSeconds) { nextStartOffset_ = std::max(0.0, fileSeconds); }
+  double lastCloseMs() const { return lastCloseMs_; }   // what the last loadCue spent stopping the clip before
   // Re-read runtime params (speed, in/out, pause points) and restart decode.
   // Pass the app's current cue so the engine's owned snapshot is refreshed
   // first — the engine never keeps pointers into Deck::cues (see below).
@@ -2057,6 +2058,7 @@ private:
   double pausedPosition_ = 0.0;             // position at last pause (for resume)
   double playbackStartPosition_ = 0.0;      // position when play() was called
   double nextStartOffset_ = 0.0;            // setNextStartOffset, consumed by loadCue
+  double lastCloseMs_ = 0.0;                // lastCloseMs()
   double duration_ = 0.0;                   // effective duration (outPoint - inPoint)
   double cueInPointSeconds_ = 0.0;          // trim start (from Cue::inPointSeconds)
   double cueOutPointSeconds_ = 0.0;         // trim end (from Cue::outPointSeconds)

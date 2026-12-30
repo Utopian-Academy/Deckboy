@@ -3486,6 +3486,20 @@
       return;
     }
     ++takesMade_;
+    // A TAKE THAT HELD THE LOOP, and so every output, says where the time went.
+    struct TakeTimer {
+      Uint64 start = SDL_GetTicksNS();
+      Uint64 loadFrom = 0, loadTo = 0;
+      double closing = 0.0;
+      ~TakeTimer() {
+        const auto ms = [](Uint64 a, Uint64 b) { return b > a ? static_cast<double>(b - a) / 1.0e6 : 0.0; };
+        const Uint64 end = SDL_GetTicksNS();
+        if (ms(start, end) < 60.0) return;
+        SDL_Log("a take held the outputs for %.0f ms (before the clip %.0f, closing the last one %.0f, starting this one %.0f, after it %.0f)",
+                ms(start, end), loadFrom ? ms(start, loadFrom) : ms(start, end), closing,
+                ms(loadFrom, loadTo) - closing, loadTo ? ms(loadTo, end) : 0.0);
+      }
+    } takeTimer;
     // A SEPARATOR IS NEVER TAKEN: the first real cue after it is.
     if (cueIsSeparator(deck.cues[deck.selectedIndex])) {
       const int next = adjacentCueIndexForOverlayRole(deck, deck.selectedIndex, 1, false, false);
@@ -3744,6 +3758,7 @@
     }
     lastBeatStart_ = beatAlignedStartFor(cue);
     if (lastBeatStart_ >= 0.0) engine->setNextStartOffset(lastBeatStart_);
+    takeTimer.loadFrom = SDL_GetTicksNS();
     engine->loadCue(
       &cue,
       effectiveAutoplay,
@@ -3751,6 +3766,8 @@
       transStyle,
       suppressIncomingFadeIn
     );
+    takeTimer.loadTo = SDL_GetTicksNS();
+    takeTimer.closing = engine->lastCloseMs();
     if (interrupted) {
       engine->beginFrozenOutgoing(std::move(frozenMix), transSecs, transStyle);
     } else if (outgoingTail) {
