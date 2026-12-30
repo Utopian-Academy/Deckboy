@@ -7060,7 +7060,6 @@ Thickness	Kalınlık
 Wavelength	Dalga boyu
 Art-Net Pixels	Art-Net pikselleri
 Invalid Art-Net pixel mapping	Geçersiz Art-Net piksel eşlemesi
-motion mosh GPU	hareket bozma GPU
 GPU required	GPU gerekli
 Blend vector warp from along-motion to perpendicular	Vektör bükülmesini hareket yönünden dik yöne doğru karıştır
 Chromatic Slip	Kromatik kayma

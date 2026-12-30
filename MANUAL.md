@@ -1434,7 +1434,7 @@ then Deckboy stops and says so rather than looping forever.
 ## 10. Transitions
 
 Cue-to-cue transitions are set at the deck level and can be overridden per
-cue. There are **sixteen** styles:
+cue. There are **seventeen** styles:
 
 | Style | Token | What happens |
 |-------|-------|--------------|
@@ -1449,17 +1449,28 @@ cue. There are **sixteen** styles:
 | Shatter | `shatter`, `gems`, `glass` | The old picture as a dropped pane: shards fly off in waves, turning and catching the light, and take their corner of the picture with them |
 | Clouds | `clouds`, `smoke` | Weather rises through the frame and eats the old picture where it is thickest, with a bright fringe at the edge. Nothing about it is a circle or a straight line |
 | Ghastly | `ghastly`, `ghost` | The colour drains towards a cold blue-grey, the picture smears upward, and wisps rise and eat it from below |
+| Luminance matte | `matte` | The new picture comes through where another picture is light, then where it is darker (*new in v0.99.438*) |
 
 A **push** moves both pictures; a **wipe** moves only the boundary. They look
 alike in a still and nothing alike in motion.
 
-The last four are built a frame at a time on the CPU rather than drawn with
+Portal, Shatter, Clouds and Ghastly are built a frame at a time rather than drawn with
 rectangles, so they cost more than a wipe does — and they are the ones that
 read as something rather than as a shape moving. All four start on the last
 frame of the outgoing cue and end on the incoming one exactly;
 `tools/check_transitions.py` holds them to that on every build, because a
 transition that finishes still holding a shard of the old cue is one that has
 to be cut out of a show.
+
+**Luminance matte.** The matte is the picture whose brightness decides which
+part changes first. A moving field comes built in; **load image or shader**
+takes a PNG, a JPEG or a shader instead. It is made ready before the TAKE.
+**Feather** softens the edge, **invert** starts with the dark parts, and the
+layout fits, fills or stretches the matte over the output. It is drawn by the
+graphics card. Where it can't run (the software renderer, an HDR output, a
+warped layer, a rendered file) the cue cuts, or RENDER says so before it
+starts. Remote: `MATTE STATUS`, `MATTE BUILTIN`, `MATTE LOAD <file>`,
+`MATTE FEATHER 0..0.5`, `MATTE LAYOUT FIT|FILL|STRETCH`, `MATTE INVERT ON|OFF`.
 
 Set the deck default in the playlist settings; override on a cue in its
 PLAYBACK section. Over the wire, `TRANSITIONSTYLE <token>` sets the style and
@@ -2660,6 +2671,7 @@ setting you spent time on, bypass takes it out of the chain and gives it back.
 | motion puppet | Driven by another clip's movement |
 | slit scan | One open slit crosses the frame, smearing a long moment across it. Narrow is a scanner; wide is barely an effect |
 | motion mosh | Holds the previous frame and the smear between them, so a held cue smears into itself instead of sitting still |
+| flow mosh | (*new in v0.99.438, experimental*) The held picture is carried along by the movement in the clip until it is let back in: a datamosh you can steer, live. It runs on the graphics card only; where it can't, the picture goes through untouched. Its **operator** is off at first: **Confidence Fracture** breaks the picture where the movement is hard to follow, **Chromatic Slip** pulls the colours apart along it |
 | ferrofluid | The highlights lift away from the surface into spikes, as iron filings do in a field |
 | shatter | The picture breaks into shards that slide and turn. Small is frosted glass; large is a dropped plate |
 | edge ignite | Edges catch and burn, the flame guttering frame to frame. Low sets the whole picture alight, high only the hardest lines |
@@ -4557,6 +4569,8 @@ inspector says "made by Deckboy" in place of a pattern picker.
   slip slowly either way. With **speed** at 0 it holds still.
   **deckboy_scan_relief** draws glowing lines over a moving landscape, in the
   manner of the Rutt/Etra scan processor.
+  **deckboy_spectrum_prism** draws the sound as two rings of light, one for
+  the left and one for the right.
 
   **deckboy_dream_machine** is Brion Gysin's Dream Machine (1961): a paper
   cylinder with cut-outs turns on a record player round a lamp. **view** picks
@@ -4601,6 +4615,15 @@ inspector says "made by Deckboy" in place of a pattern picker.
   most 2048 pixels a side and 16 MB each, in the shader's own folder or one
   inside it. Load the shader again after changing one.
 
+  **Sound.** A shader with an input of type `audioFFT` gets the spectrum of what
+  Deckboy hears: the live input while one is open, otherwise the playlist you
+  are on. One such input a shader, with a `MAX` from 1 to 512. With no sound
+  it is all zeros.
+
+  **On another computer.** `BUNDLE` takes each shader and the pictures it
+  names along with the show, and the show opens with them on Windows, macOS
+  or Linux.
+
   **From Shadertoy.** Paste the **Image** tab of a shader into a text file,
   save it as `.frag` or `.glsl` and load it like any other. `iResolution`,
   `iTime`, `iTimeDelta`, `iFrame`, `iFrameRate` and `iDate` work. Channels
@@ -4625,6 +4648,28 @@ inspector says "made by Deckboy" in place of a pattern picker.
   `SHADER SET <input> <value...>` (a number; `on` or `off`; a choice's label;
   `x y`; a colour as `#rrggbb` or `r g b [a]` from 0 to 1), and
   `SHADER LFO <input> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value]`.
+- **Optical Laboratory** (*new in v0.99.438, experimental*) — light, computed
+  the way it behaves. **Mode** is one of three: **thin film**, the colours of a
+  soap bubble; **two beams**, the stripes where two beams of one colour meet;
+  and **polarizer**, a clear sample between two polarising filters.
+  **Thickness** sets the film's or the sample's colours, **Wavelength** the
+  colour of the two beams, **Angle** turns the fringes or the second filter,
+  and **Density** goes from broad to fine. It moves by cue time, one cycle a
+  **Period**, forwards, backwards or back and forth, so the same **Seed** at the
+  same moment is always the same picture. The graphics card draws it at the
+  output's own size. Where it can't (the software renderer, or a grade, a key
+  or an effect on the cue) you get a small, slower picture; look at it on your
+  own output before a show. The colours are close to what an eye sees, and
+  are not a measurement.
+- **Art-Net Pixels** (*new in v0.99.438*) — the picture a lighting desk or a
+  pixel mapper sends over Art-Net, up to 64 x 64 pixels. Tell Deckboy who may
+  send it and where it starts:
+  `ARTNET PIXELS SET <ip> <width> <height> <universe> <channel> RGB|GRB|RGBW LINEAR|SERPENTINE SYNC|UNSYNC`.
+  A pixel never splits over two universes, so 64 x 64 in RGB takes 25 of them.
+  `ARTNET PIXELS STATUS` says whether the picture is fresh, held or still
+  awaited, and `ARTNET PIXELS OFF` ends it. While pixels come in, Art-Net fires
+  no cues, and turning them off does not turn the cues back on: do that in
+  Settings. The setup lasts until Deckboy closes, so send it at each start.
 - **Pocket Test** — a PM5544-style test card with a bouncing scene-porthole
   ball, a sync beacon, and an audio sync pop at the top of each second (use it
   to dial the A/V delay offset).
@@ -5255,6 +5300,16 @@ when its **Passphrase** field is filled in. Five wrong passphrases end the
 connection. HyperDeck and vMix clients cannot send a passphrase, so for them
 the trusted list is the lock.
 
+**Other machines may** (*new in v0.99.438*) decides what the ones you trust can
+do. **RUN AND EDIT** is everything, as before. **RUN THE SHOW ONLY** lets
+phones, panels, Companion and other desks take, stop, stand by, seek, set
+levels, record and black out, and refuses whatever would change the show or
+its settings. The desk itself stays free, and so do its own MIDI and hardware
+triggers. It is for the length of a show: it goes back to **RUN AND EDIT** when
+Deckboy closes and is never saved in the show file. From this computer,
+`SHOWLOCK ON`, `OFF` and `STATUS` do the same. It keeps hands off the show; it
+is not a firewall.
+
 Some commands work only from this computer, whoever else is trusted: the
 test inputs (`CLICK`, `HOVER`, `PRESS`, `KEY`, `SCROLL`, `SCROLLBAR`, `DROPTEST`, `TESTTHROW`),
 anything that writes a file at a path it is given (`UISNAP`, `OUTSNAP`,
@@ -5606,6 +5661,34 @@ how many gaps there were in the last minute. STATUS gives each playlist's total
 (`underruns=`). With a red line and the panel closed, the INFO button is red. Remote:
 `INFO [OPEN | CLOSE | TOGGLE]`.
 
+### A diary for afterwards
+
+(*new in v0.99.438*) When something went wrong in a show, the diary says what
+happened and when: takes, stops, missed frames, a clip that stalled, sound that
+did not start, an output that lost its screen, a command that was refused. It
+is off until you ask for it, lives in memory only, and is gone when Deckboy
+closes. It holds numbers, never names, files or addresses. Ask for it from this
+computer over the control port:
+
+| Command | Does |
+|---------|------|
+| `INCIDENT ON` | Starts it. It keeps the last 4096 events |
+| `INCIDENT MARK` | Puts a mark in it, for "it was just now" |
+| `INCIDENT OFF` | Stops it and keeps what it has |
+| `INCIDENT READ [after] [1-64]` | Reads a page: each line has a number, a time and what happened. Read on from the last number |
+| `INCIDENT STATUS` · `INCIDENT CLEAR` | How full it is · empties it, once it is off |
+
+The show log goes on as it always has.
+
+### Is there time to spare?
+
+`CHECK PERFORMANCE` says, for each output, how much of a frame's time goes into
+making its picture. Start Deckboy with `DECKBOY_GPU_TIMING=1` and, on Windows,
+the graphics card's own work is timed too, on a sample of frames. What was not
+measured reads *unknown*: rehearse the heaviest part of the show and look then.
+
+---
+
 ## 24. Keyboard Reference
 
 This table is generated from the list the app itself draws on **Ctrl+/**, and
@@ -5729,6 +5812,17 @@ Deckboy.exe --check-update          # ask whether a newer release exists
 controller or a soft picture. It separates a Deckboy fault from a machine that
 cannot see its own hardware, and it spells device names the way a show file has
 to.
+
+**Can this computer record or stream that?** (*new in v0.99.438*)
+`Deckboy.exe --encode-capacity-check record h264 1920x1080 60 12000` makes two short
+encodes in the format you name and says how fast they went, with the time to
+spare. Use `stream` in place of `record` for a stream's settings, and close the
+show first. It times the encoder alone, not a whole show around it.
+
+**Do the screens match the show?** `CHECK DISPLAYS`, over the control port from
+this computer, lists each output, the screen it was saved for and the one it
+would use now. It says when two screens have the same name, which is when an
+output can land on the wrong one. It changes nothing.
 
 ### Opening something directly
 

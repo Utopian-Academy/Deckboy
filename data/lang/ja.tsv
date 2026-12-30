@@ -7074,7 +7074,6 @@ Thickness	膜厚
 Wavelength	波長
 Art-Net Pixels	Art-Net ピクセル
 Invalid Art-Net pixel mapping	Art-Net ピクセルのマッピングが無効です
-motion mosh GPU	モーションモッシュ GPU
 GPU required	GPU が必要
 Blend vector warp from along-motion to perpendicular	動きに沿うベクトル変形から直交方向の変形へブレンド
 Chromatic Slip	色チャンネルスリップ

@@ -7083,7 +7083,6 @@ Thickness	السماكة
 Wavelength	الطول الموجي
 Art-Net Pixels	بكسلات Art-Net
 Invalid Art-Net pixel mapping	تعيين بكسلات Art-Net غير صالح
-motion mosh GPU	تشويش الحركة GPU
 GPU required	يتطلب GPU
 Blend vector warp from along-motion to perpendicular	امزج تشويه المتجهات من اتجاه الحركة إلى الاتجاه العمودي عليه
 Chromatic Slip	انزلاق لوني

@@ -7086,7 +7086,6 @@ Thickness	ضخامت
 Wavelength	طول موج
 Art-Net Pixels	پیکسل‌های Art-Net
 Invalid Art-Net pixel mapping	نگاشت پیکسل Art-Net نامعتبر است
-motion mosh GPU	خرابی حرکت GPU
 GPU required	نیازمند GPU
 Blend vector warp from along-motion to perpendicular	اعوجاج برداری را از راستای حرکت تا راستای عمود بر آن ترکیب کنید
 Chromatic Slip	لغزش رنگی

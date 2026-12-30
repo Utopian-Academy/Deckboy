@@ -7067,7 +7067,6 @@ Thickness	Paksuus
 Wavelength	Aallonpituus
 Art-Net Pixels	Art-Net-pikselit
 Invalid Art-Net pixel mapping	Virheellinen Art-Net-pikselimääritys
-motion mosh GPU	liikesotku GPU
 GPU required	GPU vaaditaan
 Blend vector warp from along-motion to perpendicular	Sekoita vektorivääristymää liikkeen suuntaisesta kohtisuoraan
 Chromatic Slip	Värikanavasiirtymä

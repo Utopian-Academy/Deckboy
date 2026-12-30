@@ -7075,7 +7075,6 @@ Thickness	Товщина
 Wavelength	Довжина хвилі
 Art-Net Pixels	Пікселі Art-Net
 Invalid Art-Net pixel mapping	Неприпустиме зіставлення пікселів Art-Net
-motion mosh GPU	збій руху GPU
 GPU required	потрібен GPU
 Blend vector warp from along-motion to perpendicular	Змішування векторної деформації від напрямку руху до перпендикулярного напрямку
 Chromatic Slip	Хроматичне ковзання

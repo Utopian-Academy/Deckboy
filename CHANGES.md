@@ -61,6 +61,7 @@ The biggest Deckboy yet.
 - Fixed: only the first sound track was kept in formats that hold more, clips with an odd width or height failed, and RGB clips came back with shifted colours.
 - Fixed: a waiting job took the settings on the page when it started, not those it was queued with.
 - Better: a clip being converted on the processor (H.264, H.265, ProRes and the rest) keeps to half of the processor while a deck plays, and has all of it again when the deck stops. At a low priority alone it still cost a laptop's output frames.
+- Changed: while a show plays, an H.264 copy uses half the processor's threads. With nothing playing it uses them all, as before.
 
 ### Turntables
 - New: **a deck can be a turntable.** In the Clip Grid, TURNTABLE on a deck's picture puts a record there. Hold it with the mouse, a finger or a DJ controller's jog wheel, pull it back, push it on, spin it back and let go: the clip's picture and sound follow it both ways, from one place, with the pitch following the speed. Push the platter's edge to bend the speed. Remote: `TURNTABLE`. See MANUAL, *Turntables*.
@@ -88,6 +89,10 @@ The biggest Deckboy yet.
 - New: **live upscale.** A video cue's new **live upscale** row sends the picture through the graphics card's own video upscaler as it plays, whenever an output draws it bigger than its own size. On Windows: NVIDIA's RTX Video Super Resolution (RTX cards; turn on Video Super Resolution in the NVIDIA app) and Intel's video super resolution (Xe graphics and later). Deckboy checks on a test picture that the card really changes it, and the row says what is happening: upscaling and by how much, not needed, or why not. On a card that falls behind, the clip plays without it until its next take, and a message says so. 8-bit SDR video without effects. Remote: `LIVEUPSCALE ON|OFF|STATUS|PROBE`. `--live-upscale-check` asks every graphics card in the computer.
 - Changed: **video and pictures drawn bigger or smaller than their own size are scaled smoothly.** They were drawn with hard pixels: a 640x360 clip on a 1080p output showed 3x3 blocks, and a 4K clip on a 1080p output shimmered. A picture shown at its own size is unchanged. **A look that changes in shows you already have:** a cue that relied on the blocks (pixel art) needs its new **scaling** row set to **hard pixels**. Remote: `SCALING SMOOTH|HARD|STATUS`.
 - Fixed: reversed, bounced and scratched clips keep their colours. The copy Deckboy makes to play a clip backwards gave an HD clip slightly wrong greens and reds, and an SD clip lost its darkest levels.
+- Fixed: **ProRes, 10-bit, 4:2:2 and 4:4:4 clips keep their finest detail across the whole picture.** At its own size, such a clip slid by half a pixel from the left edge to the right as the processor changed its format, so one-pixel lines were sharp on the left and grey in the middle and on the right. Ordinary 8-bit 4:2:0 clips were never touched by it.
+- Fixed: **a still picture has the scaling row too** (smooth or hard pixels). Pixel art is mostly stills, and only videos had it.
+- New: **Luminance matte**, a transition that wipes through a picture's brightness: the light parts change first, or the dark ones. Use the moving field that comes with it, a PNG or JPEG of your own, or a shader. Its edge can be hard or soft, and the matte can fit, fill or stretch. It needs an output drawn by the graphics card; where it can't run it cuts, and it isn't in offline rendering or on HDR outputs yet. Remote: `MATTE`.
+- New effect: **Flow Mosh**, a datamosh you can steer live: the held picture is carried along by the movement in the clip, until you let the clip back in. It runs on the graphics card, and is marked experimental. Its operator is off at first: *Confidence Fracture* breaks the picture where the movement is hard to follow, and *Chromatic Slip* pulls the colours apart along it, each with a strength and a shape that can move by themselves (**~**). Remote: `FX ADD flow_mosh`, `FX MOSHOP`, `FX MOSHLFO`.
 
 ### AI upscale
 - New: **a sharper, bigger copy of a video cue**, made by Real-ESRGAN in the encoder queue. `UPSCALE 2|3|4 [GENERAL|ANIMATION]` on the selected cue: **general** is for film and camera pictures, **animation** for drawn ones. The copy arrives as a new cue right after the original, which keeps its own file, with the original's sound. It is never made bigger than 3840x2160, and a job the drive has no room for is refused before it starts. Real-ESRGAN's realesrgan-ncnn-vulkan goes in an `upscaler` folder beside Deckboy (or `DECKBOY_UPSCALER`); `UPSCALE STATUS` says whether it was found.
@@ -101,8 +106,13 @@ The biggest Deckboy yet.
 - Fixed: the Android version of Pocket has the NDI output in it (NDI's own library is still yours to add), and a library that does not fit no longer replaces one that works.
 - Fixed: Pocket ends a cue the way the desk does. A cue with no end action held where the desk went on.
 - Fixed: Pocket refuses a number that isn't one, which could leave it black.
+- Fixed: **a Pocket that stands by for a desk saves a whole copy of the show**, with links to its own copies of the files, and can open it again after a restart with the desk gone.
 
 ### Shaders
+- New: **a shader can listen.** One that asks for `audioFFT`, ISF's own way, gets the sound's spectrum from the live input or the playing playlist.
+- New shader: **Spectrum Prism**, two rings of light, one for each side of the sound.
+- New: **a show and its shaders travel together.** A show bundle now takes each shader and the pictures it uses along, and opens with them on another computer, whichever system it runs.
+- Changed: a shader that asks for passes Deckboy can't draw is refused by name, instead of showing the wrong picture.
 - New: **code from Shadertoy plays as a cue.** Save the Image tab of a shader as a `.frag` or `.glsl` file and load it like any other shader. The picture, the time, the frame count and the date work; its channels, the mouse and extra passes do not yet, and Deckboy names what is missing.
 - New: **a shader can bring its own pictures**: up to four PNG or JPEG stills named in its header (`IMPORTED`), kept in the shader's own folder, each up to 2048 pixels a side.
 - New shader: **Beam Lab**, glowing scan lines bent by three coils, after the raster art of the 1970s: offset, twist, number of lines, glow, two colours, and a slow slip that runs either way. Speed 0 holds it still.
@@ -141,6 +151,9 @@ The biggest Deckboy yet.
 - Better: a 60 fps HDR clip on an output at 30 Hz or less turns only the frames the screen will show into its colours, from its first frame on. All sixty a second went through the processor at the TAKE.
 - New: when an output waits a quarter of a second or more for a picture, the log says what held it up.
 - Fixed (Linux, Raspberry Pi): a 10-bit clip no longer freezes the output on its last picture.
+- Fixed (Windows): **an output that Windows draws together with the desktop keeps two frames on their way to the screen**, as the desk does. With one, a frame that was ready a moment too late waited a whole extra refresh, and 60 fps HDR clips played at about 58.
+- Fixed: removing or moving a playlist, or undoing that, no longer leaves another playlist's picture or effects on an output.
+- New: `CHECK DISPLAYS` lists every output, the screen it was saved for and the screen it would use now, and says when two screens share a name. It changes nothing.
 
 ### Web Monitor and phone control
 - New: **encryption (HTTPS).** **Settings → Network → WEB MONITOR → Encryption** serves the Web Monitor, phone control and the crew pages over HTTPS on a port of their own (8443 unless you change it), so a phone's passphrase and its commands are encrypted on the network. The addresses and QR codes become `https://`, a phone on the network that asks over plain HTTP is sent to HTTPS, and a command sent over plain HTTP from the network is refused. The certificate is the desk's own (a browser warns once; the fingerprint on the HTTPS port row is how to check it), or one you give it, such as `tailscale cert` makes, which phones already trust. Its key stays in the desk's settings folder, never in the show file. Remote, from this computer only: `WEBMONITOR HTTPS [ON|OFF|PORT|CERT|OWN]`. See MANUAL §22. Mbed TLS (Apache-2.0) does the encryption.
@@ -161,6 +174,8 @@ The biggest Deckboy yet.
 - Fixed: a loop that has played its repeats, or was let out by Devamp, goes on to the next cue when its hold is off, as it would with no loop. It used to go to black and stop the playlist.
 - Fixed: **repeats** works on pictures, patterns, live sources and composites, where the row did nothing, and `LOOPCOUNT` works on sounds and those too. On a cue with no repeats it now answers with an error. A number turns loop on; with loop off the row reads *once*.
 - Fixed: **STOPALL stops a group that plays in layers.** STOPALL, a Stop all target cue and Ctrl+Shift+Space passed over a playlist whose group plays as layers, a mosaic or a timeline, or whose only cue plays on an output of its own. PAUSEALL and RESUMEALL did too. The playlist's own STOP worked.
+- Fixed: **a clip with an out point ends on the last frame before it**, in a hold, after a seek to the end and on a loop's last pass. It could show one frame more.
+- Changed: **DEVAMP lets the loop finish cleanly**, to the end of the clip or its out point, also when the next pass is already prepared.
 
 ### The desk
 - Fixed: **a helper program that hangs no longer holds up the desk.** Its time limit and Cancel stop it, and anything it started, even when it has closed its own output.
@@ -200,6 +215,17 @@ The biggest Deckboy yet.
 - Fixed: a damaged oscillator in a show file is dropped, instead of moving another control. `SUBTITLE` answers ERR when it did nothing.
 - Fixed: a damaged Keynote file is refused in words, instead of becoming a wrong PDF.
 - Stream Deck: the transport keys show what the focused playlist is doing, a key shows its tick only once Deckboy has said OK, and a key can carry a passphrase for a locked desk. Keys without settings no longer send the others back to this computer.
+- New: **Settings > Control > Other machines may.** Set it to **RUN THE SHOW ONLY** and phones, panels, Companion and other desks can take, stop and set levels, but not change the show. It goes back to **RUN AND EDIT** when Deckboy closes. Remote, from this computer only: `SHOWLOCK ON|OFF|STATUS`.
+- New: **a short diary of what happened**, for finding out afterwards why something went wrong: takes, stops, missed frames, clips that stalled, refused commands. It is off until you ask, stays in memory, and holds no names. `INCIDENT ON`, then `INCIDENT READ`.
+- New: `CHECK PERFORMANCE` says how much of each output's time a frame takes. Start Deckboy with `DECKBOY_GPU_TIMING=1` to have the graphics card timed too. What it can't measure, it calls unknown.
+- Fixed: the line under the timeline named I and O for the trims. They are Ctrl+I and Ctrl+O, and the line now names the keys as you have set them.
+- Fixed: a tip from a desk button no longer shows on top of the dashboard or another window that covers it.
+- Fixed: rows scrolled out of sight no longer cost time: their pictures are drawn when they come into view.
+- Fixed: **a TAKE held for the beat takes the cue you asked for**, even when you look at another one, move the playlist or delete it in the meantime. STOP cancels it.
+
+### Lighting desks and show control
+- New: a DMX cue's **CHECK** looks at where it would send, without sending, and says when the address can't work.
+- Fixed (Linux): MIDI Show Control and MIDI Machine Control are read by the same code as on Windows and macOS: cue numbers with a point keep it, only commands for this device number count, and a locate uses its own frame rate.
 
 ### Companion 1.3.0
 - New buttons for a playlist's EQ (a kill and back on one key), a track's tempo and sync, the VJ crossfader's sound, turntables (hold the record while the key is down), the music tracker (play, loop and stop its song, mute, solo, faders, pan, sends, tempo, an effect on or off), scores set by hand, end actions with Goto, AI upscale, live upscale, the encoder (convert, what the copies are for, presets, pause, cancel, back to the original), placing a sound in the room, the routing map, a scopes screen's panel, one Sutekh machine's LFO, and the little companion.
@@ -210,10 +236,15 @@ The biggest Deckboy yet.
 ### Sources
 - New (macOS): **a Syphon/Spout source cue receives a Syphon server**, as it receives a Spout sender on Windows. Name the server as `SYPHON LIST` spells it ("App - Server"), or leave the name empty for the first one; a server that is not running yet is taken when it starts, and again if it restarts. Syphon's client code is built in from its own sources (BSD licence, its notice in the app).
 - New: `SYPHON LIST` (or `SPOUT LIST`) answers with the app feeds a source cue can name right now: Syphon servers on the Mac, Spout senders on Windows.
+- New: **the Optical Laboratory**, light as it behaves: the colours of a soap film, the fringes of two beams that meet, and a sample between two polarisers. It is under **MADE BY DECKBOY**, runs on cue time, forwards, backwards or both, and the same seed always gives the same picture. It is new and marked experimental: try it on your screens before a show.
+- New: **Art-Net Pixels**, a source that shows a small picture sent by a lighting desk or pixel mapper, up to 64 x 64. You say which computer may send it and which universes it uses, with `ARTNET PIXELS SET`, each time Deckboy starts. While it is on, Art-Net does not fire cues.
 
 ### Audio
 - New: **up to 24 channels from one file.** A multichannel track kept whole, or a file's mono tracks played as one source, can now bring in up to 24 channels (it was eight), each routable on its own row of the cue's matrix: a 24-track recording, a 22.2 or 7.1.4 mix. Remote: `MATRIX SET <source 1-24> <dest> <0-100>`.
 - Fixed: **the matrix's cells show their level** in the default colours. A full cell was filled with the same colour as an empty one, so a routed crosspoint looked unrouted.
+- New: `deckboy --encode-capacity-check record h264 1920x1080 60 12000` makes two short test encodes and says how fast this computer does them. It is a test of the encoder alone, not of a whole show.
+- Fixed: a recording on Linux or macOS that can't connect its sound stops with the reason, instead of writing a file with none.
+- Fixed: a turntable's control record starts again from its own position when the sound input is opened again.
 
 ### Swirl
 - New: **Echo**, a fourth Swirl mode, after James's spiral clip: rings of strong colour laid down again and again, each one shrinking and turning into the eye, so they sweep into smooth spiral sheets with a fine lit line for every ring. Each sheet casts a shadow on the ones behind it and the deeper ones darken, so the eye reads as a tunnel. The colour walks through the palette and slowly round the wheel. Flow brings a second and third eye in now and then, folding the bands round them in marbled curls; twist sets how tightly the arms wind, zoom the size of the rings, speed how fast they fall. Echo is drawn per pixel with soft edges, at the output's full size on the graphics card (like Lumia, Illusion and the Tunneller), and on the CPU where there is no card, at up to 960 pixels across and stretched smoothly. Its picture is not made of cells, so **pixels** does not apply to it. Remote: `SWIRL MODE 3`. Companion: Echo in **Swirl: mode** and a SWIRL ECHO preset.
@@ -221,6 +252,7 @@ The biggest Deckboy yet.
 
 ### The Sutekh Time Tunneller
 - New: **each machine's own controls move by remote.** `SUTEKH LFO <machine> <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value]` sets the **~** on one machine's control, the way `SUTEKH SET` sets its value: for example `SUTEKH LFO Scanimate bend ON`, then `SUTEKH LFO Scanimate bend RATE 0.25`. The global controls keep `SUTEKH LFO <control>`.
+- Fixed: its blocks take their colour from the same point on the graphics card and on the processor, so both draw the same picture.
 
 ### Scopes
 - New: **each scopes screen picks its own panel.** An output set to SCOPES has **Scope panel** under **Shows**: DESK (the same panels as the desk) or one panel filling the screen alone (waveform, parade, vector, diamond, histogram or false colour). Two scopes screens can now show the waveform and the vectorscope at once. Saved with the show. Remote: `OUTPUT SCOPES [DESK|WAVEFORM|PARADE|VECTOR|DIAMOND|HISTOGRAM|FALSECOLOUR]`. Every screen still measures the one signal SOURCE picks.

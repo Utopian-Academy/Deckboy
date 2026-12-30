@@ -7067,7 +7067,6 @@ Thickness	厚度
 Wavelength	波长
 Art-Net Pixels	Art-Net 像素
 Invalid Art-Net pixel mapping	Art-Net 像素映射无效
-motion mosh GPU	运动错码 GPU
 GPU required	需要 GPU
 Blend vector warp from along-motion to perpendicular	将矢量扭曲从沿运动方向混合到垂直方向
 Chromatic Slip	色彩滑移

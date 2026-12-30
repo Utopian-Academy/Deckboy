@@ -7020,7 +7020,6 @@ Wavelength	Lunghezza d’onda
 Art-Net Pixels	Pixel Art-Net
 Invalid Art-Net pixel mapping	Mappatura pixel Art-Net non valida
 shader: reopen the show after restoring its shader file	shader: riapri lo show dopo aver ripristinato il file dello shader
-motion mosh GPU	mosh di movimento GPU
 GPU required	GPU necessaria
 Blend vector warp from along-motion to perpendicular	Miscela la deformazione vettoriale dalla direzione del movimento fino alla perpendicolare
 Chromatic Slip	Slittamento cromatico

@@ -6793,7 +6793,6 @@ Wavelength	Bangos ilgis
 Art-Net Pixels	Art-Net pikseliai
 Invalid Art-Net pixel mapping	Netinkamas Art-Net pikselių susiejimas
 bundle: project-relative shader export is not supported yet	paketas: šeiderių, kurių keliai santykiniai projekto atžvilgiu, eksportas dar nepalaikomas
-motion mosh GPU	judesio mosh GPU
 GPU required	reikia GPU
 Blend vector warp from along-motion to perpendicular	Maišyk vektorių deformaciją nuo judesio krypties iki statmenos krypties
 Chromatic Slip	Chromatinis poslinkis

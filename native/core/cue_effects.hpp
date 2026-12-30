@@ -229,7 +229,7 @@ inline const char* cueEffectLabel(CueEffectKind kind) {
     case CueEffectKind::Relight:        return "relight";
     case CueEffectKind::DepthSplit:     return "depth split";
     case CueEffectKind::MotionMosh:     return "motion mosh";
-    case CueEffectKind::FlowMosh:      return "motion mosh GPU";
+    case CueEffectKind::FlowMosh:      return "flow mosh";
     case CueEffectKind::Databend:       return "databend";
     case CueEffectKind::Audioprint:     return "audioprint";
     case CueEffectKind::TimeCube:       return "time cube";

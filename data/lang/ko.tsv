@@ -7072,7 +7072,6 @@ Thickness	두께
 Wavelength	파장
 Art-Net Pixels	Art-Net 픽셀
 Invalid Art-Net pixel mapping	잘못된 Art-Net 픽셀 매핑
-motion mosh GPU	모션 모시 GPU
 GPU required	GPU 필요
 Blend vector warp from along-motion to perpendicular	벡터 왜곡을 모션 방향에서 수직 방향으로 혼합
 Chromatic Slip	색채 미끄러짐
