@@ -955,7 +955,7 @@
     auto number = [&](std::size_t at, double& out) {
       if (at >= parts.size()) return false;
       char* end = nullptr;
-      out = std::strtod(parts[at].c_str(), &end);
+      out = deckboy::core::utils::finiteStrtod(parts[at].c_str(), &end);
       return end && *end == '\0' && std::isfinite(out);
     };
     auto maskArg = [&](std::size_t at) -> MaskModel* {
@@ -1022,7 +1022,7 @@
         std::vector<double> v;
         for (const std::string& bit : splitByChar(parts[at], ',')) {
           char* end = nullptr;
-          const double d = std::strtod(bit.c_str(), &end);
+          const double d = deckboy::core::utils::finiteStrtod(bit.c_str(), &end);
           if (!end || *end != '\0' || !std::isfinite(d)) {
             failRemoteCommand("MASK PATH: " + parts[at] + " is not x,y or x,y,ix,iy,ox,oy");
             return;

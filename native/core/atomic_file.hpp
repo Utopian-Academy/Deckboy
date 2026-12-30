@@ -38,8 +38,26 @@
 
 namespace deckboy::core {
 
+// Install an already-complete file beside its target. Keep BOTH files if
+// a lock, permission change or missing source prevents the rename. This is
+// also suitable for large recordings: never copy their bytes into a string.
+inline bool replacePreparedFileAtomically(const dbfs::path& prepared, const dbfs::path& target,
+                                          int attempts = 1) {
+  std::error_code ec;
+  const int tries = std::max(1, attempts);
+  for (int attempt = 0; attempt < tries; ++attempt) {
+    ec.clear();
+    dbfs::rename(prepared, target, ec);
+    if (!ec) return true;
+    if (attempt + 1 < tries) {
+      std::this_thread::sleep_for(std::chrono::milliseconds(20 << std::min(attempt, 8)));
+    }
+  }
+  return false;
+}
+
 inline bool replaceFileAtomically(const dbfs::path& file, const std::string& contents,
-                                  int attempts = 1, bool ownerOnly = false) {
+                                  int attempts = 1, [[maybe_unused]] bool ownerOnly = false) {
   std::error_code ec;
   if (file.has_parent_path()) dbfs::create_directories(file.parent_path(), ec);
   dbfs::path temp = file;
@@ -57,13 +75,7 @@ inline bool replaceFileAtomically(const dbfs::path& file, const std::string& con
       return false;
     }
   }
-  const int tries = std::max(1, attempts);
-  for (int attempt = 0; attempt < tries; ++attempt) {
-    ec.clear();
-    dbfs::rename(temp, file, ec);
-    if (!ec) return true;
-    if (attempt + 1 < tries) std::this_thread::sleep_for(std::chrono::milliseconds(20 << attempt));
-  }
+  if (replacePreparedFileAtomically(temp, file, attempts)) return true;
   dbfs::remove(temp, ec);
   return false;
 }

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Deckboy Contributors
 #include "isf.hpp"
+#include "isf_cache.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -10,9 +11,30 @@
 #include <ctime>
 #include "core/fs.hpp"   // dbfs: the Intel Mac build runs on 10.13, before std::filesystem
 #include <fstream>
+#include <limits>
+#include <locale>
+#include <iomanip>
+#include <set>
 #include <map>
 #include <mutex>
 #include <sstream>
+// Existing vendored stb_image, private instance (the plinth uses another).
+// Only bounded memory PNG/JPEG decoding: no filename or network protocols.
+#define STB_IMAGE_STATIC
+#define STB_IMAGE_IMPLEMENTATION
+#define STBI_ONLY_JPEG
+#define STBI_ONLY_PNG
+#define STBI_NO_STDIO
+#define STBI_MAX_DIMENSIONS 2048
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-function"
+#pragma GCC diagnostic ignored "-Wunused-but-set-variable"
+#endif
+#include "third_party/stb_image.h"
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 #ifdef DECKBOY_ISF
 #include <glslang/Public/ShaderLang.h>
@@ -27,9 +49,19 @@
 namespace deckboy::isf {
 namespace {
 
+// Bound untrusted shader text before reading or recursing through its header.
+constexpr std::size_t kMaxShaderBytes = 1024 * 1024;
+constexpr int kMaxHeaderDepth = 64;
+constexpr std::size_t kMaxInputCount = 32;  // Cue::isf / kIsfMaxInputs: the ones with a knob
+constexpr std::size_t kMaxNamedInputs = 256;
+constexpr std::size_t kMaxImportedFileBytes = 16 * 1024 * 1024;
+constexpr int kMaxImportedDimension = 2048;
+
 // ---------------------------------------------------------------------------
 // A small tolerant JSON reader: ISF headers are written by hand, so a
-// trailing comma or a comment must not sink a shader.
+// trailing comma, a missing one, a line break inside a description, a name
+// given twice (the first counts) or a comment must not sink a shader that ran
+// before. What is bounded is how much it reads, not how neatly it was typed.
 struct Json {
   enum Type { Null, Bool, Num, Str, Arr, Obj } type = Null;
   bool b = false;
@@ -49,7 +81,6 @@ class JsonReader {
   explicit JsonReader(const std::string& t) : t_(t) {}
   bool parse(Json& out) {
     if (!value(out)) return false;
-    ws();
     return true;
   }
   std::string error;
@@ -78,33 +109,85 @@ class JsonReader {
     }
     return false;
   }
+  // Four hex digits at `at`, read without moving on.
+  bool hex4(std::size_t at, unsigned& result) const {
+    if (at + 4 > t_.size()) return false;
+    result = 0;
+    for (std::size_t k = 0; k < 4; ++k) {
+      const unsigned char c = static_cast<unsigned char>(t_[at + k]);
+      unsigned digit = 0;
+      if (c >= '0' && c <= '9') digit = c - '0';
+      else if (c >= 'a' && c <= 'f') digit = c - 'a' + 10;
+      else if (c >= 'A' && c <= 'F') digit = c - 'A' + 10;
+      else return false;
+      result = result * 16 + digit;
+    }
+    return true;
+  }
+  static void appendUtf8(std::string& out, unsigned code) {
+    if (code <= 0x7F) out += static_cast<char>(code);
+    else if (code <= 0x7FF) {
+      out += static_cast<char>(0xC0 | (code >> 6));
+      out += static_cast<char>(0x80 | (code & 0x3F));
+    } else if (code <= 0xFFFF) {
+      out += static_cast<char>(0xE0 | (code >> 12));
+      out += static_cast<char>(0x80 | ((code >> 6) & 0x3F));
+      out += static_cast<char>(0x80 | (code & 0x3F));
+    } else {
+      out += static_cast<char>(0xF0 | (code >> 18));
+      out += static_cast<char>(0x80 | ((code >> 12) & 0x3F));
+      out += static_cast<char>(0x80 | ((code >> 6) & 0x3F));
+      out += static_cast<char>(0x80 | (code & 0x3F));
+    }
+  }
   bool str(std::string& out) {
     ++i_;
     while (i_ < t_.size() && t_[i_] != '"') {
-      if (t_[i_] == '\\' && i_ + 1 < t_.size()) {
-        ++i_;
-        switch (t_[i_]) {
+      const unsigned char c = static_cast<unsigned char>(t_[i_++]);
+      if (c == '\\') {
+        if (i_ >= t_.size()) return fail("unterminated escape");
+        switch (t_[i_++]) {
           case 'n': out += '\n'; break;
           case 't': out += '\t'; break;
-          case 'u': out += '?'; i_ += 4; break;
-          default: out += t_[i_]; break;
+          case 'r': out += '\r'; break;
+          case 'b': out += '\b'; break;
+          case 'f': out += '\f'; break;
+          case '"': out += '"'; break;
+          case '\\': out += '\\'; break;
+          case '/': out += '/'; break;
+          case 'u': {
+            // A code that is not one reads as '?', and the text goes on.
+            unsigned code = 0, low = 0;
+            if (!hex4(i_, code)) { out += '?'; break; }
+            i_ += 4;
+            if (code >= 0xD800 && code <= 0xDBFF && t_.compare(i_, 2, "\\u") == 0 && hex4(i_ + 2, low) &&
+                low >= 0xDC00 && low <= 0xDFFF) {
+              i_ += 6;
+              code = 0x10000 + ((code - 0xD800) << 10) + low - 0xDC00;
+            }
+            if (code >= 0xD800 && code <= 0xDFFF) { out += '?'; break; }
+            appendUtf8(out, code);
+            break;
+          }
+          default: out += t_[i_ - 1]; break;
         }
       } else {
-        out += t_[i_];
+        out += static_cast<char>(c);
       }
-      ++i_;
     }
     if (i_ >= t_.size()) return fail("unterminated string");
     ++i_;
     return true;
   }
-  bool value(Json& v) {
+  bool value(Json& v, int depth = 0) {
+    if (depth > kMaxHeaderDepth) return fail("header nested too deeply");
     ws();
     if (i_ >= t_.size()) return fail("unexpected end");
     const char c = t_[i_];
     if (c == '{') {
       v.type = Json::Obj;
       ++i_;
+      std::set<std::string> keys;
       for (;;) {
         ws();
         if (i_ < t_.size() && t_[i_] == '}') { ++i_; return true; }
@@ -115,8 +198,8 @@ class JsonReader {
         if (i_ >= t_.size() || t_[i_] != ':') return fail("expected ':'");
         ++i_;
         Json child;
-        if (!value(child)) return false;
-        v.o.emplace_back(std::move(key), std::move(child));
+        if (!value(child, depth + 1)) return false;
+        if (keys.insert(key).second) v.o.emplace_back(std::move(key), std::move(child));
         ws();
         if (i_ < t_.size() && t_[i_] == ',') ++i_;
       }
@@ -128,7 +211,7 @@ class JsonReader {
         ws();
         if (i_ < t_.size() && t_[i_] == ']') { ++i_; return true; }
         Json child;
-        if (!value(child)) return false;
+        if (!value(child, depth + 1)) return false;
         v.a.push_back(std::move(child));
         ws();
         if (i_ < t_.size() && t_[i_] == ',') ++i_;
@@ -144,6 +227,8 @@ class JsonReader {
     char* end = nullptr;
     v.n = std::strtod(t_.c_str() + i_, &end);
     if (end == t_.c_str() + i_) return fail("unexpected character");
+    if (!std::isfinite(v.n) || std::abs(v.n) > std::numeric_limits<float>::max())
+      return fail("number is not finite or exceeds float range");
     v.type = Json::Num;
     i_ = static_cast<std::size_t>(end - t_.c_str());
     return true;
@@ -182,9 +267,21 @@ bool validName(const std::string& n) {
   return n.find("__") == std::string::npos && n.rfind("gl_", 0) != 0 && n.rfind("isf_", 0) != 0;
 }
 
-std::mutex gLock;
-std::map<std::string, std::pair<std::string, std::shared_ptr<const Shader>>> gCache;   // path -> stamp, shader
-std::uint64_t gNextId = 1;
+// Only relative portable asset paths inside the shader's own folder. The
+// canonical path is checked again at load time, including symlinks.
+bool validAssetPath(const std::string& name) {
+  if (name.empty() || name.size() > 1024 || name.front() == '/' ||
+      name.find('\\') != std::string::npos || name.find(':') != std::string::npos ||
+      name.find('\0') != std::string::npos) return false;
+  std::istringstream parts(name);
+  std::string component;
+  while (std::getline(parts, component, '/')) {
+    if (component == ".." || component.empty()) return false;
+  }
+  return true;
+}
+
+detail::ShaderCache gShaderCache;
 
 }  // namespace
 
@@ -216,6 +313,14 @@ std::string cuePathFor(const std::string& path) { return "pattern://isf:" + path
 std::shared_ptr<Shader> parseShader(const std::string& text, const std::string& path) {
   auto sh = std::make_shared<Shader>();
   sh->path = path;
+  if (text.size() > kMaxShaderBytes) {
+    sh->problem = "shader exceeds the 1 MiB source limit";
+    return sh;
+  }
+  if (text.find('\0') != std::string::npos) {
+    sh->problem = "shader source contains a NUL byte";
+    return sh;
+  }
   // The header: the first /* { ... } */ comment, blanked (newlines kept) so
   // the GLSL's line numbers are the file's.
   std::string body = text;
@@ -223,22 +328,38 @@ std::shared_ptr<Shader> parseShader(const std::string& text, const std::string& 
   const auto open = text.find("/*");
   std::size_t at = open == std::string::npos ? std::string::npos : open + 2;
   while (at != std::string::npos && at < text.size() && std::isspace(static_cast<unsigned char>(text[at]))) ++at;
-  if (open == std::string::npos || at >= text.size() || text[at] != '{') {
-    sh->problem = "no /*{ ... }*/ header at the top of the file";
-    return sh;
-  }
-  const auto close = text.find("*/", open + 2);
-  if (close == std::string::npos) {
-    sh->problem = "the header comment is never closed";
-    return sh;
-  }
-  header = text.substr(at, close - at);
-  for (std::size_t k = open; k < close + 2; ++k)
-    if (body[k] != '\n') body[k] = ' ';
+  const bool hasHeader = open != std::string::npos && at < text.size() && text[at] == '{';
+  // A file with an ISF header keeps ISF semantics whatever its extension.
+  // Raw .frag/.glsl is an explicitly limited Shadertoy Image pass, with no
+  // channel textures yet. Leave a malformed ISF header an ISF error.
+  const auto dot = path.find_last_of('.');
+  const auto separator = path.find_last_of("/\\");
+  std::string extension = dot != std::string::npos && (separator == std::string::npos || dot > separator)
+                            ? path.substr(dot) : std::string();
+  std::transform(extension.begin(), extension.end(), extension.begin(),
+                 [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+  const bool toy = !hasHeader && (extension == ".frag" || extension == ".glsl");
   Json root;
-  JsonReader reader(header);
-  if (!reader.parse(root) || root.type != Json::Obj) {
-    sh->problem = "the header is not valid JSON: " + (reader.error.empty() ? std::string("not an object") : reader.error);
+  if (hasHeader) {
+    const auto close = text.find("*/", open + 2);
+    if (close == std::string::npos) {
+      sh->problem = "the header comment is never closed";
+      return sh;
+    }
+    header = text.substr(at, close - at);
+    for (std::size_t k = open; k < close + 2; ++k) {
+      if (body[k] != '\n') body[k] = ' ';
+    }
+    JsonReader reader(header);
+    if (!reader.parse(root) || root.type != Json::Obj) {
+      sh->problem = "the header is not valid JSON: " + (reader.error.empty() ? std::string("not an object") : reader.error);
+      return sh;
+    }
+  } else if (toy) {
+    root.type = Json::Obj;
+    sh->description = "Shadertoy Image pass (no channel textures or mouse yet)";
+  } else {
+    sh->problem = "no /*{ ... }*/ header at the top of the file";
     return sh;
   }
   if (const Json* d = root.get("DESCRIPTION"); d && d->type == Json::Str) sh->description = d->s;
@@ -257,7 +378,14 @@ std::shared_ptr<Shader> parseShader(const std::string& text, const std::string& 
       return sh;
     }
   }
+  std::vector<Input> fixed;   // past the knobs a cue has: these stay at their defaults
+  std::set<std::string> names = {"TIME", "TIMEDELTA", "FRAMEINDEX", "PASSINDEX", "RENDERSIZE", "DATE", "vv_FragNormCoord",
+                                 "IMG_SIZE", "IMG_NORM_PIXEL", "IMG_PIXEL", "IMG_THIS_PIXEL", "IMG_THIS_NORM_PIXEL"};
   if (const Json* in = root.get("INPUTS"); in && in->type == Json::Arr) {
+    if (in->a.size() > kMaxNamedInputs) {
+      sh->problem = "shader has more than 256 inputs";
+      return sh;
+    }
     for (const auto& e : in->a) {
       Input input;
       const Json* name = e.get("NAME");
@@ -269,6 +397,10 @@ std::shared_ptr<Shader> parseShader(const std::string& text, const std::string& 
       input.name = name->s;
       if (!validName(input.name)) {
         sh->problem = "the input name \"" + input.name + "\" cannot be used in GLSL";
+        return sh;
+      }
+      if (!names.insert(input.name).second) {
+        sh->problem = "duplicate or reserved input name: " + input.name;
         return sh;
       }
       if (const Json* l = e.get("LABEL"); l && l->type == Json::Str) input.label = l->s;
@@ -310,7 +442,15 @@ std::shared_ptr<Shader> parseShader(const std::string& text, const std::string& 
           for (int c = 0; c < 2 && c < static_cast<int>(def->a.size()); ++c) input.def[c] = numOf(&def->a[static_cast<std::size_t>(c)], 0);
       } else if (input.type == InputType::Long) {
         if (const Json* v = e.get("VALUES"); v && v->type == Json::Arr)
-          for (const auto& x : v->a) input.values.push_back(static_cast<int>(numOf(&x, 0)));
+          for (const auto& x : v->a) {
+            const double number = std::trunc(x.type == Json::Num ? x.n : numOf(&x, 0));
+            if (number < std::numeric_limits<int>::min() || number > std::numeric_limits<int>::max() ||
+                static_cast<double>(static_cast<float>(number)) != number) {
+              sh->problem = "choice value is not a representable integer: " + input.name;
+              return sh;
+            }
+            input.values.push_back(static_cast<int>(number));
+          }
         if (const Json* l = e.get("LABELS"); l && l->type == Json::Arr)
           for (const auto& x : l->a) input.labels.push_back(x.type == Json::Str ? x.s : std::string());
         if (input.values.empty()) {
@@ -322,16 +462,39 @@ std::shared_ptr<Shader> parseShader(const std::string& text, const std::string& 
       } else {   // bool, event
         input.def[0] = numOf(def, 0.0f) != 0.0f ? 1.0f : 0.0f;
       }
-      sh->inputs.push_back(std::move(input));
+      (sh->inputs.size() < kMaxInputCount ? sh->inputs : fixed).push_back(std::move(input));
     }
   }
 
+  if (const Json* imported = root.get("IMPORTED")) {
+    if (imported->type != Json::Obj || imported->o.size() > kMaxImportedImages) {
+      sh->problem = "IMPORTED must contain at most four named images";
+      return sh;
+    }
+    for (const auto& image : imported->o) {
+      const Json* asset = image.second.get("PATH");
+      if (!validName(image.first) || !names.insert(image.first).second ||
+          !asset || asset->type != Json::Str || !validAssetPath(asset->s)) {
+        sh->problem = "invalid imported image name or file-local PATH: " + image.first;
+        return sh;
+      }
+      ImportedImage made;
+      made.name = image.first;
+      made.relativePath = asset->s;
+      sh->imported.push_back(std::move(made));
+    }
+    sh->assetsReady = sh->imported.empty();
+  }
   // The wrapped compute shader. The block is std140; its members are the
   // inputs by their own names, so the shader reads them as globals.
   std::ostringstream g;
   g << "#version 450\n"
        "layout(local_size_x = 8, local_size_y = 8, local_size_z = 1) in;\n"
-       "layout(set = 1, binding = 0, rgba8) uniform writeonly image2D isf_out;\n"
+       "layout(set = 1, binding = 0, rgba8) uniform writeonly image2D isf_out;\n";
+  for (std::size_t i = 0; i < sh->imported.size(); ++i) {
+    g << "layout(set = 0, binding = " << i << ") uniform sampler2D " << sh->imported[i].name << ";\n";
+  }
+  g <<
        "layout(std140, set = 2, binding = 0) uniform ISFBlock {\n"
        "  float TIME;\n  float TIMEDELTA;\n  int FRAMEINDEX;\n  int PASSINDEX;\n"
        "  vec2 RENDERSIZE;\n  vec4 DATE;\n";
@@ -348,10 +511,46 @@ std::shared_ptr<Shader> parseShader(const std::string& text, const std::string& 
   for (const auto& in : sh->inputs)
     if (in.type == InputType::Bool || in.type == InputType::Event)
       g << "#define " << in.name << " (isf_u_" << in.name << " != 0)\n";
+  for (const auto& in : fixed) {
+    const auto number = [](float v) {
+      std::ostringstream one;
+      one.imbue(std::locale::classic());
+      one << std::scientific << std::setprecision(9) << v;
+      return one.str();
+    };
+    g << "const ";
+    switch (in.type) {
+      case InputType::Float: g << "float " << in.name << " = " << number(in.def[0]); break;
+      case InputType::Point2D: g << "vec2 " << in.name << " = vec2(" << number(in.def[0]) << ", " << number(in.def[1]) << ")"; break;
+      case InputType::Color: g << "vec4 " << in.name << " = vec4(" << number(in.def[0]) << ", " << number(in.def[1]) << ", "
+                               << number(in.def[2]) << ", " << number(in.def[3]) << ")"; break;
+      case InputType::Long: g << "int " << in.name << " = " << std::to_string(static_cast<int>(in.def[0])); break;
+      default: g << "bool " << in.name << " = " << (in.def[0] != 0.0f ? "true" : "false"); break;
+    }
+    g << ";\n";
+  }
   g << "vec4 isf_FragColor = vec4(0.0);\n"
        "vec4 isf_FragCoord = vec4(0.0);\n"
        "vec2 isf_FragNormCoord = vec2(0.0);\n"
        "vec2 vv_FragNormCoord = vec2(0.0);\n";
+  if (!sh->imported.empty()) {
+    // The asset's bottom-first rows make all sampling helpers (and direct
+    // texture() use) follow the ISF/GLSL coordinate system.
+    g << "#define IMG_SIZE(i) vec2(textureSize(i, 0))\n"
+         "#define IMG_NORM_PIXEL(i, p) textureLod(i, (p), 0.0)\n"
+         "#define IMG_PIXEL(i, p) IMG_NORM_PIXEL(i, (p) / IMG_SIZE(i))\n"
+         "#define IMG_THIS_NORM_PIXEL(i) IMG_NORM_PIXEL(i, isf_FragNormCoord)\n"
+         "#define IMG_THIS_PIXEL(i) IMG_PIXEL(i, isf_FragCoord.xy)\n";
+  }
+  if (toy) {
+    // The source is pasted from Shadertoy, which supplies these globals and
+    // calls mainImage. Do not manufacture channel/mouse/audio data: references
+    // to those unsupported inputs get a compiler diagnostic instead.
+    g << "#define iResolution vec3(RENDERSIZE, 1.0)\n"
+         "#define iTime TIME\n#define iTimeDelta TIMEDELTA\n"
+         "#define iFrame FRAMEINDEX\n#define iDate DATE\n"
+         "#define iFrameRate (TIMEDELTA > 0.0 ? 1.0 / TIMEDELTA : 0.0)\n";
+  }
   std::string shaderText = body;
   shaderText = replaceToken(shaderText, "gl_FragColor", "isf_FragColor");
   shaderText = replaceToken(shaderText, "gl_FragCoord", "isf_FragCoord");
@@ -365,7 +564,7 @@ std::shared_ptr<Shader> parseShader(const std::string& text, const std::string& 
        "  isf_FragCoord = vec4(float(p.x) + 0.5, RENDERSIZE.y - float(p.y) - 0.5, 0.0, 1.0);\n"
        "  isf_FragNormCoord = isf_FragCoord.xy / RENDERSIZE;\n"
        "  vv_FragNormCoord = isf_FragNormCoord;\n"
-       "  isf_shader_main();\n"
+       << (toy ? "  mainImage(isf_FragColor, isf_FragCoord.xy);\n" : "  isf_shader_main();\n") <<
        "  imageStore(isf_out, p, clamp(isf_FragColor, 0.0, 1.0));\n"
        "}\n";
   sh->glsl = g.str();
@@ -497,6 +696,35 @@ bool compileShader(Shader& sh) {
         if (reflect.get_member_name(ubo.base_type_id, m) == want)
           in.offset = static_cast<int>(reflect.type_struct_member_offset(type, m));
     }
+    // The host allocates and binds only this declared resource layout. A
+    // shader cannot introduce another buffer/image binding and get undefined
+    // device state, even if its source manages to compile.
+    if (res.uniform_buffers.size() != 1 || res.storage_images.size() != 1 ||
+        res.sampled_images.size() != sh.imported.size() || !res.storage_buffers.empty() ||
+        !res.separate_images.empty() || !res.separate_samplers.empty() || !res.subpass_inputs.empty() ||
+        !res.push_constant_buffers.empty() || !res.atomic_counters.empty() || !res.acceleration_structures.empty() ||
+        !res.gl_plain_uniforms.empty() || !res.tensors.empty() || !res.shader_record_buffers.empty() ||
+        !res.stage_inputs.empty() || !res.stage_outputs.empty()) {
+      sh.problem = "shader declares resources the host cannot bind";
+      return false;
+    }
+    auto hasBinding = [&](const spirv_cross::Resource& r, unsigned set, unsigned binding) {
+      return reflect.get_decoration(r.id, spv::DecorationDescriptorSet) == set &&
+             reflect.get_decoration(r.id, spv::DecorationBinding) == binding;
+    };
+    if (!hasBinding(ubo, 2, 0) || !hasBinding(res.storage_images[0], 1, 0)) {
+      sh.problem = "shader changed the host's resource binding layout";
+      return false;
+    }
+    for (std::size_t i = 0; i < sh.imported.size(); ++i) {
+      const auto found = std::find_if(res.sampled_images.begin(), res.sampled_images.end(), [&](const auto& r) {
+        return r.name == sh.imported[i].name && hasBinding(r, 0, static_cast<unsigned>(i));
+      });
+      if (found == res.sampled_images.end()) {
+        sh.problem = "shader changed an imported image binding";
+        return false;
+      }
+    }
     spirv_cross::CompilerHLSL hlsl(sh.spirv);
     spirv_cross::CompilerHLSL::Options ho;
     ho.shader_model = 50;
@@ -506,6 +734,23 @@ bool compileShader(Shader& sh) {
     spirv_cross::CompilerMSL::Options mo;
     mo.set_msl_version(2, 0);
     msl.set_msl_options(mo);
+    // SDL_GPU's Metal table puts sampled textures first, then storage.
+    // SPIRV-Cross must not choose the slots from declaration order.
+    for (std::size_t i = 0; i < sh.imported.size(); ++i) {
+      spirv_cross::MSLResourceBinding b {};
+      b.stage = spv::ExecutionModelGLCompute;
+      b.desc_set = 0;
+      b.binding = static_cast<unsigned>(i);
+      b.msl_texture = static_cast<unsigned>(i);
+      b.msl_sampler = static_cast<unsigned>(i);
+      msl.add_msl_resource_binding(b);
+    }
+    spirv_cross::MSLResourceBinding outBinding {};
+    outBinding.stage = spv::ExecutionModelGLCompute;
+    outBinding.desc_set = 1;
+    outBinding.binding = 0;
+    outBinding.msl_texture = static_cast<unsigned>(sh.imported.size());
+    msl.add_msl_resource_binding(outBinding);
     sh.msl = msl.compile();
   } catch (const std::exception& e) {
     sh.problem = std::string("cross-compile error, ") + e.what();
@@ -516,42 +761,119 @@ bool compileShader(Shader& sh) {
 #endif
 }
 
+bool loadImportedImages(Shader& sh) {
+  if (!sh.problem.empty()) return false;
+  if (sh.imported.empty()) { sh.assetsReady = true; return true; }
+  namespace fs = dbfs;
+  std::error_code ec;
+  fs::path folder;
+  try {
+    const auto sourceDir = fs::u8path(sh.path).parent_path();
+    folder = fs::canonical(sourceDir.empty() ? fs::path(".") : sourceDir, ec);
+  } catch (const std::exception&) {
+    sh.problem = "cannot resolve shader folder";
+    return false;
+  }
+  if (ec) { sh.problem = "cannot resolve shader folder"; return false; }
+  for (auto& image : sh.imported) {
+    const auto bad = [&](const std::string& why) {
+      sh.problem = "imported image " + image.name + ": " + why;
+      sh.assetsReady = false;
+      for (auto& loaded : sh.imported) {
+        std::vector<std::uint8_t>().swap(loaded.rgba);
+        loaded.width = loaded.height = 0;
+      }
+      return false;
+    };
+    if (!validAssetPath(image.relativePath)) return bad("invalid file-local PATH");
+    fs::path asset;
+    try {
+      asset = fs::canonical(folder / fs::u8path(image.relativePath), ec);
+    } catch (const std::exception&) {
+      return bad("cannot resolve file-local PATH");
+    }
+    if (ec) return bad("cannot resolve file-local PATH");
+    auto f = folder.begin(), a = asset.begin();
+    for (; f != folder.end() && a != asset.end() && *f == *a; ++f, ++a) {}
+    if (f != folder.end() || a == asset.end()) return bad("PATH escapes shader folder");
+    if (!fs::is_regular_file(asset, ec) || ec) return bad("not a regular image file");
+    const auto bytes = fs::file_size(asset, ec);
+    if (ec || bytes == 0 || bytes > kMaxImportedFileBytes) return bad("file exceeds 16 MiB or is unreadable");
+    std::ifstream in(asset, std::ios::binary);
+    if (!in) return bad("cannot read image");
+    std::vector<stbi_uc> encoded(static_cast<std::size_t>(bytes) + 1);
+    in.read(reinterpret_cast<char*>(encoded.data()), static_cast<std::streamsize>(encoded.size()));
+    if (in.bad() || static_cast<std::uintmax_t>(in.gcount()) != bytes) return bad("file changed while reading");
+    int w = 0, h = 0, channels = 0;
+    if (!stbi_info_from_memory(encoded.data(), static_cast<int>(bytes), &w, &h, &channels) ||
+        w < 1 || h < 1 || w > kMaxImportedDimension || h > kMaxImportedDimension) {
+      return bad("not a supported PNG/JPEG or exceeds 2048 x 2048");
+    }
+    // Decode memory only; the codec cannot follow additional file references.
+    std::unique_ptr<stbi_uc, decltype(&stbi_image_free)> pixels(
+      stbi_load_from_memory(encoded.data(), static_cast<int>(bytes), &w, &h, &channels, 4), stbi_image_free);
+    if (!pixels || w < 1 || h < 1 || w > kMaxImportedDimension || h > kMaxImportedDimension) {
+      return bad("PNG/JPEG decode failed");
+    }
+    image.width = w;
+    image.height = h;
+    const std::size_t row = static_cast<std::size_t>(w) * 4;
+    image.rgba.resize(row * static_cast<std::size_t>(h));
+    for (int y = 0; y < h; ++y) {
+      std::memcpy(image.rgba.data() + static_cast<std::size_t>(h - 1 - y) * row,
+                  pixels.get() + static_cast<std::size_t>(y) * row, row);
+    }
+  }
+  sh.assetsReady = true;
+  return true;
+}
+
 std::shared_ptr<const Shader> loadShader(const std::string& path) {
   namespace fs = dbfs;
   std::error_code ec;
-  const auto size = fs::file_size(fs::u8path(path), ec);
-  const auto when = ec ? fs::file_time_type() : fs::last_write_time(fs::u8path(path), ec);
+  const auto fsPath = fs::u8path(path);
+  // Do not open devices, directories or named pipes from a show path.
+  if (!fs::is_regular_file(fsPath, ec) || ec) {
+    auto sh = std::make_shared<Shader>();
+    sh->path = path;
+    sh->problem = "cannot open " + path;
+    return sh;
+  }
+  const auto size = fs::file_size(fsPath, ec);
+  const auto when = ec ? fs::file_time_type() : fs::last_write_time(fsPath, ec);
   const std::string stamp = std::to_string(static_cast<long long>(size)) + ":" +
                             std::to_string(static_cast<long long>(when.time_since_epoch().count()));
-  {
-    std::lock_guard<std::mutex> hold(gLock);
-    auto it = gCache.find(path);
-    if (it != gCache.end() && it->second.first == stamp) return it->second.second;
-  }
+  auto ticket = gShaderCache.begin(path, stamp);
+  if (auto cached = ticket.cachedShader()) return cached;
   std::shared_ptr<Shader> sh;
-  std::ifstream in(fs::u8path(path), std::ios::binary);
-  if (!in) {
+  std::ifstream in(fsPath, std::ios::binary);
+  if (!ec && size > kMaxShaderBytes) {
+    sh = std::make_shared<Shader>();
+    sh->path = path;
+    sh->problem = "shader exceeds the 1 MiB source limit";
+  } else if (!in) {
     sh = std::make_shared<Shader>();
     sh->path = path;
     sh->problem = "cannot open " + path;
   } else {
-    std::stringstream ss;
-    ss << in.rdbuf();
-    sh = parseShader(ss.str(), path);
-    if (sh->problem.empty()) compileShader(*sh);
+    // Bound the actual read too: the file can grow after the size lookup.
+    std::string source(kMaxShaderBytes + 1, '\0');
+    in.read(source.data(), static_cast<std::streamsize>(source.size()));
+    source.resize(static_cast<std::size_t>(in.gcount()));
+    if (in.bad()) {
+      sh = std::make_shared<Shader>();
+      sh->path = path;
+      sh->problem = "cannot read " + path;
+    } else {
+      sh = parseShader(source, path);
+      if (sh->problem.empty() && compileShader(*sh)) loadImportedImages(*sh);
+    }
   }
-  {
-    std::lock_guard<std::mutex> hold(gLock);
-    sh->id = gNextId++;
-    gCache[path] = {stamp, sh};
-  }
-  return sh;
+  return gShaderCache.finish(ticket, std::move(sh));
 }
 
-void forgetShaders() {
-  std::lock_guard<std::mutex> hold(gLock);
-  gCache.clear();
-}
+void forgetShaders() { gShaderCache.clear(); }
+void forgetShader(const std::string& path) { gShaderCache.forget(path); }
 
 void defaultsFor(const Shader& shader, std::vector<float>& flat) {
   flat.assign(shader.inputs.size() * 4, 0.0f);
@@ -559,8 +881,49 @@ void defaultsFor(const Shader& shader, std::vector<float>& flat) {
     for (int c = 0; c < 4; ++c) flat[i * 4 + static_cast<std::size_t>(c)] = shader.inputs[i].def[c];
 }
 
+Date dateAt(std::time_t timestamp) {
+  std::tm local {};
+#ifdef _WIN32
+  if (localtime_s(&local, &timestamp) != 0) return {};
+#else
+  if (!localtime_r(&timestamp, &local)) return {};
+#endif
+  return { static_cast<float>(local.tm_year + 1900), static_cast<float>(local.tm_mon + 1),
+           static_cast<float>(local.tm_mday),
+           static_cast<float>(local.tm_hour * 3600 + local.tm_min * 60 + local.tm_sec) };
+}
+
+void FrameClock::reset() {
+  started_ = false;
+  cueId_.clear();
+  shaderId_ = 0;
+  moment_ = {};
+}
+
+FrameMoment FrameClock::sample(const std::string& cueId, std::uint64_t shaderId,
+                               double time, std::time_t timestamp) {
+  if (!std::isfinite(time)) {
+    reset();
+    return {};
+  }
+  if (!started_ || cueId_ != cueId || shaderId_ != shaderId || time < moment_.time) {
+    reset();
+    started_ = true;
+    cueId_ = cueId;
+    shaderId_ = shaderId;
+    moment_.time = time;
+    moment_.date = dateAt(timestamp);
+  } else if (time > moment_.time) {
+    moment_.delta = time - moment_.time;
+    moment_.time = time;
+    ++moment_.frame;
+    moment_.date = dateAt(timestamp);
+  }
+  return moment_;
+}
+
 void packUniforms(const Shader& shader, const std::vector<float>& value, double time, double delta,
-                  std::int64_t frame, int width, int height, std::vector<std::uint8_t>& out) {
+                  std::int64_t frame, int width, int height, const Date& date, std::vector<std::uint8_t>& out) {
   out.assign(static_cast<std::size_t>(std::max(shader.uniformBytes, 48)), 0);
   auto putF = [&](int off, float v) { if (off >= 0 && off + 4 <= static_cast<int>(out.size())) std::memcpy(out.data() + off, &v, 4); };
   auto putI = [&](int off, std::int32_t v) { if (off >= 0 && off + 4 <= static_cast<int>(out.size())) std::memcpy(out.data() + off, &v, 4); };
@@ -570,17 +933,7 @@ void packUniforms(const Shader& shader, const std::vector<float>& value, double 
   putI(12, 0);
   putF(16, static_cast<float>(width));
   putF(20, static_cast<float>(height));
-  const std::time_t now = std::time(nullptr);
-  std::tm local {};
-#ifdef _WIN32
-  localtime_s(&local, &now);
-#else
-  localtime_r(&now, &local);
-#endif
-  putF(32, static_cast<float>(local.tm_year + 1900));
-  putF(36, static_cast<float>(local.tm_mon + 1));
-  putF(40, static_cast<float>(local.tm_mday));
-  putF(44, static_cast<float>(local.tm_hour * 3600 + local.tm_min * 60 + local.tm_sec));
+  for (int c = 0; c < 4; ++c) putF(32 + c * 4, date[static_cast<std::size_t>(c)]);
   for (std::size_t i = 0; i < shader.inputs.size(); ++i) {
     const Input& in = shader.inputs[i];
     if (in.offset < 0) continue;

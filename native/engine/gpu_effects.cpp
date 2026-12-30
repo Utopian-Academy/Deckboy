@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Deckboy Contributors
 #include "gpu_effects.hpp"
+#include "isf_cache.hpp"
 
 #include <algorithm>
 #include <memory>
 #include <atomic>
+#include <chrono>
 #include <thread>
 #include <cmath>
 #include <cstdlib>
@@ -1038,6 +1040,7 @@ struct IsfD3D {
   ID3D11Buffer* constants = nullptr;
   UINT bytes = 0;
   std::string problem;
+  std::uint64_t used = 0;
 };
 
 struct D3DBuf {
@@ -1049,6 +1052,9 @@ struct D3DBuf {
 
 struct D3DSlot : SlotBase {
   D3DBuf buf[BUF_COUNT];
+  std::vector<D3DBuf> isfImports;
+  std::uint64_t isfImportId = 0;
+  std::size_t isfImportBytes = 0;
   ID3D11Texture2D* nv12 = nullptr;          // the input the two views below are of (borrowed)
   ID3D11Texture2D* decoded = nullptr;       // our copy of a decoder slice (owned; unused now)
   // The decoder's frame through Direct3D 11's VIDEO PROCESSOR (runGpuEffectsDecoded).
@@ -1059,6 +1065,19 @@ struct D3DSlot : SlotBase {
   int vpInW = 0, vpInH = 0, vpOutW = 0, vpOutH = 0;
   DXGI_FORMAT vpInFormat = DXGI_FORMAT_UNKNOWN;
   unsigned vpColorspace = 0;
+  int vpSuperRes = 0;                       // the card's own upscaler asked for on vp (LiveUpscaleEngine)
+  // LIVE UPSCALE'S COST ON THE CARD: timestamp queries round each upscaled
+  // frame, read a few frames later (never waited for), into upscaleGpuMs.
+  struct GpuTimer {
+    ID3D11Query* disjoint = nullptr;
+    ID3D11Query* begin = nullptr;
+    ID3D11Query* end = nullptr;
+    bool pending = false;
+  };
+  GpuTimer upscaleTimers[4];
+  int upscaleTimerNext = 0;
+  double upscaleGpuMs = 0.0;                // smoothed; 0 = not measured yet
+  int upscaleGpuSamples = 0;                // frames measured (the first ones carry the setup)
   ID3D11Texture2D* vpSource = nullptr;      // the decoder array the views below are of (borrowed)
   std::map<int, ID3D11VideoProcessorInputView*> vpInViews;   // by array slice
   ID3D11ShaderResourceView* nv12Luma = nullptr;
@@ -1140,7 +1159,13 @@ struct GpuEffects {
   };
   std::map<std::pair<const void*, int>, TrackerFrame> trackerFrames;
   std::size_t trackerBytes = 0;
+  // A CHANNEL'S PICTURE EFFECTS: its tile once they have run, for the ones
+  // this card has no version of (by slot and channel), and what those
+  // remember from one picture to the next.
+  std::map<int, SDL_Texture*> trackerTiles;
+  std::map<int, deckboy::music::PictureMemory> trackerMemory;
   std::uint64_t trackerClock = 0;
+  std::uint64_t isfProgramUse = 0;
 #ifdef _WIN32
   ID3D11Device* device = nullptr;
   ID3D11DeviceContext* context = nullptr;
@@ -1148,15 +1173,28 @@ struct GpuEffects {
   ID3D11Buffer* constants = nullptr;
   std::map<int, D3DSlot> d3dSlots;
   std::map<std::uint64_t, IsfD3D> isfD3d;   // by shader id
+  ID3D11SamplerState* isfSampler = nullptr;
+  // LIVE UPSCALE: what liveUpscaleProbe found on this device (probed once,
+  // and again when asked).
+  bool upscaleProbed = false;
+  LiveUpscaleReport upscale;
 #endif
 #if SDL_VERSION_ATLEAST(3, 4, 0)
   SDL_GPUDevice* gpu = nullptr;
   SDL_GPUComputePipeline* pipelines[E_COUNT] = {};
-  // A shader cue's pipelines by shader id (null: it did not build; see isfProblems).
-  std::map<std::uint64_t, SDL_GPUComputePipeline*> isfPipes;
-  std::map<std::uint64_t, std::string> isfProblems;
+  // Program and any failure diagnostic have the same cache lifetime.
+  struct IsfSdlProgram {
+    SDL_GPUComputePipeline* pipeline = nullptr;
+    std::string problem;
+    std::uint64_t used = 0;
+  };
+  std::map<std::uint64_t, IsfSdlProgram> isfPipes;
   SDL_GPUSampler* sampler = nullptr;
+  SDL_GPUSampler* isfGpuSampler = nullptr;
   struct SdlSlot : SlotBase {
+    std::vector<SDL_GPUTexture*> isfImports;
+    std::uint64_t isfImportId = 0;
+    std::size_t isfImportBytes = 0;
     SDL_GPUTexture* buf[BUF_COUNT] = {};
     int bw[BUF_COUNT] = {}, bh[BUF_COUNT] = {};
     SDL_GPUTransferBuffer* upload = nullptr;
@@ -1196,6 +1234,73 @@ struct GpuEffects {
 #endif
 };
 
+// Immutable imported textures are uploaded once per shader revision and slot,
+// and released when the slot changes source or is removed. Do not retain a
+// copy for every edited shader id for the lifetime of the graphics device.
+#ifdef _WIN32
+static void dropD3dIsfImports(D3DSlot& slot) {
+  for (auto& image : slot.isfImports) releaseBuf(image);
+  slot.isfImports.clear();
+  slot.isfImportId = 0;
+  slot.isfImportBytes = 0;
+}
+#endif
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+static void dropSdlIsfImports(GpuEffects* g, GpuEffects::SdlSlot& slot) {
+  for (auto* image : slot.isfImports) {
+    if (image) SDL_ReleaseGPUTexture(g->gpu, image);
+  }
+  slot.isfImports.clear();
+  slot.isfImportId = 0;
+  slot.isfImportBytes = 0;
+}
+#endif
+#if defined(_WIN32) || SDL_VERSION_ATLEAST(3, 4, 0)
+constexpr std::size_t kIsfGpuImportBudget = 256 * 1024 * 1024;
+static std::size_t isfImageBytes(const isf::Shader& sh) {
+  std::size_t total = 0;
+  for (const auto& image : sh.imported) total += image.rgba.size();
+  return total;
+}
+#endif
+#ifdef _WIN32
+static void trimD3dIsfPrograms(GpuEffects* g, std::uint64_t keep = 0) {
+  isf::detail::trimInactivePrograms(g->isfD3d, keep, [&](std::uint64_t id) {
+    return std::any_of(g->d3dSlots.begin(), g->d3dSlots.end(), [&](const auto& s) { return s.second.isfImportId == id; });
+  }, [](IsfD3D& program) {
+    releaseCom(program.shader);
+    releaseCom(program.constants);
+  });
+}
+#endif
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+static void trimSdlIsfPrograms(GpuEffects* g, std::uint64_t keep = 0) {
+  isf::detail::trimInactivePrograms(g->isfPipes, keep, [&](std::uint64_t id) {
+    return std::any_of(g->sdlSlots.begin(), g->sdlSlots.end(), [&](const auto& s) { return s.second.isfImportId == id; });
+  }, [&](GpuEffects::IsfSdlProgram& program) {
+    if (program.pipeline) SDL_ReleaseGPUComputePipeline(g->gpu, program.pipeline);
+  });
+}
+#endif
+static void dropIsfSlot(GpuEffects* g, int slot) {
+  if (!g) return;
+  (void)slot;
+#ifdef _WIN32
+  if (auto it = g->d3dSlots.find(slot); it != g->d3dSlots.end() && it->second.isfImportId) {
+    dropD3dIsfImports(it->second);
+    trimD3dIsfPrograms(g);
+  }
+#endif
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+  if (auto it = g->sdlSlots.find(slot); it != g->sdlSlots.end() && it->second.isfImportId) {
+    dropSdlIsfImports(g, it->second);
+    trimSdlIsfPrograms(g);
+  }
+#endif
+}
+
+void releaseGpuSourceImports(GpuEffects* g, int slot) { dropIsfSlot(g, slot); }
+
 // A slot whose picture now comes from elsewhere lets go of the tracker's, so
 // a copy or a read of the slot (copyGpuEffectsResult) takes the right one.
 static void dropTrackerSlot(GpuEffects* g, int slot) {
@@ -1203,6 +1308,13 @@ static void dropTrackerSlot(GpuEffects* g, int slot) {
   if (auto it = g->trackerTargets.find(slot); it != g->trackerTargets.end()) {
     if (it->second) SDL_DestroyTexture(it->second);
     g->trackerTargets.erase(it);
+    for (int ch = 0; ch < deckboy::music::kMaxChannels; ++ch) {
+      if (auto tile = g->trackerTiles.find(slot * 16 + ch); tile != g->trackerTiles.end()) {
+        if (tile->second) SDL_DestroyTexture(tile->second);
+        g->trackerTiles.erase(tile);
+      }
+    }
+    g->trackerMemory.erase(slot);
   }
 }
 
@@ -1288,6 +1400,17 @@ bool d3d11Create(GpuEffects* g) {
   return true;
 }
 
+void releaseUpscaleTimers(D3DSlot& s) {
+  for (auto& t : s.upscaleTimers) {
+    releaseCom(t.disjoint);
+    releaseCom(t.begin);
+    releaseCom(t.end);
+    t.pending = false;
+  }
+  s.upscaleGpuMs = 0.0;
+  s.upscaleGpuSamples = 0;
+}
+
 void releaseVp(D3DSlot& s) {
   for (auto& [slice, view] : s.vpInViews) {
     (void) slice;
@@ -1302,6 +1425,7 @@ void releaseVp(D3DSlot& s) {
   s.vpInW = s.vpInH = s.vpOutW = s.vpOutH = 0;
   s.vpInFormat = DXGI_FORMAT_UNKNOWN;
   s.vpColorspace = 0;
+  s.vpSuperRes = 0;
 }
 
 void releaseNv12Views(D3DSlot& s) {
@@ -1313,7 +1437,9 @@ void releaseNv12Views(D3DSlot& s) {
 
 void d3d11Destroy(GpuEffects* g) {
   for (auto& [slot, s] : g->d3dSlots) {
+    dropD3dIsfImports(s);
     releaseVp(s);
+    releaseUpscaleTimers(s);
     releaseNv12Views(s);
     for (auto& b : s.buf) releaseBuf(b);
     releaseCom(s.staging);
@@ -1336,6 +1462,7 @@ void d3d11Destroy(GpuEffects* g) {
     releaseCom(p.constants);
   }
   g->isfD3d.clear();
+  releaseCom(g->isfSampler);
   releaseCom(g->constants);
   for (auto*& s : g->shaders) releaseCom(s);
   releaseCom(g->context);
@@ -1681,7 +1808,25 @@ bool sdlCreate(GpuEffects* g) {
   return true;
 }
 
+// A preview resize invalidates every submitted readback of the old raster.
+// SDL defers GPU-side resource destruction until safe; release our fence
+// references before transfer-buffer references. No wait on the program path.
+void sdlReleaseDesk(GpuEffects* g, GpuEffects::SdlSlot& s) {
+  for (int k = 0; k < 2; ++k) {
+    if (s.deskFence[k]) SDL_ReleaseGPUFence(g->gpu, s.deskFence[k]);
+    s.deskFence[k] = nullptr;
+    if (s.deskDown[k]) SDL_ReleaseGPUTransferBuffer(g->gpu, s.deskDown[k]);
+    s.deskDown[k] = nullptr;
+    s.deskMoment[k] = 0;
+  }
+  if (s.deskTex) SDL_ReleaseGPUTexture(g->gpu, s.deskTex);
+  s.deskTex = nullptr;
+  s.deskW = s.deskH = 0;
+  s.deskNext = 0;
+}
+
 void sdlReleaseSlot(GpuEffects* g, GpuEffects::SdlSlot& s) {
+  dropSdlIsfImports(g, s);
   for (auto*& t : s.buf) {
     if (t) SDL_ReleaseGPUTexture(g->gpu, t);
     t = nullptr;
@@ -1717,15 +1862,7 @@ void sdlReleaseSlot(GpuEffects* g, GpuEffects::SdlSlot& s) {
   s.neonUpBytes = 0;
   s.neonWordsKey = s.neonFloatsKey = 0;
   s.sutekhUpBytes = 0;
-  if (s.deskTex) SDL_ReleaseGPUTexture(g->gpu, s.deskTex);
-  s.deskTex = nullptr;
-  s.deskW = s.deskH = 0;
-  for (int k = 0; k < 2; ++k) {
-    if (s.deskFence[k]) SDL_ReleaseGPUFence(g->gpu, s.deskFence[k]);
-    s.deskFence[k] = nullptr;
-    if (s.deskDown[k]) SDL_ReleaseGPUTransferBuffer(g->gpu, s.deskDown[k]);
-    s.deskDown[k] = nullptr;
-  }
+  sdlReleaseDesk(g, s);
   if (s.display) SDL_DestroyTexture(s.display);
   s.display = nullptr;
 }
@@ -1737,7 +1874,7 @@ void sdlDestroy(GpuEffects* g) {
   g->sdlSlots.clear();
   for (auto& [id, p] : g->isfPipes) {
     (void) id;
-    if (p) SDL_ReleaseGPUComputePipeline(g->gpu, p);
+    if (p.pipeline) SDL_ReleaseGPUComputePipeline(g->gpu, p.pipeline);
   }
   g->isfPipes.clear();
   for (auto*& p : g->pipelines) {
@@ -1746,6 +1883,8 @@ void sdlDestroy(GpuEffects* g) {
   }
   if (g->sampler) SDL_ReleaseGPUSampler(g->gpu, g->sampler);
   g->sampler = nullptr;
+  if (g->isfGpuSampler) SDL_ReleaseGPUSampler(g->gpu, g->isfGpuSampler);
+  g->isfGpuSampler = nullptr;
 }
 
 SDL_Texture* sdlRun(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, int w, int h,
@@ -1988,6 +2127,10 @@ void destroyGpuEffects(GpuEffects* g) {
     if (t) SDL_DestroyTexture(t);
   }
   g->trackerTargets.clear();
+  for (auto& [slot, t] : g->trackerTiles) {
+    if (t) SDL_DestroyTexture(t);
+  }
+  g->trackerTiles.clear();
   for (auto& [key, f] : g->trackerFrames) {
     if (f.texture) SDL_DestroyTexture(f.texture);
   }
@@ -2007,6 +2150,7 @@ SDL_Texture* runGpuEffects(GpuEffects* g, int slot, const std::uint8_t* rgba, in
                            const std::vector<fx::CueEffect>& stack, const fx::CueEffectContext& ctx) {
   if (!g || !rgba || w < 2 || h < 2) return nullptr;
   dropTrackerSlot(g, slot);   // this slot's picture is no longer the tracker's
+  dropIsfSlot(g, slot);
   // A SEE-THROUGH PICTURE'S BLUR OR GLOW runs on the CPU (applyCueEffectStack
   // carries its alpha; the card's kernels work on the colour alone), so every
   // card and every system draws it the same. An opaque one stays here.
@@ -2042,6 +2186,7 @@ SDL_Texture* runGpuEffectsNv12(GpuEffects* g, int slot, SDL_Texture* nv12, int s
                                const fx::CueEffectContext& ctx) {
   if (!gpuEffectsTakeNv12(g) || !nv12 || srcW < 4 || srcH < 4) return nullptr;
   dropTrackerSlot(g, slot);   // this slot's picture is no longer the tracker's
+  dropIsfSlot(g, slot);
 #ifdef _WIN32
   shrink = std::clamp(shrink, 1, 8);
   const int w = std::max(2, srcW / shrink);
@@ -2096,19 +2241,77 @@ DXGI_COLOR_SPACE_TYPE vpInputColorSpace(unsigned colorspace, int width) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// LIVE UPSCALE: the graphics card's own video super resolution, asked for on a
+// Direct3D 11 video processor through each maker's published extension (the
+// ones web browsers use). NVIDIA: RTX Video Super Resolution (RTX 20 series
+// and later; the NVIDIA app's System > Video > Video Super Resolution must be
+// on). Intel: its video super resolution (Xe graphics and later). A driver can
+// accept the request and still do nothing, so liveUpscaleProbe scales a test
+// picture with it off and on and says whether the picture changed.
+const GUID kNvidiaPpeGuid = {0xd43ce1b3, 0x1f4b, 0x48ac, {0xba, 0xee, 0xc3, 0xc2, 0x53, 0x75, 0xe6, 0xf7}};
+const GUID kIntelVpeGuid = {0xedd1d4b9, 0x8659, 0x4cbc, {0xa4, 0xd6, 0x98, 0x31, 0xa2, 0x16, 0x3a, 0xc3}};
+
+int superResEngineFor(ID3D11Device* device, std::string* adapterName = nullptr) {
+  IDXGIDevice* dxgi = nullptr;
+  IDXGIAdapter* adapter = nullptr;
+  DXGI_ADAPTER_DESC desc {};
+  int engine = static_cast<int>(LiveUpscaleEngine::None);
+  if (device && SUCCEEDED(device->QueryInterface(__uuidof(IDXGIDevice), reinterpret_cast<void**>(&dxgi))) &&
+      SUCCEEDED(dxgi->GetAdapter(&adapter)) && SUCCEEDED(adapter->GetDesc(&desc))) {
+    if (desc.VendorId == 0x10de) engine = static_cast<int>(LiveUpscaleEngine::Nvidia);
+    if (desc.VendorId == 0x8086) engine = static_cast<int>(LiveUpscaleEngine::Intel);
+    if (adapterName) {
+      char name[256] = {};
+      WideCharToMultiByte(CP_UTF8, 0, desc.Description, -1, name, sizeof(name) - 1, nullptr, nullptr);
+      *adapterName = name;
+    }
+  }
+  releaseCom(adapter);
+  releaseCom(dxgi);
+  return engine;
+}
+
+bool askSuperResolution(ID3D11VideoContext* videoContext, ID3D11VideoProcessor* vp, int engine) {
+  if (engine == static_cast<int>(LiveUpscaleEngine::Nvidia)) {
+    struct {
+      UINT version;   // 1
+      UINT method;    // 2: super resolution
+      UINT enable;
+    } ext {1, 2, 1};
+    return SUCCEEDED(videoContext->VideoProcessorSetStreamExtension(vp, 0, &kNvidiaPpeGuid, sizeof(ext), &ext));
+  }
+  if (engine == static_cast<int>(LiveUpscaleEngine::Intel)) {
+    struct {
+      UINT function;
+      void* param;
+    } ext {};
+    UINT version = 3;           // the interface version
+    UINT mode = 1;              // pre-processing
+    UINT scaling = 2;           // super resolution
+    ext = {0x01, &version};
+    if (FAILED(videoContext->VideoProcessorSetOutputExtension(vp, &kIntelVpeGuid, sizeof(ext), &ext))) return false;
+    ext = {0x20, &mode};
+    if (FAILED(videoContext->VideoProcessorSetOutputExtension(vp, &kIntelVpeGuid, sizeof(ext), &ext))) return false;
+    ext = {0x37, &scaling};
+    return SUCCEEDED(videoContext->VideoProcessorSetStreamExtension(vp, 0, &kIntelVpeGuid, sizeof(ext), &ext));
+  }
+  return false;
+}
+
 // Converts slice `subresource` of `source` into slot.vpOut (w x h, RGBA8).
-bool videoProcess(GpuEffects* g, D3DSlot& slot, ID3D11Texture2D* source, int subresource, DXGI_FORMAT format,
-                  int cw, int ch, int w, int h, unsigned colorspace) {
+bool videoProcessOn(ID3D11Device* device, ID3D11DeviceContext* context, D3DSlot& slot, ID3D11Texture2D* source, int subresource, DXGI_FORMAT format,
+                  int cw, int ch, int w, int h, unsigned colorspace, int superRes = 0) {
   ID3D11VideoDevice* videoDevice = nullptr;
   ID3D11VideoContext* videoContext = nullptr;
-  if (FAILED(g->device->QueryInterface(__uuidof(ID3D11VideoDevice), reinterpret_cast<void**>(&videoDevice))) ||
-      FAILED(g->context->QueryInterface(__uuidof(ID3D11VideoContext), reinterpret_cast<void**>(&videoContext)))) {
+  if (FAILED(device->QueryInterface(__uuidof(ID3D11VideoDevice), reinterpret_cast<void**>(&videoDevice))) ||
+      FAILED(context->QueryInterface(__uuidof(ID3D11VideoContext), reinterpret_cast<void**>(&videoContext)))) {
     releaseCom(videoDevice);
     return false;
   }
   bool ok = true;
   if (!slot.vp || slot.vpInW != cw || slot.vpInH != ch || slot.vpOutW != w || slot.vpOutH != h ||
-      slot.vpInFormat != format) {
+      slot.vpInFormat != format || slot.vpSuperRes != superRes) {
     releaseVp(slot);
     D3D11_VIDEO_PROCESSOR_CONTENT_DESC content {};
     content.InputFrameFormat = D3D11_VIDEO_FRAME_FORMAT_PROGRESSIVE;
@@ -2138,7 +2341,7 @@ bool videoProcess(GpuEffects* g, D3DSlot& slot, ID3D11Texture2D* source, int sub
       out.BindFlags = D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE;
       D3D11_VIDEO_PROCESSOR_OUTPUT_VIEW_DESC outView {};
       outView.ViewDimension = D3D11_VPOV_DIMENSION_TEXTURE2D;
-      ok = SUCCEEDED(g->device->CreateTexture2D(&out, nullptr, &slot.vpOut)) &&
+      ok = SUCCEEDED(device->CreateTexture2D(&out, nullptr, &slot.vpOut)) &&
            SUCCEEDED(videoDevice->CreateVideoProcessorOutputView(slot.vpOut, slot.vpEnum, &outView, &slot.vpOutView));
     }
     if (ok) {
@@ -2154,9 +2357,11 @@ bool videoProcess(GpuEffects* g, D3DSlot& slot, ID3D11Texture2D* source, int sub
       videoContext->VideoProcessorSetStreamSourceRect(slot.vp, 0, TRUE, &sourceRect);
       videoContext->VideoProcessorSetStreamDestRect(slot.vp, 0, TRUE, &destRect);
       videoContext->VideoProcessorSetOutputTargetRect(slot.vp, TRUE, &destRect);
-    } else {
-      releaseVp(slot);
+      // The card's own upscaler: asked for once, on a processor of its own.
+      if (superRes != 0 && !askSuperResolution(videoContext, slot.vp, superRes)) ok = false;
+      slot.vpSuperRes = superRes;
     }
+    if (!ok) releaseVp(slot);
   }
   if (ok && slot.vpColorspace != colorspace) {
     ID3D11VideoContext1* videoContext1 = nullptr;
@@ -2211,6 +2416,11 @@ bool videoProcess(GpuEffects* g, D3DSlot& slot, ID3D11Texture2D* source, int sub
   releaseCom(videoDevice);
   return ok;
 }
+
+bool videoProcess(GpuEffects* g, D3DSlot& slot, ID3D11Texture2D* source, int subresource, DXGI_FORMAT format,
+                  int cw, int ch, int w, int h, unsigned colorspace, int superRes = 0) {
+  return videoProcessOn(g->device, g->context, slot, source, subresource, format, cw, ch, w, h, colorspace, superRes);
+}
 }  // namespace
 #endif
 
@@ -2219,6 +2429,7 @@ SDL_Texture* runGpuEffectsDecoded(GpuEffects* g, int slot, void* texture2D, int 
                                   const fx::CueEffectContext& ctx) {
   if (!gpuEffectsTakeNv12(g) || !texture2D || srcW < 4 || srcH < 4) return nullptr;
   dropTrackerSlot(g, slot);   // this slot's picture is no longer the tracker's
+  dropIsfSlot(g, slot);
 #ifdef _WIN32
   auto* source = static_cast<ID3D11Texture2D*>(texture2D);
   ID3D11Device* sourceDevice = nullptr;
@@ -2247,6 +2458,422 @@ SDL_Texture* runGpuEffectsDecoded(GpuEffects* g, int slot, void* texture2D, int 
   (void) slot; (void) subresource; (void) shrink; (void) colorspace; (void) stack; (void) ctx;
   return nullptr;
 #endif
+}
+
+// ---------------------------------------------------------------------------
+// LIVE UPSCALE (see the header).
+const char* liveUpscaleEngineName(LiveUpscaleEngine engine) {
+  switch (engine) {
+    case LiveUpscaleEngine::Nvidia: return "RTX Video Super Resolution";
+    case LiveUpscaleEngine::Intel: return "Intel video super resolution";
+    default: return "";
+  }
+}
+
+#ifdef _WIN32
+namespace {
+constexpr int kProbeW = 640, kProbeH = 360, kProbeOutW = 1920, kProbeOutH = 1080;
+
+// A soft, video-like test picture: a gradient, discs, fine stripes and rows
+// of small blocks (like text), blurred a little, with a colour patch. Edges an
+// upscaler sharpens and a plain scale does not.
+std::vector<std::uint8_t> probePicture(int w, int h) {
+  std::vector<float> y(static_cast<std::size_t>(w) * h);
+  for (int j = 0; j < h; ++j) {
+    for (int i = 0; i < w; ++i) {
+      float v = 50.0f + 110.0f * static_cast<float>(i) / static_cast<float>(w);
+      const float discs[3][3] = {{0.22f, 0.35f, 0.12f}, {0.55f, 0.62f, 0.18f}, {0.82f, 0.30f, 0.08f}};
+      for (const auto& d : discs) {
+        const float dx = static_cast<float>(i) - d[0] * w, dy = static_cast<float>(j) - d[1] * h;
+        const float edge = d[2] * h - std::sqrt(dx * dx + dy * dy);
+        v += 90.0f * std::clamp(edge * 0.6f + 0.5f, 0.0f, 1.0f) * (v > 140.0f ? -1.0f : 1.0f);
+      }
+      if (i > w * 0.05f && i < w * 0.4f && j > h * 0.7f && j < h * 0.95f) {
+        v = 128.0f + 70.0f * std::sin(static_cast<float>(i + j) * 0.55f);
+      }
+      if (i > w * 0.5f && i < w * 0.95f && j > h * 0.78f && j < h * 0.93f && (i / 4) % 3 != 0 && (j / 5) % 2 == 0) {
+        v = 230.0f;
+      }
+      y[static_cast<std::size_t>(j) * w + i] = v;
+    }
+  }
+  std::vector<std::uint8_t> nv12(static_cast<std::size_t>(w) * h * 3 / 2, 128);
+  for (int j = 0; j < h; ++j) {
+    for (int i = 0; i < w; ++i) {
+      float sum = 0.0f;
+      int n = 0;
+      for (int b = -1; b <= 1; ++b) {
+        for (int a = -1; a <= 1; ++a) {
+          const int x = std::clamp(i + a, 0, w - 1), z = std::clamp(j + b, 0, h - 1);
+          sum += y[static_cast<std::size_t>(z) * w + x];
+          ++n;
+        }
+      }
+      nv12[static_cast<std::size_t>(j) * w + i] = static_cast<std::uint8_t>(std::clamp(sum / n, 16.0f, 235.0f));
+    }
+  }
+  std::uint8_t* uv = nv12.data() + static_cast<std::size_t>(w) * h;
+  for (int j = 0; j < h / 2; ++j) {
+    for (int i = 0; i < w / 2; ++i) {
+      if (i > w / 8 && i < w / 4 && j > h / 16 && j < h / 6) {
+        uv[static_cast<std::size_t>(j) * w + i * 2] = 90;
+        uv[static_cast<std::size_t>(j) * w + i * 2 + 1] = 190;
+      }
+    }
+  }
+  return nv12;
+}
+
+// Scales `nv12` (iw x ih) to kProbeOutW x kProbeOutH on `device` with the
+// card's upscaler off and on, and fills in the report. The two pictures go to
+// offOut / onOut (RGBA) when asked for.
+void probeOnDevice(ID3D11Device* device, ID3D11DeviceContext* context, LiveUpscaleReport& r,
+                   const std::vector<std::uint8_t>& nv12, int iw, int ih, std::vector<std::uint8_t>* offOut,
+                   std::vector<std::uint8_t>* onOut) {
+  r = {};
+  const int engine = superResEngineFor(device, &r.adapter);
+  r.engine = static_cast<LiveUpscaleEngine>(engine);
+  if (engine == static_cast<int>(LiveUpscaleEngine::None)) {
+    r.problem = "this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)";
+    return;
+  }
+  ID3D11VideoDevice* videoDevice = nullptr;
+  if (FAILED(device->QueryInterface(__uuidof(ID3D11VideoDevice), reinterpret_cast<void**>(&videoDevice)))) {
+    r.problem = "this graphics card's driver has no Direct3D 11 video processor";
+    return;
+  }
+  releaseCom(videoDevice);
+  D3D11_TEXTURE2D_DESC td {};
+  td.Width = static_cast<UINT>(iw);
+  td.Height = static_cast<UINT>(ih);
+  td.MipLevels = 1;
+  td.ArraySize = 1;
+  td.Format = DXGI_FORMAT_NV12;
+  td.SampleDesc.Count = 1;
+  td.Usage = D3D11_USAGE_DEFAULT;
+  td.BindFlags = D3D11_BIND_DECODER | D3D11_BIND_SHADER_RESOURCE;
+  D3D11_SUBRESOURCE_DATA init {nv12.data(), static_cast<UINT>(iw), 0};
+  ID3D11Texture2D* input = nullptr;
+  if (FAILED(device->CreateTexture2D(&td, &init, &input))) {
+    td.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+    if (FAILED(device->CreateTexture2D(&td, &init, &input))) {
+      r.problem = "the test picture could not be made on this graphics card";
+      return;
+    }
+  }
+  D3D11_TEXTURE2D_DESC sd {};
+  sd.Width = kProbeOutW;
+  sd.Height = kProbeOutH;
+  sd.MipLevels = 1;
+  sd.ArraySize = 1;
+  sd.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+  sd.SampleDesc.Count = 1;
+  sd.Usage = D3D11_USAGE_STAGING;
+  sd.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
+  ID3D11Texture2D* staging = nullptr;
+  if (FAILED(device->CreateTexture2D(&sd, nullptr, &staging))) {
+    releaseCom(input);
+    r.problem = "the test picture could not be read back";
+    return;
+  }
+  std::vector<std::uint8_t> pictures[2];
+  bool ran[2] = {false, false};
+  for (int pass = 0; pass < 2; ++pass) {
+    D3DSlot slot;
+    const int superRes = pass == 0 ? 0 : engine;
+    bool ok = true;
+    double best = 1e9;
+    // A few times: a driver may set its upscaler up on the first frame.
+    for (int k = 0; k < 4 && ok; ++k) {
+      const auto t0 = std::chrono::steady_clock::now();
+      ok = videoProcessOn(device, context, slot, input, 0, DXGI_FORMAT_NV12, iw, ih, kProbeOutW, kProbeOutH,
+                          static_cast<unsigned>(SDL_COLORSPACE_BT709_LIMITED), superRes);
+      if (!ok) break;
+      context->CopyResource(staging, slot.vpOut);
+      D3D11_MAPPED_SUBRESOURCE mapped {};
+      if (FAILED(context->Map(staging, 0, D3D11_MAP_READ, 0, &mapped))) {
+        ok = false;
+        break;
+      }
+      if (k == 3) {
+        pictures[pass].resize(static_cast<std::size_t>(kProbeOutW) * kProbeOutH * 4);
+        for (int row = 0; row < kProbeOutH; ++row) {
+          std::memcpy(pictures[pass].data() + static_cast<std::size_t>(row) * kProbeOutW * 4,
+                      static_cast<const std::uint8_t*>(mapped.pData) + static_cast<std::size_t>(row) * mapped.RowPitch,
+                      static_cast<std::size_t>(kProbeOutW) * 4);
+        }
+      }
+      context->Unmap(staging, 0);
+      best = std::min(best, std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
+    }
+    releaseVp(slot);
+    ran[pass] = ok;
+    (pass == 0 ? r.offMs : r.onMs) = ok ? best : 0.0;
+  }
+  releaseCom(staging);
+  releaseCom(input);
+  if (!ran[0]) {
+    r.problem = "this graphics card's video processor would not scale the test picture";
+    return;
+  }
+  r.accepted = ran[1];
+  if (!r.accepted) {
+    r.problem = std::string("the driver refused ") + liveUpscaleEngineName(r.engine);
+    return;
+  }
+  double sum = 0.0;
+  const std::size_t n = pictures[0].size();
+  for (std::size_t i = 0; i < n; i += 4) {
+    for (int c = 0; c < 3; ++c) sum += std::abs(int(pictures[0][i + c]) - int(pictures[1][i + c]));
+  }
+  r.difference = n ? sum / (static_cast<double>(n) / 4.0 * 3.0) : 0.0;
+  r.works = r.difference > 0.05;
+  if (!r.works) {
+    r.problem = r.engine == LiveUpscaleEngine::Nvidia
+                  ? "the driver took the request but the picture did not change: turn on Video Super Resolution "
+                    "in the NVIDIA app (System > Video). It needs an RTX graphics card"
+                  : "the driver took the request but the picture did not change: Intel's upscaler needs Xe "
+                    "graphics or later";
+  }
+  if (offOut) *offOut = std::move(pictures[0]);
+  if (onOut) *onOut = std::move(pictures[1]);
+}
+
+bool writeProbePpm(const std::string& path, const std::vector<std::uint8_t>& rgba) {
+  if (rgba.size() != static_cast<std::size_t>(kProbeOutW) * kProbeOutH * 4) return false;
+  FILE* f = std::fopen(path.c_str(), "wb");
+  if (!f) return false;
+  std::fprintf(f, "P6\n%d %d\n255\n", kProbeOutW, kProbeOutH);
+  std::vector<std::uint8_t> row(static_cast<std::size_t>(kProbeOutW) * 3);
+  for (int y = 0; y < kProbeOutH; ++y) {
+    for (int x = 0; x < kProbeOutW; ++x) {
+      for (int c = 0; c < 3; ++c) row[x * 3 + c] = rgba[(static_cast<std::size_t>(y) * kProbeOutW + x) * 4 + c];
+    }
+    std::fwrite(row.data(), 1, row.size(), f);
+  }
+  return std::fclose(f) == 0;
+}
+}  // namespace
+#endif
+
+LiveUpscaleReport liveUpscaleProbe(GpuEffects* g, bool again) {
+  LiveUpscaleReport none;
+#ifdef _WIN32
+  if (!g || !g->device || !g->context) {
+    none.problem = "needs the Direct3D 11 renderer";
+    return none;
+  }
+  if (!g->upscaleProbed || again) {
+    if (g->renderer) SDL_FlushRenderer(g->renderer);
+    probeOnDevice(g->device, g->context, g->upscale, probePicture(kProbeW, kProbeH), kProbeW, kProbeH, nullptr,
+                  nullptr);
+    g->upscaleProbed = true;
+    // FOR A TEST ON A MACHINE WHOSE DESK CARD DOES NOT UPSCALE:
+    // DECKBOY_LIVE_UPSCALE_ASSUME=1 counts a card that took the request as
+    // working, so the draw path runs (with the processor's own scaling). It
+    // proves the plumbing, not the upscaler; tools/check_live_upscale.py says so.
+    const char* assume = std::getenv("DECKBOY_LIVE_UPSCALE_ASSUME");
+    if (assume && *assume == '1' && g->upscale.accepted && !g->upscale.works) {
+      g->upscale.works = true;
+      g->upscale.problem.clear();
+    }
+    std::cerr << "[live-upscale] " << g->upscale.adapter << ": "
+              << (g->upscale.works ? std::string(liveUpscaleEngineName(g->upscale.engine)) + " works"
+                                   : g->upscale.problem)
+              << " (difference " << g->upscale.difference << ")\n";
+  }
+  return g->upscale;
+#else
+  (void) g;
+  (void) again;
+  none.problem = "not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Windows";
+  return none;
+#endif
+}
+
+SDL_Texture* runGpuUpscaleDecoded(GpuEffects* g, int slot, void* texture2D, int subresource, int srcW, int srcH,
+                                  int w, int h, unsigned colorspace) {
+#ifdef _WIN32
+  if (!g || !g->device || !texture2D || srcW < 16 || srcH < 16) return nullptr;
+  const LiveUpscaleReport report = liveUpscaleProbe(g);
+  if (!report.works) return nullptr;
+  auto* source = static_cast<ID3D11Texture2D*>(texture2D);
+  ID3D11Device* sourceDevice = nullptr;
+  source->GetDevice(&sourceDevice);
+  const bool sameDevice = sourceDevice == g->device;
+  releaseCom(sourceDevice);
+  if (!sameDevice) return nullptr;
+  D3D11_TEXTURE2D_DESC desc {};
+  source->GetDesc(&desc);
+  if (desc.Format != DXGI_FORMAT_NV12) return nullptr;
+  const int cw = srcW & ~1;
+  const int ch = srcH & ~1;
+  w = std::clamp(w & ~1, cw, 3840);
+  h = std::clamp(h & ~1, ch, 2160);
+  dropTrackerSlot(g, slot);   // this slot's picture is no longer the tracker's
+  dropIsfSlot(g, slot);
+  bool ok = true;
+  fx::CueEffectContext ctx;
+  ctx.width = w;
+  ctx.height = h;
+  const std::vector<Pass> plan = makePlan({}, w, h, ctx, ok);
+  if (!ok) return nullptr;
+  D3DSlot& s = g->d3dSlots[slot];
+  // The frames timed before, now done on the card: into the smoothed cost.
+  for (auto& t : s.upscaleTimers) {
+    if (!t.pending) continue;
+    D3D11_QUERY_DATA_TIMESTAMP_DISJOINT dj {};
+    UINT64 t0 = 0, t1 = 0;
+    if (g->context->GetData(t.disjoint, &dj, sizeof(dj), D3D11_ASYNC_GETDATA_DONOTFLUSH) != S_OK ||
+        g->context->GetData(t.begin, &t0, sizeof(t0), D3D11_ASYNC_GETDATA_DONOTFLUSH) != S_OK ||
+        g->context->GetData(t.end, &t1, sizeof(t1), D3D11_ASYNC_GETDATA_DONOTFLUSH) != S_OK) {
+      continue;
+    }
+    t.pending = false;
+    if (dj.Disjoint || dj.Frequency == 0 || t1 < t0) continue;
+    const double ms = static_cast<double>(t1 - t0) * 1000.0 / static_cast<double>(dj.Frequency);
+    // The first frames carry the processor's setup: start from the fourth.
+    if (++s.upscaleGpuSamples <= 3) continue;
+    s.upscaleGpuMs = s.upscaleGpuMs > 0.0 ? s.upscaleGpuMs * 0.8 + ms * 0.2 : ms;
+  }
+  // This frame's, when a timer is free (one in flight per frame, four deep).
+  D3DSlot::GpuTimer* timer = &s.upscaleTimers[s.upscaleTimerNext];
+  if (timer->pending) {
+    timer = nullptr;
+  } else {
+    if (!timer->disjoint) {
+      D3D11_QUERY_DESC qd {D3D11_QUERY_TIMESTAMP_DISJOINT, 0};
+      D3D11_QUERY_DESC qt {D3D11_QUERY_TIMESTAMP, 0};
+      if (FAILED(g->device->CreateQuery(&qd, &timer->disjoint)) ||
+          FAILED(g->device->CreateQuery(&qt, &timer->begin)) || FAILED(g->device->CreateQuery(&qt, &timer->end))) {
+        releaseCom(timer->disjoint);
+        releaseCom(timer->begin);
+        releaseCom(timer->end);
+        timer = nullptr;
+      }
+    }
+    if (timer) {
+      g->context->Begin(timer->disjoint);
+      g->context->End(timer->begin);
+    }
+  }
+  if (!videoProcess(g, s, source, subresource, desc.Format, cw, ch, w, h, colorspace,
+                    static_cast<int>(report.engine))) {
+    if (timer) {
+      g->context->End(timer->end);
+      g->context->End(timer->disjoint);
+    }
+    return nullptr;
+  }
+  SDL_Texture* done = d3d11Run(g, slot, nullptr, w, h, plan, nullptr, nullptr, s.vpOut);
+  if (timer) {
+    g->context->End(timer->end);
+    g->context->End(timer->disjoint);
+    timer->pending = true;
+    s.upscaleTimerNext = (s.upscaleTimerNext + 1) % 4;
+  }
+  return done;
+#else
+  (void) g; (void) slot; (void) texture2D; (void) subresource; (void) srcW; (void) srcH; (void) w; (void) h;
+  (void) colorspace;
+  return nullptr;
+#endif
+}
+
+double liveUpscaleGpuMs(GpuEffects* g, int slot) {
+#ifdef _WIN32
+  if (!g) return 0.0;
+  auto it = g->d3dSlots.find(slot);
+  // Judged from the eighth frame measured: five after the setup's three.
+  if (it == g->d3dSlots.end() || it->second.upscaleGpuSamples < 8) return 0.0;
+  // For a test on a fast card: DECKBOY_LIVE_UPSCALE_SLOW=1 reports a cost no
+  // output can afford (tools/check_live_upscale.py).
+  static const char* const slow = std::getenv("DECKBOY_LIVE_UPSCALE_SLOW");
+  return slow && *slow == '1' ? 1000.0 : it->second.upscaleGpuMs;
+#else
+  (void) g;
+  (void) slot;
+  return 0.0;
+#endif
+}
+
+void resetLiveUpscaleGpuTime(GpuEffects* g, int slot) {
+#ifdef _WIN32
+  if (!g) return;
+  if (auto it = g->d3dSlots.find(slot); it != g->d3dSlots.end()) {
+    it->second.upscaleGpuMs = 0.0;
+    it->second.upscaleGpuSamples = 0;
+  }
+#else
+  (void) g;
+  (void) slot;
+#endif
+}
+
+std::vector<LiveUpscaleReport> liveUpscaleProbeEveryAdapter(const std::string& outDir,
+                                                            const std::vector<std::uint8_t>& nv12In, int w, int h) {
+  std::vector<LiveUpscaleReport> reports;
+#ifdef _WIN32
+  std::vector<std::uint8_t> nv12 = nv12In;
+  if (nv12.empty() || w < 16 || h < 16 || nv12.size() < static_cast<std::size_t>(w) * h * 3 / 2) {
+    w = kProbeW;
+    h = kProbeH;
+    nv12 = probePicture(w, h);
+  }
+  using CreateFactory = HRESULT(WINAPI*)(REFIID, void**);
+  HMODULE dxgiLib = LoadLibraryW(L"dxgi.dll");
+  HMODULE d3dLib = LoadLibraryW(L"d3d11.dll");
+  auto createFactory = dxgiLib ? reinterpret_cast<CreateFactory>(GetProcAddress(dxgiLib, "CreateDXGIFactory1")) : nullptr;
+  auto createDevice = d3dLib ? reinterpret_cast<PFN_D3D11_CREATE_DEVICE>(GetProcAddress(d3dLib, "D3D11CreateDevice"))
+                             : nullptr;
+  IDXGIFactory1* factory = nullptr;
+  if (!createFactory || !createDevice ||
+      FAILED(createFactory(__uuidof(IDXGIFactory1), reinterpret_cast<void**>(&factory)))) {
+    LiveUpscaleReport r;
+    r.problem = "Direct3D 11 is not available";
+    reports.push_back(r);
+    return reports;
+  }
+  for (UINT i = 0;; ++i) {
+    IDXGIAdapter1* adapter = nullptr;
+    if (factory->EnumAdapters1(i, &adapter) != S_OK) break;
+    DXGI_ADAPTER_DESC1 desc {};
+    adapter->GetDesc1(&desc);
+    if (desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE) {
+      releaseCom(adapter);
+      continue;
+    }
+    ID3D11Device* device = nullptr;
+    ID3D11DeviceContext* context = nullptr;
+    LiveUpscaleReport r;
+    if (SUCCEEDED(createDevice(adapter, D3D_DRIVER_TYPE_UNKNOWN, nullptr,
+                               D3D11_CREATE_DEVICE_VIDEO_SUPPORT | D3D11_CREATE_DEVICE_BGRA_SUPPORT, nullptr, 0,
+                               D3D11_SDK_VERSION, &device, nullptr, &context))) {
+      std::vector<std::uint8_t> off, on;
+      probeOnDevice(device, context, r, nv12, w, h, outDir.empty() ? nullptr : &off,
+                    outDir.empty() ? nullptr : &on);
+      if (!outDir.empty()) {
+        const std::string base = outDir + "/adapter" + std::to_string(i);
+        writeProbePpm(base + "-off.ppm", off);
+        writeProbePpm(base + "-on.ppm", on);
+      }
+    } else {
+      char name[256] = {};
+      WideCharToMultiByte(CP_UTF8, 0, desc.Description, -1, name, sizeof(name) - 1, nullptr, nullptr);
+      r.adapter = name;
+      r.problem = "no Direct3D 11 video device on this card";
+    }
+    releaseCom(context);
+    releaseCom(device);
+    releaseCom(adapter);
+    reports.push_back(r);
+  }
+  releaseCom(factory);
+#else
+  (void) outDir; (void) nv12In; (void) w; (void) h;
+  reports.push_back(liveUpscaleProbe(nullptr));
+#endif
+  return reports;
 }
 
 // ---------------------------------------------------------------------------
@@ -2939,8 +3566,11 @@ SDL_Texture* d3d11Source(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
 // A shader cue (ISF): its compute shader, from the HLSL SPIRV-Cross wrote,
 // built once per device and kept by the shader's id.
 IsfD3D& d3d11IsfProgram(GpuEffects* g, const isf::Shader& sh) {
-  IsfD3D& p = g->isfD3d[sh.id];
-  if (p.shader || !p.problem.empty()) return p;
+  const auto [it, inserted] = g->isfD3d.try_emplace(sh.id);
+  IsfD3D& p = it->second;
+  p.used = ++g->isfProgramUse;
+  if (!inserted) return p;
+  trimD3dIsfPrograms(g, sh.id);
   std::string error;
   const std::vector<char> code = d3d11CompileText(sh.hlsl, "main", error);
   if (code.empty()) {
@@ -2965,6 +3595,49 @@ IsfD3D& d3d11IsfProgram(GpuEffects* g, const isf::Shader& sh) {
   return p;
 }
 
+bool d3d11IsfImages(GpuEffects* g, D3DSlot& slot, const isf::Shader& sh) {
+  if (slot.isfImportId == sh.id && slot.isfImports.size() == sh.imported.size()) return true;
+  dropD3dIsfImports(slot);
+  const std::size_t bytes = isfImageBytes(sh);
+  std::size_t used = 0;
+  for (const auto& entry : g->d3dSlots) used += entry.second.isfImportBytes;
+  if (bytes > kIsfGpuImportBudget || used > kIsfGpuImportBudget - bytes) return false;
+  if (!sh.imported.empty() && !g->isfSampler) {
+    D3D11_SAMPLER_DESC info {};
+    info.Filter = D3D11_FILTER_MIN_MAG_LINEAR_MIP_POINT;
+    info.AddressU = info.AddressV = info.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
+    info.MaxAnisotropy = 1;
+    info.ComparisonFunc = D3D11_COMPARISON_NEVER;
+    info.MaxLOD = D3D11_FLOAT32_MAX;
+    if (FAILED(g->device->CreateSamplerState(&info, &g->isfSampler))) return false;
+  }
+  for (const auto& image : sh.imported) {
+    slot.isfImports.emplace_back();
+    auto& b = slot.isfImports.back();
+    D3D11_TEXTURE2D_DESC desc {};
+    desc.Width = static_cast<UINT>(image.width);
+    desc.Height = static_cast<UINT>(image.height);
+    desc.MipLevels = desc.ArraySize = 1;
+    desc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+    desc.SampleDesc.Count = 1;
+    desc.Usage = D3D11_USAGE_IMMUTABLE;
+    desc.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+    D3D11_SUBRESOURCE_DATA data {};
+    data.pSysMem = image.rgba.data();
+    data.SysMemPitch = static_cast<UINT>(image.width * 4);
+    if (FAILED(g->device->CreateTexture2D(&desc, &data, &b.tex)) ||
+        FAILED(g->device->CreateShaderResourceView(b.tex, nullptr, &b.srv))) {
+      dropD3dIsfImports(slot);
+      return false;
+    }
+    b.w = image.width;
+    b.h = image.height;
+  }
+  slot.isfImportId = sh.id;
+  slot.isfImportBytes = bytes;
+  return true;
+}
+
 SDL_Texture* d3d11Isf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
   if (!plan.shader || !plan.shader->ok()) return nullptr;
   IsfD3D& prog = d3d11IsfProgram(g, *plan.shader);
@@ -2972,12 +3645,27 @@ SDL_Texture* d3d11Isf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
   const int w = plan.width;
   const int h = plan.height;
   std::vector<std::uint8_t> fullBytes, deskBytes;
-  isf::packUniforms(*plan.shader, plan.isfValues, plan.isfTime, plan.isfDelta, plan.isfFrame, w, h, fullBytes);
+  isf::packUniforms(*plan.shader, plan.isfValues, plan.isfTime, plan.isfDelta, plan.isfFrame, w, h, plan.isfDate, fullBytes);
   if (plan.deskW >= 2 && plan.deskH >= 2) {
     isf::packUniforms(*plan.shader, plan.isfValues, plan.isfTime, plan.isfDelta, plan.isfFrame, plan.deskW,
-                      plan.deskH, deskBytes);
+                      plan.deskH, plan.isfDate, deskBytes);
   }
   D3DSlot& slot = g->d3dSlots[slotIndex];
+  const bool switching = slot.isfImportId != plan.shader->id;
+  if (!d3d11IsfImages(g, slot, *plan.shader)) {
+    if (switching) trimD3dIsfPrograms(g, plan.shader->id);
+    prog.problem = "Direct3D 11 could not upload an imported image (device or 256 MiB texture budget)";
+    return nullptr;
+  }
+  if (switching) trimD3dIsfPrograms(g, plan.shader->id);
+  prog.problem.clear();
+  std::array<ID3D11ShaderResourceView*, isf::kMaxImportedImages> images {};
+  std::array<ID3D11SamplerState*, isf::kMaxImportedImages> samplers {};
+  for (std::size_t i = 0; i < slot.isfImports.size(); ++i) {
+    images[i] = slot.isfImports[i].srv;
+    samplers[i] = g->isfSampler;
+  }
+  const UINT imageCount = static_cast<UINT>(slot.isfImports.size());
   if (!makeBuf(g->device, slot.buf[ALT], w, h)) return nullptr;
   SDL_Texture* display = ensureDisplay(g, slot, w, h);
   if (!display) return nullptr;
@@ -2993,6 +3681,10 @@ SDL_Texture* d3d11Isf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
     g->context->Unmap(prog.constants, 0);
     g->context->CSSetUnorderedAccessViews(0, 1, &uav, nullptr);
     g->context->CSSetConstantBuffers(0, 1, &prog.constants);
+    if (imageCount) {
+      g->context->CSSetShaderResources(0, imageCount, images.data());
+      g->context->CSSetSamplers(0, imageCount, samplers.data());
+    }
     g->context->CSSetShader(prog.shader, nullptr, 0);
     g->context->Dispatch(static_cast<UINT>((dw + 7) / 8), static_cast<UINT>((dh + 7) / 8), 1);
     return true;
@@ -3022,6 +3714,12 @@ SDL_Texture* d3d11Isf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
       slot.deskBusy[slot.deskNext] = true;
       slot.deskNext ^= 1;
     }
+  }
+  if (imageCount) {
+    images.fill(nullptr);
+    samplers.fill(nullptr);
+    g->context->CSSetShaderResources(0, imageCount, images.data());
+    g->context->CSSetSamplers(0, imageCount, samplers.data());
   }
   ID3D11UnorderedAccessView* none[1] = {};
   g->context->CSSetUnorderedAccessViews(0, 1, none, nullptr);
@@ -3218,13 +3916,8 @@ SDL_Texture* sdlSource(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
   }
   // The desk's copy: the draw again, small, then downloaded behind a fence.
   bool desk = plan.deskW >= 2 && plan.deskH >= 2;
-  const int k = slot.deskNext;
   if (desk && (!slot.deskTex || slot.deskW != plan.deskW || slot.deskH != plan.deskH)) {
-    if (slot.deskTex) SDL_ReleaseGPUTexture(g->gpu, slot.deskTex);
-    for (auto*& d : slot.deskDown) {
-      if (d) SDL_ReleaseGPUTransferBuffer(g->gpu, d);
-      d = nullptr;
-    }
+    sdlReleaseDesk(g, slot);
     SDL_GPUTextureCreateInfo info {};
     info.type = SDL_GPU_TEXTURETYPE_2D;
     info.format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
@@ -3237,6 +3930,7 @@ SDL_Texture* sdlSource(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
     slot.deskW = slot.deskTex ? plan.deskW : 0;
     slot.deskH = slot.deskTex ? plan.deskH : 0;
   }
+  const int k = slot.deskNext;
   // A read-back still in flight in this buffer: skip the copy this frame.
   if (desk && slot.deskFence[k]) desk = false;
   if (desk && slot.deskTex && !slot.deskDown[k]) {
@@ -3292,10 +3986,13 @@ SDL_Texture* sdlSource(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
 }
 // A shader cue's pipeline on SDL_GPU: MSL on Metal, SPIR-V on Vulkan. Direct3D
 // 12 would need DXIL, which is not made at run time (ISF v1 skips it).
-SDL_GPUComputePipeline* sdlIsfPipeline(GpuEffects* g, const isf::Shader& sh) {
-  auto found = g->isfPipes.find(sh.id);
-  if (found != g->isfPipes.end()) return found->second;
-  SDL_GPUComputePipeline*& slotPipe = g->isfPipes[sh.id];
+GpuEffects::IsfSdlProgram& sdlIsfPipeline(GpuEffects* g, const isf::Shader& sh) {
+  const auto [it, inserted] = g->isfPipes.try_emplace(sh.id);
+  auto& program = it->second;
+  program.used = ++g->isfProgramUse;
+  if (!inserted) return program;
+  trimSdlIsfPrograms(g, sh.id);
+  auto& slotPipe = program.pipeline;
   const SDL_GPUShaderFormat formats = SDL_GetGPUShaderFormats(g->gpu);
   SDL_GPUComputePipelineCreateInfo info {};
   if ((formats & SDL_GPU_SHADERFORMAT_MSL) != 0) {
@@ -3309,11 +4006,11 @@ SDL_GPUComputePipeline* sdlIsfPipeline(GpuEffects* g, const isf::Shader& sh) {
     info.code_size = sh.spirv.size() * sizeof(std::uint32_t);
     info.entrypoint = "main";
   } else {
-    g->isfProblems[sh.id] =
+    program.problem =
       "this graphics device (Direct3D 12) needs DXIL, which shaders do not make yet: use a Direct3D 11 output";
-    return slotPipe;
+    return program;
   }
-  info.num_samplers = 0;
+  info.num_samplers = static_cast<Uint32>(sh.imported.size());
   info.num_readwrite_storage_textures = 1;
   info.num_uniform_buffers = 1;
   info.threadcount_x = 8;
@@ -3321,25 +4018,103 @@ SDL_GPUComputePipeline* sdlIsfPipeline(GpuEffects* g, const isf::Shader& sh) {
   info.threadcount_z = 1;
   slotPipe = SDL_CreateGPUComputePipeline(g->gpu, &info);
   if (!slotPipe) {
-    g->isfProblems[sh.id] = std::string("the graphics device would not build it: ") + SDL_GetError();
-    std::cerr << "gpu-isf: " << sh.path << ": " << g->isfProblems[sh.id] << std::endl;
+    program.problem = std::string("the graphics device would not build it: ") + SDL_GetError();
+    std::cerr << "gpu-isf: " << sh.path << ": " << program.problem << std::endl;
   }
-  return slotPipe;
+  return program;
+}
+
+bool sdlIsfImages(GpuEffects* g, GpuEffects::SdlSlot& slot, const isf::Shader& sh) {
+  if (slot.isfImportId == sh.id && slot.isfImports.size() == sh.imported.size()) return true;
+  dropSdlIsfImports(g, slot);
+  const std::size_t bytes = isfImageBytes(sh);
+  std::size_t used = 0;
+  for (const auto& entry : g->sdlSlots) used += entry.second.isfImportBytes;
+  if (bytes > kIsfGpuImportBudget || used > kIsfGpuImportBudget - bytes) return false;
+  if (sh.imported.empty()) { slot.isfImportId = sh.id; return true; }
+  if (!g->isfGpuSampler) {
+    SDL_GPUSamplerCreateInfo info {};
+    info.min_filter = info.mag_filter = SDL_GPU_FILTER_LINEAR;
+    info.mipmap_mode = SDL_GPU_SAMPLERMIPMAPMODE_NEAREST;
+    info.address_mode_u = info.address_mode_v = info.address_mode_w = SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE;
+    g->isfGpuSampler = SDL_CreateGPUSampler(g->gpu, &info);
+    if (!g->isfGpuSampler) return false;
+  }
+  std::vector<SDL_GPUTransferBuffer*> uploads;
+  const auto finish = [&](bool success) {
+    for (auto* upload : uploads) {
+      if (upload) SDL_ReleaseGPUTransferBuffer(g->gpu, upload);
+    }
+    if (success) {
+      slot.isfImportId = sh.id;
+      slot.isfImportBytes = bytes;
+    } else {
+      dropSdlIsfImports(g, slot);
+    }
+    return success;
+  };
+  for (const auto& image : sh.imported) {
+    SDL_GPUTextureCreateInfo texture {};
+    texture.type = SDL_GPU_TEXTURETYPE_2D;
+    texture.format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
+    texture.usage = SDL_GPU_TEXTUREUSAGE_SAMPLER;
+    texture.width = static_cast<Uint32>(image.width);
+    texture.height = static_cast<Uint32>(image.height);
+    texture.layer_count_or_depth = texture.num_levels = 1;
+    slot.isfImports.push_back(SDL_CreateGPUTexture(g->gpu, &texture));
+    if (!slot.isfImports.back()) return finish(false);
+    SDL_GPUTransferBufferCreateInfo info {};
+    info.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
+    info.size = static_cast<Uint32>(image.rgba.size());
+    uploads.push_back(SDL_CreateGPUTransferBuffer(g->gpu, &info));
+    if (!uploads.back()) return finish(false);
+    void* mapped = SDL_MapGPUTransferBuffer(g->gpu, uploads.back(), false);
+    if (!mapped) return finish(false);
+    std::memcpy(mapped, image.rgba.data(), image.rgba.size());
+    SDL_UnmapGPUTransferBuffer(g->gpu, uploads.back());
+  }
+  SDL_GPUCommandBuffer* cmd = SDL_AcquireGPUCommandBuffer(g->gpu);
+  if (!cmd) return finish(false);
+  SDL_GPUCopyPass* copy = SDL_BeginGPUCopyPass(cmd);
+  if (!copy) { SDL_CancelGPUCommandBuffer(cmd); return finish(false); }
+  for (std::size_t i = 0; i < sh.imported.size(); ++i) {
+    const auto& image = sh.imported[i];
+    SDL_GPUTextureTransferInfo from {uploads[i], 0, static_cast<Uint32>(image.width), static_cast<Uint32>(image.height)};
+    SDL_GPUTextureRegion to {};
+    to.texture = slot.isfImports[i];
+    to.w = static_cast<Uint32>(image.width);
+    to.h = static_cast<Uint32>(image.height);
+    to.d = 1;
+    SDL_UploadToGPUTexture(copy, &from, &to, false);
+  }
+  SDL_EndGPUCopyPass(copy);
+  return finish(SDL_SubmitGPUCommandBuffer(cmd));
 }
 
 SDL_Texture* sdlIsf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
   if (!plan.shader || !plan.shader->ok()) return nullptr;
-  SDL_GPUComputePipeline* pipe = sdlIsfPipeline(g, *plan.shader);
-  if (!pipe) return nullptr;
+  auto& prog = sdlIsfPipeline(g, *plan.shader);
+  if (!prog.pipeline) return nullptr;
   const int w = plan.width;
   const int h = plan.height;
   std::vector<std::uint8_t> fullBytes, deskBytes;
-  isf::packUniforms(*plan.shader, plan.isfValues, plan.isfTime, plan.isfDelta, plan.isfFrame, w, h, fullBytes);
+  isf::packUniforms(*plan.shader, plan.isfValues, plan.isfTime, plan.isfDelta, plan.isfFrame, w, h, plan.isfDate, fullBytes);
   if (plan.deskW >= 2 && plan.deskH >= 2) {
     isf::packUniforms(*plan.shader, plan.isfValues, plan.isfTime, plan.isfDelta, plan.isfFrame, plan.deskW,
-                      plan.deskH, deskBytes);
+                      plan.deskH, plan.isfDate, deskBytes);
   }
   GpuEffects::SdlSlot& slot = g->sdlSlots[slotIndex];
+  const bool switching = slot.isfImportId != plan.shader->id;
+  if (!sdlIsfImages(g, slot, *plan.shader)) {
+    if (switching) trimSdlIsfPrograms(g, plan.shader->id);
+    prog.problem = std::string("could not upload an imported image (device or 256 MiB texture budget): ") + SDL_GetError();
+    return nullptr;
+  }
+  if (switching) trimSdlIsfPrograms(g, plan.shader->id);
+  prog.problem.clear();
+  std::array<SDL_GPUTextureSamplerBinding, isf::kMaxImportedImages> images {};
+  for (std::size_t i = 0; i < slot.isfImports.size(); ++i) images[i] = {slot.isfImports[i], g->isfGpuSampler};
+  const Uint32 imageCount = static_cast<Uint32>(slot.isfImports.size());
   auto makeTex = [&](int tw, int th) {
     SDL_GPUTextureCreateInfo info {};
     info.type = SDL_GPU_TEXTURETYPE_2D;
@@ -3370,24 +4145,21 @@ SDL_Texture* sdlIsf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
     out.texture = target;
     out.cycle = false;
     SDL_GPUComputePass* cp = SDL_BeginGPUComputePass(cmd, &out, 1, nullptr, 0);
-    SDL_BindGPUComputePipeline(cp, pipe);
+    SDL_BindGPUComputePipeline(cp, prog.pipeline);
+    if (imageCount) SDL_BindGPUComputeSamplers(cp, 0, images.data(), imageCount);
     SDL_PushGPUComputeUniformData(cmd, 0, bytes.data(), static_cast<Uint32>(bytes.size()));
     SDL_DispatchGPUCompute(cp, static_cast<Uint32>((dw + 7) / 8), static_cast<Uint32>((dh + 7) / 8), 1);
     SDL_EndGPUComputePass(cp);
   };
   pass(slot.buf[ALT], w, h, fullBytes);
   bool desk = plan.deskW >= 2 && plan.deskH >= 2 && !deskBytes.empty();
-  const int k = slot.deskNext;
   if (desk && (!slot.deskTex || slot.deskW != plan.deskW || slot.deskH != plan.deskH)) {
-    if (slot.deskTex) SDL_ReleaseGPUTexture(g->gpu, slot.deskTex);
-    for (auto*& d : slot.deskDown) {
-      if (d) SDL_ReleaseGPUTransferBuffer(g->gpu, d);
-      d = nullptr;
-    }
+    sdlReleaseDesk(g, slot);
     slot.deskTex = makeTex(plan.deskW, plan.deskH);
     slot.deskW = slot.deskTex ? plan.deskW : 0;
     slot.deskH = slot.deskTex ? plan.deskH : 0;
   }
+  const int k = slot.deskNext;
   if (desk && slot.deskFence[k]) desk = false;   // a read-back still in flight here
   if (desk && slot.deskTex && !slot.deskDown[k]) {
     SDL_GPUTransferBufferCreateInfo info {};
@@ -3455,8 +4227,8 @@ std::string gpuIsfProblem(const GpuEffects* g, const isf::Shader& sh) {
 #endif
 #if SDL_VERSION_ATLEAST(3, 4, 0)
   if (g->gpu) {
-    auto it = g->isfProblems.find(sh.id);
-    return it == g->isfProblems.end() ? std::string() : it->second;
+    auto it = g->isfPipes.find(sh.id);
+    return it == g->isfPipes.end() ? std::string() : it->second.problem;
   }
 #endif
   return {};
@@ -3489,7 +4261,9 @@ bool readGpuSourceDesk(GpuEffects* g, int slotIndex, std::vector<std::uint8_t>& 
       }
       g->context->Unmap(slot.deskStaging[k], 0);
       moment = slot.deskMoment[k];
-      slot.deskBusy[0] = slot.deskBusy[1] = false;   // the older one is stale now
+      slot.deskBusy[k] = false;
+      if (k == (slot.deskNext ^ 1)) slot.deskBusy[slot.deskNext] = false;
+      // If the older copy completed first, keep the newer pending copy alive.
       return true;
     }
     return false;
@@ -3505,6 +4279,8 @@ bool readGpuSourceDesk(GpuEffects* g, int slotIndex, std::vector<std::uint8_t>& 
       if (!slot.deskFence[k] || !SDL_QueryGPUFence(g->gpu, slot.deskFence[k])) continue;
       SDL_ReleaseGPUFence(g->gpu, slot.deskFence[k]);
       slot.deskFence[k] = nullptr;
+      // Defensive: a retired preview must never map a released transfer.
+      if (!slot.deskDown[k] || slot.deskW <= 0 || slot.deskH <= 0) continue;
       const void* mapped = SDL_MapGPUTransferBuffer(g->gpu, slot.deskDown[k], false);
       if (!mapped) continue;
       w = slot.deskW;
@@ -3576,6 +4352,57 @@ void trackerTrim(GpuEffects* g) {
   }
 }
 
+// A tile the processor made, in a texture of its own.
+SDL_Texture* trackerTileTexture(GpuEffects* g, int key, const std::vector<std::uint8_t>& done, int w, int h) {
+  SDL_Texture*& t = g->trackerTiles[key];
+  if (t) {
+    float tw = 0, th = 0;
+    SDL_GetTextureSize(t, &tw, &th);
+    if (static_cast<int>(tw) != w || static_cast<int>(th) != h) {
+      SDL_DestroyTexture(t);
+      t = nullptr;
+    }
+  }
+  if (!t) t = deckboyCreateTexture(g->renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STREAMING, w, h);
+  if (!t || !SDL_UpdateTexture(t, nullptr, done.data(), w * 4)) return nullptr;
+  return t;
+}
+
+// A CHANNEL'S TILE THROUGH ITS PICTURE EFFECTS, as a texture to put in the
+// frame: on the card when it has every effect in the chain, on the processor
+// when it does not -- the same picture either way, as a cue's own chain has.
+// The tile is drawn on the processor first, at its size on the output: the
+// card's effects take pixels, and ten tiles are one frame's worth of them.
+constexpr int kTrackerTileSlots = 1 << 16;   // the effect slots of tiles, clear of the decks' own
+std::vector<SDL_Texture*> trackerTilesWithEffects(GpuEffects* g, int slot, const deckboy::music::DrawList& L) {
+  namespace music = deckboy::music;
+  std::vector<SDL_Texture*> out(L.tiles.size(), nullptr);
+  music::PictureMemory& memory = g->trackerMemory[slot];
+  std::vector<std::size_t> card, processor;
+  for (std::size_t i = 0; i < L.tiles.size(); ++i) {
+    const music::TileDraw& D = L.tiles[i];
+    if (!D.effects || D.x1 - D.x0 < 2 || D.y1 - D.y0 < 2) continue;
+    (gpuEffectsSupportStack(*D.effects) ? card : processor).push_back(i);
+    (void) memory.channels[D.channel];
+  }
+  fx::detail::RowPool::instance().run(static_cast<int>(card.size()), [&](int k) {
+    const music::TileDraw& D = L.tiles[card[static_cast<std::size_t>(k)]];
+    music::rasterTileAlone(L, D, memory.channels.at(D.channel).pixels);
+  });
+  for (const std::size_t i : card) {
+    const music::TileDraw& D = L.tiles[i];
+    out[i] = runGpuEffects(g, kTrackerTileSlots + slot * 16 + D.channel, memory.channels[D.channel].pixels.data(),
+                           D.x1 - D.x0, D.y1 - D.y0, *D.effects, music::tileEffectContext(L, D));
+    if (!out[i]) processor.push_back(i);   // the card would not: the processor's is the same picture
+  }
+  music::runTilesEffects(L, processor, memory);
+  for (const std::size_t i : processor) {
+    out[i] = trackerTileTexture(g, slot * 16 + L.tiles[i].channel, memory.channels[L.tiles[i].channel].pixels,
+                                L.tiles[i].x1 - L.tiles[i].x0, L.tiles[i].y1 - L.tiles[i].y0);
+  }
+  return out;
+}
+
 SDL_Texture* drawTrackerOnCard(GpuEffects* g, int slot, const SourcePlan& plan) {
   if (!g->renderer || !plan.tracker) return nullptr;
   const deckboy::music::DrawList& L = *plan.tracker;
@@ -3593,6 +4420,8 @@ SDL_Texture* drawTrackerOnCard(GpuEffects* g, int slot, const SourcePlan& plan) 
     target = deckboyCreateTexture(r, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_TARGET, plan.width, plan.height);
     if (!target) return nullptr;
   }
+  // The tiles that have effects first, before the renderer is pointed here.
+  const std::vector<SDL_Texture*> treated = trackerTilesWithEffects(g, slot, L);
   // The renderer's state is the output's: put back what this changes.
   SDL_Texture* previous = SDL_GetRenderTarget(r);
   Uint8 pr = 0, pg = 0, pb = 0, pa = 0;
@@ -3617,12 +4446,19 @@ SDL_Texture* drawTrackerOnCard(GpuEffects* g, int slot, const SourcePlan& plan) 
     SDL_RenderFillRect(r, &box);
   };
   std::vector<SDL_FRect> bars;
-  for (const deckboy::music::TileDraw& D : L.tiles) {
+  for (std::size_t tile = 0; tile < L.tiles.size(); ++tile) {
+    const deckboy::music::TileDraw& D = L.tiles[tile];
     if (D.x1 <= D.x0 || D.y1 <= D.y0) continue;
     const SDL_Rect clip {plan.trackerX + D.x0, plan.trackerY + D.y0, D.x1 - D.x0, D.y1 - D.y0};
     SDL_SetRenderClipRect(r, &clip);
     fill(static_cast<float>(D.x0), static_cast<float>(D.y0), static_cast<float>(D.x1), static_cast<float>(D.y1), 0, 1.0);
-    if (D.picture && D.frame >= 0 && static_cast<std::size_t>(D.frame) < D.picture->frames.size() &&
+    if (treated[tile]) {
+      SDL_SetTextureColorMod(treated[tile], 255, 255, 255);
+      SDL_SetTextureBlendMode(treated[tile], SDL_BLENDMODE_BLEND);   // over the black, where an effect cut it out
+      const SDL_FRect dst {static_cast<float>(clip.x), static_cast<float>(clip.y), static_cast<float>(clip.w),
+                           static_cast<float>(clip.h)};
+      SDL_RenderTexture(r, treated[tile], nullptr, &dst);
+    } else if (D.picture && D.frame >= 0 && static_cast<std::size_t>(D.frame) < D.picture->frames.size() &&
         D.dw > 0 && D.dh > 0) {
       if (SDL_Texture* t = trackerFrameTexture(g, D.picture, D.frame)) {
         const Uint8 b = static_cast<Uint8>(std::clamp(D.bright, 0.0, 1.0) * 255.0);
@@ -3651,7 +4487,7 @@ SDL_Texture* drawTrackerOnCard(GpuEffects* g, int slot, const SourcePlan& plan) 
         SDL_RenderFillRects(r, bars.data(), static_cast<int>(bars.size()));
       }
     }
-    if (D.invert > 0.0 && SDL_SetRenderDrawBlendMode(r, invertBlend)) {
+    if (D.invert > 0.0 && !treated[tile] && SDL_SetRenderDrawBlendMode(r, invertBlend)) {
       const Uint8 a = static_cast<Uint8>(std::clamp(D.invert, 0.0, 1.0) * 255.0);
       SDL_SetRenderDrawColor(r, a, a, a, a);
       const SDL_FRect box {static_cast<float>(clip.x), static_cast<float>(clip.y), static_cast<float>(clip.w),
@@ -3681,6 +4517,7 @@ SDL_Texture* drawTrackerOnCard(GpuEffects* g, int slot, const SourcePlan& plan) 
 }  // namespace
 
 SDL_Texture* runGpuSource(GpuEffects* g, int slot, const SourcePlan& plan) {
+  if (plan.kind != SourcePlan::Isf) dropIsfSlot(g, slot);
   if (g && plan.kind == SourcePlan::Tracker && plan.width >= 2 && plan.height >= 2) {
     return drawTrackerOnCard(g, slot, plan);
   }
@@ -3955,6 +4792,7 @@ bool moveGpuEffectsSlot(GpuEffects* g, int from, int to) {
 
 void releaseGpuEffectsSlot(GpuEffects* g, int slot) {
   if (!g) return;
+  dropIsfSlot(g, slot);
   if (auto it = g->trackerTargets.find(slot); it != g->trackerTargets.end()) {
     if (it->second) SDL_DestroyTexture(it->second);
     g->trackerTargets.erase(it);
@@ -3962,6 +4800,7 @@ void releaseGpuEffectsSlot(GpuEffects* g, int slot) {
 #ifdef _WIN32
   if (auto it = g->d3dSlots.find(slot); it != g->d3dSlots.end()) {
     releaseVp(it->second);
+    releaseUpscaleTimers(it->second);
     releaseNv12Views(it->second);
     for (auto& b : it->second.buf) releaseBuf(b);
     releaseCom(it->second.staging);

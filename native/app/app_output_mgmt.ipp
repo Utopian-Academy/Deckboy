@@ -946,6 +946,12 @@
       }
     }
     runtime.layerBridgeTextures.clear();
+    for (auto& [deckIndex, texture] : runtime.layerHdrTextures) {
+      (void) deckIndex;
+      if (texture) SDL_DestroyTexture(texture);
+    }
+    runtime.layerHdrTextures.clear();
+    runtime.layerHdrBuffers.clear();
     runtime.layerBridgeTextureWidths.clear();
     runtime.layerBridgeTextureHeights.clear();
     runtime.layerBridgeTextureFormats.clear();
@@ -1125,6 +1131,7 @@
     runtime.presentsCounted = 0;
     runtime.presentHitches = 0;
     runtime.presentsMissed = 0;
+    runtime.presentsInSwitch = 0;
     runtime.presentTargetHz = 0.0;
     runtime.worstPresentGapMs = 0.0;
     runtime.lastMissNs = 0;
@@ -1560,6 +1567,9 @@
     if (!plan.routing.active) {
       return plan;
     }
+    plan.routing.roomWidthM = project_.audioRoomWidthM;
+    plan.routing.roomDepthM = project_.audioRoomDepthM;
+    plan.routing.speakerDelays = project_.audioRoomDelays;
 #if defined(DECKBOY_HAS_ASIO)
     const bool viaAsio = asioArmed();
 #else
@@ -1570,6 +1580,9 @@
       out.name = named.name;
       out.firstChannel = named.firstChannel - 1;
       out.width = named.width;
+      out.placed = named.placed;
+      out.speakerX = named.speakerX;
+      out.speakerY = named.speakerY;
       if (const AudioPatchPoint* point = audioPatchPoint(deck, named.name)) {
         out.on = true;
         out.gainDb = point->gainDb;
@@ -1710,8 +1723,15 @@
     for (const NamedAudioOutput& named : project_.namedAudioOutputs) {
       // Tabs and line breaks: the one thing a name cannot hold.
       key += named.name + '\t' + named.deviceName + '\t' + std::to_string(named.firstChannel) + ':' +
-             std::to_string(named.width) + '\n';
+             std::to_string(named.width);
+      if (named.placed) {   // a speaker moved in the room: the same streams, new gains
+        key += '@' + std::to_string(named.speakerX[0]) + ',' + std::to_string(named.speakerY[0]) + ',' +
+               std::to_string(named.speakerX[1]) + ',' + std::to_string(named.speakerY[1]);
+      }
+      key += '\n';
     }
+    key += "room " + std::to_string(project_.audioRoomWidthM) + 'x' + std::to_string(project_.audioRoomDepthM) +
+           (project_.audioRoomDelays ? " delays" : "") + '\n';
     for (const Deck& deck : project_.decks) {
       key += '|';
       for (const AudioPatchPoint& point : deck.audioPatch) {
@@ -2931,10 +2951,29 @@
     bool wantsExclusiveMode = project_.outputRefreshRateHz > 0.0;
     SDL_DisplayMode selectedMode {};
     bool sizeAvailable = false;
-    if (wantsExclusiveMode && selectDisplayModeForOutput(outputIndex, selectedMode, &sizeAvailable)) {
+    const SDL_DisplayID screen = SDL_GetDisplayForWindow(runtime->outputWindow);
+    // THE SCREEN'S OWN MODE WILL DO when it already runs at the rate the
+    // switch would give it (30 Hz asked for, 60 the nearest this size has, on a
+    // screen at 60): the rate is all that was asked for, and a switch would
+    // darken the screen, and shrink a 4K one to the output's size, for nothing.
+    const SDL_DisplayMode* ownMode = screen != 0 ? SDL_GetDesktopDisplayMode(screen) : nullptr;
+    const bool modeFound = wantsExclusiveMode && selectDisplayModeForOutput(outputIndex, selectedMode, &sizeAvailable);
+    const bool ownModeWillDo = modeFound && ownMode && ownMode->refresh_rate > 1.0f &&
+                               std::abs(ownMode->refresh_rate - selectedMode.refresh_rate) < 0.005f;
+    // Only a mode the screen really changed to counts as a switch
+    // (screenSwitchNs): asked for again, or refused, it never went dark.
+    const auto modeNow = [screen]() {
+      const SDL_DisplayMode* mode = screen != 0 ? SDL_GetCurrentDisplayMode(screen) : nullptr;
+      return mode ? std::array<float, 3> {static_cast<float>(mode->w), static_cast<float>(mode->h), mode->refresh_rate}
+                  : std::array<float, 3> {};
+    };
+    const std::array<float, 3> modeBefore = modeNow();
+    if (modeFound && !ownModeWillDo) {
       // SDL3: exclusive fullscreen = set an explicit mode, then fullscreen.
       SDL_SetWindowFullscreenMode(runtime->outputWindow, &selectedMode);
-      if (SDL_SetWindowFullscreen(runtime->outputWindow, true)) {
+      const bool switched = SDL_SetWindowFullscreen(runtime->outputWindow, true);
+      if (modeNow() != modeBefore) runtime->screenSwitchNs = SDL_GetTicksNS();   // after the call: it happens inside it
+      if (switched) {
         runtime->lastRecoveryAttemptMs = runtime->lastFullscreenRequestMs;
         setOutputHealthState(outputIndex, OutputHealthState::Live);
         if (withToast) {
@@ -2942,7 +2981,7 @@
         }
         return true;
       }
-    } else if (wantsExclusiveMode && sizeAvailable && project_.outputRefreshRateHz > 0.0 && outputIndex >= 0 &&
+    } else if (!modeFound && wantsExclusiveMode && sizeAvailable && project_.outputRefreshRateHz > 0.0 && outputIndex >= 0 &&
                outputIndex < 32 && !((refreshUnavailableWarned_ >> outputIndex) & 1u)) {
       // Asked for a rate this screen has neither exactly nor as a whole
       // multiple: the screen keeps its own mode, and the operator is told
@@ -2956,13 +2995,16 @@
                    ToastKind::Warning, kToastReadableMs);
     }
 
-    // SDL3: borderless fullscreen desktop = NULL mode, then fullscreen.
+    // SDL3: borderless fullscreen desktop = NULL mode, then fullscreen. Out of
+    // a mode of its own, the screen changes back.
     SDL_SetWindowFullscreenMode(runtime->outputWindow, nullptr);
-    if (SDL_SetWindowFullscreen(runtime->outputWindow, true)) {
+    const bool filled = SDL_SetWindowFullscreen(runtime->outputWindow, true);
+    if (modeNow() != modeBefore) runtime->screenSwitchNs = SDL_GetTicksNS();
+    if (filled) {
       runtime->lastRecoveryAttemptMs = runtime->lastFullscreenRequestMs;
       setOutputHealthState(outputIndex, OutputHealthState::Live);
       if (withToast) {
-        triggerToast("big screen");
+        triggerToast(ownModeWillDo ? "big screen @" + formatRefreshRateLabel(selectedMode.refresh_rate) : std::string("big screen"));
       }
       return true;
     }
@@ -3183,6 +3225,16 @@
       setOutputHealthState(outputIndex, OutputHealthState::Off);
     }
     return true;
+  }
+
+  // Whether any output runs HDR now (its float compositor and scRGB window
+  // were granted): HDR clips decoded on the CPU then carry their linear-light
+  // copy for it (MediaEngine::setHdrLinearWanted).
+  bool anyOutputRunsHdr() const {
+    for (const OutputRuntime& runtime : outputRuntimes_) {
+      if (runtime.hdr && runtime.outputRenderer) return true;
+    }
+    return false;
   }
 
   bool recreateOutputRuntime(int outputIndex) {
@@ -4624,6 +4676,18 @@
     return -1;
   }
 
+  // The first ARMED cue from `cueIndex` on, that one included. A disarmed cue
+  // is stepped over by everything that moves by itself or steps the list, the
+  // way the standby and TAKE SELECTS NEXT step over it: taken, it does nothing
+  // at all, so a playlist that landed on one stopped there. -1 for none.
+  int armedCueIndexFrom(const Deck& deck, int cueIndex, int direction, bool wrap) const {
+    for (std::size_t hops = 0; cueIndex >= 0 && hops <= deck.cues.size(); ++hops) {
+      if (deck.cues[static_cast<std::size_t>(cueIndex)].armed) return cueIndex;
+      cueIndex = adjacentCueIndexForOverlayRole(deck, cueIndex, direction, false, wrap);
+    }
+    return -1;
+  }
+
   int nextCueIndexForDeck(int deckIndex) const {
     if (deckIndex < 0 || deckIndex >= static_cast<int>(project_.decks.size())) {
       return -1;
@@ -4647,7 +4711,8 @@
     // From the last cue taken on any output (runningOrderIndex: a lane's).
     if (const int from = runningOrderIndex(deck);
         from >= 0 && from < cueCount && !cueIsOverlayOnly(deck.cues[static_cast<std::size_t>(from)])) {
-      int nextPlayable = adjacentCueIndexForOverlayRole(deck, from, 1, false, deck.playlistLoop);
+      const int nextPlayable = armedCueIndexFrom(
+        deck, adjacentCueIndexForOverlayRole(deck, from, 1, false, deck.playlistLoop), 1, deck.playlistLoop);
       if (nextPlayable >= 0) {
         return nextPlayable;
       }

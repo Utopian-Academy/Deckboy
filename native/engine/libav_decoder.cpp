@@ -11,6 +11,8 @@
 #if DECKBOY_INPROC_DECODE
 
 #include "engine/libav_decoder.hpp"
+#include "engine/first_picture.hpp"
+#include "engine/guarded_file.hpp"
 #include "engine/hap_decoder.hpp"
 #include "engine/stage_timings.hpp"
 
@@ -26,7 +28,10 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <deque>
+#include <future>
 #include <mutex>
+#include <utility>
 #include <vector>
 
 // d3d11.h must be included as C++ (it defines operator overloads) BEFORE the
@@ -55,6 +60,9 @@ extern "C" {
 #ifdef _WIN32
 #include <libavutil/hwcontext_d3d11va.h>
 #endif
+#if defined(__linux__)
+#include <libavutil/hwcontext_drm.h>
+#endif
 }
 
 #if defined(__APPLE__)
@@ -80,6 +88,19 @@ constexpr int kMaxConsecutiveErrors = 40;
 // long GOPs + hw decoder latency, small enough to fail fast on garbage.
 constexpr int kPrimePacketBudget = 600;
 
+// Cue positions are relative to the beginning of the file, just like the
+// CLI's -ss. Transport streams (among others) often begin at a nonzero
+// timestamp. Use the common container origin, not each stream's own start,
+// so a delayed audio track keeps its offset relative to the picture.
+double mediaTimeOrigin(const AVFormatContext* fmt) {
+  return fmt->start_time == AV_NOPTS_VALUE ? 0.0
+    : static_cast<double>(fmt->start_time) / AV_TIME_BASE;
+}
+
+int64_t seekTimestamp(const AVFormatContext* fmt, AVRational timeBase, double seconds) {
+  return static_cast<int64_t>((mediaTimeOrigin(fmt) + seconds) / av_q2d(timeBase));
+}
+
 // Back to a stream's in-point (or its start), on the open demuxer: the seek
 // a LOOP makes, which used to be a whole new pipeline. Lands on the keyframe
 // at or before the target; the caller drops anything earlier.
@@ -89,7 +110,7 @@ bool seekStreamTo(AVFormatContext* fmt, int stream, AVRational timeBase, double 
   }
   const AVStream* st = fmt->streams[stream];
   const int64_t ts = startSeconds > 0.001
-    ? static_cast<int64_t>(startSeconds / av_q2d(timeBase))
+    ? seekTimestamp(fmt, timeBase, startSeconds)
     : (st->start_time != AV_NOPTS_VALUE ? st->start_time : 0);
   if (avformat_seek_file(fmt, stream, INT64_MIN, ts, ts, 0) >= 0) {
     return true;
@@ -445,6 +466,9 @@ struct VideoPipeline::Impl {
   // keyframe after open or seek or it never produces a picture at all, so the
   // first one always passes and only later ones are dropped.
   std::atomic<bool> datamosh {false};
+  // An HDR output is open: HDR frames carry their linear-light copy too.
+  std::atomic<bool> hdrLinear {false};
+  deckboy::core::hdr::LinearBufferPool linearPool;
   bool seenFirstKey = false;
 
   // HAP is demuxed, never sent to avcodec: its frames are already GPU-ready
@@ -453,6 +477,7 @@ struct VideoPipeline::Impl {
   bool hapMode = false;
   std::vector<std::uint8_t> hapRgba;
 
+  std::unique_ptr<GuardedFile> guard;   // the file, when it is on a network drive; closed after fmtCtx
   AVFormatContext* fmtCtx = nullptr;
   AVCodecContext* codecCtx = nullptr;
   AVBufferRef* hwDevice = nullptr;
@@ -463,7 +488,18 @@ struct VideoPipeline::Impl {
   // own HDR->SDR (core/hdr_to_sdr.hpp), rebuilt when the source's tags change.
   SwsContext* hdrSwsCtx = nullptr;
   std::vector<std::uint16_t> hdrPlanes;
-  std::unique_ptr<deckboy::core::hdr::Converter> hdrConverter;
+  std::shared_ptr<deckboy::core::hdr::Converter> hdrConverter;   // shared with the frames being converted
+  std::shared_ptr<PixelPool> hdrPixels = std::make_shared<PixelPool>();   // their RGBA pictures
+  // HDR frames being converted while the next one is decoded and brought off
+  // the card. One after the other, the two together took a 4K clip past its
+  // frame's time on a laptop, though neither did alone.
+  std::deque<std::future<DecodedFrame>> ahead;
+  std::atomic<bool> halfRate {false};      // see VideoPipeline::setHalfRate
+  std::atomic<bool> convertsHdr {false};   // an HDR frame has been converted here
+  bool letGo = false;                      // the last frame was let go for it
+  bool mayRunAhead = false;   // nextFrame() is asking: a seek or a loop wants its frame now
+  bool ranAhead = false;      // the frame just decoded went to `ahead`
+  AVFrame* downloads[4] = {};   // what comes off the card, into the same memory again
   long long hdrConverterKey = -1;
   AVPacket* packet = nullptr;
   AVFrame* frame = nullptr;
@@ -472,6 +508,7 @@ struct VideoPipeline::Impl {
   int streamIndex = -1;
   AVRational timeBase {1, 1};
   bool zeroCopy = false;      // hw decode on the caller-supplied device
+  bool drmFormatWarned = false;   // said once: a DRM-PRIME layout the importer cannot take
   // Hardware decode happened, whether or not the frames avoided a copy. Kept
   // separately from zeroCopy because on two of the three platforms the answer
   // is yes to one and no to the other, and reporting only zeroCopy made a
@@ -491,11 +528,14 @@ struct VideoPipeline::Impl {
   void closeAll() {
     if (swsCtx) { sws_freeContext(swsCtx); swsCtx = nullptr; }
     if (hdrSwsCtx) { sws_freeContext(hdrSwsCtx); hdrSwsCtx = nullptr; }
-    if (swFrame) { av_frame_free(&swFrame); }
+    ahead.clear();   // waits for the frames being converted
+    for (AVFrame*& f : downloads) av_frame_free(&f);
+    swFrame = nullptr;
     if (frame) { av_frame_free(&frame); }
     if (packet) { av_packet_free(&packet); }
     if (codecCtx) { avcodec_free_context(&codecCtx); }
     if (fmtCtx) { avformat_close_input(&fmtCtx); }
+    guard.reset();
     if (hwDevice) { av_buffer_unref(&hwDevice); }
     streamIndex = -1;
     zeroCopy = false;
@@ -517,6 +557,7 @@ struct VideoPipeline::Impl {
     if (!seekStreamTo(fmtCtx, streamIndex, timeBase, params.startSeconds)) {
       return false;
     }
+    ahead.clear();
     if (codecCtx) {
       avcodec_flush_buffers(codecCtx);
     }
@@ -528,6 +569,34 @@ struct VideoPipeline::Impl {
     seenFirstKey = false;
     dropBeforeSeconds = params.startSeconds > 0.001 ? params.startSeconds : -1.0;
     return true;
+  }
+
+  // See VideoOpenParams::randomAccess.
+  bool frameAt(double seconds, DecodedFrame& out) {
+    if (interrupt.load() || !fmtCtx || streamIndex < 0) {
+      return false;
+    }
+    const int64_t ts = seekTimestamp(fmtCtx, timeBase, std::max(0.0, seconds));
+    if (av_seek_frame(fmtCtx, streamIndex, ts, AVSEEK_FLAG_BACKWARD) < 0) {
+      return false;
+    }
+    ahead.clear();
+    drainSent = false;
+    finished = false;
+    havePending = false;
+    consecutiveErrors = 0;
+    if (hapMode) {
+      return readHapFrame(out);
+    }
+    avcodec_flush_buffers(codecCtx);
+    dropBeforeSeconds = std::max(0.0, seconds);
+    for (int budget = 0; budget < 64; ++budget) {
+      const int produced = pumpOnce(out);
+      if (produced != 0) {
+        return produced > 0;
+      }
+    }
+    return false;
   }
 
   // Pull one HAP packet and expand it. Output is ordinary RGBA32 in the same
@@ -596,7 +665,7 @@ struct VideoPipeline::Impl {
     }
     fmtCtx->interrupt_callback.callback = &Impl::interruptCb;
     fmtCtx->interrupt_callback.opaque = this;
-    if (avformat_open_input(&fmtCtx, params.path.c_str(), nullptr, nullptr) < 0) {
+    if (openMedia(&fmtCtx, params.path, interrupt, guard) < 0) {
       fmtCtx = nullptr;  // avformat_open_input frees on failure
       return false;
     }
@@ -604,9 +673,15 @@ struct VideoPipeline::Impl {
       return false;
     }
     const AVCodec* codec = nullptr;
-    streamIndex = av_find_best_stream(fmtCtx, AVMEDIA_TYPE_VIDEO, -1, -1, &codec, 0);
+    streamIndex = findPicture(fmtCtx, &codec);
     if (streamIndex < 0 || !codec) {
       return false;
+    }
+    if (params.randomAccess) {
+      tryHw = false;
+      for (unsigned i = 0; i < fmtCtx->nb_streams; ++i) {
+        if (static_cast<int>(i) != streamIndex) fmtCtx->streams[i]->discard = AVDISCARD_ALL;
+      }
     }
     AVStream* stream = fmtCtx->streams[streamIndex];
     if (streamHasRotation(stream)) {
@@ -618,7 +693,14 @@ struct VideoPipeline::Impl {
       quarterTurns = streamQuarterTurns(stream);
       if (quarterTurns < 0) return false;
 #else
-      return false;  // CLI autorotates; we don't — fall back
+      // An HDR clip is turned as it is converted (Converter::convert420).
+      // Through the program every 4K frame was brought off the card, turned by
+      // it and sent here as 25 MB before one could be let go, which left a
+      // 60 fps portrait clip short of even 30. Everything else, a mirrored
+      // picture and a turn that is not a quarter stay with the program, which
+      // turns whatever it is given.
+      if (!turnsHere(stream)) return false;
+      quarterTurns = streamQuarterTurns(stream);
 #endif
     }
     timeBase = stream->time_base;
@@ -633,7 +715,7 @@ struct VideoPipeline::Impl {
       }
       if (params.startSeconds > 0.001) {
         const int64_t ts =
-          static_cast<int64_t>(params.startSeconds / av_q2d(timeBase));
+          seekTimestamp(fmtCtx, timeBase, params.startSeconds);
         // HAP is all-intra, so any frame is a valid seek target: no need to
         // decode forward from a keyframe, and no dropBeforeSeconds pass.
         av_seek_frame(fmtCtx, streamIndex, ts, AVSEEK_FLAG_BACKWARD);
@@ -730,7 +812,13 @@ struct VideoPipeline::Impl {
       // Windows can arrange today: the frame stays a D3D11 surface and the
       // compositor wraps it as a texture. Elsewhere the frame is downloaded --
       // which still moves the expensive half, the decode itself, off the CPU.
-      if (params.d3dDevice && params.format == FramePixelFormat::NV12) {
+      //
+      // NOT FOR A PICTURE THAT COMES OFF THE CARD ANYWAY: an HLG clip and a
+      // turned one are converted on the processor. On the output's own device
+      // every one of those copies, and the opening of the decoder, held the
+      // lock the output draws under, so the output waited for the clip.
+      const bool leavesTheCard = quarterTurns != 0 || stream->codecpar->color_trc == AVCOL_TRC_ARIB_STD_B67;
+      if (params.d3dDevice && params.format == FramePixelFormat::NV12 && !leavesTheCard) {
         hwDevice = adoptD3D11Device(params.d3dDevice);
         zeroCopy = hwDevice != nullptr;
       }
@@ -762,6 +850,10 @@ struct VideoPipeline::Impl {
     }
     codecCtx->get_format = &pickDecodeFormat;
     codecCtx->thread_count = decodeThreadCount(useHw);
+    if (params.randomAccess) {
+      codecCtx->thread_type = FF_THREAD_SLICE;
+      codecCtx->flags |= AV_CODEC_FLAG_LOW_DELAY;
+    }
     if (avcodec_open2(codecCtx, codec, nullptr) < 0) {
       return false;
     }
@@ -773,13 +865,12 @@ struct VideoPipeline::Impl {
   bool finishOpen() {
     packet = av_packet_alloc();
     frame = av_frame_alloc();
-    swFrame = av_frame_alloc();
-    if (!packet || !frame || !swFrame) {
+    if (!packet || !frame) {
       return false;
     }
 
     if (params.startSeconds > 0.001) {
-      int64_t ts = static_cast<int64_t>(params.startSeconds / av_q2d(timeBase));
+      int64_t ts = seekTimestamp(fmtCtx, timeBase, params.startSeconds);
       if (av_seek_frame(fmtCtx, streamIndex, ts, AVSEEK_FLAG_BACKWARD) >= 0) {
         dropBeforeSeconds = params.startSeconds;
       }
@@ -900,25 +991,60 @@ struct VideoPipeline::Impl {
       primaries, transfer, matrix, frame->chroma_location));
   }
 
+  // A frame to bring one off the card into: the last one's memory when nobody
+  // holds it (25 MB at 4K, slow to be given), else a new one.
+  AVFrame* downloadFrame() {
+    AVFrame* free = nullptr;
+    for (AVFrame*& f : downloads) {
+      if (!f && !(f = av_frame_alloc())) return nullptr;
+      if (f->buf[0] && !av_frame_is_writable(f)) continue;
+      free = f;
+      if (f->buf[0]) break;
+    }
+    if (!free) {
+      free = downloads[0];
+      av_frame_unref(free);
+    }
+    const auto* pool = reinterpret_cast<const AVHWFramesContext*>(frame->hw_frames_ctx->data);
+    if (free->buf[0] && (free->width != frame->width || free->height != frame->height || pool->sw_format != downloadFormat)) {
+      av_frame_unref(free);
+    }
+    downloadFormat = pool->sw_format;
+    // What the last picture carried beside its samples goes.
+    while (free->nb_side_data > 0) {
+      const int had = free->nb_side_data;
+      av_frame_remove_side_data(free, free->side_data[0]->type);
+      if (free->nb_side_data >= had) break;
+    }
+    return free;
+  }
+  AVPixelFormat downloadFormat = AV_PIX_FMT_NONE;
+
+  // A rotated file that convertHdrFrame takes straight, whatever decodes it:
+  // 4:2:0 HDR, a plain quarter turn, at its own size.
+  bool turnsHere(const AVStream* stream) const {
+    const AVCodecParameters* par = stream->codecpar;
+    const int turns = streamQuarterTurns(stream);
+    if (turns <= 0 || (par->color_trc != AVCOL_TRC_SMPTE2084 && par->color_trc != AVCOL_TRC_ARIB_STD_B67)) return false;
+    if (par->format != AV_PIX_FMT_YUV420P10LE && par->format != AV_PIX_FMT_YUV420P12LE) return false;
+    const AVPacketSideData* sd = av_packet_side_data_get(par->coded_side_data, par->nb_coded_side_data,
+                                                         AV_PKT_DATA_DISPLAYMATRIX);
+    const auto* m = reinterpret_cast<const std::int32_t*>(sd->data);
+    if (static_cast<double>(m[0]) * m[4] - static_cast<double>(m[1]) * m[3] < 0.0) return false;   // mirrored
+    const int upW = turns % 2 == 1 ? par->height : par->width, upH = turns % 2 == 1 ? par->width : par->height;
+    return upW % 2 == 0 && upH % 2 == 0 && (params.targetWidth <= 0 || params.targetWidth == upW) &&
+           (params.targetHeight <= 0 || params.targetHeight == upH);
+  }
+
   // An HDR frame (already in system memory) to SDR RGBA at dstW x dstH:
   // swscale only reshapes it to 16-bit 4:4:4 Y'CbCr (no matrix, no range
   // change), then core/hdr_to_sdr.hpp does the colour.
-  bool convertHdrFrame(AVFrame* src, DecodedFrame& out, int dstW, int dstH) {
+  // `turns` (clockwise quarters) is taken only where the frame goes straight in;
+  // `turned` says whether it was, and dstW x dstH is the size before the turn.
+  bool convertHdrFrame(AVFrame* src, DecodedFrame& out, int dstW, int dstH, int turns = 0, bool* turned = nullptr) {
     namespace h = deckboy::core::hdr;
     const auto srcFormat = static_cast<AVPixelFormat>(src->format);
-    hdrSwsCtx = sws_getCachedContext(hdrSwsCtx, src->width, src->height, srcFormat,
-                                     dstW, dstH, AV_PIX_FMT_YUV444P16LE, SWS_FAST_BILINEAR,
-                                     nullptr, nullptr, nullptr);
-    if (!hdrSwsCtx) return false;
     const std::size_t plane = static_cast<std::size_t>(dstW) * dstH;
-    hdrPlanes.reserve(plane * 3 + kScalerSlack);   // see kScalerSlack
-    hdrPlanes.resize(plane * 3);
-    std::uint8_t* planes[4] = {reinterpret_cast<std::uint8_t*>(hdrPlanes.data()),
-                               reinterpret_cast<std::uint8_t*>(hdrPlanes.data() + plane),
-                               reinterpret_cast<std::uint8_t*>(hdrPlanes.data() + plane * 2), nullptr};
-    int lines[4] = {dstW * 2, dstW * 2, dstW * 2, 0};
-    if (sws_scale(hdrSwsCtx, src->data, src->linesize, 0, src->height, planes, lines) != dstH) return false;
-
     h::Source source;
     source.transfer = frame->color_trc == AVCOL_TRC_SMPTE2084 ? h::Transfer::Pq : h::Transfer::Hlg;
     // An HDR tag with no primaries tag is BT.2020 in practice.
@@ -933,14 +1059,72 @@ struct VideoPipeline::Impl {
                           (static_cast<long long>(frame->colorspace) << 16) |
                           (static_cast<long long>(source.fullRange) << 8) | source.bitDepth;
     if (!hdrConverter || key != hdrConverterKey) {
-      hdrConverter = std::make_unique<h::Converter>(source);
+      hdrConverter = std::make_shared<h::Converter>(source);
       hdrConverterKey = key;
+    }
+    // 4:2:0 at its own size, off a card (P010) or the processor: straight in.
+    // Anything else (4:2:2, 4:4:4, another size) goes through swscale to
+    // 16-bit 4:4:4 first.
+    const bool card = srcFormat == AV_PIX_FMT_P010LE;
+    const bool straight = (card || srcFormat == AV_PIX_FMT_YUV420P10LE || srcFormat == AV_PIX_FMT_YUV420P12LE) &&
+                          src->width == dstW && src->height == dstH && src->linesize[0] > 0 && src->linesize[1] > 0 &&
+                          hdrConverter->takes420();
+    if (turned) *turned = straight;
+    if (!straight) {
+      hdrSwsCtx = sws_getCachedContext(hdrSwsCtx, src->width, src->height, srcFormat,
+                                       dstW, dstH, AV_PIX_FMT_YUV444P16LE, SWS_FAST_BILINEAR,
+                                       nullptr, nullptr, nullptr);
+      if (!hdrSwsCtx) return false;
+      hdrPlanes.reserve(plane * 3 + kScalerSlack);   // see kScalerSlack
+      hdrPlanes.resize(plane * 3);
+      std::uint8_t* planes[4] = {reinterpret_cast<std::uint8_t*>(hdrPlanes.data()),
+                                 reinterpret_cast<std::uint8_t*>(hdrPlanes.data() + plane),
+                                 reinterpret_cast<std::uint8_t*>(hdrPlanes.data() + plane * 2), nullptr};
+      int lines[4] = {dstW * 2, dstW * 2, dstW * 2, 0};
+      if (sws_scale(hdrSwsCtx, src->data, src->linesize, 0, src->height, planes, lines) != dstH) return false;
     }
     out.format = FramePixelFormat::RGBA32;
     out.colorspace = SDL_COLORSPACE_SRGB;
-    out.pixels.resize(plane * 4);
-    hdrConverter->convert(hdrPlanes.data(), hdrPlanes.data() + plane, hdrPlanes.data() + plane * 2,
-                          dstW, dstW, dstH, out.pixels.data(), dstW * 4);
+    convertsHdr.store(true, std::memory_order_relaxed);
+    out.pixelHome = hdrPixels;
+    out.pixels = hdrPixels->take(plane * 4);
+    // FOR AN HDR OUTPUT, the highlights too: the same pass also writes the
+    // picture in linear light, which the HDR output draws instead of the SDR
+    // pixels (everything else keeps those).
+    std::shared_ptr<std::vector<std::uint16_t>> linear;
+    if (hdrLinear.load(std::memory_order_relaxed)) {
+      linear = linearPool.take(plane * 4);
+    }
+    if (straight) {
+      auto samples = [src](int which) { return reinterpret_cast<const std::uint16_t*>(src->data[which]); };
+      h::Converter::Planes420 in;
+      in.y = samples(0);
+      in.cb = samples(1);
+      in.cr = card ? in.cb + 1 : samples(2);
+      in.yStride = src->linesize[0] / 2;
+      in.cStride = src->linesize[1] / 2;
+      in.step = card ? 2 : 1;
+      in.down = card ? 6 : 0;
+      if (mayRunAhead) {
+        if (AVFrame* held = av_frame_clone(src)) {   // the same samples, kept until they are read
+          out.hdrLinear = linear;
+          ahead.push_back(std::async(std::launch::async, [held, in, dstW, dstH, linear, turns, converter = hdrConverter,
+                                                          made = std::move(out)]() mutable {
+            AVFrame* done = held;
+            converter->convert420(in, dstW, dstH, made.pixels.data(), (turns % 2 == 1 ? dstH : dstW) * 4, linear ? linear->data() : nullptr, turns);
+            av_frame_free(&done);
+            return std::move(made);
+          }));
+          ranAhead = true;
+          return true;
+        }
+      }
+      hdrConverter->convert420(in, dstW, dstH, out.pixels.data(), (turns % 2 == 1 ? dstH : dstW) * 4, linear ? linear->data() : nullptr, turns);
+    } else {
+      hdrConverter->convert(hdrPlanes.data(), hdrPlanes.data() + plane, hdrPlanes.data() + plane * 2,
+                            dstW, dstW, dstH, out.pixels.data(), dstW * 4, linear ? linear->data() : nullptr);
+    }
+    out.hdrLinear = std::move(linear);
     return true;
   }
 
@@ -985,8 +1169,8 @@ struct VideoPipeline::Impl {
 
   bool convertFrame(DecodedFrame& out) {
     if (dropBeforeSeconds >= 0.0) {
-      double pts = streamTimeSeconds(frame->best_effort_timestamp, timeBase);
-      if (pts >= 0.0) {
+      if (frame->best_effort_timestamp != AV_NOPTS_VALUE) {
+        const double pts = streamTimeSeconds(frame->best_effort_timestamp, timeBase) - mediaTimeOrigin(fmtCtx);
         double durSec = frame->duration > 0
           ? static_cast<double>(frame->duration) * av_q2d(timeBase)
           : 0.0;
@@ -1015,6 +1199,13 @@ struct VideoPipeline::Impl {
     const bool hdrSource = frame->color_trc == AVCOL_TRC_SMPTE2084 ||
                            frame->color_trc == AVCOL_TRC_ARIB_STD_B67;
     [[maybe_unused]] const bool sdlHandlesHdr = frame->color_trc == AVCOL_TRC_SMPTE2084;  // D3D11 only, below
+    // Only a frame with a time of its own: the picture after it goes by that,
+    // where one without would take this one's place and the clip would run slow.
+    if (hdrSource && halfRate.load(std::memory_order_relaxed) && convertsHdr.load(std::memory_order_relaxed) &&
+        frame->best_effort_timestamp != AV_NOPTS_VALUE) {
+      letGo = !letGo;
+      if (letGo) return false;
+    }
 
 #ifdef _WIN32
     // Zero-copy needs a surface layout the compositor can wrap as an SDL
@@ -1035,7 +1226,7 @@ struct VideoPipeline::Impl {
     // the extra depth by converting down to 8-bit NV12 on the way through.
     //
     // Anything that is neither still falls through to the CPU transfer below.
-    if ((!hdrSource || sdlHandlesHdr) && frame->format == AV_PIX_FMT_D3D11 && zeroCopy && frame->hw_frames_ctx) {
+    if ((!hdrSource || sdlHandlesHdr) && quarterTurns == 0 && frame->format == AV_PIX_FMT_D3D11 && zeroCopy && frame->hw_frames_ctx) {
       auto* framesCtx = reinterpret_cast<AVHWFramesContext*>(frame->hw_frames_ctx->data);
       const bool wrappable = framesCtx &&
                              (framesCtx->sw_format == AV_PIX_FMT_NV12 ||
@@ -1114,7 +1305,27 @@ struct VideoPipeline::Impl {
     // The decoder's own buffer, passed on unread: the renderer imports it
     // (engine/drm_prime_import.hpp). Reading it here is what a Pi 3 cannot
     // do in time.
-    if (frame->format == AV_PIX_FMT_DRM_PRIME && zeroCopy && frame->data[0]) {
+    //
+    // ONLY THE LAYOUTS THE IMPORTER KNOWS, as on Windows and macOS: 8-bit
+    // NV12 or three-plane 4:2:0. engine/drm_prime_import.hpp picks NV12 or
+    // YU12 from the plane count alone, so a 10-bit surface (NV15, P030, P010)
+    // was imported as 8-bit: the import failed on every frame and the last
+    // picture stayed up, or it drew a wrong one. Anything else goes to the
+    // CPU path below, which reads it out through the frame's hardware context
+    // (and says so once).
+    const auto* drmDesc = frame->format == AV_PIX_FMT_DRM_PRIME
+                            ? reinterpret_cast<const AVDRMFrameDescriptor*>(frame->data[0]) : nullptr;
+    constexpr std::uint32_t kDrmNv12 = 0x3231564Eu;   // 'N','V','1','2'
+    constexpr std::uint32_t kDrmYu12 = 0x32315559u;   // 'Y','U','1','2'
+    const bool drmImportable = drmDesc && drmDesc->nb_layers >= 1 &&
+                               (drmDesc->layers[0].format == kDrmNv12 || drmDesc->layers[0].format == kDrmYu12);
+    if (drmDesc && zeroCopy && !drmImportable && !drmFormatWarned) {
+      drmFormatWarned = true;
+      std::fprintf(stderr, "[decode] zero-copy display skipped: surface fourcc 0x%08x is not NV12 or YU12; "
+                   "reading frames out instead\n",
+                   drmDesc->nb_layers >= 1 ? static_cast<unsigned>(drmDesc->layers[0].format) : 0u);
+    }
+    if (frame->format == AV_PIX_FMT_DRM_PRIME && zeroCopy && frame->data[0] && drmImportable) {
       AVFrame* ref = av_frame_clone(frame);
       if (!ref) {
         return false;
@@ -1134,8 +1345,10 @@ struct VideoPipeline::Impl {
 
     AVFrame* src = frame;
     if (frame->hw_frames_ctx) {
-      av_frame_unref(swFrame);
+      swFrame = downloadFrame();
+      if (!swFrame) return false;
       if (av_hwframe_transfer_data(swFrame, frame, 0) < 0) {
+        av_frame_unref(swFrame);
         return false;
       }
       if (sourceAlpha) {
@@ -1148,8 +1361,15 @@ struct VideoPipeline::Impl {
       av_frame_copy_props(swFrame, frame);
       src = swFrame;
     }
-    int dstW = params.targetWidth > 0 ? params.targetWidth : src->width;
-    int dstH = params.targetHeight > 0 ? params.targetHeight : src->height;
+    // A DRM-PRIME frame with no hardware context to read it through holds a
+    // descriptor, not pixels: never hand that to the scaler.
+    if (src->format == AV_PIX_FMT_DRM_PRIME) {
+      return false;
+    }
+    // Upright: a quarter turn swaps the sides the file is stored with.
+    const bool swapped = (quarterTurns % 2) == 1;
+    int dstW = params.targetWidth > 0 ? params.targetWidth : swapped ? src->height : src->width;
+    int dstH = params.targetHeight > 0 ? params.targetHeight : swapped ? src->width : src->height;
     dstW &= ~1;
     dstH &= ~1;
     const std::size_t bytes = frameBufferSize(params.format, dstW, dstH);
@@ -1162,8 +1382,10 @@ struct VideoPipeline::Impl {
     out.format = params.format;
     out.colorspace = params.format == FramePixelFormat::NV12 ? sourceColorspace() : SDL_COLORSPACE_SRGB;
     out.presentationSeconds = ptsSeconds;
-    out.pixels.reserve(bytes + kScalerSlack);   // see kScalerSlack
-    out.pixels.resize(bytes);
+    if (!hdrSource) {   // an HDR frame's memory comes from its pool
+      out.pixels.reserve(bytes + kScalerSlack);   // see kScalerSlack
+      out.pixels.resize(bytes);
+    }
 
     if (hdrSource) {
       if (quarterTurns == 0) return convertHdrFrame(src, out, dstW, dstH);
@@ -1173,23 +1395,45 @@ struct VideoPipeline::Impl {
       // squashed into the upright frame.
       const bool sideways = (quarterTurns % 2) == 1;
       const int sw = sideways ? dstH : dstW, sh = sideways ? dstW : dstH;
-      DecodedFrame flat;
-      if (!convertHdrFrame(src, flat, sw, sh) || flat.pixels.size() < static_cast<std::size_t>(sw) * sh * 4) return false;
+      // Straight in, it is turned on the way out; only what swscale has had to
+      // reshape first (4:4:4, another size) is turned below. That one is not
+      // converted beside the next frame: convertHdrFrame does so only straight.
+      bool turned = false;
+      const std::size_t here = ahead.size();
+      if (!convertHdrFrame(src, out, sw, sh, quarterTurns, &turned)) return false;
+      if (turned || ahead.size() != here) return true;
+      DecodedFrame flat = std::move(out);
+      out = DecodedFrame{};
+      out.width = dstW;
+      out.height = dstH;
+      out.presentationSeconds = ptsSeconds;
+      if (flat.pixels.size() < static_cast<std::size_t>(sw) * sh * 4) return false;
       out.format = flat.format;
       out.colorspace = flat.colorspace;
       out.pixels.assign(static_cast<std::size_t>(dstW) * dstH * 4, 0);
+      // Turned the same way: the SDR pixels (4 bytes each) and, for an HDR
+      // output, the linear-light copy (8 bytes each).
+      std::shared_ptr<std::vector<std::uint16_t>> linear;
+      if (flat.hdrLinear && flat.hdrLinear->size() >= static_cast<std::size_t>(sw) * sh * 4) {
+        linear = linearPool.take(static_cast<std::size_t>(dstW) * dstH * 4);
+      }
       const auto* in = reinterpret_cast<const std::uint32_t*>(flat.pixels.data());
       auto* o = reinterpret_cast<std::uint32_t*>(out.pixels.data());
+      const auto* linIn = linear ? reinterpret_cast<const std::uint64_t*>(flat.hdrLinear->data()) : nullptr;
+      auto* linOut = linear ? reinterpret_cast<std::uint64_t*>(linear->data()) : nullptr;
       for (int y = 0; y < sh; ++y) {
-        const std::uint32_t* row = in + static_cast<std::size_t>(y) * sw;
+        const std::size_t rowAt = static_cast<std::size_t>(y) * sw;
         for (int x = 0; x < sw; ++x) {
           int ox = x, oy = y;
           if (quarterTurns == 1) { ox = sh - 1 - y; oy = x; }
           else if (quarterTurns == 2) { ox = sw - 1 - x; oy = sh - 1 - y; }
           else if (quarterTurns == 3) { ox = y; oy = sw - 1 - x; }
-          o[static_cast<std::size_t>(oy) * dstW + ox] = row[x];
+          const std::size_t at = static_cast<std::size_t>(oy) * dstW + ox;
+          o[at] = in[rowAt + x];
+          if (linOut) linOut[at] = linIn[rowAt + x];
         }
       }
+      out.hdrLinear = std::move(linear);
       return true;
     }
 
@@ -1241,7 +1485,14 @@ struct VideoPipeline::Impl {
 
     const AVPixelFormat dstFormat =
       params.format == FramePixelFormat::NV12 ? AV_PIX_FMT_NV12 : AV_PIX_FMT_RGBA;
-    swsCtx = sws_getCachedContext(swsCtx, src->width, src->height, srcFormat,
+    // A JPEG's own formats (YUVJ...) are the plain ones, full range, and the
+    // range is set below. The scaler renames them inside itself, so asked for
+    // one by that name its cached context never matched, and every frame of a
+    // Motion JPEG clip built a new one.
+    const AVPixelFormat plainFormat = srcFormat == AV_PIX_FMT_YUVJ420P ? AV_PIX_FMT_YUV420P
+                                    : srcFormat == AV_PIX_FMT_YUVJ422P ? AV_PIX_FMT_YUV422P
+                                    : srcFormat == AV_PIX_FMT_YUVJ444P ? AV_PIX_FMT_YUV444P : srcFormat;
+    swsCtx = sws_getCachedContext(swsCtx, src->width, src->height, plainFormat,
                                   dstW, dstH, dstFormat, SWS_FAST_BILINEAR,
                                   nullptr, nullptr, nullptr);
     if (!swsCtx) {
@@ -1272,6 +1523,9 @@ VideoPipeline::VideoPipeline() : impl_(std::make_unique<Impl>()) {}
 VideoPipeline::~VideoPipeline() { close(); }
 
 bool VideoPipeline::open(const VideoOpenParams& params) {
+  // The opening worker may not have started when the desk cancels it. Do
+  // not start any file or hardware work once this pipeline is stopped.
+  if (impl_->interrupt.load()) return false;
   impl_->params = params;
   // Must be set before openInternal: it decides hardware vs software decode.
   impl_->datamosh.store(params.datamosh);
@@ -1296,8 +1550,28 @@ bool VideoPipeline::nextFrame(DecodedFrame& out) {
     return !impl_->finished && impl_->readHapFrame(out);
   }
   const auto started = std::chrono::steady_clock::now();
+  auto& ahead = impl_->ahead;
   while (!impl_->interrupt.load()) {
+    if (ahead.size() >= 2 || (impl_->finished && !ahead.empty())) {
+      out = ahead.front().get();
+      ahead.pop_front();
+      StageTimings& t = stageTimings();
+      t.decodeNs += static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
+        std::chrono::steady_clock::now() - started).count());
+      t.decoded += 1;
+      return true;
+    }
+    impl_->mayRunAhead = true;
+    impl_->ranAhead = false;
     int produced = impl_->pumpOnce(out);
+    impl_->mayRunAhead = false;
+    if (impl_->ranAhead) continue;
+    if (produced > 0 && !ahead.empty()) {   // converted at once, but others are before it
+      std::promise<DecodedFrame> ready;
+      ready.set_value(std::move(out));
+      ahead.push_back(ready.get_future());
+      continue;
+    }
     if (produced > 0) {
       StageTimings& t = stageTimings();
       t.decodeNs += static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
@@ -1305,7 +1579,7 @@ bool VideoPipeline::nextFrame(DecodedFrame& out) {
       t.decoded += 1;
       return true;
     }
-    if (produced < 0) {
+    if (produced < 0 && ahead.empty()) {
       return false;
     }
   }
@@ -1324,9 +1598,12 @@ void* VideoPipeline::device() const {
 
 bool VideoPipeline::rewind() { return impl_->rewind(); }
 
+bool VideoPipeline::frameAt(double seconds, DecodedFrame& out) { return impl_->frameAt(seconds, out); }
+
 void VideoPipeline::requestStop() { impl_->interrupt.store(true); }
 
 void VideoPipeline::setDatamosh(bool enabled) { impl_->datamosh.store(enabled); }
+void VideoPipeline::setHdrLinear(bool enabled) { impl_->hdrLinear.store(enabled); }
 
 void VideoPipeline::close() { impl_->closeAll(); }
 
@@ -1339,7 +1616,12 @@ void VideoPipeline::close() { impl_->closeAll(); }
 struct MonoAudioJoin {
   struct Track { int index; AVCodecContext* decoder; AVFilterContext* source; };
   AudioOpenParams params;
-  std::atomic<bool> interrupted {false};
+  // Belongs to the AudioPipeline, and outlives this join. Open/rewind may
+  // create or destroy a join while another thread requests cancellation;
+  // the canceller must not have to look at the join's object or its pointer.
+  const std::atomic<bool>& interrupted;
+  explicit MonoAudioJoin(const std::atomic<bool>& stop) : interrupted(stop) {}
+  std::unique_ptr<GuardedFile> guard;   // the file, when it is on a network drive; closed after format
   AVFormatContext* format = nullptr;
   AVFilterGraph* graph = nullptr;
   AVFilterContext* sink = nullptr;
@@ -1359,23 +1641,26 @@ struct MonoAudioJoin {
     avfilter_graph_free(&graph);
     sink = nullptr;
     avformat_close_input(&format);
+    guard.reset();
     pending.clear(); offset = 0; eof = false;
   }
   bool open(const AudioOpenParams& p) {
+    if (interrupted.load()) return false;
     close(); params = p;
+    if (interrupted.load()) return false;
     format = avformat_alloc_context();
     if (!format) return false;
     format->interrupt_callback = {[](void* ctx) {
       return static_cast<MonoAudioJoin*>(ctx)->interrupted.load() ? 1 : 0;
     }, this};
-    if (avformat_open_input(&format, p.path.c_str(), nullptr, nullptr) < 0 ||
+    if (openMedia(&format, p.path, interrupted, guard) < 0 ||
         avformat_find_stream_info(format, nullptr) < 0) return false;
     origin = format->start_time == AV_NOPTS_VALUE ? 0.0
       : static_cast<double>(format->start_time) / AV_TIME_BASE;
     for (unsigned i = 0; i < format->nb_streams; ++i) {
       const auto* par = format->streams[i]->codecpar;
       if (par->codec_type != AVMEDIA_TYPE_AUDIO) continue;
-      if (par->ch_layout.nb_channels != 1 || tracks.size() == 8) return false;
+      if (par->ch_layout.nb_channels != 1 || tracks.size() == static_cast<std::size_t>(kMaxCueAudioSources)) return false;
       const AVCodec* codec = avcodec_find_decoder(par->codec_id);
       AVCodecContext* decoder = codec ? avcodec_alloc_context3(codec) : nullptr;
       if (!decoder) return false;
@@ -1418,20 +1703,30 @@ struct MonoAudioJoin {
         + std::to_string(p.sampleRate) + ":async=1:first_pts=0,apad=whole_dur="
         + std::to_string(duration) + ",atrim=start=" + std::to_string(p.startSeconds)
         + ":end=" + std::to_string(duration)
-        + ",asetpts=PTS-STARTPTS,asetnsamples=n=1024:p=1[a" + std::to_string(i) + "];";
+        + ",asetpts=PTS-STARTPTS,asetnsamples=n=1024:p=1"
+        // amerge (more than eight, below) needs each input's layout named.
+        + (tracks.size() > 8 ? ",aformat=channel_layouts=mono" : "") + "[a" + std::to_string(i) + "];";
     }
-    AVChannelLayout layout {};
-    av_channel_layout_default(&layout, static_cast<int>(tracks.size()));
-    char layoutName[128] {};
-    av_channel_layout_describe(&layout, layoutName, sizeof(layoutName));
     for (std::size_t i = 0; i < tracks.size(); ++i) chain += "[a" + std::to_string(i) + "]";
-    chain += "join=inputs=" + std::to_string(tracks.size()) + ":channel_layout=" + layoutName + ":map=";
-    for (std::size_t i = 0; i < tracks.size(); ++i) {
-      char channel[32] {};
-      av_channel_name(channel, sizeof(channel), av_channel_layout_channel_from_index(&layout, static_cast<unsigned>(i)));
-      chain += (i ? "|" : "") + std::to_string(i) + ".0-" + channel;
+    if (tracks.size() <= 8) {
+      AVChannelLayout layout {};
+      av_channel_layout_default(&layout, static_cast<int>(tracks.size()));
+      char layoutName[128] {};
+      av_channel_layout_describe(&layout, layoutName, sizeof(layoutName));
+      chain += "join=inputs=" + std::to_string(tracks.size()) + ":channel_layout=" + layoutName + ":map=";
+      for (std::size_t i = 0; i < tracks.size(); ++i) {
+        char channel[32] {};
+        av_channel_name(channel, sizeof(channel), av_channel_layout_channel_from_index(&layout, static_cast<unsigned>(i)));
+        chain += (i ? "|" : "") + std::to_string(i) + ".0-" + channel;
+      }
+      av_channel_layout_uninit(&layout);
+    } else {
+      // MORE THAN EIGHT: most counts have no named layout (9, 11, 13...),
+      // so join has no channel names to map onto. amerge lays the tracks
+      // side by side in order without one; every track is padded to the
+      // same length above, so none is cut short.
+      chain += "amerge=inputs=" + std::to_string(tracks.size());
     }
-    av_channel_layout_uninit(&layout);
     // Equal-sized input blocks keep join from losing the last partial block of
     // a shorter/resampled track. Remove that block's padding after the join.
     chain += ",atrim=duration=" + std::to_string(duration - p.startSeconds);
@@ -1457,6 +1752,7 @@ struct MonoAudioJoin {
   }
   int read(std::int16_t* out, int maximum) {
     const int width = static_cast<int>(tracks.size());
+    if (interrupted.load() || width <= 0) return 0;
     maximum -= maximum % width;
     if (maximum <= 0) return 0;
     while (pending.empty() && !interrupted.load()) {
@@ -1485,6 +1781,9 @@ struct MonoAudioJoin {
         if (!ok) return -1;
       }
     }
+    // A stop may have ended the receive loop before it produced a frame.
+    // Do not form a pointer into an empty vector or release queued sound.
+    if (pending.empty() || interrupted.load()) return 0;
     const std::size_t count = std::min(pending.size() - offset, static_cast<std::size_t>(maximum));
     std::memcpy(out, pending.data() + offset, count * sizeof(*out));
     offset += count;
@@ -1494,10 +1793,13 @@ struct MonoAudioJoin {
 };
 
 struct AudioPipeline::Impl {
-  std::unique_ptr<MonoAudioJoin> monoJoin;
   AudioOpenParams params;
   std::atomic<bool> interrupt {false};
+  // Destruction order matters: the join's cancellation reference must
+  // remain valid until after the join itself has been destroyed.
+  std::unique_ptr<MonoAudioJoin> monoJoin;
 
+  std::unique_ptr<GuardedFile> guard;   // the file, when it is on a network drive; closed after fmtCtx
   AVFormatContext* fmtCtx = nullptr;
   AVCodecContext* codecCtx = nullptr;
   AVPacket* packet = nullptr;
@@ -1551,6 +1853,7 @@ struct AudioPipeline::Impl {
     if (packet) { av_packet_free(&packet); }
     if (codecCtx) { avcodec_free_context(&codecCtx); }
     if (fmtCtx) { avformat_close_input(&fmtCtx); }
+    guard.reset();
     streamIndex = -1;
     drainSent = false;
     finished = false;
@@ -1566,8 +1869,9 @@ struct AudioPipeline::Impl {
   // or tempo chain starts clean: the previous pass's tail was flushed into
   // `staged` at its end, and anything still staged past a cut is discarded.
   bool rewind() {
+    if (interrupt.load()) return false;
     if (monoJoin) return monoJoin->open(params);
-    if (interrupt.load() || !fmtCtx || !codecCtx || streamIndex < 0) {
+    if (!fmtCtx || !codecCtx || streamIndex < 0) {
       return false;
     }
     if (!seekStreamTo(fmtCtx, streamIndex, timeBase, params.startSeconds)) {
@@ -1591,9 +1895,11 @@ struct AudioPipeline::Impl {
   }
 
   bool open() {
+    if (interrupt.load()) return false;
     closeAll();
+    if (interrupt.load()) return false;
     if (params.allMonoTracks) {
-      monoJoin = std::make_unique<MonoAudioJoin>();
+      monoJoin = std::make_unique<MonoAudioJoin>(interrupt);
       if (!monoJoin->open(params)) return false;
       outputChannels = static_cast<int>(monoJoin->tracks.size());
       return true;
@@ -1604,7 +1910,7 @@ struct AudioPipeline::Impl {
     }
     fmtCtx->interrupt_callback.callback = &Impl::interruptCb;
     fmtCtx->interrupt_callback.opaque = this;
-    if (avformat_open_input(&fmtCtx, params.path.c_str(), nullptr, nullptr) < 0) {
+    if (openMedia(&fmtCtx, params.path, interrupt, guard) < 0) {
       fmtCtx = nullptr;
       return false;
     }
@@ -1613,17 +1919,17 @@ struct AudioPipeline::Impl {
     }
     const AVCodec* codec = nullptr;
     // THE TRACK ASKED FOR, counted among the sound tracks only (0 = first).
+    // Zero is a real selection, just as in the pipe's -map 0:a:0: leaving
+    // wanted at -1 made libav choose its preferred default track instead.
     // Not found -- a file with fewer tracks than the cue remembers -- falls
     // back to the best one, so a wrong number never means silence.
     int wanted = -1;
-    if (params.audioTrack > 0 || params.preserveChannels) {
-      int seen = 0;
-      for (unsigned i = 0; i < fmtCtx->nb_streams; ++i) {
-        if (fmtCtx->streams[i]->codecpar->codec_type != AVMEDIA_TYPE_AUDIO) continue;
-        if (seen++ == params.audioTrack) {
-          wanted = static_cast<int>(i);
-          break;
-        }
+    int seen = 0;
+    for (unsigned i = 0; i < fmtCtx->nb_streams; ++i) {
+      if (fmtCtx->streams[i]->codecpar->codec_type != AVMEDIA_TYPE_AUDIO) continue;
+      if (seen++ == params.audioTrack) {
+        wanted = static_cast<int>(i);
+        break;
       }
     }
     if (params.preserveChannels && wanted < 0) return false;
@@ -1633,7 +1939,7 @@ struct AudioPipeline::Impl {
     }
     outputChannels = params.preserveChannels
       ? fmtCtx->streams[streamIndex]->codecpar->ch_layout.nb_channels : 2;
-    if (outputChannels < 1 || outputChannels > 8) return false;
+    if (outputChannels < 1 || outputChannels > kMaxCueAudioSources) return false;
     timeBase = fmtCtx->streams[streamIndex]->time_base;
     codecCtx = avcodec_alloc_context3(codec);
     if (!codecCtx ||
@@ -1650,7 +1956,7 @@ struct AudioPipeline::Impl {
       return false;
     }
     if (params.startSeconds > 0.001) {
-      int64_t ts = static_cast<int64_t>(params.startSeconds / av_q2d(timeBase));
+      int64_t ts = seekTimestamp(fmtCtx, timeBase, params.startSeconds);
       if (av_seek_frame(fmtCtx, streamIndex, ts, AVSEEK_FLAG_BACKWARD) >= 0) {
         trimPending = true;
       }
@@ -1742,8 +2048,8 @@ struct AudioPipeline::Impl {
       // First frame after the seek: figure out how much pre-in-point audio
       // the keyframe seek gave us and drop it in the output domain, so the
       // stream starts exactly at startSeconds — like the CLI's -ss.
-      double pts = streamTimeSeconds(input->best_effort_timestamp, timeBase);
-      if (pts >= 0.0) {
+      if (input->best_effort_timestamp != AV_NOPTS_VALUE) {
+        const double pts = streamTimeSeconds(input->best_effort_timestamp, timeBase) - mediaTimeOrigin(fmtCtx);
         double frameEnd = pts + static_cast<double>(input->nb_samples) /
                                 std::max(1, input->sample_rate);
         if (frameEnd <= params.startSeconds + 1e-9) {
@@ -1943,6 +2249,9 @@ bool AudioPipeline::open(const AudioOpenParams& params) {
   return impl_->open();
 }
 
+void VideoPipeline::setHalfRate(bool enabled) { impl_->halfRate.store(enabled, std::memory_order_relaxed); }
+bool VideoPipeline::convertsHdr() const { return impl_->convertsHdr.load(std::memory_order_relaxed); }
+
 int AudioPipeline::read(std::int16_t* out, int maxSamples) {
   if (maxSamples <= 0) {
     return 0;
@@ -1977,10 +2286,7 @@ int AudioPipeline::channels() const { return impl_->outputChannels; }
 
 bool AudioPipeline::rewind() { return impl_->rewind(); }
 
-void AudioPipeline::requestStop() {
-  impl_->interrupt.store(true);
-  if (impl_->monoJoin) impl_->monoJoin->interrupted.store(true);
-}
+void AudioPipeline::requestStop() { impl_->interrupt.store(true); }
 
 void AudioPipeline::close() { impl_->closeAll(); }
 
@@ -2438,6 +2744,23 @@ bool decodeAudioS16Stereo(const std::uint8_t* data, std::size_t size, int rate,
 // would unpack DXT to RGB on the CPU, which is the exact cost this path exists
 // to avoid. The codec id is used only to CONFIRM the stream is HAP.
 // ---------------------------------------------------------------------------
+int fileHdrTransfer(const std::string& path, bool* tenBit420) {
+  if (tenBit420) *tenBit420 = false;
+  AVFormatContext* ctx = nullptr;
+  if (avformat_open_input(&ctx, path.c_str(), nullptr, nullptr) < 0) return 0;
+  int transfer = 0;
+  if (avformat_find_stream_info(ctx, nullptr) >= 0) {
+    const int index = findPicture(ctx, nullptr);
+    if (index >= 0) {
+      const AVColorTransferCharacteristic trc = ctx->streams[index]->codecpar->color_trc;
+      transfer = trc == AVCOL_TRC_SMPTE2084 ? 1 : trc == AVCOL_TRC_ARIB_STD_B67 ? 2 : 0;
+      if (tenBit420) *tenBit420 = ctx->streams[index]->codecpar->format == AV_PIX_FMT_YUV420P10LE;
+    }
+  }
+  avformat_close_input(&ctx);
+  return transfer;
+}
+
 bool probeHapFile(const std::string& path, HapProbeResult& out, std::string& error) {
   AVFormatContext* fmt = nullptr;
   if (avformat_open_input(&fmt, path.c_str(), nullptr, nullptr) < 0) {

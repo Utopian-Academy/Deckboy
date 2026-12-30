@@ -31,9 +31,10 @@
   const say = (id, text) => { const node = el(id); if (node && node.textContent !== text) node.textContent = text; };
   const clock = s => { s = Math.max(0, Math.floor(s || 0)); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
 
-  async function request(path, body = '', extra = {}) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 6000);
+  // A request gives up after `ms`. The state poll is short (the desk answers
+  // it at once from a copy); a command waits longer, as the desk runs it.
+  async function request(path, body = '', extra = {}, ms = 6000, controller = new AbortController()) {
+    const timer = setTimeout(() => controller.abort(), ms);
     const headers = { 'Content-Type': 'text/plain', ...extra };
     if (key) headers['X-Deckboy-Key'] = key; else if (pin) headers['X-Deckboy-Pin'] = encodeURIComponent(pin);
     try {
@@ -232,10 +233,20 @@
     }
   }
 
+  // BACK ON THE NETWORK AT ONCE. A phone that drops off the Wi-Fi leaves the
+  // poll waiting on a request that will never be answered; it used to hold the
+  // page on NO LINK for up to six seconds after the phone was back, and the
+  // poll behind it longer still. Now a poll gives up after three seconds, and
+  // when the phone says it is online again, or the page is shown again, the
+  // waiting poll is dropped and a fresh one goes straight away.
+  let stateRequest = null;
   async function refresh() {
     const current = generation;
+    if (stateRequest) stateRequest.abort();
+    const mine = stateRequest = new AbortController();
     try {
-      const next = JSON.parse(await request('/remote/state'));
+      const next = JSON.parse(await request('/remote/state', '', {}, 3000, mine));
+      if (mine.signal.aborted) return;
       if (current !== generation) return;
       const wasConnected = connected;
       state = next; connected = true;
@@ -244,11 +255,13 @@
       if (!wasConnected) buzz('ok');
       draw();
     } catch (error) {
-      if (current !== generation) return;
+      if (current !== generation || (mine.signal.aborted && stateRequest !== mine)) return;
       if (error.status === 401 && key) { key = ''; store.set(''); showLogin(error.message.replace(/^ERR remote: /, '')); return; }
       if (error.status === 401 || error.status === 403) { showLogin(error.message.replace(/^ERR remote: /, '')); pin = ''; return; }
       if (connected) buzz('error');
       connected = false; say('link', 'NO LINK'); enable();
+    } finally {
+      if (stateRequest === mine) stateRequest = null;
     }
   }
 
@@ -453,7 +466,10 @@
     if ((pin || key) && !busy && !document.hidden) await refresh();
     setTimeout(poll, 750);
   }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && (pin || key)) refresh(); });
+  const again = () => { if (!document.hidden && (pin || key)) refresh(); };
+  document.addEventListener('visibilitychange', again);
+  window.addEventListener('online', again);
+  window.addEventListener('pageshow', again);
 
   // PAIRING: the desk's QR carries a one-time code in the address's #part,
   // which never leaves the phone except to this one request. Trade it for a

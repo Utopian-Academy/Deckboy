@@ -519,7 +519,7 @@
       openInlineTextEditor("fixture.dipfade", "Video dip fade", "Seconds (0-30)",
                            fmtFloat(static_cast<float>(project_.videoDipFadeSeconds), 1),
                            [this](const std::string& value) {
-        const double s = std::atof(value.c_str());
+        const double s = deckboy::core::utils::finiteAtofD(value.c_str());
         if (trim(value).empty() || s < 0.0 || s > 30.0) {
           triggerToast("video dip fade: 0-30 seconds", ToastKind::Warning, kToastReadableMs);
           return;
@@ -905,7 +905,7 @@
   // How much of a cue's left and right reaches each channel of the deck's
   // audio device. QLab's signature audio feature, and the thing that makes a
   // 64-channel Dante or ASIO interface worth having.
-  static constexpr int kMatrixSources = 8;
+  static constexpr int kMatrixSources = kMaxCueAudioSources;
 
   // `output` names a named output (the playlist is in the patch), and `dest`
   // is then its channel, 0 or 1; empty is a channel of the deck's device.
@@ -2177,7 +2177,7 @@
                              seconds = *parsed;
                            } else {
                              try {
-                               seconds = std::stod(text);
+                               seconds = deckboy::core::utils::finiteStod(text);
                              } catch (...) {
                                triggerToast("jam: not a time");
                                return;

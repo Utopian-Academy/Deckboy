@@ -63,3 +63,22 @@ without autoplay. Screenshots and video frames have been reviewed before publica
 
 The separately hosted one-minute trailer remains the finished v0.99.397 film and
 retains its original credits. These captures are not a replacement trailer.
+
+## The music tracker's Deckboy Collage (`tracker/`)
+
+| Files in `tracker/` | What they show |
+| --- | --- |
+| `deckboy-collage.mp4`, `.jpg`, `.gif` | The music tracker playing the *Deckboy Collage* demo song, `data/demos/tracker-collage.poop`, 1080 x 1920, made with `tools/film_tracker_video.py` from the shots and feature lines in `tools/tracker_film.json`: the real tracker page, drums, mixer and RENDER, each row filmed from the desk 60 ms after it starts at a slow tempo and laid at the song's own; the mixer with real VST3s is a clip filmed on a PC that has them (`--clips`); the players and the sound (the VST mix) from the song's render. The MP4 re-encoded smaller, the JPG one frame at 11.5 s (the mixer), the GIF 6 s from 6.6 s at 10 fps. **Film it again** with that script whenever the tracker's page or mixer changes |
+
+Every clip is credited in `data/demos/collage-clean/CREDITS.txt` and
+`data/demos/collage-colour/CREDITS.txt`; the site and README carry the CC BY
+credits beside the video.
+
+## 0.99.438 (`release-438/`)
+
+Stills from Deckboy itself, taken on the build that became 0.99.438 and made
+smaller for the page: the tracker's mixer, the clip editor, the encoder page,
+the turntables' records, the room, Neon Drift, a live score, DJ EQ, the face,
+and two shaders (Beam Lab, Scan Relief). The encoder still shows Tears of
+Steel, © Blender Foundation, CC BY 3.0; the players are the Collage's, credited
+as above. The scoreboard is a simulated feed.

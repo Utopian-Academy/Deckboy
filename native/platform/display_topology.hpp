@@ -131,6 +131,11 @@ const char* dxgiPresentationModeName(int mode);
 // pick, display identify) are meant to be over an output and do not count.
 bool windowCoveredOnItsScreen(void* hwnd);
 
+// True when a taskbar -- the main one, or the copy Windows puts on every other
+// screen -- sits above `hwnd` in z-order, on its screen. The sliver an
+// auto-hidden one leaves at the edge does not count.
+bool taskbarOverWindow(void* hwnd);
+
 // Back to the top of the topmost band, without taking the focus.
 void raiseOutputWindow(void* hwnd);
 

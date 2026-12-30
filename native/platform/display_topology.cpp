@@ -570,6 +570,31 @@ bool windowCoveredOnItsScreen(void* hwndPointer) {
   return false;
 }
 
+bool taskbarOverWindow(void* hwndPointer) {
+  HWND hwnd = static_cast<HWND>(hwndPointer);
+  MONITORINFO monitorInfo {};
+  monitorInfo.cbSize = sizeof(monitorInfo);
+  if (!hwnd || !GetMonitorInfoW(MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST), &monitorInfo)) {
+    return false;
+  }
+  int steps = 0;
+  for (HWND above = GetWindow(hwnd, GW_HWNDPREV); above && steps < 512;
+       above = GetWindow(above, GW_HWNDPREV), ++steps) {
+    wchar_t name[32] {};
+    if (GetClassNameW(above, name, 32) <= 0 ||
+        (wcscmp(name, L"Shell_TrayWnd") != 0 && wcscmp(name, L"Shell_SecondaryTrayWnd") != 0) ||
+        !IsWindowVisible(above)) {
+      continue;
+    }
+    RECT bounds {}, overlap {};
+    if (GetWindowRect(above, &bounds) && IntersectRect(&overlap, &bounds, &monitorInfo.rcMonitor) &&
+        overlap.right - overlap.left > 4 && overlap.bottom - overlap.top > 4) {
+      return true;
+    }
+  }
+  return false;
+}
+
 void raiseOutputWindow(void* hwndPointer) {
   if (HWND hwnd = static_cast<HWND>(hwndPointer)) {
     SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOOWNERZORDER);
@@ -620,6 +645,10 @@ bool setDeviceFrameLatency(void* d3d11Device, unsigned frames) {
 #else
 
 bool windowCoveredOnItsScreen(void*) {
+  return false;
+}
+
+bool taskbarOverWindow(void*) {
   return false;
 }
 

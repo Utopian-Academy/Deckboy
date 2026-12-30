@@ -70,99 +70,6 @@
     return kLines[static_cast<int>(nowMs / 3200) % n];
   }
 
-  // The encoder's busy surface: the mascot fronting whatever the queue is
-  // chewing through, with a real bar per job. Progress < 0 means ffmpeg has not
-  // reported yet (it emits roughly once a second), so that reads as a pulse
-  // rather than a misleading 0%.
-  void drawEncoderBusyPanel(const SDL_Rect& area, Uint64 nowMs) {
-    drawUIPanel(area, pal.dark, pal.deep, pal.mid);
-    const int pad = uiScaled(6);
-    const int lineH = std::max(uiScaled(16), textLineHeight(fontSmall_));
-    // The mascot fronts the queue; job labels and progress stay alongside it.
-    SDL_Rect face {area.x + pad, area.y + pad,
-                   std::max(uiScaled(164), area.w / 5),
-                   area.h - pad * 2 - lineH};
-    drawStartupMascot(face, nowMs, "");
-    drawCenteredTextSafe(controlRenderer_, fontSmall_,
-                         SDL_Rect{area.x + pad, area.y + area.h - lineH - pad / 2,
-                                  area.w - pad * 2, lineH},
-                         encoderWhimsyLine(nowMs), pal.mid);
-
-    int rx = face.x + face.w + uiScaled(10);
-    int rw = area.x + area.w - rx - uiScaled(10);
-    int ry = area.y + pad;
-    const int rowH = lineH + uiScaled(14);
-    int shown = 0;
-    const int xW = uiScaled(18);
-    for (std::size_t jobIndex = 0; jobIndex < conversionJobs_.size(); ++jobIndex) {
-      const auto& job = conversionJobs_[jobIndex];
-      if (ry + rowH > face.y + face.h || shown >= 4) {
-        break;
-      }
-      double pct = job.progress ? job.progress->load() : -1.0;
-      bool running = job.state == ConversionState::Running;
-      std::string head = (running ? "" : (job.held ? "held    " : "queued  ")) + job.label;
-      const int pctW = uiScaled(42);
-      const int textW = rw - pctW - xW * 3 - uiScaled(12);
-      drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect{rx, ry, textW, lineH},
-                   ellipsizeToPixelWidth(fontSmall_, head, textW), pal.light);
-      // Per-row cancel. Only the first four rows get one, matching what the
-      // panel can show; the rest are reachable via CANCEL ALL.
-      // Row controls, right to left: cancel, hold/release, move up. Only the
-      // first four rows get them, matching what the panel can show; the rest
-      // are reachable once these clear.
-      SDL_Rect xBtn {rx + rw - xW, ry, xW, lineH};
-      drawUIPanel(xBtn, pal.mid, pal.deep, pal.light);
-      drawCenteredTextSafe(controlRenderer_, fontSmall_, xBtn, "x", pal.light);
-      settingsBtns_.push_back({xBtn,
-                               kSettingsActionEncoderCancelRowBase + static_cast<int>(jobIndex),
-                               running ? "cancel this encode" : "remove from queue"});
-
-      SDL_Rect holdBtn {xBtn.x - xW - uiScaled(3), ry, xW, lineH};
-      drawUIPanel(holdBtn, job.held ? pal.light : pal.mid, pal.deep, pal.light);
-      drawCenteredTextSafe(controlRenderer_, fontSmall_, holdBtn,
-                           job.held ? ">" : "=",
-                           job.held ? pal.deep : pal.light);
-      settingsBtns_.push_back({holdBtn,
-                               kSettingsActionEncoderHoldRowBase + static_cast<int>(jobIndex),
-                               job.held ? "release this job" : "hold this job"});
-
-      if (jobIndex > 0) {
-        SDL_Rect upBtn {holdBtn.x - xW - uiScaled(3), ry, xW, lineH};
-        drawUIPanel(upBtn, pal.mid, pal.deep, pal.light);
-        drawCenteredTextSafe(controlRenderer_, fontSmall_, upBtn, "^", pal.light);
-        settingsBtns_.push_back({upBtn,
-                                 kSettingsActionEncoderUpRowBase + static_cast<int>(jobIndex),
-                                 "move earlier in the queue"});
-      }
-      if (pct >= 0.0) {
-        drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect{rx + rw - xW * 3 - uiScaled(52), ry, uiScaled(42), lineH},
-                     std::to_string(static_cast<int>(pct * 100.0 + 0.5)) + "%", pal.light);
-      }
-      SDL_Rect bar {rx, ry + lineH + uiScaled(3), rw - xW * 3 - uiScaled(12), uiScaled(8)};
-      Primitives::fillRect(controlRenderer_, bar, pal.deep);
-      if (pct >= 0.0) {
-        SDL_Rect fill {bar.x, bar.y, static_cast<int>(bar.w * std::clamp(pct, 0.0, 1.0)), bar.h};
-        Primitives::fillRect(controlRenderer_, fill, pal.light);
-      } else if (running) {
-        // Indeterminate: a block sliding along the track.
-        int bw = std::max(24, bar.w / 6);
-        double u = std::fmod(static_cast<double>(nowMs) / 1400.0, 1.0);
-        int bx = bar.x + static_cast<int>((bar.w + bw) * u) - bw;
-        SDL_Rect fill {std::max(bar.x, bx), bar.y,
-                       std::min(bw, bar.x + bar.w - std::max(bar.x, bx)), bar.h};
-        if (fill.w > 0) Primitives::fillRect(controlRenderer_, fill, pal.mid);
-      }
-      ry += rowH;
-      ++shown;
-    }
-    if (static_cast<int>(conversionJobs_.size()) > shown) {
-      drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect{rx, ry, rw, 14},
-                   "+" + std::to_string(static_cast<int>(conversionJobs_.size()) - shown)
-                     + " more queued", pal.mid);
-    }
-  }
-
   void drawStreamOnAirBadge(const SDL_Rect& rect, bool configured, bool armed,
                             OutputHealthState health, SDL_Color activeTint) {
     const Uint64 nowMs = SDL_GetTicks();
@@ -1031,6 +938,8 @@
       // A line for the folder in use and a row for the two buttons -- the same
       // shape as RECORDING, because it is the same kind of setting.
       int watchH = stackH({sLineH, sRowH});
+      // FACE: one row a setting (app_face.ipp, kFaceSettingRows).
+      int faceH = stackH({sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH});
       // DEFAULTS: where new shows start, the two buttons, and the line that
       // says the open show is not what they change.
       int defaultsH = stackH({sRowH, sRowH, sRowH, sRowH, sLineH, sLineH});
@@ -1046,7 +955,7 @@
       // reach it. Reported as "watch folders ... cut off and unable to
       // scroll".
       int rightNeeded = cueToolsH + kCardGap + prefsH + kCardGap + updateH +
-                        kCardGap + recordH + kCardGap + watchH;
+                        kCardGap + recordH + kCardGap + watchH + kCardGap + faceH;
       // A NEAR MISS IS TAKEN OUT OF THE GAPS, not given a scrollbar. A page
       // that scrolls by four pixels reads as broken: the whole tab moves a
       // hair and nothing new comes into view. When closing the gaps between
@@ -1116,9 +1025,10 @@
       rightY += updateRect.h + kCardGap;
       SDL_Rect recordRect {rightCol.x, rightY, rightCol.w, recordH};
       rightY += recordRect.h + kCardGap;
-      SDL_Rect watchRect {rightCol.x, rightY, rightCol.w,
-                          systemScrolls ? watchH
-                                        : std::max(watchH, rightCol.y + rightCol.h - rightY)};
+      SDL_Rect watchRect {rightCol.x, rightY, rightCol.w, watchH};
+      rightY += watchRect.h + kCardGap;
+      SDL_Rect faceRect {rightCol.x, rightY, rightCol.w,
+                         systemScrolls ? faceH : std::max(faceH, rightCol.y + rightCol.h - rightY)};
 
       drawCard(appearanceRect, "APPEARANCE", "Theme and operator feedback");
       std::string themeName = currentThemeName_.empty() ? "gameboy" : currentThemeName_;
@@ -1635,6 +1545,34 @@
       drawCenteredTextSafe(controlRenderer_, fontSmall_, watClear, "OFF",
                            settingsStateInk(false));
       settingsBtns_.push_back({watClear, kSettingsActionWatchFolderClear, "watch_dir_clear"});
+
+      // ── FACE ──────────────────────────────────────────────────────────
+      //
+      // Deckboy's little companion, as you like it (app_face.ipp). One row a
+      // setting; a click steps the choice round, and the empty monitor shows
+      // the change at once.
+      drawCard(faceRect, "FACE", "Deckboy's little companion, your way");
+      {
+        const int fX = cardBodyX(faceRect);
+        const int fW = cardBodyW(faceRect);
+        int fY = cardBodyY(faceRect);
+        for (int row = 0; row < kFaceSettingRows; ++row) {
+          SDL_Rect r = settingsRow(fX, fW, fY, sRowH, faceRowLabel(row), sGap);
+          if (row == 4 || row == 6 || row == 7) {
+            const bool on = row == 4 ? project_.face.stars : row == 6 ? project_.face.moods : project_.face.pokes;
+            drawPillToggle(r, on, "ON", "OFF");
+          } else {
+            drawUIValueControl(r, faceRowValue(row));
+            if (row == 3 && project_.face.colour >= 0) {
+              const int inset = std::max(uiScaled(3), r.h / 5);
+              Primitives::fillRect(controlRenderer_,
+                                   SDL_Rect {r.x + inset, r.y + inset, r.w - inset * 2, r.h - inset * 2},
+                                   lowerThirdColour(project_.face.colour));
+            }
+          }
+          settingsBtns_.push_back({r, kSettingsActionFaceBase + row, faceRowLabel(row)});
+        }
+      }
 
       SDL_SetRenderClipRect(controlRenderer_, hadSettingsClip ? &previousSettingsClip : nullptr);
       // Scrolled-away controls are painted outside the viewport by the clip, so
@@ -2373,7 +2311,8 @@
       // vMix-compatible surface: a status line and three rows.
       int vmixH = stackH({sLineH, sRowH, sRowH, sRowH});
       // Web monitor: address, ten controls and the remote page path.
-      int webMonH = stackH({sLineH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sLineH});
+      int webMonH = stackH({sLineH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH,
+                            sLineH});
       // Phone & tablet: a status line and seven rows.
       int phoneH = stackH({sLineH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH});
       int nmcH = stackH({sRowH, sRowH, sRowH, sRowH, sLineH});
@@ -2405,7 +2344,7 @@
       // card here is ever found to drift the way that one did.
       // Two columns of about the same height on each tab.
       // THIS DESK: the name row and the line saying where it is used.
-      const int thisDeskH = stackH({sRowH, sLineH});
+      const int thisDeskH = stackH({sRowH, sLineH, sLineH});
       // The fixture patch: a row a fixture, the ADD row and a note.
       const int fixturesH = stackH({sLineH, sRowH, sRowH}) +
                             static_cast<int>(project_.fixtures.size()) * (sRowH + sGap);
@@ -2428,8 +2367,10 @@
       bool networkScrolls = settingsNetworkScrollMax_ > 0;
       int colTop = cy - settingsNetworkScroll_;
 
-      SDL_Rect leftCol {cx, colTop, leftW, colH};
-      SDL_Rect rightCol {cx + leftW + colGap, colTop, rightW, colH};
+      // The scroll bar stands beside the cards, not over their edge.
+      const int barRoom = networkScrolls ? uiScaled(12) : 0;
+      SDL_Rect leftCol {cx, colTop, leftW - barRoom / 2, colH};
+      SDL_Rect rightCol {cx + leftCol.w + colGap, colTop, rightW - barRoom + barRoom / 2, colH};
 
       SDL_Rect previousSettingsClip {};
       bool hadSettingsClip = SDL_RenderClipEnabled(controlRenderer_) == true;
@@ -2485,9 +2426,10 @@
                              named ? project_.deskName : std::string("not set (Deckboy)"),
                              settingsStateInk(named));
         settingsBtns_.push_back({nameRow, kSettingsActionDeskNamePrompt, "desk_name"});
-        drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect{tdX, tdY, tdW, sLineH},
-                     "Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change.",
-                     pal.inkSoft);
+        for (const std::string& l : onTwoLines(fontSmall_, shownText("Used by NMOS, OSC Query, the phone and web pages, FOLLOW and STATUS. NDI names do not change."), tdW - 16)) {
+          drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect{tdX, tdY, tdW, sLineH}, l, pal.inkSoft, false);
+          tdY += sLineH;
+        }
       }
       }   // NETWORK: this desk
       if (controlTab) {   // CONTROL: MIDI, remote control, OSC query, vMix
@@ -2781,6 +2723,17 @@
         SDL_Rect wmPort = settingsRow(wmX, wmW, wmY, sRowH, "Port", sGap);
         drawUIValueControl(wmPort, std::to_string(project_.webMonitorPort));
         settingsBtns_.push_back({wmPort, kSettingsActionWebMonitorPortPrompt, "web_monitor_port"});
+        // Encryption for these pages and phone control (app_web_https.ipp).
+        SDL_Rect wmHttps = settingsRow(wmX, wmW, wmY, sRowH, "Encryption", sGap);
+        drawPill(wmHttps, project_.webHttpsEnabled, "HTTPS", "OFF", kSettingsActionWebHttpsToggle);
+        SDL_Rect wmHttpsPort = settingsRow(wmX, wmW, wmY, sRowH, "HTTPS port", sGap);
+        drawUIValueControl(wmHttpsPort, !project_.webHttpsEnabled ? std::to_string(project_.webHttpsPort)
+                                        : webHttpsServing() ? std::to_string(project_.webHttpsPort) + "  " +
+                                                                webHttpsShortFingerprint()
+                                        : webHttpsState_);
+        settingsBtns_.push_back({wmHttpsPort, kSettingsActionWebHttpsPortPrompt,
+                                 "The port for HTTPS. The letters after it begin this desk's certificate "
+                                 "fingerprint: a phone shows the same when it asks"});
         SDL_Rect wmPin = settingsRow(wmX, wmW, wmY, sRowH, "Passphrase", sGap);
         drawUIValueControl(wmPin, project_.webMonitorPin.empty() ? std::string("none")
                                                                   : std::string("set"));
@@ -3454,7 +3407,7 @@
           // to be positioned from the card frame with its own height, which put
           // it over the plate's right end and through the card border.
           SDL_Rect plate = sectionHeaderRect(dispListSection);
-          int idW = std::min(uiScaled(96), std::max(0, plate.w - uiScaled(12)));
+          int idW = std::min(std::max(uiScaled(96), measuredTextWidth(fontSmall_, "IDENTIFY") + uiScaled(20)), std::max(0, plate.w / 2));
           SDL_Rect idBtn {plate.x + plate.w - idW - uiScaled(3), plate.y + uiScaled(2),
                           idW, std::max(1, plate.h - uiScaled(4))};
           Primitives::drawFramedPanel(controlRenderer_, idBtn, pal.mid, pal.deep, pal.light);
@@ -3599,6 +3552,16 @@
         settingsBtns_.push_back({typeBtn, kSettingsActionOutputTypeCycle,
                                  "Programme picture, a presenter view for the "
                                  "operator, a prompter for the talent, the picture scopes, or a stream"});
+        // A SCOPES SCREEN'S OWN PANEL: the desk's panels, or one alone, so a
+        // second scopes screen can show the vectorscope while the first shows
+        // the waveform.
+        if (outputTypeLabel == "scopes") {
+          SDL_Rect panelBtn = settingsRowIn(dLayout.takeFixed(kRowH), "Scope panel");
+          drawUIDropdownValue(panelBtn, scopesPanelLabel(outputScopesPanel(project_.focusedOutputIndex)),
+                              "settings.output_scopes_panel");
+          settingsBtns_.push_back({panelBtn, kSettingsActionOutputScopesPanel,
+                                   "What this scopes screen shows: the same as the desk, or one panel alone"});
+        }
         // WHAT A STREAM CARRIES. A stream, a recording or the Web Monitor is a
         // destination; this is the picture it is given -- programme, the
         // multiview, a presenter view, any other output.
@@ -4131,16 +4094,17 @@
           Primitives::drawFramedPanel(controlRenderer_, aoiSection, aoiFill, pal.deep, pal.light);
           SDL_Rect aoiHdr = settingsPlateRect(aoiSection, fontSmall_);
           Primitives::drawFramedPanel(controlRenderer_, aoiHdr, pal.dark, pal.deep, pal.mid);
+          const int aoiFullW = std::max(uiScaled(50), measuredTextWidth(fontSmall_, "FULL") + uiScaled(16));
           std::string aoiTitle = aoiActive
             ? "AREA OF INTEREST  " + std::to_string(aoi.w) + "x" + std::to_string(aoi.h)
               + " @ " + std::to_string(aoi.x) + "," + std::to_string(aoi.y)
             : "AREA OF INTEREST  full " + std::to_string(aoi.rasterW) + "x" + std::to_string(aoi.rasterH);
           drawTextSafe(controlRenderer_, fontSmall_,
                        SDL_Rect{aoiHdr.x + kCtlGap, aoiHdr.y,
-                                aoiHdr.w - uiScaled(72), aoiHdr.h},
+                                aoiHdr.w - aoiFullW - uiScaled(22), aoiHdr.h},
                        aoiTitle, pal.light);
-          SDL_Rect aoiResetBtn {aoiHdr.x + aoiHdr.w - uiScaled(54), aoiHdr.y + uiScaled(2),
-                                uiScaled(50), std::max(uiScaled(14), aoiHdr.h - uiScaled(4))};
+          SDL_Rect aoiResetBtn {aoiHdr.x + aoiHdr.w - aoiFullW - uiScaled(4), aoiHdr.y + uiScaled(2),
+                                aoiFullW, std::max(uiScaled(14), aoiHdr.h - uiScaled(4))};
           Primitives::drawFramedPanel(controlRenderer_, aoiResetBtn, pal.mid, pal.deep, pal.light);
           drawCenteredText(controlRenderer_, fontSmall_, "FULL", ink, aoiResetBtn);
           settingsBtns_.push_back({aoiResetBtn, kSettingsActionOutputAoiReset, "aoi_reset"});
@@ -5153,245 +5117,7 @@
       renderRatDad(SDL_Rect {rightAbout.x + 8, rightRowY + 4, rightAbout.w - 16,
                              rightAbout.y + rightAbout.h - 6 - (rightRowY + 4)});
     } else if (settingsTab_ == 5) {
-      // Encoder tab — the built-in media converter surface.
-      SDL_Rect encRect {cx, cy, content.w - sPad * 3, content.h - sPad * 2};
-      drawSettingsCard(encRect, "MEDIA ENCODER",
-                       "Convert cues Deckboy can't play (or plays poorly) to H.264");
-      // Body origin from the shared helpers, never a hardcoded header offset:
-      // cy + 56 was authored at 1x, so at larger uiScale the first row sat
-      // inside the card header. Same failure the display list had with its 32.
-      const int ex = cardBodyX(encRect);
-      int ey = cardBodyY(encRect);
-      const int ew = cardBodyW(encRect);
-      struct FlaggedCue { int deck; int cue; std::string label; std::string reason; std::string queueState; };
-      std::vector<FlaggedCue> flagged;
-      bool anyToConvert = false;
-      for (int d = 0; d < static_cast<int>(project_.decks.size()); ++d) {
-        const Deck& deck = project_.decks[d];
-        for (int c = 0; c < static_cast<int>(deck.cues.size()); ++c) {
-          const Cue& cue = deck.cues[c];
-          if (auto r = cueConvertReason(cue)) {
-            bool cv = isCueConverting(cue.path);
-            flagged.push_back({d, c, cue.name, *r, cueQueueStateLabel(cue.path)});
-            if (!cv) anyToConvert = true;
-          }
-        }
-      }
-      SDL_Rect convAllBtn {ex, ey, uiScaled(190), sTallH};
-      drawSettingsStateFill(convAllBtn, anyToConvert);
-      drawCenteredTextSafe(controlRenderer_, fontSmall_, convAllBtn,
-                           "CONVERT ALL FLAGGED",
-                           anyToConvert ? settingsStateInk(true) : pal.inkSoft);
-      if (anyToConvert) {
-        settingsBtns_.push_back({convAllBtn, kSettingsActionEncoderConvertAll, "convert all flagged cues"});
-      }
-      SDL_Rect addBtn {ex + uiScaled(200), ey, uiScaled(120), sTallH};
-      drawUIPanel(addBtn, pal.mid, pal.deep, pal.light);
-      drawCenteredTextSafe(controlRenderer_, fontSmall_, addBtn, "ADD FILE...", pal.deep);
-      settingsBtns_.push_back({addBtn, kSettingsActionEncoderAddFile, "add file(s) to the show for conversion"});
-      if (!conversionJobs_.empty()) {
-        const char* pauseLabel = encoderQueuePaused_ ? "RESUME QUEUE" : "PAUSE QUEUE";
-        int pw = 0, ph = 0;
-        textSizeShown(fontSmall_, pauseLabel, 0, &pw, &ph);
-        SDL_Rect pauseBtn {addBtn.x + addBtn.w + sGap, ey, pw + uiScaled(20), sTallH};
-        drawSettingsStateFill(pauseBtn, encoderQueuePaused_);
-        drawCenteredTextSafe(controlRenderer_, fontSmall_, pauseBtn, pauseLabel,
-                             settingsStateInk(encoderQueuePaused_));
-        settingsBtns_.push_back({pauseBtn, kSettingsActionEncoderPauseToggle,
-                                 "pause/resume the encode queue"});
-        int cw = 0, ch = 0;
-        textSizeShown(fontSmall_, "CANCEL ALL", 0, &cw, &ch);
-        SDL_Rect cancelBtn {pauseBtn.x + pauseBtn.w + sGap, ey, cw + uiScaled(20), sTallH};
-        drawUIPanel(cancelBtn, pal.mid, pal.deep, pal.light);
-        drawCenteredTextSafe(controlRenderer_, fontSmall_, cancelBtn, "CANCEL ALL", ink);
-        settingsBtns_.push_back({cancelBtn, kSettingsActionEncoderCancelAll,
-                                 "cancel running job and clear the queue"});
-      }
-      ey += sTallH + sGap;
-      {
-        // Preset row. Chips size to their labels so a longer preset name never
-        // ellipsizes into nonsense the way the queue whimsy line did.
-        struct PresetChip { EncoderPreset preset; int action; };
-        const PresetChip chips[] = {
-          {EncoderPreset::DeliveryH264,     kSettingsActionEncoderPresetDelivery},
-          {EncoderPreset::Proxy,            kSettingsActionEncoderPresetProxy},
-          {EncoderPreset::MatchSource,      kSettingsActionEncoderPresetMatch},
-          {EncoderPreset::DatamoshFriendly, kSettingsActionEncoderPresetDatamosh},
-        };
-        int px = ex;
-        // Measure the label instead of guessing a width - uiScaled(56) clipped
-        // it to "PRES..." at this font. Same trap as the >LIVE chip.
-        int labelW = 0, labelH = 0;
-        textSizeShown(fontSmall_, "PRESET", 0, &labelW, &labelH);
-        drawTextSafe(controlRenderer_, fontSmall_,
-                     SDL_Rect{px, ey + (sChipH - sLineH) / 2, labelW + uiScaled(10), sLineH},
-                     "PRESET", soft);
-        px += labelW + uiScaled(14);
-        for (const PresetChip& chip : chips) {
-          const char* label = encoderPresetLabel(chip.preset);
-          int tw = 0, th = 0;
-          textSizeShown(fontSmall_, label, 0, &tw, &th);
-          SDL_Rect chipRect {px, ey, tw + uiScaled(18), sChipH};
-          bool on = encoderPreset_ == chip.preset;
-          drawSettingsStateFill(chipRect, on);
-          drawCenteredTextSafe(controlRenderer_, fontSmall_, chipRect, label,
-                               settingsStateInk(on));
-          settingsBtns_.push_back({chipRect, chip.action, "encode preset"});
-          px += chipRect.w + sGap;
-        }
-        // Datamosh flavour. Both recipes mosh; they differ in how the smear
-        // looks, so this is a look switch rather than another preset.
-        {
-          std::string lookLabel = std::string("MOSH: ") + moshLookLabel();
-          int lw = 0, lh = 0;
-          textSizeShown(fontSmall_, lookLabel.c_str(), 0, &lw, &lh);
-          SDL_Rect lookRect {px, ey, lw + uiScaled(18), sChipH};
-          bool moshActive = encoderPreset_ == EncoderPreset::DatamoshFriendly;
-          drawSettingsStateFill(lookRect, moshActive);
-          drawCenteredTextSafe(controlRenderer_, fontSmall_, lookRect, lookLabel,
-                               settingsStateInk(moshActive));
-          settingsBtns_.push_back({lookRect, kSettingsActionEncoderMoshLook,
-                                   "smooth (H.264) or chunky (MPEG-4 Part 2)"});
-        }
-        ey += sChipH + sGap;
-      }
-      {
-        // The format matrix. Every catalog row gets a chip; rows whose encoder
-        // this ffmpeg does not have are drawn dim and are not clickable, so an
-        // unavailable format is visibly unavailable rather than a job that
-        // fails later with nothing useful to say.
-        drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect{ex, ey, ew, sLineH},
-                     "FORMAT", soft);
-        ey += sLineH + sGap / 2;
-        // Until ffmpeg has listed its encoders every row reads n/a; say that
-        // it is still being asked, or why it has no answer, so n/a is not
-        // read as "this machine cannot".
-        if (const std::string problem = encoderListProblem(); !problem.empty()) {
-          drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect{ex, ey, ew, sLineH}, problem, soft);
-          ey += sLineH + sGap / 2;
-        }
-        int fx = ex;
-        for (const EncoderFormat& fmt : encoderFormatCatalog()) {
-          const bool haveFmt = encoderFormatAvailable(fmt);
-          // Mark unavailability in the TEXT, not only by dimming: across 30
-          // colorways a colour-only signal is not reliably readable, and this
-          // has to survive an OLED theme as well as a bright moulded one.
-          const std::string chipLabel =
-            haveFmt ? std::string(fmt.label) : std::string(fmt.label) + "  n/a";
-          int tw = 0, th = 0;
-          textSizeShown(fontSmall_, chipLabel.c_str(), 0, &tw, &th);
-          int chipW = tw + uiScaled(16);
-          if (fx + chipW > ex + ew) {          // wrap
-            fx = ex;
-            ey += sChipH + sGap / 2;
-          }
-          SDL_Rect r {fx, ey, chipW, sChipH};
-          const bool on = encoderFormatId_ == fmt.id;
-          drawSettingsStateFill(r, on);
-          drawCenteredTextSafe(controlRenderer_, fontSmall_, r, chipLabel,
-                               on ? settingsStateInk(true)
-                                  : (haveFmt ? settingsStateInk(false) : soft));
-          if (haveFmt) {
-            settingsBtns_.push_back({r,
-              kSettingsActionEncoderFormatBase + static_cast<int>(&fmt - encoderFormatCatalog().data()),
-              fmt.note});
-          }
-          fx += chipW + sGap / 2;
-        }
-        ey += sChipH + sGap;
-      }
-      {
-        // OUTPUT: the knobs that used to be hardcoded. Each chip shows its
-        // CURRENT value, so "AUTO" states plainly that the format default is in
-        // force rather than leaving the operator to guess.
-        drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect{ex, ey, ew, sLineH},
-                     "OUTPUT", soft);
-        ey += sLineH + sGap / 2;
-        int ox = ex;
-        auto chip = [&](const std::string& label, int action, const char* tip,
-                        bool active) {
-          int tw = 0, th = 0;
-          textSizeShown(fontSmall_, label.c_str(), 0, &tw, &th);
-          int cw = tw + uiScaled(16);
-          if (ox + cw > ex + ew) { ox = ex; ey += sChipH + sGap / 2; }
-          SDL_Rect r {ox, ey, cw, sChipH};
-          drawSettingsStateFill(r, active);
-          drawCenteredTextSafe(controlRenderer_, fontSmall_, r, label,
-                               settingsStateInk(active));
-          settingsBtns_.push_back({r, action, tip});
-          ox += cw + sGap / 2;
-        };
-
-        const EncoderOverrides& ov = encoderOverrides_;
-        const bool rateOn = ov.rate != EncoderOverrides::Rate::Auto;
-        chip(std::string("RATE: ") + encoderRateModeLabel(), kSettingsActionEncoderRateMode,
-             "Auto uses the format's own default. Quality is constant-quality "
-             "mapped onto whatever knob the codec has. Bitrate is constant -b:v.",
-             rateOn);
-        if (ov.rate == EncoderOverrides::Rate::Quality) {
-          chip("Q -", kSettingsActionEncoderQualityDec, "Lower quality, smaller file", false);
-          chip(std::to_string(ov.quality0to100), kSettingsActionEncoderQualityInc,
-               "Quality 0-100. Mapped per codec; profile-only formats ignore it.", true);
-          chip("Q +", kSettingsActionEncoderQualityInc, "Higher quality, bigger file", false);
-        } else if (ov.rate == EncoderOverrides::Rate::Bitrate) {
-          chip("BR -", kSettingsActionEncoderQualityDec, "Lower bitrate", false);
-          chip(std::to_string(ov.videoBitrateKbps) + "k", kSettingsActionEncoderQualityInc,
-               "Target video bitrate", true);
-          chip("BR +", kSettingsActionEncoderQualityInc, "Higher bitrate", false);
-        }
-        chip(std::string("FPS: ") + encoderFpsLabel(), kSettingsActionEncoderFpsCycle,
-             "Output frame rate. SOURCE keeps whatever the file has.", ov.fps > 0.0);
-        chip(std::string("SIZE: ") + encoderSizeLabel(), kSettingsActionEncoderSizeCycle,
-             "Output raster. SOURCE keeps the original. Merges with any filter "
-             "the format already applies.", ov.width > 0);
-        chip(std::string("AUDIO: ") + encoderAudioRateLabel(), kSettingsActionEncoderAudioRate,
-             "Audio bitrate for the compressed audio codecs.", ov.audioBitrateKbps > 0);
-        ey += sChipH + sGap / 2;
-        ox = ex;
-        chip("DEST...", kSettingsActionEncoderOutDirPick,
-             "Choose where converted files are written.", !ov.outputDir.empty());
-        if (!ov.outputDir.empty()) {
-          chip("DEST: default", kSettingsActionEncoderOutDirClear,
-               "Go back to _converted/ beside the show.", false);
-        }
-        ey += sChipH + sGap;
-      }
-      if (!conversionJobs_.empty()) {
-        SDL_Rect busy {ex, ey, ew, std::max(uiScaled(164), sRowH * 4 + sLineH + sPad * 3)};
-        drawEncoderBusyPanel(busy, animationNow_);
-        ey += busy.h + sGap;
-      }
-      // Describe what is ACTUALLY selected. This line used to be hardcoded to
-      // "H.264 MP4 -> _converted/ next to show", which stopped being true once
-      // the format became selectable and the destination overridable.
-      drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect{ex, ey, ew, sLineH},
-                   ellipsizeToPixelWidth(fontSmall_,
-                     "Target: " + std::string(selectedEncoderFormat().label) +
-                     "  ->  " + convertedMediaDir().string() +
-                     "   |   active jobs: " +
-                     std::to_string(static_cast<int>(conversionJobs_.size())), ew), soft);
-      ey += sLineH + sGap;
-      drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect{ex, ey, ew, sLineH},
-                   flagged.empty() ? "No cues need conversion." :
-                     (std::to_string(static_cast<int>(flagged.size())) + " cue(s) flagged:"), ink);
-      ey += sLineH + sGap;
-      const int rowH = sRowH;
-      int maxRows = std::max(0, (encRect.y + encRect.h - sPad - ey) / rowH);
-      int shown = 0;
-      for (const auto& f : flagged) {
-        if (shown >= maxRows) break;
-        std::string line = "D" + std::to_string(f.deck + 1) + " Q" + std::to_string(f.cue + 1)
-                         + "  " + f.label + "   (" + f.reason + ")"
-                         + f.queueState;
-        drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect{ex, ey, ew, sLineH},
-                     ellipsizeToPixelWidth(fontSmall_, line, ew), f.queueState.empty() ? ink : soft);
-        ey += rowH;
-        ++shown;
-      }
-      if (static_cast<int>(flagged.size()) > shown) {
-        drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect{ex, ey, ew, sLineH},
-                     "  +" + std::to_string(static_cast<int>(flagged.size()) - shown) + " more", soft);
-      }
+      drawEncoderPage(content);   // app_encoder_page.ipp
     }
 
     // ── Is anything hidden behind anything else? ────────────────────────────

@@ -28,6 +28,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <condition_variable>
 #include <cstdint>
 #include <deque>
@@ -413,6 +414,27 @@ struct OutputRuntime {
   // Format tracks SDL_PixelFormat so an RGBA→NV12 (or vice-versa) cue
   // switch rebuilds the texture instead of silently corrupting its sampler.
   std::map<int, SDL_Texture*> layerBridgeTextures;
+  // AN HDR CLIP ON AN HDR OUTPUT (drawLayerHdrLinear): per playlist, a
+  // half-float linear-light texture and which picture it holds. The buffer
+  // alone does not say: the decoder uses a buffer again once no frame holds it
+  // (LinearBufferPool), so on an output slower than its clip the next frame
+  // drawn often sits in the very buffer of the last one.
+  struct HdrPicture {
+    const void* buffer = nullptr;
+    std::uint64_t index = 0;
+    std::string cueKey;
+    bool operator==(const HdrPicture&) const = default;
+  };
+  std::map<int, SDL_Texture*> layerHdrTextures;
+  std::map<int, HdrPicture> layerHdrBuffers;
+  // LIVE UPSCALE TOO SLOW HERE (drawLiveUpscaled): per playlist, the take this
+  // output draws without the card's upscaler, and the cost that sent it there
+  // (ms a frame on the card).
+  struct LiveUpscaleOff {
+    std::chrono::steady_clock::time_point take {};
+    double gpuMs = 0.0;
+  };
+  std::map<int, LiveUpscaleOff> liveUpscaleOff;
   std::map<int, int> layerBridgeTextureWidths;
   std::map<int, int> layerBridgeTextureHeights;
   std::map<int, Uint32> layerBridgeTextureFormats;
@@ -746,9 +768,27 @@ struct OutputRuntime {
   // rate). Judged against the rate it MEASURED, an output stuck at 56 on a
   // 60 Hz screen took every 17.9 ms gap as on time and reported no hitches.
   Uint64 lastPresentNs = 0;
+  // PRESENT WHEN READY (Windows, Direct3D 11, an output flipped straight to
+  // its screen; app_update.ipp outputReadyForFrame). The number of its last
+  // present, which the screen's shown present count must reach before it
+  // draws again; between, it skips the pass and the loop sleeps to its next
+  // vblank.
+  bool readyGateKnown = false;
+  std::uint32_t readyGatePresentNumber = 0;
+  Uint64 readyGatePresentNs = 0;
+  std::int64_t readyGateWakeQpc = 0;      // when to look again, while skipped
+  std::uint64_t readyGateSkips = 0;       // passes skipped (STATUS ready_skips=)
   std::uint64_t presentsCounted = 0;
   std::uint64_t presentHitches = 0;
   std::uint64_t presentsMissed = 0;
+  // THE SCREEN ITSELF GOES DARK while it changes mode (VIDEO HZ puts a 60 Hz
+  // screen at 30), for a second or two that no player can fill. The frames of
+  // that gap are counted here (STATUS switch_missed=) and not as missed ones.
+  Uint64 screenSwitchNs = 0;
+  std::uint64_t presentsInSwitch = 0;
+  Uint64 loopEventsSeen = 0;      // the loop's clocks at its last present (App::loopEventsNs_)
+  Uint64 loopUpdateSeen = 0;
+  Uint64 loopDeskSeen = 0;
   double presentTargetHz = 0.0;
   double worstPresentGapMs = 0.0;
   Uint64 lastMissNs = 0;
@@ -774,6 +814,8 @@ struct OutputRuntime {
   // makes Windows compose it (serviceOutputOnTop). Raises counts the times
   // another program's window had to be put back under it.
   bool onTop = false;
+  bool fillsScreen = false;       // Windows was told it is full screen (serviceOutputOnTop)
+  int taskbarChecks = 0;          // times running that a taskbar was over it all the same
   Uint64 onTopCheckedMs = 0;
   std::uint64_t onTopRaises = 0;
   Uint64 streamFpsSampleStartedAtMs = 0;

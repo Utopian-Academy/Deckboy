@@ -183,6 +183,16 @@ jobs:
       - name: Packagers strip everything the app writes
         run: python3 tools/audit_packager_strip.py
 
+      # MSVC refuses an else-if chain past about 125 links (C1061); gcc and
+      # clang don't mind. Said here in a second, not by the Windows build.
+      - name: No chain too long for the Windows compiler
+        run: python3 tools/audit_nesting.py
+
+      # std::filesystem::exists throws on a path it cannot look up, and stod
+      # reads "nan": either ended or silenced a show from one remote line.
+      - name: Paths and numbers are read safely
+        run: python3 tools/audit_unsafe_reads.py
+
       # An enum that grew past the bound its loader clamps to loses its newest
       # members on reload -- the cue works all session and comes back as a
       # different thing. Two shipped that way: the 2A03 synth reopened as a
@@ -484,6 +494,15 @@ jobs:
       - name: Slides and PDFs render at full size
         run: python3 tools/check_pdf_render.py --exe ./build/Deckboy
 
+      # The DJ decks' mixer: the crossfader on sound and each deck's EQ reach
+      # the audio threads, and are saved and reopened.
+      - name: DJ crossfader sound and EQ
+        run: python3 tools/check_dj_mix.py --exe ./build/Deckboy
+
+      # The DJ decks' tempo: found from a real song, synced, saved and reopened.
+      - name: DJ tempo and sync
+        run: python3 tools/check_dj_tempo.py --exe ./build/Deckboy
+
       # The bidi algorithm against Unicode's own conformance files, for the
       # Unicode version its tables were generated from: about 860,000 cases,
       # every one of which must pass. Fetched rather than kept in the repo --
@@ -539,6 +558,38 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_selection_follow.py --exe ./build/Deckboy
 
+      # End action goto plays the cue it names and never another; auto next
+      # with a target plays as it always did (discussion #63).
+      - name: End action goto
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_goto_end.py --exe ./build/Deckboy
+
+      # Disarmed cues, loops that end, repeats, STOP's fade, and tips that
+      # name a key: what the manual says is what happens.
+      - name: The running order
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_running_order.py --exe ./build/Deckboy
+
+      # Pocket as a backup: it carries the show (the playlists alone, and a
+      # copy of every file), stays dark and silent in step, is not taken over
+      # by a deliberate stop, and takes over a killed desk within a second.
+      # softpipe: Pocket's desktop build on a CPU renderer that every runner
+      # has; the check allows for its slower frames when it times a takeover.
+      - name: Pocket as a backup
+        if: matrix.features == 'all'
+        env:
+          GALLIUM_DRIVER: softpipe
+        run: xvfb-run -a python3 tools/check_pocket_backup.py --exe ./build/Deckboy --pocket ./build/deckboy-pocket
+
+      # Pocket over NDI, against a stand-in for NDI's library (tools/fake_ndi.cpp):
+      # the library check, nothing read back with no receiver, what goes out,
+      # lip sync, tally. On SDL's software renderer, which keeps a real frame rate.
+      - name: Pocket over NDI
+        if: matrix.features == 'all'
+        env:
+          SDL_RENDER_DRIVER: software
+        run: xvfb-run -a python3 tools/check_pocket_ndi.py --pocket ./build/deckboy-pocket
+
       # Removing an output beside a recording, STOP mid-dissolve, and what
       # an insert leaves selected (edges audit F14-F16).
       - name: Outputs, selection and STOP at the edges
@@ -585,6 +636,21 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_colour_fill.py --exe ./build/Deckboy
 
+      # A playlist as a turntable: a clip that carries its own place in picture
+      # and sound, held, pulled back, pushed on and let go over the wire and
+      # from a jog wheel's MIDI, then read back from a recording.
+      - name: A turntable, picture and sound under a hand
+        if: matrix.features == 'all'
+        env:
+          SDL_AUDIO_DRIVER: dummy
+        run: xvfb-run -a python3 tools/check_turntable.py --exe ./build/Deckboy
+
+      # A record on a real turntable, as far as a runner can have one: the
+      # needle's signal made up, and played into the sound input.
+      - name: A control record leads the deck
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_control_record.py --exe ./build/Deckboy
+
       - name: NDI metadata triggers, as text and as XML, on their own switch
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_ndi_event.py --exe ./build/Deckboy
@@ -596,6 +662,69 @@ jobs:
       - name: The tracker's music mode
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_tracker_music.py --exe ./build/Deckboy --out build/tracker-music
+
+      # The song through its cue's AUDIO FX on air, with a VST3 of our own whose
+      # level and lateness are known: how loud, how late, and with the plugin gone.
+      - name: The tracker's song through its cue's effects
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_tracker_fx.py --exe ./build/Deckboy
+
+      # The mixer: faders, a VST3 on one channel, a send, the master, a plugin
+      # that crashes and one that is missing -- each measured in the sound.
+      - name: The music tracker's picture effects
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_tracker_picture.py --exe ./build/Deckboy
+
+      - name: The music tracker's mixer
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_tracker_mix.py --exe ./build/Deckboy
+
+      - name: The music tracker's VST3 instruments
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_tracker_instrument.py --exe ./build/Deckboy
+
+      - name: The knobs the music tracker's pattern turns
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_tracker_knobs.py --exe ./build/Deckboy
+      # The clip editor on a take of six known notes: found, cut, tuned,
+      # dragged, levelled and framed.
+      - name: The music tracker's clip editor
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_tracker_clip.py --exe ./build/Deckboy
+
+      # The tracker lesson (the Collage song as its practice show): a picture
+      # of every card, the swap and the note read back from the song, and the
+      # first pattern rendered before and after them, uploaded with the above.
+      - name: The tracker lesson
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_tracker_lesson.py --exe ./build/Deckboy --out build/tracker-music
+
+      # The site's video of the tracker at work (tools/record_tracker_video.py):
+      # recorded on this feature's own branches only, and uploaded with the above.
+      - name: The tracker at work, for the site
+        if: matrix.features == 'all' && startsWith(github.head_ref, 'claude/tracker-music')
+        continue-on-error: true
+        run: xvfb-run -a python3 tools/record_tracker_video.py --exe ./build/Deckboy --out build/tracker-music
+
+      - name: Plugin opener concurrency and cache lifetime
+        if: matrix.features == 'all'
+        run: python3 tools/check_plugin_opener_race.py
+
+      - name: VST3 lifecycle ordering and partial initialization
+        if: matrix.features == 'all'
+        run: python3 tools/check_vst3_teardown.py
+
+      # Plugins that take three seconds to open, or never do: the desk and
+      # RENDER go on, and the slot keeps what was asked of it meanwhile.
+      - name: The music tracker and plugins that are slow to open
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_tracker_slow_plugins.py --exe ./build/Deckboy
+
+      # A song rendered at full size while it plays on an output: the desk
+      # answers, the render yields, and the file is the same.
+      - name: The music tracker's RENDER beside a live output
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_tracker_render_live.py --exe ./build/Deckboy
 
       - name: Upload the music mode's pictures and clips
         if: always() && matrix.features == 'all'
@@ -649,6 +778,18 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_still_frame.py --exe ./build/Deckboy
 
+      # Every encoder format on awkward clips (odd sizes, alpha, HDR, ten-bit, a
+      # wandering frame rate, eight sound tracks), judged by the same rules the
+      # app uses, colour included. Then the encoder in the app: what a cue does
+      # when its copy is ready, broken, or ready while it is on air.
+      - name: The media encoder
+        if: matrix.features == 'all'
+        run: |
+          python3 tools/check_encode_formats.py --check-exe ./build/deckboy-media-encode-check
+          xvfb-run -a python3 tools/check_media_encoder.py --exe ./build/Deckboy
+          xvfb-run -a python3 tools/check_encoder_silent_drive.py --exe ./build/Deckboy
+          xvfb-run -a python3 tools/check_silent_drive_on_air.py --exe ./build/Deckboy
+
       - name: The tally "When taken off air" row changes the setting
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_tally_switch_off.py --exe ./build/Deckboy
@@ -687,6 +828,10 @@ jobs:
       - name: A/V sync
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_av_sync.py --exe ./build/Deckboy
+
+      - name: Recording A/V edge analyzer
+        if: matrix.features == 'all'
+        run: python3 tools/check_record_avsync_analyzer.py
 
       - name: Refused remote commands answer ERR
         if: matrix.features == 'all'
@@ -952,12 +1097,107 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_audio_patch.py --exe ./build/Deckboy
 
+      # A clip of 24 mono tracks as 24 sources: source 24 and source 13 sent
+      # by the cue's matrix to one named pair, measured per tone, nothing else.
+      - name: 24 channels from one file
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_audio_24ch.py --exe ./build/Deckboy
+
+      # Live scores in a lower third from a simulated scoreboard: a JSON file,
+      # XML, ScoreSight's CSV and its /json web answer, SET over the feed, the
+      # last scores kept when the feed stops, and the programme's pixels
+      # following the score.
+      - name: Live scores in a lower third
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_score_feed.py --exe ./build/Deckboy
+
+      # Encryption for the Web Monitor and phone control: the desk's own
+      # certificate as a browser sees it, the network sent from plain HTTP to
+      # HTTPS, phone control over HTTPS with the passphrase, a given
+      # certificate. Two private addresses on loopback stand for the desk and
+      # a phone on its network.
+      - name: HTTPS for the Web Monitor and phone control
+        if: matrix.features == 'all'
+        run: |
+          sudo ip addr add 10.211.0.7/32 dev lo
+          sudo ip addr add 10.211.0.8/32 dev lo
+          python3 tools/check_https.py --exe ./build/Deckboy --desk 10.211.0.7 --phone 10.211.0.8
+
+      # The little companion, your way: every FACE setting answers, a colour
+      # and a size show in the picture, your lines are kept, and the face is
+      # the desk's setting, never the show's.
+      - name: The face, your way
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_face.py --exe ./build/Deckboy
+
+      # The Companion module's own code presses its new buttons at a running
+      # desk: every command is taken, and STATUS says what lights them. Then
+      # again with Encryption on, which must leave the control port alone.
+      - name: The Companion module on a running desk
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_companion_live.py --exe ./build/Deckboy
+
+      # One show with every feature in it, saved, opened again and compared line
+      # for line; then CHECK with the song's clip, the scoreboard's file and a
+      # turntable's picture gone.
+      - name: A show with everything in it
+        if: matrix.features == 'all'
+        env:
+          SDL_AUDIO_DRIVER: dummy
+        run: xvfb-run -a python3 tools/check_whole_show.py --exe ./build/Deckboy
+
+      - name: The decks, a turntable and the tracker together
+        if: matrix.features == 'all'
+        env:
+          SDL_AUDIO_DRIVER: dummy
+        run: xvfb-run -a python3 tools/check_features_meet.py --exe ./build/Deckboy
+
+      # 5,000 commands no sane remote would send, to every verb: each is
+      # answered and the desk is still running (a clip path too long to look up
+      # ended it; DECKEQ LOW nan reached the sound).
+      - name: Senseless commands
+        if: matrix.features == 'all'
+        env:
+          SDL_AUDIO_DRIVER: dummy
+        run: xvfb-run -a python3 tools/check_bad_commands.py --exe ./build/Deckboy
+
+      # Every text the desk had to shorten at a laptop's size, in every
+      # language: none in English, no stumps in the others.
+      - name: Labels cut short
+        if: matrix.features == 'all'
+        env:
+          SDL_AUDIO_DRIVER: dummy
+        run: xvfb-run -a -s "-screen 0 1920x1200x24" python3 tools/check_cut_labels.py --exe ./build/Deckboy
+
+      # Object audio: a tone cue placed in a room of two named pairs, each
+      # out's level against the room's own sum, in front, in a corner, after a
+      # glide, spread wide and off again; saved, and moved by a press in the
+      # inspector's room.
+      - name: Object audio
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_object_audio.py --exe ./build/Deckboy
+
       # The Web Monitor keeps two minutes for its player's PAUSE and BACK 10 S
       # (dvr.m3u8) while OPEN STREAM stays the live window. The browser half
       # (--browser) needs Edge or Chrome and websocket-client, so it runs locally.
       - name: The Web Monitor's rewind
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_web_rewind.py --exe ./build/Deckboy
+
+      # Phone control follows this computer's network: up when a network
+      # appears, moved when the address changes, and bound again when the same
+      # address comes back after a drop (a phone used to time out loading the
+      # page until the desk restarted). 127.0.0.x stands for the Wi-Fi address.
+      - name: Phone control follows the network
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_web_monitor_load.py --exe ./build/Deckboy --address-only
+
+      # The Web Monitor's picture keeps the output's own shape and size, up to
+      # Maximum quality: a 5:4, a portrait, an ultrawide and a UHD raster, each
+      # read off the stream a browser gets.
+      - name: The Web Monitor's shape and size
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_web_monitor_shape.py --exe ./build/Deckboy
 
       # The programme's colours against independently decoded references, on
       # the renderers a Linux desktop uses: Mesa's OpenGL and SDL's software
@@ -1305,6 +1545,9 @@ jobs:
             --work "$RUNNER_TEMP/gpu-sources"
           python3 tools/check_gpu_sources.py --exe ./build/Deckboy --skip-app --only neondrift \
             --work "$RUNNER_TEMP/gpu-sources"
+          # The music tracker's channel effects on this card, against the processor's.
+          ./build/Deckboy --tracker-picture-bench glow 10 1080x1920 30
+          ./build/Deckboy --tracker-picture-bench colour,mosaic,scanlines 10 1080x1920 30
 
       # CoreGraphics only ever scales a PDF page down; every slide imported on
       # a Mac from v0.89.0 came out at its own size in a white frame.
@@ -1324,6 +1567,13 @@ jobs:
         if: matrix.features == 'all'
         timeout-minutes: 10
         run: python3 tools/check_programme_colour.py --exe ./build/Deckboy --renderer metal
+
+      # The media encoder on a Mac: VideoToolbox where this runner has it, and
+      # every copy still checked before a cue uses it.
+      - name: The media encoder
+        if: matrix.features == 'all'
+        timeout-minutes: 10
+        run: python3 tools/check_media_encoder.py --exe ./build/Deckboy
 
       # ProRes 4444's alpha through VideoToolbox (or, should a frame come down
       # without it, the software decode it falls back to), an Animation clip's
@@ -2137,6 +2387,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { Fail-Check "undo and the live show failed" }
           python tools/check_selection_follow.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { Fail-Check "selection follow failed" }
+          python tools/check_goto_end.py --exe build\Release\Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { Fail-Check "end action goto failed" }
+          python tools/check_running_order.py --exe build\Release\Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { Fail-Check "the running order failed" }
           python tools/check_output_edges.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { Fail-Check "output edges failed" }
           python tools/check_alpha_clip.py --exe build\Release\Deckboy.exe
@@ -2178,6 +2432,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { Fail-Check "output transitions failed" }
           python tools/check_av_sync.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { Fail-Check "the A/V sync card or analyser failed" }
+          python tools/check_record_avsync_analyzer.py
+          if ($LASTEXITCODE -ne 0) { Fail-Check "recording A/V edge analyser failed" }
           python tools/check_av_step.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { Fail-Check "lip sync after a pause failed" }
           python tools/check_ndi_only.py --exe build\Release\Deckboy.exe
@@ -2268,6 +2524,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { Fail-Check "bug swat failed" }
           python tools/check_lessons.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { Fail-Check "the lessons failed" }
+          python tools/check_media_encoder.py --exe build\Release\Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { Fail-Check "the media encoder failed" }
           python tools/check_datamosh_cuts.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { Fail-Check "a datamosh cut without a keyframe" }
           python tools/check_midi_file_synth.py --exe build\Release\Deckboy.exe
@@ -2297,6 +2555,11 @@ jobs:
           python tools/check_gpu_sources.py --exe build\Release\Deckboy.exe --skip-app --only neondrift `
             --work "$env:RUNNER_TEMP/gpu-sources"
           if ($LASTEXITCODE -ne 0) { Fail-Check "Neon Drift on Direct3D 11 failed" }
+          # The music tracker's channel effects on this card, against the processor's.
+          build\Release\Deckboy.exe --tracker-picture-bench glow 10 1080x1920 30 | Out-Host
+          if ($LASTEXITCODE -ne 0) { Fail-Check "the tracker's picture effects on Direct3D 11 failed" }
+          build\Release\Deckboy.exe --tracker-picture-bench "colour,mosaic,scanlines" 10 1080x1920 30 | Out-Host
+          if ($LASTEXITCODE -ne 0) { Fail-Check "the tracker's picture effects on Direct3D 11 failed" }
           Remove-Item Env:DECKBOY_OUTPUT_RENDERER
           # A lead on the dissolve above, printed, not judged: any Deckboy or
           # ffmpeg still running once every check here has closed its own.

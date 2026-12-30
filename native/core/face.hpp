@@ -66,6 +66,19 @@ struct Pokes {
 
 struct Star { int x = 0, y = 0, size = 0; std::uint8_t alpha = 0; };
 
+// HOW IT LOOKS AND MOVES, as the operator set it (Settings > System > FACE;
+// the desk's app_face.ipp). Every default is the face as it was built, so a
+// front end that passes none -- Pocket -- draws the familiar one.
+struct Style {
+  int eyes = 0;          // 0 bars (as built), 1 dots, 2 wide, 3 sleepy
+  int mouth = 0;         // 0 smile (as built), 1 grin, 2 flat, 3 oh
+  double size = 1.0;     // 0.6-1.5 times the face as built
+  bool stars = true;     // the three orbiting stars
+  double motion = 1.0;   // the hover, rock and drift: 0 still, 0.5 calm, 1 as built, 1.6 lively
+};
+inline constexpr int kEyeStyles = 4;
+inline constexpr int kMouthStyles = 4;
+
 struct Frame {
   bool gone = false;            // it has left: draw nothing
   int unit = 0, thick = 0;
@@ -78,21 +91,30 @@ struct Frame {
 // The face in `area` at `nowMs`. unitMin/unitMax bound its size (the desk's
 // 18 and 64; a phone, whose pixels are small, may allow more).
 inline Frame layout(const Box& area, std::uint64_t nowMs, const Mood& mood, const Pokes& pk,
-                    int unitMin = 18, int unitMax = 64) {
+                    int unitMin = 18, int unitMax = 64, const Style& style = {}) {
   Frame f;
+  const double move = std::clamp(style.motion, 0.0, 2.0);
+  const double scale = std::clamp(style.size, 0.5, 1.6);
   const double kPi = 3.14159265358979;
   const double cheek = mood.cheek, tired = mood.tired, stress = mood.stress;
   // Everything slows as it tires: the same face, on a heavier clock.
   const double t = static_cast<double>(nowMs) / 1000.0 * (1.0 - 0.35 * tired) * (mood.asleep ? 0.4 : 1.0);
-  const int unit = std::clamp(std::min(area.w, area.h) / 6, unitMin, unitMax);
+  // Bigger than built only while the whole face still fits its area: it is
+  // about five units tall and seven across, with room for its stars.
+  const int fits = std::max(6, std::min(area.h / 5, area.w / 7));
+  const int unit = std::min(
+    std::clamp(static_cast<int>(std::lround(std::min(area.w, area.h) / 6 * scale)),
+               std::max(6, static_cast<int>(std::lround(unitMin * std::min(1.0, scale)))),
+               std::max(8, static_cast<int>(std::lround(unitMax * scale)))),
+    scale > 1.0 ? std::max(fits, std::clamp(std::min(area.w, area.h) / 6, unitMin, unitMax)) : 1 << 20);
   const int thick = std::max(3, unit / 4);
   f.unit = unit;
   f.thick = thick;
 
   // The centre, with a gentle overall hover.
-  int cx = area.x + area.w / 2 + static_cast<int>(std::lround(std::sin(t * 0.8) * 4.0));
+  int cx = area.x + area.w / 2 + static_cast<int>(std::lround(std::sin(t * 0.8) * 4.0 * move));
   int cy = area.y + area.h / 2 - area.h / 9 +
-           static_cast<int>(std::lround(std::sin(t * 1.3) * 3.5 + std::sin(t * 0.55 + 1.0) * 2.0));
+           static_cast<int>(std::lround((std::sin(t * 1.3) * 3.5 + std::sin(t * 0.55 + 1.0) * 2.0) * move));
 
   // IT NOTICES YOU: the eyes follow the pointer, then the face backs off
   // along the line from it (never out of its own area).
@@ -146,7 +168,7 @@ inline Frame layout(const Box& area, std::uint64_t nowMs, const Mood& mood, cons
   }
 
   // The whole face rocks a little; every element is placed through that.
-  const double theta = std::sin(t * 0.9) * 0.06 + std::sin(t * 1.7 + 0.5) * 0.02;
+  const double theta = (std::sin(t * 0.9) * 0.06 + std::sin(t * 1.7 + 0.5) * 0.02) * move;
   const double ca = std::cos(theta), sa = std::sin(theta);
   auto place = [&](double ox, double oy, int& X, int& Y) {
     X = cx + static_cast<int>(std::lround(ox * ca - oy * sa));
@@ -164,8 +186,12 @@ inline Frame layout(const Box& area, std::uint64_t nowMs, const Mood& mood, cons
   const double eyeOpen = mood.asleep ? 0.0 : (1.0 - 0.90 * blink) * (1.0 - 0.45 * tired);
   const double smile = 0.55 + 0.45 * std::sin(t * 0.5);
   const int eyeGap = unit * 3;
-  const int eyeW = std::max(6, unit * 4 / 5);
-  const int eyeHFull = unit * 5 / 4;
+  // The eyes' shape: bars as built, round dots, wide and low, or sleepy slits.
+  static const double kEyeW[kEyeStyles] = {0.8, 0.85, 1.4, 1.15};
+  static const double kEyeH[kEyeStyles] = {1.25, 0.85, 0.7, 0.32};
+  const int eyeStyle = std::clamp(style.eyes, 0, kEyeStyles - 1);
+  const int eyeW = std::max(6, static_cast<int>(std::lround(unit * kEyeW[eyeStyle])));
+  const int eyeHFull = std::max(thick, static_cast<int>(std::lround(unit * kEyeH[eyeStyle])));
 
   // ONE EYE, ON ITS OWN, EVERY NOW AND THEN: a wink, more often when cheeky.
   const std::uint64_t winkEveryMs = cheek > 0.0 && stress < 0.5 ? static_cast<std::uint64_t>(9000 - 5500 * cheek) : 9000;
@@ -183,13 +209,13 @@ inline Frame layout(const Box& area, std::uint64_t nowMs, const Mood& mood, cons
     if (into < 120) twitchMul = 0.45;
   }
   auto eye = [&](double sideSign, double phase, double openMul) {
-    double dx = std::sin(t * 1.1 + phase) * unit * 0.10;
-    double dy = std::sin(t * 0.9 + phase * 1.7) * unit * 0.10;
+    double dx = std::sin(t * 1.1 + phase) * unit * 0.10 * move;
+    double dy = std::sin(t * 0.9 + phase * 1.7) * unit * 0.10 * move;
     if (watching) {   // added to the drift, so it still has a life of its own
       dx += lookX * unit * 0.45;
       dy += lookY * unit * 0.35;
     }
-    const double breathe = 1.0 + std::sin(t * 1.3 + phase) * 0.10;
+    const double breathe = 1.0 + std::sin(t * 1.3 + phase) * 0.10 * std::min(1.0, move);
     const int eh = std::max(thick, static_cast<int>(std::lround(eyeHFull * eyeOpen * openMul * breathe)));
     int X, Y;
     place(sideSign * eyeGap / 2 + dx, -static_cast<double>(unit) + dy, X, Y);
@@ -220,10 +246,13 @@ inline Frame layout(const Box& area, std::uint64_t nowMs, const Mood& mood, cons
   // The mouth: a breathing smile that goes out of it as it tires, turns
   // over when stressed, lifts at one corner when cheeky, and goes round
   // when poked.
-  const double mdx = std::sin(t * 0.8 + 1.2) * unit * 0.10;
-  const double mdy = std::sin(t * 1.05 + 0.4) * unit * 0.10;
-  int mouthW = unit * 3;
-  double depth = smile * unit;
+  const double mdx = std::sin(t * 0.8 + 1.2) * unit * 0.10 * move;
+  const double mdy = std::sin(t * 1.05 + 0.4) * unit * 0.10 * move;
+  const int mouthStyle = std::clamp(style.mouth, 0, kMouthStyles - 1);
+  int mouthW = mouthStyle == 1 ? unit * 4 : unit * 3;
+  double depth = mouthStyle == 1 ? (0.85 + 0.25 * smile) * unit   // a grin: wide and deep
+               : mouthStyle == 2 ? 0.08 * smile * unit             // flat: a straight line
+               : smile * unit;
   depth *= mood.mellow ? 0.85 : (1.0 - 0.55 * tired);
   if (mood.asleep) depth *= 0.4;
   depth = depth * (1.0 - stress) - unit * 0.35 * stress;
@@ -232,7 +261,17 @@ inline Frame layout(const Box& area, std::uint64_t nowMs, const Mood& mood, cons
     depth = depth * (1.0 - 1.8 * reactAmt);
   }
   constexpr int N = 12;
-  for (int i = 0; i <= N; ++i) {
+  if (mouthStyle == 3 && !pokedMouth) {
+    // OH: a small round mouth, which tires into a smaller one.
+    const double rx = unit * (0.42 - 0.12 * tired), ry = unit * (0.55 - 0.15 * tired);
+    for (int i = 0; i < 16; ++i) {
+      const double a = i * 2.0 * kPi / 16.0;
+      int X, Y;
+      place(std::cos(a) * rx + mdx, unit * 1.85 + std::sin(a) * ry + mdy, X, Y);
+      f.solid.push_back({X - thick / 2, Y - thick / 2, thick, thick});
+    }
+  }
+  for (int i = 0; i <= N && !(mouthStyle == 3 && !pokedMouth); ++i) {
     const double fx = static_cast<double>(i) / N * 2.0 - 1.0;
     const double ox = fx * mouthW / 2 + mdx;
     double oy = unit * 3.0 / 2.0 + depth * (1.0 - fx * fx) + mdy;
@@ -250,7 +289,7 @@ inline Frame layout(const Box& area, std::uint64_t nowMs, const Mood& mood, cons
 
   // Three stars orbiting, each with its own pulse, bounded by the area
   // (measured from the orbit's true centre); no room, no stars.
-  for (int s = 0; s < 3; ++s) {
+  for (int s = 0; s < 3 && style.stars; ++s) {
     const double ph = t * 0.6 + s * (2.0 * kPi / 3.0);
     const int sz = 2 + (s % 2) + (std::sin(t * 2.0 + s) > 0.6 ? 1 : 0);
     const double starPad = unit * 0.7 + sz;

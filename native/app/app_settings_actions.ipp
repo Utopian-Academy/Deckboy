@@ -126,7 +126,7 @@
                      own > 1.0 ? formatRefreshRateLabel(own) : std::string("0"),
                      [this](const std::string& value) {
                        try {
-                         setFocusedNoScreenFormat(0, 0, std::stod(value));
+                         setFocusedNoScreenFormat(0, 0, deckboy::core::utils::finiteStod(value));
                        } catch (...) {
                        }
                      });
@@ -150,14 +150,15 @@
       if (handleFixtureSettingsClick(sb.action)) continue;
       if (handleMidiMapSettingsClick(sb)) continue;
       if (handleNoScreenSettingsClick(sb)) continue;
-      if (sb.action == kSettingsActionEncoderConvertAll) { convertAllFlaggedCues(); continue; }
-      if (sb.action == kSettingsActionEncoderPresetDelivery) { setEncoderPreset(EncoderPreset::DeliveryH264); continue; }
-      if (sb.action == kSettingsActionEncoderPresetProxy)    { setEncoderPreset(EncoderPreset::Proxy); continue; }
-      if (sb.action == kSettingsActionEncoderPresetMatch)    { setEncoderPreset(EncoderPreset::MatchSource); continue; }
-      if (sb.action == kSettingsActionEncoderPresetDatamosh) { setEncoderPreset(EncoderPreset::DatamoshFriendly); continue; }
-      if (sb.action == kSettingsActionEncoderPauseToggle) { toggleEncoderQueuePaused(); continue; }
-      if (sb.action == kSettingsActionEncoderCancelAll)   { cancelAllConversions(); continue; }
-      if (sb.action == kSettingsActionEncoderMoshLook)    { toggleMoshLook(); continue; }
+      if (handleEncoderSettingsClick(sb)) continue;
+      if (handleWebHttpsSettingsClick(sb)) continue;   // app_web_https.ipp, off the C1061 chain
+      // FACE (app_face.ipp): a row of the card. Ahead of the click chain,
+      // which is at MSVC's nesting limit (C1061).
+      if (sb.action >= kSettingsActionFaceBase && sb.action < kSettingsActionFaceBase + 12) {
+        static_assert(kFaceSettingRows == 12, "the FACE card's rows: change the range above with them");
+        handleFaceSettingsRow(sb.action - kSettingsActionFaceBase);
+        continue;
+      }
       if (sb.action == kSettingsActionRecordToggle)   { toggleRecording(); continue; }
       if (sb.action == kSettingsActionRenderFile) { settingsOpen_ = false; uiWatchdogPopupEvent("settings_modal", false); openRenderDialog(); continue; }
       // ── The five that were saved but unreachable ────────────────────────
@@ -243,44 +244,6 @@
         project_.recordingDir.clear();
         markProjectDirty();
         triggerToast("record folder: recordings/ beside the show");
-        continue;
-      }
-      if (sb.action == kSettingsActionEncoderRateMode)    { cycleEncoderRateMode(); continue; }
-      if (sb.action == kSettingsActionEncoderQualityDec)  { nudgeEncoderRate(-1); continue; }
-      if (sb.action == kSettingsActionEncoderQualityInc)  { nudgeEncoderRate(+1); continue; }
-      if (sb.action == kSettingsActionEncoderFpsCycle)    { cycleEncoderFps(); continue; }
-      if (sb.action == kSettingsActionEncoderSizeCycle)   { cycleEncoderSize(); continue; }
-      if (sb.action == kSettingsActionEncoderAudioRate)   { cycleEncoderAudioRate(); continue; }
-      if (sb.action == kSettingsActionEncoderOutDirPick)  { pickEncoderOutputDir(); continue; }
-      if (sb.action == kSettingsActionEncoderOutDirClear) {
-        encoderOverrides_.outputDir.clear();
-        triggerToast("encoder destination: _converted beside the show");
-        continue;
-      }
-      if (sb.action >= kSettingsActionEncoderFormatBase &&
-          sb.action < kSettingsActionEncoderFormatBase +
-                        static_cast<int>(encoderFormatCatalog().size())) {
-        setEncoderFormat(
-          encoderFormatCatalog()[sb.action - kSettingsActionEncoderFormatBase].id);
-        continue;
-      }
-      if (sb.action >= kSettingsActionEncoderUpRowBase &&
-          sb.action < kSettingsActionEncoderUpRowBase + 4) {
-        moveConversionJob(static_cast<std::size_t>(sb.action - kSettingsActionEncoderUpRowBase), -1);
-        continue;
-      }
-      if (sb.action >= kSettingsActionEncoderHoldRowBase &&
-          sb.action < kSettingsActionEncoderHoldRowBase + 4) {
-        toggleConversionHold(static_cast<std::size_t>(sb.action - kSettingsActionEncoderHoldRowBase));
-        continue;
-      }
-      if (sb.action >= kSettingsActionEncoderCancelRowBase &&
-          sb.action < kSettingsActionEncoderCancelRowBase + 4) {
-        cancelConversionAt(static_cast<std::size_t>(sb.action - kSettingsActionEncoderCancelRowBase));
-        continue;
-      }
-      if (sb.action == kSettingsActionEncoderAddFile) {
-        importWithPicker();  // native async dialog, same as the IMPORT button
         continue;
       }
       if (sb.action >= 100 && sb.action <= 106) {
@@ -1008,7 +971,7 @@
                                  return;
                                }
                                try {
-                                 setOutputRefreshRate(std::stod(rawValue));
+                                 setOutputRefreshRate(deckboy::core::utils::finiteStod(rawValue));
                                } catch (...) {
                                  triggerToast("refresh: invalid");
                                }
@@ -1023,52 +986,6 @@
         setOutputCanvasMode(false);
       } else if (sb.action == 246) {
         setOutputCanvasMode(true, project_.outputCanvasWidth, project_.outputCanvasHeight);
-      } else if (sb.action == 247) {
-        std::string initial = std::to_string(project_.outputCanvasWidth) + "x" + std::to_string(project_.outputCanvasHeight);
-        openInlineTextEditor("settings.output_canvas", "Output Canvas",
-                             "WIDTHxHEIGHT (e.g. 5760x2160)", initial,
-                             [this](const std::string& rawValue) {
-                               std::string token = toUpper(trim(rawValue));
-                               auto xPos = token.find('X');
-                               if (xPos == std::string::npos || xPos == 0 || xPos + 1 >= token.size()) {
-                                 triggerToast("canvas: invalid");
-                                 return;
-                               }
-                               try {
-                                 int w = std::stoi(token.substr(0, xPos));
-                                 int h = std::stoi(token.substr(xPos + 1));
-                                 if (w > 0 && h > 0) {
-                                   setOutputCanvasMode(true, w, h);
-                                 } else {
-                                   triggerToast("canvas: invalid");
-                                 }
-                               } catch (...) {
-                                 triggerToast("canvas: invalid");
-                               }
-                             });
-      } else if (sb.action == 248) {
-        const Deck& deck = focusedDeck();
-        std::string initial = std::to_string(deck.canvasViewX) + "," + std::to_string(deck.canvasViewY);
-        openInlineTextEditor("settings.canvas_view", "Canvas View",
-                             "X,Y offset in pixels", initial,
-                             [this](const std::string& rawValue) {
-                               std::string token = trim(rawValue);
-                               size_t split = token.find(',');
-                               if (split == std::string::npos) {
-                                 split = token.find(' ');
-                               }
-                               if (split == std::string::npos || split == 0 || split + 1 >= token.size()) {
-                                 triggerToast("view: invalid");
-                                 return;
-                               }
-                               try {
-                                 int x = std::stoi(token.substr(0, split));
-                                 int y = std::stoi(token.substr(split + 1));
-                                 setFocusedDeckCanvasView(x, y);
-                               } catch (...) {
-                                 triggerToast("view: invalid");
-                               }
-                             });
       } else {
         handleSettingsClickPart2(sb);
       }
@@ -1082,7 +999,53 @@
   // Second half of the settings-click handler, split off to keep the
   // if-else-if chain short enough for MSVC's block-nesting limit.
   void handleSettingsClickPart2(const SettingsButton& sb) {
-    if (sb.action == 251) {
+    if (sb.action == 247) {
+      std::string initial = std::to_string(project_.outputCanvasWidth) + "x" + std::to_string(project_.outputCanvasHeight);
+      openInlineTextEditor("settings.output_canvas", "Output Canvas",
+                           "WIDTHxHEIGHT (e.g. 5760x2160)", initial,
+                           [this](const std::string& rawValue) {
+                             std::string token = toUpper(trim(rawValue));
+                             auto xPos = token.find('X');
+                             if (xPos == std::string::npos || xPos == 0 || xPos + 1 >= token.size()) {
+                               triggerToast("canvas: invalid");
+                               return;
+                             }
+                             try {
+                               int w = std::stoi(token.substr(0, xPos));
+                               int h = std::stoi(token.substr(xPos + 1));
+                               if (w > 0 && h > 0) {
+                                 setOutputCanvasMode(true, w, h);
+                               } else {
+                                 triggerToast("canvas: invalid");
+                               }
+                             } catch (...) {
+                               triggerToast("canvas: invalid");
+                             }
+                           });
+    } else if (sb.action == 248) {
+      const Deck& deck = focusedDeck();
+      std::string initial = std::to_string(deck.canvasViewX) + "," + std::to_string(deck.canvasViewY);
+      openInlineTextEditor("settings.canvas_view", "Canvas View",
+                           "X,Y offset in pixels", initial,
+                           [this](const std::string& rawValue) {
+                             std::string token = trim(rawValue);
+                             size_t split = token.find(',');
+                             if (split == std::string::npos) {
+                               split = token.find(' ');
+                             }
+                             if (split == std::string::npos || split == 0 || split + 1 >= token.size()) {
+                               triggerToast("view: invalid");
+                               return;
+                             }
+                             try {
+                               int x = std::stoi(token.substr(0, split));
+                               int y = std::stoi(token.substr(split + 1));
+                               setFocusedDeckCanvasView(x, y);
+                             } catch (...) {
+                               triggerToast("view: invalid");
+                             }
+                           });
+    } else if (sb.action == 251) {
         std::vector<std::pair<std::string, std::string>> choices;
         for (int o = 0; o < static_cast<int>(project_.outputs.size()); ++o) {
           choices.emplace_back(std::to_string(o), outputLabel(o));
@@ -1102,7 +1065,7 @@
                              "Percent 0-100", std::to_string(initialPct),
                              [this](const std::string& value) {
                                try {
-                                 setFocusedOutputAlpha(static_cast<float>(std::stod(trim(value)) / 100.0));
+                                 setFocusedOutputAlpha(static_cast<float>(deckboy::core::utils::finiteStod(trim(value)) / 100.0));
                                } catch (...) {
                                  triggerToast("alpha: invalid");
                                }
@@ -1259,9 +1222,10 @@
         // Scan for available themes
         std::vector<std::pair<std::string, std::string>> choices;
         fs::path themesDir = Paths::dataDir() / "themes";
-        if (fs::is_directory(themesDir)) {
-          for (auto& entry : fs::directory_iterator(themesDir)) {
-            if (entry.is_directory() && fs::exists(entry.path() / "theme.txt")) {
+        if (deckboy::folderExists(themesDir)) {
+          std::error_code ec;
+          for (auto& entry : fs::directory_iterator(themesDir, ec)) {
+            if (deckboy::folderExists(entry.path()) && deckboy::pathExists(entry.path() / "theme.txt")) {
               std::string name = entry.path().filename().string();
               // The RENDERED skins (style_kit) are their own group, first.
               std::string label = name;
@@ -2107,7 +2071,7 @@
                      fmtFloat(project_.ltcOutputFps, 2),
                      [this](const std::string& value) {
                        try {
-                         project_.ltcOutputFps = std::clamp(std::stod(value), 23.0, 60.0);
+                         project_.ltcOutputFps = std::clamp(deckboy::core::utils::finiteStod(value), 23.0, 60.0);
                          stopLtcOutput();  // re-open at the new rate
                          markProjectDirty();
                        } catch (...) { triggerToast("ltc fps: invalid"); }
@@ -2455,6 +2419,20 @@
         // this only flips the intent and lets that decide what has to happen.
         setVjMode(!project_.vjModeEnabled);
         triggerToast(project_.vjModeEnabled ? "vj mode on" : "vj mode off");
+      } else if (sb.action == kSettingsActionOutputScopesPanel) {
+        std::vector<std::pair<std::string, std::string>> options;
+        for (int p = -1; p <= kScopeFalseColour; ++p) options.push_back({std::to_string(p), scopesPanelLabel(p)});
+        openDropdown("settings.output_scopes_panel", sb.rect, options,
+                     std::to_string(outputScopesPanel(project_.focusedOutputIndex)),
+                     [this](const std::string& chosen) {
+                       int p = -1;
+                       try { p = std::stoi(chosen); } catch (...) { return; }
+                       focusedOutputMutable().scopesPanel = p >= kScopeWaveform && p <= kScopeFalseColour ? p : -1;
+                       refreshFalseColourWanted();
+                       markProjectDirty();
+                       triggerToast(std::string("scope panel: ") + scopesPanelLabel(outputScopesPanel(project_.focusedOutputIndex)));
+                     });
+        return;
       } else if (sb.action == kSettingsActionOutputTypeCycle) {
         // NAMED, rather than a cycle that shows one at a time. The action id
         // keeps its old name so nothing that already fires it breaks.
@@ -2548,7 +2526,7 @@
         openDropdown("settings.ui_scale", sb.rect, choices, current,
           [this](const std::string& value) {
             double v = 1.0;
-            try { v = std::stod(value); } catch (...) {}
+            try { v = deckboy::core::utils::finiteStod(value); } catch (...) {}
             // 0 is the sentinel for "follow the desktop"; anything else is an
             // explicit choice and is clamped to something legible.
             project_.uiScale = (v < 0.01) ? 0.0 : std::clamp(v, 0.75, 3.0);

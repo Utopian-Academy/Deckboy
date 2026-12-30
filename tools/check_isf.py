@@ -19,6 +19,7 @@ values survive a save) is part of `Deckboy --smoke`. This is the card's half:
     DECKBOY_OUTPUT_RENDERER=gpu SDL_GPU_DRIVER=vulkan py -3 tools/check_isf.py --skip-app   (Linux)
 """
 import argparse
+import json
 import os
 import subprocess
 import sys
@@ -59,6 +60,32 @@ def dump(exe, shader, out, size, seconds=2):
     return r, backend
 
 
+def use_virtual_display():
+    # Explicit Linux offscreen driver owns no physical desktop. Hidden GPU
+    # windows cannot acquire the resized swapchain; their backing texture can
+    # retain the old dimensions even though window-size/readback reports new.
+    return sys.platform.startswith("linux") and os.environ.get("SDL_VIDEODRIVER", "") == "offscreen"
+
+
+def set_output_raster(db, width, height, virtual_display):
+    db.send(f"VIDEO {width}X{height}")
+    time.sleep(1.5)
+    if virtual_display:
+        # SDL offscreen's fake desktop is fixed 1024x768. Use the real window
+        # via the operator's fullscreen toggle, not a pre-window compositor
+        # read or a smaller picture. Other platforms keep private windows.
+        def fullscreen():
+            return json.loads(db.send("STATUS JSON"))["outputs"][0]["fullscreen"]
+        if fullscreen():
+            db.send("FULLSCREEN")
+        until = time.monotonic() + 5
+        while fullscreen() and time.monotonic() < until:
+            time.sleep(.1)
+        if fullscreen():
+            raise RuntimeError("offscreen output did not leave fullscreen")
+        time.sleep(1.5)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--exe", default=str(ROOT / "build/windows/Release/Deckboy.exe"))
@@ -93,6 +120,23 @@ def main():
                "green on top, blue below, a red first column", "%s %s %s" % (at(32, 2), at(32, h - 3), at(0, 5)))
     else:
         expect(False, "the orientation shader ran", r.stderr.strip()[-200:])
+    # Standalone Shadertoy Image pass: exact corners and built-in clock values.
+    r, _ = dump(exe, ROOT / "tools/isf_tests/shadertoy_corners.frag", work / "toy.ppm", "64x48")
+    expect(r.returncode == 0, "the standalone Shadertoy Image pass ran", r.stderr.strip()[-200:])
+    if r.returncode == 0:
+        w, h, px = read_ppm(work / "toy.ppm")
+        at = lambda x, y: tuple(px[(y * w + x) * 3:(y * w + x) * 3 + 3])
+        expect(at(32, 2) == (0, 255, 0) and at(32, h - 3) == (0, 0, 255) and at(0, 5) == (255, 0, 0),
+               "Shadertoy pixel coordinates and built-in clock values are correct")
+    # Two imported stills: the asymmetric original 3x2 texture tests orientation,
+    # alpha and pixel helpers; a distinct 1x1 sentinel catches swapped sampler slots.
+    r, _ = dump(exe, ROOT / "tools/isf_tests/imported_texture.fs", work / "imported.ppm", "96x64")
+    expect(r.returncode == 0, "ISF imported images ran", r.stderr.strip()[-200:])
+    if r.returncode == 0:
+        w, h, px = read_ppm(work / "imported.ppm")
+        colours = ((255, 0, 0), (0, 255, 0), (0, 0, 255), (0, 255, 255), (255, 0, 255), (255, 255, 0))
+        expected = bytes(c for y in range(h) for x in range(w) for c in colours[(y * 2 // h) * 3 + x * 3 // w])
+        expect(px == expected, "every imported pixel, orientation, alpha check and sampler binding matches")
     # 3. the shipped shaders
     shipped = sorted((ROOT / "data/shaders").glob("*.fs"))
     expect(len(shipped) >= 4, "Deckboy ships shaders", str(len(shipped)))
@@ -107,12 +151,18 @@ def main():
         spread = max(sample) - min(sample)
         expect(spread > 40 and any(px), shader.name + " draws a picture (not black, not flat)", "spread %d" % spread)
 
+    from check_beam_lab import check as check_beam_lab
+    check_beam_lab(exe, work / "beam_lab", expect)
+    from check_scan_relief_procedural import check as check_scan_relief_procedural
+    check_scan_relief_procedural(exe, work / "scan_relief_procedural", expect)
+
     if not args.skip_app:
         from example_show_runtime import Runtime
+        virtual_display = use_virtual_display()
         show = work / "show.deckboy"
         show.write_text("update_check\t0\nui_sounds\t0\nui_scale\t1.5\n", encoding="utf-8")
         plasma = ROOT / "data/shaders/deckboy_plasma.fs"
-        with Runtime(exe, work / "run", show) as db:
+        with Runtime(exe, work / "run", show, visible=virtual_display) as db:
             db.send("MASTERVOL 0")
             db.send("DECK 1")
             reply = db.send("SHADER LOAD " + str(plasma))
@@ -135,8 +185,7 @@ def main():
                     expect(True, bad + " is refused")
             db.send("OUTPUT SELECT 1")
             db.send("OUTPUT ON")
-            db.send("VIDEO 1920X1080")
-            time.sleep(1.5)
+            set_output_raster(db, 1920, 1080, virtual_display)
             db.send("DECK 1")
             db.send("SELECT 1")
             db.send("TAKE")
@@ -153,7 +202,7 @@ def main():
                    or "colourOne|" in saved, "the shader's values are in the saved show")
         # The inputs, below the fold: scroll the inspector (the lava lamp has
         # a float, a choice and three colours).
-        with Runtime(exe, work / "run-inputs", show, extra=("--inspector-scroll", "560")) as db:
+        with Runtime(exe, work / "run-inputs", show, extra=("--inspector-scroll", "560"), visible=virtual_display) as db:
             db.send("MASTERVOL 0")
             db.send("DECK 1")
             db.send("SHADER LOAD " + str(ROOT / "data/shaders/deckboy_lava_lamp.fs"))
@@ -161,6 +210,57 @@ def main():
             time.sleep(1.5)
             inputs = db.snapshot(work / "inspector-inputs.bmp")
             expect(inputs.exists(), "the shader's input rows were captured: " + str(inputs))
+        from check_beam_lab_app import check_app as check_beam_lab_app
+        check_beam_lab_app(exe, work / "beam_lab_app", expect)
+        from check_scan_relief_app import check_app as check_scan_relief_app
+        check_scan_relief_app(exe, work / "scan_relief_app", expect)
+        # The same entry point the operator uses: load a raw Image file, take it
+        # on air and inspect its actual pixels instead of merely parsing GLSL.
+        toy = ROOT / "tools/isf_tests/shadertoy_corners.frag"
+        toy_show = work / "toy-show.deckboy"
+        toy_show.write_text("update_check\t0\nui_sounds\t0\nui_scale\t1.5\n", encoding="utf-8")
+        with Runtime(exe, work / "run-toy", toy_show, visible=virtual_display) as db:
+            db.send("MASTERVOL 0")
+            db.send("DECK 1")
+            db.send("SHADER LOAD " + str(toy))
+            db.send("SELECT 1")
+            status = db.send("SHADER STATUS")
+            expect("ok inputs=0" in status, "SHADER LOAD accepts a standalone Image tab", status)
+            db.send("OUTPUT SELECT 1")
+            db.send("OUTPUT ON")
+            set_output_raster(db, 1920, 1080, virtual_display)
+            db.send("DECK 1")
+            db.send("SELECT 1")
+            db.send("TAKE")
+            time.sleep(3)
+            out = db.snapshot(work / "toy-output.bmp", output=True)
+            w, h, px = read_bmp(out)
+            at = lambda x, y: tuple(px[(y * w + x) * 3:(y * w + x) * 3 + 3])
+            expect(w == 1920 and h == 1080 and at(w // 2, h // 4) == (0, 255, 0) and
+                   at(w // 2, 3 * h // 4) == (0, 0, 255), "the real output shows the Image pass at 1080p")
+        imported = ROOT / "tools/isf_tests/imported_texture.fs"
+        imported_show = work / "imported-show.deckboy"
+        imported_show.write_text("update_check\t0\nui_sounds\t0\nui_scale\t1.5\n", encoding="utf-8")
+        with Runtime(exe, work / "run-imported", imported_show, visible=virtual_display) as db:
+            db.send("MASTERVOL 0")
+            db.send("DECK 1")
+            db.send("SHADER LOAD " + str(imported))
+            db.send("SELECT 1")
+            status = db.send("SHADER STATUS")
+            expect("ok inputs=0" in status, "SHADER LOAD resolves local imported textures", status)
+            db.send("OUTPUT SELECT 1")
+            db.send("OUTPUT ON")
+            set_output_raster(db, 1920, 1080, virtual_display)
+            db.send("DECK 1")
+            db.send("SELECT 1")
+            db.send("TAKE")
+            time.sleep(3)
+            out = db.snapshot(work / "imported-output.bmp", output=True)
+            w, h, px = read_bmp(out)
+            at = lambda x, y: tuple(px[(y * w + x) * 3:(y * w + x) * 3 + 3])
+            expected = ((255, 0, 0), (0, 255, 0), (0, 0, 255), (0, 255, 255), (255, 0, 255), (255, 255, 0))
+            actual = tuple(at(w * (2 * x + 1) // 6, h * (2 * y + 1) // 4) for y in range(2) for x in range(3))
+            expect(w == 1920 and h == 1080 and actual == expected, "the real output shows both imported samplers at 1080p")
     print("shaders: %s" % ("FAIL (%d)" % failures if failures else "ok"))
     return 1 if failures else 0
 
