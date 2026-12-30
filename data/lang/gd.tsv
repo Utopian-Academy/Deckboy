@@ -7053,5 +7053,8 @@ Could not keep the library.	Cha b' urrainn dhuinn an leabharlann a chumail.
 That is not NDI's library ({1}).	Chan e leabharlann NDI a tha seo ({1}).
 NDI could not make the sender	Cha b' urrainn do NDI an cuiridh a dhèanamh
 NDI ON PROGRAM	NDI AIR AN ADHAR
+line width	leud loidhne
+=======
+line width	leud loidhne
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Raster mas-fhìor le claonadh còmhnard is dìreach neo-eisimeileach, toinneamh, sganadh, deàrrsadh agus dà dhath. Suidhich an luaths gu neoni gus an raon a chumail.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Lorgannan raster soillsichte air an tilgeil air raon àirde air a chruthachadh le modh-obrach. Atharraich doimhneachd, dùmhlachd sganaidh, leud loidhne, gluasad agus pailead.

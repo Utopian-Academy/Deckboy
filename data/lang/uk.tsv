@@ -7065,5 +7065,8 @@ Could not keep the library.	Не вдалося зберегти бібліот�
 That is not NDI's library ({1}).	Це не бібліотека NDI ({1}).
 NDI could not make the sender	NDI не зміг створити відправник
 NDI ON PROGRAM	NDI В ЕФІРІ
+line width	ширина лінії
+=======
+line width	ширина лінії
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Віртуальний растр із незалежним горизонтальним і вертикальним відхиленням, скручуванням, розгорткою, світінням та двома кольорами. Встановіть швидкість на нуль, щоб зафіксувати поле.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Світні лінії растра, спроєктовані на процедурно створене поле висот. Налаштуйте глибину, щільність розгортки, ширину лінії, рух і палітру.

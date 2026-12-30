@@ -7075,5 +7075,8 @@ Could not keep the library.	No pote tenere biblioteka.
 That is not NDI's library ({1}).	Nakae no biblioteka NDI ({1}).
 NDI could not make the sender	NDI no pote fakere mittora
 NDI ON PROGRAM	NDI IN ETERO
+line width	ranaran
+=======
+line width	ranaran
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Mirvekata raster kae rano tiriseta e satrano tiriseta, una una, ranaveli, ranamira, lumafesa e lumaku dua. Seti zara 0, hali vekara.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Lumoranaku raster lan altamara, janapatakora grato. Seti dora, ranamiratal, ranaran, tiriseta e lumkar.
