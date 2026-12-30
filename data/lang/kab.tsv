@@ -7046,3 +7046,133 @@ matte layout: FIT, FILL or STRETCH	Asuddes n tɣmist: FIT, FILL neɣ STRETCH
 matte: select an incoming cue first	Taɣmist: fren d amezwaru cue ara d-yasen
 select an incoming cue first	Fren d amezwaru cue ara d-yasen
 unknown MATTE command	Anezḍay MATTE ur nettwassen ara
+AMBER WINS - R RESET	UṚEẒ YERBEḤ - R ALLUS
+Broad patterns at 0, fine and closely spaced at 100	Tineɣrufin timeqqranin ɣer 0, timecṭuḥin yemqaraben ɣer 100
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	ASEGGEM: zuɣer 4 tiɣmar | F2 amezwaru | C ffeɣ | F5 sekles taxxamt
+Change the initial shape and phase of the field	Beddel talɣa d tmerniwt timenza n yiger
+Close every Deckboy instance (including legacy/default builds), then run:	Mdel meṛṛa isfuyla n Deckboy (ula d iqbuṛen), syin selkem:
+Collapse/expand the optical laboratory's controls	Mdel/ldi isenqaden n usarag n tafat
+Colour of the monochromatic light; violet to red	Ini n tafat s yiwen n yini; seg uzuẓwan ɣer uzeggaɣ
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	Cue {1}: matte n tafat tesra tuffɣa usrid n GPU; asenfel war srid ur yettwasefrak ara
+DRAW - R RESET	ƔEDLEN - R ALLUS
+Detail raster	Agdil s telqi
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Agdil s telqi yeḍfer aɣewwar n telqi; agdil anaṣli yeǧǧa agdil aqbuṛ n GPU
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 taneɣruft tamezwarut | Esc sefsex arewway | uguren izurar: 12 n tneqqiḍin ma ɣezzifet
+F5 save room | F6 reload room	F5 sekles taxxamt | F6 sali-d taxxamt i tikkelt nniḍen
+FIELD	IGER
+Film thickness changes its interference colours	Tuzert n trisi tettbeddel initen-is n uzemmem
+Invalid / folded corner pin rejected	Asentel n teɣmert araɣbal / yennefḍen yettwagi
+Invalid command line.	Izirig n tladna d araɣbal.
+Invalid geometry or room file action rejected.	Tanzeggit d tarameɣtut neɣ tigawt ɣef ufaylu n texxamt tettwagi.
+Invalid room file; no state changed.	Afaylu n texxamt d arameɣtu; ulac addad ibeddlen.
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	TAKARḌA: asiti azelmaḍ aget-idis / Enter sekkeṛ / zuɣer s uyeffus taqacuct / Backspace kkes
+Move the game projection window onto a separate display before fullscreen.	Awi asfaylu n uḍerreg n wurar ɣer ugdil nniḍen uqbel agdil aččuran.
+Native raster	Agdil anaṣli
+Not yet: {1}	Mazal: {1}
+Optical path difference changes the polarizer colours	Amgerrad n ubrid n tafat yettbeddel initen n upularizeṛ
+Overall light intensity before display encoding	Tiɣzi n tafat s umata uqbel asettengel n ugdil
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	Pixellandia ur tezmir ara ad tebdu mi ara tili tɣimit deg ufus n Deckboy, neɣ tawwurt-is ulac-itt
+Play the repeating motion forwards, backwards or back and forth	Urar amussu yettɛawaden ɣer sdat, ɣer deffir neɣ sin yid-s
+Polarizer	Apularizeṛ
+Raster	Agdil n tneqqiḍin
+Room saved / loaded	Taxxamt tettwasekles / tuli-d
+Rotate the direction of the interference fringes	Zzi tanila n yijerriḍen n uzemmem
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	ACUDDU N TNIGAWIN: 3 n tnigawin timenza / A,D,W d yineccaben / d-pad n pad neɣ stick + South
+Seconds for one full cycle of motion	Tisinin i yiwen n tezzi yemden n umussu
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	Fren PNG/JPEG adigan neɣ amsiɣ ISF; matte tettwaheyya uqbel TAKE
+Separate preview unavailable	Taskant yebḍan ulac-itt
+TEAL WINS - R RESET	AZEGZAW YERBEḤ - R ALLUS
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab takarḍa | C seggem | F9 tuffɣa | F10 agdil aččuran | P asteɛfu | R allus
+Test only:	I usekyed kan:
+The Shifting Realms	Tigeldiwin yettbeddilen
+Thin film	Trisi tarqaqt
+Thin-film colours, two-beam fringes or polarizer colour patterns	Initen n trisi tarqaqt, ijerriḍen n sin yizenziren neɣ tineɣrufin n yini n upularizeṛ
+Turn the analyser relative to the first polarizer	Zzi amesleḍ ɣef leḥsab n upularizeṛ amezwaru
+Two beams	Sin yizenziren
+Unable to initialize Pixellandia	Ur yezmir ara ad yebdu Pixellandia
+Unable to load interface font	Ur yezmir ara ad d-yessali tasefsit n ugrudem
+Unable to load interface language	Ur yezmir ara ad d-yessali tutlayt n ugrudem
+Use --room FILE.pixroom to enable explicit map saving.	Seqdec --room FILE.pixroom akken ad tizmireḍ ad teskelseḍ takarḍa.
+Use the built-in animated luminance field	Seqdec iger n tafat yettḥerriken yellan deg wesnas
+animated built-in	yettḥerriken, yella deg wesnas
+asset belongs to another project or has a stale URI binding	aɣbalu n usenfar nniḍen neɣ URI-ines d aqbuṛ
+asset changed while reading	aɣbalu ibeddel deg tɣuri
+asset could not be read	aɣbalu ur yettwaɣri ara
+asset destination collision	sin yiɣbula s yiwen n yiswi
+asset folder unavailable	akaram n yiɣbula ulac-it
+asset is not a regular file	aɣbalu mačči d afaylu amagnu
+asset path cannot be made absolute	abrid n uɣbalu ur yezmir ara ad yili d amagdaz
+bundle asset stage already used	aḥric n uheyyi n ukemmus yettwaseqdec yakan
+bundle destination folder is unavailable	akaram n yiswi n ukemmus ulac-it
+bundle destination has too many sibling entries	akaram n yiswi n ukemmus yeččur aṭas
+bundle destination is the live show	iswi n ukemmus d askan i yettwaldin tura
+bundle: {1}	akemmus: {1}
+cannot inspect bundle destination folder	ur yezmir ara ad iwali akaram n yiswi n ukemmus
+cannot locate per-user LocalAppData	ur yufi ara LocalAppData n useqdac
+cannot open session gate	ur yezmir ara ad yeldi tawwurt n tɣimit
+cannot read shader	ur yezmir ara ad yeɣer amsiɣ
+cannot read staged shader	ur yezmir ara ad yeɣer amsiɣ i yettwaheyyan
+cannot resolve project folder	ur yezmir ara ad yaf akaram n usenfar
+cannot resolve project-relative shader	ur yezmir ara ad yaf amsiɣ n usenfar
+cannot resolve shader folder	ur yezmir ara ad yaf akaram n umsiɣ
+case-insensitive asset destination collision: {1}	sin yismawen mgerraden kan s usekkil ameqqran: {1}
+change matte file	beddel afaylu n matte
+could not create asset folder	akaram n yiɣbula ur d-yettwarna ara
+could not create staged asset	aɣbalu i yettwaheyyan ur d-yettwarna ara
+could not inspect shader assets	iɣbula n umsiɣ ur ttwawalin ara
+could not reserve asset group	agraw n yiɣbula ur yettwaḥrez ara
+could not reserve bundle asset directory	akaram n yiɣbula n ukemmus ur yettwaḥrez ara
+could not stage shader/matte bundle assets	iɣbula n umsiɣ/matte n ukemmus ur ttwaheyyan ara
+cue has no shader path	cue ur tesɛi ara abrid n umsiɣ
+imported image collides with shader filename	tugna i d-yettwaktren tesɛa isem n ufaylu n umsiɣ
+imported image escapes shader folder: {1}	tugna i d-yettwaktren teffeɣ i ukaram n umsiɣ: {1}
+imported image path is not portable: {1}	abrid n tugna i d-yettwaktren ur yettawi ara ɣer yimacinen nniḍen: {1}
+invalid project-relative shader path	abrid n umsiɣ n usenfar d arameɣtu
+isolated projection preview (F9 closes)	taskant n uḍerreg iman-is (F9 ad tmedlel)
+live matte asset budget exceeded (including undo and held TAKEs)	talast n yiɣbula n matte tezri (ula d asefsex d TAKE yettwaṭṭfen)
+load image or shader	sali-d tugna neɣ amsiɣ
+matte asset count budget exceeded	talast n umḍan n yiɣbula n matte tezri
+matte file could not be prepared	afaylu n matte ur yettwaheyya ara
+matte file is missing	afaylu n matte ulac-it
+matte filename is not portable	isem n ufaylu n matte ur yettawi ara ɣer yimacinen nniḍen
+matte is not prepared for this source; reload before bundling	matte ur tettwaheyya ara i uɣbalu-a; sali-tt-id i tikkelt nniḍen uqbel akemmus
+matte must be PNG/JPEG or an ISF shader	matte ilaq ad tili d PNG/JPEG neɣ d amsiɣ ISF
+matte path cannot be resolved	abrid n matte ur yettwaf ara
+matte shader cannot use audioFFT yet	amsiɣ n matte ur yezmir ara ad yesseqdec audioFFT akka tura
+matte shader exceeds 32 MiB asset budget	amsiɣ n matte yezri talast n 32 MiB
+matte: {1}	matte n tafat: {1}
+no unused bundle asset directory	ulac akaram ilelli i yiɣbula n ukemmus
+prepared matte differs from disk; reload before bundling	matte i yettwaheyyan temgarad ɣef tin n uḍebsi; sali-tt-id uqbel akemmus
+private preview	taskant tusligt
+project shader is missing or outside project folder	amsiɣ n usenfar ulac-it neɣ yeffeɣ i ukaram n usenfar
+project shader's asset folder is outside project folder	akaram n yiɣbula n umsiɣ yeffeɣ i ukaram n usenfar
+project-relative shader must be resolved by opening its show	ldi askan n umsiɣ-a akken ad t-yaf Deckboy
+raster	agdil n tneqqiḍin
+session gate already owned	tawwurt n tɣimit teṭṭef yakan
+session gate is not a plain file	tawwurt n tɣimit mačči d afaylu aḥerfi
+session gate lock refused	tasekkurt n tewwurt n tɣimit tettwagi
+session gate not a regular file owned by this user	tawwurt n tɣimit mačči d afaylu amagnu n useqdac-a
+shader bundle decoded asset budget exceeded	talast n yiɣbula yettwasekkeslen n umsiɣ tezri
+shader changed while reading	amsiɣ ibeddel deg tɣuri
+shader filename is not portable	isem n ufaylu n umsiɣ ur yettawi ara ɣer yimacinen nniḍen
+shader is not a regular file	amsiɣ mačči d afaylu amagnu
+shader is unreadable or exceeds the source limit	amsiɣ ur yettwaɣri ara neɣ yezri talast n uɣbalu
+shader or matte asset path cannot be resolved	abrid n umsiɣ neɣ n matte ur yettwaf ara
+shader unavailable	amsiɣ ulac-it
+shader/matte bundle asset count budget exceeded	talast n umḍan n yiɣbula n umsiɣ/matte tezri
+shader/matte bundle byte budget exceeded or file unreadable	talast n tiddi n umsiɣ/matte tezri neɣ afaylu ur yettwaɣri ara
+shader: {1}	amsiɣ: {1}
+staged asset URI is not portable	URI n uɣbalu i yettwaheyyan ur yettawi ara ɣer yimacinen nniḍen
+staged asset failed destination binding	aɣbalu i yettwaheyyan ur yeqqin ara ɣer yiswi-s
+staged asset write failed	tira n uɣbalu i yettwaheyyan ur teddi ara
+staged shader changed while reading	amsiɣ i yettwaheyyan ibeddel deg tɣuri
+staged shader could not compile	amsiɣ i yettwaheyyan ur yettwasefti ara
+staged shader imports changed	tugniwin i d-yettwaktren n umsiɣ i yettwaheyyan beddlent
+staged shader source exceeds limit	aɣbalu n umsiɣ i yettwaheyyan yezri talast
+staged shader/import manifest differs	tabdart n umsiɣ d tugniwin i yettwaheyyan temgarad
+this shader cannot run: {1}	amsiɣ-a ur yezmir ara ad yeddu: {1}
+Other machines may	Imacinen nniḍen zemren
+RUN THE SHOW ONLY	AD SEDDUN ASKAN KAN
+RUN AND EDIT	AD SEDDUN, AD BEDDLEN
+Phones, panels and other machines can run the show, not change it	Tiliɣriwin, tifelwiyin d yimacinen nniḍen zemren ad seddun askan, maca ur t-ttbeddilen ara
+Phones, panels and other machines can run and change the show	Tiliɣriwin, tifelwiyin d yimacinen nniḍen zemren ad seddun askan u ad t-beddlen

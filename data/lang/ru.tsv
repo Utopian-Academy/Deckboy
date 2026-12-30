@@ -7246,3 +7246,8 @@ raster	разрешение рендеринга
 Detail raster	Разрешение по детализации
 Native raster	Нативное разрешение
 Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Разрешение по детализации следует настройке «Детали»; нативное разрешение сохраняет прежний растр GPU
+Other machines may	Другие устройства могут
+RUN THE SHOW ONLY	ТОЛЬКО ВЕСТИ ШОУ
+RUN AND EDIT	ВЕСТИ И РЕДАКТИРОВАТЬ
+Phones, panels and other machines can run the show, not change it	Телефоны, панели и другие устройства могут вести шоу, но не менять его
+Phones, panels and other machines can run and change the show	Телефоны, панели и другие устройства могут вести и менять шоу

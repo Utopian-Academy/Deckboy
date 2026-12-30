@@ -7238,3 +7238,8 @@ raster	renderöintitarkkuus
 Detail raster	Yksityiskohtien mukainen tarkkuus
 Native raster	Natiivitarkkuus
 Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Yksityiskohtien mukainen tarkkuus seuraa Yksityiskohdat-asetusta; natiivitarkkuus säilyttää aiemman GPU-rasterin
+Other machines may	Muut koneet saavat
+RUN THE SHOW ONLY	VAIN AJAA ESITYSTÄ
+RUN AND EDIT	AJAA JA MUOKATA
+Phones, panels and other machines can run the show, not change it	Puhelimet, paneelit ja muut koneet voivat ajaa esitystä mutta eivät muuttaa sitä
+Phones, panels and other machines can run and change the show	Puhelimet, paneelit ja muut koneet voivat ajaa ja muuttaa esitystä

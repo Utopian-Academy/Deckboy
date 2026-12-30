@@ -7238,3 +7238,8 @@ raster	栅格
 Detail raster	细节栅格
 Native raster	原生栅格
 Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	细节栅格遵循“细节”设置；原生栅格保留原有 GPU 栅格
+Other machines may	其他机器可以
+RUN THE SHOW ONLY	仅执行演出
+RUN AND EDIT	执行和编辑
+Phones, panels and other machines can run the show, not change it	手机、面板和其他机器可以执行演出，但不能修改
+Phones, panels and other machines can run and change the show	手机、面板和其他机器可以执行并修改演出

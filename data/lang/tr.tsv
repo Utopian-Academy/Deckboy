@@ -7231,3 +7231,8 @@ raster	görüntü işleme çözünürlüğü
 Detail raster	Ayrıntıya göre çözünürlük
 Native raster	Doğal çözünürlük
 Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Ayrıntıya göre çözünürlük Ayrıntı ayarını izler; doğal çözünürlük önceki GPU rasterini korur
+Other machines may	Diğer makinelerin yetkisi
+RUN THE SHOW ONLY	YALNIZCA GÖSTERİYİ YÜRÜT
+RUN AND EDIT	YÜRÜT VE DÜZENLE
+Phones, panels and other machines can run the show, not change it	Telefonlar, paneller ve diğer makineler gösteriyi yürütebilir, değiştiremez
+Phones, panels and other machines can run and change the show	Telefonlar, paneller ve diğer makineler gösteriyi yürütebilir ve değiştirebilir

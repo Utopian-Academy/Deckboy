@@ -7230,3 +7230,8 @@ raster	ανάλυση απεικόνισης
 Detail raster	Ανάλυση βάσει λεπτομέρειας
 Native raster	Εγγενής ανάλυση
 Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Η ανάλυση βάσει λεπτομέρειας ακολουθεί τη ρύθμιση «Λεπτομέρεια»· η εγγενής ανάλυση διατηρεί το προηγούμενο πλέγμα απεικόνισης της GPU
+Other machines may	Άλλες συσκευές μπορούν
+RUN THE SHOW ONLY	ΜΟΝΟ ΝΑ ΤΡΕΧΟΥΝ ΤΟ ΣΟΟΥ
+RUN AND EDIT	ΝΑ ΤΡΕΧΟΥΝ ΚΑΙ ΝΑ ΑΛΛΑΖΟΥΝ
+Phones, panels and other machines can run the show, not change it	Τηλέφωνα, πάνελ και άλλες συσκευές μπορούν να τρέχουν το σόου, όχι να το αλλάζουν
+Phones, panels and other machines can run and change the show	Τηλέφωνα, πάνελ και άλλες συσκευές μπορούν να τρέχουν και να αλλάζουν το σόου

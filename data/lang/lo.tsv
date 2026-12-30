@@ -7148,3 +7148,8 @@ raster	ຣາສເຕີ
 Detail raster	ຣາສເຕີລາຍລະອຽດ
 Native raster	ຣາສເຕີຕົ້ນສະບັບ
 Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	ຣາສເຕີລາຍລະອຽດເຮັດຕາມການຕັ້ງຄ່າລາຍລະອຽດ; ຣາສເຕີຕົ້ນສະບັບຮັກສາຣາສເຕີ GPU ແບບເກົ່າ
+Other machines may	ເຄື່ອງອື່ນສາມາດ
+RUN THE SHOW ONLY	ເດີນໂຊເທົ່ານັ້ນ
+RUN AND EDIT	ເດີນໂຊ ແລະ ແກ້ໄຂ
+Phones, panels and other machines can run the show, not change it	ໂທລະສັບ, ແຜງຄວບຄຸມ ແລະ ເຄື່ອງອື່ນສາມາດເດີນໂຊໄດ້ ແຕ່ປ່ຽນບໍ່ໄດ້
+Phones, panels and other machines can run and change the show	ໂທລະສັບ, ແຜງຄວບຄຸມ ແລະ ເຄື່ອງອື່ນສາມາດເດີນ ແລະ ປ່ຽນໂຊໄດ້

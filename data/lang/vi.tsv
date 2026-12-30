@@ -7221,3 +7221,8 @@ raster	lưới raster
 Detail raster	Raster theo chi tiết
 Native raster	Raster gốc
 Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Raster theo chi tiết tuân theo thiết lập Chi tiết; Raster gốc giữ nguyên raster GPU cũ
+Other machines may	Các máy khác được phép
+RUN THE SHOW ONLY	CHỈ CHẠY SHOW
+RUN AND EDIT	CHẠY VÀ CHỈNH SỬA
+Phones, panels and other machines can run the show, not change it	Điện thoại, bảng điều khiển và các máy khác có thể chạy show, không thể thay đổi
+Phones, panels and other machines can run and change the show	Điện thoại, bảng điều khiển và các máy khác có thể chạy và thay đổi show

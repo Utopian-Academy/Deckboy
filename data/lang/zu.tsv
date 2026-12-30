@@ -7227,3 +7227,8 @@ raster	irasta
 Detail raster	Irasta yemininingwane
 Native raster	Irasta yangempela
 Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Irasta yemininingwane ilandela isilungiselelo semininingwane; irasta yangempela igcina irasta ye-GPU yakudala
+Other machines may	Eminye imishini ingakwazi
+RUN THE SHOW ONLY	UKUQHUBA UMBUKISO KUPHELA
+RUN AND EDIT	UKUQHUBA NOKUHLELA
+Phones, panels and other machines can run the show, not change it	Amafoni, amaphaneli neminye imishini kungaqhuba umbukiso, kungawuguquli
+Phones, panels and other machines can run and change the show	Amafoni, amaphaneli neminye imishini kungaqhuba futhi kuguqule umbukiso

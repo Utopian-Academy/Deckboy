@@ -7246,3 +7246,8 @@ raster	роздільність рендерингу
 Detail raster	Роздільність за деталізацією
 Native raster	Нативна роздільність
 Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Роздільність за деталізацією відповідає налаштуванню «Деталі»; нативна роздільність зберігає попередній растр GPU
+Other machines may	Інші пристрої можуть
+RUN THE SHOW ONLY	ЛИШЕ ВЕСТИ ШОУ
+RUN AND EDIT	ВЕСТИ Й РЕДАГУВАТИ
+Phones, panels and other machines can run the show, not change it	Телефони, панелі та інші пристрої можуть вести шоу, але не змінювати його
+Phones, panels and other machines can run and change the show	Телефони, панелі та інші пристрої можуть вести й змінювати шоу

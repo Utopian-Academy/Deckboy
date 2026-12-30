@@ -2303,7 +2303,7 @@
       // Heights, computed before any rect so the scroll range below can see
       // all of them. Same shape and same comments as they had inline.
       // Three rows and two status lines, in the order they are drawn.
-      int remoteH = stackH({sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH,
+      int remoteH = stackH({sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH,
                             sLineH, sLineH, sLineH, sLineH});
       int oscH = stackH({sLineH, sRowH, sRowH, sRowH, sRowH});
       // NMC IN & OUT. Four rows and one line saying what the chosen
@@ -2533,6 +2533,11 @@
       drawUIValueControl(passBtn, project_.companionPassphrase.empty() ? std::string("off")
                                                                        : std::string("set"));
       settingsBtns_.push_back({passBtn, kSettingsActionCompanionPassphrase, "companion_passphrase"});
+
+      // A phone in the crew's hands may press GO; it need not rewrite the show.
+      SDL_Rect operatorBtn =
+        settingsRow(remoteX, remoteW, remoteY, sRowH, "Other machines may", sGap);
+      drawPill(operatorBtn, networkOperatorLock_.load(), "RUN THE SHOW ONLY", "RUN AND EDIT", kSettingsActionOperatorLock);
 
       SDL_Rect refusedBtn =
         settingsRow(remoteX, remoteW, remoteY, sRowH, "Last refused", sGap);

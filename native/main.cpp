@@ -9276,6 +9276,7 @@ class App {
   static constexpr int kSettingsActionSyncTakeoverMs = 889;
   static constexpr int kSettingsActionSyncBackupDrill = 890;
   static constexpr int kSettingsActionSyncBackupAtem = 891;
+  static constexpr int kSettingsActionOperatorLock = 60522;   // other machines run the show, or edit it too
   // Settings > Video Outputs > Phones (sub-tab 4 is kSettingsActionVideoSubTabBase + 4 = 646).
   static constexpr int kSettingsActionPhoneLeadOn = 60399;
   static constexpr int kSettingsActionPhonePlaysBase = 60400;      // 60400-60431, one per phone row

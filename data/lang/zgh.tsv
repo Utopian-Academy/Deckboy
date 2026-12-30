@@ -7048,3 +7048,133 @@ matte layout: FIT, FILL or STRETCH	ⴰⵙⵔⵔⵙ ⵏ ⵓⵎⴰⵜⵜ: FIT, FIL
 matte: select an incoming cue first	ⴰⵎⴰⵜⵜ: ⵙⵜⵉ cue ⵡⵉⵏ ⴷ ⵉⴷⴷⵏ ⴷⴰⵜ
 select an incoming cue first	ⵙⵜⵉ cue ⵡⵉⵏ ⴷ ⵉⴷⴷⵏ ⴷⴰⵜ
 unknown MATTE command	ⴰⵏⴹⴹⴰⵎ MATTE ⵓⵔ ⵉⵜⵜⵡⴰⵙⵙⵏ
+AMBER WINS - R RESET	ⴰⵡⵔⴰⵖ ⵢⵔⵏⴰ - R ⴰⵍⵙ
+Broad patterns at 0, fine and closely spaced at 100	ⵉⵎⵓⴷⵎⴰⵡⵏ ⵎⵇⵇⵓⵔⵏⵉⵏ ⵖ 0, ⵎⵥⵥⵉⵢⵏⵉⵏ ⵏⵎⴰⵍⴰⵏ ⵖ 100
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	ⴰⵙⵉⴳⵎ: ⵊⴱⴷ 4 ⵜⵉⵖⵎⴰⵔ | F2 ⴰⵎⵣⵡⴰⵔⵓ | C ⴼⴼⵖ | F5 ⵃⴹⵓ ⵜⴰⵅⵅⴰⵎⵜ
+Change the initial shape and phase of the field	ⵙⵏⴼⵍ ⵜⴰⵍⵖⴰ ⴷ ⵜⵙⴰⵎⵜ ⵜⴰⵎⵣⵡⴰⵔⵓⵜ ⵏ ⵓⴳⵔ
+Close every Deckboy instance (including legacy/default builds), then run:	ⵔⴳⵍ ⴽⵓⵍⵍⵓ Deckboy ⵢⵍⵍⴰⵏ (ⵓⵍⴰ ⴷ ⵉⵇⴷⵉⵎⵏ), ⵙⵙⵏⴽⵔ:
+Collapse/expand the optical laboratory's controls	ⵔⴳⵍ/ⵔⵥⵎ ⵉⵙⵏⵇⵇⴰⴷⵏ ⵏ ⵓⵙⴰⵔⴰⴳ ⵏ ⵜⴼⴰⵡⵜ
+Colour of the monochromatic light; violet to red	ⴰⴽⵍⵓ ⵏ ⵜⴼⴰⵡⵜ ⵙ ⵢⴰⵏ ⵓⴽⵍⵓ; ⵣⵖ ⵓⵎⵍⵍⵉ ⴰⵔ ⴰⵣⴳⴳⵯⴰⵖ
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	Cue {1}: matte ⵏ ⵜⴼⴰⵡⵜ ⵜⵔⴰ ⵜⵓⴼⴼⵖⴰ ⵓⵙⵔⵉⴷ ⵏ GPU; ⴰⵙⵙⴽⵔ ⴱⵍⴰ ⵓⵙⵔⵉⴷ ⵓⵔ ⵉⵍⵍⵉ
+DRAW - R RESET	ⴳⴷⴷⴰⵏ - R ⴰⵍⵙ
+Detail raster	ⴰⴳⴷⵉⵍ ⵙ ⵉⴼⴰⵜⵏ
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	ⴰⴳⴷⵉⵍ ⵙ ⵉⴼⴰⵜⵏ ⵉⴹⴼⵔ ⵜⵉⵙⵖⴰⵍ ⵏ ⵉⴼⴰⵜⵏ; ⴰⴳⴷⵉⵍ ⴰⵏⵚⵍⵉ ⵉⵃⴹⴰ ⴰⴳⴷⵉⵍ ⴰⵇⴷⵉⵎ ⵏ GPU
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 ⴰⵙⴰⵜⴰⵍ ⴰⵎⵣⵡⴰⵔⵓ | Esc ⵙⵔ ⴰⵔⴱⵉⴱ | ⵉⵎⵏⵏⴰⵏ: ⵓⴳⴰⵔ 12 ⵏ ⵜⵏⵇⵇⵉⴹⵉⵏ
+F5 save room | F6 reload room	F5 ⵃⴹⵓ ⵜⴰⵅⵅⴰⵎⵜ | F6 ⴰⵍⵙ ⵉ ⵜⴰⵅⵅⴰⵎⵜ
+FIELD	ⵉⴳⵔ
+Film thickness changes its interference colours	ⵜⵓⵣⵣⵔⵜ ⵏ ⵜⴰⵙⵉⴼⵜ ⴰⵔ ⵜⵙⵏⴼⴰⵍ ⵉⴽⵍⴰⵏ ⵏⵏⵙ
+Invalid / folded corner pin rejected	ⵜⴰⵖⵎⵔⵜ ⵜⴰⵔⵎⵖⵜⵓⵜ / ⵉⴹⴼⵙⵏ ⵜⵜⵡⴰⴳⵉ
+Invalid command line.	ⵉⵣⵉⵔⵉⴳ ⵏ ⵜⵏⴱⴰⴹⵜ ⵓⵔ ⵉⵚⵃⵉ.
+Invalid geometry or room file action rejected.	ⵜⴰⵍⵖⴰ ⵓⵔ ⵜⵚⵃⵉ ⵏⵖ ⵜⵉⴳⴰⵡⵜ ⴼ ⵓⴼⴰⵢⵍⵓ ⵏ ⵜⵅⵅⴰⵎⵜ ⵜⵜⵡⴰⴳⵉ.
+Invalid room file; no state changed.	ⴰⴼⴰⵢⵍⵓ ⵏ ⵜⵅⵅⴰⵎⵜ ⵓⵔ ⵉⵚⵃⵉ; ⵓⵔ ⵉⴱⴷⴷⵉⵍ ⵢⴰⵜ.
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	ⵜⴰⴽⴰⵔⴹⴰ: ⴽⵍⵉⴽ ⴰⵣⵍⵎⴰⴹ ⴰⴳⵜ-ⵉⴷⵉⵙ / Enter ⵇⵇⵏ / ⵊⴱⴷ ⵙ ⵓⴼⴰⵙⵉ ⵜⴰⵇⵛⵛⵓⵛⵜ / Backspace ⴽⴽⵙ
+Move the game projection window onto a separate display before fullscreen.	ⴰⵡⵉ ⴰⵙⴼⴰⵢⵍⵓ ⵏ ⵓⵙⵙⴽⵏ ⵏ ⵜⵓⵔⴰⵔⵜ ⴰⵔ ⵓⴳⴷⵉⵍ ⵢⴰⴹⵏ ⴷⴰⵜ ⵓⴳⴷⵉⵍ ⵉⵄⵎⵎⵔⵏ.
+Native raster	ⴰⴳⴷⵉⵍ ⴰⵏⵚⵍⵉ
+Not yet: {1}	ⵓⵔ ⵜⴰ: {1}
+Optical path difference changes the polarizer colours	ⴰⵎⵣⴰⵔⴰⵢ ⵏ ⵓⴱⵔⵉⴷ ⵏ ⵜⴼⴰⵡⵜ ⴰⵔ ⵉⵙⵏⴼⴰⵍ ⵉⴽⵍⴰⵏ ⵏ ⵓⵒⵓⵍⴰⵔⵉⵣⵓⵔ
+Overall light intensity before display encoding	ⵜⵉⴷⴷⵉ ⵏ ⵜⴼⴰⵡⵜ ⵙ ⵓⵎⴰⵜⴰ ⴷⴰⵜ ⵓⵙⵜⵜⵏⴳⵍ ⵏ ⵓⴳⴷⵉⵍ
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	Pixellandia ⵓⵔ ⵜⵓⴼⵉ ⴰⴷ ⵜⵙⵙⵏⵜⵉ ⵉⵔ ⵜⵍⵍⴰ ⵜⵖⵉⵎⵉⵜ ⵖ ⵓⴼⵓⵙ ⵏ Deckboy, ⵏⵖ ⵜⴰⴳⴳⵯⵓⵔⵜ ⵏⵏⵙ ⵓⵔ ⵜⵍⵍⵉ
+Play the repeating motion forwards, backwards or back and forth	ⵓⵔⴰⵔ ⴰⵎⵓⵙⵙⵓ ⵉⵜⵜⴰⵍⵙⵏ ⵙ ⴷⴰⵜ, ⵙ ⴹⴰⵔⴰⵜ ⵏⵖ ⵙ ⵙⵉⵏ
+Polarizer	ⴰⵒⵓⵍⴰⵔⵉⵣⵓⵔ
+Raster	ⴰⴳⴷⵉⵍ ⵏ ⵜⵏⵇⵇⵉⴹⵉⵏ
+Room saved / loaded	ⵜⴰⵅⵅⴰⵎⵜ ⵜⵜⵓⵃⴹⴰ / ⵜⵓⵍⵉ ⴷ
+Rotate the direction of the interference fringes	ⵙⵙⵓⵜⵍ ⵜⴰⵏⵉⵍⴰ ⵏ ⵉⵣⵉⵔⵉⴳⵏ ⵏ ⵓⵎⵢⴰⴼⴰⴹ
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	ⴰⵙⵎⵏⵢⵉⴼ ⵏ ⵜⵎⴰⵜⴰⵔⵉⵏ: 3 ⵏ ⵜⵎⴰⵜⴰⵔⵉⵏ ⵜⵉⵎⵣⵡⵓⵔⴰ / A,D,W ⴷ ⵉⵏⵛⵛⴰⴱⵏ / d-pad ⵏ pad ⵏⵖ stick + South
+Seconds for one full cycle of motion	ⵜⵉⵙⵉⵏⵉⵏ ⵉ ⵢⴰⵜ ⵜⵣⵣⵉ ⵉⵄⵎⵎⵔⵏ ⵏ ⵓⵎⵓⵙⵙⵓ
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	ⵙⵜⵉ PNG/JPEG ⴰⴷⵉⴳⴰⵏ ⵏⵖ ⴰⵎⵙⵉⵖ ISF; matte ⵜⵜⵓⵀⵢⵢⴰ ⴷⴰⵜ TAKE
+Separate preview unavailable	ⵜⴰⵙⴽⴰⵏⵜ ⵉⴱⴹⴰⵏ ⵓⵔ ⵜⵍⵍⵉ
+TEAL WINS - R RESET	ⴰⵣⴳⵣⴰⵡ ⵢⵔⵏⴰ - R ⴰⵍⵙ
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab ⵜⴰⴽⴰⵔⴹⴰ | C ⵙⴳⵎ | F9 ⵜⵓⴼⴼⵖⴰ | F10 ⴰⴳⴷⵉⵍ ⵉⵄⵎⵎⵔⵏ | P ⴰⵙⵓⵏⴼⵓ | R ⴰⵍⵙ
+Test only:	ⵉ ⵓⵔⵎ ⵖⴰⵙ:
+The Shifting Realms	ⵜⵉⴳⵍⴷⵉⵡⵉⵏ ⵉⵜⵜⴱⴷⴷⴰⵍⵏ
+Thin film	ⵜⴰⵙⵉⴼⵜ ⵜⴰⵙⴷⴰⴷⵜ
+Thin-film colours, two-beam fringes or polarizer colour patterns	ⵉⴽⵍⴰⵏ ⵏ ⵜⴰⵙⵉⴼⵜ ⵜⴰⵙⴷⴰⴷⵜ, ⵉⵣⵉⵔⵉⴳⵏ ⵏ ⵙⵉⵏ ⵉⵣⵏⵣⴰⵔⵏ ⵏⵖ ⵉⵎⵓⴷⵎⴰⵡⵏ ⵏ ⵓⴽⵍⵓ ⵏ ⵓⵒⵓⵍⴰⵔⵉⵣⵓⵔ
+Turn the analyser relative to the first polarizer	ⵙⵙⵓⵜⵍ ⴰⵎⵙⵍⵉⴹ ⵎⵏⴰⴳⴳⵔ ⴰⵒⵓⵍⴰⵔⵉⵣⵓⵔ ⴰⵎⵣⵡⴰⵔⵓ
+Two beams	ⵙⵉⵏ ⵉⵣⵏⵣⴰⵔⵏ
+Unable to initialize Pixellandia	ⵓⵔ ⵓⴼⵉⵏ ⴰⴷ ⵉⵙⵙⵏⵜⵉ Pixellandia
+Unable to load interface font	ⵓⵔ ⵓⴼⵉⵏ ⴰⴷ ⴷ ⵉⵙⵙⴰⵍⵉ ⵜⴰⵙⴼⵙⵉⵜ ⵏ ⵓⴳⵔⵓⴷⵎ
+Unable to load interface language	ⵓⵔ ⵓⴼⵉⵏ ⴰⴷ ⴷ ⵉⵙⵙⴰⵍⵉ ⵜⵓⵜⵍⴰⵢⵜ ⵏ ⵓⴳⵔⵓⴷⵎ
+Use --room FILE.pixroom to enable explicit map saving.	ⵙⵎⵔⵙ --room FILE.pixroom ⴰⴼⴰⴷ ⴰⴷ ⵜⵃⴹⵓⵜ ⵜⴰⴽⴰⵔⴹⴰ.
+Use the built-in animated luminance field	ⵙⵎⵔⵙ ⵉⴳⵔ ⵏ ⵜⴼⴰⵡⵜ ⵉⵜⵜⵎⵓⵙⵙⵓⵏ ⵉⵍⵍⴰⵏ ⵖ ⵓⵙⵏⴰⵙ
+animated built-in	ⵉⵜⵜⵎⵓⵙⵙⵓⵏ, ⵉⵍⵍⴰ ⵖ ⵓⵙⵏⴰⵙ
+asset belongs to another project or has a stale URI binding	ⴰⵖⴱⴰⵍⵓ ⵏ ⵓⵙⵏⴼⴰⵔ ⵢⴰⴹⵏ ⵏⵖ URI ⵏⵏⵙ ⵉⵇⴷⵎ
+asset changed while reading	ⴰⵖⴱⴰⵍⵓ ⵉⴱⴷⴷⵍ ⵖ ⵜⵖⵓⵔⵉ
+asset could not be read	ⴰⵖⴱⴰⵍⵓ ⵓⵔ ⵉⵜⵜⵢⴰⵖⵔⴰ
+asset destination collision	ⵙⵉⵏ ⵉⵖⴱⵓⵍⴰ ⵙ ⵢⴰⵏ ⵓⵡⵜⵜⴰⵙ
+asset folder unavailable	ⴰⴽⴰⵔⴰⵎ ⵏ ⵉⵖⴱⵓⵍⴰ ⵓⵔ ⵉⵍⵍⵉ
+asset is not a regular file	ⴰⵖⴱⴰⵍⵓ ⵓⵔ ⵉⴳⵉ ⴰⴼⴰⵢⵍⵓ ⴰⵎⴰⴳⵏⵓ
+asset path cannot be made absolute	ⴰⴱⵔⵉⴷ ⵏ ⵓⵖⴱⴰⵍⵓ ⵓⵔ ⵉⵥⴹⴰⵔ ⴰⴷ ⵉⴳ ⴰⵎⴰⴳⴷⴰⵣ
+bundle asset stage already used	ⴰⵙⵓⵔⵉⴼ ⵏ ⵉⵖⴱⵓⵍⴰ ⵏ ⵓⴽⵎⵎⵓⵙ ⵉⵜⵜⵓⵙⵎⵔⴰⵙ ⵢⴰⴷ
+bundle destination folder is unavailable	ⴰⴽⴰⵔⴰⵎ ⵏ ⵓⵡⵜⵜⴰⵙ ⵏ ⵓⴽⵎⵎⵓⵙ ⵓⵔ ⵉⵍⵍⵉ
+bundle destination has too many sibling entries	ⴰⴽⴰⵔⴰⵎ ⵏ ⵓⵡⵜⵜⴰⵙ ⵏ ⵓⴽⵎⵎⵓⵙ ⵉⵄⵎⵎⵔ ⴱⴰⵀⵔⴰ
+bundle destination is the live show	ⴰⵡⵜⵜⴰⵙ ⵏ ⵓⴽⵎⵎⵓⵙ ⵉⴳⴰ ⴰⵙⵙⴽⴰⵏ ⵓⵙⵔⵉⴷ
+bundle: {1}	ⴰⴽⵎⵎⵓⵙ: {1}
+cannot inspect bundle destination folder	ⵓⵔ ⵓⴼⵉⵏ ⴰⴷ ⵉⵥⵔ ⴰⴽⴰⵔⴰⵎ ⵏ ⵓⵡⵜⵜⴰⵙ ⵏ ⵓⴽⵎⵎⵓⵙ
+cannot locate per-user LocalAppData	ⵓⵔ ⵓⴼⵉⵏ LocalAppData ⵏ ⵓⵏⵙⵙⵎⵔⴰⵙ
+cannot open session gate	ⵓⵔ ⵓⴼⵉⵏ ⴰⴷ ⵉⵔⵥⵎ ⵜⴰⴳⴳⵯⵓⵔⵜ ⵏ ⵜⵖⵉⵎⵉⵜ
+cannot read shader	ⵓⵔ ⵓⴼⵉⵏ ⴰⴷ ⵉⵖⵔ ⴰⵎⵙⵉⵖ
+cannot read staged shader	ⵓⵔ ⵓⴼⵉⵏ ⴰⴷ ⵉⵖⵔ ⴰⵎⵙⵉⵖ ⵉⵜⵜⵓⵀⵢⵢⴰⵏ
+cannot resolve project folder	ⵓⵔ ⵓⴼⵉⵏ ⴰⴷ ⵢⴰⴼ ⴰⴽⴰⵔⴰⵎ ⵏ ⵓⵙⵏⴼⴰⵔ
+cannot resolve project-relative shader	ⵓⵔ ⵓⴼⵉⵏ ⴰⴷ ⵢⴰⴼ ⴰⵎⵙⵉⵖ ⵏ ⵓⵙⵏⴼⴰⵔ
+cannot resolve shader folder	ⵓⵔ ⵓⴼⵉⵏ ⴰⴷ ⵢⴰⴼ ⴰⴽⴰⵔⴰⵎ ⵏ ⵓⵎⵙⵉⵖ
+case-insensitive asset destination collision: {1}	ⵙⵉⵏ ⵉⵙⵎⴰⵡⵏ ⵎⵙⴱⴹⴰⵏ ⵖⴰⵙ ⵙ ⵓⵙⴽⴽⵉⵍ ⵎⵇⵇⵓⵔⵏ: {1}
+change matte file	ⵙⵏⴼⵍ ⴰⴼⴰⵢⵍⵓ ⵏ matte
+could not create asset folder	ⴰⴽⴰⵔⴰⵎ ⵏ ⵉⵖⴱⵓⵍⴰ ⵓⵔ ⵉⵜⵜⵓⵙⴽⵔ
+could not create staged asset	ⴰⵖⴱⴰⵍⵓ ⵉⵜⵜⵓⵀⵢⵢⴰⵏ ⵓⵔ ⵉⵜⵜⵓⵙⴽⵔ
+could not inspect shader assets	ⵉⵖⴱⵓⵍⴰ ⵏ ⵓⵎⵙⵉⵖ ⵓⵔ ⵜⵜⵓⵥⵔⴰⵏ
+could not reserve asset group	ⵜⴰⵔⴰⴱⴱⵓⵜ ⵏ ⵉⵖⴱⵓⵍⴰ ⵓⵔ ⵜⵜⵓⵃⴹⴰ
+could not reserve bundle asset directory	ⴰⴽⴰⵔⴰⵎ ⵏ ⵉⵖⴱⵓⵍⴰ ⵏ ⵓⴽⵎⵎⵓⵙ ⵓⵔ ⵉⵜⵜⵓⵃⴹⴰ
+could not stage shader/matte bundle assets	ⵉⵖⴱⵓⵍⴰ ⵏ ⵓⵎⵙⵉⵖ/matte ⵏ ⵓⴽⵎⵎⵓⵙ ⵓⵔ ⵜⵜⵓⵀⵢⵢⴰⵏ
+cue has no shader path	cue ⵓⵔ ⴷⴰⵔⵙ ⴰⴱⵔⵉⴷ ⵏ ⵓⵎⵙⵉⵖ
+imported image collides with shader filename	ⵜⴰⵡⵍⴰⴼⵜ ⴷ ⵉⵜⵜⵓⴽⵜⵔⵏ ⴷⴰⵔⵙ ⵉⵙⵎ ⵏ ⵓⴼⴰⵢⵍⵓ ⵏ ⵓⵎⵙⵉⵖ
+imported image escapes shader folder: {1}	ⵜⴰⵡⵍⴰⴼⵜ ⴷ ⵉⵜⵜⵓⴽⵜⵔⵏ ⵜⴼⴼⵖ ⵉ ⵓⴽⴰⵔⴰⵎ ⵏ ⵓⵎⵙⵉⵖ: {1}
+imported image path is not portable: {1}	ⴰⴱⵔⵉⴷ ⵏ ⵜⵡⵍⴰⴼⵜ ⴷ ⵉⵜⵜⵓⴽⵜⵔⵏ ⵓⵔ ⵉⵜⵜⴰⵡⵉ ⵙ ⵉⵎⴰⵙⵏ ⵢⴰⴹⵏ: {1}
+invalid project-relative shader path	ⴰⴱⵔⵉⴷ ⵏ ⵓⵎⵙⵉⵖ ⵏ ⵓⵙⵏⴼⴰⵔ ⵓⵔ ⵉⵚⵃⵉ
+isolated projection preview (F9 closes)	ⵜⴰⵙⴽⴰⵏⵜ ⵏ ⵓⵙⵙⴽⵏ ⵡⴰⵃⴷⵓⵜ (F9 ⴰⵔ ⵜⵔⴳⴳⵍ)
+live matte asset budget exceeded (including undo and held TAKEs)	ⵜⵓⵜⵜⵔⴰ ⵏ ⵉⵖⴱⵓⵍⴰ ⵏ matte ⵜⵣⵔⵉ (ⵓⵍⴰ ⴷ ⵜⵉⵙⵓⵔⵉⴼⵉⵏ ⵏ ⵓⵔⴰⵔ ⴷ TAKE ⵉⵜⵜⵓⴰⵎⵥⵏ)
+load image or shader	ⴰⵡⵉ ⴷ ⵜⴰⵡⵍⴰⴼⵜ ⵏⵖ ⴰⵎⵙⵉⵖ
+matte asset count budget exceeded	ⵜⵓⵜⵜⵔⴰ ⵏ ⵓⵟⵟⵓⵏ ⵏ ⵉⵖⴱⵓⵍⴰ ⵏ matte ⵜⵣⵔⵉ
+matte file could not be prepared	ⴰⴼⴰⵢⵍⵓ ⵏ matte ⵓⵔ ⵉⵜⵜⵓⵀⵢⵢⴰ
+matte file is missing	ⴰⴼⴰⵢⵍⵓ ⵏ matte ⵓⵔ ⵉⵍⵍⵉ
+matte filename is not portable	ⵉⵙⵎ ⵏ ⵓⴼⴰⵢⵍⵓ ⵏ matte ⵓⵔ ⵉⵜⵜⴰⵡⵉ ⵙ ⵉⵎⴰⵙⵏ ⵢⴰⴹⵏ
+matte is not prepared for this source; reload before bundling	matte ⵓⵔ ⵜⵜⵓⵀⵢⵢⴰ ⵉ ⵓⵖⴱⴰⵍⵓ ⴰⴷ; ⴰⵍⵙ ⴰⵙ ⴷⴰⵜ ⵓⴽⵎⵎⵓⵙ
+matte must be PNG/JPEG or an ISF shader	matte ⵉⵅⵚⵚⴰ ⴰⴷ ⵜⴳ PNG/JPEG ⵏⵖ ⴰⵎⵙⵉⵖ ISF
+matte path cannot be resolved	ⴰⴱⵔⵉⴷ ⵏ matte ⵓⵔ ⵉⵜⵜⵢⴰⴼⴰ
+matte shader cannot use audioFFT yet	ⴰⵎⵙⵉⵖ ⵏ matte ⵓⵔ ⵜⴰ ⵉⵥⴹⴰⵔ ⴰⴷ ⵉⵙⵎⵔⵙ audioFFT
+matte shader exceeds 32 MiB asset budget	ⴰⵎⵙⵉⵖ ⵏ matte ⵉⵣⵔⵉ ⵜⵓⵜⵜⵔⴰ ⵏ 32 MiB
+matte: {1}	matte ⵏ ⵜⴼⴰⵡⵜ: {1}
+no unused bundle asset directory	ⵓⵔ ⵉⵍⵍⵉ ⵓⴽⴰⵔⴰⵎ ⵉⵍⴰⵍⵏ ⵉ ⵉⵖⴱⵓⵍⴰ ⵏ ⵓⴽⵎⵎⵓⵙ
+prepared matte differs from disk; reload before bundling	matte ⵉⵜⵜⵓⵀⵢⵢⴰⵏ ⵜⵎⵣⴰⵔⴰⵢ ⴷ ⵜⵉⵏ ⵏ ⵓⴹⴱⵙⵉ; ⴰⵍⵙ ⴰⵙ ⴷⴰⵜ ⵓⴽⵎⵎⵓⵙ
+private preview	ⵜⴰⵙⴽⴰⵏⵜ ⵜⵓⵙⵍⵉⴽⵜ
+project shader is missing or outside project folder	ⴰⵎⵙⵉⵖ ⵏ ⵓⵙⵏⴼⴰⵔ ⵓⵔ ⵉⵍⵍⵉ ⵏⵖ ⵉⴼⴼⵖ ⵉ ⵓⴽⴰⵔⴰⵎ ⵏ ⵓⵙⵏⴼⴰⵔ
+project shader's asset folder is outside project folder	ⴰⴽⴰⵔⴰⵎ ⵏ ⵉⵖⴱⵓⵍⴰ ⵏ ⵓⵎⵙⵉⵖ ⵉⴼⴼⵖ ⵉ ⵓⴽⴰⵔⴰⵎ ⵏ ⵓⵙⵏⴼⴰⵔ
+project-relative shader must be resolved by opening its show	ⵔⵥⵎ ⴰⵙⵙⴽⴰⵏ ⵏ ⵓⵎⵙⵉⵖ ⴰⴷ ⴰⴼⴰⴷ ⴰⴷ ⵜ ⵢⴰⴼ Deckboy
+raster	ⴰⴳⴷⵉⵍ ⵏ ⵜⵏⵇⵇⵉⴹⵉⵏ
+session gate already owned	ⵜⴰⴳⴳⵯⵓⵔⵜ ⵏ ⵜⵖⵉⵎⵉⵜ ⵜⵜⵓⴰⵎⵥ ⵢⴰⴷ
+session gate is not a plain file	ⵜⴰⴳⴳⵯⵓⵔⵜ ⵏ ⵜⵖⵉⵎⵉⵜ ⵓⵔ ⵜⴳⵉ ⴰⴼⴰⵢⵍⵓ ⴰⵎⴰⴳⵏⵓ
+session gate lock refused	ⴰⵙⵇⵇⵏ ⵏ ⵜⴳⴳⵯⵓⵔⵜ ⵏ ⵜⵖⵉⵎⵉⵜ ⵉⵜⵜⵡⴰⴳⵉ
+session gate not a regular file owned by this user	ⵜⴰⴳⴳⵯⵓⵔⵜ ⵏ ⵜⵖⵉⵎⵉⵜ ⵓⵔ ⵜⴳⵉ ⴰⴼⴰⵢⵍⵓ ⴰⵎⴰⴳⵏⵓ ⵏ ⵓⵏⵙⵙⵎⵔⴰⵙ ⴰⴷ
+shader bundle decoded asset budget exceeded	ⵜⵓⵜⵜⵔⴰ ⵏ ⵉⵖⴱⵓⵍⴰ ⵉⵜⵜⵓⵢⴰⵖⵔⴰⵏ ⵏ ⵓⵎⵙⵉⵖ ⵜⵣⵔⵉ
+shader changed while reading	ⴰⵎⵙⵉⵖ ⵉⴱⴷⴷⵍ ⵖ ⵜⵖⵓⵔⵉ
+shader filename is not portable	ⵉⵙⵎ ⵏ ⵓⴼⴰⵢⵍⵓ ⵏ ⵓⵎⵙⵉⵖ ⵓⵔ ⵉⵜⵜⴰⵡⵉ ⵙ ⵉⵎⴰⵙⵏ ⵢⴰⴹⵏ
+shader is not a regular file	ⴰⵎⵙⵉⵖ ⵓⵔ ⵉⴳⵉ ⴰⴼⴰⵢⵍⵓ ⴰⵎⴰⴳⵏⵓ
+shader is unreadable or exceeds the source limit	ⴰⵎⵙⵉⵖ ⵓⵔ ⵉⵜⵜⵢⴰⵖⵔⴰ ⵏⵖ ⵉⵣⵔⵉ ⵜⵓⵜⵜⵔⴰ ⵏ ⵓⵖⴱⴰⵍⵓ
+shader or matte asset path cannot be resolved	ⴰⴱⵔⵉⴷ ⵏ ⵓⵎⵙⵉⵖ ⵏⵖ ⵏ matte ⵓⵔ ⵉⵜⵜⵢⴰⴼⴰ
+shader unavailable	ⴰⵎⵙⵉⵖ ⵓⵔ ⵉⵍⵍⵉ
+shader/matte bundle asset count budget exceeded	ⵜⵓⵜⵜⵔⴰ ⵏ ⵓⵟⵟⵓⵏ ⵏ ⵉⵖⴱⵓⵍⴰ ⵏ ⵓⵎⵙⵉⵖ/matte ⵜⵣⵔⵉ
+shader/matte bundle byte budget exceeded or file unreadable	ⵜⵓⵜⵜⵔⴰ ⵏ ⵜⵉⴷⴷⵉ ⵏ ⵓⵎⵙⵉⵖ/matte ⵜⵣⵔⵉ ⵏⵖ ⴰⴼⴰⵢⵍⵓ ⵓⵔ ⵉⵜⵜⵢⴰⵖⵔⴰ
+shader: {1}	ⴰⵎⵙⵉⵖ: {1}
+staged asset URI is not portable	URI ⵏ ⵓⵖⴱⴰⵍⵓ ⵉⵜⵜⵓⵀⵢⵢⴰⵏ ⵓⵔ ⵉⵜⵜⴰⵡⵉ ⵙ ⵉⵎⴰⵙⵏ ⵢⴰⴹⵏ
+staged asset failed destination binding	ⴰⵖⴱⴰⵍⵓ ⵉⵜⵜⵓⵀⵢⵢⴰⵏ ⵓⵔ ⵉⵜⵜⵓⵇⵇⵏ ⴷ ⵓⵡⵜⵜⴰⵙ ⵏⵏⵙ
+staged asset write failed	ⵜⵉⵔⵔⴰ ⵏ ⵓⵖⴱⴰⵍⵓ ⵉⵜⵜⵓⵀⵢⵢⴰⵏ ⵓⵔ ⴷⴷⵉⵏⵜ
+staged shader changed while reading	ⴰⵎⵙⵉⵖ ⵉⵜⵜⵓⵀⵢⵢⴰⵏ ⵉⴱⴷⴷⵍ ⵖ ⵜⵖⵓⵔⵉ
+staged shader could not compile	ⴰⵎⵙⵉⵖ ⵉⵜⵜⵓⵀⵢⵢⴰⵏ ⵓⵔ ⵉⵜⵜⵓⵙⵎⵓⵜⵜⵉ
+staged shader imports changed	ⵜⵉⵡⵍⴰⴼⵉⵏ ⴷ ⵉⵜⵜⵓⴽⵜⵔⵏ ⵏ ⵓⵎⵙⵉⵖ ⵉⵜⵜⵓⵀⵢⵢⴰⵏ ⴱⴷⴷⵍⵏⵜ
+staged shader source exceeds limit	ⴰⵖⴱⴰⵍⵓ ⵏ ⵓⵎⵙⵉⵖ ⵉⵜⵜⵓⵀⵢⵢⴰⵏ ⵉⵣⵔⵉ ⵜⵓⵜⵜⵔⴰ
+staged shader/import manifest differs	ⵜⴰⴱⴷⴰⵔⵜ ⵏ ⵓⵎⵙⵉⵖ ⴷ ⵜⵡⵍⴰⴼⵉⵏ ⵉⵜⵜⵓⵀⵢⵢⴰⵏ ⵜⵎⵣⴰⵔⴰⵢ
+this shader cannot run: {1}	ⴰⵎⵙⵉⵖ ⴰⴷ ⵓⵔ ⵉⵥⴹⴰⵔ ⴰⴷ ⵉⴷⴷⵓ: {1}
+Other machines may	ⵜⵉⵎⴰⵛⵉⵏⵉⵏ ⵢⴰⴹⵏ ⵥⴹⴰⵔⵏⵜ
+RUN THE SHOW ONLY	ⴰⴷ ⵙⵙⵉⴷⴷⵓⵏⵜ ⴰⵙⵙⴽⴰⵏ ⵖⴰⵙ
+RUN AND EDIT	ⴰⴷ ⵙⵙⵉⴷⴷⵓⵏⵜ ⴷ ⴰⴷ ⵙⵏⴼⵍⵏⵜ
+Phones, panels and other machines can run the show, not change it	ⵜⵉⵍⵉⴼⵓⵏⵏ, ⵜⵉⴼⵍⵡⵉⵢⵉⵏ ⴷ ⵜⵎⴰⵛⵉⵏⵉⵏ ⵢⴰⴹⵏ ⵥⴹⴰⵔⵏⵜ ⴰⴷ ⵙⵙⵉⴷⴷⵓⵏⵜ ⴰⵙⵙⴽⴰⵏ, ⵓⵔ ⴰⵔ ⵜ ⵙⵏⴼⴰⵍⵏⵜ
+Phones, panels and other machines can run and change the show	ⵜⵉⵍⵉⴼⵓⵏⵏ, ⵜⵉⴼⵍⵡⵉⵢⵉⵏ ⴷ ⵜⵎⴰⵛⵉⵏⵉⵏ ⵢⴰⴹⵏ ⵥⴹⴰⵔⵏⵜ ⴰⴷ ⵙⵙⵉⴷⴷⵓⵏⵜ ⴰⵙⵙⴽⴰⵏ ⴷ ⴰⴷ ⵜ ⵙⵏⴼⵍⵏⵜ

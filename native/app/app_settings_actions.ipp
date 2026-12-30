@@ -71,6 +71,12 @@
     } else if (action == kSettingsActionSyncBackupDrill) {
       if (backupLive_) backupRearm();
       else backupTakeOver("drill", true);
+    } else if (action == kSettingsActionOperatorLock) {
+      const bool lock = !networkOperatorLock_.load();
+      networkOperatorLock_.store(lock);   // until Deckboy closes, like SHOWLOCK: never saved in the show
+      showLog("CONTROL", lock ? "network operator lock ON" : "network operator lock OFF");
+      triggerToast(lock ? "Phones, panels and other machines can run the show, not change it"
+                        : "Phones, panels and other machines can run and change the show");
     } else if (action == kSettingsActionSyncLeadToggle) {
       if (project_.syncLead) endSyncLead("the leading desk stopped leading");
       project_.syncLead = !project_.syncLead;
@@ -510,7 +516,8 @@
                                triggerToast(cleaned.empty() ? "companion passphrase: off"
                                                             : "companion passphrase: set");
                              });
-      } else if (sb.action >= kSettingsActionSyncLeadToggle && sb.action <= kSettingsActionSyncBackupAtem) {
+      } else if ((sb.action >= kSettingsActionSyncLeadToggle && sb.action <= kSettingsActionSyncBackupAtem) ||
+                 sb.action == kSettingsActionOperatorLock) {
         handleSyncSettingsAction(sb.action);
       } else if (sb.action == kSettingsActionPhoneLeadOn ||
                  (sb.action >= kSettingsActionPhonePlaysBase && sb.action < kSettingsActionPhonePlaysBase + kMaxPhoneRows) ||

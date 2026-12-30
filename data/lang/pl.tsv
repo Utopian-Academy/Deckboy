@@ -7208,3 +7208,8 @@ raster	rozdzielczość renderowania
 Detail raster	Rozdzielczość według szczegółów
 Native raster	Rozdzielczość natywna
 Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Rozdzielczość według szczegółów jest zgodna z ustawieniem „Szczegóły”; rozdzielczość natywna zachowuje dotychczasowy raster GPU
+Other machines may	Inne maszyny mogą
+RUN THE SHOW ONLY	TYLKO PROWADZIĆ SHOW
+RUN AND EDIT	PROWADZIĆ I EDYTOWAĆ
+Phones, panels and other machines can run the show, not change it	Telefony, panele i inne maszyny mogą prowadzić show, ale nie mogą go zmieniać
+Phones, panels and other machines can run and change the show	Telefony, panele i inne maszyny mogą prowadzić i zmieniać show

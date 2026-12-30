@@ -7238,3 +7238,8 @@ raster	點陣
 Detail raster	細節點陣
 Native raster	原生點陣
 Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	細節點陣依循「細節」設定；原生點陣保留原有 GPU 點陣
+Other machines may	其他機器可以
+RUN THE SHOW ONLY	僅執行演出
+RUN AND EDIT	執行和編輯
+Phones, panels and other machines can run the show, not change it	手機、面板和其他機器可以執行演出，但不能修改
+Phones, panels and other machines can run and change the show	手機、面板和其他機器可以執行並修改演出

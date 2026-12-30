@@ -7195,3 +7195,8 @@ raster	resolución de renderizado
 Detail raster	Resolución según detalle
 Native raster	Resolución nativa
 Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	La resolución según detalle sigue el ajuste Detalle; la resolución nativa conserva la cuadrícula de renderizado anterior de la GPU
+Other machines may	Otras máquinas pueden
+RUN THE SHOW ONLY	SOLO LLEVAR EL SHOW
+RUN AND EDIT	LLEVAR Y EDITAR
+Phones, panels and other machines can run the show, not change it	Teléfonos, paneles y otras máquinas pueden llevar el show, pero no cambiarlo
+Phones, panels and other machines can run and change the show	Teléfonos, paneles y otras máquinas pueden llevar y cambiar el show

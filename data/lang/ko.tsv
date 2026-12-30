@@ -7243,3 +7243,8 @@ raster	래스터
 Detail raster	세부 설정에 따른 래스터
 Native raster	네이티브 래스터
 Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	세부 설정에 따른 래스터는 세부 설정을 따르며, 네이티브 래스터는 기존 GPU 래스터를 유지합니다
+Other machines may	다른 기계의 권한
+RUN THE SHOW ONLY	쇼 진행만
+RUN AND EDIT	진행 및 편집
+Phones, panels and other machines can run the show, not change it	휴대폰, 패널 등 다른 기계는 쇼를 진행할 수 있지만 변경할 수는 없습니다
+Phones, panels and other machines can run and change the show	휴대폰, 패널 등 다른 기계가 쇼를 진행하고 변경할 수 있습니다

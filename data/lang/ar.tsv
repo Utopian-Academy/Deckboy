@@ -7254,3 +7254,8 @@ raster	أبعاد الصورة
 Detail raster	أبعاد حسب التفاصيل
 Native raster	الأبعاد الأصلية
 Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	تتبع الأبعاد حسب التفاصيل إعداد التفاصيل؛ أما الأبعاد الأصلية فتحافظ على أبعاد التصيير السابقة لوحدة معالجة الرسوميات
+Other machines may	يُسمح للأجهزة الأخرى بـ
+RUN THE SHOW ONLY	تشغيل العرض فقط
+RUN AND EDIT	التشغيل والتعديل
+Phones, panels and other machines can run the show, not change it	يمكن للهواتف ولوحات التحكم والأجهزة الأخرى تشغيل العرض دون تغييره
+Phones, panels and other machines can run and change the show	يمكن للهواتف ولوحات التحكم والأجهزة الأخرى تشغيل العرض وتغييره

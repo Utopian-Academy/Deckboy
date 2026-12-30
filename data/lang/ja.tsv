@@ -7245,3 +7245,8 @@ raster	ラスター
 Detail raster	細部に合わせるラスター
 Native raster	ネイティブラスター
 Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	細部に合わせるラスターは「細部」の設定に従い、ネイティブラスターは従来の GPU ラスターを維持します
+Other machines may	他のマシンの権限
+RUN THE SHOW ONLY	ショーの進行のみ
+RUN AND EDIT	進行と編集
+Phones, panels and other machines can run the show, not change it	スマートフォン、パネル、他のマシンはショーを進行できますが、変更はできません
+Phones, panels and other machines can run and change the show	スマートフォン、パネル、他のマシンがショーの進行と変更をできます
