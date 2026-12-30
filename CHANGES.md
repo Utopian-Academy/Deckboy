@@ -127,6 +127,11 @@
 - Fixed: Pocket’s Android build now includes the optional NDI integration by default. The operator still supplies the NDI runtime; the APK does not bundle it. Developers can build without NDI using `-DPOCKET_ENABLE_NDI=OFF`.
 - Fixed: Pocket validates the exact NDI library it was given before replacing the installed copy. A bad replacement no longer removes the working runtime or silently loads a different library on the system.
 
+- New shader: **Scan Relief**, an original GPU-only projected procedural heightfield of overlapping illuminated raster traces. Depth, scan density, width, signed speed and palette are adjustable. This standalone generator does not accept a picture or live camera input.
+
+- New shader: **Beam Lab**, an original GPU-only virtual raster generator with independent signed horizontal/vertical deflection, twist, scan density, glow, two colours and reversible oscillator slip. Set speed to zero for a locked picture. It is a procedural generator, not an analogue decoder or live-image effect.
+
+
 ### Tracker
 - New: **RENDER shows how far it is**, in percent on its button and in the `MUSIC` answer. A long song at full size takes minutes, and the button only lit up.
 - New: **the music tracker's clip editor.** Pressing an instrument's **REGION** opens its whole file: a waveform with a strip of pictures, where its start, hit, end and loop are dragged and heard, and the tile's framing is dragged on the picture (with keys, to move as it plays). **FIND** finds every note or hit in a long take, each cut from just before its hit to before the next, and **MAKE** turns them into instruments, tuned. **LEVEL** and **LEVEL ALL** bring instruments to one loudness, to the ear. Remote: `MUSIC CLIP`. See MANUAL §11a, The clip editor.

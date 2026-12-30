@@ -846,6 +846,50 @@ int main(int argc, char** argv) {
     check(live.engine().playing() && live.startedByDeck(), "the deck's song starts once the engine has one");
     live.service(2000);
     check(!live.engine().playing(), "...and stops when the deck stops listening");
+
+    // Silent playback, a real pull, then silent again at the same wall
+    // time. The engine has already rendered the audio interval: the old
+    // silent anchor must not render that interval a second time.
+    auto& le = live.engine();
+    le.play(Engine::Mode::Pattern);
+    std::vector<float> block(4800 * 2);
+    const auto at = [&](double before, double delta, const char* label) {
+      check(std::abs((le.now() - before) - delta) < 1e-9, label,
+            std::to_string(le.now() - before));
+    };
+    double before = le.now();
+    live.advanceSilently(3000);
+    at(before, 0, "new silent clock anchors");
+    live.advanceSilently(3100);
+    at(before, 0.1, "silent clock advances 100ms exactly");
+    before = le.now();
+    live.pullForDesk(block.data(), 4800, 0.0, 3200);
+    at(before, 0.1, "desk audio advances 100ms exactly");
+    before = le.now();
+    live.advanceSilently(3200);
+    at(before, 0, "desk audio to silent handoff does not double advance");
+    live.advanceSilently(3220);
+    at(before, 0.02, "after desk handoff, silent interval is exactly 20ms");
+    before = le.now();
+    live.pullForDeck(block.data(), 4800, 0.0, 3300);
+    at(before, 0.1, "deck audio advances 100ms exactly");
+    before = le.now();
+    live.advanceSilently(3300, Live::Sink::Deck);
+    at(before, 0, "deck audio to silent handoff does not double advance");
+    live.advanceSilently(3317, Live::Sink::Deck);
+    at(before, 0.017, "after deck handoff, silent interval is exactly 17ms");
+    before = le.now();
+    live.advanceSilently(3317);
+    at(before, 0, "two silent listeners at one tick do not double pull");
+    live.pullForDesk(block.data(), 0, 0.0, 3317);
+    live.advanceSilently(3327);
+    at(before, 0.01, "zero-frame audio pull does not reset silent clock");
+    before = le.now();
+    live.advanceSilently(4000);
+    at(before, 0, "old idle reset remains bounded");
+    live.advanceSilently(4010);
+    at(before, 0.01, "silent clock advances after idle reset");
+    le.stop();
   }
 
   // ------------------------------------------------- the demo song that ships

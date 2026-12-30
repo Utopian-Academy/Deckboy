@@ -7058,3 +7058,5 @@ Could not keep the library.	Библиотеката не можа да се з�
 That is not NDI's library ({1}).	Това не е библиотеката на NDI ({1}).
 NDI could not make the sender	NDI не можа да създаде предавателя
 NDI ON PROGRAM	NDI В ЕФИР
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Виртуален растер с независимо хоризонтално и вертикално отклонение, усукване, сканиране, сияние и два цвята. Задайте скорост нула, за да задържите полето.
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Осветени растерни линии, проектирани върху процедурно генериран релеф. Настройте дълбочината, плътността на сканиране, ширината на линиите, движението и палитрата.

@@ -7057,3 +7057,5 @@ Could not keep the library.	無法保存該函式庫。
 That is not NDI's library ({1}).	這不是 NDI 的函式庫（{1}）。
 NDI could not make the sender	NDI 無法建立傳送端
 NDI ON PROGRAM	NDI 正在播出
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	具有獨立水平和垂直偏轉、扭曲、掃描、發光及兩種顏色的虛擬光柵。將速度設為零即可固定場。
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	將發光的光柵線投影到程序生成的高度場上。調整深度、掃描密度、線條寬度、運動和調色盤。

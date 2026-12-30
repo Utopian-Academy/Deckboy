@@ -6783,3 +6783,5 @@ Could not keep the library.	Nepavyko išsaugoti bibliotekos.
 That is not NDI's library ({1}).	Tai ne NDI biblioteka ({1}).
 NDI could not make the sender	NDI nepavyko sukurti siųstuvo
 NDI ON PROGRAM	NDI EFYRE
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Virtualus rastras su nepriklausoma horizontalia ir vertikalia spindulio nuokrypa, sukimu, skenavimu, švytėjimu ir dviem spalvomis. Nustatykite greitį į nulį, kad laukas sustingtų.
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Šviečiančios rastro linijos projektuojamos virš procedūriškai sukurto aukščių lauko. Reguliuokite gylį, skenavimo tankį, linijos plotį, judėjimą ir paletę.
