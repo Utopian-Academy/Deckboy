@@ -16,6 +16,7 @@
 #include <string>
 #include <utility>
 #include <vector>
+#include "shared_slot.hpp"
 
 namespace deckboy::core::shotbake {
 
@@ -207,7 +208,7 @@ class Cache {
     std::optional<Key> desired;
     std::shared_ptr<const Clip> clip;
   };
-  std::atomic<std::shared_ptr<const State>> state_{};
+  SharedSlot<const State> state_;
   std::shared_ptr<const Clip> currentClip() const noexcept {
     const auto snapshot = state_.load(std::memory_order_acquire);
     return snapshot ? snapshot->clip : std::shared_ptr<const Clip>{};
@@ -315,7 +316,7 @@ public:
 
   // The caller must supply the current validated identity (and exact frame
   // index when reading Clip::frame). No control lock, disk/encode/upload on
-  // this path. std::atomic<shared_ptr> is not asserted lock-free.
+  // this path. The slot holds its lock for a pointer copy.
   Read read(const Key& expected, Use use, Purpose purpose) const {
     if (use == Use::AlwaysLive || !payloadBytes(expected) ||
         (use != Use::PreferFresh && use != Use::HoldStalePreview) ||

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 #include "musical_worker.hpp"
+#include "../core/shared_slot.hpp"
 #include <bit>
 #include <memory>
 #include <string>
@@ -107,7 +108,7 @@ struct MultiRouteDefinitions {
 };
 class MultiRouteHub {
   const std::shared_ptr<const MultiRouteDefinitions> empty_=std::make_shared<const MultiRouteDefinitions>();
-  std::atomic<std::shared_ptr<const MultiRouteDefinitions>> defs_{};
+  SharedSlot<const MultiRouteDefinitions> defs_;
   std::array<std::atomic<std::uint64_t>,maxMultiRoutes> values_{};
   std::uint64_t lastTick_=0;
   std::uint32_t generation_=1; // owner thread only, never wraps
