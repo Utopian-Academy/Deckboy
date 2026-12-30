@@ -131,6 +131,9 @@ class MediaEngine {
   // An HDR output is open: an HDR clip decoded on the CPU carries its
   // linear-light copy (DecodedFrame::hdrLinear) for it. Told every tick.
   void setHdrLinearWanted(bool on);
+  // The fastest rate any output shows this at; 0 when it is not known. Told
+  // every tick, before update().
+  void setShownRate(double hz) { shownRateHz_ = hz; }
   bool effectsOnGpu() const { return effectsOnGpu_; }
   // Generated sources that can be made on the card (patternMadeOnGpu) are,
   // when every live output can draw them (the app asks each tick, as for the
@@ -2058,6 +2061,7 @@ private:
   double pausedPosition_ = 0.0;             // position at last pause (for resume)
   double playbackStartPosition_ = 0.0;      // position when play() was called
   double nextStartOffset_ = 0.0;            // setNextStartOffset, consumed by loadCue
+  bool halfRateIsAllAnyoneSees() const;
   double lastCloseMs_ = 0.0;                // lastCloseMs()
   double duration_ = 0.0;                   // effective duration (outPoint - inPoint)
   double cueInPointSeconds_ = 0.0;          // trim start (from Cue::inPointSeconds)
@@ -2442,8 +2446,11 @@ private:
   void serviceLoopSeam();
   double rawPlayingPosition() const;
 
-  // A 60 fps HDR clip shown at half its rate because it was behind (update()).
+  // A 60 fps HDR clip shown at half its rate, because it was behind or because
+  // no output shows more (update()).
   std::atomic<bool> hdrHalfRate_ {false};
+  bool hdrFellBehind_ = false;            // the first of those, kept until the next take
+  double shownRateHz_ = 0.0;              // setShownRate
   std::atomic<bool> hdrOnPipe_ {false};   // the clip is converted on the ffmpeg pipe
   double hdrBehindFor_ = 0.0;
   std::chrono::steady_clock::time_point hdrBehindAt_ {};

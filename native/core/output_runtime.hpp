@@ -785,6 +785,10 @@ struct OutputRuntime {
   // screen at 30), for a second or two that no player can fill. The frames of
   // that gap are counted here (STATUS switch_missed=) and not as missed ones.
   Uint64 screenSwitchNs = 0;
+  SDL_DisplayID modeSeenOn = 0;               // the screen, and its size and rate, at the last frame
+  std::array<float, 3> modeSeen {};           // (App::noteOutputScreenMode)
+  Uint64 gapLinesForTakeNs = 0;   // the small gaps after a take that the log names: whose take, and how many more
+  int gapLinesLeft = 0;
   std::uint64_t presentsInSwitch = 0;
   Uint64 loopEventsSeen = 0;      // the loop's clocks at its last present (App::loopEventsNs_)
   Uint64 loopUpdateSeen = 0;

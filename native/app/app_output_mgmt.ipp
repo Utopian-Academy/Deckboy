@@ -2904,6 +2904,76 @@
     return true;
   }
 
+  // The mode of its own a full-screen output asks its screen for (VIDEO HZ),
+  // and why not when it asks for none.
+  struct ScreenModeChoice {
+    SDL_DisplayMode mode {};
+    bool found = false;           // the screen has the rate, or a whole multiple of it
+    bool sizeAvailable = false;   // it has the output's size, at some rate
+    bool ownWillDo = false;       // the mode it is in already runs at that rate
+    bool switches() const { return found && !ownWillDo; }
+  };
+  ScreenModeChoice screenModeForOutput(int outputIndex, SDL_DisplayID screen) const {
+    ScreenModeChoice choice;
+    if (project_.outputRefreshRateHz <= 0.0) return choice;
+    choice.found = selectDisplayModeForOutput(outputIndex, choice.mode, &choice.sizeAvailable);
+    // THE SCREEN'S OWN MODE WILL DO when it already runs at the rate the
+    // switch would give it (30 Hz asked for, 60 the nearest this size has, on a
+    // screen at 60): the rate is all that was asked for, and a switch would
+    // darken the screen, and shrink a 4K one to the output's size, for nothing.
+    const SDL_DisplayMode* own = screen != 0 ? SDL_GetDesktopDisplayMode(screen) : nullptr;
+    choice.ownWillDo = choice.found && own && own->refresh_rate > 1.0f &&
+                       std::abs(own->refresh_rate - choice.mode.refresh_rate) < 0.005f;
+    return choice;
+  }
+
+  // Whether an output fills the screen it is for, exactly, right now.
+  bool outputCoversItsScreen(int outputIndex) {
+    OutputRuntime* runtime = runtimeForOutput(outputIndex);
+    if (!runtime || !runtime->outputWindow || !outputHasScreen(outputIndex)) return false;
+    const SDL_WindowFlags flags = SDL_GetWindowFlags(runtime->outputWindow);
+    if (!(flags & SDL_WINDOW_FULLSCREEN) || (flags & (SDL_WINDOW_HIDDEN | SDL_WINDOW_MINIMIZED))) return false;
+    const SDL_DisplayID screen = SDL_GetDisplayForWindow(runtime->outputWindow);
+    if (screen == 0 || screen != deckboyDisplayIdFromIndex(project_.outputs[static_cast<std::size_t>(outputIndex)].displayIndex)) {
+      return false;
+    }
+    SDL_Rect bounds {}, window {};
+    return SDL_GetDisplayBounds(screen, &bounds) &&
+           SDL_GetWindowPosition(runtime->outputWindow, &window.x, &window.y) &&
+           SDL_GetWindowSize(runtime->outputWindow, &window.w, &window.h) &&
+           window.x == bounds.x && window.y == bounds.y && window.w == bounds.w && window.h == bounds.h;
+  }
+
+  // A NEW RATE ON A SCREEN THAT IS ON AIR, without leaving full screen. It
+  // used to go windowed, over the desktop, and come back on the next pass: a
+  // flash of the desktop in front of the room, a switch the screen did not
+  // need, and dropped frames even where the rate stayed what it was. Now the
+  // screen changes mode under the output, once, or nothing happens at all.
+  // False when this output has to go the long way round (it is not full
+  // screen, or not on its own screen). Not on macOS, where a full-screen
+  // window sits in a Space of its own and has to leave it to change mode.
+  bool changeOutputRateInPlace(int outputIndex) {
+#ifdef __APPLE__
+    (void)outputIndex;
+    return false;
+#else
+    OutputRuntime* runtime = runtimeForOutput(outputIndex);
+    if (!runtime || !runtime->outputWindow || !project_.outputs[static_cast<std::size_t>(outputIndex)].enabled ||
+        runtime->pendingDisplayMoveFullscreen || runtime->pendingDisplayRuntimeRebuild ||
+        !outputCoversItsScreen(outputIndex)) {
+      return false;
+    }
+    const ScreenModeChoice choice = screenModeForOutput(outputIndex, SDL_GetDisplayForWindow(runtime->outputWindow));
+    const SDL_DisplayMode* now = SDL_GetWindowFullscreenMode(runtime->outputWindow);
+    const bool same = choice.switches()
+      ? now && now->w == choice.mode.w && now->h == choice.mode.h && now->format == choice.mode.format &&
+          std::abs(now->refresh_rate - choice.mode.refresh_rate) < 0.005f
+      : now == nullptr && (choice.found || project_.outputRefreshRateHz <= 0.0);
+    if (same) return true;
+    return enableOutputFullscreen(outputIndex, false);
+#endif
+  }
+
   bool enableOutputFullscreen(int outputIndex, bool withToast) {
     // NO SCREEN: there is no screen to fill. Its hidden window stays as it is
     // (every automatic path -- enabling, display moves, recovery -- comes here).
@@ -2948,40 +3018,19 @@
     // three drops in 15 s recovery paused for 30 s with the projector showing
     // a framed window. Measured: a 1920x1080 output on a 4K screen and on a
     // 720p one both dropped on each focus change; borderless held through all.
-    bool wantsExclusiveMode = project_.outputRefreshRateHz > 0.0;
-    SDL_DisplayMode selectedMode {};
-    bool sizeAvailable = false;
-    const SDL_DisplayID screen = SDL_GetDisplayForWindow(runtime->outputWindow);
-    // THE SCREEN'S OWN MODE WILL DO when it already runs at the rate the
-    // switch would give it (30 Hz asked for, 60 the nearest this size has, on a
-    // screen at 60): the rate is all that was asked for, and a switch would
-    // darken the screen, and shrink a 4K one to the output's size, for nothing.
-    const SDL_DisplayMode* ownMode = screen != 0 ? SDL_GetDesktopDisplayMode(screen) : nullptr;
-    const bool modeFound = wantsExclusiveMode && selectDisplayModeForOutput(outputIndex, selectedMode, &sizeAvailable);
-    const bool ownModeWillDo = modeFound && ownMode && ownMode->refresh_rate > 1.0f &&
-                               std::abs(ownMode->refresh_rate - selectedMode.refresh_rate) < 0.005f;
-    // Only a mode the screen really changed to counts as a switch
-    // (screenSwitchNs): asked for again, or refused, it never went dark.
-    const auto modeNow = [screen]() {
-      const SDL_DisplayMode* mode = screen != 0 ? SDL_GetCurrentDisplayMode(screen) : nullptr;
-      return mode ? std::array<float, 3> {static_cast<float>(mode->w), static_cast<float>(mode->h), mode->refresh_rate}
-                  : std::array<float, 3> {};
-    };
-    const std::array<float, 3> modeBefore = modeNow();
-    if (modeFound && !ownModeWillDo) {
+    const ScreenModeChoice choice = screenModeForOutput(outputIndex, SDL_GetDisplayForWindow(runtime->outputWindow));
+    if (choice.switches()) {
       // SDL3: exclusive fullscreen = set an explicit mode, then fullscreen.
-      SDL_SetWindowFullscreenMode(runtime->outputWindow, &selectedMode);
-      const bool switched = SDL_SetWindowFullscreen(runtime->outputWindow, true);
-      if (modeNow() != modeBefore) runtime->screenSwitchNs = SDL_GetTicksNS();   // after the call: it happens inside it
-      if (switched) {
+      SDL_SetWindowFullscreenMode(runtime->outputWindow, &choice.mode);
+      if (SDL_SetWindowFullscreen(runtime->outputWindow, true)) {
         runtime->lastRecoveryAttemptMs = runtime->lastFullscreenRequestMs;
         setOutputHealthState(outputIndex, OutputHealthState::Live);
         if (withToast) {
-          triggerToast("big screen @" + formatRefreshRateLabel(selectedMode.refresh_rate));
+          triggerToast("big screen @" + formatRefreshRateLabel(choice.mode.refresh_rate));
         }
         return true;
       }
-    } else if (!modeFound && wantsExclusiveMode && sizeAvailable && project_.outputRefreshRateHz > 0.0 && outputIndex >= 0 &&
+    } else if (!choice.found && choice.sizeAvailable && project_.outputRefreshRateHz > 0.0 && outputIndex >= 0 &&
                outputIndex < 32 && !((refreshUnavailableWarned_ >> outputIndex) & 1u)) {
       // Asked for a rate this screen has neither exactly nor as a whole
       // multiple: the screen keeps its own mode, and the operator is told
@@ -2998,13 +3047,11 @@
     // SDL3: borderless fullscreen desktop = NULL mode, then fullscreen. Out of
     // a mode of its own, the screen changes back.
     SDL_SetWindowFullscreenMode(runtime->outputWindow, nullptr);
-    const bool filled = SDL_SetWindowFullscreen(runtime->outputWindow, true);
-    if (modeNow() != modeBefore) runtime->screenSwitchNs = SDL_GetTicksNS();
-    if (filled) {
+    if (SDL_SetWindowFullscreen(runtime->outputWindow, true)) {
       runtime->lastRecoveryAttemptMs = runtime->lastFullscreenRequestMs;
       setOutputHealthState(outputIndex, OutputHealthState::Live);
       if (withToast) {
-        triggerToast(ownModeWillDo ? "big screen @" + formatRefreshRateLabel(selectedMode.refresh_rate) : std::string("big screen"));
+        triggerToast(choice.ownWillDo ? "big screen @" + formatRefreshRateLabel(choice.mode.refresh_rate) : std::string("big screen"));
       }
       return true;
     }
@@ -3235,6 +3282,21 @@
       if (runtime.hdr && runtime.outputRenderer) return true;
     }
     return false;
+  }
+
+  // The fastest rate anyone sees an output at (0: not known, or no output is
+  // on), so that a clip need not make frames no screen can show
+  // (MediaEngine::setShownRate).
+  double shownOutputRateHz() const {
+    double fastest = 0.0;
+    for (int i = 0; i < static_cast<int>(project_.outputs.size()); ++i) {
+      const OutputTarget& output = project_.outputs[static_cast<std::size_t>(i)];
+      if (!output.enabled) continue;
+      const double hz = normalizeOutputType(output.outputType) == "stream" ? outputStreamFps(60.0) : outputDisplayRefreshHz(i);
+      if (hz <= 1.0) return 0.0;
+      fastest = std::max(fastest, hz);
+    }
+    return fastest;
   }
 
   bool recreateOutputRuntime(int outputIndex) {
@@ -3965,7 +4027,9 @@
     double normalized = (!std::isfinite(hz) || hz <= 0.0) ? 0.0 : std::clamp(hz, 1.0, 240.0);
     bool changed = std::abs(project_.outputRefreshRateHz - normalized) > 0.0001;
     project_.outputRefreshRateHz = normalized;
-    applyOutputDisplaySelectionAllOutputs(false, true);
+    for (int outputIndex = 0; outputIndex < static_cast<int>(project_.outputs.size()); ++outputIndex) {
+      if (!changeOutputRateInPlace(outputIndex)) applyOutputDisplaySelection(outputIndex, true, true);
+    }
     triggerToast("video refresh: " + outputRefreshRateLabel());
     playUiSound(UiSoundEffect::Toggle);
     if (changed) {
@@ -4294,7 +4358,15 @@
         resolved < 0 || resolved >= static_cast<int>(entries.size()) ||
         previousEntries[static_cast<std::size_t>(previousIndex)] !=
           entries[static_cast<std::size_t>(resolved)];
-      if (displayMoved || panelSwapped) {
+      // A screen that only changed its size or its place, with the output still
+      // filling it, needs nothing: an output's own change of mode (VIDEO HZ)
+      // reads as "displays rearranged", and taking the output off that screen
+      // and back put it through the change twice more.
+      const bool sameScreen = !displayMoved && previousIndex >= 0 &&
+        previousIndex < static_cast<int>(previousEntries.size()) && resolved < static_cast<int>(entries.size()) &&
+        displayEntryName(previousEntries[static_cast<std::size_t>(previousIndex)]) ==
+          displayEntryName(entries[static_cast<std::size_t>(resolved)]);
+      if (displayMoved || (panelSwapped && !(sameScreen && outputCoversItsScreen(outputIndex)))) {
         affected.push_back(outputIndex);
       }
     }

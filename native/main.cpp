@@ -2406,6 +2406,11 @@ class App {
     // absolute paths; the bare-name fallbacks still search the restricted set.
     SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32 | LOAD_LIBRARY_SEARCH_APPLICATION_DIR);
 
+    // The thread that draws the outputs goes before the ones that work ahead:
+    // a clip converted on every core must not make a frame that is due wait
+    // its turn. It sleeps most of each frame, so nothing starves.
+    SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_ABOVE_NORMAL);
+
     // (SDL3 is per-monitor-v2 DPI aware on Windows by default; the SDL2
     // SDL_HINT_WINDOWS_DPI_AWARENESS hint is gone.)
     // (SDL_HINT_VIDEO_MINIMIZE_ON_FOCUS_LOSS is set above, for every

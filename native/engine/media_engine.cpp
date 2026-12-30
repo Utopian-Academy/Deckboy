@@ -645,7 +645,8 @@ void MediaEngine::loadCue(const Cue* cue, bool autoplay, double transitionSecond
   // inside the played range so a stale offset can never start beyond the end.
   const double startOffset =
     duration_ > 0.02 ? std::clamp(requestedStartOffset, 0.0, std::max(0.0, duration_ - 0.01)) : 0.0;
-  hdrHalfRate_.store(false);   // a take tries the clip's whole rate again; a loop or a seek does not
+  hdrFellBehind_ = false;   // a take tries the clip's whole rate again; a loop or a seek does not
+  hdrHalfRate_.store(halfRateIsAllAnyoneSees());
   startDecoderThreads(*cue, cueInPointSeconds_ + startOffset, startOffset);
   state_ = autoplay ? TransportState::Playing : TransportState::Paused;
   playbackClockStart_ = std::chrono::steady_clock::now();
@@ -677,6 +678,11 @@ void MediaEngine::loadCue(const Cue* cue, bool autoplay, double transitionSecond
       setOutputPaused(false);
     }
   }
+}
+
+bool MediaEngine::halfRateIsAllAnyoneSees() const {
+  const double rate = frameRate_ * playbackRate();   // the clip's frames a second as it plays
+  return rate >= 45.0 && shownRateHz_ > 1.0 && shownRateHz_ < rate * 0.6;
 }
 
 void MediaEngine::setHdrLinearWanted(bool on) {
@@ -2064,6 +2070,17 @@ void MediaEngine::update() {
   // clip that only had to give every second one. So once it has been behind for
   // half a second of the last few, every second frame is let go before the
   // costly part, until the next take: an even 30.
+  //
+  // AND NOT MADE WHEN NOBODY WOULD SEE THEM: a 60 fps clip on a 30 Hz screen.
+  // Converting both halves took every core for the first seconds of a take,
+  // and the output dropped frames it had the time for (11 at a take on a
+  // laptop, 2026-12-30).
+  if (const bool half = hdrFellBehind_ || halfRateIsAllAnyoneSees(); half != hdrHalfRate_.load()) {
+    hdrHalfRate_.store(half);
+#if DECKBOY_INPROC_DECODE
+    if (videoPipeline_) videoPipeline_->setHalfRate(half);
+#endif
+  }
   if (state_ == TransportState::Playing && decodersRunning_ && !videoPrimePending_ && !hdrHalfRate_.load() &&
       !decoderEof_.load() && displayFrame_ && frameRate_ >= 45.0) {
     bool behind = displayFrame_->index + 3 < targetFrame;
@@ -2080,6 +2097,7 @@ void MediaEngine::update() {
     converts = converts || (videoPipeline_ && videoPipeline_->convertsHdr());
 #endif
     if (hdrBehindFor_ > 0.5 && converts) {
+      hdrFellBehind_ = true;
       hdrHalfRate_.store(true);
 #if DECKBOY_INPROC_DECODE
       if (videoPipeline_) videoPipeline_->setHalfRate(true);

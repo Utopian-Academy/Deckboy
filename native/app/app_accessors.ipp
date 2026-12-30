@@ -594,6 +594,20 @@
   Uint64 loopUpdateNs_ = 0;
   Uint64 loopDeskNs_ = 0;
 
+  // Whether the screen under an output has changed mode since its last frame,
+  // whoever changed it: this output (VIDEO HZ), another one, or Windows. Asked
+  // of the screen, so a mode asked for again, or refused, is not counted.
+  void noteOutputScreenMode(OutputRuntime& runtime, Uint64 nowNs) {
+    if (!runtime.outputWindow) return;
+    const SDL_DisplayID screen = SDL_GetDisplayForWindow(runtime.outputWindow);
+    const SDL_DisplayMode* mode = screen != 0 ? SDL_GetCurrentDisplayMode(screen) : nullptr;
+    if (!mode) return;
+    const std::array<float, 3> now {static_cast<float>(mode->w), static_cast<float>(mode->h), mode->refresh_rate};
+    if (screen == runtime.modeSeenOn && now != runtime.modeSeen) runtime.screenSwitchNs = nowNs;
+    runtime.modeSeenOn = screen;
+    runtime.modeSeen = now;
+  }
+
   void recordOutputFramePresented(int outputIndex) {
     OutputRuntime* runtime = runtimeForOutput(outputIndex);
     if (!runtime) {
@@ -611,6 +625,7 @@
     // Nothing is judged until there is a rate to judge by.
     const Uint64 nowNs = SDL_GetTicksNS();
     if (runtime->firstPresentNs == 0) runtime->firstPresentNs = nowNs;
+    noteOutputScreenMode(*runtime, nowNs);
     if (runtime->presentTargetHz <= 1.0) runtime->presentTargetHz = outputPresentTargetHz(outputIndex, *runtime);
     if (runtime->lastPresentNs != 0 && runtime->presentTargetHz > 1.0) {
       const double gapMs = static_cast<double>(nowNs - runtime->lastPresentNs) / 1.0e6;
@@ -623,8 +638,15 @@
                                runtime->lastPresentNs < runtime->screenSwitchNs + 3000000000ULL;
         // A gap anyone in the room sees is named with what was going on, so a
         // show's log says whether it was the screen, a take or something else.
-        if (gapMs > 250.0 && !windowsHiddenForMeasurement()) {
-          const double sinceTake = lastTakeNs_ != 0 ? static_cast<double>(nowNs - lastTakeNs_) / 1.0e6 : 1.0e12;
+        // For ten seconds after a take the smaller ones too, a few of them: a
+        // frame or two dropped there is what every eye is on.
+        const double sinceTake = lastTakeNs_ != 0 ? static_cast<double>(nowNs - lastTakeNs_) / 1.0e6 : 1.0e12;
+        if (runtime->gapLinesForTakeNs != lastTakeNs_) {
+          runtime->gapLinesForTakeNs = lastTakeNs_;
+          runtime->gapLinesLeft = 8;
+        }
+        const bool named = gapMs > 250.0 || (sinceTake < 10000.0 && runtime->gapLinesLeft-- > 0);
+        if (named && !windowsHiddenForMeasurement()) {
           // Where the time went, of the loop that draws the desk and the
           // outputs: the rest of the gap is this output's own drawing and
           // its wait for the screen.
@@ -632,7 +654,8 @@
           SDL_Log("output %d: no new frame for %.0f ms (%s; events %.0f ms, update %.0f ms, desk %.0f ms)",
                   outputIndex + 1, gapMs,
                   switching ? "its screen was changing mode"
-                            : sinceTake < gapMs + 3000.0 ? "within 3 s of a take" : "no take or screen change near it",
+                            : sinceTake < gapMs + 3000.0 ? "within 3 s of a take"
+                            : sinceTake < 10000.0 ? "within 10 s of a take" : "no take or screen change near it",
                   spent(loopEventsNs_, runtime->loopEventsSeen), spent(loopUpdateNs_, runtime->loopUpdateSeen),
                   spent(loopDeskNs_, runtime->loopDeskSeen));
         }
