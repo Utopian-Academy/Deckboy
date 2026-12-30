@@ -7437,3 +7437,4 @@ source look unchanged - incompatible layout or oscillator	مظهر المصدر 
 QUICK: visual tracker requires local inspector control	QUICK: يتطلب التتبع المرئي التحكم المحلي من لوحة الفحص
 Focused parameter value	قيمة المعامل المحدد
 No routed parameter	لا معامل مرتبط
+{1} needs the graphics card: here the picture goes out without it	يحتاج {1} إلى بطاقة الرسوميات: هنا تخرج الصورة بدونه

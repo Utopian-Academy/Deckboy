@@ -2852,10 +2852,8 @@
       fxCtx.frameIndex = (tailLookAnimates(cue) && isDefaultStillDurationCueKind(cue.kind))
                            ? motionDriverFrameCounter_ : frame.index;
       fxCtx.seconds = lfoSeconds_;
-#if defined(DECKBOY_EXPERIMENTAL_PICKUP_TUBE)
       fxCtx.pickupLive=true;fxCtx.pickupOwner=std::hash<std::string>{}(cue.id);
       if(cue.kind==CueKind::Video)fxCtx.pickupSourceSeconds=tailEngine.position();
-#endif
       fxCtx.effectState = effectStateForDeck(tailIndexFor(ownerIndex), cue.effects.size());
       fxCtx.stateHold = false;   // the tail's one consumer
       std::vector<float>& trace = deckAudioTraceScratch(tailIndexFor(ownerIndex));
@@ -3371,10 +3369,8 @@
     fxCtx.frameIndex = (tailLookAnimates(cue) && isDefaultStillDurationCueKind(cue.kind))
                          ? motionDriverFrameCounter_ : frame.index;
     fxCtx.seconds = lfoSeconds_;
-#if defined(DECKBOY_EXPERIMENTAL_PICKUP_TUBE)
     fxCtx.pickupLive=true;fxCtx.pickupOwner=std::hash<std::string>{}(cue.id);
     if(cue.kind==CueKind::Video)fxCtx.pickupSourceSeconds=tail.engine->position();
-#endif
     fxCtx.effectState = effectStateForDeck(tailIndexFor(ownerIndex), cue.effects.size());
     std::vector<deckboy::effects::CueEffect> modulated;
     const deckboy::effects::LfoTakeScope onceFrom(cue.id);

@@ -7440,3 +7440,4 @@ source look unchanged - incompatible layout or oscillator	نمای منبع بد
 QUICK: visual tracker requires local inspector control	QUICK: ردیابی دیداری به کنترل محلی در بازرس نیاز دارد
 Focused parameter value	مقدار پارامتر متمرکز
 No routed parameter	هیچ پارامتر مسیردهی‌شده‌ای نیست
+{1} needs the graphics card: here the picture goes out without it	{1} به کارت گرافیک نیاز دارد: اینجا تصویر بدون آن پخش می‌شود

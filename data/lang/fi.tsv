@@ -7421,3 +7421,4 @@ source look unchanged - incompatible layout or oscillator	lähteen ilme ennallaa
 QUICK: visual tracker requires local inspector control	QUICK: visuaalinen seuranta vaatii paikallisen ohjauksen tarkastimessa
 Focused parameter value	Kohdistetun parametrin arvo
 No routed parameter	Ei reititettyä parametria
+{1} needs the graphics card: here the picture goes out without it	{1} tarvitsee grafiikkakortin: täällä kuva lähtee ulos ilman sitä

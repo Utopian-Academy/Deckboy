@@ -1696,9 +1696,12 @@ struct CueEffectContext {
   // screens drifting apart. The same fault the motion driver had, and the same
   // shape of answer.
   bool stateHold = false;
-#if defined(DECKBOY_EXPERIMENTAL_PICKUP_TUBE)
-  std::uint64_t pickupOwner=0;double pickupSourceSeconds=-1.;bool pickupLive=false;
-#endif
+  // Whose picture this is, where its source is, and whether it is going out
+  // live (true) or into a file: the pickup tube keeps charge per owner, and
+  // what is too slow live is still drawn in a file.
+  std::uint64_t pickupOwner = 0;
+  double pickupSourceSeconds = -1.0;
+  bool pickupLive = false;
   // Set on the inner runs of a see-through picture's Blur or Glow (below):
   // the picture is already premultiplied and its alpha is being dealt with,
   // so the effect works on the colour alone, as it does on an opaque one.
@@ -1712,6 +1715,18 @@ struct CueEffectContext {
   const float* audioSamples = nullptr;
   std::size_t audioSampleCount = 0;
 };
+namespace detail {
+// Kuwahara and infinite zoom on the processor: a file has the time for any
+// size, a live picture only for the desk's small previews.
+inline bool rsmpsOnProcessor([[maybe_unused]] const CueEffectContext& ctx) {
+#ifdef DECKBOY_EXPERIMENTAL_RSMPS_CPU_ORACLE
+  return true;
+#else
+  return !ctx.pickupLive || static_cast<std::int64_t>(ctx.width) * ctx.height <= 640 * 360;
+#endif
+}
+}  // namespace detail
+
 
 namespace detail {
 // RIPPLE DROP: one more each time Companion, a MIDI map or a cue asks for a
@@ -6321,8 +6336,10 @@ inline void applyCueEffectStack(std::vector<std::uint8_t>& pixels,
         break;
       }
       case CueEffectKind::Kuwahara: {
-#ifdef DECKBOY_EXPERIMENTAL_RSMPS_CPU_ORACLE
-        if (std::isfinite(pA) && std::isfinite(ctx.pixelScale)) {
+#if defined(DECKBOY_EXPERIMENTAL_RSMPS_CPU_ORACLE) || defined(DECKBOY_EXPERIMENTAL_RSMPS_CPU_FILE)
+        // Files and small previews are drawn on the processor. A live output
+        // is not: it is dry without the graphics card, and the desk says so.
+        if (detail::rsmpsOnProcessor(ctx) && std::isfinite(pA) && std::isfinite(ctx.pixelScale)) {
           const int radius = std::min(12,static_cast<int>(std::lround(16.0 * pA * std::clamp(ctx.pixelScale, 0.0, 1.0))));
           (void) deckboy::rsmps::kuwahara(pixels,ctx.width,ctx.height,radius,amt);
         }
@@ -6334,8 +6351,10 @@ inline void applyCueEffectStack(std::vector<std::uint8_t>& pixels,
         break;
       }
       case CueEffectKind::Droste: {
-#ifdef DECKBOY_EXPERIMENTAL_RSMPS_CPU_ORACLE
-        if (std::isfinite(pA)&&std::isfinite(pB)&&std::isfinite(pC)&&std::isfinite(pD)&&std::isfinite(pE)&&std::isfinite(pF)) {
+#if defined(DECKBOY_EXPERIMENTAL_RSMPS_CPU_ORACLE) || defined(DECKBOY_EXPERIMENTAL_RSMPS_CPU_FILE)
+        if (!detail::rsmpsOnProcessor(ctx)) {
+          if (state && !ctx.stateHold) std::vector<std::uint8_t>().swap(*state);
+        } else if (std::isfinite(pA)&&std::isfinite(pB)&&std::isfinite(pC)&&std::isfinite(pD)&&std::isfinite(pE)&&std::isfinite(pF)) {
           deckboy::rsmps::DrosteParams p;
           p.scale = 0.15 + 0.53 * pA;
           p.centerX = pC; p.centerY = pD;

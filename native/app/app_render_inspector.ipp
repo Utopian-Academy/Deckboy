@@ -3380,6 +3380,9 @@
       fxY = fxSection.bodyStartY;
       if (cueSectionEffectsOpen_) {
         fxY = drawEffectsRows(fxY, *selectedCue);
+        if (const std::string dry = gpuOnlyEffectLeftOut(*selectedCue); !dry.empty()) {
+          fxY = drawInspectorMessageRow(fxY, dry);
+        }
       }
       finishInspectorSection(fxSection, fxY);
     }

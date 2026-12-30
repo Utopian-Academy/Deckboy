@@ -7342,3 +7342,4 @@ source look unchanged - incompatible layout or oscillator	aspect de source incha
 QUICK: visual tracker requires local inspector control	QUICK : le suivi visuel exige le contrôle local dans l’inspecteur
 Focused parameter value	Valeur du paramètre ciblé
 No routed parameter	Aucun paramètre routé
+{1} needs the graphics card: here the picture goes out without it	{1} a besoin de la carte graphique : ici, l'image sort sans lui

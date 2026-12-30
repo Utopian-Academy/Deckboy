@@ -7421,3 +7421,4 @@ source look unchanged - incompatible layout or oscillator	來源外觀保持不�
 QUICK: visual tracker requires local inspector control	QUICK：視覺追蹤需要本機檢查器控制
 Focused parameter value	焦點參數值
 No routed parameter	無已路由的參數
+{1} needs the graphics card: here the picture goes out without it	{1} 需要圖形卡：此處畫面輸出時不帶該效果

@@ -7346,3 +7346,4 @@ source look unchanged - incompatible layout or oscillator	kildeudtryk uændret -
 QUICK: visual tracker requires local inspector control	QUICK: visuel sporing kræver lokal betjening i inspektøren
 Focused parameter value	Værdi for fokuseret parameter
 No routed parameter	Ingen rutet parameter
+{1} needs the graphics card: here the picture goes out without it	{1} kræver grafikkortet: her sendes billedet ud uden den

@@ -1630,10 +1630,8 @@
             ? motionDriverFrameCounter_
             : controlPreviewLookFrame_.index;
           fxCtx.seconds = lfoSeconds_;
-#if defined(DECKBOY_EXPERIMENTAL_PICKUP_TUBE)
           fxCtx.pickupLive=true;fxCtx.pickupOwner=std::hash<std::string>{}(previewCue->id);
           if(previewCue->kind==CueKind::Video){const auto* rt=runtimeForDeck(project_.focusedDeckIndex);if(rt&&rt->mediaEngine)fxCtx.pickupSourceSeconds=rt->mediaEngine->position();}
-#endif
           // The driver, same as the output composite does it. Without this a
           // motion puppet was the one effect the preview still could not show
           // -- and the driver was never opened at all, so the inspector had

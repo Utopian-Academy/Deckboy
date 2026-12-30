@@ -7426,3 +7426,4 @@ source look unchanged - incompatible layout or oscillator	소스 룩 변경 없�
 QUICK: visual tracker requires local inspector control	QUICK: 시각 추적에는 로컬 인스펙터 조작이 필요합니다
 Focused parameter value	포커스된 매개변수 값
 No routed parameter	라우팅된 매개변수 없음
+{1} needs the graphics card: here the picture goes out without it	{1}에는 그래픽 카드가 필요함: 여기서는 화면이 이 효과 없이 나감

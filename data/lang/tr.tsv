@@ -7414,3 +7414,4 @@ source look unchanged - incompatible layout or oscillator	kaynak görünümü de
 QUICK: visual tracker requires local inspector control	QUICK: görsel takip yerel denetçi kontrolü gerektirir
 Focused parameter value	Odaktaki parametre değeri
 No routed parameter	Yönlendirilmiş parametre yok
+{1} needs the graphics card: here the picture goes out without it	{1} grafik kartı ister: burada görüntü bu efekt olmadan çıkar

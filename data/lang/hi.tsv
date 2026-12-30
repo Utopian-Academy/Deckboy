@@ -7429,3 +7429,4 @@ source look unchanged - incompatible layout or oscillator	स्रोत रू
 QUICK: visual tracker requires local inspector control	QUICK: दृश्य ट्रैकिंग के लिए स्थानीय निरीक्षक नियंत्रण आवश्यक है
 Focused parameter value	फ़ोकस किए गए पैरामीटर का मान
 No routed parameter	कोई रूट किया पैरामीटर नहीं
+{1} needs the graphics card: here the picture goes out without it	{1} को ग्राफ़िक्स कार्ड चाहिए: यहाँ तस्वीर इसके बिना जाती है

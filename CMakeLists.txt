@@ -799,7 +799,7 @@ if(DECKBOY_EXPERIMENTAL_RSMPS_GPU)
   if(NOT rsmps_pack_status EQUAL 0)
     message(FATAL_ERROR "Experimental RSMPS GPU needs its separately generated native DXC pack.")
   endif()
-  target_compile_definitions(deckboy-native PRIVATE DECKBOY_EXPERIMENTAL_RSMPS=1 DECKBOY_EXPERIMENTAL_RSMPS_GPU=1)
+  target_compile_definitions(deckboy-native PRIVATE DECKBOY_EXPERIMENTAL_RSMPS=1 DECKBOY_EXPERIMENTAL_RSMPS_GPU=1 DECKBOY_EXPERIMENTAL_RSMPS_CPU_FILE=1)
 endif()
 
 

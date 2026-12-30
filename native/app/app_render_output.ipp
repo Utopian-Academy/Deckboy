@@ -1438,6 +1438,37 @@
     return any;
   }
 
+  // The words for an effect that only the graphics card draws at a live size,
+  // on a cue whose effects run on the processor: another effect in the stack
+  // has no GPU version, or this card can't take it. The picture then goes out
+  // without it, and nobody should have to find that out from the wall. Empty
+  // when every effect on the cue is drawn.
+  std::string gpuOnlyEffectLeftOut(const Cue& cue) const {
+    using deckboy::effects::CueEffectKind;
+    const auto [width, height] = fixedOutputRenderSize();
+    const bool past1080 = static_cast<std::int64_t>(width) * height > 1920LL * 1080LL;
+    const deckboy::effects::CueEffect* found = nullptr;
+    for (const auto& fx : cue.effects) {
+      if (fx.bypassed || fx.amount <= 0.0005f) continue;
+      if (fx.kind == CueEffectKind::FlowMosh || fx.kind == CueEffectKind::PickupTube ||
+          fx.kind == CueEffectKind::Kuwahara || fx.kind == CueEffectKind::Droste ||
+          (fx.kind == CueEffectKind::TapePhysical && past1080)) {
+        found = &fx;
+        break;
+      }
+    }
+    if (!found) return {};
+    bool drawn = deckboy::gpu::gpuEffectsSupportStack(cue.effects);
+    for (const OutputRuntime& runtime : outputRuntimes_) {
+      if (drawn && runtime.gpuEffects) {
+        drawn = deckboy::gpu::gpuEffectsSupportStackFor(runtime.gpuEffects, cue.effects);
+      }
+    }
+    if (drawn) return {};
+    return deckboy::core::i18n::format("{1} needs the graphics card: here the picture goes out without it",
+                                       {deckboy::core::i18n::translate(deckboy::effects::cueEffectLabel(found->kind))});
+  }
+
   // A layer's effects from its NV12 picture on the GPU (`nv12`: the zero-copy
   // wrap or the NV12 upload). The result texture, or null when they cannot
   // run here -- the caller then takes the CPU path rather than show the
@@ -1479,10 +1510,8 @@
     deckboy::effects::CueEffectContext ctx;
     ctx.frameIndex = frame.index;
     ctx.seconds = lfoSeconds_;
-#if defined(DECKBOY_EXPERIMENTAL_PICKUP_TUBE)
     ctx.pickupLive=true;ctx.pickupOwner=std::hash<std::string>{}(cue.id);
     if(cue.kind==CueKind::Video&&deckRuntime&&deckRuntime->mediaEngine)ctx.pickupSourceSeconds=deckRuntime->mediaEngine->position();
-#endif
     ctx.pixelScale = 1.0 / shrink;
     // An effect that remembers (Mega Ripple's water) reads the deck's own
     // slots and advances them once a frame, exactly as the CPU path does.
@@ -2285,10 +2314,8 @@
                 ? motionDriverFrameCounter_
                 : sourceFrame->index;
             fxCtx.seconds = lfoSeconds_;   // the LFOs' clock, so a strobe and the monitor agree
-#if defined(DECKBOY_EXPERIMENTAL_PICKUP_TUBE)
             fxCtx.pickupLive=true;fxCtx.pickupOwner=std::hash<std::string>{}(sourceCue->id);
             if(sourceCue->kind==CueKind::Video && sourceRuntime && sourceRuntime->mediaEngine)fxCtx.pickupSourceSeconds=sourceRuntime->mediaEngine->position();
-#endif
             // Only advance a driver when something will actually read it --
             // decoding a clip nobody is puppeteering would be a cost with no
             // picture to show for it.

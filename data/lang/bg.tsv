@@ -7422,3 +7422,4 @@ source look unchanged - incompatible layout or oscillator	обликът на и
 QUICK: visual tracker requires local inspector control	QUICK: визуалното проследяване изисква локално управление от инспектора
 Focused parameter value	стойност на фокусирания параметър
 No routed parameter	няма свързан параметър
+{1} needs the graphics card: here the picture goes out without it	{1} се нуждае от графичната карта: тук картината излиза без него

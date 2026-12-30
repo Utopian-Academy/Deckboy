@@ -7152,3 +7152,4 @@ source look unchanged - incompatible layout or oscillator	šaltinio išvaizda ne
 QUICK: visual tracker requires local inspector control	QUICK: vaizdiniam sekimui būtinas vietinis valdymas inspektoriuje
 Focused parameter value	Aktyvaus parametro vertė
 No routed parameter	Nėra susieto parametro
+{1} needs the graphics card: here the picture goes out without it	{1}: reikia grafikos kortelės; čia vaizdas išeina be šio efekto

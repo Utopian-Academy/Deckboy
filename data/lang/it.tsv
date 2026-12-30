@@ -7374,3 +7374,4 @@ source look unchanged - incompatible layout or oscillator	aspetto sorgente invar
 QUICK: visual tracker requires local inspector control	QUICK: il tracciamento visivo richiede il controllo locale nell’ispettore
 Focused parameter value	Valore del parametro attivo
 No routed parameter	Nessun parametro instradato
+{1} needs the graphics card: here the picture goes out without it	{1} ha bisogno della scheda grafica: qui l'immagine esce senza

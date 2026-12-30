@@ -7367,3 +7367,4 @@ source look unchanged - incompatible layout or oscillator	Quellenlook unverände
 QUICK: visual tracker requires local inspector control	QUICK: visuelle Verfolgung erfordert lokale Bedienung im Inspektor
 Focused parameter value	Wert des fokussierten Parameters
 No routed parameter	Kein gerouteter Parameter
+{1} needs the graphics card: here the picture goes out without it	{1} braucht die Grafikkarte: hier geht das Bild ohne den Effekt hinaus

@@ -7429,3 +7429,4 @@ source look unchanged - incompatible layout or oscillator	вид источни�
 QUICK: visual tracker requires local inspector control	QUICK: для визуального отслеживания требуется локальное управление в инспекторе
 Focused parameter value	Значение параметра в фокусе
 No routed parameter	Нет привязанного параметра
+{1} needs the graphics card: here the picture goes out without it	{1}: нужна видеокарта, здесь картинка выходит без этого эффекта
