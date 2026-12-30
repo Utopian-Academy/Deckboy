@@ -7418,3 +7418,6 @@ QUICK: visual tracker requires local inspector control	QUICK: feumaidh tracadh l
 Focused parameter value	Luach a’ pharamadair san fhòcas
 No routed parameter	Gun pharamadair ceangailte
 {1} needs the graphics card: here the picture goes out without it	Tha a' chairt grafaigs a dhìth air {1}: an seo thèid an dealbh a-mach às aonais
+tracker	tracadh
+Same for every cue	An aon rud airson gach cue
+PROJECTION CALIBRATION (SIMULATOR)	CALABRACHADH TILGEADH (SAMHLAICHE)

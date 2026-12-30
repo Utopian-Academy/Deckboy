@@ -7332,3 +7332,6 @@ QUICK: visual tracker requires local inspector control	QUICK: ການຕິດ
 Focused parameter value	ຄ່າພາຣາມິເຕີທີ່ໂຟກັສ
 No routed parameter	ບໍ່ມີພາຣາມິເຕີທີ່ຜູກ
 {1} needs the graphics card: here the picture goes out without it	{1} ຕ້ອງໃຊ້ກາດກຣາຟິກ: ຢູ່ນີ້ພາບອອກໄປໂດຍບໍ່ມີມັນ
+tracker	ຕິດຕາມ
+Same for every cue	ຄືກັນທຸກຄິວ
+PROJECTION CALIBRATION (SIMULATOR)	ການປັບທຽບການສາຍ (ຕົວຈຳລອງ)

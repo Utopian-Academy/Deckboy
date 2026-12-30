@@ -7424,3 +7424,6 @@ QUICK: visual tracker requires local inspector control	QUICK: شوێنکەوتن
 Focused parameter value	بەهای پارامەتەری سەرنج لەسەر
 No routed parameter	هیچ پارامەتەرێکی بەستراو نییە
 {1} needs the graphics card: here the picture goes out without it	{1} پێویستی بە کارتی گرافیکە: لێرە وێنەکە بەبێ ئەو دەردەچێت
+tracker	بەدواداچوون
+Same for every cue	هەمان شت بۆ هەموو کیوەکان
+PROJECTION CALIBRATION (SIMULATOR)	کالیبراسیۆنی پڕۆژەکشن (هاوشێوەساز)

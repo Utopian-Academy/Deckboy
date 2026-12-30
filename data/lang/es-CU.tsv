@@ -7378,3 +7378,6 @@ QUICK: visual tracker requires local inspector control	QUICK: el seguimiento vis
 Focused parameter value	Valor del parámetro enfocado
 No routed parameter	Ningún parámetro vinculado
 {1} needs the graphics card: here the picture goes out without it	{1} necesita la tarjeta de gráficos: aquí la imagen sale sin él
+tracker	seguidor
+Same for every cue	Igual para todos los cues
+PROJECTION CALIBRATION (SIMULATOR)	CALIBRACIÓN DE PROYECCIÓN (SIMULADOR)

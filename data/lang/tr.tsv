@@ -7415,3 +7415,6 @@ QUICK: visual tracker requires local inspector control	QUICK: görsel takip yere
 Focused parameter value	Odaktaki parametre değeri
 No routed parameter	Yönlendirilmiş parametre yok
 {1} needs the graphics card: here the picture goes out without it	{1} grafik kartı ister: burada görüntü bu efekt olmadan çıkar
+tracker	izleyici
+Same for every cue	Tüm cue'lar için aynı
+PROJECTION CALIBRATION (SIMULATOR)	PROJEKSİYON KALİBRASYONU (SİMÜLATÖR)

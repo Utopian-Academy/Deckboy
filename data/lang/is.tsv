@@ -7416,3 +7416,6 @@ QUICK: visual tracker requires local inspector control	QUICK: sjónræn rakning 
 Focused parameter value	Gildi færibreytu í fókus
 No routed parameter	Engin tengd færibreyta
 {1} needs the graphics card: here the picture goes out without it	{1} þarf grafíkkortið: hér fer myndin út án þess
+tracker	rakning
+Same for every cue	Eins fyrir öll cue
+PROJECTION CALIBRATION (SIMULATOR)	KVÖRÐUN VARPS (HERMIR)

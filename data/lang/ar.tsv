@@ -7438,3 +7438,6 @@ QUICK: visual tracker requires local inspector control	QUICK: يتطلب الت�
 Focused parameter value	قيمة المعامل المحدد
 No routed parameter	لا معامل مرتبط
 {1} needs the graphics card: here the picture goes out without it	يحتاج {1} إلى بطاقة الرسوميات: هنا تخرج الصورة بدونه
+tracker	المتتبع
+Same for every cue	نفسه لكل الإشارات
+PROJECTION CALIBRATION (SIMULATOR)	معايرة الإسقاط (محاكي)

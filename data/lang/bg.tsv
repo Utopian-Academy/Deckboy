@@ -7423,3 +7423,6 @@ QUICK: visual tracker requires local inspector control	QUICK: визуалнот
 Focused parameter value	стойност на фокусирания параметър
 No routed parameter	няма свързан параметър
 {1} needs the graphics card: here the picture goes out without it	{1} се нуждае от графичната карта: тук картината излиза без него
+tracker	тракер
+Same for every cue	еднакво за всички кюта
+PROJECTION CALIBRATION (SIMULATOR)	КАЛИБРИРАНЕ НА ПРОЕКЦИЯ (СИМУЛАТОР)

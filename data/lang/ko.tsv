@@ -7427,3 +7427,6 @@ QUICK: visual tracker requires local inspector control	QUICK: 시각 추적에�
 Focused parameter value	포커스된 매개변수 값
 No routed parameter	라우팅된 매개변수 없음
 {1} needs the graphics card: here the picture goes out without it	{1}에는 그래픽 카드가 필요함: 여기서는 화면이 이 효과 없이 나감
+tracker	추적기
+Same for every cue	모든 큐에 동일
+PROJECTION CALIBRATION (SIMULATOR)	투사 보정 (시뮬레이터)

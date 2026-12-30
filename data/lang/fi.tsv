@@ -7422,3 +7422,6 @@ QUICK: visual tracker requires local inspector control	QUICK: visuaalinen seuran
 Focused parameter value	Kohdistetun parametrin arvo
 No routed parameter	Ei reititettyä parametria
 {1} needs the graphics card: here the picture goes out without it	{1} tarvitsee grafiikkakortin: täällä kuva lähtee ulos ilman sitä
+tracker	seuranta
+Same for every cue	Sama kaikille cueille
+PROJECTION CALIBRATION (SIMULATOR)	PROJEKTION KALIBROINTI (SIMULAATTORI)

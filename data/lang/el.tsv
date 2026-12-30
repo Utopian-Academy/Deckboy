@@ -7414,3 +7414,6 @@ QUICK: visual tracker requires local inspector control	QUICK: η οπτική π
 Focused parameter value	Τιμή εστιασμένης παραμέτρου
 No routed parameter	Καμία δρομολογημένη παράμετρος
 {1} needs the graphics card: here the picture goes out without it	{1}: χρειάζεται την κάρτα γραφικών· εδώ η εικόνα βγαίνει χωρίς αυτό
+tracker	παρακολούθηση
+Same for every cue	Ίδιο για όλα τα cue
+PROJECTION CALIBRATION (SIMULATOR)	ΒΑΘΜΟΝΌΜΗΣΗ ΠΡΟΒΟΛΉΣ (ΠΡΟΣΟΜΟΙΩΤΉΣ)

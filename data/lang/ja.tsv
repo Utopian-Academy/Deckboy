@@ -7429,3 +7429,6 @@ QUICK: visual tracker requires local inspector control	QUICK: ビジュアルト
 Focused parameter value	フォーカス中のパラメーター値
 No routed parameter	ルーティング済みパラメーターなし
 {1} needs the graphics card: here the picture goes out without it	{1} にはグラフィックスカードが必要です: ここでは映像はこの効果なしで出ます
+tracker	トラッカー
+Same for every cue	すべてのキューで共通
+PROJECTION CALIBRATION (SIMULATOR)	投影キャリブレーション（シミュレーター）

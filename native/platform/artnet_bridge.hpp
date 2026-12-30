@@ -247,7 +247,8 @@ class ArtNetBridge {
   static constexpr std::uint8_t kTriggerThreshold = deckboy::dmx::kTriggerThreshold;
 
   ArtNetBridge() = default;
-  ~ArtNetBridge() { stop(); }
+  // Going away calls nobody back: what the sinks point at may already be gone.
+  ~ArtNetBridge() { stopListening(); }
   ArtNetBridge(const ArtNetBridge&) = delete;
   ArtNetBridge& operator=(const ArtNetBridge&) = delete;
 
@@ -283,6 +284,25 @@ class ArtNetBridge {
   }
 
   void stop() {
+    stopListening();
+    publishPixels({});
+  }
+
+  bool restart(int port, bool localOnly, const deckboy::dmx::RouteConfig& routes = {}) {
+    return start(port, localOnly, routes);
+  }
+
+  // Render consumers obtain a complete immutable snapshot; no channel event
+  // or per-pixel callback reaches the app's remote-command queue.
+  std::shared_ptr<const deckboy::dmx::PixelFrame> latestPixels() const {
+    std::lock_guard<std::mutex> lock(pixelsMutex_);
+    return latestPixels_;
+  }
+  bool running() const { return socket_ != kInvalidSocket; }
+  int port() const { return port_; }
+
+ private:
+  void stopListening() {
     stopFlag_.store(true);
     // Wake the sole reader locally before joining it. Waiting for select's
     // 200 ms idle timeout can stall the desk during live source remapping.
@@ -307,23 +327,8 @@ class ArtNetBridge {
       closeSocket(socket_);
       socket_ = kInvalidSocket;
     }
-    publishPixels({});
   }
 
-  bool restart(int port, bool localOnly, const deckboy::dmx::RouteConfig& routes = {}) {
-    return start(port, localOnly, routes);
-  }
-
-  // Render consumers obtain a complete immutable snapshot; no channel event
-  // or per-pixel callback reaches the app's remote-command queue.
-  std::shared_ptr<const deckboy::dmx::PixelFrame> latestPixels() const {
-    std::lock_guard<std::mutex> lock(pixelsMutex_);
-    return latestPixels_;
-  }
-  bool running() const { return socket_ != kInvalidSocket; }
-  int port() const { return port_; }
-
- private:
   void loop() {
     while (!stopFlag_.load()) {
       fd_set readFds;

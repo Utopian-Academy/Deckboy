@@ -7430,3 +7430,6 @@ QUICK: visual tracker requires local inspector control	QUICK: दृश्य �
 Focused parameter value	फ़ोकस किए गए पैरामीटर का मान
 No routed parameter	कोई रूट किया पैरामीटर नहीं
 {1} needs the graphics card: here the picture goes out without it	{1} को ग्राफ़िक्स कार्ड चाहिए: यहाँ तस्वीर इसके बिना जाती है
+tracker	ट्रैकर
+Same for every cue	हर क्यू के लिए एक जैसा
+PROJECTION CALIBRATION (SIMULATOR)	प्रोजेक्शन कैलिब्रेशन (सिम्युलेटर)

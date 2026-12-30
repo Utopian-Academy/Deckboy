@@ -7405,3 +7405,6 @@ QUICK: visual tracker requires local inspector control	QUICK: theo dõi hình �
 Focused parameter value	Giá trị tham số đang tập trung
 No routed parameter	Không có tham số được định tuyến
 {1} needs the graphics card: here the picture goes out without it	{1} cần card đồ họa: ở đây hình phát ra không có hiệu ứng này
+tracker	theo dõi
+Same for every cue	Giống nhau cho mọi cue
+PROJECTION CALIBRATION (SIMULATOR)	HIỆU CHUẨN CHIẾU (BỘ MÔ PHỎNG)

@@ -7422,3 +7422,6 @@ QUICK: visual tracker requires local inspector control	QUICK：視覺追蹤需�
 Focused parameter value	焦點參數值
 No routed parameter	無已路由的參數
 {1} needs the graphics card: here the picture goes out without it	{1} 需要圖形卡：此處畫面輸出時不帶該效果
+tracker	追蹤器
+Same for every cue	所有提示項相同
+PROJECTION CALIBRATION (SIMULATOR)	投影校正（模擬器）

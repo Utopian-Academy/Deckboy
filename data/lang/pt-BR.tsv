@@ -7371,3 +7371,6 @@ QUICK: visual tracker requires local inspector control	QUICK: o rastreamento vis
 Focused parameter value	Valor do parâmetro em foco
 No routed parameter	Nenhum parâmetro roteado
 {1} needs the graphics card: here the picture goes out without it	{1} precisa da placa de vídeo: aqui a imagem sai sem ele
+tracker	rastreador
+Same for every cue	Igual para todos os cues
+PROJECTION CALIBRATION (SIMULATOR)	CALIBRAÇÃO DE PROJEÇÃO (SIMULADOR)

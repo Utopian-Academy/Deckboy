@@ -242,14 +242,15 @@ void realSocket() {
   }
 #endif
   using namespace deckboy::platform;
-  ArtNetBridge bridge;
+  // What the bridge's thread writes to is made first, so it outlives the bridge.
   std::atomic<int> events {0};
   std::atomic<bool> sawTake {false};
+  PixelSourceMailbox render;
+  ArtNetBridge bridge;
   bridge.setEventSink([&](const std::string& s) {
     if (s == "ARTNETEVENT 1 127") sawTake.store(true);
     ++events;
   });
-  PixelSourceMailbox render;
   bridge.setPixelSink([&](std::shared_ptr<const PixelFrame> frame) { render.publish(std::move(frame)); });
   RouteConfig cfg;
   cfg.triggerUniverse = 9;
