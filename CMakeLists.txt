@@ -204,7 +204,7 @@ option(DECKBOY_EXPERIMENTAL_MUSICAL_BUS "Settings > Audio: the sound moves effec
 option(DECKBOY_EXPERIMENTAL_REGION_MASK_UI "Mask section: the visual tracker's rows (needs REGION_MASKS)" ON)
 option(DECKBOY_EXPERIMENTAL_VOLUMETRIC_FIRESIDE "Generator: Volumetric Fireside" ON)
 option(DECKBOY_EXPERIMENTAL_LIQUID_LIGHT "Generator: Liquid Light" ON)
-option(DECKBOY_EXPERIMENTAL_LIQUID_GENERATORS "Generators: Ink Flow, Filament Trails, Endless Gates and Turbulence" ON)
+option(DECKBOY_EXPERIMENTAL_LIQUID_GENERATORS "Generators: Ferrofluid, Ink Flow, Filament Trails and Endless Gates" ON)
 option(DECKBOY_EXPERIMENTAL_FILAMENT_GPU "Filament Trails on the graphics card (needs LIQUID_GPU)" ON)
 option(DECKBOY_EXPERIMENTAL_LIQUID_GPU "The liquid generators on the graphics card (needs LIQUID_GENERATORS)" ON)
 option(DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL "Effect: tape physical" ON)

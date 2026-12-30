@@ -791,7 +791,7 @@ bool MediaEngine::cueDecodesAsRgba(const Cue& cue) const {
           !(effectsOnGpu_ && deckboy::gpu::gpuEffectsSupportStack(cue.effects))) ||
          // The audio chain can need the picture too -- see audioChainNeedsPicture.
          deckboy::audiofx::audioChainNeedsPicture(cue.audioEffects) ||
-         forcePixelFrames_;
+         forcePixelFrames_ || trackerPixelFrames_;
 }
 
 // A LOOK EDIT ON AIR MUST NOT STOP THE PICTURE.
@@ -5257,7 +5257,7 @@ void MediaEngine::rebuildPatternFrame(const Cue& cue, double wallSeconds, bool l
   const bool opticalGpu = optical && sourcesOnGpu_ && deckboy::optical::readyGpuShader() &&
       !cue.chromaKeyEnabled && !colorControlsActive(cue.brightness, cue.contrast, cue.saturation, cue.hueShift) &&
       !deckboy::effects::cueEffectStackActive(cue.effects) &&
-      !deckboy::audiofx::audioChainNeedsPicture(cue.audioEffects) && !forcePixelFrames_;
+      !deckboy::audiofx::audioChainNeedsPicture(cue.audioEffects) && !forcePixelFrames_ && !trackerPixelFrames_;
   const auto opticalHint = opticalGpu ? currentOutputSizeHint() : std::pair<int,int>{0,0};
   const auto opticalPreviewRaster = opticalGpu ? deckboy::optical::boundedRaster(opticalHint.first, opticalHint.second) : std::pair<int,int>{0,0};
   const bool opticalCanPlan = opticalGpu && opticalHint.first >= 2 && opticalHint.second >= 2 &&
@@ -5326,7 +5326,8 @@ void MediaEngine::rebuildPatternFrame(const Cue& cue, double wallSeconds, bool l
   const bool lookOnCpu = cue.chromaKeyEnabled ||
                          colorControlsActive(cue.brightness, cue.contrast, cue.saturation, cue.hueShift) ||
                          deckboy::effects::cueEffectStackActive(cue.effects) ||
-                         deckboy::audiofx::audioChainNeedsPicture(cue.audioEffects) || forcePixelFrames_;
+                         deckboy::audiofx::audioChainNeedsPicture(cue.audioEffects) || forcePixelFrames_ ||
+                         trackerPixelFrames_;
   // One bounded source Settings value, after refresh admission. CPU fallback
   // and device plan share identical resolved controls and integrated phase.
   auto resolvedLiquid=cue.liquid;

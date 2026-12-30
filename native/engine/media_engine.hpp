@@ -121,6 +121,9 @@ struct VoiceRender {
 class MediaEngine {
  public:
   void setForcePixelFrames(bool on) { forcePixelFrames_ = on; }
+  // The visual tracker reads the picture too, for as long as it is armed. Its
+  // own flag, so letting go of it leaves VJ mode's answer alone.
+  void setTrackerPixelFrames(bool on) { trackerPixelFrames_ = on; }
   // EFFECTS CAN RUN ON THE GPU, FROM THE DECODED PICTURE: the app says so per
   // playlist when every live output runs GPU effects from NV12. Then a cue
   // whose every effect has a GPU version no longer asks for RGBA: its decode
@@ -2585,6 +2588,7 @@ private:
   // Set while VJ mode is on: decode to CPU pixels so the control window can
   // build A and B previews from them. Takes effect on the next take.
   bool forcePixelFrames_ = false;
+  bool trackerPixelFrames_ = false;
   bool effectsOnGpu_ = false;
   bool sourcesOnGpu_ = false;
   std::atomic<bool> hdrLinearWanted_ {false};   // setHdrLinearWanted; read by the stream thread too

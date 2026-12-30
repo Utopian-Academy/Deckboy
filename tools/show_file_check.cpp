@@ -569,11 +569,11 @@ int main(int argc, char** argv) {
     // resolve against the show, including when moved to another folder.
     {
       namespace assets = deckboy::isf::project_assets;
-      const auto first = dir / "isf-portability-original";
+      const auto original = dir / "isf-portability-original";
       const auto moved = dir / "isf-portability-moved";
-      require(!fs::exists(first) && !fs::exists(moved), "fresh shader portability fixtures");
-      fs::create_directories(first / "shaders");
-      { std::ofstream shader(first / "shaders" / "card.fs"); shader << "/*{}*/ void main(){gl_FragColor=vec4(1.);}"; }
+      require(!fs::exists(original) && !fs::exists(moved), "fresh shader portability fixtures");
+      fs::create_directories(original / "shaders");
+      { std::ofstream shader(original / "shaders" / "card.fs"); shader << "/*{}*/ void main(){gl_FragColor=vec4(1.);}"; }
       Project show;
       show.decks.resize(1);
       Cue portable;
@@ -587,28 +587,28 @@ int main(int argc, char** argv) {
       missing.path = assets::cuePathForProjectAsset("shaders/missing.fs");
       missing.name = "Missing shader";
       show.decks[0].cues = {portable, legacy, missing};
-      const auto showPath = first / "show.deckboy";
+      const auto showPath = original / "show.deckboy";
       require(deckboy::showfile::save(showPath.string(), show), "portable shader show save");
-      const auto loaded = deckboy::showfile::load(showPath.string());
-      const auto& pc = loaded.decks[0].cues[0];
+      const auto reloaded = deckboy::showfile::load(showPath.string());
+      const auto& pc = reloaded.decks[0].cues[0];
       require(pc.path == portable.path && pc.isfProjectBinding && pc.isfProjectBinding->ok() &&
-              assets::boundPath(pc.path, pc.isfProjectBinding) == fs::canonical(first / "shaders" / "card.fs").string(),
+              assets::boundPath(pc.path, pc.isfProjectBinding) == fs::canonical(original / "shaders" / "card.fs").string(),
               "portable shader binds to physical project folder");
-      require(!loaded.decks[0].cues[1].isfProjectBinding &&
+      require(!reloaded.decks[0].cues[1].isfProjectBinding &&
               assets::boundPath(legacy.path, {}) == "C:/Legacy/Card.fs", "legacy absolute shader unchanged");
-      require(loaded.decks[0].cues[2].isfProjectBinding && !loaded.decks[0].cues[2].isfProjectBinding->ok() &&
-              assets::boundPath(missing.path, loaded.decks[0].cues[2].isfProjectBinding).empty(),
+      require(reloaded.decks[0].cues[2].isfProjectBinding && !reloaded.decks[0].cues[2].isfProjectBinding->ok() &&
+              assets::boundPath(missing.path, reloaded.decks[0].cues[2].isfProjectBinding).empty(),
               "missing explicit URI has a diagnostic and no fallback");
-      const auto again = first / "saved-again.deckboy";
-      require(deckboy::showfile::save(again.string(), loaded), "save bound portable cue");
+      const auto again = original / "saved-again.deckboy";
+      require(deckboy::showfile::save(again.string(), reloaded), "save bound portable cue");
       require(bytes(again).find(portable.path) != std::string::npos &&
               bytes(again).find(pc.isfProjectBinding->path) == std::string::npos,
               "runtime-only binding is not written into the serialized show");
       fs::create_directories(moved);
-      require(!deckboy::showfile::save((moved / "wrong-folder.deckboy").string(), loaded) &&
+      require(!deckboy::showfile::save((moved / "wrong-folder.deckboy").string(), reloaded) &&
               !fs::exists(moved / "wrong-folder.deckboy"), "cross-folder save refuses to orphan bound shader URI");
       fs::remove(moved);
-      fs::rename(first, moved);
+      fs::rename(original, moved);
       const auto reopened = deckboy::showfile::load((moved / "saved-again.deckboy").string());
       const auto& rc = reopened.decks[0].cues[0];
       require(rc.path == portable.path && rc.isfProjectBinding && rc.isfProjectBinding->ok() &&

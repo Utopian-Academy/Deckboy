@@ -2672,10 +2672,10 @@
       // grid-snapping, this call was missed.
       drawCueRowActionIcon(btn, action, iconInk, on);
       SDL_Rect visibleButton = btn;
-      SDL_Rect listClip {};
+      SDL_Rect clipNow {};
       if (SDL_RenderClipEnabled(controlRenderer_)) {
-        SDL_GetRenderClipRect(controlRenderer_, &listClip);
-        if (!SDL_GetRectIntersection(&btn, &listClip, &visibleButton)) visibleButton = {};
+        SDL_GetRenderClipRect(controlRenderer_, &clipNow);
+        if (!SDL_GetRectIntersection(&btn, &clipNow, &visibleButton)) visibleButton = {};
       }
       if (enabled && visibleButton.w > 0 && visibleButton.h > 0) {
         cueRowActionHits_.push_back({visibleButton, deckIndex, index, action, true, tip});

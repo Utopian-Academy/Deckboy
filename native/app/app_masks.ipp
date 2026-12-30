@@ -844,8 +844,17 @@
   }
 
 #if defined(DECKBOY_EXPERIMENTAL_REGION_MASK_UI)
+  // The tracker needs the picture in memory, which a clip on the fast path
+  // isn't. Ask the clip on air for it while armed, without reopening the file.
+  void visualRegionReadsPixels(int deck, bool on) {
+    DeckRuntime* dr = runtimeForDeck(deck);
+    if (!dr || !dr->mediaEngine) return;
+    dr->mediaEngine->setTrackerPixelFrames(on);
+    if (const Cue* active = activeCuePtr(deck)) dr->mediaEngine->adoptLookWithoutRestart(*active);
+  }
   void disableVisualRegionUi() {
     visualRegionWorker_.reset();
+    if (visualRegionUiArmed_) visualRegionReadsPixels(visualRegionDeck_, false);
     // A new worker's upload ticket begins at one. Never reuse the old
     // worker's texture/serial even if the same pointer or cue is selected.
     for (auto& runtime : outputRuntimes_) {
@@ -921,10 +930,12 @@
     const auto* layer = layerRecordFor(output, deck);
     const SDL_Rect bounds{0, 0, rt->compositorWidth, rt->compositorHeight};
     MediaEngine* engine = nullptr;
+    visualRegionReadsPixels(deck, true);
     if (layerMask || cueMask || !actual || actual->id != active->id ||
         (layer && !layer->blendMode.empty() && layer->blendMode != "dissolve") ||
         !visualRegionEligibleFrame(*rt, deck, active, bounds, layer, engine) ||
         !engine || !engine->visualRegionSource()) {
+      visualRegionReadsPixels(deck, false);
       visualRegionUiState_ = VisualRegionUiState::Unsupported; return;
     }
     deckboy::visual_tracking::Settings detection;
@@ -938,7 +949,7 @@
     shape.shape = deckboy::regions::Shape::Object; shape.featherPx = 3;
     try {
       auto worker = std::make_unique<deckboy::visual_tracking::MaskWorker>(detection, shape);
-      if (!worker->start()) { visualRegionUiState_ = VisualRegionUiState::Unavailable; return; }
+      if (!worker->start()) { visualRegionReadsPixels(deck, false); visualRegionUiState_ = VisualRegionUiState::Unavailable; return; }
       visualRegionOutputName_ = project_.outputs[static_cast<std::size_t>(output)].name;
       visualRegionDeck_ = deck; visualRegionOutput_ = output;
       visualRegionFence_ = {engine->visualRegionSource(), rt->outputRenderer, rt->compositorTexture};

@@ -2554,7 +2554,7 @@ recording. RECORD films the programme as it plays, so a laptop that cannot play
 one before it is written. A slow machine takes longer, and the file is still
 perfect.
 
-The dialog asks for five things:
+The dialog asks for these things:
 
 - **What.** This cue; from cue N to M (the playlist in focus); or an output's
   whole show: the output's playlist and every layer over it, each laid on the ones below with its own opacity, blend and rect.
@@ -2564,6 +2564,9 @@ The dialog asks for five things:
   folder of numbered pictures, with alpha).
 - **Where.** CHOOSE... picks the file. Without a choice the name is made from
   the cue, in the recording folder.
+- **Static bake (RAM)** (*experimental*). For one image cue whose only effects are
+  invert, posterise, solarise or threshold: they are worked out once and reused
+  for every frame. The file is the same, made sooner. Off at first.
 
 While it runs, the dialog shows `frame 1,368 of 3,600`, the frames a second it
 makes, and the time left. CANCEL RENDER stops it and removes the partial file.
@@ -2672,12 +2675,22 @@ setting you spent time on, bypass takes it out of the chain and gives it back.
 | slit scan | One open slit crosses the frame, smearing a long moment across it. Narrow is a scanner; wide is barely an effect |
 | motion mosh | Holds the previous frame and the smear between them, so a held cue smears into itself instead of sitting still |
 | flow mosh | (*new in v0.99.438, experimental*) The held picture is carried along by the movement in the clip until it is let back in: a datamosh you can steer, live. It runs on the graphics card only; where it can't, the picture goes through untouched. Its **operator** is off at first: **Confidence Fracture** breaks the picture where the movement is hard to follow, **Chromatic Slip** pulls the colours apart along it |
+| tape physical | (*new in v0.99.438, experimental*) What a worn tape does, worked out from the tape: **oxide loss** drops lines and fills them from the one before, **head spacing** takes the fine detail and adds noise, **timebase error** bends the lines, most of all at the head switch near the bottom, **chroma drift** lets the colour arrive late, **tracking error** moves a band of noise, and **copy generations** is a copy of a copy |
+| pickup tube | (*new in v0.99.438, experimental*) A tube camera of the 1960s: bright things leave a trail (**tube lag**), light fills the tube and bursts over its edges (**tube exposure**, **beam bloom**), and the trail turns red or blue as it fades (**tube temperature**) |
+| kuwahara | (*new in v0.99.438, experimental*) The picture as if painted: flat areas run together and edges stay sharp. **radius** is the size of the brush |
+| infinite zoom | (*new in v0.99.438, experimental*) The picture inside itself, again and again. **copy scale** is the size of each copy, **zoom speed** falls in or out (the middle holds), **centre x** and **centre y** place the eye, **turn per level** twists it, and **delay per level** shows each copy a little later |
 | ferrofluid | The highlights lift away from the surface into spikes, as iron filings do in a field |
 | shatter | The picture breaks into shards that slide and turn. Small is frosted glass; large is a dropped plate |
 | edge ignite | Edges catch and burn, the flame guttering frame to frame. Low sets the whole picture alight, high only the hardest lines |
 | relight | Brightness is treated as height and lit from the side, with the light walking around the frame |
 | depth split | Brightness is read as nearness and the two eyes disagree, with a slow rock that makes the depth read without glasses |
 | schlieren, chladni, melt, tape, wavefront, crystallise, night eyes, grain flow | See below |
+
+Tape physical, pickup tube, kuwahara, infinite zoom and flow mosh are drawn by
+the graphics card. If another effect on the cue has no version for the card, or
+the card can't take one of these, the picture goes out without it and the
+EFFECTS section says which one. Tape physical still works then up to 1080p.
+**RENDER** draws the first four at any size; it refuses a cue with flow mosh, by name.
 
 There are **52** of them; the basics (levels, curves, colour and the nine
 from colour replace to strobe) come first in the list. Timed one at a time at 1080p on a laptop processor,
@@ -3453,6 +3466,19 @@ Positions and sizes are percentages, and rotation is in degrees. A value outside
 the range is refused, not clamped. `EXPORT` and `IMPORT` are accepted only from
 this computer.
 
+#### The visual tracker (experimental)
+
+*New in v0.99.438.* The MASK section can also cut a live clip around what is
+in it. Choose **tracking mode**: **bright regions**, or **red**, **green** or
+**blue markers** (a ball, a tape cross, a glove). Then press **arm for selected
+live cue**. From then on only what it finds is shown, and the mask follows it.
+When it finds nothing, the whole picture stays.
+
+It works on a clip that fills the output with nothing else on it: no effect, no
+mask, no crop, rotation or warp. Where it can't work the row says so and the
+picture is unchanged. It lasts for that clip alone: another cue, or a jump in
+time, and you arm it again. Nothing of it is saved in the show.
+
 ### Draw
 
 **SOURCE → MADE BY DECKBOY → Draw** adds a cue you draw on. It is
@@ -3651,6 +3677,20 @@ WARP GRID OFF
 
 Points are counted from 1 at the top left, and the nudge is in output pixels
 from where the corner pin alone would put that point.
+
+### Projection calibration, on a simulated wall (experimental)
+
+*New in v0.99.438.* **Settings > Video > Outputs** has a practice run of a
+projector scan: striped patterns, a pretend camera that reads them, and the warp
+that comes out. **It uses no camera and shows nothing on an output.** It is there
+to learn the steps and to try a warp grid.
+
+It works only while every output is off and the one you chose is an ordinary
+window of a fixed size. **Arm offline simulation**, look at the stripes with
+**Preview next stripe**, then **Capture simulated scan**. **Preview warp grid**
+shows the result. **Apply to inactive output** puts it on the output's warp, with
+a mask around the pretend object if you include it, and **Undo calibration** puts
+back what was there. An output that already has a mask keeps it.
 
 ### Mapping a layer onto a surface
 
@@ -4242,6 +4282,24 @@ shares the sound by level alone (and `SPEAKER DELAY ON` brings it back);
 
 Not done yet: height. The room is seen from above.
 
+### Sound moves the picture (experimental)
+
+*New in v0.99.438.* **Settings > Audio > Musical modulation** lets the sound move
+a control. It is off at first and off again at the next start.
+
+- **Modulation source**: the bass, the kick, the mids or the highs of the live
+  input or of the playlist in focus. **Depth**, **attack** and **release** say
+  how far it goes, how fast it gets there and how slowly it lets go.
+- **Modulation scope > Global pilot** moves one kind of effect on every cue that
+  has it: chladni's glow, or the amount of vignette, ripple or solarise.
+- **Modulation scope > Per-cue routes** ties it to one control of the selected
+  cue: **Bind route** lists its effects and, for the five liquid generators, their
+  rows. **Remove route** takes it off. Up to 64 routes at once.
+
+An oscillator you have set on the same control wins. The rows at the bottom show
+the value it starts from and the value it has now. Routes are for this session
+and are not saved in the show.
+
 ### Output effects and the limiter
 
 *v0.99.422 and later.*
@@ -4353,6 +4411,8 @@ inspector says "made by Deckboy" in place of a pattern picker.
   logs burning in it, candles and a clock on the mantel, a painting above, a
   rug, an armchair and a log basket, all lit by the fire. The fire is simulated rather than looped, so
   it never repeats and adds nothing to the download. It is always animated.
+- **Volumetric Fireside** (*new in v0.99.438, experimental*) — the same room,
+  with flames that have depth: you see through the thin ones to the logs behind.
 - **Swirl** — a slow spiral of melting pixel greens with a yellow crest, the
   look of Deckboy's own trailer. Set dressing for a holding screen or a backdrop
   behind a lower third, generated live without a video loop. Its inspector
@@ -4661,6 +4721,16 @@ inspector says "made by Deckboy" in place of a pattern picker.
   or an effect on the cue) you get a small, slower picture; look at it on your
   own output before a show. The colours are close to what an eye sees, and
   are not a measurement.
+- **Ferrofluid**, **Ink Flow**, **Liquid Light**, **Filament Trails** and
+  **Endless Gates** (*new in v0.99.438, experimental*) — five moving pictures
+  for a backdrop: black liquid that stands up in spikes, ink that folds in
+  water, the oil and light of a 1960s projection, fine glowing threads, and a
+  corridor of gates you never reach the end of. All five have the same rows:
+  **speed** (0 holds still), **size**, **density**, **turbulence**, **colour**,
+  **intensity** and **seed**. The first six have a **~** for an oscillator.
+  Seed 0 gives each cue a layout of its own; the same number always gives the
+  same one. They move 9 to 12 times a second and are soft on purpose: use them
+  behind words or as a layer, not as the sharp picture on the wall.
 - **Art-Net Pixels** (*new in v0.99.438*) — the picture a lighting desk or a
   pixel mapper sends over Art-Net, up to 64 x 64 pixels. Tell Deckboy who may
   send it and where it starts:
@@ -5807,6 +5877,17 @@ Deckboy.exe --soak [minutes]        # long-run stability harness; logs memory an
 Deckboy.exe --version               # the version this binary reports
 Deckboy.exe --check-update          # ask whether a newer release exists
 ```
+
+### An assistant on this computer (experimental)
+
+*New in v0.99.438.* `--mcp-look-stdio` lets a program that starts Deckboy, such as
+an AI assistant that speaks MCP, suggest an effect look over a private pipe. It opens
+no network port, and without that flag none of this exists. **Settings > Control**
+then has four switches, all off: reading, drafting, seeing a test picture, and
+proposing a save. It can use eight simple effects on a test picture. It can't see or
+touch your cues, files, inputs or outputs. A look is saved only when you press
+**SAVE**, as a new effect preset, and **UNDO** takes it away. Everything it may do
+stops the moment an output goes live.
 
 `--devices` is the one to run first when somebody reports no sound, the wrong
 controller or a soft picture. It separates a Deckboy fault from a machine that
