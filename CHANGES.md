@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- New shader: **Scan Relief**, an original GPU-only projected procedural heightfield of overlapping illuminated raster traces. Depth, scan density, width, signed speed and palette are adjustable. This standalone generator does not accept a picture or live camera input.
+
+- New shader: **Beam Lab**, an original GPU-only virtual raster generator with independent signed horizontal/vertical deflection, twist, scan density, glow, two colours and reversible oscillator slip. Set speed to zero for a locked picture. It is a procedural generator, not an analogue decoder or live-image effect.
+
+### The desk
+- Fixed: **an external tool that closes its output but does not exit no longer defeats its timeout or Cancel.** Timed captures stop waiting even if another process has kept their pipe open. Captured tools on macOS and Linux are stopped with the helpers in their own process group.
+
 ### Tracker
 - New: **the music tracker's clip editor.** Pressing an instrument's **REGION** opens its whole file: a waveform with a strip of pictures, where its start, hit, end and loop are dragged and heard, and the tile's framing is dragged on the picture (with keys, to move as it plays). **FIND** finds every note or hit in a long take, each cut from just before its hit to before the next, and **MAKE** turns them into instruments, tuned. **LEVEL** and **LEVEL ALL** bring instruments to one loudness, to the ear. Remote: `MUSIC CLIP`. See MANUAL §11a, The clip editor.
 - New: **the tracker has a music mode.** SHOW | MUSIC beside the TILES and TRACKER tabs switches it. SHOW is the master tracker as before. MUSIC is a tracker in the style of PoopTracker and FastTracker 2, where each note plays a stretch of a video or a sound file: pitched by speed, with a hit point that lands on the beat, loops, an ADSR envelope, pan, reverb and the FT2 effects, plus three for the picture (punch, invert and grow). Songs and `.poop` files from PoopTracker open in it. See MANUAL §11a.

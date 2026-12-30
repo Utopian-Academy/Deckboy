@@ -6507,3 +6507,6 @@ effect stack full (6)	Effektstapel voll (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: es hat keinen eigenen Clip
 that plugin is an effect: add it to a channel	dieses Plugin ist ein Effekt: füge es einem Kanal hinzu
 to slide, the first and the last row need the same effect	zum Gleiten brauchen die erste und die letzte Zeile denselben Effekt
+line width	Linienbreite
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Ein virtuelles Raster mit unabhängiger horizontaler und vertikaler Ablenkung, Verdrillung, Abtastung, Leuchten und zwei Farben. Setze die Geschwindigkeit auf null, um das Feld einzufrieren.
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Leuchtende Rasterlinien, projiziert über ein prozedurales Höhenfeld. Passe Tiefe, Abtastdichte, Linienbreite, Bewegung und Farbpalette an.

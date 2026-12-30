@@ -6552,3 +6552,6 @@ effect stack full (6)	tehostepino täynnä (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: sillä ei ole omaa klippiä
 that plugin is an effect: add it to a channel	tuo liitännäinen on efekti: lisää se kanavalle
 to slide, the first and the last row need the same effect	liukuun ensimmäisellä ja viimeisellä rivillä on oltava sama efekti
+line width	viivan leveys
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Virtuaalinen rasteri, jossa on erilliset vaaka- ja pystypoikkeutukset, kierto, pyyhkäisy, hehku ja kaksi väriä. Pidä kenttä paikallaan asettamalla nopeudeksi nolla.
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Valoisat rasteriviivat heijastetaan proseduraaliselle korkeuskentälle. Säädä syvyyttä, pyyhkäisytiheyttä, viivan leveyttä, liikettä ja väripalettia.

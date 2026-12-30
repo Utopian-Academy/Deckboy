@@ -6570,3 +6570,6 @@ effect stack full (6)	حزمة المؤثرات ممتلئة (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: ليس لها مقطع خاص بها
 that plugin is an effect: add it to a channel	تلك الإضافة مؤثر: أضفها إلى قناة
 to slide, the first and the last row need the same effect	للانزلاق يجب أن يكون للصف الأول والأخير المؤثر نفسه
+line width	عرض الخط
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	شبكة مسح افتراضية بانحراف أفقي وعمودي مستقلين والتواء ومسح وتوهج ولونين. اضبط السرعة على صفر لتثبيت المجال.
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	خطوط مسح مضيئة معروضة فوق حقل ارتفاع إجرائي. اضبط العمق وكثافة المسح وعرض الخطوط والحركة ولوحة الألوان.

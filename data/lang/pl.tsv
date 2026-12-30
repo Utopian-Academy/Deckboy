@@ -6524,3 +6524,6 @@ effect stack full (6)	stos efektów pełny (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: nie ma własnego klipu
 that plugin is an effect: add it to a channel	ta wtyczka to efekt: dodaj ją do kanału
 to slide, the first and the last row need the same effect	do przejścia pierwszy i ostatni wiersz muszą mieć ten sam efekt
+line width	szerokość linii
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Wirtualny raster z niezależnym odchylaniem poziomym i pionowym, skręcaniem, skanowaniem, poświatą i dwoma kolorami. Ustaw prędkość na zero, aby zamrozić pole.
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Świecące linie rastra rzutowane na proceduralne pole wysokości. Dostosuj głębokość, gęstość skanowania, szerokość linii, ruch i paletę.

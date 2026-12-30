@@ -6547,3 +6547,6 @@ effect stack full (6)	stûna efektan tije ye (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: klîba wê bi xwe tune ye
 that plugin is an effect: add it to a channel	ew pêvek bandor e: wê li kanalekê zêde bike
 to slide, the first and the last row need the same effect	ji bo şemitînê, divê rêza yekem û ya dawî heman bandorê hebin
+line width	firehiya xêzê
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Rasterekî mecazî bi tewandina asoyî û stûnî ya serbixwe, pêçandin, skankirin, biriqîn û du rengan. Lezê bike sifir da ku qad bisekine.
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Xêzên rasterê yên ronî li ser qadeke bilindahiyê ya bi pêvajoyê hatî çêkirin tên projeyekirin. Kûrahî, têrbûna skanê, firehiya xêzê, tevger û paletê eyar bike.

@@ -6553,3 +6553,6 @@ effect stack full (6)	效果堆栈已满 (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: 它没有自己的片段
 that plugin is an effect: add it to a channel	该插件是效果器：请把它加到某个通道
 to slide, the first and the last row need the same effect	要滑动，第一行和最后一行需要相同的效果
+line width	线条宽度
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	具有独立水平和垂直偏转、扭曲、扫描、发光及两种颜色的虚拟光栅。将速度设为零即可固定场。
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	将发光的光栅线投影到程序生成的高度场上。调节深度、扫描密度、线条宽度、运动和调色板。

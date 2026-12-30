@@ -6279,3 +6279,6 @@ effect stack full (6)	efektų rinkinys pilnas (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: jis neturi savo klipo
 that plugin is an effect: add it to a channel	tas įskiepis yra efektas: pridėkite jį prie kanalo
 to slide, the first and the last row need the same effect	slinkimui pirmoje ir paskutinėje eilutėje turi būti tas pats efektas
+line width	linijos plotis
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Virtualus rastras su nepriklausoma horizontalia ir vertikalia spindulio nuokrypa, sukimu, skenavimu, švytėjimu ir dviem spalvomis. Nustatykite greitį į nulį, kad laukas sustingtų.
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Šviečiančios rastro linijos projektuojamos virš procedūriškai sukurto aukščių lauko. Reguliuokite gylį, skenavimo tankį, linijos plotį, judėjimą ir paletę.

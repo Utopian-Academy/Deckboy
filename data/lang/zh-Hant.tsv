@@ -6553,3 +6553,6 @@ effect stack full (6)	效果堆疊已滿 (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: 它沒有自己的片段
 that plugin is an effect: add it to a channel	該外掛是效果器：請把它加到某個聲道
 to slide, the first and the last row need the same effect	要滑動，第一列和最後一列需要相同的效果
+line width	線條寬度
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	具有獨立水平和垂直偏轉、扭曲、掃描、發光及兩種顏色的虛擬光柵。將速度設為零即可固定場。
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	將發光的光柵線投影到程序生成的高度場上。調整深度、掃描密度、線條寬度、運動和調色盤。

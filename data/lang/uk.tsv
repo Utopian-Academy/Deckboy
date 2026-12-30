@@ -6560,3 +6560,6 @@ effect stack full (6)	стек ефектів повний (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: у нього немає власного кліпу
 that plugin is an effect: add it to a channel	цей плагін — ефект: додайте його до каналу
 to slide, the first and the last row need the same effect	для плавного переходу в першому й останньому рядку потрібен той самий ефект
+line width	ширина лінії
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Віртуальний растр із незалежним горизонтальним і вертикальним відхиленням, скручуванням, розгорткою, світінням та двома кольорами. Встановіть швидкість на нуль, щоб зафіксувати поле.
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Світні лінії растра, спроєктовані на процедурно створене поле висот. Налаштуйте глибину, щільність розгортки, ширину лінії, рух і палітру.

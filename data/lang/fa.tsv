@@ -6572,3 +6572,6 @@ effect stack full (6)	پشته افکت پر است (6)
 MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: کلیپی از خود ندارد
 that plugin is an effect: add it to a channel	آن افزونه یک افکت است: آن را به یک کانال اضافه کنید
 to slide, the first and the last row need the same effect	برای لغزش، ردیف اول و آخر باید یک افکت داشته باشند
+line width	عرض خط
+A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	یک رستر مجازی با انحراف افقی و عمودی مستقل، پیچش، پویش، درخشش و دو رنگ. برای ثابت نگه داشتن میدان، سرعت را روی صفر بگذارید.
+Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	خطوط روشن رستر که روی یک میدان ارتفاع رویه‌ای نمایش داده می‌شوند. عمق، تراکم پویش، عرض خط، حرکت و پالت رنگ را تنظیم کنید.
