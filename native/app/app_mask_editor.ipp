@@ -570,6 +570,17 @@
   // ── THE INSPECTOR'S MASK SECTION ──────────────────────────────────────────
 
   int drawMaskRows(const InspectorCtx& ix, int y) {
+#if defined(DECKBOY_EXPERIMENTAL_REGION_MASK_UI)
+    y = inspDrawChoiceRow(ix, y, "tracking mode", visualRegionPresetLabel(),
+                          QuickAction::VisualRegionPresetCycle,
+                          "Choose a detector preset; changing it disables tracking until you arm again");
+    y = inspDrawChoiceRow(ix, y, "visual tracker (experimental)",
+                          visualRegionWorker_ ? "disable visual tracking" : "arm for selected live cue",
+                          QuickAction::VisualRegionArmToggle,
+                          "Session only: cut the selected live video on the focused output using detected regions. A new cue or seek requires re-arming",
+                          -1, visualRegionWorker_ != nullptr);
+    y = inspDrawMessageRow(ix, y, visualRegionStatusLabel(), pal.tile, pal.fgSoft);
+#endif
     y = inspDrawChoiceRow(ix, y, "mask on", maskTargetLabel(), QuickAction::MaskTargetCycle,
                           "What the mask cuts: this cue wherever it plays, this playlist on the focused output, "
                           "that output's whole picture, or its matte");
@@ -748,6 +759,10 @@
   bool handleMaskQuickAction(QuickAction action) {
     MaskModel* m = maskFocus();
     switch (action) {
+#if defined(DECKBOY_EXPERIMENTAL_REGION_MASK_UI)
+      case QuickAction::VisualRegionPresetCycle: cycleVisualRegionPreset(); return true;
+      case QuickAction::VisualRegionArmToggle: toggleVisualRegionUi(); return true;
+#endif
       case QuickAction::MaskTargetCycle: cycleMaskTarget(); return true;
       case QuickAction::MaskPick: openMaskPicker(); return true;
       case QuickAction::MaskEditToggle: openMaskEditor(!maskEditor_.open); return true;

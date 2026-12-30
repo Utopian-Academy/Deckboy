@@ -7251,3 +7251,181 @@ RUN THE SHOW ONLY	ТОЛЬКО ВЕСТИ ШОУ
 RUN AND EDIT	ВЕСТИ И РЕДАКТИРОВАТЬ
 Phones, panels and other machines can run the show, not change it	Телефоны, панели и другие устройства могут вести шоу, но не менять его
 Phones, panels and other machines can run and change the show	Телефоны, панели и другие устройства могут вести и менять шоу
+kuwahara	Кувахара
+infinite zoom	бесконечное масштабирование
+copy scale	масштаб копии
+zoom speed	скорость масштабирования
+turn per level	поворот на уровень
+delay per level	задержка на уровень
+Radius of four painterly smoothing quadrants, up to twelve pixels on the experimental GPU.	Радиус четырёх квадрантов живописного сглаживания, до двенадцати пикселей на экспериментальном GPU.
+Size of each nested copy.	Размер каждой вложенной копии.
+Signed levels per second; centre holds the zoom.	Число уровней в секунду со знаком; в центре масштабирование останавливается.
+Horizontal centre of each nested copy.	Горизонтальный центр каждой вложенной копии.
+Vertical centre of each nested copy.	Вертикальный центр каждой вложенной копии.
+Rotation per level; centre is no rotation.	Поворот на уровень; в центре поворота нет.
+Up to two earlier frames per level, bounded by the device memory budget.	До двух предыдущих кадров на уровень, в пределах доступной памяти устройства.
+Volumetric Fireside	Объёмный камин
+Static bake (RAM)	Предрасчёт статики (RAM)
+static image bake requires one image cue	для предрасчёта статичного изображения требуется один кью изображения
+static image bake is not supported for this cue	предрасчёт статичного изображения не поддерживается для этого кью
+static image bake failed	не удалось предрассчитать статичное изображение
+tracking mode	режим отслеживания
+Choose a detector preset; changing it disables tracking until you arm again	Выберите пресет детектора; смена отключает отслеживание до повторной активации
+visual tracker (experimental)	визуальное отслеживание (экспериментальное)
+disable visual tracking	отключить визуальное отслеживание
+arm for selected live cue	активировать для выбранного кью в эфире
+Session only: cut the selected live video on the focused output using detected regions. A new cue or seek requires re-arming	Только на сеанс: маскирует выбранное видео в эфире на активном выходе по обнаруженным областям. Новый кью или переход по видео требует повторной активации
+launcher configuration	настройки запуска
+red markers	красные маркеры
+green markers	зелёные маркеры
+blue markers	синие маркеры
+bright regions	яркие области
+visual tracking armed; waiting for frame	визуальное отслеживание взведено; ожидание кадра
+visual tracking active	визуальное отслеживание активно
+visual tracking: no fresh region; picture unchanged	визуальное отслеживание: нет свежей области; изображение без изменений
+visual tracking unsupported here; picture unchanged	визуальное отслеживание здесь не поддерживается; изображение без изменений
+visual tracking source changed; disable and re-arm	источник визуального отслеживания изменился; отключите и активируйте снова
+visual tracking worker unavailable	процесс визуального отслеживания недоступен
+visual tracking off	визуальное отслеживание выключено
+visual tracking armed on another deck or output	визуальное отслеживание активировано на другой деке или выходе
+pickup tube	передающая телевизионная трубка
+tube lag	инерционность трубки
+tube exposure	экспозиция трубки
+beam bloom	ореол луча
+tube temperature	температура трубки
+How long bright charge remains after the scene moves.	Как долго заряд ярких участков сохраняется после движения сцены.
+How easily light saturates the pickup tube's charge well.	Насколько легко свет насыщает потенциальную яму заряда передающей трубки.
+Soft beam spill from overexposed parts of the picture.	Мягкое растекание луча от переэкспонированных участков изображения.
+Shifts the relative decay time of the red and blue tubes.	Изменяет относительное время затухания красной и синей трубок.
+tape physical	физическая модель магнитной ленты
+oxide loss	потеря оксида
+head spacing	зазор между лентой и головкой
+timebase error	ошибка временной базы
+chroma drift	дрейф цветности
+tracking error	ошибка ведения дорожки
+copy generations	поколения копирования
+Missing magnetic material causes clustered horizontal dropouts and previous-line concealment.	Отсутствие магнитного материала вызывает группы горизонтальных выпадений сигнала, скрываемых предыдущей строкой.
+A gap between the tape and head reduces short-wavelength detail and adds playback noise.	Зазор между лентой и головкой уменьшает коротковолновые детали и добавляет шум воспроизведения.
+Correlated timing errors bend lines, including the head-switch region near the bottom.	Коррелированные ошибки синхронизации изгибают строки, в том числе в области переключения головок у нижнего края.
+Low-bandwidth colour arrives late and its phase drifts independently from brightness.	Узкополосный сигнал цветности запаздывает, а его фаза дрейфует независимо от яркости.
+Misaligned tracks cause a moving noise band and neighbouring-line leakage.	Смещение дорожек вызывает движущуюся полосу шума и проникновение соседних строк.
+Additional analogue generations reduce detail and colour fidelity.	Дополнительные поколения аналогового копирования снижают детализацию и точность цветопередачи.
+Musical modulation	Музыкальная модуляция
+Chladni (bass glow)	Хладни (свечение басов)
+Waiting for audio	Ожидание звука
+Experimental: uses the selected live input or focused playlist. Original Chladni only; manual oscillators take priority.	Экспериментально: используется выбранный вход в реальном времени или активный плейлист. Только исходный Хладни; ручные осцилляторы имеют приоритет.
+Modulation target	Цель модуляции
+Modulation source	Источник модуляции
+Modulation depth	Глубина модуляции
+Modulation attack	Атака модуляции
+Modulation release	Спад модуляции
+Musical signal	Музыкальный сигнал
+Focused effect value	Значение активного эффекта
+Chladni line glow	Свечение линий Хладни
+Vignette amount	Сила виньетки
+Ripple amount	Сила ряби
+Solarise amount	Сила соляризации
+Kick (low onset)	Бочка (низкочастотный транзиент)
+Mids	Средние частоты
+Highs	Высокие частоты
+No matching effect	Нет подходящего эффекта
+Base {1}% / live {2}%	База {1}% / эфир {2}%
+Experimental: applies one selected route to matching active effects. Uses live input or focused playlist; manual oscillators take priority.	Экспериментально: применяет один выбранный маршрут к подходящим активным эффектам. Использует вход в реальном времени или активный плейлист; ручные осцилляторы имеют приоритет.
+Click to cycle. Session only.	Нажмите для переключения. Только этот сеанс.
+morph visual look - 4 beats	плавный переход вида - 4 доли
+morph visual look - 8 beats	плавный переход вида - 8 долей
+morph visual look - 16 beats	плавный переход вида - 16 долей
+cancel look morph	отменить переход вида
+look morph cancelled	переход вида отменён
+look morph unavailable	переход вида недоступен
+look morph changes render path	переход вида меняет путь рендеринга
+look morph armed	переход вида взведён
+look morph complete	переход вида завершён
+MCP look read access	Доступ MCP к чтению вида
+MCP draft edits	Редактирование черновика MCP
+MCP synthetic preview	Синтетический предпросмотр MCP
+MCP save proposals	Предложения сохранения MCP
+MCP pending look	Ожидающий вид MCP
+Approve proposed look	Одобрить предложенный вид
+Cancel proposed look	Отменить предложенный вид
+Undo MCP preset	Отменить пресет MCP
+MCP look requires an offline desk	Для вида MCP требуется пульт вне эфира
+No MCP preset to undo	Нет пресета MCP для отмены
+MCP undo refused: preset changed	Отмена MCP отклонена: пресет изменился
+MCP preset reverted	Пресет MCP отменён
+MCP client disconnected	Клиент MCP отключён
+MCP proposal cancelled	Предложение MCP отменено
+No MCP save proposal	Нет предложения сохранения MCP
+MCP preset saved	Пресет MCP сохранён
+MCP save refused: name or show changed	Сохранение MCP отклонено: имя или шоу изменилось
+Enable MCP look read access first	Сначала включите доступ MCP к чтению
+Enable MCP draft edits first	Сначала включите редактирование черновика MCP
+Projection calibration (simulator)	Калибровка проекции (симулятор)
+Arm offline simulation	Взвести автономную симуляцию
+Preview next stripe	Предпросмотр следующей полосы
+Capture simulated scan	Захватить симулированное сканирование
+Apply to inactive output	Применить к неактивному выходу
+Cancel calibration	Отменить калибровку
+Calibration not armed	Калибровка не взведена
+Simulation ready	Симуляция готова
+Capturing simulated scan	Захват симулированного сканирования
+Scan complete: review proposal	Сканирование завершено: проверка предложения
+Calibration applied to inactive output	Калибровка применена к неактивному выходу
+Calibration cancelled	Калибровка отменена
+Calibration rejected: output or show changed	Калибровка отклонена: выход или шоу изменилось
+Calibration requires an inactive fixed-raster window output	Калибровка требует неактивного оконного выхода с фиксированным растром
+Calibration scan failed	Ошибка сканирования калибровки
+Simulated pattern only	Только симулированный шаблон
+Undo calibration	Отменить калибровку
+Ink Flow	Поток чернил
+Liquid Light	Жидкий свет
+Filament Trails	Нитевидные следы
+Endless Gates	Бесконечные врата
+Turbulence	Турбулентность
+Intensity	Интенсивность
+0-100%	0-100%
+0 = automatic, 1-4294967295	0 = автоматически, 1-4294967295
+How quickly the shapes move; 0 holds	Скорость движения форм; 0 останавливает их
+Overall extent of the shapes	Общий размер форм
+Number or spacing of visible forms	Количество или расстояние между видимыми формами
+How strongly the field bends and deforms	Сила изгиба и деформации поля
+Phase of the colours	Фаза цветов
+Brightness of the generated light	Яркость создаваемого света
+0 uses the cue identity; other numbers repeat the same layout	0 использует идентификатор кью; другие числа повторяют ту же раскладку
+Collapse/expand the generator controls	Свернуть/развернуть управление генератором
+Modulation scope	Область модуляции
+Global pilot	Глобальный пилот
+Per-cue routes	Маршруты по кью
+Bind route	Привязать маршрут
+Choose parameter...	Выбрать параметр...
+Remove route	Удалить маршрут
+Choose route...	Выбрать маршрут...
+Live route	Маршрут в эфире
+No routed effect	Нет маршрутизированного эффекта
+No eligible parameter	Нет подходящего параметра
+No routes on selected cue	Нет маршрутов в выбранном кью
+Musical route set	Музыкальный маршрут задан
+Musical route removed	Музыкальный маршрут удалён
+Musical route unavailable	Музыкальный маршрут недоступен
+Configure source, depth, attack and release, then bind a parameter on the selected cue. Rebind to update.	Настройте источник, глубину, атаку и спад, затем привяжите параметр выбранного кью. Для обновления привяжите заново.
+Inspect next live route.	Просмотреть следующий маршрут в эфире.
+Preview warp grid	Предпросмотр сетки деформации
+Apply simulated warp and mask	Применить симулированную деформацию и маску
+Preview next simulated object	Предпросмотр следующего симулированного объекта
+Exclude simulated mask	Исключить симулированную маску
+Include simulated mask	Включить симулированную маску
+Preview relative depth sweep	Предпросмотр прохода относительной глубины
+Relative disparity: {1} projector pixels	Относительная диспаратность: {1} пикселей проектора
+Simulated object A	Симулированный объект A
+Simulated object B	Симулированный объект B
+Simulator only: not metric depth	Только симулятор: не метрическая глубина
+Simulated mask unavailable	Симулированная маска недоступна
+Existing output mask preserved	Существующая маска выхода сохранена
+Simulated projection mask	Симулированная маска проекции
+look - grade, key, source controls	вид - цветокоррекция, кеинг, управление источником
+look morph source identity or topology differs	идентификация или топология источника для перехода вида различается
+look morph source oscillator active	осциллятор источника активен при переходе вида
+source look unchanged - incompatible layout or oscillator	вид источника без изменений - несовместимая раскладка или осциллятор
+QUICK: visual tracker requires local inspector control	QUICK: для визуального отслеживания требуется локальное управление в инспекторе
+Focused parameter value	Значение параметра в фокусе
+No routed parameter	Нет привязанного параметра

@@ -7202,3 +7202,181 @@ RUN THE SHOW ONLY	SOLAMENTE HIBA E SHOW
 RUN AND EDIT	HIBA Y EDITA
 Phones, panels and other machines can run the show, not change it	Telefon, panel y otro machinnan por hiba e show, pero no cambi'e
 Phones, panels and other machines can run and change the show	Telefon, panel y otro machinnan por hiba y cambia e show
+kuwahara	Kuwahara
+infinite zoom	zoom infinito
+copy scale	escala di copia
+zoom speed	velocidad di zoom
+turn per level	rotacion pa nivel
+delay per level	atraso pa nivel
+Radius of four painterly smoothing quadrants, up to twelve pixels on the experimental GPU.	Radio di e cuater cuadrante di suavizacion estilo pintura, te diesdos pixel riba e GPU experimental.
+Size of each nested copy.	Tamaño di cada copia dentro di otro.
+Signed levels per second; centre holds the zoom.	Nivelnan cu signo pa seconde; na sentro zoom ta stop.
+Horizontal centre of each nested copy.	Sentro horizontal di cada copia dentro di otro.
+Vertical centre of each nested copy.	Sentro vertical di cada copia dentro di otro.
+Rotation per level; centre is no rotation.	Rotacion pa nivel; na sentro no tin rotacion.
+Up to two earlier frames per level, bounded by the device memory budget.	Te dos imagen anterior pa nivel, dentro di e limite di memoria di e aparato.
+Volumetric Fireside	Candela di fogon volumetrico
+Static bake (RAM)	Prerender estatico (RAM)
+static image bake requires one image cue	prerender di imagen estatico mester un solo cue di imagen
+static image bake is not supported for this cue	e cue aki no ta sostene prerender di imagen estatico
+static image bake failed	prerender di imagen estatico a faya
+tracking mode	modo di rastreo
+Choose a detector preset; changing it disables tracking until you arm again	Scoge un preset di detector; cambia esaki ta paga rastreo te cu bo activa bek
+visual tracker (experimental)	rastreo visual (experimental)
+disable visual tracking	paga rastreo visual
+arm for selected live cue	activa pa e cue bibu scogi
+Session only: cut the selected live video on the focused output using detected regions. A new cue or seek requires re-arming	Pa e sesion aki so: usa regionnan detecta pa masca e video bibu scogi riba e salida activo. Un cue nobo of salto di posicion ta pidi activacion nobo
+launcher configuration	configuracion di launcher
+red markers	marcadornan cora
+green markers	marcadornan berde
+blue markers	marcadornan blauw
+bright regions	regionnan cla
+visual tracking armed; waiting for frame	rastreo visual prepara; ta warda un imagen
+visual tracking active	rastreo visual activo
+visual tracking: no fresh region; picture unchanged	rastreo visual: no tin region reciente; portret sin cambio
+visual tracking unsupported here; picture unchanged	rastreo visual no ta sosteni aki; portret sin cambio
+visual tracking source changed; disable and re-arm	fuente di rastreo visual a cambia; paga i activa bek
+visual tracking worker unavailable	proceso di rastreo visual no ta disponibel
+visual tracking off	rastreo visual paga
+visual tracking armed on another deck or output	rastreo visual prepara riba un otro deck of salida
+pickup tube	tubo captador di imagen
+tube lag	persistencia di tubo
+tube exposure	exposicion di tubo
+beam bloom	halo di e rayo
+tube temperature	temperatura di tubo
+How long bright charge remains after the scene moves.	Cuanto tempo carga di e partinan cla ta keda despues cu e escena move.
+How easily light saturates the pickup tube's charge well.	Con facil luz ta satura e pos di carga di e tubo captador.
+Soft beam spill from overexposed parts of the picture.	Expansion suave di e rayo for di partinan di e portret cu ta sobreexponi.
+Shifts the relative decay time of the red and blue tubes.	Cambia e tempo relativo cu e tubonan cora i blauw ta perde carga.
+tape physical	cinta magnetico fisico
+oxide loss	perdida di oxido
+head spacing	espacio entre cinta i cabezal
+timebase error	fout di base di tempo
+chroma drift	deriva di crominancia
+tracking error	fout di rastreo di pista
+copy generations	generacionnan di copia
+Missing magnetic material causes clustered horizontal dropouts and previous-line concealment.	Material magnetico cu ta falta ta causa caida di señal horizontal den grupo, tapa cu e liña anterior.
+A gap between the tape and head reduces short-wavelength detail and adds playback noise.	Un abertura entre cinta i cabezal ta reduci detaye di onda corticu i agrega zonido indesea na reproduccion.
+Correlated timing errors bend lines, including the head-switch region near the bottom.	Foutnan di tempo relaciona ta dobla liñanan, inclusive e area di cambia cabezal cerca di abou.
+Low-bandwidth colour arrives late and its phase drifts independently from brightness.	Señal di color cu banda estrecho ta yega laat i su fase ta cambia independiente di claridad.
+Misaligned tracks cause a moving noise band and neighbouring-line leakage.	Pistanan mal alinia ta causa un banda di zonido indesea cu ta move i filtracion for di liñanan bisiña.
+Additional analogue generations reduce detail and colour fidelity.	Mas generacionnan di copia analogo ta reduci detaye i fidelidad di color.
+Musical modulation	Modulacion musical
+Chladni (bass glow)	Chladni (brio di bass)
+Waiting for audio	Ta warda audio
+Experimental: uses the selected live input or focused playlist. Original Chladni only; manual oscillators take priority.	Experimental: ta usa entrada bibu scogi of lista di reproduccion activo. Chladni original so; osciladornan manual tin prioridad.
+Modulation target	Destino di modulacion
+Modulation source	Fuente di modulacion
+Modulation depth	Profundidad di modulacion
+Modulation attack	Ataque di modulacion
+Modulation release	Relahamento di modulacion
+Musical signal	Señal musical
+Focused effect value	Balor di efecto den foco
+Chladni line glow	Brio di liñanan Chladni
+Vignette amount	Cantidad di vigneta
+Ripple amount	Cantidad di olanan
+Solarise amount	Cantidad di solarisacion
+Kick (low onset)	Bombo (cuminsamento abou)
+Mids	Tono medio
+Highs	Tono haltu
+No matching effect	No tin efecto cu ta cuadra
+Base {1}% / live {2}%	Base {1}% / bibu {2}%
+Experimental: applies one selected route to matching active effects. Uses live input or focused playlist; manual oscillators take priority.	Experimental: ta aplica un ruta scogi na efectonan activo cu ta cuadra. Ta usa entrada bibu of lista di reproduccion activo; osciladornan manual tin prioridad.
+Click to cycle. Session only.	Click pa cambia. Pa e sesion aki so.
+morph visual look - 4 beats	cambia apariencia visual - 4 bati
+morph visual look - 8 beats	cambia apariencia visual - 8 bati
+morph visual look - 16 beats	cambia apariencia visual - 16 bati
+cancel look morph	cancela cambio di apariencia
+look morph cancelled	cambio di apariencia cancela
+look morph unavailable	cambio di apariencia no ta disponibel
+look morph changes render path	cambio di apariencia ta cambia ruta di render
+look morph armed	cambio di apariencia prepara
+look morph complete	cambio di apariencia completa
+MCP look read access	Acceso di lesamento pa apariencia MCP
+MCP draft edits	Edita borrador MCP
+MCP synthetic preview	Preview sintetico MCP
+MCP save proposals	Propuestanan di warda MCP
+MCP pending look	Apariencia MCP pendiente
+Approve proposed look	Aproba apariencia proponi
+Cancel proposed look	Cancela apariencia proponi
+Undo MCP preset	Deshasi preset MCP
+MCP look requires an offline desk	Apariencia MCP mester un mesa fuera di aire
+No MCP preset to undo	No tin preset MCP pa deshasi
+MCP undo refused: preset changed	Deshasi MCP rechasa: preset a cambia
+MCP preset reverted	Preset MCP a wordo reverti
+MCP client disconnected	Cliente MCP desconecta
+MCP proposal cancelled	Propuesta MCP cancela
+No MCP save proposal	No tin propuesta di warda MCP
+MCP preset saved	Preset MCP warda
+MCP save refused: name or show changed	Warda MCP rechasa: nomber of show a cambia
+Enable MCP look read access first	Activa prome acceso di lesamento MCP
+Enable MCP draft edits first	Activa prome editamento di borrador MCP
+Projection calibration (simulator)	Calibracion di proyeccion (simulador)
+Arm offline simulation	Prepara simulacion offline
+Preview next stripe	Mira e siguiente franja
+Capture simulated scan	Captura scan simula
+Apply to inactive output	Aplica na salida inactivo
+Cancel calibration	Cancela calibracion
+Calibration not armed	Calibracion no ta prepara
+Simulation ready	Simulacion cla
+Capturing simulated scan	Ta captura scan simula
+Scan complete: review proposal	Scan completa: revisa propuesta
+Calibration applied to inactive output	Calibracion aplica na salida inactivo
+Calibration cancelled	Calibracion cancela
+Calibration rejected: output or show changed	Calibracion rechasa: salida of show a cambia
+Calibration requires an inactive fixed-raster window output	Calibracion mester un salida di bentana inactivo cu raster fiho
+Calibration scan failed	Scan di calibracion a faya
+Simulated pattern only	Solo patron simula
+Undo calibration	Deshasi calibracion
+Ink Flow	Flujo di tinta
+Liquid Light	Luz liquido
+Filament Trails	Rastronan di filament
+Endless Gates	Portanan infinito
+Turbulence	Turbulencia
+Intensity	Intensidad
+0-100%	0-100%
+0 = automatic, 1-4294967295	0 = automatico, 1-4294967295
+How quickly the shapes move; 0 holds	Con rapido e formanan ta move; 0 ta stop nan
+Overall extent of the shapes	Extension total di e formanan
+Number or spacing of visible forms	Cantidad of distancia di formanan visibel
+How strongly the field bends and deforms	Con fuerte e campo ta dobla i deforma
+Phase of the colours	Fase di e colornan
+Brightness of the generated light	Claridad di e luz genera
+0 uses the cue identity; other numbers repeat the same layout	0 ta usa identidad di cue; otro number ta repiti e mes arreglo
+Collapse/expand the generator controls	Cera/expande controlnan di generador
+Modulation scope	Alcance di modulacion
+Global pilot	Prueba global
+Per-cue routes	Routanan pa cada cue
+Bind route	Vincula ruta
+Choose parameter...	Scoge parametro...
+Remove route	Kita ruta
+Choose route...	Scoge ruta...
+Live route	Ruta en vivo
+No routed effect	No tin efecto vincula
+No eligible parameter	No tin parametro apropiado
+No routes on selected cue	No tin ruta riba cue scogi
+Musical route set	Ruta musical configura
+Musical route removed	Ruta musical kita
+Musical route unavailable	Ruta musical no disponibel
+Configure source, depth, attack and release, then bind a parameter on the selected cue. Rebind to update.	Configura fuente, profundidad, ataque y liberacion, despues vincula un parametro riba e cue scogi. Vincula di nobo pa actualisa.
+Inspect next live route.	Inspecta e siguiente ruta en vivo.
+Preview warp grid	Vista previo di raster deformacion
+Apply simulated warp and mask	Aplica deformacion y mascara simula
+Preview next simulated object	Vista previo di siguiente obheto simula
+Exclude simulated mask	Exclui mascara simula
+Include simulated mask	Inclui mascara simula
+Preview relative depth sweep	Vista previo di barrido di profundidad relativo
+Relative disparity: {1} projector pixels	Disparidad relativo: {1} pixel di projector
+Simulated object A	Obheto simula A
+Simulated object B	Obheto simula B
+Simulator only: not metric depth	Simulador solamente: no ta profundidad metrico
+Simulated mask unavailable	Mascara simula no disponibel
+Existing output mask preserved	Mascara di salida existente conserva
+Simulated projection mask	Mascara di proyeccion simula
+look - grade, key, source controls	Apariencia - gradacion, key, controlnan di fuente
+look morph source identity or topology differs	Identidad of topologia di fuente di transformacion di apariencia ta diferente
+look morph source oscillator active	Oscilador di fuente di transformacion di apariencia ta activo
+source look unchanged - incompatible layout or oscillator	Apariencia di fuente no cambia - diseño of oscilador incompatibel
+QUICK: visual tracker requires local inspector control	QUICK: rastreo visual ta requeri control local den inspector
+Focused parameter value	Valor di parametro enfoca
+No routed parameter	No tin parametro vincula

@@ -7200,3 +7200,181 @@ RUN THE SHOW ONLY	SOLO LLEVAR EL SHOW
 RUN AND EDIT	LLEVAR Y EDITAR
 Phones, panels and other machines can run the show, not change it	Teléfonos, paneles y otras máquinas pueden llevar el show, pero no cambiarlo
 Phones, panels and other machines can run and change the show	Teléfonos, paneles y otras máquinas pueden llevar y cambiar el show
+kuwahara	kuwahara
+infinite zoom	zoom infinito
+copy scale	escala de la copia
+zoom speed	velocidad del zoom
+turn per level	giro por nivel
+delay per level	retardo por nivel
+Radius of four painterly smoothing quadrants, up to twelve pixels on the experimental GPU.	Radio de los cuatro cuadrantes de suavizado pictórico, hasta doce píxeles en la GPU experimental.
+Size of each nested copy.	Tamaño de cada copia anidada.
+Signed levels per second; centre holds the zoom.	Niveles con signo por segundo; el centro detiene el zoom.
+Horizontal centre of each nested copy.	Centro horizontal de cada copia anidada.
+Vertical centre of each nested copy.	Centro vertical de cada copia anidada.
+Rotation per level; centre is no rotation.	Giro por nivel; en el centro no hay giro.
+Up to two earlier frames per level, bounded by the device memory budget.	Hasta dos fotogramas anteriores por nivel, según la memoria disponible del dispositivo.
+Volumetric Fireside	Chimenea volumétrica
+Static bake (RAM)	Precálculo estático (RAM)
+static image bake requires one image cue	el precálculo de imagen estática requiere un solo cue de imagen
+static image bake is not supported for this cue	este cue no admite el precálculo de imagen estática
+static image bake failed	falló el precálculo de imagen estática
+tracking mode	modo de seguimiento
+Choose a detector preset; changing it disables tracking until you arm again	Elige un ajuste de detección; cambiarlo desactiva el seguimiento hasta volver a armarlo
+visual tracker (experimental)	seguimiento visual (experimental)
+disable visual tracking	desactivar el seguimiento visual
+arm for selected live cue	armar para el cue seleccionado en directo
+Session only: cut the selected live video on the focused output using detected regions. A new cue or seek requires re-arming	Solo en esta sesión: recorta el vídeo seleccionado en directo en la salida activa mediante las regiones detectadas. Un cue nuevo o un salto de posición requiere rearmar
+launcher configuration	configuración del lanzador
+red markers	marcadores rojos
+green markers	marcadores verdes
+blue markers	marcadores azules
+bright regions	regiones luminosas
+visual tracking armed; waiting for frame	seguimiento visual armado; esperando fotograma
+visual tracking active	seguimiento visual activo
+visual tracking: no fresh region; picture unchanged	seguimiento visual: no hay región reciente; imagen sin cambios
+visual tracking unsupported here; picture unchanged	seguimiento visual no compatible aquí; imagen sin cambios
+visual tracking source changed; disable and re-arm	cambió la fuente de seguimiento visual; desactiva y vuelve a armar
+visual tracking worker unavailable	proceso de seguimiento visual no disponible
+visual tracking off	seguimiento visual desactivado
+visual tracking armed on another deck or output	seguimiento visual armado en otra platina o salida
+pickup tube	tubo captador de imagen
+tube lag	persistencia del tubo
+tube exposure	exposición del tubo
+beam bloom	halo del haz
+tube temperature	temperatura del tubo
+How long bright charge remains after the scene moves.	Tiempo que permanece la carga de las zonas brillantes después de moverse la escena.
+How easily light saturates the pickup tube's charge well.	Facilidad con que la luz satura el pozo de carga del tubo captador.
+Soft beam spill from overexposed parts of the picture.	Dispersión suave del haz desde las zonas sobreexpuestas de la imagen.
+Shifts the relative decay time of the red and blue tubes.	Cambia el tiempo de decaimiento relativo de los tubos rojo y azul.
+tape physical	cinta magnética física
+oxide loss	pérdida de óxido
+head spacing	separación cinta-cabezal
+timebase error	error de base de tiempos
+chroma drift	deriva de crominancia
+tracking error	error de seguimiento de pista
+copy generations	generaciones de copia
+Missing magnetic material causes clustered horizontal dropouts and previous-line concealment.	La falta de material magnético provoca pérdidas de señal horizontales agrupadas y ocultación con la línea anterior.
+A gap between the tape and head reduces short-wavelength detail and adds playback noise.	Un espacio entre la cinta y el cabezal reduce el detalle de onda corta y añade ruido de reproducción.
+Correlated timing errors bend lines, including the head-switch region near the bottom.	Los errores de sincronización correlacionados curvan las líneas, incluida la zona de conmutación de cabezales cerca de la parte inferior.
+Low-bandwidth colour arrives late and its phase drifts independently from brightness.	La crominancia de bajo ancho de banda llega tarde y su fase deriva independientemente de la luminancia.
+Misaligned tracks cause a moving noise band and neighbouring-line leakage.	Las pistas desalineadas causan una banda de ruido móvil y filtración de las líneas vecinas.
+Additional analogue generations reduce detail and colour fidelity.	Las generaciones analógicas adicionales reducen el detalle y la fidelidad cromática.
+Musical modulation	Modulación musical
+Chladni (bass glow)	Chladni (brillo de graves)
+Waiting for audio	Esperando audio
+Experimental: uses the selected live input or focused playlist. Original Chladni only; manual oscillators take priority.	Experimental: usa la entrada en directo seleccionada o la lista de reproducción activa. Solo Chladni original; los osciladores manuales tienen prioridad.
+Modulation target	Destino de modulación
+Modulation source	Fuente de modulación
+Modulation depth	Profundidad de modulación
+Modulation attack	Ataque de modulación
+Modulation release	Relajación de modulación
+Musical signal	Señal musical
+Focused effect value	Valor del efecto enfocado
+Chladni line glow	Brillo de líneas Chladni
+Vignette amount	Intensidad de viñeta
+Ripple amount	Intensidad de ondulación
+Solarise amount	Intensidad de solarización
+Kick (low onset)	Bombo (ataque grave)
+Mids	Medios
+Highs	Agudos
+No matching effect	Ningún efecto coincidente
+Base {1}% / live {2}%	Base {1}% / directo {2}%
+Experimental: applies one selected route to matching active effects. Uses live input or focused playlist; manual oscillators take priority.	Experimental: aplica una ruta seleccionada a los efectos activos coincidentes. Usa entrada en directo o lista de reproducción activa; los osciladores manuales tienen prioridad.
+Click to cycle. Session only.	Haz clic para recorrer las opciones. Solo esta sesión.
+morph visual look - 4 beats	transformar aspecto visual - 4 tiempos
+morph visual look - 8 beats	transformar aspecto visual - 8 tiempos
+morph visual look - 16 beats	transformar aspecto visual - 16 tiempos
+cancel look morph	cancelar transformación visual
+look morph cancelled	transformación visual cancelada
+look morph unavailable	transformación visual no disponible
+look morph changes render path	la transformación visual cambia la ruta de renderizado
+look morph armed	transformación visual armada
+look morph complete	transformación visual completada
+MCP look read access	Acceso de lectura MCP
+MCP draft edits	Edición de borrador MCP
+MCP synthetic preview	Vista previa sintética MCP
+MCP save proposals	Propuestas de guardado MCP
+MCP pending look	Aspecto MCP pendiente
+Approve proposed look	Aprobar aspecto propuesto
+Cancel proposed look	Cancelar aspecto propuesto
+Undo MCP preset	Deshacer preajuste MCP
+MCP look requires an offline desk	El aspecto MCP requiere una mesa fuera de directo
+No MCP preset to undo	No hay preajuste MCP para deshacer
+MCP undo refused: preset changed	Deshacer MCP rechazado: preajuste modificado
+MCP preset reverted	Preajuste MCP revertido
+MCP client disconnected	Cliente MCP desconectado
+MCP proposal cancelled	Propuesta MCP cancelada
+No MCP save proposal	No hay propuesta de guardado MCP
+MCP preset saved	Preajuste MCP guardado
+MCP save refused: name or show changed	Guardado MCP rechazado: cambió el nombre o el show
+Enable MCP look read access first	Activa primero el acceso de lectura MCP
+Enable MCP draft edits first	Activa primero la edición del borrador MCP
+Projection calibration (simulator)	Calibración de proyección (simulador)
+Arm offline simulation	Armar simulación fuera de directo
+Preview next stripe	Previsualizar la franja siguiente
+Capture simulated scan	Capturar escaneo simulado
+Apply to inactive output	Aplicar a la salida inactiva
+Cancel calibration	Cancelar calibración
+Calibration not armed	Calibración sin armar
+Simulation ready	Simulación preparada
+Capturing simulated scan	Capturando escaneo simulado
+Scan complete: review proposal	Escaneo completo: revisar propuesta
+Calibration applied to inactive output	Calibración aplicada a salida inactiva
+Calibration cancelled	Calibración cancelada
+Calibration rejected: output or show changed	Calibración rechazada: cambió la salida o el show
+Calibration requires an inactive fixed-raster window output	La calibración requiere una salida de ventana inactiva de ráster fijo
+Calibration scan failed	Falló el escaneo de calibración
+Simulated pattern only	Solo patrón simulado
+Undo calibration	Deshacer calibración
+Ink Flow	Flujo de tinta
+Liquid Light	Luz líquida
+Filament Trails	Estelas de filamentos
+Endless Gates	Puertas infinitas
+Turbulence	Turbulencia
+Intensity	Intensidad
+0-100%	0-100%
+0 = automatic, 1-4294967295	0 = automático, 1-4294967295
+How quickly the shapes move; 0 holds	Velocidad de movimiento de las formas; 0 las detiene
+Overall extent of the shapes	Extensión global de las formas
+Number or spacing of visible forms	Número o separación de formas visibles
+How strongly the field bends and deforms	Cuánto se curva y deforma el campo
+Phase of the colours	Fase de los colores
+Brightness of the generated light	Brillo de la luz generada
+0 uses the cue identity; other numbers repeat the same layout	0 usa la identidad del cue; otros números repiten la misma disposición
+Collapse/expand the generator controls	Contraer/expandir los controles del generador
+Modulation scope	Alcance de modulación
+Global pilot	Piloto global
+Per-cue routes	Rutas por cue
+Bind route	Vincular ruta
+Choose parameter...	Elegir parámetro...
+Remove route	Eliminar ruta
+Choose route...	Elegir ruta...
+Live route	Ruta en directo
+No routed effect	Ningún efecto enrutado
+No eligible parameter	Ningún parámetro apto
+No routes on selected cue	No hay rutas en el cue seleccionado
+Musical route set	Ruta musical configurada
+Musical route removed	Ruta musical eliminada
+Musical route unavailable	Ruta musical no disponible
+Configure source, depth, attack and release, then bind a parameter on the selected cue. Rebind to update.	Configura la fuente, profundidad, ataque y relajación; luego vincula un parámetro del cue seleccionado. Vuelve a vincular para actualizar.
+Inspect next live route.	Inspecciona la siguiente ruta en directo.
+Preview warp grid	Previsualizar cuadrícula de deformación
+Apply simulated warp and mask	Aplicar deformación y máscara simuladas
+Preview next simulated object	Previsualizar el siguiente objeto simulado
+Exclude simulated mask	Excluir máscara simulada
+Include simulated mask	Incluir máscara simulada
+Preview relative depth sweep	Previsualizar barrido de profundidad relativa
+Relative disparity: {1} projector pixels	Disparidad relativa: {1} píxeles del proyector
+Simulated object A	Objeto simulado A
+Simulated object B	Objeto simulado B
+Simulator only: not metric depth	Solo simulador: no es profundidad métrica
+Simulated mask unavailable	Máscara simulada no disponible
+Existing output mask preserved	Máscara de salida existente conservada
+Simulated projection mask	Máscara de proyección simulada
+look - grade, key, source controls	aspecto - gradación, incrustación, controles de fuente
+look morph source identity or topology differs	la identidad o topología de fuente difiere para la transformación
+look morph source oscillator active	oscilador de fuente activo durante la transformación
+source look unchanged - incompatible layout or oscillator	aspecto de fuente sin cambios - disposición u oscilador incompatibles
+QUICK: visual tracker requires local inspector control	QUICK: el seguimiento visual requiere el control local del inspector
+Focused parameter value	Valor del parámetro enfocado
+No routed parameter	Ningún parámetro vinculado

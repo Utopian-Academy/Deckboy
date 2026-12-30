@@ -7168,3 +7168,181 @@ RUN THE SHOW ONLY	KUN KØRE SHOWET
 RUN AND EDIT	KØRE OG REDIGERE
 Phones, panels and other machines can run the show, not change it	Telefoner, paneler og andre maskiner kan køre showet, men ikke ændre det
 Phones, panels and other machines can run and change the show	Telefoner, paneler og andre maskiner kan køre og ændre showet
+kuwahara	kuwahara
+infinite zoom	uendelig zoom
+copy scale	kopiskala
+zoom speed	zoomhastighed
+turn per level	drejning pr. niveau
+delay per level	forsinkelse pr. niveau
+Radius of four painterly smoothing quadrants, up to twelve pixels on the experimental GPU.	Radius for de fire maleriske udglatningskvadranter, op til tolv pixels på den eksperimentelle GPU.
+Size of each nested copy.	Størrelse på hver indlejret kopi.
+Signed levels per second; centre holds the zoom.	Niveauer med fortegn pr. sekund; midten stopper zoomen.
+Horizontal centre of each nested copy.	Vandret centrum for hver indlejret kopi.
+Vertical centre of each nested copy.	Lodret centrum for hver indlejret kopi.
+Rotation per level; centre is no rotation.	Drejning pr. niveau; ingen drejning i midten.
+Up to two earlier frames per level, bounded by the device memory budget.	Op til to tidligere billeder pr. niveau, begrænset af enhedens hukommelse.
+Volumetric Fireside	Volumetrisk pejseild
+Static bake (RAM)	Statisk forgengivelse (RAM)
+static image bake requires one image cue	statisk billedforgengivelse kræver én billedcue
+static image bake is not supported for this cue	statisk billedforgengivelse understøttes ikke for denne cue
+static image bake failed	statisk billedforgengivelse mislykkedes
+tracking mode	sporingstilstand
+Choose a detector preset; changing it disables tracking until you arm again	Vælg en detektorindstilling; ændring deaktiverer sporing, indtil du aktiverer igen
+visual tracker (experimental)	visuel sporing (eksperimentel)
+disable visual tracking	deaktiver visuel sporing
+arm for selected live cue	aktiver for valgt live-cue
+Session only: cut the selected live video on the focused output using detected regions. A new cue or seek requires re-arming	Kun denne session: maskér den valgte livevideo på det aktive output med registrerede områder. En ny cue eller et positionsspring kræver genaktivering
+launcher configuration	startkonfiguration
+red markers	røde markører
+green markers	grønne markører
+blue markers	blå markører
+bright regions	lyse områder
+visual tracking armed; waiting for frame	visuel sporing aktiveret; venter på billede
+visual tracking active	visuel sporing aktiv
+visual tracking: no fresh region; picture unchanged	visuel sporing: intet aktuelt område; billede uændret
+visual tracking unsupported here; picture unchanged	visuel sporing understøttes ikke her; billede uændret
+visual tracking source changed; disable and re-arm	kilden til visuel sporing er ændret; deaktiver og aktiver igen
+visual tracking worker unavailable	visuel sporingsproces ikke tilgængelig
+visual tracking off	visuel sporing fra
+visual tracking armed on another deck or output	visuel sporing aktiveret på et andet deck eller output
+pickup tube	kameraoptagerør
+tube lag	rørforsinkelse
+tube exposure	røreksponering
+beam bloom	stråleoverstråling
+tube temperature	rørtemperatur
+How long bright charge remains after the scene moves.	Hvor længe ladningen i lyse områder bevares efter bevægelse i scenen.
+How easily light saturates the pickup tube's charge well.	Hvor let lyset mætter optagerørets ladningsbrønd.
+Soft beam spill from overexposed parts of the picture.	Blødt stråleudslip fra overeksponerede dele af billedet.
+Shifts the relative decay time of the red and blue tubes.	Forskyder de relative henfaldstider for det røde og blå rør.
+tape physical	fysisk magnetbånd
+oxide loss	oxidtab
+head spacing	afstand mellem bånd og hoved
+timebase error	tidsbasefejl
+chroma drift	kromadrift
+tracking error	sporingsfejl på bånd
+copy generations	kopigenerationer
+Missing magnetic material causes clustered horizontal dropouts and previous-line concealment.	Manglende magnetisk materiale giver samlede vandrette signaludfald og skjulning med forrige linje.
+A gap between the tape and head reduces short-wavelength detail and adds playback noise.	En afstand mellem bånd og hoved mindsker kortbølgede detaljer og tilføjer afspilningsstøj.
+Correlated timing errors bend lines, including the head-switch region near the bottom.	Korrelerede tidsfejl bøjer linjer, herunder hovedskifteområdet nær bunden.
+Low-bandwidth colour arrives late and its phase drifts independently from brightness.	Det smalbåndede farvesignal ankommer sent, og fasen driver uafhængigt af lysstyrken.
+Misaligned tracks cause a moving noise band and neighbouring-line leakage.	Fejljusterede spor giver et bevægeligt støjbånd og lækage fra nabolinjer.
+Additional analogue generations reduce detail and colour fidelity.	Flere analoge kopigenerationer mindsker detalje- og farvetroskab.
+Musical modulation	Musikalsk modulation
+Chladni (bass glow)	Chladni (basglød)
+Waiting for audio	Venter på lyd
+Experimental: uses the selected live input or focused playlist. Original Chladni only; manual oscillators take priority.	Eksperimentel: bruger valgt liveinput eller aktiv afspilningsliste. Kun original Chladni; manuelle oscillatorer har forrang.
+Modulation target	Modulationsmål
+Modulation source	Modulationskilde
+Modulation depth	Modulationsdybde
+Modulation attack	Modulationsangreb
+Modulation release	Modulationsudklingning
+Musical signal	Musiksignal
+Focused effect value	Værdi for fokuseret effekt
+Chladni line glow	Chladni-linjeglød
+Vignette amount	Vignetstyrke
+Ripple amount	Bølgestyrke
+Solarise amount	Solariseringsstyrke
+Kick (low onset)	Stortromme (lav transient)
+Mids	Mellemtone
+Highs	Diskant
+No matching effect	Ingen matchende effekt
+Base {1}% / live {2}%	Basis {1}% / live {2}%
+Experimental: applies one selected route to matching active effects. Uses live input or focused playlist; manual oscillators take priority.	Eksperimentel: anvender en valgt rute på matchende aktive effekter. Bruger liveinput eller aktiv afspilningsliste; manuelle oscillatorer har forrang.
+Click to cycle. Session only.	Klik for at skifte. Kun denne session.
+morph visual look - 4 beats	morf visuelt udtryk - 4 slag
+morph visual look - 8 beats	morf visuelt udtryk - 8 slag
+morph visual look - 16 beats	morf visuelt udtryk - 16 slag
+cancel look morph	annuller morfning af udtryk
+look morph cancelled	morfning annulleret
+look morph unavailable	morfning ikke tilgængelig
+look morph changes render path	morfning ændrer gengivelsesvej
+look morph armed	morfning aktiveret
+look morph complete	morfning fuldført
+MCP look read access	MCP-læseadgang til udtryk
+MCP draft edits	MCP-kladderedigering
+MCP synthetic preview	Syntetisk MCP-forhåndsvisning
+MCP save proposals	MCP-gemmeforslag
+MCP pending look	MCP-udtryk afventer
+Approve proposed look	Godkend foreslået udtryk
+Cancel proposed look	Annuller foreslået udtryk
+Undo MCP preset	Fortryd MCP-forindstilling
+MCP look requires an offline desk	MCP-udtryk kræver en offline-pult
+No MCP preset to undo	Ingen MCP-forindstilling at fortryde
+MCP undo refused: preset changed	MCP-fortrydelse afvist: forindstilling ændret
+MCP preset reverted	MCP-forindstilling ført tilbage
+MCP client disconnected	MCP-klient afbrudt
+MCP proposal cancelled	MCP-forslag annulleret
+No MCP save proposal	Intet MCP-gemmeforslag
+MCP preset saved	MCP-forindstilling gemt
+MCP save refused: name or show changed	MCP-gemning afvist: navn eller show ændret
+Enable MCP look read access first	Aktivér først MCP-læseadgang
+Enable MCP draft edits first	Aktivér først MCP-kladderedigering
+Projection calibration (simulator)	Projektionskalibrering (simulator)
+Arm offline simulation	Aktivér offline-simulering
+Preview next stripe	Forhåndsvis næste stribe
+Capture simulated scan	Optag simuleret scanning
+Apply to inactive output	Anvend på inaktivt output
+Cancel calibration	Annuller kalibrering
+Calibration not armed	Kalibrering ikke aktiveret
+Simulation ready	Simulering klar
+Capturing simulated scan	Optager simuleret scanning
+Scan complete: review proposal	Scanning færdig: gennemgå forslag
+Calibration applied to inactive output	Kalibrering anvendt på inaktivt output
+Calibration cancelled	Kalibrering annulleret
+Calibration rejected: output or show changed	Kalibrering afvist: output eller show ændret
+Calibration requires an inactive fixed-raster window output	Kalibrering kræver et inaktivt vinduesoutput med fast raster
+Calibration scan failed	Kalibreringsscanning mislykkedes
+Simulated pattern only	Kun simuleret mønster
+Undo calibration	Fortryd kalibrering
+Ink Flow	Blækstrøm
+Liquid Light	Flydende lys
+Filament Trails	Filamentspor
+Endless Gates	Endeløse porte
+Turbulence	Turbulens
+Intensity	Intensitet
+0-100%	0-100%
+0 = automatic, 1-4294967295	0 = automatisk, 1-4294967295
+How quickly the shapes move; 0 holds	Hvor hurtigt formerne bevæger sig; 0 stopper dem
+Overall extent of the shapes	Formernes samlede udstrækning
+Number or spacing of visible forms	Antal eller afstand mellem synlige former
+How strongly the field bends and deforms	Hvor kraftigt feltet bøjer og deformeres
+Phase of the colours	Farvernes fase
+Brightness of the generated light	Lysstyrken af det genererede lys
+0 uses the cue identity; other numbers repeat the same layout	0 bruger cue-identiteten; andre tal gentager samme opstilling
+Collapse/expand the generator controls	Skjul/vis generatorkontrollerne
+Modulation scope	Modulationsomfang
+Global pilot	Global pilot
+Per-cue routes	Ruter pr. cue
+Bind route	Tilknyt rute
+Choose parameter...	Vælg parameter...
+Remove route	Fjern rute
+Choose route...	Vælg rute...
+Live route	Live-rute
+No routed effect	Ingen rutet effekt
+No eligible parameter	Ingen egnet parameter
+No routes on selected cue	Ingen ruter på valgt cue
+Musical route set	Musikalsk rute indstillet
+Musical route removed	Musikalsk rute fjernet
+Musical route unavailable	Musikalsk rute ikke tilgængelig
+Configure source, depth, attack and release, then bind a parameter on the selected cue. Rebind to update.	Indstil kilde, dybde, angreb og udklang, og tilknyt derefter en parameter på valgt cue. Tilknyt igen for at opdatere.
+Inspect next live route.	Se næste live-rute.
+Preview warp grid	Forhåndsvis deformationsgitter
+Apply simulated warp and mask	Anvend simuleret deformation og maske
+Preview next simulated object	Forhåndsvis næste simulerede objekt
+Exclude simulated mask	Udelad simuleret maske
+Include simulated mask	Medtag simuleret maske
+Preview relative depth sweep	Forhåndsvis relativt dybdesveip
+Relative disparity: {1} projector pixels	Relativ disparitet: {1} projektorpixels
+Simulated object A	Simuleret objekt A
+Simulated object B	Simuleret objekt B
+Simulator only: not metric depth	Kun simulator: ikke metrisk dybde
+Simulated mask unavailable	Simuleret maske ikke tilgængelig
+Existing output mask preserved	Eksisterende outputmaske bevaret
+Simulated projection mask	Simuleret projektionsmaske
+look - grade, key, source controls	udtryk - gradering, key, kildekontroller
+look morph source identity or topology differs	kildeidentitet eller topologi er forskellig ved morfning
+look morph source oscillator active	kildeoscillator aktiv ved morfning
+source look unchanged - incompatible layout or oscillator	kildeudtryk uændret - inkompatibel opstilling eller oscillator
+QUICK: visual tracker requires local inspector control	QUICK: visuel sporing kræver lokal betjening i inspektøren
+Focused parameter value	Værdi for fokuseret parameter
+No routed parameter	Ingen rutet parameter

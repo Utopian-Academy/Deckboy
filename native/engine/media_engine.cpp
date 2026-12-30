@@ -34,6 +34,9 @@
 // ============================================================================
 
 #include "engine/media_engine.hpp"
+#if defined(DECKBOY_EXPERIMENTAL_VOLUMETRIC_FIRESIDE)
+#include "engine/fireside_volume_cli.hpp"
+#endif
 #include "engine/isf_audio.hpp"
 #include "core/player_audio_speed.hpp"
 #include "engine/stage_timings.hpp"
@@ -80,7 +83,16 @@ void deckboy::engine::DrmPrimeImporterDeleter::operator()(DrmPrimeImporter* impo
 #include "core/pattern_helpers.hpp"   // normalizePatternTypeId, patternTypeIsAnimated
 #include "core/dmx_pixel_source.hpp"
 #include "core/numeric_params.hpp"    // applyParamLfos: oscillators on any number
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+#include "core/musical_source_cue.hpp"
+#endif
 #include "engine/sutekh_tunneller.hpp"  // the Sutekh Time Tunneller source
+#if defined(DECKBOY_EXPERIMENTAL_LIQUID_LIGHT)
+#include "engine/liquid_generators.hpp"
+#ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
+#include "engine/liquid_gpu_runtime.hpp"
+#endif
+#endif
 #include "engine/neon_drift.hpp"        // the Neon Drift source
 #include "engine/neon_drift_assets.hpp" // its swappable picture, logo and models
 #include "core/paths.hpp"             // dataDir, for the bundled face
@@ -189,6 +201,9 @@ MediaEngine::~MediaEngine() {
 // clear audio queue, and reset all state to defaults. Called by destructor
 // and when the deck is cleared (no cue loaded).
 void MediaEngine::stopAll() {
+#if defined(DECKBOY_EXPERIMENTAL_REGION_MASKS)
+  resetVisualRegionSource();
+#endif
   matteTakeAsset_.reset();matteTakeSettings_={};matteTakeGeneration_=0;
   isfClock_.reset();
   stopDecoderThreads();
@@ -241,6 +256,9 @@ void MediaEngine::stopAll() {
 // ---------------------------------------------------------------------------
 void MediaEngine::loadCue(const Cue* cue, bool autoplay, double transitionSeconds,
                            TransitionStyle transitionStyle, bool suppressFadeIn) {
+#if defined(DECKBOY_EXPERIMENTAL_REGION_MASKS)
+  resetVisualRegionSource();
+#endif
   // ONCE counts from here (deckboy::effects::noteLfoCueTaken).
   if (cue && autoplay) deckboy::effects::noteLfoCueTaken(cue->id, deckboy::effects::readLfoClock().seconds);
   // Asked for this load only (setNextStartOffset), whatever kind of cue it is.
@@ -252,6 +270,7 @@ void MediaEngine::loadCue(const Cue* cue, bool autoplay, double transitionSecond
   externalAudioTime_ = 0.0;   // outside sound's fades count from this take
   drawClock_ = 0.0;           // a drawing replays from its start at every TAKE
   drawClockWall_ = -1.0;
+  liquidClock_.reset();      // new TAKE resets source phase, no global map
   isfClock_.reset();         // same cue taken again is a new shader activation
   loopPassesPlayed_ = 0;      // and so do the repeats it has played
   liveOutgoing_ = false;      // a held frame from here on is this engine's own, frozen
@@ -1320,6 +1339,9 @@ void MediaEngine::clear() {
 // from the new position. The clearVisualFrame flag controls whether the
 // current frame is blanked during the seek (true for hard stops).
 void MediaEngine::seek(double seconds, bool clearVisualFrame) {
+#if defined(DECKBOY_EXPERIMENTAL_REGION_MASKS)
+  resetVisualRegionSource();
+#endif
   if (!activeCue_) {
     return;
   }
@@ -2097,6 +2119,11 @@ void MediaEngine::update() {
       frameQueue_.pop_front();
       lastRenderedFrameIndex_ = displayFrame_->index;
       advancedDisplayFrame = true;
+#if defined(DECKBOY_EXPERIMENTAL_REGION_MASKS)
+      if (!visualRegionSource_) resetVisualRegionSource();
+      ++visualRegionSerial_;
+      visualRegionReady_ = true;
+#endif
       advancedFrameIndex = displayFrame_->index;
     }
   }
@@ -5205,14 +5232,17 @@ void MediaEngine::rebuildVideoSynthFrame(const Cue& cue, double wallSeconds,
 void buildLumiaAt(DecodedFrame& frame, double animTime, const LumiaSettings& base, const std::string& cueId,
                   int q);
 
-void MediaEngine::rebuildPatternFrame(const Cue& cue, double wallSeconds) {
+void MediaEngine::rebuildPatternFrame(const Cue& cue, double wallSeconds, bool liveSourceRoutes, unsigned sourceManualMask) {
   const deckboy::effects::LfoTakeScope onceFrom(cue.id);
   if (!cue.paramLfo.empty() && deckboy::params::paramLfosOn(cue)) {
     Cue moved = cue;
     const auto clock = deckboy::effects::readLfoClock();   // tempo, Link and sound, as every ~ reads
     deckboy::params::applyParamLfos(moved, clock.seconds, clock.beats, clock.audio01);
     moved.paramLfo.clear();
-    rebuildPatternFrame(moved, wallSeconds);
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+    if(liveSourceRoutes)sourceManualMask|=deckboy::source_music::cueManualMask(cue);
+#endif
+    rebuildPatternFrame(moved, wallSeconds, liveSourceRoutes, sourceManualMask);
     return;
   }
   // Animated patterns rebuild at the SELECTED DISPLAY's refresh rate (or
@@ -5241,7 +5271,14 @@ void MediaEngine::rebuildPatternFrame(const Cue& cue, double wallSeconds) {
     }
   }
   patternFrameRate_.store(refreshHz, std::memory_order_relaxed);   // the A/V Sync card counts these
-  const double minInterval = slowClock ? (1.0 / 9.0) : (1.0 / refreshHz);
+  const double minInterval = slowClock ? (1.0 / 9.0) :
+#if defined(DECKBOY_EXPERIMENTAL_LIQUID_LIGHT)
+      deckboy::liquid::enabled(slowBase) ? (1.0 / std::min(refreshHz, (slowBase=="ferrofluid"||slowBase=="ink-flow")?9.0:12.0)) :
+#endif
+#if defined(DECKBOY_EXPERIMENTAL_VOLUMETRIC_FIRESIDE)
+      slowBase == "fireside-volume" ? (1.0 / std::min(refreshHz, 24.0)) :
+#endif
+      (1.0 / refreshHz);
   if (displayFrame_ && wallSeconds - lastPatternRebuildSeconds_ < minInterval * 0.98) {
     return;
   }
@@ -5290,6 +5327,36 @@ void MediaEngine::rebuildPatternFrame(const Cue& cue, double wallSeconds) {
                          colorControlsActive(cue.brightness, cue.contrast, cue.saturation, cue.hueShift) ||
                          deckboy::effects::cueEffectStackActive(cue.effects) ||
                          deckboy::audiofx::audioChainNeedsPicture(cue.audioEffects) || forcePixelFrames_;
+  // One bounded source Settings value, after refresh admission. CPU fallback
+  // and device plan share identical resolved controls and integrated phase.
+  auto resolvedLiquid=cue.liquid;
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+  if(liveSourceRoutes&&deckboy::liquid::enabled(slowBase)){
+    auto source=deckboy::source_music::cueIdentity(cue);source.manualMask|=sourceManualMask;
+    std::array<deckboy::source_music::Reading,3> readings{};
+    (void)deckboy::source_music::resolve(source,resolvedLiquid,readings,true);
+  }
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
+  // Conservative first admission: keep the bounded CPU picture at the same
+  // clock and rate. Each output may draw the higher-res plan if its own
+  // device is ready; otherwise this exact moment remains the fallback.
+  if (deckboy::liquid::enabled(slowBase)) {
+    const double phase=liquidClock_.tick(wallSeconds,cue.liquid.speed);
+    buildPatternFrameInto(*displayFrame_,cue,phase,fallbackW,fallbackH,true,&resolvedLiquid);
+    if (sourcesOnGpu_ && !lookOnCpu && cueMadeOnGpu(cue)) {
+      const auto extent=deckboy::liquid::gpu::boundedExtent(fallbackW,fallbackH);
+      auto plan=std::make_shared<deckboy::gpu::SourcePlan>();
+      if (planGpuSource(cue,phase,extent.w,extent.h,*plan,nullptr,true,&resolvedLiquid)) {
+        displayFrame_->gpuSource=std::move(plan);
+        displayFrame_->logicalWidth=fallbackW;
+        displayFrame_->logicalHeight=fallbackH;
+      }
+    }
+    if (!displayFrame_->pixels.empty()) {displayFrame_->index=++displayFrameSerial_;uploadFrame(*displayFrame_);}
+    return;
+  }
+#endif
   // The Tunneller waits on the CPU while its kernels are not ready on the card
   // (gpuSutekhReady): a plan the card cannot draw would show the small picture.
   // Neon Drift's march waits the same way (gpuNeonReady).
@@ -5395,7 +5462,12 @@ void MediaEngine::rebuildPatternFrame(const Cue& cue, double wallSeconds) {
   displayFrame_->gpuSource.reset();
   displayFrame_->logicalWidth = 0;
   displayFrame_->logicalHeight = 0;
-  buildPatternFrameInto(*displayFrame_, cue, animTime, fallbackW, fallbackH);
+  if (deckboy::liquid::enabled(slowBase)) {
+    const double phase=liquidClock_.tick(wallSeconds,cue.liquid.speed);
+    buildPatternFrameInto(*displayFrame_,cue,phase,fallbackW,fallbackH,true,&resolvedLiquid);
+  } else {
+    buildPatternFrameInto(*displayFrame_, cue, animTime, fallbackW, fallbackH);
+  }
   if (!displayFrame_->pixels.empty()) {
     displayFrame_->index = ++displayFrameSerial_;
     uploadFrame(*displayFrame_);
@@ -8102,10 +8174,11 @@ bool MediaEngine::patternBuiltOnWorker(const Cue& cue) {
   if (cue.kind != CueKind::Pattern || !patternTypeIsAnimated(cue.path)) return false;
   const auto type = stripPatternMotionSuffix(normalizePatternTypeId(cue.path));
   // Never accept an older worker image after a route is replaced or OFF.
-  return type != "draw" && type != "optical-lab" && type != "artnet-pixels";
+  return type != "draw" && type != "optical-lab" && type != "artnet-pixels" && !deckboy::liquid::known(type);
 }
 
 void MediaEngine::loadPatternFrame(const Cue& cue) {
+  if (deckboy::liquid::known(normalizePatternTypeId(cue.path))) { liquidClock_.reset(); lastPatternRebuildSeconds_=-1.0; }
   if (normalizePatternTypeId(cue.path) == "optical-lab") {
     // A take or scrub must never accept an older frame still in GPU readback.
     firstOpticalGpuMoment_ = 0;
@@ -13340,6 +13413,10 @@ void MediaEngine::buildFireside(DecodedFrame& frame, double t,
   // roaring flat. INTENSITY RIDES THE BREATH rather than replacing it.
   const double breath = (0.72 + 0.28 * std::sin(t * 1.7) * std::sin(t * 0.63)) * intensity;
 
+#if defined(DECKBOY_EXPERIMENTAL_VOLUMETRIC_FIRESIDE)
+  const auto* volumeCache = deckboy::experimental::fireside::cliVolume;
+  if (!volumeCache)
+#endif
   for (int step = 0; step <= kWarm; ++step) {
     const int stepFrame = frameIndex - (kWarm - step);
     const double stepT = stepFrame / 60.0;
@@ -13420,6 +13497,37 @@ void MediaEngine::buildFireside(DecodedFrame& frame, double t,
     {255, 238, 168, 255},
   };
   const int fireY = openY + openH - gh * kCell;
+#if defined(DECKBOY_EXPERIMENTAL_VOLUMETRIC_FIRESIDE)
+  if (volumeCache) {
+    // Only the old flame cells are replaced. Same opening/arch, room, window,
+    // back-light, original logs and sparks. Volume is read-only O(1) clock
+    // lookup; no fluid solver, file IO or cache building on this path.
+    namespace vol = deckboy::experimental::fireside;
+    const auto field = volumeCache->field(t);
+    vol::RayGrid volumeRays;
+    volumeRays.render(field, static_cast<float>(intensity));
+    for (int gy = 0; gy < gh; ++gy) {
+      for (int gx = 0; gx < gw; ++gx) {
+        const auto r = volumeRays.at(static_cast<float>(gx) / static_cast<float>(gw - 1),
+                                     1.0f - static_cast<float>(gy) / static_cast<float>(gh - 1));
+        const float trans = 1.0f - r.a;
+        for (int oy = 0; oy < kCell; ++oy) {
+          for (int ox = 0; ox < kCell; ++ox) {
+            const int x = openX + gx * kCell + ox, y = fireY + gy * kCell + oy;
+            if (x < 0 || x >= W || y < 0 || y >= H || !insideOpening(x, y)) continue;
+            const std::size_t at = static_cast<std::size_t>(y) * static_cast<std::size_t>(stride) +
+                                   static_cast<std::size_t>(x) * 4u;
+            const auto& px = frame.pixels;
+            writePixel(frame, x, y, SDL_Color {
+              vol::byte(r.r + trans * static_cast<float>(px[at]) / 255.0f),
+              vol::byte(r.g + trans * static_cast<float>(px[at+1]) / 255.0f),
+              vol::byte(r.b + trans * static_cast<float>(px[at+2]) / 255.0f), 255});
+          }
+        }
+      }
+    }
+  } else
+#endif
   for (int gy = 0; gy < gh; ++gy) {
     for (int gx = 0; gx < gw; ++gx) {
       const int v = heat[static_cast<std::size_t>(gy) * gw + gx];
@@ -14552,7 +14660,7 @@ void MediaEngine::buildFrameCount(DecodedFrame& frame, double t,
 // vector::assign on a vector that is already the right size reuses its capacity,
 // so once the raster settles this allocates nothing at all.
 void MediaEngine::buildPatternFrameInto(DecodedFrame& frame, const Cue& cue, double animTime,
-                                        int fallbackWidth, int fallbackHeight) {
+                                        int fallbackWidth, int fallbackHeight, bool liquidIntegratedPhase, const deckboy::liquid::Settings* liveLiquid) {
   const deckboy::effects::LfoTakeScope onceFrom(cue.id);
   if (!cue.paramLfo.empty() && deckboy::params::paramLfosOn(cue)) {
     Cue moved = cue;
@@ -14560,7 +14668,7 @@ void MediaEngine::buildPatternFrameInto(DecodedFrame& frame, const Cue& cue, dou
     const auto clock = deckboy::effects::readLfoClock();
     deckboy::params::applyParamLfos(moved, clock.seconds, clock.beats, clock.audio01);
     moved.paramLfo.clear();
-    buildPatternFrameInto(frame, moved, animTime, fallbackWidth, fallbackHeight);
+    buildPatternFrameInto(frame, moved, animTime, fallbackWidth, fallbackHeight, liquidIntegratedPhase, liveLiquid);
     return;
   }
   const std::string patternType = normalizePatternTypeId(cue.path);
@@ -14601,7 +14709,7 @@ void MediaEngine::buildPatternFrameInto(DecodedFrame& frame, const Cue& cue, dou
       sourceH /= 2;
     }
   }
-  if (basePatternType == "swirl" || basePatternType == "fireside" || basePatternType == "sutekh" ||
+  if (basePatternType == "swirl" || isFiresideType(basePatternType) || basePatternType == "sutekh" ||
       basePatternType == "neondrift") {
     // Never below the frame's 320x180 floor on either side: the floor clamps
     // each axis on its own, so 480x1920 halved to 240x960 came back 320x960
@@ -14650,8 +14758,37 @@ void MediaEngine::buildPatternFrameInto(DecodedFrame& frame, const Cue& cue, dou
     frame.width = raster.first;
     frame.height = raster.second;
   }
+  // Liquid Light is a deliberately limited CPU pilot; never generate a
+  // full-size output on the CPU. Preserve the requested aspect at a tight
+  // 320x180 bound, then use the existing renderer scaling path.
+  if (deckboy::liquid::known(basePatternType)) {
+#if defined(DECKBOY_EXPERIMENTAL_LIQUID_LIGHT)
+    const auto raster = deckboy::liquid::pilotRasterFor(static_cast<deckboy::liquid::Mode>(deckboy::liquid::modeFor(basePatternType)), sourceW > 0 ? sourceW : 320, sourceH > 0 ? sourceH : 180);
+    frame.width = raster.w; frame.height = raster.h;
+#else
+    frame.width = 320; frame.height = 180;
+#endif
+    // Release a previous full-size decoder allocation once on source switch.
+    if (frame.pixels.capacity()>320u*180u*4u) std::vector<std::uint8_t>().swap(frame.pixels);
+  }
   frame.index  = 0;
   frame.pixels.assign(static_cast<size_t>(frame.width) * static_cast<size_t>(frame.height) * 4u, 255);
+  if (deckboy::liquid::known(basePatternType)) {
+    frame.gpuSource.reset();
+    frame.logicalWidth = frame.logicalHeight = 0;
+#if defined(DECKBOY_EXPERIMENTAL_LIQUID_LIGHT)
+    if (deckboy::liquid::enabled(basePatternType)) {
+      const auto settings = deckboy::liquid::forCue(liveLiquid?*liveLiquid:cue.liquid,cue.id);
+      const auto mode = static_cast<deckboy::liquid::Mode>(deckboy::liquid::modeFor(basePatternType));
+      if (deckboy::liquid::render(mode,settings,animTime,frame.width,frame.height,frame.pixels,liquidIntegratedPhase)) return;
+    }
+#endif
+    // Disabled/unavailable saved source: explicit opaque black, never a
+    // misleading broadcast card, and do not rewrite its saved ID.
+    std::fill(frame.pixels.begin(),frame.pixels.end(),std::uint8_t(0));
+    for (std::size_t i=3;i<frame.pixels.size();i+=4) frame.pixels[i]=255;
+    return;
+  }
 
   // A source with a cell grid of its own: whole pixels per cell, at the size
   // nearest the one asked for (1 for the small one); black while closed.
@@ -14992,8 +15129,16 @@ void MediaEngine::buildPatternFrameInto(DecodedFrame& frame, const Cue& cue, dou
   } else if (basePatternType == "portal") {
     // Always animated: the blobs are born, drift, melt and fade.
     buildPortal(frame, animTime, cue.portal);
-  } else if (basePatternType == "fireside") {
+  } else if (isFiresideType(basePatternType)) {
     // Always animated: a still fire is a photograph of a fire.
+#if defined(DECKBOY_EXPERIMENTAL_VOLUMETRIC_FIRESIDE)
+    // Actual source path (including worker/record/export), not diagnostic-only.
+    // The cache is prepared before App::init and never computed on a take.
+    std::optional<deckboy::experimental::fireside::ScopedVolume> liveScope;
+    if (basePatternType == "fireside-volume") {
+      liveScope.emplace(deckboy::experimental::fireside::preparedLiveVolume());
+    }
+#endif
     buildFireside(frame, animTime, cue.firesideIntensity, cue.firesideSparks,
                   cue.firesideView);
   } else if (basePatternType == "magic-8-ball") {

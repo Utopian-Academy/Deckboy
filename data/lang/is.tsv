@@ -7237,3 +7237,181 @@ RUN THE SHOW ONLY	AÐEINS KEYRA SÝNINGUNA
 RUN AND EDIT	KEYRA OG BREYTA
 Phones, panels and other machines can run the show, not change it	Símar, stjórnborð og aðrar vélar geta keyrt sýninguna en ekki breytt henni
 Phones, panels and other machines can run and change the show	Símar, stjórnborð og aðrar vélar geta keyrt sýninguna og breytt henni
+kuwahara	kuwahara
+infinite zoom	óendanlegur aðdráttur
+copy scale	kvarði afrits
+zoom speed	aðdráttarhraði
+turn per level	snúningur á stigi
+delay per level	seinkun á stigi
+Radius of four painterly smoothing quadrants, up to twelve pixels on the experimental GPU.	Radíus fjögurra málverkskenndra sléttunarsvæða, allt að tólf pixlar á tilrauna-GPU.
+Size of each nested copy.	Stærð hvers hreiðraðs afrits.
+Signed levels per second; centre holds the zoom.	Stig með formerki á sekúndu; miðja stöðvar aðdrátt.
+Horizontal centre of each nested copy.	Lárétt miðja hvers hreiðraðs afrits.
+Vertical centre of each nested copy.	Lóðrétt miðja hvers hreiðraðs afrits.
+Rotation per level; centre is no rotation.	Snúningur á stigi; enginn snúningur í miðju.
+Up to two earlier frames per level, bounded by the device memory budget.	Allt að tveir fyrri rammar á stigi, innan minnismarka tækisins.
+Volumetric Fireside	Rúmmálseldur í arni
+Static bake (RAM)	Forvinnsla kyrrmyndar (RAM)
+static image bake requires one image cue	forvinnsla kyrrmyndar krefst eins myndmerkis
+static image bake is not supported for this cue	forvinnsla kyrrmyndar er ekki studd fyrir þetta merki
+static image bake failed	forvinnsla kyrrmyndar mistókst
+tracking mode	rakningarhamur
+Choose a detector preset; changing it disables tracking until you arm again	Veldu forstillingu skynjara; breyting slekkur á rakningu þar til hún er virkjuð aftur
+visual tracker (experimental)	sjónræn rakning (tilraun)
+disable visual tracking	slökkva á sjónrænni rakningu
+arm for selected live cue	virkja fyrir valið merki í beinni
+Session only: cut the selected live video on the focused output using detected regions. A new cue or seek requires re-arming	Aðeins í þessari lotu: maskaðu valið myndband í beinni á virku úttaki með greindum svæðum. Nýtt merki eða stökk í myndbandi krefst endurvirkjunar
+launcher configuration	stillingar ræsis
+red markers	rauð merki
+green markers	græn merki
+blue markers	blá merki
+bright regions	björt svæði
+visual tracking armed; waiting for frame	sjónræn rakning virkjuð; bíður eftir ramma
+visual tracking active	sjónræn rakning virk
+visual tracking: no fresh region; picture unchanged	sjónræn rakning: ekkert nýlegt svæði; mynd óbreytt
+visual tracking unsupported here; picture unchanged	sjónræn rakning ekki studd hér; mynd óbreytt
+visual tracking source changed; disable and re-arm	uppspretta sjónrænnar rakningar breyttist; slökktu og virkjaðu aftur
+visual tracking worker unavailable	sjónrænt rakningarferli ekki tiltækt
+visual tracking off	sjónræn rakning óvirk
+visual tracking armed on another deck or output	sjónræn rakning virkjuð á öðru dekki eða úttaki
+pickup tube	myndavélarör
+tube lag	eftirslóð rörs
+tube exposure	lýsing rörs
+beam bloom	geislaljómi
+tube temperature	hitastig rörs
+How long bright charge remains after the scene moves.	Hve lengi hleðsla bjartra svæða helst eftir hreyfingu í senunni.
+How easily light saturates the pickup tube's charge well.	Hve auðveldlega ljós mettar hleðslubrunn myndavélarörsins.
+Soft beam spill from overexposed parts of the picture.	Mjúk dreifing geislans frá oflýstum hlutum myndarinnar.
+Shifts the relative decay time of the red and blue tubes.	Breytir hlutfallslegum dofnunartíma rauða og bláa rörsins.
+tape physical	eðlisfræðilegt segulband
+oxide loss	oxíðtap
+head spacing	bil bands og hauss
+timebase error	tímagrunnsvilla
+chroma drift	rek litmerkis
+tracking error	brautarrakningarvilla
+copy generations	afritunarkynslóðir
+Missing magnetic material causes clustered horizontal dropouts and previous-line concealment.	Segulefni sem vantar veldur þyrpingum láréttra merkjatruflana sem fyrri lína hylur.
+A gap between the tape and head reduces short-wavelength detail and adds playback noise.	Bil milli bands og hauss dregur úr stuttbylgjuupplýsingum og bætir við endurspilunarhávaða.
+Correlated timing errors bend lines, including the head-switch region near the bottom.	Fylgnar tímavillur beygja línur, einnig á hausskiptasvæðinu neðst.
+Low-bandwidth colour arrives late and its phase drifts independently from brightness.	Litmerki með litla bandbreidd kemur seint og fasi þess rekur óháð birtu.
+Misaligned tracks cause a moving noise band and neighbouring-line leakage.	Rangar brautir valda hreyfanlegri hávaðarák og leka úr nágrannalínum.
+Additional analogue generations reduce detail and colour fidelity.	Fleiri hliðrænar afritunarkynslóðir draga úr smáatriðum og litatryggð.
+Musical modulation	Tónlistarleg mótun
+Chladni (bass glow)	Chladni (bassaljómi)
+Waiting for audio	Bíður eftir hljóði
+Experimental: uses the selected live input or focused playlist. Original Chladni only; manual oscillators take priority.	Tilraun: notar valið beint inntak eða virkan spilunarlista. Aðeins upprunalegt Chladni; handvirkir sveiflugjafar hafa forgang.
+Modulation target	Mótunarmark
+Modulation source	Mótunaruppspretta
+Modulation depth	Dýpt mótunar
+Modulation attack	Ristími mótunar
+Modulation release	Deyfitími mótunar
+Musical signal	Tónlistarmerki
+Focused effect value	Gildi virkra áhrifa
+Chladni line glow	Línuljómi Chladni
+Vignette amount	Styrkur jaðarskyggingar
+Ripple amount	Styrkur gárunnar
+Solarise amount	Styrkur sólaráhrifa
+Kick (low onset)	Bassaslag (lágt upphaf)
+Mids	Miðtíðni
+Highs	Hátíðni
+No matching effect	Engin samsvarandi áhrif
+Base {1}% / live {2}%	Grunnur {1}% / beint {2}%
+Experimental: applies one selected route to matching active effects. Uses live input or focused playlist; manual oscillators take priority.	Tilraun: beitir einni valinni leið á samsvarandi virk áhrif. Notar beint inntak eða virkan spilunarlista; handvirkir sveiflugjafar hafa forgang.
+Click to cycle. Session only.	Smelltu til að skipta. Aðeins þessi lota.
+morph visual look - 4 beats	mjúk útlitsbreyting - 4 slög
+morph visual look - 8 beats	mjúk útlitsbreyting - 8 slög
+morph visual look - 16 beats	mjúk útlitsbreyting - 16 slög
+cancel look morph	hætta við útlitsbreytingu
+look morph cancelled	hætt við útlitsbreytingu
+look morph unavailable	útlitsbreyting ekki tiltæk
+look morph changes render path	útlitsbreyting breytir myndvinnsluleið
+look morph armed	útlitsbreyting tilbúin
+look morph complete	útlitsbreyting lokið
+MCP look read access	MCP lesaðgangur að útliti
+MCP draft edits	MCP drög breytt
+MCP synthetic preview	Tilbúin MCP forskoðun
+MCP save proposals	MCP vistunartillögur
+MCP pending look	MCP útlit í bið
+Approve proposed look	Samþykkja tillögu að útliti
+Cancel proposed look	Hætta við tillögu að útliti
+Undo MCP preset	Afturkalla MCP forstillingu
+MCP look requires an offline desk	MCP útlit krefst borðs utan beinnar útsendingar
+No MCP preset to undo	Engin MCP forstilling til að afturkalla
+MCP undo refused: preset changed	MCP afturköllun hafnað: forstilling breytt
+MCP preset reverted	MCP forstilling afturkölluð
+MCP client disconnected	MCP biðlari aftengdur
+MCP proposal cancelled	MCP tillaga afturkölluð
+No MCP save proposal	Engin MCP vistunartillaga
+MCP preset saved	MCP forstilling vistuð
+MCP save refused: name or show changed	MCP vistun hafnað: nafn eða sýning breytt
+Enable MCP look read access first	Virkjaðu fyrst MCP lesaðgang
+Enable MCP draft edits first	Virkjaðu fyrst MCP drög
+Projection calibration (simulator)	Kvörðun varps (hermir)
+Arm offline simulation	Virkja ótengda hermun
+Preview next stripe	Forskoða næstu rönd
+Capture simulated scan	Taka hermda skönnun
+Apply to inactive output	Beita á óvirkt úttak
+Cancel calibration	Hætta við kvörðun
+Calibration not armed	Kvörðun ekki virkjuð
+Simulation ready	Hermun tilbúin
+Capturing simulated scan	Hermd skönnun í gangi
+Scan complete: review proposal	Skönnun lokið: yfirfara tillögu
+Calibration applied to inactive output	Kvörðun beitt á óvirkt úttak
+Calibration cancelled	Hætt við kvörðun
+Calibration rejected: output or show changed	Kvörðun hafnað: úttak eða sýning breytt
+Calibration requires an inactive fixed-raster window output	Kvörðun krefst óvirks gluggaúttaks með föstu rastri
+Calibration scan failed	Kvörðunarskönnun mistókst
+Simulated pattern only	Aðeins hermt mynstur
+Undo calibration	Afturkalla kvörðun
+Ink Flow	Blekflæði
+Liquid Light	Fljótandi ljós
+Filament Trails	Þráðaslóðir
+Endless Gates	Endalaus hlið
+Turbulence	Ókyrrð
+Intensity	Styrkur
+0-100%	0-100%
+0 = automatic, 1-4294967295	0 = sjálfvirkt, 1-4294967295
+How quickly the shapes move; 0 holds	Hve hratt formin hreyfast; 0 stöðvar þau
+Overall extent of the shapes	Heildarumfang formanna
+Number or spacing of visible forms	Fjöldi eða bil milli sýnilegra forma
+How strongly the field bends and deforms	Hve mikið sviðið beygist og aflagast
+Phase of the colours	Fasi litanna
+Brightness of the generated light	Birta myndaðs ljóss
+0 uses the cue identity; other numbers repeat the same layout	0 notar auðkenni merkis; aðrar tölur endurtaka sama skipulag
+Collapse/expand the generator controls	Fella saman/víkka út stjórntæki gjafans
+Modulation scope	Umfang mótunar
+Global pilot	Almennur stýriprófunarhamur
+Per-cue routes	Leiðir á hvert cue
+Bind route	Tengja leið
+Choose parameter...	Velja færibreytu...
+Remove route	Fjarlægja leið
+Choose route...	Velja leið...
+Live route	Bein leið
+No routed effect	Engin beind áhrif
+No eligible parameter	Engin hæf færibreyta
+No routes on selected cue	Engar leiðir á völdu cue
+Musical route set	Tónlistarleið stillt
+Musical route removed	Tónlistarleið fjarlægð
+Musical route unavailable	Tónlistarleið ekki tiltæk
+Configure source, depth, attack and release, then bind a parameter on the selected cue. Rebind to update.	Stilltu uppsprettu, dýpt, ris og deyfingu og tengdu síðan færibreytu á völdu cue. Tengdu aftur til að uppfæra.
+Inspect next live route.	Skoðaðu næstu beina leið.
+Preview warp grid	Forskoða bjögunarnet
+Apply simulated warp and mask	Beita hermdri bjögun og grímu
+Preview next simulated object	Forskoða næsta hermda hlut
+Exclude simulated mask	Útiloka hermda grímu
+Include simulated mask	Taka hermda grímu með
+Preview relative depth sweep	Forskoða hlutfallslega dýptarskönnun
+Relative disparity: {1} projector pixels	Hlutfallslegur myndmunur: {1} skjávarpapixlar
+Simulated object A	Hermdur hlutur A
+Simulated object B	Hermdur hlutur B
+Simulator only: not metric depth	Aðeins hermir: ekki mæld dýpt
+Simulated mask unavailable	Hermd gríma ekki tiltæk
+Existing output mask preserved	Núverandi úttaksgríma varðveitt
+Simulated projection mask	Hermd varpgríma
+look - grade, key, source controls	útlit - litaleiðrétting, lykill, uppsprettustýring
+look morph source identity or topology differs	auðkenni eða topólógía uppsprettu ólík við útlitsbreytingu
+look morph source oscillator active	sveiflugjafi uppsprettu virkur við útlitsbreytingu
+source look unchanged - incompatible layout or oscillator	útlit uppsprettu óbreytt - ósamhæft skipulag eða sveiflugjafi
+QUICK: visual tracker requires local inspector control	QUICK: sjónræn rakning krefst staðbundinnar stýringar í skoðunarglugga
+Focused parameter value	Gildi færibreytu í fókus
+No routed parameter	Engin tengd færibreyta

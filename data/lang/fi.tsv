@@ -7243,3 +7243,181 @@ RUN THE SHOW ONLY	VAIN AJAA ESITYSTÄ
 RUN AND EDIT	AJAA JA MUOKATA
 Phones, panels and other machines can run the show, not change it	Puhelimet, paneelit ja muut koneet voivat ajaa esitystä mutta eivät muuttaa sitä
 Phones, panels and other machines can run and change the show	Puhelimet, paneelit ja muut koneet voivat ajaa ja muuttaa esitystä
+kuwahara	kuwahara
+infinite zoom	ääretön zoomaus
+copy scale	kopion mittakaava
+zoom speed	zoomausnopeus
+turn per level	kierto tasoa kohti
+delay per level	viive tasoa kohti
+Radius of four painterly smoothing quadrants, up to twelve pixels on the experimental GPU.	Neljän maalausmaisen tasoitusneljänneksen säde, kokeellisella GPU:lla enintään kaksitoista pikseliä.
+Size of each nested copy.	Kunkin sisäkkäisen kopion koko.
+Signed levels per second; centre holds the zoom.	Etumerkillisiä tasoja sekunnissa; keskikohta pysäyttää zoomauksen.
+Horizontal centre of each nested copy.	Kunkin sisäkkäisen kopion vaakasuuntainen keskipiste.
+Vertical centre of each nested copy.	Kunkin sisäkkäisen kopion pystysuuntainen keskipiste.
+Rotation per level; centre is no rotation.	Kierto tasoa kohti; keskellä ei kiertoa.
+Up to two earlier frames per level, bounded by the device memory budget.	Enintään kaksi aiempaa kuvaa tasoa kohti laitteen muistin rajoissa.
+Volumetric Fireside	Volumetrinen takkatuli
+Static bake (RAM)	Staattinen esirenderöinti (RAM)
+static image bake requires one image cue	staattinen kuvan esirenderöinti vaatii yhden kuvacuen
+static image bake is not supported for this cue	tämä cue ei tue staattista kuvan esirenderöintiä
+static image bake failed	staattinen kuvan esirenderöinti epäonnistui
+tracking mode	seurantatila
+Choose a detector preset; changing it disables tracking until you arm again	Valitse tunnistimen esiasetus; muutos poistaa seurannan käytöstä, kunnes se aktivoidaan uudelleen
+visual tracker (experimental)	visuaalinen seuranta (kokeellinen)
+disable visual tracking	poista visuaalinen seuranta käytöstä
+arm for selected live cue	aktivoi valitulle live-cuelle
+Session only: cut the selected live video on the focused output using detected regions. A new cue or seek requires re-arming	Vain tämän istunnon ajan: maskaa valittu livevideo kohdistetussa lähdössä tunnistettujen alueiden avulla. Uusi cue tai toistokohdan siirto vaatii uudelleenaktivoinnin
+launcher configuration	käynnistimen asetukset
+red markers	punaiset merkit
+green markers	vihreät merkit
+blue markers	siniset merkit
+bright regions	kirkkaat alueet
+visual tracking armed; waiting for frame	visuaalinen seuranta valmiina; odottaa kuvaa
+visual tracking active	visuaalinen seuranta aktiivinen
+visual tracking: no fresh region; picture unchanged	visuaalinen seuranta: ei tuoretta aluetta; kuva ennallaan
+visual tracking unsupported here; picture unchanged	visuaalista seurantaa ei tueta tässä; kuva ennallaan
+visual tracking source changed; disable and re-arm	visuaalisen seurannan lähde vaihtui; poista käytöstä ja aktivoi uudelleen
+visual tracking worker unavailable	visuaalisen seurannan prosessi ei ole käytettävissä
+visual tracking off	visuaalinen seuranta pois
+visual tracking armed on another deck or output	visuaalinen seuranta aktivoitu toisella dekissä tai lähdössä
+pickup tube	kameran kuvaputki
+tube lag	putken jälkikuva
+tube exposure	putken valotus
+beam bloom	säteen hohde
+tube temperature	putken lämpötila
+How long bright charge remains after the scene moves.	Kuinka kauan kirkkaiden alueiden varaus säilyy kuvan liikuttua.
+How easily light saturates the pickup tube's charge well.	Kuinka helposti valo kyllästää kameran kuvaputken varauskaivon.
+Soft beam spill from overexposed parts of the picture.	Pehmeä säteen leviäminen kuvan ylivalottuneilta alueilta.
+Shifts the relative decay time of the red and blue tubes.	Muuttaa punaisen ja sinisen putken suhteellista vaimenemisaikaa.
+tape physical	fyysinen magneettinauha
+oxide loss	oksidikato
+head spacing	nauhan ja pään väli
+timebase error	aikakantavirhe
+chroma drift	krominanssin ajautuma
+tracking error	nauhauran seurantavirhe
+copy generations	kopiosukupolvet
+Missing magnetic material causes clustered horizontal dropouts and previous-line concealment.	Puuttuva magneettimateriaali aiheuttaa ryppäitä vaakasuuntaisia signaalikatkoja, joita peitetään edellisellä juovalla.
+A gap between the tape and head reduces short-wavelength detail and adds playback noise.	Nauhan ja lukupään väli vähentää lyhytaaltoisia yksityiskohtia ja lisää toistokohinaa.
+Correlated timing errors bend lines, including the head-switch region near the bottom.	Korreloivat ajoitusvirheet taivuttavat juovia, myös alareunan päänvaihtoalueella.
+Low-bandwidth colour arrives late and its phase drifts independently from brightness.	Kapeakaistainen värisignaali saapuu myöhässä ja sen vaihe ajautuu kirkkaudesta riippumatta.
+Misaligned tracks cause a moving noise band and neighbouring-line leakage.	Väärin kohdistetut urat aiheuttavat liikkuvan kohinakaistan ja viereisten juovien vuotoa.
+Additional analogue generations reduce detail and colour fidelity.	Uudet analogiset kopiosukupolvet heikentävät yksityiskohtia ja väritarkkuutta.
+Musical modulation	Musiikillinen modulaatio
+Chladni (bass glow)	Chladni (basson hohde)
+Waiting for audio	Odotetaan ääntä
+Experimental: uses the selected live input or focused playlist. Original Chladni only; manual oscillators take priority.	Kokeellinen: käyttää valittua live-tuloa tai kohdistettua soittolistaa. Vain alkuperäinen Chladni; manuaaliset oskillaattorit ovat etusijalla.
+Modulation target	Modulaation kohde
+Modulation source	Modulaation lähde
+Modulation depth	Modulaation syvyys
+Modulation attack	Modulaation nousuaika
+Modulation release	Modulaation laskuaika
+Musical signal	Musiikkisignaali
+Focused effect value	Kohdistetun tehosteen arvo
+Chladni line glow	Chladni-juovien hohde
+Vignette amount	Vinjetoinnin voimakkuus
+Ripple amount	Aaltoilun voimakkuus
+Solarise amount	Solarisaation voimakkuus
+Kick (low onset)	Bassorumpu (matala aluke)
+Mids	Keskitaajuudet
+Highs	Ylätaajuudet
+No matching effect	Ei vastaavaa tehostetta
+Base {1}% / live {2}%	Perus {1}% / live {2}%
+Experimental: applies one selected route to matching active effects. Uses live input or focused playlist; manual oscillators take priority.	Kokeellinen: käyttää yhtä valittua reittiä vastaaviin aktiivisiin tehosteisiin. Käyttää live-tuloa tai kohdistettua soittolistaa; manuaaliset oskillaattorit ovat etusijalla.
+Click to cycle. Session only.	Vaihda napsauttamalla. Vain tämä istunto.
+morph visual look - 4 beats	visuaalisen ilmeen muunnos - 4 iskua
+morph visual look - 8 beats	visuaalisen ilmeen muunnos - 8 iskua
+morph visual look - 16 beats	visuaalisen ilmeen muunnos - 16 iskua
+cancel look morph	peruuta ilmeen muunnos
+look morph cancelled	ilmeen muunnos peruutettu
+look morph unavailable	ilmeen muunnos ei käytettävissä
+look morph changes render path	ilmeen muunnos vaihtaa renderöintipolun
+look morph armed	ilmeen muunnos aktivoitu
+look morph complete	ilmeen muunnos valmis
+MCP look read access	MCP-ilmeen lukuoikeus
+MCP draft edits	MCP-luonnoksen muokkaus
+MCP synthetic preview	Synteettinen MCP-esikatselu
+MCP save proposals	MCP-tallennusehdotukset
+MCP pending look	Odottava MCP-ilme
+Approve proposed look	Hyväksy ehdotettu ilme
+Cancel proposed look	Peruuta ehdotettu ilme
+Undo MCP preset	Kumoa MCP-esiasetus
+MCP look requires an offline desk	MCP-ilme vaatii lähetyksen ulkopuolisen dekin
+No MCP preset to undo	Ei kumottavaa MCP-esiasetusta
+MCP undo refused: preset changed	MCP-kumoaminen estetty: esiasetus muuttui
+MCP preset reverted	MCP-esiasetus palautettu
+MCP client disconnected	MCP-asiakkaan yhteys katkennut
+MCP proposal cancelled	MCP-ehdotus peruutettu
+No MCP save proposal	Ei MCP-tallennusehdotusta
+MCP preset saved	MCP-esiasetus tallennettu
+MCP save refused: name or show changed	MCP-tallennus estetty: nimi tai show muuttui
+Enable MCP look read access first	Ota ensin MCP-lukuoikeus käyttöön
+Enable MCP draft edits first	Ota ensin MCP-luonnoksen muokkaus käyttöön
+Projection calibration (simulator)	Projektion kalibrointi (simulaattori)
+Arm offline simulation	Aktivoi offline-simulaatio
+Preview next stripe	Esikatsele seuraava raita
+Capture simulated scan	Tallenna simuloitu skannaus
+Apply to inactive output	Käytä ei-aktiiviseen lähtöön
+Cancel calibration	Peruuta kalibrointi
+Calibration not armed	Kalibrointia ei aktivoitu
+Simulation ready	Simulaatio valmis
+Capturing simulated scan	Simuloitu skannaus tallennetaan
+Scan complete: review proposal	Skannaus valmis: tarkista ehdotus
+Calibration applied to inactive output	Kalibrointi käytössä ei-aktiivisessa lähdössä
+Calibration cancelled	Kalibrointi peruutettu
+Calibration rejected: output or show changed	Kalibrointi hylätty: lähtö tai show muuttui
+Calibration requires an inactive fixed-raster window output	Kalibrointi vaatii ei-aktiivisen kiinteärasterisen ikkunalähdön
+Calibration scan failed	Kalibrointiskannaus epäonnistui
+Simulated pattern only	Vain simuloitu testikuvio
+Undo calibration	Kumoa kalibrointi
+Ink Flow	Musteen virtaus
+Liquid Light	Nestemäinen valo
+Filament Trails	Säiejäljet
+Endless Gates	Loputtomat portit
+Turbulence	Turbulenssi
+Intensity	Voimakkuus
+0-100%	0-100%
+0 = automatic, 1-4294967295	0 = automaattinen, 1-4294967295
+How quickly the shapes move; 0 holds	Muotojen liikenopeus; 0 pysäyttää ne
+Overall extent of the shapes	Muotojen kokonaislaajuus
+Number or spacing of visible forms	Näkyvien muotojen määrä tai etäisyys
+How strongly the field bends and deforms	Kuinka voimakkaasti kenttä taipuu ja muotoutuu
+Phase of the colours	Värien vaihe
+Brightness of the generated light	Tuotetun valon kirkkaus
+0 uses the cue identity; other numbers repeat the same layout	0 käyttää cuen tunnistetta; muut luvut toistavat saman asettelun
+Collapse/expand the generator controls	Piilota/näytä generaattorin säätimet
+Modulation scope	Modulaation laajuus
+Global pilot	Yleinen pilotti
+Per-cue routes	Cue-kohtaiset reitit
+Bind route	Sido reitti
+Choose parameter...	Valitse parametri...
+Remove route	Poista reitti
+Choose route...	Valitse reitti...
+Live route	Live-reitti
+No routed effect	Ei reititettyä tehostetta
+No eligible parameter	Ei soveltuvaa parametria
+No routes on selected cue	Valitulla cuella ei reittejä
+Musical route set	Musiikkireitti asetettu
+Musical route removed	Musiikkireitti poistettu
+Musical route unavailable	Musiikkireitti ei käytettävissä
+Configure source, depth, attack and release, then bind a parameter on the selected cue. Rebind to update.	Määritä lähde, syvyys, nousu- ja laskuaika ja sido sitten parametri valittuun cueen. Sido uudelleen päivittääksesi.
+Inspect next live route.	Tarkastele seuraavaa live-reittiä.
+Preview warp grid	Esikatsele vääristymäruudukkoa
+Apply simulated warp and mask	Käytä simuloitua vääristymää ja maskia
+Preview next simulated object	Esikatsele seuraavaa simuloitua objektia
+Exclude simulated mask	Sulje simuloitu maski pois
+Include simulated mask	Sisällytä simuloitu maski
+Preview relative depth sweep	Esikatsele suhteellista syvyyspyyhkäisyä
+Relative disparity: {1} projector pixels	Suhteellinen dispariteetti: {1} projektorin pikseliä
+Simulated object A	Simuloitu objekti A
+Simulated object B	Simuloitu objekti B
+Simulator only: not metric depth	Vain simulaattori: ei metristä syvyyttä
+Simulated mask unavailable	Simuloitu maski ei käytettävissä
+Existing output mask preserved	Nykyinen lähtömaski säilytetty
+Simulated projection mask	Simuloitu projektiomaski
+look - grade, key, source controls	ilme - värikorjaus, avainnus, lähdesäätimet
+look morph source identity or topology differs	lähteen tunniste tai topologia poikkeaa ilmeen muunnossa
+look morph source oscillator active	lähteen oskillaattori aktiivinen ilmeen muunnossa
+source look unchanged - incompatible layout or oscillator	lähteen ilme ennallaan - yhteensopimaton asettelu tai oskillaattori
+QUICK: visual tracker requires local inspector control	QUICK: visuaalinen seuranta vaatii paikallisen ohjauksen tarkastimessa
+Focused parameter value	Kohdistetun parametrin arvo
+No routed parameter	Ei reititettyä parametria

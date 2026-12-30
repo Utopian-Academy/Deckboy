@@ -7163,3 +7163,181 @@ RUN THE SHOW ONLY	ALLEEN DE SHOW DRAAIEN
 RUN AND EDIT	DRAAIEN EN BEWERKEN
 Phones, panels and other machines can run the show, not change it	Telefoons, panelen en andere machines kunnen de show draaien, niet wijzigen
 Phones, panels and other machines can run and change the show	Telefoons, panelen en andere machines kunnen de show draaien en wijzigen
+kuwahara	kuwahara
+infinite zoom	oneindige zoom
+copy scale	kopieschaal
+zoom speed	zoomsnelheid
+turn per level	draaiing per niveau
+delay per level	vertraging per niveau
+Radius of four painterly smoothing quadrants, up to twelve pixels on the experimental GPU.	Straal van de vier schilderachtige vervagingskwadranten, maximaal twaalf pixels op de experimentele GPU.
+Size of each nested copy.	Grootte van elke geneste kopie.
+Signed levels per second; centre holds the zoom.	Niveaus per seconde met teken; in het midden stopt de zoom.
+Horizontal centre of each nested copy.	Horizontaal middelpunt van elke geneste kopie.
+Vertical centre of each nested copy.	Verticaal middelpunt van elke geneste kopie.
+Rotation per level; centre is no rotation.	Draaiing per niveau; in het midden geen draaiing.
+Up to two earlier frames per level, bounded by the device memory budget.	Maximaal twee eerdere frames per niveau, begrensd door het apparaatgeheugen.
+Volumetric Fireside	Volumetrisch haardvuur
+Static bake (RAM)	Statisch voorrenderen (RAM)
+static image bake requires one image cue	statisch voorrenderen vereist één afbeeldingscue
+static image bake is not supported for this cue	statisch voorrenderen wordt voor deze cue niet ondersteund
+static image bake failed	statisch voorrenderen van afbeelding mislukt
+tracking mode	volgmodus
+Choose a detector preset; changing it disables tracking until you arm again	Kies een detectorvoorinstelling; wijzigen schakelt volgen uit totdat je het opnieuw activeert
+visual tracker (experimental)	visueel volgen (experimenteel)
+disable visual tracking	visueel volgen uitschakelen
+arm for selected live cue	activeren voor geselecteerde livecue
+Session only: cut the selected live video on the focused output using detected regions. A new cue or seek requires re-arming	Alleen deze sessie: maskeer de geselecteerde livevideo op de actieve uitvoer met gedetecteerde gebieden. Bij een nieuwe cue of positiesprong opnieuw activeren
+launcher configuration	launcherconfiguratie
+red markers	rode markeringen
+green markers	groene markeringen
+blue markers	blauwe markeringen
+bright regions	heldere gebieden
+visual tracking armed; waiting for frame	visueel volgen geactiveerd; wacht op frame
+visual tracking active	visueel volgen actief
+visual tracking: no fresh region; picture unchanged	visueel volgen: geen actueel gebied; beeld ongewijzigd
+visual tracking unsupported here; picture unchanged	visueel volgen hier niet ondersteund; beeld ongewijzigd
+visual tracking source changed; disable and re-arm	bron van visueel volgen gewijzigd; uitschakelen en opnieuw activeren
+visual tracking worker unavailable	visueel volgproces niet beschikbaar
+visual tracking off	visueel volgen uit
+visual tracking armed on another deck or output	visueel volgen geactiveerd op ander deck of andere uitvoer
+pickup tube	camera-opnamebuis
+tube lag	buisnalicht
+tube exposure	buisbelichting
+beam bloom	bundeloverstraling
+tube temperature	buistemperatuur
+How long bright charge remains after the scene moves.	Hoe lang de lading van heldere beeldpartijen blijft bestaan nadat de scène beweegt.
+How easily light saturates the pickup tube's charge well.	Hoe gemakkelijk licht de ladingsopslag van de opnamebuis verzadigt.
+Soft beam spill from overexposed parts of the picture.	Zachte bundelspreiding vanuit overbelichte delen van het beeld.
+Shifts the relative decay time of the red and blue tubes.	Verschuift de relatieve vervaltijd van de rode en blauwe buis.
+tape physical	fysieke magneetband
+oxide loss	oxideverlies
+head spacing	afstand band-kop
+timebase error	tijdbasisfout
+chroma drift	chromadrift
+tracking error	spoorvolgfout
+copy generations	kopieergeneraties
+Missing magnetic material causes clustered horizontal dropouts and previous-line concealment.	Ontbrekend magnetisch materiaal veroorzaakt geclusterde horizontale signaaluitval en afdekking met de vorige lijn.
+A gap between the tape and head reduces short-wavelength detail and adds playback noise.	Een opening tussen band en kop vermindert kortgolvige details en voegt afspeelruis toe.
+Correlated timing errors bend lines, including the head-switch region near the bottom.	Gecorreleerde timingfouten buigen lijnen, ook het kopomschakelgebied onderin.
+Low-bandwidth colour arrives late and its phase drifts independently from brightness.	Het smalbandige kleursignaal komt te laat en zijn fase verschuift onafhankelijk van de helderheid.
+Misaligned tracks cause a moving noise band and neighbouring-line leakage.	Slecht uitgelijnde sporen veroorzaken een bewegende ruisband en lekkage uit aangrenzende lijnen.
+Additional analogue generations reduce detail and colour fidelity.	Meer analoge kopieergeneraties verminderen detail en kleurgetrouwheid.
+Musical modulation	Muzikale modulatie
+Chladni (bass glow)	Chladni (basgloed)
+Waiting for audio	Wacht op audio
+Experimental: uses the selected live input or focused playlist. Original Chladni only; manual oscillators take priority.	Experimenteel: gebruikt de geselecteerde live-invoer of gefocuste afspeellijst. Alleen origineel Chladni; handmatige oscillatoren hebben voorrang.
+Modulation target	Modulatiedoel
+Modulation source	Modulatiebron
+Modulation depth	Modulatiediepte
+Modulation attack	Modulatie-aanzet
+Modulation release	Modulatie-uitsterftijd
+Musical signal	Muzikaal signaal
+Focused effect value	Waarde van het actieve effect
+Chladni line glow	Chladni-lijngloed
+Vignette amount	Vignetsterkte
+Ripple amount	Rimpelsterkte
+Solarise amount	Solarisatiesterkte
+Kick (low onset)	Kick (laag transiënt)
+Mids	Middentonen
+Highs	Hoge tonen
+No matching effect	Geen passend effect
+Base {1}% / live {2}%	Basis {1}% / live {2}%
+Experimental: applies one selected route to matching active effects. Uses live input or focused playlist; manual oscillators take priority.	Experimenteel: past één geselecteerde route toe op passende actieve effecten. Gebruikt live-invoer of gefocuste afspeellijst; handmatige oscillatoren hebben voorrang.
+Click to cycle. Session only.	Klik om te wisselen. Alleen deze sessie.
+morph visual look - 4 beats	visuele look morphen - 4 tellen
+morph visual look - 8 beats	visuele look morphen - 8 tellen
+morph visual look - 16 beats	visuele look morphen - 16 tellen
+cancel look morph	lookmorph annuleren
+look morph cancelled	lookmorph geannuleerd
+look morph unavailable	lookmorph niet beschikbaar
+look morph changes render path	lookmorph wijzigt renderpad
+look morph armed	lookmorph geactiveerd
+look morph complete	lookmorph voltooid
+MCP look read access	MCP-leestoegang voor look
+MCP draft edits	MCP-concept bewerken
+MCP synthetic preview	Synthetische MCP-voorvertoning
+MCP save proposals	MCP-opslagvoorstellen
+MCP pending look	MCP-look in afwachting
+Approve proposed look	Voorgestelde look goedkeuren
+Cancel proposed look	Voorgestelde look annuleren
+Undo MCP preset	MCP-preset ongedaan maken
+MCP look requires an offline desk	MCP-look vereist een offline desk
+No MCP preset to undo	Geen MCP-preset om ongedaan te maken
+MCP undo refused: preset changed	MCP-ongedaan maken geweigerd: preset gewijzigd
+MCP preset reverted	MCP-preset teruggedraaid
+MCP client disconnected	MCP-client verbroken
+MCP proposal cancelled	MCP-voorstel geannuleerd
+No MCP save proposal	Geen MCP-opslagvoorstel
+MCP preset saved	MCP-preset opgeslagen
+MCP save refused: name or show changed	MCP-opslag geweigerd: naam of show gewijzigd
+Enable MCP look read access first	Schakel eerst MCP-leestoegang in
+Enable MCP draft edits first	Schakel eerst MCP-conceptbewerking in
+Projection calibration (simulator)	Projectiekalibratie (simulator)
+Arm offline simulation	Offline simulatie activeren
+Preview next stripe	Volgende strook voorvertonen
+Capture simulated scan	Gesimuleerde scan opnemen
+Apply to inactive output	Toepassen op inactieve uitvoer
+Cancel calibration	Kalibratie annuleren
+Calibration not armed	Kalibratie niet geactiveerd
+Simulation ready	Simulatie gereed
+Capturing simulated scan	Gesimuleerde scan wordt opgenomen
+Scan complete: review proposal	Scan voltooid: voorstel beoordelen
+Calibration applied to inactive output	Kalibratie toegepast op inactieve uitvoer
+Calibration cancelled	Kalibratie geannuleerd
+Calibration rejected: output or show changed	Kalibratie geweigerd: uitvoer of show gewijzigd
+Calibration requires an inactive fixed-raster window output	Kalibratie vereist een inactieve vensteruitvoer met vast raster
+Calibration scan failed	Kalibratiescan mislukt
+Simulated pattern only	Alleen gesimuleerd patroon
+Undo calibration	Kalibratie ongedaan maken
+Ink Flow	Inktstroom
+Liquid Light	Vloeibaar licht
+Filament Trails	Filamentsporen
+Endless Gates	Eindeloze poorten
+Turbulence	Turbulentie
+Intensity	Intensiteit
+0-100%	0-100%
+0 = automatic, 1-4294967295	0 = automatisch, 1-4294967295
+How quickly the shapes move; 0 holds	Hoe snel de vormen bewegen; 0 houdt ze stil
+Overall extent of the shapes	Totale omvang van de vormen
+Number or spacing of visible forms	Aantal of afstand tussen zichtbare vormen
+How strongly the field bends and deforms	Hoe sterk het veld buigt en vervormt
+Phase of the colours	Fase van de kleuren
+Brightness of the generated light	Helderheid van het gegenereerde licht
+0 uses the cue identity; other numbers repeat the same layout	0 gebruikt de cue-identiteit; andere getallen herhalen dezelfde indeling
+Collapse/expand the generator controls	Generatorbediening in-/uitklappen
+Modulation scope	Modulatiebereik
+Global pilot	Globale pilot
+Per-cue routes	Routes per cue
+Bind route	Route koppelen
+Choose parameter...	Kies parameter...
+Remove route	Route verwijderen
+Choose route...	Kies route...
+Live route	Live-route
+No routed effect	Geen gerouteerd effect
+No eligible parameter	Geen geschikte parameter
+No routes on selected cue	Geen routes op geselecteerde cue
+Musical route set	Muzikale route ingesteld
+Musical route removed	Muzikale route verwijderd
+Musical route unavailable	Muzikale route niet beschikbaar
+Configure source, depth, attack and release, then bind a parameter on the selected cue. Rebind to update.	Configureer bron, diepte, aanzet en uitsterftijd, koppel daarna een parameter van de geselecteerde cue. Koppel opnieuw om bij te werken.
+Inspect next live route.	Bekijk de volgende live-route.
+Preview warp grid	Warp-raster voorvertonen
+Apply simulated warp and mask	Gesimuleerde warp en masker toepassen
+Preview next simulated object	Volgend gesimuleerd object voorvertonen
+Exclude simulated mask	Gesimuleerd masker uitsluiten
+Include simulated mask	Gesimuleerd masker toevoegen
+Preview relative depth sweep	Relatieve dieptescan voorvertonen
+Relative disparity: {1} projector pixels	Relatieve dispariteit: {1} projectorpixels
+Simulated object A	Gesimuleerd object A
+Simulated object B	Gesimuleerd object B
+Simulator only: not metric depth	Alleen simulator: geen metrische diepte
+Simulated mask unavailable	Gesimuleerd masker niet beschikbaar
+Existing output mask preserved	Bestaand uitvoermasker behouden
+Simulated projection mask	Gesimuleerd projectiemasker
+look - grade, key, source controls	look - kleurgradatie, key, bronbediening
+look morph source identity or topology differs	bronidentiteit of topologie verschilt bij lookmorph
+look morph source oscillator active	bronoscilator actief bij lookmorph
+source look unchanged - incompatible layout or oscillator	bronlook ongewijzigd - incompatibele indeling of oscillator
+QUICK: visual tracker requires local inspector control	QUICK: visuele tracking vereist lokale bediening in de inspector
+Focused parameter value	Waarde van geselecteerde parameter
+No routed parameter	Geen gekoppelde parameter

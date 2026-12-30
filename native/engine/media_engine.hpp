@@ -153,7 +153,7 @@ class MediaEngine {
   // runs, for a picture `width` x `height`. False for a source with no GPU
   // version.
   static bool planGpuSource(const Cue& cue, double animTime, int width, int height,
-                            deckboy::gpu::SourcePlan& plan, deckboy::isf::FrameClock* isfClock = nullptr);
+                            deckboy::gpu::SourcePlan& plan, deckboy::isf::FrameClock* isfClock = nullptr, bool liquidIntegratedPhase = false, const deckboy::liquid::Settings* liveLiquid = nullptr);
   // A Neon Drift cue's own files (its picture, logo and models) start loading
   // in the background the first time they are drawn; this waits, up to
   // timeoutMs, until every one has loaded or failed (a dump and a test, which
@@ -635,7 +635,7 @@ class MediaEngine {
   // -- Frame update and rendering (called from main loop) ----------------------
   void update();                          // pop frames from decode queue, advance position
   void render(SDL_Rect target);           // blit current frame + transition overlay to renderer
-  void rebuildPatternFrame(const Cue& cue, double wallSeconds); // regenerate a pattern cue's pixels
+  void rebuildPatternFrame(const Cue& cue, double wallSeconds, bool liveSourceRoutes = false, unsigned sourceManualMask = 0); // regenerate a pattern cue's pixels
   // Regenerate a Timer cue. Elapsed comes from the TRANSPORT rather than a
   // separate clock: taking the cue starts it, pause holds it, rerack resets it,
   // so the timer inherits the transport the operator already knows instead of
@@ -959,6 +959,13 @@ class MediaEngine {
   bool isBrowserCapturing() const { return isBrowserCapturing_; }
   bool isSourceCapturing() const { return isSourceCapturing_; }
   const DecodedFrame* currentFrame() const; // pointer to the currently displayed frame
+#if defined(DECKBOY_EXPERIMENTAL_REGION_MASKS)
+  const DecodedFrame* visualRegionFrame() const {
+    return visualRegionReady_ && displayFrame_ ? &*displayFrame_ : nullptr;
+  }
+  std::uint64_t visualRegionSource() const { return visualRegionSource_; }
+  std::uint64_t visualRegionSerial() const { return visualRegionSerial_; }
+#endif
 
   // -- FPS telemetry (for performance monitoring) ------------------------------
   void resetMediaFpsTelemetry();
@@ -1370,7 +1377,7 @@ class MediaEngine {
   // commit limit and slowed the entire machine. Resets all GPU/format state,
   // since a reused frame may previously have held a zero-copy video frame.
   static void buildPatternFrameInto(DecodedFrame& frame, const Cue& cue, double animTime,
-                                    int fallbackWidth, int fallbackHeight);
+                                    int fallbackWidth, int fallbackHeight, bool liquidIntegratedPhase = false, const deckboy::liquid::Settings* liveLiquid = nullptr);
 
   // Current visual fade gain (0–1) factoring in fade-in and fade-out curves.
   // When the cue on this playlist was taken: a new value at every take, the
@@ -2146,6 +2153,16 @@ private:
   std::chrono::steady_clock::time_point playbackClockStart_ = std::chrono::steady_clock::now(); // wall-clock reference for position()
 
   // -- State: frame pipeline (decode thread → main thread) ---------------------
+#if defined(DECKBOY_EXPERIMENTAL_REGION_MASKS)
+  void resetVisualRegionSource() {
+    static std::atomic<std::uint64_t> next{1};
+    visualRegionSource_ = next.fetch_add(1, std::memory_order_relaxed);
+    visualRegionReady_ = false;
+    visualRegionSerial_ = 0;
+  }
+  std::uint64_t visualRegionSource_ = 0, visualRegionSerial_ = 0;
+  bool visualRegionReady_ = false;
+#endif
   std::optional<DecodedFrame> displayFrame_; // the frame currently being rendered
   std::uint64_t lastRenderedFrameIndex_ = static_cast<std::uint64_t>(-1); // dedup detection
   // The cadence scheduler (see "WHICH FRAME THIS TICK"): how often update()
@@ -2557,6 +2574,7 @@ private:
   std::uint64_t lastOpticalDeskShownMoment_ = 0;
   std::uint64_t lastOpticalDeskRequestedMoment_ = 0;
   std::uint64_t firstOpticalGpuMoment_ = 0;
+  deckboy::liquid::PhaseClock liquidClock_; // bounded per-engine, new TAKE resets
   deckboy::isf::FrameClock isfClock_;  // owned by this cue activation
   double lastPatternRebuildSeconds_ = -1.0;  // animated-pattern rebuild throttle (30 fps; a slow source 9)
   // Persistent workers for the synth's row loops. Creating a pool per frame

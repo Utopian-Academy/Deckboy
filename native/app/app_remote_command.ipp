@@ -7901,6 +7901,13 @@
     if (command == "QUICK" && parts.size() >= 2) {
       const int action = std::atoi(parts[1].c_str());
       const int param = parts.size() >= 3 ? std::atoi(parts[2].c_str()) : -1;
+#if defined(DECKBOY_EXPERIMENTAL_REGION_MASK_UI)
+      if (action == static_cast<int>(QuickAction::VisualRegionArmToggle) ||
+          action == static_cast<int>(QuickAction::VisualRegionPresetCycle)) {
+        failRemoteCommand("QUICK: visual tracker requires local inspector control");
+        return;
+      }
+#endif
       dispatchQuickAction(static_cast<QuickAction>(action), param);
       remoteCommandDetail_ = "pressed " + parts[1];
       return;
@@ -13579,6 +13586,9 @@
       return;
     }
     if (command == "BLACKOUT") {
+#if defined(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH)
+      cancelBeatLookMorph(false);
+#endif
       std::string val = parts.size() > 1 ? toUpper(parts[1]) : "TOGGLE";
       if (val == "ON")           masterDimmerTarget_ = 0.0;
       else if (val == "OFF")     masterDimmerTarget_ = 1.0;
@@ -13740,6 +13750,9 @@
       return;
     }
     if (command == "DIMMER") {
+#if defined(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH)
+      cancelBeatLookMorph(false);
+#endif
       auto value = parseNumber(1);
       if (value) {
         // 0-100 range

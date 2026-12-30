@@ -3352,3 +3352,7 @@ pl	Preset
 *	1-120 s
 *	400-700 nm
 *	flow mosh
+
+# Analogue tape video standard identifiers are invariant protocol/industry acronyms.
+*	NTSC
+*	PAL

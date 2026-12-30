@@ -7189,3 +7189,181 @@ RUN THE SHOW ONLY	NUR SHOW FAHREN
 RUN AND EDIT	FAHREN UND BEARBEITEN
 Phones, panels and other machines can run the show, not change it	Telefone, Panels und andere Rechner können die Show fahren, aber nicht ändern
 Phones, panels and other machines can run and change the show	Telefone, Panels und andere Rechner können die Show fahren und ändern
+kuwahara	Kuwahara
+infinite zoom	unendlicher Zoom
+copy scale	Kopiermaßstab
+zoom speed	Zoomgeschwindigkeit
+turn per level	Drehung pro Ebene
+delay per level	Verzögerung pro Ebene
+Radius of four painterly smoothing quadrants, up to twelve pixels on the experimental GPU.	Radius der vier malerisch geglätteten Quadranten, bis zu zwölf Pixel auf der experimentellen GPU.
+Size of each nested copy.	Größe jeder verschachtelten Kopie.
+Signed levels per second; centre holds the zoom.	Ebenen pro Sekunde mit Vorzeichen; in der Mitte hält der Zoom an.
+Horizontal centre of each nested copy.	Horizontale Mitte jeder verschachtelten Kopie.
+Vertical centre of each nested copy.	Vertikale Mitte jeder verschachtelten Kopie.
+Rotation per level; centre is no rotation.	Drehung pro Ebene; in der Mitte keine Drehung.
+Up to two earlier frames per level, bounded by the device memory budget.	Bis zu zwei frühere Einzelbilder pro Ebene, begrenzt durch den Gerätespeicher.
+Volumetric Fireside	Volumetrisches Kaminfeuer
+Static bake (RAM)	Statisch vorberechnen (RAM)
+static image bake requires one image cue	die statische Bildvorberechnung benötigt genau einen Bild-Cue
+static image bake is not supported for this cue	statische Bildvorberechnung für diesen Cue nicht unterstützt
+static image bake failed	statische Bildvorberechnung fehlgeschlagen
+tracking mode	Tracking-Modus
+Choose a detector preset; changing it disables tracking until you arm again	Detektor-Voreinstellung wählen; eine Änderung deaktiviert das Tracking bis zur erneuten Aktivierung
+visual tracker (experimental)	visuelles Tracking (experimentell)
+disable visual tracking	visuelles Tracking deaktivieren
+arm for selected live cue	für ausgewählten Live-Cue aktivieren
+Session only: cut the selected live video on the focused output using detected regions. A new cue or seek requires re-arming	Nur diese Sitzung: Das ausgewählte Live-Video am fokussierten Ausgang anhand erkannter Bereiche maskieren. Ein neuer Cue oder Positionssprung erfordert erneute Aktivierung
+launcher configuration	Launcher-Konfiguration
+red markers	rote Marker
+green markers	grüne Marker
+blue markers	blaue Marker
+bright regions	helle Bereiche
+visual tracking armed; waiting for frame	visuelles Tracking aktiviert; wartet auf Bild
+visual tracking active	visuelles Tracking aktiv
+visual tracking: no fresh region; picture unchanged	visuelles Tracking: kein aktueller Bereich; Bild unverändert
+visual tracking unsupported here; picture unchanged	visuelles Tracking hier nicht unterstützt; Bild unverändert
+visual tracking source changed; disable and re-arm	Quelle des visuellen Trackings geändert; deaktivieren und erneut aktivieren
+visual tracking worker unavailable	visueller Tracking-Prozess nicht verfügbar
+visual tracking off	visuelles Tracking aus
+visual tracking armed on another deck or output	visuelles Tracking auf anderem Deck oder Ausgang aktiviert
+pickup tube	Kamera-Aufnahmeröhre
+tube lag	Röhrennachziehen
+tube exposure	Röhrenbelichtung
+beam bloom	Strahlüberstrahlung
+tube temperature	Röhrentemperatur
+How long bright charge remains after the scene moves.	Wie lange die Ladung heller Bildstellen nach einer Szenenbewegung erhalten bleibt.
+How easily light saturates the pickup tube's charge well.	Wie leicht Licht den Ladungsspeicher der Aufnahmeröhre sättigt.
+Soft beam spill from overexposed parts of the picture.	Weiches Überstrahlen des Strahls aus überbelichteten Bildstellen.
+Shifts the relative decay time of the red and blue tubes.	Verschiebt die relativen Abklingzeiten der roten und blauen Röhren.
+tape physical	physikalisches Magnetband
+oxide loss	Oxidverlust
+head spacing	Band-Kopf-Abstand
+timebase error	Zeitbasisfehler
+chroma drift	Chromadrift
+tracking error	Spurführungsfehler
+copy generations	Kopiergenerationen
+Missing magnetic material causes clustered horizontal dropouts and previous-line concealment.	Fehlendes Magnetmaterial verursacht gehäufte horizontale Signalausfälle und Verdeckung durch die vorherige Zeile.
+A gap between the tape and head reduces short-wavelength detail and adds playback noise.	Ein Spalt zwischen Band und Kopf verringert kurzwellige Details und fügt Wiedergaberauschen hinzu.
+Correlated timing errors bend lines, including the head-switch region near the bottom.	Korrelierte Zeitfehler verbiegen Zeilen, auch im Kopfumschaltbereich nahe dem unteren Bildrand.
+Low-bandwidth colour arrives late and its phase drifts independently from brightness.	Das schmalbandige Farbsignal kommt verspätet an und seine Phase driftet unabhängig von der Helligkeit.
+Misaligned tracks cause a moving noise band and neighbouring-line leakage.	Fehlgeführte Spuren verursachen ein wanderndes Rauschband und Übersprechen benachbarter Zeilen.
+Additional analogue generations reduce detail and colour fidelity.	Weitere analoge Kopiergenerationen vermindern Detail und Farbtreue.
+Musical modulation	Musikalische Modulation
+Chladni (bass glow)	Chladni (Bassleuchten)
+Waiting for audio	Warte auf Audio
+Experimental: uses the selected live input or focused playlist. Original Chladni only; manual oscillators take priority.	Experimentell: verwendet den ausgewählten Live-Eingang oder die fokussierte Playlist. Nur originales Chladni; manuelle Oszillatoren haben Vorrang.
+Modulation target	Modulationsziel
+Modulation source	Modulationsquelle
+Modulation depth	Modulationstiefe
+Modulation attack	Modulationsanstieg
+Modulation release	Modulationsabfall
+Musical signal	Musikalisches Signal
+Focused effect value	Wert des fokussierten Effekts
+Chladni line glow	Chladni-Linienleuchten
+Vignette amount	Vignettenstärke
+Ripple amount	Wellenstärke
+Solarise amount	Solarisationsstärke
+Kick (low onset)	Kick (Bass-Transient)
+Mids	Mitten
+Highs	Höhen
+No matching effect	Kein passender Effekt
+Base {1}% / live {2}%	Basis {1}% / live {2}%
+Experimental: applies one selected route to matching active effects. Uses live input or focused playlist; manual oscillators take priority.	Experimentell: wendet eine ausgewählte Route auf passende aktive Effekte an. Nutzt Live-Eingang oder fokussierte Playlist; manuelle Oszillatoren haben Vorrang.
+Click to cycle. Session only.	Klicken zum Wechseln. Nur diese Sitzung.
+morph visual look - 4 beats	visuellen Look über 4 Schläge morphen
+morph visual look - 8 beats	visuellen Look über 8 Schläge morphen
+morph visual look - 16 beats	visuellen Look über 16 Schläge morphen
+cancel look morph	Look-Morphing abbrechen
+look morph cancelled	Look-Morphing abgebrochen
+look morph unavailable	Look-Morphing nicht verfügbar
+look morph changes render path	Look-Morphing ändert Renderpfad
+look morph armed	Look-Morphing aktiviert
+look morph complete	Look-Morphing abgeschlossen
+MCP look read access	MCP-Look-Lesezugriff
+MCP draft edits	MCP-Entwurf bearbeiten
+MCP synthetic preview	Synthetische MCP-Vorschau
+MCP save proposals	MCP-Speichervorschläge
+MCP pending look	Ausstehender MCP-Look
+Approve proposed look	Vorgeschlagenen Look bestätigen
+Cancel proposed look	Vorgeschlagenen Look verwerfen
+Undo MCP preset	MCP-Preset rückgängig
+MCP look requires an offline desk	MCP-Look erfordert ein abgenommenes Pult
+No MCP preset to undo	Kein MCP-Preset zum Rückgängigmachen
+MCP undo refused: preset changed	MCP-Rückgängig verweigert: Preset geändert
+MCP preset reverted	MCP-Preset zurückgenommen
+MCP client disconnected	MCP-Client getrennt
+MCP proposal cancelled	MCP-Vorschlag verworfen
+No MCP save proposal	Kein MCP-Speichervorschlag
+MCP preset saved	MCP-Preset gespeichert
+MCP save refused: name or show changed	MCP-Speichern verweigert: Name oder Show geändert
+Enable MCP look read access first	Zuerst MCP-Lesezugriff aktivieren
+Enable MCP draft edits first	Zuerst MCP-Entwurfsbearbeitung aktivieren
+Projection calibration (simulator)	Projektionskalibrierung (Simulator)
+Arm offline simulation	Offline-Simulation aktivieren
+Preview next stripe	Nächsten Streifen voranzeigen
+Capture simulated scan	Simulierten Scan erfassen
+Apply to inactive output	Auf inaktiven Ausgang anwenden
+Cancel calibration	Kalibrierung abbrechen
+Calibration not armed	Kalibrierung nicht aktiviert
+Simulation ready	Simulation bereit
+Capturing simulated scan	Simulierter Scan wird erfasst
+Scan complete: review proposal	Scan fertig: Vorschlag prüfen
+Calibration applied to inactive output	Kalibrierung auf inaktiven Ausgang angewendet
+Calibration cancelled	Kalibrierung abgebrochen
+Calibration rejected: output or show changed	Kalibrierung abgelehnt: Ausgang oder Show geändert
+Calibration requires an inactive fixed-raster window output	Kalibrierung erfordert einen inaktiven Fensterausgang mit festem Raster
+Calibration scan failed	Kalibrierungsscan fehlgeschlagen
+Simulated pattern only	Nur simuliertes Testbild
+Undo calibration	Kalibrierung rückgängig
+Ink Flow	Tintenfluss
+Liquid Light	Flüssiges Licht
+Filament Trails	Filamentspuren
+Endless Gates	Endlose Tore
+Turbulence	Turbulenz
+Intensity	Intensität
+0-100%	0-100%
+0 = automatic, 1-4294967295	0 = automatisch, 1-4294967295
+How quickly the shapes move; 0 holds	Wie schnell sich die Formen bewegen; 0 hält sie an
+Overall extent of the shapes	Gesamtausdehnung der Formen
+Number or spacing of visible forms	Anzahl oder Abstand sichtbarer Formen
+How strongly the field bends and deforms	Wie stark sich das Feld biegt und verformt
+Phase of the colours	Phase der Farben
+Brightness of the generated light	Helligkeit des erzeugten Lichts
+0 uses the cue identity; other numbers repeat the same layout	0 nutzt die Cue-Identität; andere Zahlen wiederholen dieselbe Anordnung
+Collapse/expand the generator controls	Generatorsteuerung ein-/ausklappen
+Modulation scope	Modulationsbereich
+Global pilot	Globaler Pilot
+Per-cue routes	Cue-spezifische Routen
+Bind route	Route zuweisen
+Choose parameter...	Parameter wählen...
+Remove route	Route entfernen
+Choose route...	Route wählen...
+Live route	Live-Route
+No routed effect	Kein zugewiesener Effekt
+No eligible parameter	Kein geeigneter Parameter
+No routes on selected cue	Keine Routen im ausgewählten Cue
+Musical route set	Musikroute eingerichtet
+Musical route removed	Musikroute entfernt
+Musical route unavailable	Musikroute nicht verfügbar
+Configure source, depth, attack and release, then bind a parameter on the selected cue. Rebind to update.	Quelle, Tiefe, Anstieg und Abfall einstellen, dann einen Parameter des gewählten Cues zuweisen. Erneut zuweisen zum Aktualisieren.
+Inspect next live route.	Nächste Live-Route anzeigen.
+Preview warp grid	Warp-Raster voranzeigen
+Apply simulated warp and mask	Simulierten Warp und Maske anwenden
+Preview next simulated object	Nächstes simuliertes Objekt voranzeigen
+Exclude simulated mask	Simulierte Maske ausschließen
+Include simulated mask	Simulierte Maske einschließen
+Preview relative depth sweep	Relativen Tiefendurchlauf voranzeigen
+Relative disparity: {1} projector pixels	Relative Disparität: {1} Projektorpixel
+Simulated object A	Simuliertes Objekt A
+Simulated object B	Simuliertes Objekt B
+Simulator only: not metric depth	Nur Simulator: keine metrische Tiefe
+Simulated mask unavailable	Simulierte Maske nicht verfügbar
+Existing output mask preserved	Bestehende Ausgangsmaske beibehalten
+Simulated projection mask	Simulierte Projektionsmaske
+look - grade, key, source controls	Look - Farbkorrektur, Key, Quellensteuerung
+look morph source identity or topology differs	Quellenidentität oder Topologie beim Look-Morphing verschieden
+look morph source oscillator active	Quellenoszillator beim Look-Morphing aktiv
+source look unchanged - incompatible layout or oscillator	Quellenlook unverändert - inkompatible Anordnung oder Oszillator
+QUICK: visual tracker requires local inspector control	QUICK: visuelle Verfolgung erfordert lokale Bedienung im Inspektor
+Focused parameter value	Wert des fokussierten Parameters
+No routed parameter	Kein gerouteter Parameter

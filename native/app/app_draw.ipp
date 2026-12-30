@@ -1166,14 +1166,14 @@
       case CueKind::Pattern: {
         const std::string t = stripPatternMotionSuffix(normalizePatternTypeId(cue.path));
         if (t == "code") return QuickAction::CueSectionCodeToggle;
-        if (t == "fireside") return QuickAction::CueSectionFiresideToggle;
+        if (isFiresideType(t)) return QuickAction::CueSectionFiresideToggle;
         if (t == "portal") return QuickAction::CueSectionPortalToggle;
         if (t == "draw") return QuickAction::CueSectionDrawToggle;
         if (t == "swirl") return QuickAction::CueSectionSwirlToggle;
         if (t == "moire-field") return QuickAction::CueSectionMoireToggle;
         // Lumia shares the Moire section flag: a cue is only ever one of them,
         // and the toggle enum lives in types.hpp.
-        if (t == "lumia" || t == "optical-lab") return QuickAction::CueSectionMoireToggle;
+        if (t == "lumia" || t == "optical-lab" || deckboy::liquid::enabled(t)) return QuickAction::CueSectionMoireToggle;
         if (t == "illusion") return QuickAction::CueSectionMoireToggle;
         if (t == "isf") return QuickAction::CueSectionMoireToggle;   // a shader shares it too
         // Surf and the Colour cue share it as well. Surf was left out, so its

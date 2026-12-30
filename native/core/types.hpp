@@ -31,6 +31,8 @@
 #include "audio_effects.hpp"
 #include "vj_clock.hpp"
 #include "optical_lab.hpp"
+#include "liquid_settings.hpp"
+#include "liquid_preset_look.hpp"
 #include "matte_wipe.hpp"
 #include "sampler.hpp"
 #include "music_tracker.hpp"
@@ -2383,6 +2385,7 @@ struct Cue {
   MoireSettings moire;
   LumiaSettings lumia;
   deckboy::optical::Settings opticalLab;
+  deckboy::liquid::Settings liquid;  // saved even when the optional source is unavailable
   // An Illusion source's controls. Only meaningful on an "illusion" pattern cue.
   IllusionSettings illusion;
   // A Surf source's controls and what it throws in by itself (core/surf.hpp).
@@ -3106,6 +3109,9 @@ inline const char* presetScopeToken(int bit) {
 }
 
 inline const char* presetScopeLabel(int bit) {
+#if defined(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH) && (defined(DECKBOY_EXPERIMENTAL_LIQUID_LIGHT) || defined(DECKBOY_EXPERIMENTAL_LIQUID_GENERATORS))
+  if(bit==2)return "look - grade, key, source controls";
+#endif
   static const char* const kLabels[kPresetScopeCount] = {
     "cues - what each playlist is playing",
     "position - size, position, rotation, crop",
@@ -3136,6 +3142,7 @@ struct PresetDeckState {
   SDL_Color keyColor {0, 255, 0, 255};
   float keyTolerance = 60.0f, keySoftness = 20.0f;
   std::string effects;       // as the show file spells it
+  std::optional<deckboy::liquid::preset::Look> liquidLook;  // append-only source subsection
 };
 
 struct PresetOutputState {
@@ -4668,7 +4675,11 @@ enum class QuickAction {
   FlowMoshMode, FlowMoshStrengthDec, FlowMoshStrengthInc, FlowMoshStrengthEdit,
   FlowMoshShapeDec, FlowMoshShapeInc, FlowMoshShapeEdit,
   // Luminance matte controls (appended: preserve prior action IDs).
-  MatteLoad, MatteBuiltin, MatteInvert, MatteLayout, MatteFeatherDec, MatteFeatherInc
+  MatteLoad, MatteBuiltin, MatteInvert, MatteLayout, MatteFeatherDec, MatteFeatherInc,
+#if defined(DECKBOY_EXPERIMENTAL_REGION_MASK_UI)
+  // Appended private session actions: no existing remote QUICK IDs change.
+  VisualRegionPresetCycle, VisualRegionArmToggle,
+#endif
 };
 
 // ---------------------------------------------------------------------------

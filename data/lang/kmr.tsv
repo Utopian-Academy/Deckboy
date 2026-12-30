@@ -7234,3 +7234,181 @@ RUN THE SHOW ONLY	TENÊ PÊŞANDANÊ BIMEŞÎNIN
 RUN AND EDIT	BIMEŞÎNIN Û BIGUHERÎNIN
 Phones, panels and other machines can run the show, not change it	Telefon, panel û makîneyên din dikarin pêşandanê bimeşînin, lê nikarin biguherînin
 Phones, panels and other machines can run and change the show	Telefon, panel û makîneyên din dikarin pêşandanê bimeşînin û biguherînin
+kuwahara	Kuwahara
+infinite zoom	nêzîkkirina bêdawî
+copy scale	pîvana kopiyê
+zoom speed	leza nêzîkkirinê
+turn per level	zivirîna her astê
+delay per level	derengiya her astê
+Radius of four painterly smoothing quadrants, up to twelve pixels on the experimental GPU.	Radiusa çar çaryekên nermkirina şêwaza resmê, heta diwanzdeh pîksel li GPU ya ceribandinê.
+Size of each nested copy.	Mezinahiya her kopiya hundir hev.
+Signed levels per second; centre holds the zoom.	Astên bi nîşana erênî an neyînî di saniyeyê de; navend nêzîkkirinê disekinîne.
+Horizontal centre of each nested copy.	Navenda asoyî ya her kopiya hundir hev.
+Vertical centre of each nested copy.	Navenda stûnî ya her kopiya hundir hev.
+Rotation per level; centre is no rotation.	Zivirîna her astê; li navendê zivirîn tune.
+Up to two earlier frames per level, bounded by the device memory budget.	Heta du çarçoveyên berê ji bo her astê, di sînorê bîra amûrê de.
+Volumetric Fireside	Agirê ocaxê sê-alî
+Static bake (RAM)	Rendera sabît a pêşîn (RAM)
+static image bake requires one image cue	rendera pêşîn a wêneya sabît cue yekê ya wêneyê dixwaze
+static image bake is not supported for this cue	ev cue rendera pêşîn a wêneya sabît piştgirî nake
+static image bake failed	rendera pêşîn a wêneya sabît bi ser neket
+tracking mode	moda şopandinê
+Choose a detector preset; changing it disables tracking until you arm again	Mîhengê detektorê hilbijêre; guhertin şopandinê heta çalakkirina dîsa digire
+visual tracker (experimental)	şopandina dîtbarî (ceribandinî)
+disable visual tracking	şopandina dîtbarî bigire
+arm for selected live cue	ji bo cue ya zindî ya hilbijartî çalak bike
+Session only: cut the selected live video on the focused output using detected regions. A new cue or seek requires re-arming	Tenê di vê danişînê de: li derketina çalak, vîdyoya zindî ya hilbijartî bi herêmên hatine dîtin mask bike. Cue ya nû an çûna ciyekî din çalakkirina dîsa dixwaze
+launcher configuration	mîhenga destpêkerê
+red markers	nîşanên sor
+green markers	nîşanên kesk
+blue markers	nîşanên şîn
+bright regions	herêmên ronî
+visual tracking armed; waiting for frame	şopandina dîtbarî amade ye; li benda çarçoveyê
+visual tracking active	şopandina dîtbarî çalak e
+visual tracking: no fresh region; picture unchanged	şopandina dîtbarî: herêma nû tune; wêne neguhertî
+visual tracking unsupported here; picture unchanged	şopandina dîtbarî li vir nayê piştgirîkirin; wêne neguhertî
+visual tracking source changed; disable and re-arm	çavkaniya şopandina dîtbarî guherî; bigire û dîsa çalak bike
+visual tracking worker unavailable	pêvajoya şopandina dîtbarî ne berdest e
+visual tracking off	şopandina dîtbarî girtî ye
+visual tracking armed on another deck or output	şopandina dîtbarî li deck an derketineke din amade ye
+pickup tube	lûleya girtina wêneyê ya kamerayê
+tube lag	mayîna wêneyê ya lûleyê
+tube exposure	pozandina lûleyê
+beam bloom	belavbûna tîrêjê
+tube temperature	germahiya lûleyê
+How long bright charge remains after the scene moves.	Barkirina beşên ronî piştî tevgera dîmenê çiqas dem dimîne.
+How easily light saturates the pickup tube's charge well.	Ronahî çiqas hêsan çala barê elektrîkî ya lûleya girtinê têr dike.
+Soft beam spill from overexposed parts of the picture.	Belavbûna nerm a tîrêjê ji beşên wêneyê yên pir ronîkirî.
+Shifts the relative decay time of the red and blue tubes.	Dema kêmrijîna nisbî ya lûleyên sor û şîn diguherîne.
+tape physical	modela fîzîkî ya teyba magnetîkî
+oxide loss	windabûna oksîdê
+head spacing	navbera teyb û serê
+timebase error	xeletiya bingeha demê
+chroma drift	şemitîna sînyala rengê
+tracking error	xeletiya şopandina rêça teybê
+copy generations	neslên kopîkirinê
+Missing magnetic material causes clustered horizontal dropouts and previous-line concealment.	Kêmasiya madeya magnetîk windabûnên komî yên sînyala asoyî çêdike, bi rêza berê têne veşartin.
+A gap between the tape and head reduces short-wavelength detail and adds playback noise.	Valahiya navbera teyba û serê hûrguliyên pêlên kurt kêm dike û dengê nexwestî yê lêdanê zêde dike.
+Correlated timing errors bend lines, including the head-switch region near the bottom.	Xeletiyên demê yên têkildar rêzan xwar dikin, herwiha herêma guhertina serê li nêzî binî.
+Low-bandwidth colour arrives late and its phase drifts independently from brightness.	Sînyala rengê ya bandfirehiya kêm dereng digihîje û faza wê ji ronahiyê serbixwe dişemite.
+Misaligned tracks cause a moving noise band and neighbouring-line leakage.	Rêçên nerastkirî bandeke dengê nexwestî ya tevger û derketina sînyala rêzên cîran çêdikin.
+Additional analogue generations reduce detail and colour fidelity.	Neslên kopîkirina analog ên zêde hûrgulî û rastiya rengê kêm dikin.
+Musical modulation	Modulasyona muzîkê
+Chladni (bass glow)	Chladni (şewqa basê)
+Waiting for audio	Li benda dengê
+Experimental: uses the selected live input or focused playlist. Original Chladni only; manual oscillators take priority.	Ceribandinî: ketina zindî ya hilbijartî an lîsteya lîstinê ya çalak bi kar tîne. Tenê Chladni ya resen; osîlatorên destî pêşîn in.
+Modulation target	Armanca modulasyonê
+Modulation source	Çavkaniya modulasyonê
+Modulation depth	Kûrahiya modulasyonê
+Modulation attack	Destpêka modulasyonê
+Modulation release	Vekişîna modulasyonê
+Musical signal	Sînyala muzîkê
+Focused effect value	Nirxa efekta çalak
+Chladni line glow	Şewqa xêzên Chladni
+Vignette amount	Asta vignette
+Ripple amount	Asta pêlan
+Solarise amount	Asta solarise
+Kick (low onset)	Kick (destpêka nizm)
+Mids	Navîn
+Highs	Bilind
+No matching effect	Efekta li hev tune
+Base {1}% / live {2}%	Bingeh {1}% / zindî {2}%
+Experimental: applies one selected route to matching active effects. Uses live input or focused playlist; manual oscillators take priority.	Ceribandinî: rêyek hilbijartî li ser efektên çalak ên li hev tîne. Ketina zindî an lîsteya lîstinê ya çalak bi kar tîne; osîlatorên destî pêşîn in.
+Click to cycle. Session only.	Bişkojîne da ku biguherîne. Tenê vê danişînê.
+morph visual look - 4 beats	guhertina nerm a dîmenê - 4 lêdan
+morph visual look - 8 beats	guhertina nerm a dîmenê - 8 lêdan
+morph visual look - 16 beats	guhertina nerm a dîmenê - 16 lêdan
+cancel look morph	guhertina dîmenê betal bike
+look morph cancelled	guhertina dîmenê betal bû
+look morph unavailable	guhertina dîmenê ne berdest e
+look morph changes render path	guhertina dîmenê rêya renderê diguherîne
+look morph armed	guhertina dîmenê amade ye
+look morph complete	guhertina dîmenê temam bû
+MCP look read access	Gihîştina xwendina dîmena MCP
+MCP draft edits	Biguherîne pêşnûmeya MCP
+MCP synthetic preview	Pêşdîtina çêkirî ya MCP
+MCP save proposals	Pêşniyarên tomarkirina MCP
+MCP pending look	Dîmena MCP li bendê
+Approve proposed look	Dîmena pêşniyarkirî bipejirîne
+Cancel proposed look	Dîmena pêşniyarkirî betal bike
+Undo MCP preset	Mîhenga MCP paşve bibe
+MCP look requires an offline desk	Dîmena MCP maseya kontrolê ya ne zindî dixwaze
+No MCP preset to undo	Mîhenga MCP ji bo paşvebirinê tune
+MCP undo refused: preset changed	Paşvebirina MCP hat redkirin: mîheng guherî
+MCP preset reverted	Mîhenga MCP paşve hat birin
+MCP client disconnected	Mişteriyê MCP hate veqetandin
+MCP proposal cancelled	Pêşniyara MCP betal bû
+No MCP save proposal	Pêşniyara tomarkirina MCP tune
+MCP preset saved	Mîhenga MCP hate tomarkirin
+MCP save refused: name or show changed	Tomarkirina MCP hat redkirin: nav an şov guherî
+Enable MCP look read access first	Pêşî gihîştina xwendina MCP çalak bike
+Enable MCP draft edits first	Pêşî guherandina pêşnûmeya MCP çalak bike
+Projection calibration (simulator)	Kalîbrasyona projeksiyonê (simulator)
+Arm offline simulation	Simulasyona ne zindî amade bike
+Preview next stripe	Pêşdîtina şerîda din
+Capture simulated scan	Skana simulasyonê bigire
+Apply to inactive output	Li derketina neçalak bicîh bîne
+Cancel calibration	Kalîbrasyonê betal bike
+Calibration not armed	Kalîbrasyon amade nîne
+Simulation ready	Simulasyon amade ye
+Capturing simulated scan	Skana simulasyonê tê girtin
+Scan complete: review proposal	Skan temam bû: pêşniyarê binêre
+Calibration applied to inactive output	Kalîbrasyon li derketina neçalak hate bicîhanîn
+Calibration cancelled	Kalîbrasyon betal bû
+Calibration rejected: output or show changed	Kalîbrasyon hat redkirin: derketin an şov guherî
+Calibration requires an inactive fixed-raster window output	Kalîbrasyon derketina pencereya neçalak bi rastera sabît dixwaze
+Calibration scan failed	Skana kalîbrasyonê bi ser neket
+Simulated pattern only	Tenê nimûneya simulasyonê
+Undo calibration	Kalîbrasyonê paşve bibe
+Ink Flow	Herikîna murekebê
+Liquid Light	Ronahiya şil
+Filament Trails	Şopên filaman
+Endless Gates	Deriyên bêdawî
+Turbulence	Tevlîhevî
+Intensity	Hêz
+0-100%	0-100%
+0 = automatic, 1-4294967295	0 = otomatîk, 1-4294967295
+How quickly the shapes move; 0 holds	Leza tevgera teşeyan; 0 wan disekinîne
+Overall extent of the shapes	Berfirehiya giştî ya teşeyan
+Number or spacing of visible forms	Hejmara an navbera teşeyên dîtbar
+How strongly the field bends and deforms	Qad çiqas xwar û şêwe diguherîne
+Phase of the colours	Faza rengan
+Brightness of the generated light	Ronahiya tîrêja çêkirî
+0 uses the cue identity; other numbers repeat the same layout	0 nasnameya cue bi kar tîne; hejmarên din heman rêzê dubare dikin
+Collapse/expand the generator controls	Kontrolên jeneretorê bigire/veke
+Modulation scope	Qada modulasyonê
+Global pilot	Pîlota giştî
+Per-cue routes	Rêyên her cue
+Bind route	Rêyê girê bide
+Choose parameter...	Parametreyê hilbijêre...
+Remove route	Rêyê rake
+Choose route...	Rêyê hilbijêre...
+Live route	Rêya zindî
+No routed effect	Bandora girêdayî tune
+No eligible parameter	Parametreya guncav tune
+No routes on selected cue	Cue ya hilbijartî rê tune
+Musical route set	Rêya muzîkê hat sazkirin
+Musical route removed	Rêya muzîkê hat rakirin
+Musical route unavailable	Rêya muzîkê peyda nabe
+Configure source, depth, attack and release, then bind a parameter on the selected cue. Rebind to update.	Çavkanî, kûrahî, destpêk û serbestberdanê saz bike, paşê parametreyekê li cue ya hilbijartî girê bide. Ji bo nûkirinê dîsa girê bide.
+Inspect next live route.	Rêya zindî ya paşîn kontrol bike.
+Preview warp grid	Pêşdîtina tora xwarbûnê
+Apply simulated warp and mask	Xwarbûn û maskeya simûlekirî bisepîne
+Preview next simulated object	Pêşdîtina tiştê simûlekirî yê paşîn
+Exclude simulated mask	Maskeya simûlekirî derxe
+Include simulated mask	Maskeya simûlekirî têxe
+Preview relative depth sweep	Pêşdîtina gera kûrahiya nisbî
+Relative disparity: {1} projector pixels	Cudahîya nisbî: {1} pîkselên projektorê
+Simulated object A	Tiştê simûlekirî A
+Simulated object B	Tiştê simûlekirî B
+Simulator only: not metric depth	Tenê simulator: ne kûrahiya bi metrê
+Simulated mask unavailable	Maskeya simûlekirî peyda nabe
+Existing output mask preserved	Maskeya derketina heyî hat parastin
+Simulated projection mask	Maskeya projeksiyona simûlekirî
+look - grade, key, source controls	Xuyang - dereceya reng, kilît, kontrolên çavkaniyê
+look morph source identity or topology differs	Nasname an topolojiya çavkaniya veguherîna xuyangê cuda ye
+look morph source oscillator active	Osîlatora çavkaniya veguherîna xuyangê çalak e
+source look unchanged - incompatible layout or oscillator	Xuyanga çavkaniyê neguherî - rêz an osîlator ne guncav e
+QUICK: visual tracker requires local inspector control	QUICK: şopandina dîtbarî kontrola herêmî ya kontrolkerê dixwaze
+Focused parameter value	Nirxa parametreya fokûsê
+No routed parameter	Parametreya girêdayî tune

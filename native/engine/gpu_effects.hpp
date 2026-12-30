@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Deckboy Contributors
 #pragma once
+#ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
+#include "liquid_gpu_plan.hpp"
+#ifdef DECKBOY_EXPERIMENTAL_FILAMENT_GPU
+#include "filament_gpu_plan.hpp"
+#endif
+#endif
 #include <map>
 // PICTURE EFFECTS ON THE GRAPHICS CARD.
 //
@@ -33,6 +39,10 @@ struct GpuEffects;
 // version. Bypassed and zero-amount effects do not count: they do nothing on
 // either path.
 bool gpuEffectsSupportStack(const std::vector<deckboy::effects::CueEffect>& stack);
+// Actual device admission. The generic test above is a decoder routing hint.
+bool gpuEffectsSupportStackFor(const GpuEffects* g,const std::vector<deckboy::effects::CueEffect>& stack);
+// Drop only inactive Pickup Tube history without touching other effects or waiting.
+void pruneGpuPickupHistory(GpuEffects* g,int slot,const std::vector<deckboy::effects::CueEffect>* stack);
 
 // Null when the renderer is not one this can drive, or its shaders would not
 // build (the reason goes to the log once).
@@ -195,7 +205,7 @@ void releaseGpuMatteSlot(GpuEffects* g, int slot);
 // --pattern-dump (tools/check_gpu_sources.py).
 struct SourcePlan {
   enum Kind : int { None = 0, Lumia = 1, Isf = 2, Illusion = 3, Sutekh = 4, Tracker = 5, SwirlEcho = 6,
-                    SwirlStrata = 7, SwirlPaint = 8, NeonDrift = 9 };
+                    SwirlStrata = 7, SwirlPaint = 8, NeonDrift = 9, LiquidSources = 10 };
   int kind = None;
   int width = 0, height = 0;     // the picture to make
   int srcW = 0, srcH = 0;        // the traced source
@@ -253,6 +263,12 @@ struct SourcePlan {
   std::shared_ptr<const std::vector<std::uint32_t>> neonWords;
   std::shared_ptr<const std::vector<float>> neonFloats;
   std::uint64_t neonWordsKey = 0, neonFloatsKey = 0;
+#ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
+  std::shared_ptr<const deckboy::liquid::gpu::Params> liquid;
+#ifdef DECKBOY_EXPERIMENTAL_FILAMENT_GPU
+  std::shared_ptr<const deckboy::liquid::gpu::filament::Plan> filament;
+#endif
+#endif
 };
 
 // Whether this device can run a shader (ISF) and, when it cannot, why.
@@ -269,6 +285,7 @@ std::string gpuIsfProblem(const GpuEffects* g, const deckboy::isf::Shader& shade
 // The picture, in a texture owned by `g` and valid until the next run for the
 // same slot. Null on any failure: the caller then draws the CPU picture.
 SDL_Texture* runGpuSource(GpuEffects* g, int slot, const SourcePlan& plan);
+void releaseGpuLiquidSource(GpuEffects* g,int slot);
 // Back-pressure is nonblocking. Retry an overloaded optical plan when the
 // device has retired a submission, even if the cue is paused at that moment.
 bool gpuOpticalSourceCanRetry(GpuEffects* g, int slot, const SourcePlan& plan);

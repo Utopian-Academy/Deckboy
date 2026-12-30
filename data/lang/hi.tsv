@@ -7251,3 +7251,181 @@ RUN THE SHOW ONLY	केवल शो चलाना
 RUN AND EDIT	चलाना और बदलना
 Phones, panels and other machines can run the show, not change it	फ़ोन, पैनल और दूसरी मशीनें शो चला सकती हैं, बदल नहीं सकतीं
 Phones, panels and other machines can run and change the show	फ़ोन, पैनल और दूसरी मशीनें शो चला और बदल सकती हैं
+kuwahara	कुवाहारा
+infinite zoom	अनंत ज़ूम
+copy scale	कॉपी का पैमाना
+zoom speed	ज़ूम की गति
+turn per level	प्रति स्तर घुमाव
+delay per level	प्रति स्तर विलंब
+Radius of four painterly smoothing quadrants, up to twelve pixels on the experimental GPU.	चित्रकारी जैसे चार स्मूदिंग चतुर्थांशों की त्रिज्या, प्रयोगात्मक GPU पर बारह पिक्सेल तक।
+Size of each nested copy.	हर नेस्टेड कॉपी का आकार।
+Signed levels per second; centre holds the zoom.	धनात्मक या ऋणात्मक स्तर प्रति सेकंड; बीच में ज़ूम रुकता है।
+Horizontal centre of each nested copy.	हर नेस्टेड कॉपी का क्षैतिज केंद्र।
+Vertical centre of each nested copy.	हर नेस्टेड कॉपी का ऊर्ध्वाधर केंद्र।
+Rotation per level; centre is no rotation.	प्रति स्तर घुमाव; मध्य में घुमाव नहीं।
+Up to two earlier frames per level, bounded by the device memory budget.	डिवाइस की उपलब्ध मेमोरी के भीतर प्रति स्तर अधिकतम दो पिछले फ़्रेम।
+Volumetric Fireside	आयतनीय अंगीठी
+Static bake (RAM)	स्थिर प्री-रेंडर (RAM)
+static image bake requires one image cue	स्थिर छवि के प्री-रेंडर के लिए एक छवि क्यू चाहिए
+static image bake is not supported for this cue	इस क्यू के लिए स्थिर छवि प्री-रेंडर समर्थित नहीं
+static image bake failed	स्थिर छवि प्री-रेंडर विफल
+tracking mode	ट्रैकिंग मोड
+Choose a detector preset; changing it disables tracking until you arm again	डिटेक्टर का प्रीसेट चुनें; बदलने पर दोबारा सक्रिय करने तक ट्रैकिंग बंद हो जाती है
+visual tracker (experimental)	दृश्य ट्रैकिंग (प्रयोगात्मक)
+disable visual tracking	दृश्य ट्रैकिंग बंद करें
+arm for selected live cue	चुनी हुई लाइव क्यू के लिए सक्रिय करें
+Session only: cut the selected live video on the focused output using detected regions. A new cue or seek requires re-arming	केवल इस सत्र में: पहचाने गए क्षेत्रों से सक्रिय आउटपुट पर चुने हुए लाइव वीडियो को मास्क करें। नई क्यू या प्लेबैक में छलाँग के बाद फिर सक्रिय करें
+launcher configuration	लॉन्चर कॉन्फ़िगरेशन
+red markers	लाल मार्कर
+green markers	हरे मार्कर
+blue markers	नीले मार्कर
+bright regions	चमकीले क्षेत्र
+visual tracking armed; waiting for frame	दृश्य ट्रैकिंग तैयार; फ़्रेम का इंतज़ार
+visual tracking active	दृश्य ट्रैकिंग सक्रिय
+visual tracking: no fresh region; picture unchanged	दृश्य ट्रैकिंग: नया क्षेत्र नहीं; चित्र अपरिवर्तित
+visual tracking unsupported here; picture unchanged	यहाँ दृश्य ट्रैकिंग समर्थित नहीं; चित्र अपरिवर्तित
+visual tracking source changed; disable and re-arm	दृश्य ट्रैकिंग का स्रोत बदला; बंद करके फिर सक्रिय करें
+visual tracking worker unavailable	दृश्य ट्रैकिंग प्रक्रिया उपलब्ध नहीं
+visual tracking off	दृश्य ट्रैकिंग बंद
+visual tracking armed on another deck or output	दृश्य ट्रैकिंग दूसरे डेक या आउटपुट पर सक्रिय है
+pickup tube	कैमरा पिकअप ट्यूब
+tube lag	ट्यूब की छवि जड़ता
+tube exposure	ट्यूब एक्सपोज़र
+beam bloom	बीम ब्लूम
+tube temperature	ट्यूब तापमान
+How long bright charge remains after the scene moves.	दृश्य हिलने के बाद उजले हिस्सों का आवेश कितनी देर रहता है।
+How easily light saturates the pickup tube's charge well.	प्रकाश पिकअप ट्यूब के आवेश-कूप को कितनी आसानी से संतृप्त करता है।
+Soft beam spill from overexposed parts of the picture.	चित्र के अधिक एक्सपोज़ हुए भागों से बीम का मुलायम फैलाव।
+Shifts the relative decay time of the red and blue tubes.	लाल और नीली ट्यूब के सापेक्ष क्षय समय को बदलता है।
+tape physical	भौतिक चुंबकीय टेप
+oxide loss	ऑक्साइड क्षति
+head spacing	टेप और हेड का अंतर
+timebase error	समय-आधार त्रुटि
+chroma drift	क्रोमिनेंस ड्रिफ्ट
+tracking error	टेप ट्रैकिंग त्रुटि
+copy generations	कॉपी पीढ़ियाँ
+Missing magnetic material causes clustered horizontal dropouts and previous-line concealment.	चुंबकीय सामग्री की कमी समूहित क्षैतिज सिग्नल ड्रॉपआउट उत्पन्न करती है जिन्हें पिछली लाइन से छिपाया जाता है।
+A gap between the tape and head reduces short-wavelength detail and adds playback noise.	टेप और हेड के बीच अंतर छोटी तरंगदैर्घ्य का विवरण घटाता है और प्लेबैक शोर जोड़ता है।
+Correlated timing errors bend lines, including the head-switch region near the bottom.	परस्पर संबंधित टाइमिंग त्रुटियाँ लाइनें मोड़ती हैं, नीचे के पास हेड-स्विच क्षेत्र सहित।
+Low-bandwidth colour arrives late and its phase drifts independently from brightness.	कम बैंडविड्थ वाला रंग सिग्नल देर से आता है और उसका फेज़ चमक से स्वतंत्र रूप से बदलता है।
+Misaligned tracks cause a moving noise band and neighbouring-line leakage.	गलत संरेखित ट्रैक चलती शोर-पट्टी और पड़ोसी लाइनों के सिग्नल का रिसाव पैदा करते हैं।
+Additional analogue generations reduce detail and colour fidelity.	अतिरिक्त एनालॉग कॉपी पीढ़ियाँ विवरण और रंग विश्वसनीयता घटाती हैं।
+Musical modulation	संगीतात्मक मॉड्यूलेशन
+Chladni (bass glow)	क्लाडनी (बास ग्लो)
+Waiting for audio	ऑडियो का इंतज़ार
+Experimental: uses the selected live input or focused playlist. Original Chladni only; manual oscillators take priority.	प्रयोगात्मक: चुने हुए लाइव इनपुट या सक्रिय प्लेलिस्ट का उपयोग करता है। केवल मूल क्लाडनी; मैनुअल ऑसिलेटर को प्राथमिकता है।
+Modulation target	मॉड्यूलेशन लक्ष्य
+Modulation source	मॉड्यूलेशन स्रोत
+Modulation depth	मॉड्यूलेशन गहराई
+Modulation attack	मॉड्यूलेशन अटैक
+Modulation release	मॉड्यूलेशन रिलीज़
+Musical signal	संगीत संकेत
+Focused effect value	फ़ोकस किए प्रभाव का मान
+Chladni line glow	क्लाडनी रेखा ग्लो
+Vignette amount	विन्येट मात्रा
+Ripple amount	रिपल मात्रा
+Solarise amount	सोलराइज़ मात्रा
+Kick (low onset)	किक (निम्न आवृत्ति आरंभ)
+Mids	मध्य आवृत्तियाँ
+Highs	उच्च आवृत्तियाँ
+No matching effect	मेल खाने वाला प्रभाव नहीं
+Base {1}% / live {2}%	आधार {1}% / लाइव {2}%
+Experimental: applies one selected route to matching active effects. Uses live input or focused playlist; manual oscillators take priority.	प्रयोगात्मक: एक चुना हुआ रूट मेल खाने वाले सक्रिय प्रभावों पर लागू करता है। लाइव इनपुट या सक्रिय प्लेलिस्ट का उपयोग करता है; मैनुअल ऑसिलेटर को प्राथमिकता है।
+Click to cycle. Session only.	विकल्प बदलने के लिए क्लिक करें। केवल इस सत्र में।
+morph visual look - 4 beats	दृश्य रूपांतरण - 4 बीट
+morph visual look - 8 beats	दृश्य रूपांतरण - 8 बीट
+morph visual look - 16 beats	दृश्य रूपांतरण - 16 बीट
+cancel look morph	दृश्य रूपांतरण रद्द करें
+look morph cancelled	दृश्य रूपांतरण रद्द
+look morph unavailable	दृश्य रूपांतरण उपलब्ध नहीं
+look morph changes render path	दृश्य रूपांतरण रेंडर पथ बदलता है
+look morph armed	दृश्य रूपांतरण तैयार
+look morph complete	दृश्य रूपांतरण पूरा
+MCP look read access	MCP दृश्य रूप पढ़ने की अनुमति
+MCP draft edits	MCP ड्राफ़्ट संपादन
+MCP synthetic preview	MCP सिंथेटिक पूर्वावलोकन
+MCP save proposals	MCP सहेजने के प्रस्ताव
+MCP pending look	लंबित MCP दृश्य रूप
+Approve proposed look	प्रस्तावित रूप स्वीकार करें
+Cancel proposed look	प्रस्तावित रूप रद्द करें
+Undo MCP preset	MCP प्रीसेट पूर्ववत करें
+MCP look requires an offline desk	MCP दृश्य रूप के लिए ऑफ़लाइन डेस्क चाहिए
+No MCP preset to undo	पूर्ववत करने को MCP प्रीसेट नहीं
+MCP undo refused: preset changed	MCP पूर्ववत अस्वीकृत: प्रीसेट बदल गया
+MCP preset reverted	MCP प्रीसेट पूर्ववत किया गया
+MCP client disconnected	MCP क्लाइंट का कनेक्शन टूटा
+MCP proposal cancelled	MCP प्रस्ताव रद्द
+No MCP save proposal	MCP सहेजने का प्रस्ताव नहीं
+MCP preset saved	MCP प्रीसेट सहेजा गया
+MCP save refused: name or show changed	MCP सहेजना अस्वीकृत: नाम या शो बदल गया
+Enable MCP look read access first	पहले MCP दृश्य रूप पढ़ने की अनुमति चालू करें
+Enable MCP draft edits first	पहले MCP ड्राफ़्ट संपादन चालू करें
+Projection calibration (simulator)	प्रोजेक्शन कैलिब्रेशन (सिम्युलेटर)
+Arm offline simulation	ऑफ़लाइन सिम्युलेशन तैयार करें
+Preview next stripe	अगली पट्टी का पूर्वावलोकन
+Capture simulated scan	सिम्युलेटेड स्कैन कैप्चर करें
+Apply to inactive output	निष्क्रिय आउटपुट पर लागू करें
+Cancel calibration	कैलिब्रेशन रद्द करें
+Calibration not armed	कैलिब्रेशन तैयार नहीं
+Simulation ready	सिम्युलेशन तैयार
+Capturing simulated scan	सिम्युलेटेड स्कैन कैप्चर हो रहा है
+Scan complete: review proposal	स्कैन पूरा: प्रस्ताव की समीक्षा करें
+Calibration applied to inactive output	निष्क्रिय आउटपुट पर कैलिब्रेशन लागू
+Calibration cancelled	कैलिब्रेशन रद्द
+Calibration rejected: output or show changed	कैलिब्रेशन अस्वीकृत: आउटपुट या शो बदल गया
+Calibration requires an inactive fixed-raster window output	कैलिब्रेशन के लिए निश्चित रास्टर वाला निष्क्रिय विंडो आउटपुट चाहिए
+Calibration scan failed	कैलिब्रेशन स्कैन विफल
+Simulated pattern only	केवल सिम्युलेटेड पैटर्न
+Undo calibration	कैलिब्रेशन पूर्ववत करें
+Ink Flow	स्याही का प्रवाह
+Liquid Light	तरल प्रकाश
+Filament Trails	तंतु निशान
+Endless Gates	अनंत द्वार
+Turbulence	विक्षोभ
+Intensity	तीव्रता
+0-100%	0-100%
+0 = automatic, 1-4294967295	0 = स्वचालित, 1-4294967295
+How quickly the shapes move; 0 holds	आकृतियों की गति; 0 पर रुकती हैं
+Overall extent of the shapes	आकृतियों का समग्र विस्तार
+Number or spacing of visible forms	दिखने वाली आकृतियों की संख्या या दूरी
+How strongly the field bends and deforms	क्षेत्र कितनी तीव्रता से झुकता और विकृत होता है
+Phase of the colours	रंगों का फेज़
+Brightness of the generated light	उत्पन्न प्रकाश की चमक
+0 uses the cue identity; other numbers repeat the same layout	0 क्यू की पहचान का उपयोग करता है; अन्य संख्याएँ वही व्यवस्था दोहराती हैं
+Collapse/expand the generator controls	जनरेटर नियंत्रण समेटें/फैलाएँ
+Modulation scope	मॉड्यूलेशन दायरा
+Global pilot	वैश्विक पायलट
+Per-cue routes	प्रति-क्यू रूट
+Bind route	रूट बाँधें
+Choose parameter...	पैरामीटर चुनें...
+Remove route	रूट हटाएँ
+Choose route...	रूट चुनें...
+Live route	लाइव रूट
+No routed effect	कोई रूट किया प्रभाव नहीं
+No eligible parameter	कोई योग्य पैरामीटर नहीं
+No routes on selected cue	चुनी गई क्यू में कोई रूट नहीं
+Musical route set	संगीत रूट सेट किया गया
+Musical route removed	संगीत रूट हटाया गया
+Musical route unavailable	संगीत रूट उपलब्ध नहीं
+Configure source, depth, attack and release, then bind a parameter on the selected cue. Rebind to update.	स्रोत, गहराई, अटैक और रिलीज़ कॉन्फ़िगर करें, फिर चुनी गई क्यू के पैरामीटर को बाँधें। अपडेट के लिए दोबारा बाँधें।
+Inspect next live route.	अगला लाइव रूट जाँचें।
+Preview warp grid	वर्प ग्रिड का पूर्वावलोकन
+Apply simulated warp and mask	सिम्युलेटेड वर्प और मास्क लागू करें
+Preview next simulated object	अगली सिम्युलेटेड वस्तु का पूर्वावलोकन
+Exclude simulated mask	सिम्युलेटेड मास्क हटाएँ
+Include simulated mask	सिम्युलेटेड मास्क शामिल करें
+Preview relative depth sweep	सापेक्ष गहराई स्कैन का पूर्वावलोकन
+Relative disparity: {1} projector pixels	सापेक्ष विस्थापन: {1} प्रोजेक्टर पिक्सेल
+Simulated object A	सिम्युलेटेड वस्तु A
+Simulated object B	सिम्युलेटेड वस्तु B
+Simulator only: not metric depth	केवल सिम्युलेटर: मापित गहराई नहीं
+Simulated mask unavailable	सिम्युलेटेड मास्क उपलब्ध नहीं
+Existing output mask preserved	मौजूदा आउटपुट मास्क संरक्षित
+Simulated projection mask	सिम्युलेटेड प्रोजेक्शन मास्क
+look - grade, key, source controls	दृश्य रूप - रंग ग्रेड, की, स्रोत नियंत्रण
+look morph source identity or topology differs	दृश्य रूपांतरण में स्रोत पहचान या टोपोलॉजी अलग
+look morph source oscillator active	दृश्य रूपांतरण में स्रोत ऑसिलेटर सक्रिय
+source look unchanged - incompatible layout or oscillator	स्रोत रूप अपरिवर्तित - असंगत व्यवस्था या ऑसिलेटर
+QUICK: visual tracker requires local inspector control	QUICK: दृश्य ट्रैकिंग के लिए स्थानीय निरीक्षक नियंत्रण आवश्यक है
+Focused parameter value	फ़ोकस किए गए पैरामीटर का मान
+No routed parameter	कोई रूट किया पैरामीटर नहीं

@@ -277,6 +277,8 @@ std::vector<std::pair<std::string, std::string>> cueEffectChoices() {
   }
   for (int i = 1; i < static_cast<int>(CueEffectKind::Count); ++i) {
     const auto kind = static_cast<CueEffectKind>(i);
+    if (!deckboy::effects::cueEffectSelectable(kind)) continue;
+    if (std::string_view(deckboy::effects::cueEffectToken(kind)) == "none") continue;
     if (std::find(std::begin(basics), std::end(basics), kind) != std::end(basics)) {
       continue;
     }
@@ -424,6 +426,9 @@ void effectStackRemove(int index) {
   const Cue* beforeCue = selectedCueMutable();
   const bool wasNeeded = beforeCue ? cueNeedsCpuPixelPath(*beforeCue) : false;
   const std::string gone = deckboy::effects::cueEffectLabel((*stack)[index].kind);
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+  if(beforeCue&&(*stack)[index].musicalRouteToken) (void)deckboy::experimental::musical::multiRouteHub().eraseOwner(beforeCue->id,(*stack)[index].musicalRouteToken);
+#endif
   stack->erase(stack->begin() + index);
   triggerToast("effect removed: " + gone);
   markProjectDirty();
@@ -452,6 +457,13 @@ void effectStackCycleKind(int index) {
     if (kind == deckboy::effects::CueEffectKind::None) {
       return;
     }
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+    if((*live)[index].kind!=kind){
+      if(const Cue* c=selectedCueMutable();c&&(*live)[index].musicalRouteToken)
+        (void)deckboy::experimental::musical::multiRouteHub().eraseOwner(c->id,(*live)[index].musicalRouteToken);
+      (*live)[index].musicalRouteToken=0;
+    }
+#endif
     (*live)[index].kind = kind;
     markProjectDirty();
     syncDatamoshFromStack();

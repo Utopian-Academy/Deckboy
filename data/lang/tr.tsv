@@ -7236,3 +7236,181 @@ RUN THE SHOW ONLY	YALNIZCA GÖSTERİYİ YÜRÜT
 RUN AND EDIT	YÜRÜT VE DÜZENLE
 Phones, panels and other machines can run the show, not change it	Telefonlar, paneller ve diğer makineler gösteriyi yürütebilir, değiştiremez
 Phones, panels and other machines can run and change the show	Telefonlar, paneller ve diğer makineler gösteriyi yürütebilir ve değiştirebilir
+kuwahara	Kuwahara
+infinite zoom	sonsuz yakınlaştırma
+copy scale	kopya ölçeği
+zoom speed	yakınlaştırma hızı
+turn per level	seviye başına dönüş
+delay per level	seviye başına gecikme
+Radius of four painterly smoothing quadrants, up to twelve pixels on the experimental GPU.	Dört resimsel yumuşatma bölgesinin yarıçapı, deneysel GPU'da en fazla on iki piksel.
+Size of each nested copy.	Her iç içe kopyanın boyutu.
+Signed levels per second; centre holds the zoom.	Saniye başına işaretli seviye; orta konum yakınlaştırmayı durdurur.
+Horizontal centre of each nested copy.	Her iç içe kopyanın yatay merkezi.
+Vertical centre of each nested copy.	Her iç içe kopyanın dikey merkezi.
+Rotation per level; centre is no rotation.	Seviye başına dönüş; orta konumda dönüş yoktur.
+Up to two earlier frames per level, bounded by the device memory budget.	Cihazın bellek sınırı dahilinde seviye başına en fazla iki önceki kare.
+Volumetric Fireside	Hacimsel şömine
+Static bake (RAM)	Statik ön işleme (RAM)
+static image bake requires one image cue	statik görüntü ön işleme tek bir görüntü cue'su gerektirir
+static image bake is not supported for this cue	bu cue için statik görüntü ön işleme desteklenmiyor
+static image bake failed	statik görüntü ön işleme başarısız
+tracking mode	izleme modu
+Choose a detector preset; changing it disables tracking until you arm again	Algılayıcı önayarını seçin; değiştirmek yeniden etkinleştirene kadar izlemeyi kapatır
+visual tracker (experimental)	görsel izleme (deneysel)
+disable visual tracking	görsel izlemeyi devre dışı bırak
+arm for selected live cue	seçili canlı cue için etkinleştir
+Session only: cut the selected live video on the focused output using detected regions. A new cue or seek requires re-arming	Yalnızca bu oturum: algılanan bölgelerle odaklanılan çıkıştaki seçili canlı videoyu maskele. Yeni cue veya konum atlaması yeniden etkinleştirme gerektirir
+launcher configuration	başlatıcı yapılandırması
+red markers	kırmızı işaretçiler
+green markers	yeşil işaretçiler
+blue markers	mavi işaretçiler
+bright regions	parlak bölgeler
+visual tracking armed; waiting for frame	görsel izleme hazır; kare bekleniyor
+visual tracking active	görsel izleme etkin
+visual tracking: no fresh region; picture unchanged	görsel izleme: yeni bölge yok; görüntü değişmedi
+visual tracking unsupported here; picture unchanged	görsel izleme burada desteklenmiyor; görüntü değişmedi
+visual tracking source changed; disable and re-arm	görsel izleme kaynağı değişti; devre dışı bırakıp yeniden etkinleştir
+visual tracking worker unavailable	görsel izleme işlemi kullanılamıyor
+visual tracking off	görsel izleme kapalı
+visual tracking armed on another deck or output	görsel izleme başka bir deck veya çıkışta etkin
+pickup tube	kamera görüntü alma tüpü
+tube lag	tüp görüntü gecikmesi
+tube exposure	tüp pozlaması
+beam bloom	ışın taşması
+tube temperature	tüp sıcaklığı
+How long bright charge remains after the scene moves.	Sahne hareket ettikten sonra parlak alanlardaki yükün ne kadar kaldığı.
+How easily light saturates the pickup tube's charge well.	Işığın görüntü alma tüpünün yük kuyusunu ne kadar kolay doyurduğu.
+Soft beam spill from overexposed parts of the picture.	Görüntünün aşırı pozlanmış kısımlarından yumuşak ışın taşması.
+Shifts the relative decay time of the red and blue tubes.	Kırmızı ve mavi tüplerin göreli sönüm sürelerini değiştirir.
+tape physical	fiziksel manyetik bant
+oxide loss	oksit kaybı
+head spacing	bant-kafa aralığı
+timebase error	zaman tabanı hatası
+chroma drift	krominans kayması
+tracking error	iz takip hatası
+copy generations	kopya nesilleri
+Missing magnetic material causes clustered horizontal dropouts and previous-line concealment.	Eksik manyetik malzeme kümelenmiş yatay sinyal kayıplarına ve önceki satırla gizlemeye yol açar.
+A gap between the tape and head reduces short-wavelength detail and adds playback noise.	Bant ile kafa arasındaki boşluk kısa dalga boylu ayrıntıyı azaltır ve oynatma gürültüsü ekler.
+Correlated timing errors bend lines, including the head-switch region near the bottom.	İlişkili zamanlama hataları, alt kısımdaki kafa değiştirme bölgesi dahil satırları büker.
+Low-bandwidth colour arrives late and its phase drifts independently from brightness.	Dar bantlı renk sinyali geç gelir ve fazı parlaklıktan bağımsız kayar.
+Misaligned tracks cause a moving noise band and neighbouring-line leakage.	Yanlış hizalanmış izler hareketli gürültü şeridine ve komşu satır sızıntısına yol açar.
+Additional analogue generations reduce detail and colour fidelity.	Ek analog kopya nesilleri ayrıntıyı ve renk doğruluğunu azaltır.
+Musical modulation	Müzikal modülasyon
+Chladni (bass glow)	Chladni (bas parıltısı)
+Waiting for audio	Ses bekleniyor
+Experimental: uses the selected live input or focused playlist. Original Chladni only; manual oscillators take priority.	Deneysel: seçili canlı girişi veya odaklanan çalma listesini kullanır. Yalnızca özgün Chladni; manuel osilatörlere öncelik verilir.
+Modulation target	Modülasyon hedefi
+Modulation source	Modülasyon kaynağı
+Modulation depth	Modülasyon derinliği
+Modulation attack	Modülasyon atak süresi
+Modulation release	Modülasyon bırakma süresi
+Musical signal	Müzikal sinyal
+Focused effect value	Odaklanılan efekt değeri
+Chladni line glow	Chladni çizgi parıltısı
+Vignette amount	Vinyet miktarı
+Ripple amount	Dalgalanma miktarı
+Solarise amount	Solarizasyon miktarı
+Kick (low onset)	Kick (düşük frekanslı başlangıç)
+Mids	Orta frekanslar
+Highs	Tizler
+No matching effect	Eşleşen efekt yok
+Base {1}% / live {2}%	Taban {1}% / canlı {2}%
+Experimental: applies one selected route to matching active effects. Uses live input or focused playlist; manual oscillators take priority.	Deneysel: seçilen tek rotayı eşleşen etkin efektlere uygular. Canlı giriş veya odaklanan çalma listesi kullanılır; manuel osilatörlere öncelik verilir.
+Click to cycle. Session only.	Seçenek değiştirmek için tıklayın. Yalnızca bu oturum.
+morph visual look - 4 beats	görsel görünüm geçişi - 4 vuruş
+morph visual look - 8 beats	görsel görünüm geçişi - 8 vuruş
+morph visual look - 16 beats	görsel görünüm geçişi - 16 vuruş
+cancel look morph	görünüm geçişini iptal et
+look morph cancelled	görünüm geçişi iptal edildi
+look morph unavailable	görünüm geçişi kullanılamıyor
+look morph changes render path	görünüm geçişi işleme yolunu değiştirir
+look morph armed	görünüm geçişi hazır
+look morph complete	görünüm geçişi tamamlandı
+MCP look read access	MCP görünüm okuma erişimi
+MCP draft edits	MCP taslak düzenlemeleri
+MCP synthetic preview	MCP sentetik önizleme
+MCP save proposals	MCP kayıt önerileri
+MCP pending look	Bekleyen MCP görünümü
+Approve proposed look	Önerilen görünümü onayla
+Cancel proposed look	Önerilen görünümü iptal et
+Undo MCP preset	MCP önayarını geri al
+MCP look requires an offline desk	MCP görünümü yayın dışı bir masa gerektirir
+No MCP preset to undo	Geri alınacak MCP önayarı yok
+MCP undo refused: preset changed	MCP geri alma reddedildi: önayar değişti
+MCP preset reverted	MCP önayarı geri alındı
+MCP client disconnected	MCP istemcisi bağlantısı kesildi
+MCP proposal cancelled	MCP önerisi iptal edildi
+No MCP save proposal	MCP kayıt önerisi yok
+MCP preset saved	MCP önayarı kaydedildi
+MCP save refused: name or show changed	MCP kayıt reddedildi: ad veya şov değişti
+Enable MCP look read access first	Önce MCP görünüm okuma erişimini etkinleştir
+Enable MCP draft edits first	Önce MCP taslak düzenlemelerini etkinleştir
+Projection calibration (simulator)	Projeksiyon kalibrasyonu (simülatör)
+Arm offline simulation	Çevrimdışı simülasyonu hazırla
+Preview next stripe	Sonraki şeridi önizle
+Capture simulated scan	Simüle taramayı yakala
+Apply to inactive output	Devre dışı çıkışa uygula
+Cancel calibration	Kalibrasyonu iptal et
+Calibration not armed	Kalibrasyon hazırlanmamış
+Simulation ready	Simülasyon hazır
+Capturing simulated scan	Simüle tarama yakalanıyor
+Scan complete: review proposal	Tarama tamamlandı: öneriyi incele
+Calibration applied to inactive output	Kalibrasyon devre dışı çıkışa uygulandı
+Calibration cancelled	Kalibrasyon iptal edildi
+Calibration rejected: output or show changed	Kalibrasyon reddedildi: çıkış veya şov değişti
+Calibration requires an inactive fixed-raster window output	Kalibrasyon devre dışı sabit rasterli pencere çıkışı gerektirir
+Calibration scan failed	Kalibrasyon taraması başarısız
+Simulated pattern only	Yalnızca simüle desen
+Undo calibration	Kalibrasyonu geri al
+Ink Flow	Mürekkep akışı
+Liquid Light	Sıvı ışık
+Filament Trails	Filament izleri
+Endless Gates	Sonsuz kapılar
+Turbulence	Türbülans
+Intensity	Yoğunluk
+0-100%	0-100%
+0 = automatic, 1-4294967295	0 = otomatik, 1-4294967295
+How quickly the shapes move; 0 holds	Şekillerin hareket hızı; 0 durdurur
+Overall extent of the shapes	Şekillerin genel boyutu
+Number or spacing of visible forms	Görünür şekillerin sayısı veya aralığı
+How strongly the field bends and deforms	Alanın ne kadar bükülüp biçim değiştirdiği
+Phase of the colours	Renklerin fazı
+Brightness of the generated light	Üretilen ışığın parlaklığı
+0 uses the cue identity; other numbers repeat the same layout	0 cue'nun kimliğini kullanır; diğer sayılar aynı düzeni tekrarlar
+Collapse/expand the generator controls	Üreteç kontrollerini daralt/genişlet
+Modulation scope	Modülasyon kapsamı
+Global pilot	Global pilot
+Per-cue routes	Cue başına rotalar
+Bind route	Rotayı bağla
+Choose parameter...	Parametre seç...
+Remove route	Rotayı kaldır
+Choose route...	Rota seç...
+Live route	Canlı rota
+No routed effect	Yönlendirilmiş efekt yok
+No eligible parameter	Uygun parametre yok
+No routes on selected cue	Seçili cue'da rota yok
+Musical route set	Müzikal rota ayarlandı
+Musical route removed	Müzikal rota kaldırıldı
+Musical route unavailable	Müzikal rota kullanılamıyor
+Configure source, depth, attack and release, then bind a parameter on the selected cue. Rebind to update.	Kaynak, derinlik, atak ve bırakma sürelerini yapılandırın; ardından seçili cue'da bir parametre bağlayın. Güncellemek için yeniden bağlayın.
+Inspect next live route.	Sonraki canlı rotayı inceleyin.
+Preview warp grid	Bükme ızgarasını önizle
+Apply simulated warp and mask	Simüle bükme ve maskeyi uygula
+Preview next simulated object	Sonraki simüle nesneyi önizle
+Exclude simulated mask	Simüle maskeyi hariç tut
+Include simulated mask	Simüle maskeyi dahil et
+Preview relative depth sweep	Göreli derinlik taramasını önizle
+Relative disparity: {1} projector pixels	Göreli disparite: {1} projektör pikseli
+Simulated object A	Simüle nesne A
+Simulated object B	Simüle nesne B
+Simulator only: not metric depth	Yalnızca simülatör: metrik derinlik değil
+Simulated mask unavailable	Simüle maske kullanılamıyor
+Existing output mask preserved	Mevcut çıkış maskesi korundu
+Simulated projection mask	Simüle projeksiyon maskesi
+look - grade, key, source controls	görünüm - renk sınıflandırma, anahtarlama, kaynak kontrolleri
+look morph source identity or topology differs	görünüm geçişinde kaynak kimliği veya topolojisi farklı
+look morph source oscillator active	görünüm geçişinde kaynak osilatörü etkin
+source look unchanged - incompatible layout or oscillator	kaynak görünümü değişmedi - uyumsuz düzen veya osilatör
+QUICK: visual tracker requires local inspector control	QUICK: görsel takip yerel denetçi kontrolü gerektirir
+Focused parameter value	Odaktaki parametre değeri
+No routed parameter	Yönlendirilmiş parametre yok

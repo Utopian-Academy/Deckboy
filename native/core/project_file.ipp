@@ -701,7 +701,8 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
              << '\t' << static_cast<int>(d.keyColor.g)
              << '\t' << static_cast<int>(d.keyColor.b)
              << '\t' << d.keyTolerance << '\t' << d.keySoftness
-             << '\t' << escapeField(d.effects) << '\n';
+             << '\t' << escapeField(d.effects)
+             << deckboy::liquid::preset::suffix(d.liquidLook) << '\n';
     }
     for (const PresetOutputState& o : preset.outputs) {
       output << "preset_output\t" << escapeField(preset.id)
@@ -1374,6 +1375,9 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
         output << "cue_optical\t" << s.mode << '\t' << s.motion << '\t' << s.seed
                << '\t' << s.period << '\t' << s.density << '\t' << s.thickness
                << '\t' << s.wavelength << '\t' << s.angle << '\t' << s.brightness << '\n';
+      }
+      if (cue.kind == CueKind::Pattern && deckboy::liquid::known(normalizePatternTypeId(cue.path))) {
+        output << "cue_liquid\t" << deckboy::liquid::serialize(cue.liquid) << '\t' << escapeField(cue.id) << '\n';
       }
       const deckboy::matte_wipe::Settings& matte = cue.matteWipe;
       if (!matte.path.empty() || matte.layout != deckboy::matte_wipe::Layout::Fit ||
@@ -2068,6 +2072,7 @@ bool applyProjectScalarLinePart2(Project& project, const std::vector<std::string
       d.keyTolerance = static_cast<float>(safeDouble(fields, 25, 60.0));
       d.keySoftness = static_cast<float>(safeDouble(fields, 26, 20.0));
       d.effects = safeString(fields, 27);
+      d.liquidLook = deckboy::liquid::preset::parse(fields, 28);
       owner->decks.push_back(d);
     } else if (owner && fields[0] == "preset_output" && owner->outputs.size() < 64) {
       PresetOutputState o;
@@ -3846,6 +3851,20 @@ Project loadProject(const fs::path& projectFile,
         s.angle = safeDouble(fields, 8, s.angle);
         s.brightness = safeDouble(fields, 9, s.brightness);
         cue->opticalLab = deckboy::optical::normalized(s);
+      }
+    } else if (fields[0] == "cue_liquid") {
+      Cue* cue = nullptr;
+      if (lastCueDeck == -1 && lastCueIndex < project.trackerSteps.size())
+        cue = &project.trackerSteps[lastCueIndex];
+      else if (lastCueDeck >= 0 && lastCueDeck < static_cast<int>(project.decks.size()) &&
+               lastCueIndex < project.decks[static_cast<std::size_t>(lastCueDeck)].cues.size())
+        cue = &project.decks[static_cast<std::size_t>(lastCueDeck)].cues[lastCueIndex];
+      // Atomic versioned record and exact owner. Invalid/partial fields leave
+      // prior settings untouched, even when this source is disabled.
+      if (cue && fields.size()==10 && safeString(fields,9)==cue->id &&
+          cue->kind==CueKind::Pattern && deckboy::liquid::known(normalizePatternTypeId(cue->path))) {
+        deckboy::liquid::Settings settings;
+        if (deckboy::liquid::parseSettingFields(fields,1,settings)) cue->liquid=settings;
       }
     } else if (fields[0] == "cue_matte") {
       Cue* cue = nullptr;

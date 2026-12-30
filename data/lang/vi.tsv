@@ -7226,3 +7226,181 @@ RUN THE SHOW ONLY	CHỈ CHẠY SHOW
 RUN AND EDIT	CHẠY VÀ CHỈNH SỬA
 Phones, panels and other machines can run the show, not change it	Điện thoại, bảng điều khiển và các máy khác có thể chạy show, không thể thay đổi
 Phones, panels and other machines can run and change the show	Điện thoại, bảng điều khiển và các máy khác có thể chạy và thay đổi show
+kuwahara	Kuwahara
+infinite zoom	thu phóng vô hạn
+copy scale	tỷ lệ bản sao
+zoom speed	tốc độ thu phóng
+turn per level	xoay mỗi cấp
+delay per level	độ trễ mỗi cấp
+Radius of four painterly smoothing quadrants, up to twelve pixels on the experimental GPU.	Bán kính bốn góc phần tư làm mịn theo kiểu hội họa, tối đa mười hai pixel trên GPU thử nghiệm.
+Size of each nested copy.	Kích thước mỗi bản sao lồng nhau.
+Signed levels per second; centre holds the zoom.	Số cấp mỗi giây có dấu; vị trí giữa dừng thu phóng.
+Horizontal centre of each nested copy.	Tâm ngang của mỗi bản sao lồng nhau.
+Vertical centre of each nested copy.	Tâm dọc của mỗi bản sao lồng nhau.
+Rotation per level; centre is no rotation.	Xoay mỗi cấp; vị trí giữa không xoay.
+Up to two earlier frames per level, bounded by the device memory budget.	Tối đa hai khung hình trước đó mỗi cấp, trong giới hạn bộ nhớ của thiết bị.
+Volumetric Fireside	Lò sưởi thể tích
+Static bake (RAM)	Kết xuất tĩnh trước (RAM)
+static image bake requires one image cue	kết xuất trước ảnh tĩnh cần một cue hình ảnh
+static image bake is not supported for this cue	cue này không hỗ trợ kết xuất trước ảnh tĩnh
+static image bake failed	kết xuất trước ảnh tĩnh thất bại
+tracking mode	chế độ theo dõi
+Choose a detector preset; changing it disables tracking until you arm again	Chọn cấu hình bộ phát hiện; thay đổi sẽ tắt theo dõi cho tới khi kích hoạt lại
+visual tracker (experimental)	theo dõi hình ảnh (thử nghiệm)
+disable visual tracking	tắt theo dõi hình ảnh
+arm for selected live cue	kích hoạt cho cue trực tiếp đã chọn
+Session only: cut the selected live video on the focused output using detected regions. A new cue or seek requires re-arming	Chỉ trong phiên này: tạo mặt nạ cho video trực tiếp đã chọn ở đầu ra đang tập trung bằng vùng phát hiện. Cue mới hoặc tua tới vị trí khác cần kích hoạt lại
+launcher configuration	cấu hình trình khởi chạy
+red markers	điểm đánh dấu đỏ
+green markers	điểm đánh dấu xanh lá
+blue markers	điểm đánh dấu xanh dương
+bright regions	vùng sáng
+visual tracking armed; waiting for frame	theo dõi hình ảnh đã sẵn sàng; đang chờ khung hình
+visual tracking active	theo dõi hình ảnh đang hoạt động
+visual tracking: no fresh region; picture unchanged	theo dõi hình ảnh: không có vùng mới; hình ảnh không đổi
+visual tracking unsupported here; picture unchanged	không hỗ trợ theo dõi hình ảnh tại đây; hình ảnh không đổi
+visual tracking source changed; disable and re-arm	nguồn theo dõi hình ảnh đã thay đổi; tắt rồi kích hoạt lại
+visual tracking worker unavailable	tiến trình theo dõi hình ảnh không khả dụng
+visual tracking off	theo dõi hình ảnh đã tắt
+visual tracking armed on another deck or output	theo dõi hình ảnh đã bật trên deck hoặc đầu ra khác
+pickup tube	ống thu hình camera
+tube lag	độ lưu ảnh của ống
+tube exposure	phơi sáng ống thu hình
+beam bloom	quầng chùm tia
+tube temperature	nhiệt độ ống
+How long bright charge remains after the scene moves.	Điện tích ở vùng sáng còn lại bao lâu sau khi cảnh chuyển động.
+How easily light saturates the pickup tube's charge well.	Ánh sáng dễ làm bão hòa giếng điện tích của ống thu hình đến mức nào.
+Soft beam spill from overexposed parts of the picture.	Chùm tia lan nhẹ từ các vùng ảnh bị phơi sáng quá mức.
+Shifts the relative decay time of the red and blue tubes.	Thay đổi thời gian suy giảm tương đối của ống đỏ và xanh dương.
+tape physical	băng từ vật lý
+oxide loss	mất lớp oxit
+head spacing	khoảng cách băng-đầu từ
+timebase error	lỗi cơ sở thời gian
+chroma drift	trôi sắc độ
+tracking error	lỗi bám rãnh băng
+copy generations	thế hệ sao chép
+Missing magnetic material causes clustered horizontal dropouts and previous-line concealment.	Thiếu vật liệu từ gây mất tín hiệu ngang thành cụm và che bằng dòng quét trước.
+A gap between the tape and head reduces short-wavelength detail and adds playback noise.	Khe giữa băng và đầu từ làm giảm chi tiết bước sóng ngắn và tăng nhiễu phát lại.
+Correlated timing errors bend lines, including the head-switch region near the bottom.	Lỗi thời gian tương quan làm cong các dòng quét, kể cả vùng chuyển đầu từ gần đáy.
+Low-bandwidth colour arrives late and its phase drifts independently from brightness.	Tín hiệu màu băng thông thấp đến muộn và pha trôi độc lập với độ sáng.
+Misaligned tracks cause a moving noise band and neighbouring-line leakage.	Rãnh lệch gây dải nhiễu di động và rò tín hiệu từ dòng quét lân cận.
+Additional analogue generations reduce detail and colour fidelity.	Các thế hệ sao chép analog bổ sung làm giảm chi tiết và độ trung thực màu.
+Musical modulation	Điều chế âm nhạc
+Chladni (bass glow)	Chladni (quầng sáng bass)
+Waiting for audio	Đang chờ âm thanh
+Experimental: uses the selected live input or focused playlist. Original Chladni only; manual oscillators take priority.	Thử nghiệm: dùng đầu vào trực tiếp đã chọn hoặc danh sách phát đang được tập trung. Chỉ Chladni gốc; bộ dao động thủ công được ưu tiên.
+Modulation target	Đích điều chế
+Modulation source	Nguồn điều chế
+Modulation depth	Độ sâu điều chế
+Modulation attack	Thời gian tăng điều chế
+Modulation release	Thời gian nhả điều chế
+Musical signal	Tín hiệu âm nhạc
+Focused effect value	Giá trị hiệu ứng đang tập trung
+Chladni line glow	Quầng sáng đường Chladni
+Vignette amount	Mức tối góc
+Ripple amount	Mức gợn sóng
+Solarise amount	Mức đảo sắc solarise
+Kick (low onset)	Kick (xung đầu tần số thấp)
+Mids	Âm trung
+Highs	Âm cao
+No matching effect	Không có hiệu ứng khớp
+Base {1}% / live {2}%	Gốc {1}% / trực tiếp {2}%
+Experimental: applies one selected route to matching active effects. Uses live input or focused playlist; manual oscillators take priority.	Thử nghiệm: áp dụng một tuyến đã chọn vào các hiệu ứng đang hoạt động phù hợp. Dùng đầu vào trực tiếp hoặc danh sách phát đang tập trung; bộ dao động thủ công được ưu tiên.
+Click to cycle. Session only.	Nhấp để chuyển tuần tự. Chỉ phiên này.
+morph visual look - 4 beats	chuyển đổi diện mạo - 4 phách
+morph visual look - 8 beats	chuyển đổi diện mạo - 8 phách
+morph visual look - 16 beats	chuyển đổi diện mạo - 16 phách
+cancel look morph	hủy chuyển đổi diện mạo
+look morph cancelled	đã hủy chuyển đổi diện mạo
+look morph unavailable	chuyển đổi diện mạo không khả dụng
+look morph changes render path	chuyển đổi diện mạo làm đổi đường kết xuất
+look morph armed	chuyển đổi diện mạo đã sẵn sàng
+look morph complete	chuyển đổi diện mạo hoàn tất
+MCP look read access	Quyền đọc diện mạo MCP
+MCP draft edits	Chỉnh sửa bản nháp MCP
+MCP synthetic preview	Xem trước tổng hợp MCP
+MCP save proposals	Đề xuất lưu MCP
+MCP pending look	Diện mạo MCP đang chờ
+Approve proposed look	Phê duyệt diện mạo đề xuất
+Cancel proposed look	Hủy diện mạo đề xuất
+Undo MCP preset	Hoàn tác preset MCP
+MCP look requires an offline desk	Diện mạo MCP cần bàn điều khiển không phát sóng
+No MCP preset to undo	Không có preset MCP để hoàn tác
+MCP undo refused: preset changed	Hoàn tác MCP bị từ chối: preset đã đổi
+MCP preset reverted	Đã hoàn tác preset MCP
+MCP client disconnected	Máy khách MCP đã ngắt kết nối
+MCP proposal cancelled	Đề xuất MCP đã hủy
+No MCP save proposal	Không có đề xuất lưu MCP
+MCP preset saved	Đã lưu preset MCP
+MCP save refused: name or show changed	Lưu MCP bị từ chối: tên hoặc show đã đổi
+Enable MCP look read access first	Bật quyền đọc diện mạo MCP trước
+Enable MCP draft edits first	Bật chỉnh sửa bản nháp MCP trước
+Projection calibration (simulator)	Hiệu chuẩn chiếu (bộ mô phỏng)
+Arm offline simulation	Kích hoạt mô phỏng ngoại tuyến
+Preview next stripe	Xem trước dải tiếp theo
+Capture simulated scan	Thu bản quét mô phỏng
+Apply to inactive output	Áp dụng vào đầu ra không hoạt động
+Cancel calibration	Hủy hiệu chuẩn
+Calibration not armed	Chưa kích hoạt hiệu chuẩn
+Simulation ready	Mô phỏng sẵn sàng
+Capturing simulated scan	Đang thu bản quét mô phỏng
+Scan complete: review proposal	Quét xong: xem xét đề xuất
+Calibration applied to inactive output	Đã áp dụng hiệu chuẩn cho đầu ra không hoạt động
+Calibration cancelled	Đã hủy hiệu chuẩn
+Calibration rejected: output or show changed	Hiệu chuẩn bị từ chối: đầu ra hoặc show thay đổi
+Calibration requires an inactive fixed-raster window output	Hiệu chuẩn cần đầu ra cửa sổ không hoạt động với raster cố định
+Calibration scan failed	Quét hiệu chuẩn thất bại
+Simulated pattern only	Chỉ mẫu mô phỏng
+Undo calibration	Hoàn tác hiệu chuẩn
+Ink Flow	Dòng mực
+Liquid Light	Ánh sáng lỏng
+Filament Trails	Vệt sợi
+Endless Gates	Cổng vô tận
+Turbulence	Nhiễu loạn
+Intensity	Cường độ
+0-100%	0-100%
+0 = automatic, 1-4294967295	0 = tự động, 1-4294967295
+How quickly the shapes move; 0 holds	Tốc độ chuyển động của các hình; 0 dừng lại
+Overall extent of the shapes	Phạm vi tổng thể của các hình
+Number or spacing of visible forms	Số lượng hoặc khoảng cách hình nhìn thấy
+How strongly the field bends and deforms	Mức độ trường uốn cong và biến dạng
+Phase of the colours	Pha của màu sắc
+Brightness of the generated light	Độ sáng của ánh sáng được tạo ra
+0 uses the cue identity; other numbers repeat the same layout	0 dùng định danh cue; số khác lặp lại bố cục tương tự
+Collapse/expand the generator controls	Thu gọn/mở rộng các điều khiển bộ tạo
+Modulation scope	Phạm vi điều chế
+Global pilot	Chế độ thử toàn cục
+Per-cue routes	Tuyến theo cue
+Bind route	Gắn tuyến
+Choose parameter...	Chọn tham số...
+Remove route	Xóa tuyến
+Choose route...	Chọn tuyến...
+Live route	Tuyến trực tiếp
+No routed effect	Không có hiệu ứng được định tuyến
+No eligible parameter	Không có tham số phù hợp
+No routes on selected cue	Cue đã chọn không có tuyến
+Musical route set	Đã đặt tuyến âm nhạc
+Musical route removed	Đã xóa tuyến âm nhạc
+Musical route unavailable	Tuyến âm nhạc không khả dụng
+Configure source, depth, attack and release, then bind a parameter on the selected cue. Rebind to update.	Cấu hình nguồn, độ sâu, thời gian tăng và nhả, rồi gắn tham số trên cue đã chọn. Gắn lại để cập nhật.
+Inspect next live route.	Kiểm tra tuyến trực tiếp tiếp theo.
+Preview warp grid	Xem trước lưới biến dạng
+Apply simulated warp and mask	Áp dụng biến dạng và mặt nạ mô phỏng
+Preview next simulated object	Xem trước đối tượng mô phỏng tiếp theo
+Exclude simulated mask	Loại trừ mặt nạ mô phỏng
+Include simulated mask	Bao gồm mặt nạ mô phỏng
+Preview relative depth sweep	Xem trước quét độ sâu tương đối
+Relative disparity: {1} projector pixels	Độ lệch tương đối: {1} pixel máy chiếu
+Simulated object A	Đối tượng mô phỏng A
+Simulated object B	Đối tượng mô phỏng B
+Simulator only: not metric depth	Chỉ bộ mô phỏng: không phải độ sâu theo đơn vị đo
+Simulated mask unavailable	Mặt nạ mô phỏng không khả dụng
+Existing output mask preserved	Giữ nguyên mặt nạ đầu ra hiện có
+Simulated projection mask	Mặt nạ chiếu mô phỏng
+look - grade, key, source controls	diện mạo - phân màu, khóa màu, điều khiển nguồn
+look morph source identity or topology differs	định danh hoặc cấu trúc nguồn khác khi chuyển đổi diện mạo
+look morph source oscillator active	bộ dao động nguồn đang hoạt động khi chuyển đổi diện mạo
+source look unchanged - incompatible layout or oscillator	diện mạo nguồn không đổi - bố cục hoặc bộ dao động không tương thích
+QUICK: visual tracker requires local inspector control	QUICK: theo dõi hình ảnh yêu cầu điều khiển cục bộ trong trình kiểm tra
+Focused parameter value	Giá trị tham số đang tập trung
+No routed parameter	Không có tham số được định tuyến

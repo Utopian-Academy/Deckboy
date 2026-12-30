@@ -41,13 +41,25 @@
 #include <cstdio>
 #include <functional>
 #include <string>
+#include <string_view>
 #include <condition_variable>
 #include <mutex>
 #include <thread>
 #include <memory>
+#include <optional>
 #include <vector>
 
 #include "../engine/motion_field.hpp"
+#if defined(DECKBOY_EXPERIMENTAL_PICKUP_TUBE)
+#include "pickup_tube.hpp"
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL
+#include "tape_physical.hpp"
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_RSMPS
+#include "rsmps_kuwahara.hpp"
+#include "rsmps_droste.hpp"
+#endif
 
 namespace deckboy::effects {
 
@@ -187,9 +199,27 @@ enum class CueEffectKind : int {
   LightSweep,
   // GPU-only motion-driven feedback; old MotionMosh is untouched.
   FlowMosh,
+  Kuwahara,
+  Droste,
+  PickupTube = 65,
+  TapePhysical = 66,
   Count,
 };
 
+inline bool cueEffectSelectable(CueEffectKind kind) {
+#if !defined(DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL)
+  if(kind==CueEffectKind::TapePhysical)return false;
+#endif
+#if !defined(DECKBOY_EXPERIMENTAL_PICKUP_TUBE)
+  if(kind==CueEffectKind::PickupTube)return false;
+#endif
+#if !defined(DECKBOY_EXPERIMENTAL_RSMPS_GPU)
+  if(kind==CueEffectKind::Kuwahara||kind==CueEffectKind::Droste)return false;
+#else
+  (void)kind;
+#endif
+  return true;
+}
 inline const char* cueEffectLabel(CueEffectKind kind) {
   switch (kind) {
     case CueEffectKind::Invert:         return "invert";
@@ -249,11 +279,15 @@ inline const char* cueEffectLabel(CueEffectKind kind) {
     case CueEffectKind::Stereogram:     return "stereogram";
     case CueEffectKind::Melt:           return "melt";
     case CueEffectKind::Tape:           return "tape";
+    case CueEffectKind::TapePhysical:   return "tape physical";
     case CueEffectKind::CircuitBend:    return "circuit bend";
     case CueEffectKind::Breath:         return "breath";
     case CueEffectKind::MegaRipple:     return "mega ripple";
     case CueEffectKind::SuperRipple:    return "super ripple";
     case CueEffectKind::LightSweep:     return "light sweep";
+    case CueEffectKind::Kuwahara:       return "kuwahara";
+    case CueEffectKind::Droste:         return "infinite zoom";
+    case CueEffectKind::PickupTube:     return "pickup tube";
     default:                            return "none";
   }
 }
@@ -319,11 +353,15 @@ inline const char* cueEffectToken(CueEffectKind kind) {
     case CueEffectKind::Stereogram:     return "stereogram";
     case CueEffectKind::Melt:           return "melt";
     case CueEffectKind::Tape:           return "tape";
+    case CueEffectKind::TapePhysical:   return "tape_physical";
     case CueEffectKind::CircuitBend:    return "circuit_bend";
     case CueEffectKind::Breath:         return "breath";
     case CueEffectKind::MegaRipple:     return "mega_ripple";
     case CueEffectKind::SuperRipple:    return "super_ripple";
     case CueEffectKind::LightSweep:     return "light_sweep";
+    case CueEffectKind::Kuwahara:       return "kuwahara";
+    case CueEffectKind::Droste:         return "droste";
+    case CueEffectKind::PickupTube:     return "pickup_tube";
     default:                            return "none";
   }
 }
@@ -374,6 +412,12 @@ inline bool cueEffectKindAnimates(CueEffectKind kind) {
     // the point: a held frame smears into itself rather than sitting there.
     case CueEffectKind::MotionMosh:
     case CueEffectKind::FlowMosh:
+#if defined(DECKBOY_EXPERIMENTAL_RSMPS_GPU) || defined(DECKBOY_EXPERIMENTAL_RSMPS_CPU_ORACLE)
+    case CueEffectKind::Droste:
+#endif
+#if defined(DECKBOY_EXPERIMENTAL_PICKUP_TUBE)
+    case CueEffectKind::PickupTube:
+#endif
     // Databend re-bends every frame from the frame index, so a held still
     // keeps moving; audioprint follows the sound, which moves whatever the
     // picture is doing.
@@ -392,6 +436,9 @@ inline bool cueEffectKindAnimates(CueEffectKind kind) {
     case CueEffectKind::Melt:
     // The tape's wobble, noise and dropouts move with the frame.
     case CueEffectKind::Tape:
+#ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL
+    case CueEffectKind::TapePhysical:
+#endif
     // Its colours drift and its tears move with the frame.
     case CueEffectKind::CircuitBend:
     // It breathes on the clock.
@@ -496,6 +543,23 @@ inline bool cueEffectParamIsTurn(CueEffectKind kind, int which) {
 }
 
 inline const char* cueEffectParamLabel(CueEffectKind kind, int which) {
+  if(kind==CueEffectKind::PickupTube){switch(which){case 0:return "tube lag";case 1:return "tube exposure";case 2:return "beam bloom";case 3:return "tube temperature";default:return nullptr;}}
+  if (kind == CueEffectKind::TapePhysical) {
+    switch (which) {
+      case 0: return "oxide loss"; case 1: return "head spacing"; case 2: return "timebase error";
+      case 3: return "chroma drift"; case 4: return "tracking error"; case 5: return "copy generations";
+      default: return nullptr;
+    }
+  }
+  if (kind == CueEffectKind::Kuwahara) return which == 0 ? "brush size" : nullptr;
+  if (kind == CueEffectKind::Droste) {
+    switch (which) {
+      case 0: return "copy scale"; case 1: return "zoom speed";
+      case 2: return "centre x"; case 3: return "centre y";
+      case 4: return "turn per level"; case 5: return "delay per level";
+      default: return nullptr;
+    }
+  }
   // The fifth and sixth sliders exist only where an effect names them; the
   // chains below were written for four and some end in a catch-all.
   if (which >= 4 && kind != CueEffectKind::Chladni && kind != CueEffectKind::FlowMosh) return nullptr;
@@ -673,6 +737,31 @@ inline const char* cueEffectParamLabel(CueEffectKind kind, int which) {
 
 // The one-line explanation the inspector shows for that parameter.
 inline const char* cueEffectParamTip(CueEffectKind kind, int which) {
+  if(kind==CueEffectKind::PickupTube){switch(which){case 0:return "How long bright charge remains after the scene moves.";case 1:return "How easily light saturates the pickup tube's charge well.";case 2:return "Soft beam spill from overexposed parts of the picture.";case 3:return "Shifts the relative decay time of the red and blue tubes.";default:return nullptr;}}
+  if (kind == CueEffectKind::TapePhysical) {
+    switch (which) {
+      case 0: return "Missing magnetic material causes clustered horizontal dropouts and previous-line concealment.";
+      case 1: return "A gap between the tape and head reduces short-wavelength detail and adds playback noise.";
+      case 2: return "Correlated timing errors bend lines, including the head-switch region near the bottom.";
+      case 3: return "Low-bandwidth colour arrives late and its phase drifts independently from brightness.";
+      case 4: return "Misaligned tracks cause a moving noise band and neighbouring-line leakage.";
+      case 5: return "Additional analogue generations reduce detail and colour fidelity.";
+      default: return nullptr;
+    }
+  }
+  if (kind == CueEffectKind::Kuwahara)
+    return which == 0 ? "Radius of four painterly smoothing quadrants, up to twelve pixels on the experimental GPU." : nullptr;
+  if (kind == CueEffectKind::Droste) {
+    switch (which) {
+      case 0: return "Size of each nested copy.";
+      case 1: return "Signed levels per second; centre holds the zoom.";
+      case 2: return "Horizontal centre of each nested copy.";
+      case 3: return "Vertical centre of each nested copy.";
+      case 4: return "Rotation per level; centre is no rotation.";
+      case 5: return "Up to two earlier frames per level, bounded by the device memory budget.";
+      default: return nullptr;
+    }
+  }
   if (which >= 4 && kind != CueEffectKind::Chladni) return nullptr;
   switch (kind) {
     case CueEffectKind::Invert:
@@ -1165,6 +1254,7 @@ inline const char* cueEffectParamTip(CueEffectKind kind, int which) {
 }
 
 inline CueEffectKind cueEffectFromToken(const std::string& token) {
+  if (token == "none") return CueEffectKind::None;
   for (int i = 1; i < static_cast<int>(CueEffectKind::Count); ++i) {
     const auto kind = static_cast<CueEffectKind>(i);
     if (token == cueEffectToken(kind)) {
@@ -1253,7 +1343,20 @@ struct CueEffect {
   // every saved show put it (cueEffectLfoIndex).
   ParamLfo lfo[7];
   FlowMoshOperator flowMoshOperator;
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+  // Owner-assigned runtime identity, follows reorder/resolved copies. It is
+  // deliberately not persisted or part of visual equality. Explicit stack
+  // copy/replacement paths clear this token.
+  std::uint64_t musicalRouteToken=0;
+  bool operator==(const CueEffect& o) const {
+    return kind==o.kind&&amount==o.amount&&paramA==o.paramA&&paramB==o.paramB&&
+      paramC==o.paramC&&paramD==o.paramD&&paramE==o.paramE&&paramF==o.paramF&&
+      choiceA==o.choiceA&&choiceB==o.choiceB&&bypassed==o.bypassed&&colour==o.colour&&
+      std::equal(std::begin(lfo),std::end(lfo),std::begin(o.lfo))&&flowMoshOperator==o.flowMoshOperator;
+  }
+#else
   bool operator==(const CueEffect&) const = default;
+#endif
 };
 
 // The six parameter slots by number (0-5 = A-F), and the LFO each one uses.
@@ -1291,6 +1394,7 @@ inline const char* cueEffectChoiceLabel(CueEffectKind kind, int which) {
   switch (kind) {
     case CueEffectKind::Melt: return which == 0 ? "direction" : which == 1 ? "material" : nullptr;
     case CueEffectKind::Tape: return which == 0 ? "speed" : which == 1 ? "interference" : nullptr;
+    case CueEffectKind::TapePhysical: return which == 0 ? "speed" : which == 1 ? "video standard" : nullptr;
     case CueEffectKind::MegaRipple: return which == 0 ? "colour" : nullptr;
     case CueEffectKind::SuperRipple: return which == 0 ? "colour" : nullptr;
     case CueEffectKind::LightSweep: return which == 0 ? "repeat" : nullptr;
@@ -1303,6 +1407,10 @@ inline std::vector<const char*> cueEffectChoiceOptions(CueEffectKind kind, int w
     case CueEffectKind::Melt:
       if (which == 0) return {"down", "up", "sideways"};
       if (which == 1) return {"bright", "whole picture", "liquid"};
+      break;
+    case CueEffectKind::TapePhysical:
+      if (which == 0) return {"SP", "LP", "EP"};
+      if (which == 1) return {"NTSC", "PAL"};
       break;
     case CueEffectKind::Tape:
       if (which == 0) return {"SP", "LP", "EP"};
@@ -1346,6 +1454,14 @@ inline const char* cueEffectChoiceTip(CueEffectKind kind, int which) {
 inline void applyCueEffectArrivalDefaults(CueEffect& fx) {
   fx.paramA = 0.5f;
   switch (fx.kind) {
+    case CueEffectKind::PickupTube: fx.amount=.70f;fx.paramA=.55f;fx.paramB=.50f;fx.paramC=.25f;fx.paramD=.50f;break;
+    case CueEffectKind::Kuwahara:
+      fx.paramA = 0.25f;
+      break;
+    case CueEffectKind::Droste:
+      fx.paramA = 0.51f; fx.paramB = 0.625f; fx.paramC = 0.5f;
+      fx.paramD = 0.5f; fx.paramE = 0.5f; fx.paramF = 0.f;
+      break;
     case CueEffectKind::FlowMosh:
       // Distinct opt-in effect, never reinterprets an older MotionMosh cue.
       // Leave the caller's explicit amount intact.
@@ -1356,6 +1472,9 @@ inline void applyCueEffectArrivalDefaults(CueEffect& fx) {
       // Liquid first (James 2026-11-14, a melt plugin's promo as THE reference).
       fx.choiceB = 2;
       fx.paramA = 0.5f; fx.paramB = 0.4f; fx.paramC = 0.5f; fx.paramD = 0.3f; fx.paramE = 0.7f;
+      break;
+    case CueEffectKind::TapePhysical:
+      fx.paramA = .22f; fx.paramB = .22f; fx.paramC = .22f; fx.paramD = .25f; fx.paramE = .12f; fx.paramF = 0.f; fx.choiceA = 0; fx.choiceB = 0;
       break;
     case CueEffectKind::Tape:
       fx.paramA = 0.3f; fx.paramB = 0.3f; fx.paramC = 0.2f; fx.paramD = 0.3f; fx.paramE = 0.4f; fx.paramF = 0.0f;
@@ -1577,6 +1696,9 @@ struct CueEffectContext {
   // screens drifting apart. The same fault the motion driver had, and the same
   // shape of answer.
   bool stateHold = false;
+#if defined(DECKBOY_EXPERIMENTAL_PICKUP_TUBE)
+  std::uint64_t pickupOwner=0;double pickupSourceSeconds=-1.;bool pickupLive=false;
+#endif
   // Set on the inner runs of a see-through picture's Blur or Glow (below):
   // the picture is already premultiplied and its alpha is being dealt with,
   // so the effect works on the colour alone, as it does on an opaque one.
@@ -2871,6 +2993,9 @@ inline void applyCueEffectStack(std::vector<std::uint8_t>& pixels,
     const double pE = std::clamp(static_cast<double>(fx.paramE), 0.0, 1.0);
     const double pF = std::clamp(static_cast<double>(fx.paramF), 0.0, 1.0);
     (void) pC; (void) pD; (void) pE; (void) pF;
+#if defined(DECKBOY_EXPERIMENTAL_PICKUP_TUBE)
+    if(fx.kind==CueEffectKind::PickupTube&&!ctx.stateHold&&(fx.bypassed||!std::isfinite(amt)||amt<=.0005))pickup::release(state);
+#endif
     if (fx.kind == CueEffectKind::None || fx.bypassed || amt <= 0.0005) {
       continue;   // zero and bypass both cost nothing
     }
@@ -6179,6 +6304,56 @@ inline void applyCueEffectStack(std::vector<std::uint8_t>& pixels,
         break;
       }
 
+      case CueEffectKind::PickupTube: {
+#if defined(DECKBOY_EXPERIMENTAL_PICKUP_TUBE)
+#if defined(DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU)
+        // A failed/unavailable native GPU must not silently put a full CPU
+        // frame on the show-critical path. Small preview is bounded; offline
+        // file renders keep the independent CPU reference at all sizes.
+        if(ctx.pickupLive&&(static_cast<std::int64_t>(ctx.width)*ctx.height>640*360)){
+          static thread_local bool warned=false;if(!warned){std::fputs("Pickup Tube: GPU unavailable above bounded live CPU preview; effect stays dry.\n",stderr);warned=true;}
+          if(!ctx.stateHold)pickup::release(state);
+          break;
+        }
+#endif
+        (void)pickup::apply(pixels,ctx.width,ctx.height,{static_cast<float>(amt),static_cast<float>(pA),static_cast<float>(pB),static_cast<float>(pC),static_cast<float>(pD)}, {ctx.frameIndex,ctx.seconds,ctx.stateHold,ctx.pickupOwner,ctx.pickupSourceSeconds},state,[](int h,int w,auto&& fn){detail::parallelRows(h,w,fn);});
+#endif
+        break;
+      }
+      case CueEffectKind::Kuwahara: {
+#ifdef DECKBOY_EXPERIMENTAL_RSMPS_CPU_ORACLE
+        if (std::isfinite(pA) && std::isfinite(ctx.pixelScale)) {
+          const int radius = std::min(12,static_cast<int>(std::lround(16.0 * pA * std::clamp(ctx.pixelScale, 0.0, 1.0))));
+          (void) deckboy::rsmps::kuwahara(pixels,ctx.width,ctx.height,radius,amt);
+        }
+#else
+        static std::atomic<bool> warned{false};
+        if (!warned.exchange(true))
+          std::fputs("kuwahara: experimental GPU effect not admitted; dry picture\n", stderr);
+#endif
+        break;
+      }
+      case CueEffectKind::Droste: {
+#ifdef DECKBOY_EXPERIMENTAL_RSMPS_CPU_ORACLE
+        if (std::isfinite(pA)&&std::isfinite(pB)&&std::isfinite(pC)&&std::isfinite(pD)&&std::isfinite(pE)&&std::isfinite(pF)) {
+          deckboy::rsmps::DrosteParams p;
+          p.scale = 0.15 + 0.53 * pA;
+          p.centerX = pC; p.centerY = pD;
+          p.rotation = (pE - 0.5) * 3.14159265358979323846;
+          p.delay = static_cast<int>(std::lround(2.0 * pF));
+          p.mix = amt;
+          const double clock = std::isfinite(ctx.seconds)&&ctx.seconds>=0.0 ? ctx.seconds : static_cast<double>(ctx.frameIndex)/30.0;
+          p.phase = clock * (pB - 0.5) * 2.0; // whole level cycles close by re-indexing
+          (void) deckboy::rsmps::droste(pixels,ctx.width,ctx.height,p,state,ctx.frameIndex,ctx.stateHold);
+        }
+#else
+        if (state && !ctx.stateHold) std::vector<std::uint8_t>().swap(*state);
+        static std::atomic<bool> warned{false};
+        if (!warned.exchange(true))
+          std::fputs("droste: experimental GPU effect not admitted; dry picture\n", stderr);
+#endif
+        break;
+      }
       case CueEffectKind::FlowMosh: {
         // No CPU emulation or forced readback. On unsupported/mixed chains
         // the dry picture is safer than a blackout; invalidate the feedback
@@ -7330,6 +7505,27 @@ inline void applyCueEffectStack(std::vector<std::uint8_t>& pixels,
         break;
       }
 
+      case CueEffectKind::TapePhysical: {
+#ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL
+#ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
+        // The unqualified full-resolution CPU fallback is intentionally dry
+        // above the 1080p pixel budget, rather than silently stalling playback.
+        if (static_cast<std::uint64_t>(ctx.width) * static_cast<std::uint64_t>(ctx.height) > 1920ull * 1080ull) {
+          static thread_local bool warned = false;
+          if (!warned) {
+            std::fputs("Tape Physical: GPU unavailable above 1080p CPU budget; effect bypassed.\n", stderr);
+            warned = true;
+          }
+          break;
+        }
+#endif
+        static thread_local deckboy::tape_physical::Scratch work;
+        const double time = std::isfinite(ctx.seconds) && ctx.seconds >= 0 ? ctx.seconds : static_cast<double>(ctx.frameIndex)/60.0;
+        deckboy::tape_physical::apply(pixels,ctx.width,ctx.height,{pA,pB,pC,pD,pE,pF,fx.choiceA,fx.choiceB},time,amt,work,
+            [](int h,int cost,auto fn){ detail::parallelRows(h,cost,fn); });
+#endif
+        break;
+      }
       case CueEffectKind::Tape: {
         // TAPE: VHS from its causes (board 4P4zHNp7, James 2026-11-13: "write
         // our own" -- vhs-phys's licence forbids using its code, and none of
@@ -7840,7 +8036,7 @@ inline bool cueEffectStackNeedsDriver(const std::vector<CueEffect>& stack) {
 
 inline bool cueEffectStackAnimates(const std::vector<CueEffect>& stack) {
   for (const CueEffect& fx : stack) {
-    if (!fx.bypassed && cueEffectKindAnimates(fx.kind)) {
+    if (!fx.bypassed && cueEffectKindAnimates(fx.kind) && ((fx.kind!=CueEffectKind::PickupTube&&fx.kind!=CueEffectKind::TapePhysical)||fx.amount>.0005f)) {
       return true;
     }
     // Chladni's Sand and Fluid move on their own (they carry the plate from
@@ -7858,9 +8054,123 @@ inline bool cueEffectStackAnimates(const std::vector<CueEffect>& stack) {
 // cueEffectStackAnimates does for the effects that advance with the frame
 // index: an LFO on a still with no LFO-aware gate would set the parameter once
 // and then sit there.
-inline bool cueEffectStackHasLfo(const std::vector<CueEffect>& stack) {
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+// Session route is one selected effect kind/parameter, never a mutable stack
+// index. The stored cue remains unchanged; manual LFOs remain authoritative.
+inline bool experimentalMusicalChladniEnabled() noexcept {
+  return deckboy::experimental::musical::chladniSessionEnabled();
+}
+inline int experimentalMusicalSlot(const CueEffect& fx,deckboy::experimental::musical::RouteConfig c) noexcept {
+  using T=deckboy::experimental::musical::RouteTarget;
+  if(!experimentalMusicalChladniEnabled()||deckboy::experimental::musical::multiRouteMode()||fx.bypassed||!std::isfinite(fx.amount)||fx.amount<=.0005f)return -1;
+  switch(c.target){
+    case T::ChladniGlow:return fx.kind==CueEffectKind::Chladni&&chladniStyle(fx)==0&&!fx.lfo[3].on&&!fx.lfo[5].on&&std::isfinite(fx.paramD)&&fx.paramD>=0&&fx.paramD<=1 ? 3:-1;
+    case T::VignetteAmount:if(fx.kind!=CueEffectKind::Vignette) return -1;break;
+    case T::RippleAmount:if(fx.kind!=CueEffectKind::Ripple) return -1;break;
+    case T::SolariseAmount:if(fx.kind!=CueEffectKind::Solarise) return -1;break;
+    default:return -1;
+  }
+  return !fx.lfo[4].on&&fx.amount<=1?4:-1;
+}
+// Audited continuous visible controls only. Bit indexes are existing LFO
+// slots A-D, amount, E-F. Discrete/structural/strobe/history/kernel-size
+// controls are not exposed merely because a numeric slider exists.
+inline unsigned musicalContinuousSlots(const CueEffect& fx) noexcept {
+  switch(fx.kind){
+    case CueEffectKind::Invert:case CueEffectKind::Solarise:case CueEffectKind::Threshold:
+    case CueEffectKind::Vignette:return 0x13; // A B amount
+    case CueEffectKind::Posterise:return 0x11; // A band curve, amount (not channel skew)
+    case CueEffectKind::ChannelOffset:return 0x12; // green split + amount, not angle
+    case CueEffectKind::PolarWarp:return 0x13;
+    case CueEffectKind::LumaDisplace:return 0x13;
+    case CueEffectKind::Ripple:return 0x11; // frequency + amount, not speed
+    case CueEffectKind::Kaleidoscope:return 0x10; // not wedge count or angle
+    case CueEffectKind::Levels:return 0x1f;
+    case CueEffectKind::Curves:return 0x1d; // channel choice excluded
+    case CueEffectKind::Colour:return 0x1a; // tint, wash out; not cyclic hues
+    case CueEffectKind::ColourReplace:return 0x1a; // range, softness; not from/to hues
+    case CueEffectKind::Glow:return 0x11; // reach + amount, not size
+    case CueEffectKind::Edges:return 0x13;
+    case CueEffectKind::LumaKey:return 0x17;
+    case CueEffectKind::Chladni:return chladniStyle(fx)==0&&!fx.lfo[5].on?0x1f:0;
+    default:return 0;
+  }
+}
+inline float musicalSlotBase(const CueEffect& fx,unsigned slot) noexcept {
+  if(slot==4)return fx.amount;
+  return slot<7?cueEffectParam(fx,static_cast<int>(slot<4?slot:slot-1)):0;
+}
+inline bool musicalSlotEligible(const CueEffect& fx,unsigned slot) noexcept {
+  if(slot>=7||!(musicalContinuousSlots(fx)&(1u<<slot))||fx.bypassed||
+     !std::isfinite(fx.amount)||fx.amount<=.0005f||fx.lfo[slot].on)return false;
+  if(slot!=4){const int which=static_cast<int>(slot<4?slot:slot-1);
+    if(!cueEffectParamLabelFor(fx,which)||cueEffectParamIsTurn(fx.kind,which)||
+       cueEffectParamIsHue(fx.kind,which)||cueEffectColourSlot(fx.kind)==which)return false;}
+  const float base=musicalSlotBase(fx,slot);return std::isfinite(base)&&base>=0&&base<=1;
+}
+inline bool uniqueMusicalToken(const std::vector<CueEffect>& stack,std::uint64_t token) noexcept {
+  if(!token)return false;
+  unsigned n=0;for(const auto& fx:stack)if(fx.musicalRouteToken==token)++n;return n==1;
+}
+inline void clearMusicalEffectTokens(std::vector<CueEffect>& stack) noexcept {for(auto& fx:stack)fx.musicalRouteToken=0;}
+// Explicit owner binding. Never binds by mutable index alone: assign token
+// to the actual effect, then use cue UUID, token, kind and normalized slot.
+inline bool bindMusicalRoute(std::string cueUuid,std::vector<CueEffect>& stack,std::size_t index,unsigned slot,
+                            deckboy::experimental::musical::RouteConfig c){
+  namespace music=deckboy::experimental::musical;
+  if(index>=stack.size()||!musicalSlotEligible(stack[index],slot))return false;
+  auto& fx=stack[index];if(!fx.musicalRouteToken)fx.musicalRouteToken=music::nextEffectRouteToken();
+  if(!uniqueMusicalToken(stack,fx.musicalRouteToken))return false;
+  return music::multiRouteHub().bind({std::move(cueUuid),fx.musicalRouteToken,static_cast<unsigned>(fx.kind),slot},c);
+}
+inline bool musicalRouteMatches(const deckboy::experimental::musical::MultiRouteEntry& entry,
+                                std::string_view cueUuid,const CueEffect& fx,const std::vector<CueEffect>& stack) noexcept {
+  return !cueUuid.empty()&&entry.key.cueUuid==cueUuid&&entry.key.effectToken==fx.musicalRouteToken&&
+    entry.key.effectKind==static_cast<unsigned>(fx.kind)&&uniqueMusicalToken(stack,fx.musicalRouteToken)&&musicalSlotEligible(fx,entry.key.slot);
+}
+struct MusicalBaseLive {std::uint64_t effectToken;unsigned slot;float base,live;deckboy::experimental::musical::RouteConfig config;};
+// Fixed-capacity display readout; no demand, no effect mutation.
+inline unsigned musicalRouteReadout(std::string_view cueUuid,const std::vector<CueEffect>& stack,
+  std::array<MusicalBaseLive,deckboy::experimental::musical::maxMultiRoutes>& out) noexcept {
+  namespace music=deckboy::experimental::musical;if(!experimentalMusicalChladniEnabled()||!music::multiRouteMode())return 0;
+  const auto defs=music::multiRouteHub().snapshot();unsigned n=0;
+  for(unsigned i=0;i<defs->count;++i)for(const auto& fx:stack)if(musicalRouteMatches(defs->entries[i],cueUuid,fx,stack)){
+    const auto& e=defs->entries[i];const float base=musicalSlotBase(fx,e.key.slot);
+    out[n++]={e.key.effectToken,e.key.slot,base,music::routeValue(base,music::multiRouteHub().value(*defs,i),e.config),e.config};
+  }return n;
+}
+inline bool experimentalMusicalChladniEligible(const CueEffect& fx) noexcept {
+  return experimentalMusicalSlot(fx,deckboy::experimental::musical::routeConfig())>=0;
+}
+inline std::optional<std::array<float,2>> experimentalMusicalBaseLive(const std::vector<CueEffect>& stack) noexcept {
+  namespace music=deckboy::experimental::musical;const auto c=music::routeConfig();
+  for(const auto& fx:stack){
+    const int slot=experimentalMusicalSlot(fx,c);
+    if(slot<0)continue;
+    const float base=slot==3?fx.paramD:fx.amount;
+    return std::array<float,2>{base,music::routeValue(base,music::routePreview(),c)};
+  }
+  return std::nullopt;
+}
+#endif
+inline bool cueEffectStackHasLfo(const std::vector<CueEffect>& stack,
+                                 bool liveMusical = false,std::string_view cueUuid={}) {
+  (void)liveMusical;(void)cueUuid;
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+  const auto multi=liveMusical&&experimentalMusicalChladniEnabled()&&deckboy::experimental::musical::multiRouteMode()&&!cueUuid.empty()?deckboy::experimental::musical::multiRouteHub().snapshot():nullptr;
+#endif
   for (const CueEffect& fx : stack) {
+#if !defined(DECKBOY_EXPERIMENTAL_PICKUP_TUBE)
+    if(fx.kind==CueEffectKind::PickupTube)continue;
+#endif
+#if !defined(DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL)
+    if(fx.kind==CueEffectKind::TapePhysical)continue;
+#endif
     if (fx.bypassed) continue;
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+    if (liveMusical && experimentalMusicalChladniEligible(fx)) return true;
+    if(multi)for(unsigned i=0;i<multi->count;++i)if(musicalRouteMatches(multi->entries[i],cueUuid,fx,stack))return true;
+#endif
     if (fx.kind == CueEffectKind::FlowMosh && flowMoshOperatorActive(fx.flowMoshOperator.mode) &&
         (fx.flowMoshOperator.strengthLfo.on || fx.flowMoshOperator.shapeLfo.on)) return true;
     for (const ParamLfo& lfo : fx.lfo) {
@@ -7883,11 +8193,14 @@ inline bool cueEffectStackHasLfo(const std::vector<CueEffect>& stack) {
 inline bool modulateCueEffectStack(const std::vector<CueEffect>& stack,
                                    double seconds, double beats01,
                                    std::vector<CueEffect>& out,
-                                   double audio01 = 0.0) {
-  if (!cueEffectStackHasLfo(stack)) {
+                                   double audio01 = 0.0, bool liveMusical = false,std::string_view cueUuid={}) {
+  if (!cueEffectStackHasLfo(stack, liveMusical,cueUuid)) {
     return false;
   }
   out = stack;
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+  const auto multi=liveMusical&&experimentalMusicalChladniEnabled()&&deckboy::experimental::musical::multiRouteMode()&&!cueUuid.empty()?deckboy::experimental::musical::multiRouteHub().snapshot():nullptr;
+#endif
   for (CueEffect& fx : out) {
     if (fx.bypassed) continue;
     if (fx.kind == CueEffectKind::FlowMosh && flowMoshOperatorActive(fx.flowMoshOperator.mode)) {
@@ -7895,6 +8208,10 @@ inline bool modulateCueEffectStack(const std::vector<CueEffect>& stack,
       op.strength = lfoApply(op.strengthLfo, op.strength, seconds, beats01, audio01);
       op.shape = lfoApply(op.shapeLfo, op.shape, seconds, beats01, audio01);
     }
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+    const auto musicalRoute=deckboy::experimental::musical::routeConfig();
+    const int musicalSlot=liveMusical?experimentalMusicalSlot(fx,musicalRoute):-1;
+#endif
     // In LFO order: A-D, the amount, then E and F.
     float* slots[7] = {&fx.paramA, &fx.paramB, &fx.paramC, &fx.paramD, &fx.amount, &fx.paramE, &fx.paramF};
     for (int i = 0; i < 7; ++i) {
@@ -7902,6 +8219,23 @@ inline bool modulateCueEffectStack(const std::vector<CueEffect>& stack,
         ? lfoApplyTurn(fx.lfo[i], *slots[i], seconds, beats01, audio01)
         : lfoApply(fx.lfo[i], *slots[i], seconds, beats01, audio01);
     }
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+    bool pilotOverridden=false;
+    if(multi){
+      namespace music=deckboy::experimental::musical;
+      for(unsigned i=0;i<multi->count;++i){const auto& e=multi->entries[i];
+        // The original stack is used for uniqueness; never trust an index
+        // after reorder or a copied duplicate.
+        if(!musicalRouteMatches(e,cueUuid,stack[static_cast<std::size_t>(&fx-out.data())],stack))continue;
+        *slots[e.key.slot]=music::routeValue(*slots[e.key.slot],music::multiRouteHub().request(*multi,i),e.config);
+        if(static_cast<int>(e.key.slot)==musicalSlot)pilotOverridden=true;
+      }
+    }
+    if(musicalSlot>=0&&!pilotOverridden){
+      namespace music=deckboy::experimental::musical;
+      *slots[musicalSlot]=music::routeValue(*slots[musicalSlot],music::requestRoute(musicalRoute),musicalRoute);
+    }
+#endif
   }
   return true;
 }
@@ -7929,8 +8263,17 @@ inline bool cueEffectStackRequiresGpu(const std::vector<CueEffect>& stack) {
   return false;
 }
 
+#if defined(DECKBOY_EXPERIMENTAL_PICKUP_TUBE)
+inline void prunePickupTubeSlots(std::vector<std::vector<std::uint8_t>>& slots,const std::vector<CueEffect>* stack){for(std::size_t i=0;i<slots.size();++i)if(pickup::owns(slots[i])&&(!stack||i>=stack->size()||(*stack)[i].kind!=CueEffectKind::PickupTube||(*stack)[i].bypassed||(!((*stack)[i].amount>.0005f)&&!(*stack)[i].lfo[4].on)))pickup::release(&slots[i]);}
+#endif
 inline bool cueEffectStackActive(const std::vector<CueEffect>& stack) {
   for (const CueEffect& fx : stack) {
+#if !defined(DECKBOY_EXPERIMENTAL_PICKUP_TUBE)
+    if(fx.kind==CueEffectKind::PickupTube)continue;
+#endif
+#if !defined(DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL)
+    if(fx.kind==CueEffectKind::TapePhysical)continue;
+#endif
     if (fx.kind == CueEffectKind::None || fx.bypassed) {
       continue;
     }

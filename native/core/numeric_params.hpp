@@ -229,6 +229,7 @@ enum class NumericParam : int {
   NeonMixStars, NeonMixDrums, NeonMixPictures, NeonMixLogos, NeonMixModels,
   OpticalMode, OpticalMotion, OpticalPeriod, OpticalSeed, OpticalDensity, OpticalThickness, OpticalLambda, OpticalAngle, OpticalBrightness,
   NeonRaster, // append only: saved numeric parameter IDs must not move
+  LiquidSpeed, LiquidScale, LiquidDensity, LiquidTurbulence, LiquidColour, LiquidIntensity, LiquidSeed,
 };
 static_assert(static_cast<int>(NumericParam::NeonMixModels) - static_cast<int>(NumericParam::NeonMixCubes) + 1 ==
               kNeonDriftMixKinds, "one MIX row a kind");
@@ -691,6 +692,34 @@ inline const NumericParamSpec* numericParamSpec(NumericParam id, const Cue* cue 
     }
     case NumericParam::IllusionHue2: {
       static const NumericParamSpec s {"illusion.hue2", "Colour 2", "Degrees round the colour wheel, 0-360", 0, 360, 0, false, 5};
+      return &s;
+    }
+    case NumericParam::LiquidSpeed: {
+      static const NumericParamSpec s {"liquid.speed", "Speed", "0-100%", 0, 100, 0, false, 2};
+      return &s;
+    }
+    case NumericParam::LiquidScale: {
+      static const NumericParamSpec s {"liquid.scale", "Scale", "0-100%", 0, 100, 0, false, 2};
+      return &s;
+    }
+    case NumericParam::LiquidDensity: {
+      static const NumericParamSpec s {"liquid.density", "Density", "0-100%", 0, 100, 0, false, 2};
+      return &s;
+    }
+    case NumericParam::LiquidTurbulence: {
+      static const NumericParamSpec s {"liquid.turbulence", "Turbulence", "0-100%", 0, 100, 0, false, 2};
+      return &s;
+    }
+    case NumericParam::LiquidColour: {
+      static const NumericParamSpec s {"liquid.colour", "Colour", "0-100%", 0, 100, 0, false, 2};
+      return &s;
+    }
+    case NumericParam::LiquidIntensity: {
+      static const NumericParamSpec s {"liquid.intensity", "Intensity", "0-100%", 0, 100, 0, false, 2};
+      return &s;
+    }
+    case NumericParam::LiquidSeed: {
+      static const NumericParamSpec s {"liquid.seed", "Seed", "0 = automatic, 1-4294967295", 0, 4294967295.0, 0, true, 1};
       return &s;
     }
     case NumericParam::OpticalMode: {
@@ -1322,6 +1351,27 @@ inline bool readNumericParam(const Cue& cue, NumericParam id, double& out) {
       }
       return true;
     }
+    case NumericParam::LiquidSpeed:
+      if (cue.kind != CueKind::Pattern || !deckboy::liquid::known(normalizePatternTypeId(cue.path))) return false;
+      out = cue.liquid.speed*100.0; return true;
+    case NumericParam::LiquidScale:
+      if (cue.kind != CueKind::Pattern || !deckboy::liquid::known(normalizePatternTypeId(cue.path))) return false;
+      out = cue.liquid.scale*100.0; return true;
+    case NumericParam::LiquidDensity:
+      if (cue.kind != CueKind::Pattern || !deckboy::liquid::known(normalizePatternTypeId(cue.path))) return false;
+      out = cue.liquid.density*100.0; return true;
+    case NumericParam::LiquidTurbulence:
+      if (cue.kind != CueKind::Pattern || !deckboy::liquid::known(normalizePatternTypeId(cue.path))) return false;
+      out = cue.liquid.turbulence*100.0; return true;
+    case NumericParam::LiquidColour:
+      if (cue.kind != CueKind::Pattern || !deckboy::liquid::known(normalizePatternTypeId(cue.path))) return false;
+      out = cue.liquid.colour*100.0; return true;
+    case NumericParam::LiquidIntensity:
+      if (cue.kind != CueKind::Pattern || !deckboy::liquid::known(normalizePatternTypeId(cue.path))) return false;
+      out = cue.liquid.intensity*100.0; return true;
+    case NumericParam::LiquidSeed:
+      if (cue.kind != CueKind::Pattern || !deckboy::liquid::known(normalizePatternTypeId(cue.path))) return false;
+      out = cue.liquid.seed; return true;
     case NumericParam::OpticalMode:
       if (cue.kind != CueKind::Pattern || normalizePatternTypeId(cue.path) != "optical-lab") return false;
       out = cue.opticalLab.mode; return true;
@@ -1641,6 +1691,34 @@ inline void writeNumericParam(Cue& cue, NumericParam id, double value) {
     case NumericParam::IllusionHue1: cue.illusion.hue1 = std::clamp(value / 360.0, 0.0, 1.0); break;
     case NumericParam::IllusionHue2: cue.illusion.hue2 = std::clamp(value / 360.0, 0.0, 1.0); break;
     case NumericParam::IllusionAngle: cue.illusion.angle = std::clamp(value, 0.0, 360.0) / 360.0; break;
+    case NumericParam::LiquidSpeed:
+      if (cue.kind == CueKind::Pattern && deckboy::liquid::known(normalizePatternTypeId(cue.path)) && std::isfinite(value))
+        cue.liquid.speed = static_cast<float>(std::clamp(value/100.0,0.0,1.0));
+      break;
+    case NumericParam::LiquidScale:
+      if (cue.kind == CueKind::Pattern && deckboy::liquid::known(normalizePatternTypeId(cue.path)) && std::isfinite(value))
+        cue.liquid.scale = static_cast<float>(std::clamp(value/100.0,0.0,1.0));
+      break;
+    case NumericParam::LiquidDensity:
+      if (cue.kind == CueKind::Pattern && deckboy::liquid::known(normalizePatternTypeId(cue.path)) && std::isfinite(value))
+        cue.liquid.density = static_cast<float>(std::clamp(value/100.0,0.0,1.0));
+      break;
+    case NumericParam::LiquidTurbulence:
+      if (cue.kind == CueKind::Pattern && deckboy::liquid::known(normalizePatternTypeId(cue.path)) && std::isfinite(value))
+        cue.liquid.turbulence = static_cast<float>(std::clamp(value/100.0,0.0,1.0));
+      break;
+    case NumericParam::LiquidColour:
+      if (cue.kind == CueKind::Pattern && deckboy::liquid::known(normalizePatternTypeId(cue.path)) && std::isfinite(value))
+        cue.liquid.colour = static_cast<float>(std::clamp(value/100.0,0.0,1.0));
+      break;
+    case NumericParam::LiquidIntensity:
+      if (cue.kind == CueKind::Pattern && deckboy::liquid::known(normalizePatternTypeId(cue.path)) && std::isfinite(value))
+        cue.liquid.intensity = static_cast<float>(std::clamp(value/100.0,0.0,1.0));
+      break;
+    case NumericParam::LiquidSeed:
+      if (cue.kind == CueKind::Pattern && deckboy::liquid::known(normalizePatternTypeId(cue.path)) && std::isfinite(value))
+        cue.liquid.seed = static_cast<std::uint32_t>(std::llround(std::clamp(value,0.0,4294967295.0)));
+      break;
     case NumericParam::OpticalMode:
       if (cue.kind == CueKind::Pattern && normalizePatternTypeId(cue.path) == "optical-lab" && std::isfinite(value))
         cue.opticalLab.mode = static_cast<int>(std::lround(std::clamp(value, 0.0, 2.0)));
@@ -1784,7 +1862,7 @@ inline std::vector<ParamRow> paramRowsForCue(const Cue& cue, bool includeHeading
     rows.push_back({"red at", NumericParam::TimerRed, "Seconds REMAINING when the clock turns red"});
     return rows;
   }
-  if (cue.kind == CueKind::Pattern && type == "fireside") {
+  if (cue.kind == CueKind::Pattern && isFiresideType(type)) {
     rows.push_back({"burns", NumericParam::FireIntensity, "Embers to roaring. It still surges and settles at any setting -- a fire that does not move reads as a photo"});
     rows.push_back({"sparks", NumericParam::FireSparks, "How much it throws off; 0 is a clean burn"});
     return rows;
@@ -1948,6 +2026,16 @@ inline std::vector<ParamRow> paramRowsForCue(const Cue& cue, bool includeHeading
             rows.push_back({il.shape == 0 ? "ground colour" : il.shape == 3 ? "cross colour" : "colour 2",
                             NumericParam::IllusionHue2, "The second colour, round the colour wheel"});
           }
+    return rows;
+  }
+  if (cue.kind == CueKind::Pattern && deckboy::liquid::enabled(type)) {
+    rows.push_back({"Speed", NumericParam::LiquidSpeed, "How quickly the shapes move; 0 holds"});
+    rows.push_back({"Scale", NumericParam::LiquidScale, "Overall extent of the shapes"});
+    rows.push_back({"Density", NumericParam::LiquidDensity, "Number or spacing of visible forms"});
+    rows.push_back({"Turbulence", NumericParam::LiquidTurbulence, "How strongly the field bends and deforms"});
+    rows.push_back({"Colour", NumericParam::LiquidColour, "Phase of the colours"});
+    rows.push_back({"Intensity", NumericParam::LiquidIntensity, "Brightness of the generated light"});
+    rows.push_back({"Seed", NumericParam::LiquidSeed, "0 uses the cue identity; other numbers repeat the same layout"});
     return rows;
   }
   if (cue.kind == CueKind::Pattern && type == "optical-lab") {
@@ -2199,6 +2287,7 @@ inline bool generalParamLfoKind(const Cue& cue) {
 }
 
 inline deckboy::effects::ParamLfo* paramLfoFor(Cue& cue, NumericParam id, bool create = true) {
+  if (id == NumericParam::LiquidSeed) return nullptr;  // a seed is a layout identity, never modulate per frame
   if (id == NumericParam::NeonRaster) return nullptr; // never reallocate the raster on an oscillator
   if (cue.kind == CueKind::Pattern) {
     const std::string type = normalizePatternTypeId(cue.path);
@@ -2239,6 +2328,7 @@ inline void applyParamLfos(Cue& cue, double seconds, double beats, double audio0
     const deckboy::effects::ParamLfo& lfo = kv.second;
     if (!lfo.on) continue;
     const NumericParam id = static_cast<NumericParam>(kv.first);
+    if (id == NumericParam::LiquidSeed) continue;
     if (id == NumericParam::NeonRaster) continue; // also refuse a hand-edited/saved oscillator
     const NumericParamSpec* spec = numericParamSpec(id, &cue);
     double value = 0;
@@ -2498,7 +2588,7 @@ inline std::vector<ChoiceRow> choiceRowsForCue(const Cue& cue) {
         if (c.surf.music) c.hasAudio = c.audioEnabled = true;
       }});
   }
-  if (cue.kind == CueKind::Pattern && normalizePatternTypeId(cue.path) == "fireside") {
+  if (cue.kind == CueKind::Pattern && isFiresideType(normalizePatternTypeId(cue.path))) {
     std::vector<std::string> options;
     for (int i = 0; i < kFiresideViewCount; ++i) options.push_back(firesideViewLabel(i));
     rows.push_back({"window", std::move(options), [](const Cue& c) { return c.firesideView; },

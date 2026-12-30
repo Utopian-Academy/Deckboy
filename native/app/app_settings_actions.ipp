@@ -141,6 +141,25 @@
     return false;
   }
 
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+  unsigned musicalRouteReadings(const Cue* c,
+      std::array<deckboy::effects::MusicalBaseLive,deckboy::experimental::musical::maxMultiRoutes>& readings) {
+    if(!c)return 0;
+    unsigned n=deckboy::effects::musicalRouteReadout(c->id,c->effects,readings);
+    if(!deckIsOnAir(project_.focusedDeckIndex)||deckIsHeldOffOutput(project_.focusedDeckIndex))return n;
+    auto settings=c->liquid;std::array<deckboy::source_music::Reading,3> source{};
+    const unsigned count=deckboy::source_music::resolve(deckboy::source_music::cueIdentity(*c),settings,source,false);
+    for(unsigned i=0;i<count&&n<readings.size();++i)if(!source[i].manualPriority)
+      readings[n++]={0,source[i].slot,source[i].base,source[i].live,source[i].config};
+    return n;
+  }
+  std::string musicalSourceRouteLabel(const Cue& cue,unsigned slot) {
+    const auto source=deckboy::source_music::cueIdentity(cue);
+    if(source.mode<0||slot>=deckboy::source_music::labels.size())return deckboy::core::i18n::translate("No matching effect");
+    return deckboy::core::i18n::translate(std::string(deckboy::liquid::names[static_cast<std::size_t>(source.mode)]))+" / "+
+      deckboy::core::i18n::translate(deckboy::source_music::labels[slot]);
+  }
+#endif
   void handleSettingsClick(int mx, int my) {
     // Check close button
     if (pointInRect(mx, my, settingsCloseBtn_)) {
@@ -157,7 +176,128 @@
       if (handleMidiMapSettingsClick(sb)) continue;
       if (handleNoScreenSettingsClick(sb)) continue;
       if (handleEncoderSettingsClick(sb)) continue;
+#ifdef DECKBOY_EXPERIMENTAL_MCP_LOOK_APP
+      if (handleMcpLookSettingsClick(sb.action)) continue;
+#endif
       if (handleWebHttpsSettingsClick(sb)) continue;   // app_web_https.ipp, off the C1061 chain
+#if defined(DECKBOY_EXPERIMENTAL_PROJECTION_CALIBRATION)
+      if (handleProjectionCalibrationAction(sb.action)) continue;
+#endif
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+      // Session-only owner action; no project writes. Off long MSVC chain.
+      if(sb.action==kSettingsActionMusicalBind||sb.action==kSettingsActionMusicalUnbind||sb.action==kSettingsActionMusicalInspect){
+        if(remoteDispatchDepth_!=0||remoteCallerIsNetwork_)continue; // local operator only
+        namespace music=deckboy::experimental::musical;
+        if(!music::multiRouteMode())continue;
+        if(sb.action==kSettingsActionMusicalInspect){
+          const Cue* c=activeCuePtr(project_.focusedDeckIndex);std::array<deckboy::effects::MusicalBaseLive,music::maxMultiRoutes> list{};
+          const unsigned n=musicalRouteReadings(c,list);
+          if(n){unsigned i=0;for(;i<n;++i)if(list[i].effectToken==musicalInspectToken_&&list[i].slot==musicalInspectSlot_)break;
+            const auto& r=list[i==n?0:(i+1)%n];musicalInspectToken_=r.effectToken;musicalInspectSlot_=r.slot;}
+          continue;
+        }
+        Cue* c=selectedCueMutable();if(!c){triggerToast("Musical route unavailable");continue;}
+        const std::string cueUuid=c->id;const auto draft=music::routeConfig();
+        std::vector<music::RouteKey> keys;std::vector<std::pair<std::string,std::string>> choices;
+        auto append=[&](const music::RouteKey& key,const deckboy::effects::CueEffect* fx,unsigned index){
+          std::string label=std::to_string(index+1)+" / ";
+          if(deckboy::source_music::isSource(key))label=musicalSourceRouteLabel(*c,key.slot);
+          else if(fx){const char* param=key.slot==4?"amount":deckboy::effects::cueEffectParamLabelFor(*fx,static_cast<int>(key.slot<4?key.slot:key.slot-1));
+            label+=deckboy::core::i18n::translate(deckboy::effects::cueEffectLabel(fx->kind))+" / "+deckboy::core::i18n::translate(param?param:"amount");}
+          else label+=deckboy::core::i18n::translate("No matching effect");
+          choices.emplace_back(std::to_string(keys.size()),std::move(label));keys.push_back(key);
+        };
+        const bool binding=sb.action==kSettingsActionMusicalBind;
+        if(binding){
+          // Explicit owner maintenance only. Route definitions for deleted or
+          // replaced cues/effects must not silently consume the fixed table.
+          if(!music::multiRouteHub().prune([&](const music::RouteKey& key){
+            if(deckboy::source_music::isSource(key))return ownsSourceMusicalRoute(key);
+            unsigned matches=0;for(const auto& deck:project_.decks)for(const auto& cue:deck.cues){
+              if(cue.id!=key.cueUuid)continue;
+              for(const auto& fx:cue.effects)
+                if(fx.musicalRouteToken==key.effectToken&&static_cast<unsigned>(fx.kind)==key.effectKind)++matches;
+            }return matches==1;})){(void)music::multiRouteHub().clear();triggerToast("Musical route unavailable");continue;}
+          unsigned sameCue=0;for(const auto& deck:project_.decks)for(const auto& cue:deck.cues)if(cue.id==cueUuid)++sameCue;
+          if(sameCue!=1){triggerToast("Musical route unavailable");continue;}
+          // Assign metadata only on explicit menu open, not per frame/persistence.
+          // The callback uses actual immutable token rather than captured index.
+          for(unsigned i=0;i<c->effects.size();++i){auto& fx=c->effects[i];
+            for(unsigned slot=0;slot<7;++slot)if(deckboy::effects::musicalSlotEligible(fx,slot)){
+              if(!fx.musicalRouteToken)fx.musicalRouteToken=music::nextEffectRouteToken();
+              if(deckboy::effects::uniqueMusicalToken(c->effects,fx.musicalRouteToken))append({cueUuid,fx.musicalRouteToken,static_cast<unsigned>(fx.kind),slot},&fx,i);
+            }
+          }
+          const auto source=deckboy::source_music::cueIdentity(*c);
+          if(source.mode>=0)for(unsigned slot=0;slot<deckboy::source_music::labels.size();++slot){
+            const auto key=deckboy::source_music::key(source,slot);
+            if(ownsSourceMusicalRoute(key))append(key,nullptr,0);
+          }
+        }else {
+          const auto defs=music::multiRouteHub().snapshot();
+          for(unsigned i=0;i<defs->count;++i){const auto& key=defs->entries[i].key;if(key.cueUuid!=cueUuid)continue;
+            if(deckboy::source_music::isSource(key)){append(key,nullptr,0);continue;}
+            unsigned j=0;for(;j<c->effects.size();++j)if(c->effects[j].musicalRouteToken==key.effectToken)break;
+            append(key,j<c->effects.size()?&c->effects[j]:nullptr,j);}
+        }
+        if(choices.empty()){triggerToast(binding?"No eligible parameter":"No routes on selected cue");continue;}
+        openDropdown(binding?"settings.musical_bind":"settings.musical_unbind",sb.rect,choices,"",
+          [this,cueUuid,draft,keys=std::move(keys),binding](const std::string& choice){
+            if(remoteDispatchDepth_!=0||remoteCallerIsNetwork_)return;
+            namespace music=deckboy::experimental::musical;
+            if(!music::multiRouteMode())return;
+            Cue* selected=selectedCueMutable();if(!selected||selected->id!=cueUuid)return;
+            const auto found=std::find_if(keys.begin(),keys.end(),[&](const auto& key){return std::to_string(&key-keys.data())==choice;});
+            if(found==keys.end())return;
+            bool ok=false;
+            if(binding){
+              unsigned sameCue=0;for(const auto& deck:project_.decks)for(const auto& cue:deck.cues)if(cue.id==cueUuid)++sameCue;
+              if(sameCue!=1){triggerToast("Musical route unavailable");return;}
+              if(deckboy::source_music::isSource(*found)){
+                if(ownsSourceMusicalRoute(*found))ok=deckboy::source_music::bind(deckboy::source_music::cueIdentity(*selected),*found,draft);
+              }else for(std::size_t j=0;j<selected->effects.size();++j){const auto& fx=selected->effects[j];
+                if(fx.musicalRouteToken==found->effectToken&&static_cast<unsigned>(fx.kind)==found->effectKind){
+                  ok=deckboy::effects::bindMusicalRoute(cueUuid,selected->effects,j,found->slot,draft);break;}}
+            }else ok=music::multiRouteHub().erase(*found);
+            if(!ok){triggerToast("Musical route unavailable");return;}
+            musicalInspectToken_=found->effectToken;musicalInspectSlot_=found->slot;
+            controlPreviewFrameIdx_=static_cast<std::uint64_t>(-1);
+            for(auto& rt:outputRuntimes_){rt.layerBridgeFrameIndices.clear();rt.layerGpuFxRan.clear();}
+            if(previewTransitionRuntime_){previewTransitionRuntime_->layerBridgeFrameIndices.clear();previewTransitionRuntime_->layerGpuFxRan.clear();}
+            triggerToast(binding?"Musical route set":"Musical route removed");
+          });
+        return;
+      }
+      if ((sb.action >= kSettingsActionMusicalChladniSession && sb.action <= kSettingsActionMusicalRelease)||sb.action==kSettingsActionMusicalScope) {
+        if(remoteDispatchDepth_!=0||remoteCallerIsNetwork_)continue; // no remote CLICK arming
+        namespace music=deckboy::experimental::musical;
+        if(sb.action==kSettingsActionMusicalChladniSession)
+          musicalRuntime_.setChladniSessionEnabled(!deckboy::effects::experimentalMusicalChladniEnabled());
+        else if(sb.action==kSettingsActionMusicalScope) musicalRuntime_.setMultiRouteMode(!music::multiRouteMode());
+        else {
+          auto route=music::routeConfig();
+          switch(sb.action){
+            case kSettingsActionMusicalTarget:route.target=static_cast<music::RouteTarget>((static_cast<unsigned>(route.target)+1)%static_cast<unsigned>(music::RouteTarget::Count));break;
+            case kSettingsActionMusicalSource:route.source=static_cast<music::RouteSource>((static_cast<unsigned>(route.source)+1)%static_cast<unsigned>(music::RouteSource::Count));break;
+            case kSettingsActionMusicalDepth:route.depth=(route.depth+1)%static_cast<unsigned>(std::size(music::routeDepths));break;
+            case kSettingsActionMusicalAttack:route.attack=(route.attack+1)%static_cast<unsigned>(std::size(music::routeAttacks));break;
+            case kSettingsActionMusicalRelease:route.release=(route.release+1)%static_cast<unsigned>(std::size(music::routeReleases));break;
+            default:break;
+          }
+          (void)musicalRuntime_.setRouteConfig(route);
+        }
+        // A disabled still must not keep its last modulated look.
+        // Invalidate keys only; preserve textures and effect history.
+        controlPreviewFrameIdx_ = static_cast<std::uint64_t>(-1);
+        auto invalidateMusicalLook = [](OutputRuntime& rt) {
+          rt.layerBridgeFrameIndices.clear();
+          rt.layerGpuFxRan.clear();
+        };
+        for (auto& rt : outputRuntimes_) invalidateMusicalLook(rt);
+        if (previewTransitionRuntime_) invalidateMusicalLook(*previewTransitionRuntime_);
+        continue;
+      }
+#endif
       // FACE (app_face.ipp): a row of the card. Ahead of the click chain,
       // which is at MSVC's nesting limit (C1061).
       if (sb.action >= kSettingsActionFaceBase && sb.action < kSettingsActionFaceBase + 12) {
