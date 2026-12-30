@@ -40,8 +40,8 @@ def find(sub):
         if k in("TWizardForm","TUninstallProgressForm","TSelectLanguageForm","TSetupForm","TTaskDialogForm","TMessageForm","#32770") and sub(k,t): return h,k,t
 p=subprocess.Popen([setup,"/SP-","/NORESTART",*extra])
 last=None; done=False; t0=time.time(); inst=0
-while time.time()-t0<110 and not done:
-    f=find(lambda k,t:"eckboy" in t or "Setup" in t)
+while time.time()-t0<75 and not done:
+    f=find(lambda k,t:"eckboy" in t or "Setup" in t or "Exists" in t)
     if not f: 
         if p.poll() is not None: break
         time.sleep(.2); continue

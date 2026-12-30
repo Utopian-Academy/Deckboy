@@ -49,10 +49,12 @@ SolidCompression=yes
 ; (100 to 250 percent). Dark mode and the picture on the Installing page need
 ; Inno Setup 6.7, which GitHub's machines have.
 WizardStyle=modern dynamic windows11 excludelightcontrols
-WizardBackColor=#fbfdf0
+WizardBackColor=#f9fbf3
 WizardBackColorDynamicDark=#141c14
 WizardImageFile=..\art\windows\installer\wizard-*.png
+WizardImageFileDynamicDark=..\art\windows\installer\wizard-*.png
 WizardSmallImageFile=..\art\windows\installer\small-*.png
+WizardSmallImageFileDynamicDark=..\art\windows\installer\small-*.png
 ChangesAssociations=yes
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible

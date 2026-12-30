@@ -15,7 +15,7 @@ icon = str(Path(defines["disk_icon"]).resolve())
 # scroll bars showed and the README's name was cut off. The places are the
 # picture's own: DMG_APP and the rest in tools/generate_platform_art.py.
 window_rect = ((160, 120), (640, 552))
-icon_locations = {"Deckboy.app": (170, 278), "Applications": (470, 278), "README.txt": (540, 440)}
+icon_locations = {"Deckboy.app": (170, 264), "Applications": (470, 264), "README.txt": (540, 408)}
 icon_size = 96
 text_size = 12
 show_status_bar = False

@@ -317,8 +317,11 @@ def wizard(w, h):
     return img
 
 
-def wizard_small(n):
-    """The square at the top of every page: Deckboy, looking out of his tile."""
+def wizard_small(whole):
+    """The square at the top of every page: Deckboy, looking out of his tile.
+    Setup sets it hard in the corner, so the room around it is in the picture."""
+    room = round(whole * .1)
+    n = whole - room
     img = lcd(n, n, max(2, round(n / 24)), (.5, .5), .7)
     art = deckboy_alone()
     k = n * 1.02 / art.width
@@ -327,7 +330,9 @@ def wizard_small(n):
     corner = Image.new("L", (n * 4, n * 4), 0)
     ImageDraw.Draw(corner).rounded_rectangle((0, 0, 4 * n - 1, 4 * n - 1), 4 * n * .14, 255)
     img.putalpha(corner.resize((n, n), LANCZOS))
-    return img
+    out = canvas(whole, whole)
+    over(out, img, 0, room)
+    return out
 
 
 def banner(w, h, s):
@@ -371,7 +376,7 @@ def scene(w, h):
 
 # The Mac window: tools/dmg_settings.py puts the icons where these are.
 DMG_SIZE = (640, 524)
-DMG_APP, DMG_FOLDER, DMG_README = (170, 278), (470, 278), (540, 440)
+DMG_APP, DMG_FOLDER, DMG_README = (170, 264), (470, 264), (540, 408)
 
 
 def dmg():
@@ -379,26 +384,57 @@ def dmg():
     icons' names in black in light and dark alike, so they stand on a lit
     screen; the three of them are above it, on the dark one."""
     w, h = DMG_SIZE[0] * 2, DMG_SIZE[1] * 2
-    top = 176 * 2
+    top = 168 * 2
     img = canvas(w, h)
     y, x = np.mgrid[0:h, 0:w].astype(float)
-    far = np.hypot(x - w / 2, y - 278 * 2) / 760
+    far = np.hypot(x - w / 2, y - 264 * 2) / 760
     lit = np.array([226, 235, 142.]) + (np.array([178, 197, 84.]) - np.array([226, 235, 142.])) * np.clip(far, 0, 1)[..., None]
     lit[(x % 8 < 2) | (y % 8 < 2)] *= .965
     img = Image.fromarray(lit.round().astype(np.uint8)).convert("RGBA")
     img.paste(banner(w, top, 2), (0, 0))
     rect(img, INK, 0, top, w, 8)
     words = "Drag Deckboy to Applications"
-    text(img, words, (w - text_width(words, 4)) // 2, top + 44, 4, INK, None)
+    text(img, words, (w - text_width(words, 4)) // 2, top + 40, 4, INK, None)
     for i, colour in enumerate(((139, 160, 62), (106, 134, 47), (66, 98, 30))):   # three steps to the right
         for r in range(9):
             rect(img, colour, w // 2 - 80 + i * 52 + min(r, 8 - r) * 8, DMG_APP[1] * 2 - 36 + r * 8, 24, 8)
-    line = 370 * 2
+    line = 350 * 2
     for dot in range(32 * 2, w - 32 * 2, 16):
         rect(img, (106, 134, 47), dot, line, 8, 4)
     for i, words in enumerate(("macOS won't open it?", "README.txt has the fix.")):
         text(img, words, 40 * 2, DMG_README[1] * 2 - 34 + i * 44, 3, INK if i == 0 else MID, None)
     return img
+
+
+def pocket_themed(n):
+    """Pocket's icon where Android recolours it to match the wallpaper. Only the
+    shape counts there, so the cartridge's screen and slots are cut out."""
+    big = 432
+    shape = Image.new("L", (big, big), 0)
+    d = ImageDraw.Draw(shape)
+    x, y, u = 128, 121, 7                      # inside Android's safe circle
+    d.rectangle((x + 2 * u, y, x + 24 * u, y + 27 * u - 1), fill=255)
+    d.rectangle((x, y + 3 * u, x + 25 * u - 1, y + 27 * u - 1), fill=255)
+    d.rectangle((x + 5 * u, y + 2 * u, x + 20 * u - 1, y + 4 * u - 1), fill=0)
+    d.rectangle((x + 3 * u, y + 7 * u, x + 22 * u - 1, y + 22 * u - 1), fill=0)
+    for r in range(11):
+        d.rectangle((x + 9 * u, y + (9 + r) * u, x + (9 + 2 * min(r, 10 - r) + 1) * u - 1, y + (10 + r) * u - 1), fill=255)
+    d.rectangle((x + 19 * u, y + 8 * u, x + 21 * u - 1, y + 10 * u - 1), fill=255)
+    for i in range(3):
+        d.rectangle((x + (3 + 2 * i) * u, y + 24 * u, x + (4 + 2 * i) * u - 1, y + 26 * u - 1), fill=0)
+    d.rectangle((x + 16 * u, y + 24 * u, x + 22 * u - 1, y + 25 * u - 1), fill=0)
+    img = Image.new("RGBA", (big, big), (255, 255, 255, 255))
+    img.putalpha(shape)
+    return img.resize((n, n), Image.Resampling.BOX)
+
+
+def pocket():
+    for name, n in (("m", 108), ("h", 162), ("xh", 216), ("xxh", 324), ("xxxh", 432)):
+        folder, size = f"android/app/src/main/res/mipmap-{name}dpi/", round(n * .48)
+        front = canvas(n, n)
+        over(front, cartridge(size), (n - size) // 2, (n - size) // 2)
+        save(front, folder + "ic_launcher_foreground.png")
+        save(pocket_themed(n), folder + "ic_launcher_monochrome.png")
 
 
 def installers():
@@ -419,4 +455,5 @@ if __name__ == "__main__":
     argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
     icons()
     installers()
+    pocket()
     print("Drew the icons and the installers' pictures.")

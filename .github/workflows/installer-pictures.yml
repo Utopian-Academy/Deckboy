@@ -44,7 +44,8 @@ jobs:
           & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /Q "/DDeckboyVersion=$v" tools\deckboy.iss
           if ($LASTEXITCODE) { exit 1 }
           $s = (Get-Item dist\*-setup.exe).FullName
-          foreach ($run in @(@("light",100),@("dark",100),@("light",150),@("dark",150),@("light",125),@("light",175))) {
+          Remove-Item -Recurse -Force "$env:LOCALAPPDATA\Programs\Deckboy" -ErrorAction SilentlyContinue
+          foreach ($run in @(@("light",100),@("dark",150))) {
             python shots\set_dpi.py $run[1]
             python shots\win_shots.py $s "out\after-$($run[0])-$($run[1])" $run[0] /CURRENTUSER "/LOG=out\after-$($run[0])-$($run[1]).log"
             python shots\win_uninst.py "out\after-uninstall-$($run[0])-$($run[1])" $run[0] "$env:LOCALAPPDATA\Programs\Deckboy\unins000.exe"
