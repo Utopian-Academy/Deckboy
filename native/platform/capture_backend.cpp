@@ -1162,12 +1162,17 @@ class DefaultCaptureBackendCatalog final : public CaptureBackendCatalog {
     // avfoundation screen capture was removed on current macOS). Whole-display
     // capture; per-window is a future extension of the same helper.
     out.push_back({CaptureBackendKind::Window, "screencapturekit", "Screen Capture (ScreenCaptureKit)", true, ""});
-    // Syphon SEND works (syphon_metal.mm publishes through SyphonMetalServer);
-    // there is no client, so Deckboy cannot RECEIVE a Syphon texture. Said
-    // plainly, because "scaffold only" reads as "nearly there" and an operator
-    // planning a show needs to know which direction works.
+    // Syphon, like Spout below, is received natively and not through a capture
+    // backend (MediaEngine, SyphonInput). This list decides what the SOURCE menu
+    // offers, so while it still said "no receiver" the menu left Syphon out on
+    // the one system that has it.
+#if defined(DECKBOY_HAS_SYPHON_INPUT)
+    out.push_back({CaptureBackendKind::AppTexture, "syphon", "Syphon App Texture", true,
+                   "received natively, not through ffmpeg"});
+#else
     out.push_back({CaptureBackendKind::AppTexture, "syphon", "Syphon App Texture", false,
-                   "Deckboy can SEND Syphon but not receive it; no receiver is implemented"});
+                   "this build has no Syphon input"});
+#endif
 #endif
 
 #if defined(_WIN32)

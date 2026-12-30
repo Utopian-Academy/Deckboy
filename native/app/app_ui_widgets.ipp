@@ -1181,9 +1181,8 @@
     // Only offer capture sources whose backend actually works on THIS platform.
     // Listing all three everywhere was theatre: a user picked "Camera" and
     // nothing happened. macOS window and camera capture are real now
-    // (ScreenCaptureKit and AVFoundation), so they appear there; and
-    // Syphon/Spout *capture* is a scaffold on Windows too (Spout OUTPUT works;
-    // capturing a Spout sender as input does not). The self-check already knows
+    // (ScreenCaptureKit and AVFoundation), so they appear there, and so are
+    // Spout on Windows and Syphon on the Mac. The self-check already knows
     // this per platform — drive the menu from the same catalog so the two can
     // never disagree.
     std::vector<std::pair<std::string, std::string>> choices;
