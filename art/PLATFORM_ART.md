@@ -5,7 +5,7 @@ numpy; any computer). Commit what it writes: packaging uses the files as they
 are. It draws only from art Deckboy already had, and changes none of it:
 
 - the painted cartridge, `art/windows/icons/deckboy_app_master.png`
-- Dr. Pixel, Deckboy and Prof. Video, `docs/images/zine/cover.png` and `back.png`
+- Dr. Pixel, Deckboy and Prof. Video, `art/zine/cover.png` and `back.png` (the originals; the site shows them with his moustache)
 - the Press Start 2P lettering, `data/PressStart2P.ttf`
 
 One look: the three of them on a dark dot-matrix screen, the name in the site's

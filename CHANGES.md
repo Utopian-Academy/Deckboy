@@ -91,7 +91,7 @@ The biggest Deckboy yet.
 - Fixed: reversed, bounced and scratched clips keep their colours. The copy Deckboy makes to play a clip backwards gave an HD clip slightly wrong greens and reds, and an SD clip lost its darkest levels.
 - Fixed: **ProRes, 10-bit, 4:2:2 and 4:4:4 clips keep their finest detail across the whole picture.** At its own size, such a clip slid by half a pixel from the left edge to the right as the processor changed its format, so one-pixel lines were sharp on the left and grey in the middle and on the right. Ordinary 8-bit 4:2:0 clips were never touched by it.
 - Fixed: **a still picture has the scaling row too** (smooth or hard pixels). Pixel art is mostly stills, and only videos had it.
-- New: **Luminance matte**, a transition that wipes through a picture's brightness: the light parts change first, or the dark ones. Use the moving field that comes with it, a PNG or JPEG of your own, or a shader. Its edge can be hard or soft, and the matte can fit, fill or stretch. It needs an output drawn by the graphics card; where it can't run it cuts, and it isn't in offline rendering or on HDR outputs yet. Remote: `MATTE`.
+- New: **Luminance matte**, a transition that wipes through a picture's brightness: the light parts change first, or the dark ones. Use the moving field that comes with it, a PNG or JPEG of your own, or a shader. Its edge can be hard or soft, and the matte can fit, fill or stretch. It needs an output drawn by the graphics card; where it can't run you get an ordinary dissolve. It isn't in RENDER or on HDR outputs yet. Remote: `MATTE`.
 - New effect: **Flow Mosh**, a datamosh you can steer live: the held picture is carried along by the movement in the clip, until you let the clip back in. It runs on the graphics card, and is marked experimental. Its operator is off at first: *Confidence Fracture* breaks the picture where the movement is hard to follow, and *Chromatic Slip* pulls the colours apart along it, each with a strength and a shape that can move by themselves (**~**). Remote: `FX ADD flow_mosh`, `FX MOSHOP`, `FX MOSHLFO`.
 
 ### AI upscale
@@ -264,6 +264,7 @@ The biggest Deckboy yet.
 
 ### Installers
 - New: **the installers share one look**: Dr. Pixel, Deckboy and Prof. Video on a dot-matrix screen, on Windows, Mac and Linux.
+- Fixed: Prof. Video has his moustache in every picture. The site and the Pocket zine showed him without it.
 - New: Windows setup follows the system's dark setting, and shows the three of them while it downloads and installs. That part of the window was empty.
 - Fixed: the Mac disk image's window was too short, so it opened with scroll bars and cut off the README's name.
 - Fixed: Linux software centres showed Deckboy as version 0.99.357. A package now carries its own version.
