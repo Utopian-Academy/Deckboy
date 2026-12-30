@@ -38,6 +38,7 @@
     bool subtitle = false;      // a cue's subtitle colour (Cue::subtitleColour), not an effect
     int styleColour = -1;       // a layer style's colour (deckboy::style::StyleColour), not an effect
     int isfInput = -1;          // a shader cue's colour input (app_isf.ipp), not an effect
+    int neonColour = -1;        // one of a Neon Drift cue's seven own colours (app_neon_drift.ipp)
     SDL_Rect anchor {};         // the chip that opened it
     SDL_Rect panel {};
     bool sampling = false;
@@ -212,6 +213,7 @@
       return cue && cue == colourPicker_.cue;
     }
     if (colourPicker_.isfInput >= 0) return isfColourTarget() != nullptr;
+    if (colourPicker_.neonColour >= 0) return neonColourTarget() != nullptr;
     if (colourPicker_.colourFill) {
       Cue* cue = selectedCueMutable();
       return cue && cue == colourPicker_.cue && cueIsColourFill(*cue);
@@ -228,6 +230,7 @@
       const IsfSetting* set = isfColourTarget();
       return set ? set->name : std::string("colour");
     }
+    if (colourPicker_.neonColour >= 0) return "colour " + std::to_string(colourPicker_.neonColour + 1);
     if (colourPicker_.backdrop) return "backdrop";
     if (colourPicker_.colourFill) return "colour";
     if (colourPicker_.subtitle) return "subtitles";
@@ -241,6 +244,7 @@
 
   std::string colourPickerTitle() {
     if (colourPicker_.isfInput >= 0) return "Shader - " + colourPickerLabel();
+    if (colourPicker_.neonColour >= 0) return "Neon Drift - " + colourPickerLabel();
     if (colourPicker_.colourFill) return "Colour";
     if (colourPicker_.subtitle) return "Subtitles - colour";
     if (colourPicker_.styleColour >= 0) return "Style - " + colourPickerLabel();
@@ -349,6 +353,21 @@
       markProjectDirty();
       return true;
     }
+    if (colourPicker_.neonColour >= 0) {
+      int* field = neonColourTarget();
+      if (!field) {
+        closeColourPicker();
+        return false;
+      }
+      pushUndoSnapshot();
+      *field = static_cast<int>(rgb);
+      recentColours_.erase(std::remove(recentColours_.begin(), recentColours_.end(), rgb), recentColours_.end());
+      recentColours_.insert(recentColours_.begin(), rgb);
+      if (recentColours_.size() > 10) recentColours_.resize(10);
+      triggerToast(colourPickerLabel() + " " + said);
+      markProjectDirty();
+      return true;
+    }
     if (colourPicker_.styleColour >= 0) {
       pushUndoSnapshot();
       const auto which = static_cast<deckboy::style::StyleColour>(colourPicker_.styleColour);
@@ -415,6 +434,10 @@
       return (static_cast<std::uint32_t>(std::lround(set->v[0] * 255.0f)) << 16) |
              (static_cast<std::uint32_t>(std::lround(set->v[1] * 255.0f)) << 8) |
              static_cast<std::uint32_t>(std::lround(set->v[2] * 255.0f));
+    }
+    if (colourPicker_.neonColour >= 0) {
+      const int* field = neonColourTarget();
+      return field ? static_cast<std::uint32_t>(*field) & 0xFFFFFF : 0xFFFFFF;
     }
     if (colourPicker_.backdrop) {
       Cue* cue = selectedCueMutable();
@@ -777,12 +800,14 @@
     cy += chip + gap;
 
     // What this row does with a colour.
-    const char* note1 = colourPicker_.styleColour >= 0 ? "the style's colour"
+    const char* note1 = colourPicker_.neonColour >= 0 ? "one of the seven colours things glow in"
+                        : colourPicker_.styleColour >= 0 ? "the style's colour"
                         : colourPicker_.subtitle ? "the colour of the words"
                         : colourPicker_.backdrop ? "the colour behind it: key it out"
                         : colourPicker_.colourFill ? "fills the picture; hue, saturation"
                         : colourPicker_.whole ? "uses the whole colour" : "uses the hue only, so the";
-    const char* note2 = colourPicker_.styleColour >= 0 ? ""
+    const char* note2 = colourPicker_.neonColour >= 0 ? "(Colours: yours)"
+                        : colourPicker_.styleColour >= 0 ? ""
                         : colourPicker_.subtitle ? ""
                         : colourPicker_.backdrop ? "on a mixer, or pick transparent"
                         : colourPicker_.colourFill ? "and brightness each have a ~"

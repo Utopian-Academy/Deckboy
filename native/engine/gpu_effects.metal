@@ -2098,3 +2098,630 @@ kernel void sutekhDrawMain(LARGS) {
   const float3 vv = (px * scanK + nz) * ST_BRIGHT;
   put(dst, id, float4(floor(clamp(vv, float3(0.0f), float3(1.0f)) * 255.0f + 0.5f), 255.0f));
 }
+
+// ---------------------------------------------------------------------------
+// NEON DRIFT (engine/neon_drift.hpp and gpu_effects.hlsl neonMain, line for line; the reference: its thingRaw, thingIn,
+// thingDistance, thingSurface and shadeRay, step for step). The CPU moves the
+// camera on and works out the frame's numbers (neondrift::packForCard): tab
+// 0-11 the eye and its three axes, 12 the lens, 13 the shape, 14 the view
+// (0 flat, 1 360), 15-23 the frame's controls, 24 the march's steps.
+// Params.frame is the cue's dice. One pass: every pixel is a ray.
+// ---------------------------------------------------------------------------
+#define ND_KINDS 18
+#define ND_LOGO_N 128
+#define ND_MODEL_N 48
+#define ND_MODEL_HALF 1.2f
+#define ND_RIBBONS 7
+#define ND_PERIOD 3600.0f
+#define ND_WAVE (6.2831853f / ND_PERIOD)
+#define ND_CLEAR 1.2f
+#define ND_HALF_T 0.16f
+constant float ND_CELL[2] = {6.0f, 2.0f};
+constant int ND_PERIOD_CELLS[2] = {600, 1800};
+constant float ND_REACH[ND_KINDS] = {0.0f, 1.80f, 1.58f, 1.52f, 1.78f, 1.27f, 1.05f, 1.45f, 0.45f,
+                                         1.20f, 1.31f, 1.78f, 1.27f, 1.22f, 1.00f, 0.0f, 0.0f, 0.0f};
+constant float ND_RIBBON_BASE[ND_RIBBONS] = {2.3f, 4.0f, 5.7f, 7.4f, 9.6f, 12.3f, 15.0f};
+constant int ND_NEONS[8] = {0, 0, 1, 1, 3, 3, 5, 2};
+constant int ND_PAINTS[8] = {3, 3, 5, 5, 4, 4, 6, 1};
+// The stripes' colours, four or five to a set (ndStripes reads n of them).
+constant int ND_STRIPES[12 * 5] = {
+    3, 4, 5, 4, 0,    5, 4, 3, 0, 0,    1, 6, 0, 6, 0,    3, 5, 3, 4, 0,   // ribbons 0-3
+    5, 3, 4, 3, 0,    3, 4, 0, 4, 0,    6, 1, 3, 4, 0,                     // ribbons 4-6
+    3, 4, 5, 0, 1,    6, 0, 1, 2, 0,    5, 3, 4, 3, 0,                     // disc, ball, arrow
+    3, 5, 4, 1, 0,    4, 3, 5, 3, 6};                                      // pill, drum
+
+struct NdFrame {
+  float density, sizeK, wind, glowK, hueTurn, brightK, ribbonCount, turn, flow;
+  uint seed;
+  int pictureOn, models;   // where the picture shows (-1: none), models loaded
+  float picHx, picHy, logoHx, logoHy;
+  constant Params* P;
+  device atomic_uint* acc;
+  device float4* fl;
+};
+// The frame's numbers past the first 25, and the operator's own (the colour
+// set, the kinds' running totals, the picture, the logo and the models): the
+// tab and two buffers, read here so the .metal copy can reach them through F.
+static float ndTab(NdFrame F, uint i) { return F.P->tab[i >> 2][i & 3]; }
+static uint ndWord(NdFrame F, uint i) { return atomic_load_explicit(&F.acc[i], memory_order_relaxed); }
+static float ndFloat(NdFrame F, uint i) { return F.fl[i >> 2][i & 3]; }
+struct NdThing {
+  int kind;
+  float3 centre, ax, ay, az;
+  float s;
+  float3 dim;
+  int c0, c1, c2;
+  float phase;
+  int model;
+};
+struct NdHit { float d; float glow; };
+struct NdRibbon { float d; int which; float across; };
+
+static uint ndHash(uint x) {
+  x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; x ^= x >> 16;
+  return x;
+}
+static uint ndCellHash(int ix, int iy, int iz, uint seed) {
+  uint h = ndHash(uint(ix) * 0x8da6b343u ^ seed);
+  h = ndHash(h ^ uint(iy) * 0xd8163841u);
+  return ndHash(h ^ uint(iz) * 0xcb1ab31fu);
+}
+static float ndDie(uint h, uint k) { return float(ndHash(h + k * 0x9e3779b9u) & 0xFFFFFFu) / 16777215.0f; }
+static float ndFract(float x) { return x - floor(x); }
+static float ndSmooth(float a, float b, float x) { const float t = clamp((x - a) / (b - a), 0.0f, 1.0f); return t * t * (3.0f - 2.0f * t); }
+
+static float3 ndHsv(float h, float s, float v) {
+  h = ndFract(h) * 6.0f;
+  const int i = int(h);
+  const float f = h - float(i), p = v * (1.0f - s), q = v * (1.0f - s * f), t = v * (1.0f - s * (1.0f - f));
+  const int k = i % 6;
+  if (k == 0) return float3(v, t, p);
+  if (k == 1) return float3(q, v, p);
+  if (k == 2) return float3(p, v, t);
+  if (k == 3) return float3(p, q, v);
+  if (k == 4) return float3(t, p, v);
+  return float3(v, p, q);
+}
+static float3 ndColour(NdFrame F, int i) {
+  const uint k = uint(((i % 7) + 7) % 7);
+  return float3(ndTab(F, 25u + k * 3u), ndTab(F, 26u + k * 3u), ndTab(F, 27u + k * 3u));
+}
+static float ndReach(NdFrame F, int kind) { return kind >= 15 ? ndTab(F, uint(90 + kind - 15)) : ND_REACH[kind]; }
+
+// The operator's own, read as neon_drift.hpp reads them.
+static float3 ndUnpack(uint c) { return float3(float(c & 255u), float((c >> 8) & 255u), float((c >> 16) & 255u)) / 255.0f; }
+static float3 ndPicture(NdFrame F, float u, float v) {
+  const int w = int(ndTab(F, 82u)), h = int(ndTab(F, 83u));
+  const float x = clamp(u * float(w) - 0.5f, 0.0f, float(w - 1));
+  const float y = clamp(v * float(h) - 0.5f, 0.0f, float(h - 1));
+  const int x0 = int(x), y0 = int(y);
+  const int x1 = min(w - 1, x0 + 1), y1 = min(h - 1, y0 + 1);
+  const float fx = x - float(x0), fy = y - float(y0);
+  const float3 a = mix(ndUnpack(ndWord(F, uint(y0 * w + x0))), ndUnpack(ndWord(F, uint(y0 * w + x1))), fx);
+  const float3 b = mix(ndUnpack(ndWord(F, uint(y1 * w + x0))), ndUnpack(ndWord(F, uint(y1 * w + x1))), fx);
+  return mix(a, b, fy);
+}
+static void ndLogoCell(float x, float y, thread int& x0, thread int& y0, thread float& fx, thread float& fy) {
+  const float n = float(ND_LOGO_N);
+  const float gx = clamp((x * 0.5f + 0.5f) * n - 0.5f, 0.0f, n - 1.001f);
+  const float gy = clamp((0.5f - y * 0.5f) * n - 0.5f, 0.0f, n - 1.001f);
+  x0 = int(gx);
+  y0 = int(gy);
+  fx = gx - float(x0);
+  fy = gy - float(y0);
+}
+static float ndLogoField(NdFrame F, float x, float y) {
+  int x0, y0; float fx, fy;
+  ndLogoCell(x, y, x0, y0, fx, fy);
+  const uint i = uint(y0 * ND_LOGO_N + x0);
+  const float a = mix(ndFloat(F, i), ndFloat(F, i + 1u), fx), b = mix(ndFloat(F, i + uint(ND_LOGO_N)), ndFloat(F, i + uint(ND_LOGO_N) + 1u), fx);
+  const float ox = max(0.0f, abs(x) - 1.0f), oy = max(0.0f, abs(y) - 1.0f);
+  return mix(a, b, fy) + sqrt(ox * ox + oy * oy);
+}
+static float3 ndLogoColour(NdFrame F, float x, float y) {
+  int x0, y0; float fx, fy;
+  ndLogoCell(x, y, x0, y0, fx, fy);
+  const uint i = uint(ndTab(F, 94u)) + uint(y0 * ND_LOGO_N + x0);
+  const float3 a = mix(ndUnpack(ndWord(F, i)), ndUnpack(ndWord(F, i + 1u)), fx);
+  const float3 b = mix(ndUnpack(ndWord(F, i + uint(ND_LOGO_N))), ndUnpack(ndWord(F, i + uint(ND_LOGO_N) + 1u)), fx);
+  return mix(a, b, fy);
+}
+static float ndModelField(NdFrame F, int m, float3 q) {
+  const float n = float(ND_MODEL_N);
+  const float gx = clamp((q.x * 0.5f + 0.5f) * n - 0.5f, 0.0f, n - 1.001f);
+  const float gy = clamp((q.y * 0.5f + 0.5f) * n - 0.5f, 0.0f, n - 1.001f);
+  const float gz = clamp((q.z * 0.5f + 0.5f) * n - 0.5f, 0.0f, n - 1.001f);
+  const int x0 = int(gx), y0 = int(gy), z0 = int(gz);
+  const float fx = gx - float(x0), fy = gy - float(y0), fz = gz - float(z0);
+  const uint N = uint(ND_MODEL_N);
+  const uint base = uint(ND_LOGO_N * ND_LOGO_N) + uint(m) * N * N * N;
+  const uint i = base + (uint(z0) * N + uint(y0)) * N + uint(x0);
+  const uint dy = N, dz = N * N;
+  const float c00 = mix(ndFloat(F, i), ndFloat(F, i + 1u), fx), c10 = mix(ndFloat(F, i + dy), ndFloat(F, i + dy + 1u), fx);
+  const float c01 = mix(ndFloat(F, i + dz), ndFloat(F, i + dz + 1u), fx), c11 = mix(ndFloat(F, i + dz + dy), ndFloat(F, i + dz + dy + 1u), fx);
+  const float inside = mix(mix(c00, c10, fy), mix(c01, c11, fy), fz);
+  const float3 o = max(abs(q) - float3(1.0f, 1.0f, 1.0f), float3(0.0f));
+  return inside + length(o);
+}
+
+static void ndPath(float z, float wind, thread float& x, thread float& y) {
+  const float a = 1.2f + 6.0f * wind;
+  x = a * (0.62f * sin(z * (26.0f * ND_WAVE)) + 0.38f * sin(z * (63.0f * ND_WAVE) + 1.3f));
+  y = a * (0.50f * cos(z * (21.0f * ND_WAVE) + 0.4f) + 0.30f * sin(z * (53.0f * ND_WAVE) + 2.1f));
+}
+
+static float ndRibbonRadius(int i, float z) { return ND_RIBBON_BASE[i] + 0.7f * sin(z * (29.0f * ND_WAVE)); }
+static float ndRibbonHalfWidth(int i) { return i < 4 ? 1.0f : 2.1f; }
+
+static NdRibbon ndRibbonDistance(float3 p, float count, float wind) {
+  NdRibbon best;
+  best.d = 1e9f; best.which = -1; best.across = 0.0f;
+  const int n = min(ND_RIBBONS, int(ceil(count - 0.001f)));
+  if (n <= 0) return best;
+  float px, py;
+  ndPath(p.z, wind, px, py);
+  const float dx = p.x - px, dy = p.y - py;
+  for (int i = 0; i < n; ++i) {
+    const float fi = float(i);
+    const float grow = clamp(count - fi, 0.0f, 1.0f);
+    const float radius = ndRibbonRadius(i, p.z);
+    const float w = (11.0f + 6.0f * fi) * ND_WAVE * ((i % 2) != 0 ? -1.0f : 1.0f);
+    const float ang = p.z * w + fi * 2.399f;
+    const float cx = radius * cos(ang), cy = radius * sin(ang);
+    const float vx = dx - cx, vy = dy - cy;
+    const float tw = ang + 1.5707963f + 0.5f * sin(p.z * (40.0f * ND_WAVE) + fi);
+    const float ux = cos(tw), uy = sin(tw);
+    const float a = vx * ux + vy * uy, b = -vx * uy + vy * ux;
+    const float halfW = ndRibbonHalfWidth(i) * grow;
+    const float qa = abs(a) - halfW, qb = abs(b) - ND_HALF_T * min(1.0f, grow * 3.0f);
+    const float d2 = sqrt(max(qa, 0.0f) * max(qa, 0.0f) + max(qb, 0.0f) * max(qb, 0.0f)) + min(max(qa, qb), 0.0f);
+    const float slope = radius * abs(w) + 0.15f;
+    const float d = (d2 - 0.06f) / sqrt(1.0f + slope * slope) * 0.85f;
+    if (d < best.d) { best.d = d; best.which = i; best.across = halfW > 0.0f ? a / halfW : 0.0f; }
+  }
+  return best;
+}
+
+static void ndRotAxes(float a, float b, float c, thread float3& ax, thread float3& ay, thread float3& az) {
+  const float ca = cos(a), sa = sin(a), cb = cos(b), sb = sin(b), cc = cos(c), sc = sin(c);
+  ax = float3(ca * cc + sa * sb * sc, cb * sc, -sa * cc + ca * sb * sc);
+  ay = float3(-ca * sc + sa * sb * cc, cb * cc, sa * sc + ca * sb * cc);
+  az = float3(sa * cb, -sb, ca * cb);
+}
+
+static NdThing ndEmpty() {
+  NdThing t;
+  t.kind = 0; t.centre = float3(0.0f, 0.0f, 0.0f);
+  t.ax = float3(1.0f, 0.0f, 0.0f); t.ay = float3(0.0f, 1.0f, 0.0f); t.az = float3(0.0f, 0.0f, 1.0f);
+  t.s = 1.0f; t.dim = float3(1.0f, 1.0f, 1.0f); t.c0 = 0; t.c1 = 1; t.c2 = 2; t.phase = 0.0f; t.model = 0;
+  return t;
+}
+
+static NdThing ndThingRaw(int ix, int iy, int iz, int layer, NdFrame F) {
+  NdThing t = ndEmpty();
+  const float kCell = ND_CELL[layer];
+  const int pc = ND_PERIOD_CELLS[layer];
+  const int wz = ((iz % pc) + pc) % pc;
+  const uint h = ndCellHash(ix, iy, wz, F.seed + uint(layer) * 0x2545f491u);
+  if (ndDie(h, 0) > F.density * (layer == 0 ? 1.0f : 0.55f)) return t;
+  const float pick = ndDie(h, 1);
+  int kind = 0;
+  for (int k = 1; k < ND_KINDS; ++k) {
+    const float c = ndTab(F, uint(46 + layer * ND_KINDS + k)), before = ndTab(F, uint(46 + layer * ND_KINDS + k - 1));
+    if (pick <= c && c > before) { kind = k; break; }
+  }
+  if (kind == 0) return t;
+  const float reach = ndReach(F, kind);
+  const float halfCell = kCell * 0.5f;
+  float s = kCell * (layer == 0 ? 0.13f + 0.15f * ndDie(h, 2) : 0.12f + 0.12f * ndDie(h, 2)) * F.sizeK *
+            (kind == 4 ? 1.15f : 1.0f);
+  s = min(s, halfCell * 0.98f / reach);
+  const float room = max(0.0f, halfCell - s * reach);
+  const float3 c = float3((float(ix) + 0.5f) * kCell + (ndDie(h, 3) - 0.5f) * 2.0f * room,
+                          (float(iy) + 0.5f) * kCell + (ndDie(h, 4) - 0.5f) * 2.0f * room,
+                          (float(iz) + 0.5f) * kCell + (ndDie(h, 5) - 0.5f) * 2.0f * room);
+  float px, py;
+  ndPath(c.z, F.wind, px, py);
+  const float off = sqrt((c.x - px) * (c.x - px) + (c.y - py) * (c.y - py));
+  if (off < ND_CLEAR + s * reach) return t;
+  if (ndRibbonDistance(c, float(ND_RIBBONS), F.wind).d < s * reach + 0.15f) return t;
+  t.kind = kind;
+  t.centre = c;
+  t.s = s;
+  if (kind == 1) t.dim = float3(0.45f + 0.55f * ndDie(h, 14), 0.45f + 0.55f * ndDie(h, 15), 0.45f + 0.55f * ndDie(h, 16)) * s;
+  else t.dim = float3(s, s, s);
+  const float rate = (floor(ndDie(h, 6) * 8.999f) - 4.0f) * 0.25f;
+  ndRotAxes(ndDie(h, 7) * 6.2832f + F.turn * rate, ndDie(h, 8) * 6.2832f + F.turn * 0.5f * rate,
+            ndDie(h, 9) * 6.2832f, t.ax, t.ay, t.az);
+  t.c0 = ND_NEONS[int(ndDie(h, 10) * 7.999f)];
+  t.c1 = ND_PAINTS[int(ndDie(h, 11) * 7.999f)];
+  t.c2 = int(ndDie(h, 12) * 7.0f);
+  t.phase = ndDie(h, 13) * 6.2832f;
+  t.model = F.models > 0 ? min(F.models - 1, int(ndDie(h, 17) * float(F.models))) : 0;
+  return t;
+}
+
+static NdThing ndThingIn(int ix, int iy, int iz, int layer, NdFrame F) {
+  NdThing t = ndThingRaw(ix, iy, iz, layer, F);
+  if (layer == 1 && t.kind != 0) {
+    const NdThing big = ndThingRaw(int(floor(t.centre.x / ND_CELL[0])), int(floor(t.centre.y / ND_CELL[0])),
+                                   int(floor(t.centre.z / ND_CELL[0])), 0, F);
+    if (big.kind != 0 && length(t.centre - big.centre) < t.s * ndReach(F, t.kind) + big.s * ndReach(F, big.kind) + 0.1f) t.kind = 0;
+  }
+  return t;
+}
+
+static float ndBox(float3 p, float3 b) {
+  const float3 q = abs(p) - b;
+  return length(max(q, float3(0.0f))) + min(max(q.x, max(q.y, q.z)), 0.0f);
+}
+static float ndBoxEdges(float3 p, float3 b, float r) {
+  p = abs(p) - b;
+  const float3 q = abs(p + float3(r, r, r)) - float3(r, r, r);
+  return min(min(length(max(float3(p.x, q.y, q.z), float3(0.0f))) + min(max(p.x, max(q.y, q.z)), 0.0f),
+                 length(max(float3(q.x, p.y, q.z), float3(0.0f))) + min(max(q.x, max(p.y, q.z)), 0.0f)),
+             length(max(float3(q.x, q.y, p.z), float3(0.0f))) + min(max(q.x, max(q.y, p.z)), 0.0f));
+}
+static float ndTriangle(float px, float py, float r) {
+  const float k = 1.7320508f;
+  px = abs(px) - r;
+  py = py + r / k;
+  if (px + k * py > 0.0f) { const float nx = (px - k * py) * 0.5f, ny = (-k * px - py) * 0.5f; px = nx; py = ny; }
+  px -= min(max(px, -2.0f * r), 0.0f);
+  const float l = sqrt(px * px + py * py);
+  return py < 0.0f ? l : -l;
+}
+static float ndArrow(float px, float py, float s) {
+  const float qx = abs(px + s * 0.35f) - s * 0.55f, qy = abs(py) - s * 0.2f;
+  const float shaft = sqrt(max(qx, 0.0f) * max(qx, 0.0f) + max(qy, 0.0f) * max(qy, 0.0f)) + min(max(qx, qy), 0.0f);
+  const float head = ndTriangle(py, px - s * 0.2f, s * 0.62f);
+  return min(shaft, head);
+}
+static float ndStar(float px, float py, float r, float rf) {
+  const float k1x = 0.809016994f, k1y = -0.587785252f, k2x = -k1x, k2y = k1y;
+  px = abs(px);
+  const float d1 = 2.0f * max(k1x * px + k1y * py, 0.0f);
+  px -= d1 * k1x; py -= d1 * k1y;
+  const float d2 = 2.0f * max(k2x * px + k2y * py, 0.0f);
+  px -= d2 * k2x; py -= d2 * k2y;
+  px = abs(px);
+  py -= r;
+  const float bax = rf * -k1y - 0.0f, bay = rf * k1x - 1.0f;
+  const float h = min(max((px * bax + py * bay) / (bax * bax + bay * bay), 0.0f), r);
+  const float ex = px - bax * h, ey = py - bay * h;
+  const float l = sqrt(ex * ex + ey * ey);
+  return py * bax - px * bay < 0.0f ? -l : l;
+}
+
+static float3 ndLocal(NdThing t, float3 p) {
+  const float3 q = p - t.centre;
+  return float3(dot(q, t.ax), dot(q, t.ay), dot(q, t.az));
+}
+
+static NdHit ndHit(float d, float glow) { NdHit h; h.d = d; h.glow = glow; return h; }
+
+static NdHit ndThingDistance(NdThing t, float3 p, NdFrame F) {
+  const float3 q = ndLocal(t, p);
+  const float s = t.s;
+  const int k = t.kind;
+  if (k == 1) return ndHit(ndBox(q, t.dim) - s * 0.04f, ndBoxEdges(q, t.dim, s * 0.06f));
+  if (k == 2) {
+    const float d = max(ndBox(q, float3(s * 1.1f, s * 1.1f, s * 0.06f)), -ndBox(q, float3(s * 0.86f, s * 0.86f, s)));
+    return ndHit(d, d);
+  }
+  if (k == 3) {
+    const float d2 = max(ndTriangle(q.x, q.y, s * 1.3f), -ndTriangle(q.x, q.y, s * 1.0f));
+    const float d = max(d2, abs(q.z) - s * 0.07f);
+    return ndHit(d, d);
+  }
+  if (k == 4) { const float d = ndBox(q, float3(s, s, s)) - s * 0.03f; return ndHit(d, d + s * 0.15f); }
+  if (k == 5) {
+    const float dr = sqrt(q.x * q.x + q.y * q.y) - s * 1.25f, dz = abs(q.z) - s * 0.10f;
+    const float d = min(max(dr, dz), 0.0f) + sqrt(max(dr, 0.0f) * max(dr, 0.0f) + max(dz, 0.0f) * max(dz, 0.0f));
+    return ndHit(d, d + s * 0.2f);
+  }
+  if (k == 6) return ndHit(length(q) - s * 1.05f, 1e9f);
+  if (k == 8) { const float d = length(q) - s * 0.45f; return ndHit(d, d); }
+  if (k == 7) return ndHit(max(ndArrow(q.x, q.y, s * 1.3f), abs(q.z) - s * 0.18f), 1e9f);
+  if (k == 9) {
+    const float rx = sqrt(q.x * q.x + q.y * q.y) - s * 1.02f;
+    const float d = sqrt(rx * rx + q.z * q.z) - s * 0.18f;
+    return ndHit(d, d);
+  }
+  if (k == 10) { const float3 a = abs(q); return ndHit((a.x + a.y + a.z * 0.7f - s * 1.3f) * 0.6f, 1e9f); }
+  if (k == 11) {
+    const float bars = ndBoxEdges(q, float3(s, s, s), s * 0.05f);
+    const float core = length(q) - s * 0.38f;
+    return ndHit(min(bars, core), min(bars + s * 0.25f, core));
+  }
+  if (k == 12) {
+    const float x = q.x - min(max(q.x, -s * 0.8f), s * 0.8f);
+    return ndHit(sqrt(x * x + q.y * q.y + q.z * q.z) - s * 0.45f, 1e9f);
+  }
+  if (k == 13) {
+    const float d = max(ndStar(q.x, q.y, s * 1.2f, 0.45f), abs(q.z) - s * 0.16f);
+    return ndHit(d, d + s * 0.12f);
+  }
+  if (k == 14) {
+    const float dr = sqrt(q.x * q.x + q.y * q.y) - s * 0.8f, dz = abs(q.z) - s * 0.55f;
+    return ndHit(min(max(dr, dz), 0.0f) + sqrt(max(dr, 0.0f) * max(dr, 0.0f) + max(dz, 0.0f) * max(dz, 0.0f)), 1e9f);
+  }
+  if (k == 15) {
+    const float3 b = float3(F.picHx * s, F.picHy * s, s * 0.05f);
+    return ndHit(ndBox(q, b) - s * 0.01f, ndBoxEdges(q, b, s * 0.05f));
+  }
+  if (k == 16) {
+    const float kk = max(F.logoHx, F.logoHy) * s;
+    const float dr = ndLogoField(F, q.x / kk, q.y / kk) * kk, dz = abs(q.z) - s * 0.16f;
+    const float d = min(max(dr, dz), 0.0f) + sqrt(max(dr, 0.0f) * max(dr, 0.0f) + max(dz, 0.0f) * max(dz, 0.0f));
+    return ndHit(d, max(dr, dz) + s * 0.08f);
+  }
+  if (k == 17) {
+    const float kk = s * ND_MODEL_HALF;
+    return ndHit(ndModelField(F, t.model, q * (1.0f / kk)) * kk, 1e9f);
+  }
+  return ndHit(1e9f, 1e9f);
+}
+
+// Bands of colour with a thin dark line between each: n colours of set `group`.
+static float3 ndStripes(float x, int group, int n, NdFrame F) {
+  const float f = ndFract(x) * float(n);
+  const int k = int(f);
+  const float e = f - float(k);
+  const float seam = ndSmooth(0.0f, 0.06f, e) * ndSmooth(1.0f, 0.94f, e);
+  return ndColour(F, ND_STRIPES[group * 5 + min(k, n - 1)]) * (0.25f + 0.75f * seam);
+}
+
+static void ndSurface(NdThing t, float3 q, float3 n, NdFrame F, thread float3& albedo, thread float3& emit) {
+  const float s = t.s;
+  const float3 neon = ndColour(F, t.c0);
+  const float3 paint = ndColour(F, t.c1);
+  albedo = float3(0.0f, 0.0f, 0.0f);
+  emit = float3(0.0f, 0.0f, 0.0f);
+  const int k = t.kind;
+  if (k == 1) {
+    const float lit = ndSmooth(s * 0.10f, 0.0f, ndBoxEdges(q, t.dim, s * 0.06f));
+    albedo = paint * 0.12f + float3(0.03f, 0.03f, 0.05f);
+    const float3 a = float3(abs(q.x) / t.dim.x, abs(q.y) / t.dim.y, abs(q.z) / t.dim.z);
+    const float m = max(a.x, max(a.y, a.z));
+    float u, v, su, sv;
+    if (m == a.x) { u = a.y; v = a.z; su = q.z / t.dim.z * (q.x > 0.0f ? -1.0f : 1.0f); sv = q.y / t.dim.y; }
+    else if (m == a.y) { u = a.x; v = a.z; su = q.x / t.dim.x; sv = q.z / t.dim.z * (q.y > 0.0f ? -1.0f : 1.0f); }
+    else { u = a.x; v = a.y; su = q.x / t.dim.x * (q.z > 0.0f ? 1.0f : -1.0f); sv = q.y / t.dim.y; }
+    const float inner = abs(max(u, v) - 0.55f) * s;
+    emit = neon * (2.2f * lit + ndSmooth(s * 0.05f, 0.0f, inner) * 0.5f);
+    if (F.pictureOn >= 1 && max(u, v) < 0.55f) emit = emit + ndPicture(F, su / 1.1f + 0.5f, 0.5f - sv / 1.1f) * (1.3f * (1.0f - lit));
+  } else if (k == 2 || k == 3) {
+    albedo = paint * 0.3f;
+    emit = neon * (1.6f + 0.6f * (1.0f - abs(n.z)));
+  } else if (k == 4) {
+    const float3 a = abs(q);
+    const float m = max(a.x, max(a.y, a.z));
+    float u, v;
+    int face;
+    if (m == a.x) { u = q.y; v = q.z; face = q.x > 0.0f ? 0 : 1; }
+    else if (m == a.y) { u = q.x; v = q.z; face = q.y > 0.0f ? 2 : 3; }
+    else { u = q.x; v = q.y; face = q.z > 0.0f ? 4 : 5; }
+    const float gu = (u / (2.0f * s) + 0.5f) * 4.0f, gv = (v / (2.0f * s) + 0.5f) * 4.0f;
+    const float fu = ndFract(gu), fv = ndFract(gv);
+    const float bar = min(min(fu, 1.0f - fu), min(fv, 1.0f - fv));
+    const float pane = ndSmooth(0.06f, 0.14f, bar);
+    const uint ph = ndHash(uint(int(gu) + 16 * int(gv) + 256 * face) ^ uint(t.phase * 1000.0f));
+    const float on = F.pictureOn >= 2 || ndDie(ph, 1) < 0.72f ? 1.0f : 0.15f;
+    const int pc = ndDie(ph, 2) < 0.5f ? 0 : (ndDie(ph, 3) < 0.5f ? 5 : 1);
+    float3 paneC = ndColour(F, pc);
+    paneC = paneC + (float3(1.0f, 1.0f, 1.0f) - paneC) * 0.45f;
+    if (F.pictureOn >= 2) paneC = ndPicture(F, u / (2.0f * s) + 0.5f, 0.5f - v / (2.0f * s)) * 1.15f;
+    const float flicker = 0.85f + 0.15f * sin(F.flow * 2.0f + ndDie(ph, 4) * 6.28f);
+    const float gold = ndSmooth(s * 0.04f, 0.0f, ndBoxEdges(q, float3(s, s, s), s * 0.07f));
+    const float3 dark = float3(0.10f, 0.09f, 0.08f) * (1.0f - pane);
+    albedo = dark + (float3(0.95f, 0.65f, 0.2f) - dark) * gold;
+    emit = paneC * (pane * on * (1.0f - gold) * 1.5f * flicker);
+  } else if (k == 5) {
+    const float r = sqrt(q.x * q.x + q.y * q.y) / (s * 1.25f);
+    const float ang = atan2(q.y, q.x) / 6.2832f;
+    const float sp = r * 4.0f + ang * 1.0f - F.flow * 0.25f + t.phase;
+    albedo = abs(n.z) < 0.5f ? paint * 0.5f : ndStripes(sp, 7, 5, F);
+    emit = neon * (ndSmooth(0.06f, 0.0f, abs(r - 0.93f)) * 1.6f) + albedo * 0.35f;
+  } else if (k == 6) {
+    const float3 p = q * (1.0f / s);
+    const float w = p.y * 3.0f + 1.4f * sin(p.x * 3.1f + t.phase + F.flow * 0.3f) + 0.9f * sin(p.z * 4.3f - p.y * 2.0f);
+    albedo = ndStripes(w * 0.35f, 8, 4, F) * 1.1f;
+    emit = albedo * 0.25f;
+  } else if (k == 7) {
+    albedo = abs(n.z) > 0.5f ? ndStripes(q.x / (s * 2.6f) + 0.5f + t.phase, 9, 4, F) : paint * 0.4f;
+    emit = albedo * 0.15f;
+  } else if (k == 9) {
+    const float ang = atan2(q.y, q.x) / 6.2832f;
+    const float band = ndSmooth(0.35f, 0.5f, abs(ndFract(ang * 6.0f + F.flow * 0.1f) - 0.5f) * 2.0f);
+    albedo = paint * 0.3f;
+    const float3 other = ndColour(F, t.c2);
+    emit = (neon + (other - neon) * (band * 0.6f)) * 1.5f;
+  } else if (k == 10) {
+    const int face = (q.x > 0.0f ? 1 : 0) + (q.y > 0.0f ? 2 : 0) + (q.z > 0.0f ? 4 : 0);
+    albedo = ndColour(F, t.c2 + face) * 0.85f;
+    emit = albedo * 0.3f;
+  } else if (k == 11) {
+    if (length(q) - s * 0.38f < s * 0.05f) {
+      albedo = float3(0.1f, 0.1f, 0.1f);
+      emit = (neon + (float3(1.0f, 1.0f, 1.0f) - neon) * 0.4f) * 2.4f;
+    } else {
+      albedo = float3(0.95f, 0.62f, 0.18f);
+      emit = neon * 0.25f;
+    }
+  } else if (k == 12) {
+    albedo = ndStripes(q.x / (s * 1.25f) * 1.5f + t.phase * 0.2f, 10, 4, F) * 1.05f;
+    emit = albedo * 0.15f;
+  } else if (k == 13) {
+    const float3 yel = ndColour(F, 5), org = ndColour(F, 3);
+    albedo = yel + (org - yel) * clamp(length(float3(q.x, q.y, 0.0f)) / (s * 1.2f), 0.0f, 1.0f);
+    emit = abs(n.z) > 0.5f ? albedo * 0.35f : neon * 1.6f;
+  } else if (k == 14) {
+    const bool side = abs(n.z) < 0.5f;
+    albedo = side ? ndStripes(q.z / (s * 1.1f) + 0.5f, 11, 5, F) : paint * 0.5f;
+    const float r = sqrt(q.x * q.x + q.y * q.y) / (s * 0.8f);
+    emit = side ? albedo * 0.1f : neon * (ndSmooth(0.08f, 0.0f, abs(r - 0.75f)) * 1.6f);
+  } else if (k == 8) {
+    albedo = float3(0.1f, 0.1f, 0.1f);
+    emit = (neon + (float3(1.0f, 1.0f, 1.0f) - neon) * 0.55f) * 2.6f;
+  } else if (k == 15) {
+    const float lit = ndSmooth(s * 0.06f, 0.0f, ndBoxEdges(q, float3(F.picHx * s, F.picHy * s, s * 0.05f), s * 0.05f));
+    albedo = paint * 0.15f;
+    if (abs(n.z) > 0.5f) {
+      const float u = q.x / (2.0f * F.picHx * s) + 0.5f, v = 0.5f - q.y / (2.0f * F.picHy * s);
+      emit = ndPicture(F, q.z > 0.0f ? u : 1.0f - u, v) * (1.3f * (1.0f - lit)) + neon * (2.0f * lit);
+    } else {
+      emit = neon * (2.0f * lit);
+    }
+  } else if (k == 16) {
+    const float kk = max(F.logoHx, F.logoHy) * s;
+    if (abs(n.z) > 0.5f) {
+      const float3 c = ndLogoColour(F, (q.z > 0.0f ? q.x : -q.x) / kk, q.y / kk);
+      albedo = c * 0.6f;
+      emit = c * 0.9f;
+    } else {
+      albedo = paint * 0.3f;
+      emit = neon * 1.5f;
+    }
+  } else if (k == 17) {
+    const float c = ndFract(q.y / (s * ND_MODEL_HALF) * 2.5f - F.flow * 0.1f);
+    const float contour = ndSmooth(0.08f, 0.0f, min(c, 1.0f - c));
+    const float3 other = ndColour(F, t.c2);
+    albedo = (paint + (other - paint) * 0.3f) * 0.75f;
+    emit = neon * (contour * 1.8f) + albedo * 0.08f;
+  }
+}
+
+// The nearest of the two cells' things and the ribbons. what: 0 or 1 a
+// cell's thing, 2 a ribbon.
+static float ndScene(float3 p, NdThing t0, NdThing t1, NdFrame F, thread NdHit& h0, thread NdHit& h1, thread int& what, thread NdRibbon& rh) {
+  rh = ndRibbonDistance(p, F.ribbonCount, F.wind);
+  float best = rh.d;
+  what = 2;
+  h0 = ndThingDistance(t0, p, F);
+  if (h0.d < best) { best = h0.d; what = 0; }
+  h1 = ndThingDistance(t1, p, F);
+  if (h1.d < best) { best = h1.d; what = 1; }
+  return best;
+}
+
+static float3 ndHaze(NdThing th, NdHit h, NdFrame F) {
+  if (th.kind == 0 || h.glow >= 1e8f) return float3(0.0f, 0.0f, 0.0f);
+  const float g = 1.0f / (1.0f + h.glow * h.glow * 60.0f / (th.s * th.s));
+  const float3 gc = th.kind == 4 ? float3(1.0f, 0.85f, 0.6f) : ndColour(F, th.c0);
+  return gc * (g * (th.kind == 8 || th.kind == 11 ? 0.09f : 0.035f) * F.glowK);
+}
+
+static float3 ndShadeRay(float3 ro, float3 rd, int maxSteps, NdFrame F) {
+  float t = 0.05f;
+  float3 haze = float3(0.0f, 0.0f, 0.0f);
+  int3 cell0 = int3(1 << 30, 0, 0), cell1 = int3(1 << 30, 0, 0);
+  NdThing t0 = ndEmpty(), t1 = ndEmpty();
+  int what = -1;
+  NdRibbon rh;
+  rh.d = 1e9f; rh.which = -1; rh.across = 0.0f;
+  NdHit h0, h1;
+  bool hit = false;
+  const float3 inv = float3(rd.x != 0.0f ? 1.0f / rd.x : 1e30f, rd.y != 0.0f ? 1.0f / rd.y : 1e30f, rd.z != 0.0f ? 1.0f / rd.z : 1e30f);
+  for (int i = 0; i < maxSteps && t < 48.0f; ++i) {
+    const float3 p = ro + rd * t;
+    float wall = 1e9f;
+    for (int l = 0; l < 2; ++l) {
+      const float kc = ND_CELL[l];
+      const int3 c = int3(int(floor(p.x / kc)), int(floor(p.y / kc)), int(floor(p.z / kc)));
+      if (l == 0) {
+        if (any(c != cell0)) { cell0 = c; t0 = ndThingIn(c.x, c.y, c.z, 0, F); }
+      } else {
+        if (any(c != cell1)) { cell1 = c; t1 = ndThingIn(c.x, c.y, c.z, 1, F); }
+      }
+      const float wx = ((rd.x > 0.0f ? float(c.x + 1) * kc : float(c.x) * kc) - p.x) * inv.x;
+      const float wy = ((rd.y > 0.0f ? float(c.y + 1) * kc : float(c.y) * kc) - p.y) * inv.y;
+      const float wz = ((rd.z > 0.0f ? float(c.z + 1) * kc : float(c.z) * kc) - p.z) * inv.z;
+      wall = min(wall, min(wx, min(wy, wz)));
+    }
+    const float d = ndScene(p, t0, t1, F, h0, h1, what, rh);
+    haze += ndHaze(t0, h0, F);
+    haze += ndHaze(t1, h1, F);
+    if (d < 0.002f * t + 0.002f) { hit = true; break; }
+    t += max(min(d, wall + 0.01f), 0.004f);
+  }
+  const float3 bg = float3(0.020f, 0.008f, 0.016f);
+  float3 col = bg;
+  if (hit) {
+    const float3 p = ro + rd * t;
+    const float e = 0.0015f + 0.0005f * t;
+    NdHit g0, g1;
+    int wh;
+    NdRibbon r2;
+    float grad[6];
+    for (int j = 0; j < 6; ++j) {
+      float3 o = float3(0.0f, 0.0f, 0.0f);
+      o[j >> 1] = (j & 1) != 0 ? -e : e;
+      grad[j] = ndScene(p + o, t0, t1, F, g0, g1, wh, r2);
+    }
+    const float3 n = normalize(float3(grad[0] - grad[1], grad[2] - grad[3], grad[4] - grad[5]));
+    float3 albedo = float3(0.0f, 0.0f, 0.0f), emit = float3(0.0f, 0.0f, 0.0f);
+    if (what < 2) {
+      NdThing th = t1;
+      if (what == 0) th = t0;
+      const float3 q = ndLocal(th, p);
+      const float3 nl = float3(dot(n, th.ax), dot(n, th.ay), dot(n, th.az));
+      ndSurface(th, q, nl, F, albedo, emit);
+    } else {
+      albedo = ndStripes(rh.across * 0.5f + 0.5f, rh.which % ND_RIBBONS, 4, F);
+      emit = albedo * 0.12f;
+      if (F.pictureOn >= 3) {
+        const float hw = ndRibbonHalfWidth(rh.which);
+        const float aspect = ndTab(F, 82u) / ndTab(F, 83u);
+        const float3 pc = ndPicture(F, ndFract(p.z / (2.0f * hw * aspect)), rh.across * 0.5f + 0.5f);
+        albedo = pc * 0.5f;
+        emit = pc * 0.9f;
+      }
+    }
+    const float3 toEye = -rd;
+    const float head = max(0.0f, dot(n, toEye));
+    const float3 key = normalize(float3(0.4f, 0.8f, -0.3f));
+    const float diff = max(0.0f, dot(n, key));
+    const float3 hv = normalize(key + toEye);
+    const float spec = pow(max(0.0f, dot(n, hv)), 40.0f);
+    const float rim = pow(1.0f - head, 3.0f);
+    const float3 lit = albedo * (float3(0.20f, 0.15f, 0.18f) + float3(1.0f, 0.82f, 0.62f) * (0.55f * head + 0.45f * diff)) +
+                       float3(1.0f, 1.0f, 1.0f) * (spec * 0.35f) + ndColour(F, 6) * (rim * 0.25f);
+    col = lit + emit;
+    col = bg + (col - bg) * exp(-t * 0.075f);
+  }
+  return (col + haze) * F.brightK;
+}
+
+static float ndByte(float v) {
+  v = v < 0.8f ? v : 0.8f + 0.2f * (1.0f - exp(-(v - 0.8f) * 5.0f));
+  return floor(pow(clamp(v, 0.0f, 1.0f), 1.0f / 1.1f) * 255.0f + 0.5f);
+}
+
+kernel void neonMain(LARGS) {
+  if (id.x >= p.width || id.y >= p.height) return;
+  NdFrame F;
+  F.density = tabAt(p, 15); F.sizeK = tabAt(p, 16); F.wind = tabAt(p, 17); F.glowK = tabAt(p, 18);
+  F.hueTurn = tabAt(p, 19); F.brightK = tabAt(p, 20); F.ribbonCount = tabAt(p, 21); F.turn = tabAt(p, 22);
+  F.flow = tabAt(p, 23); F.seed = p.frame;
+  F.P = &p; F.acc = lumiaAccum; F.fl = lumiaA;
+  F.pictureOn = int(round(tabAt(p, 84))); F.models = int(round(tabAt(p, 93)));
+  F.picHx = tabAt(p, 86); F.picHy = tabAt(p, 87); F.logoHx = tabAt(p, 88); F.logoHy = tabAt(p, 89);
+  const float3 eye = float3(tabAt(p, 0), tabAt(p, 1), tabAt(p, 2));
+  const float3 right = float3(tabAt(p, 3), tabAt(p, 4), tabAt(p, 5));
+  const float3 up = float3(tabAt(p, 6), tabAt(p, 7), tabAt(p, 8));
+  const float3 fwd = float3(tabAt(p, 9), tabAt(p, 10), tabAt(p, 11));
+  const float u = (float(id.x) + 0.5f) / float(p.width), v = (float(id.y) + 0.5f) / float(p.height);
+  float3 rd;
+  if (tabAt(p, 14) > 0.5f) {
+    const float lon = (u - 0.5f) * 6.2831853f, lat = (0.5f - v) * 3.14159265f;
+    const float cl = cos(lat);
+    rd = normalize(right * (cl * sin(lon)) + up * sin(lat) + fwd * (cl * cos(lon)));
+  } else {
+    const float x = (u * 2.0f - 1.0f) * tabAt(p, 12);
+    const float y = (1.0f - v * 2.0f) * tabAt(p, 12) / tabAt(p, 13);
+    rd = normalize(fwd + right * x + up * y);
+  }
+  const float3 col = ndShadeRay(eye, rd, int(tabAt(p, 24)), F);
+  put(dst, id, float4(ndByte(col.x), ndByte(col.y), ndByte(col.z), 255.0f));
+}

@@ -2780,6 +2780,23 @@ static bool planTrackerSource(int width, int height, deckboy::gpu::SourcePlan& p
   return true;
 }
 
+#include "engine/neon_drift_source.ipp"   // Neon Drift's clock, CPU picture and card plan
+
+bool MediaEngine::awaitNeonDriftAssets(const Cue& cue, int timeoutMs) {
+  const auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeoutMs);
+  for (;;) {
+    const NeonMoment m = neonDriftMoment(cue.neonDrift, 0.0, false);
+    bool all = true;
+    auto done = [&](const std::shared_ptr<NeonLoaded>& a) { if (a && !a->done.load()) all = false; };
+    done(m.picture);
+    done(m.logo);
+    for (const auto& a : m.models) done(a);
+    if (all) return true;
+    if (std::chrono::steady_clock::now() >= until) return false;
+    std::this_thread::sleep_for(std::chrono::milliseconds(20));
+  }
+}
+
 void MediaEngine::buildGpuSourceDeskPicture(DecodedFrame& frame, const Cue& cue, double animTime) {
   if (stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) == "tracker") {
     composeTrackerFrame(frame);
@@ -2810,12 +2827,18 @@ void MediaEngine::buildGpuSourceDeskPicture(DecodedFrame& frame, const Cue& cue,
     buildSutekh(frame, animTime, cue.sutekh, cue.id);
     return;
   }
+  if (normalizePatternTypeId(cue.path) == "neondrift") {
+    // The CPU's own picture at the desk's size, on the cue's one clock.
+    buildNeonDrift(frame, animTime, cue.neonDrift, cue.id);
+    return;
+  }
   buildLumiaAt(frame, animTime, cue.lumia, cue.id, 1);
 }
 
 bool MediaEngine::patternMadeOnGpu(const std::string& patternPath) {
   const std::string base = stripPatternMotionSuffix(normalizePatternTypeId(patternPath));
-  return base == "lumia" || base == "isf" || base == "illusion" || base == "sutekh" || base == "tracker";
+  return base == "lumia" || base == "isf" || base == "illusion" || base == "sutekh" || base == "tracker" ||
+         base == "neondrift";
 }
 
 bool MediaEngine::cueMadeOnGpu(const Cue& cue) {
@@ -3054,6 +3077,9 @@ bool MediaEngine::planGpuSource(const Cue& cue, double animTime, int width, int 
   }
   if (stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) == "tracker") {
     return planTrackerSource(width, height, plan);
+  }
+  if (stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) == "neondrift") {
+    return planNeonDriftSource(cue, animTime, width, height, plan);
   }
   const int q = height >= 600 ? 2 : 1;
   static std::mutex mutex;
