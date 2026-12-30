@@ -2,8 +2,11 @@
 // Copyright (C) 2026 Deckboy Contributors
 #include "isf.hpp"
 #include "isf_cache.hpp"
+#include "isf_project_assets.hpp"
+#include "matte_asset.hpp"
 
 #include <algorithm>
+#include <atomic>
 #include <cctype>
 #include <cmath>
 #include <cstdlib>
@@ -295,21 +298,6 @@ bool compilerAvailable(std::string* why) {
 #endif
 }
 
-std::string pathFromCuePath(const std::string& cuePath) {
-  std::string v = cuePath;
-  if (v.rfind("pattern://", 0) == 0) v = v.substr(10);
-  std::size_t b = 0;
-  while (b < v.size() && std::isspace(static_cast<unsigned char>(v[b]))) ++b;
-  v = v.substr(b);
-  if (v.size() >= 4 && (v[0] == 'i' || v[0] == 'I') && (v[1] == 's' || v[1] == 'S') &&
-      (v[2] == 'f' || v[2] == 'F') && v[3] == ':') {
-    return v.substr(4);
-  }
-  return {};
-}
-
-std::string cuePathFor(const std::string& path) { return "pattern://isf:" + path; }
-
 std::shared_ptr<Shader> parseShader(const std::string& text, const std::string& path) {
   auto sh = std::make_shared<Shader>();
   sh->path = path;
@@ -367,15 +355,56 @@ std::shared_ptr<Shader> parseShader(const std::string& text, const std::string& 
   if (const Json* c = root.get("CATEGORIES"); c && c->type == Json::Arr)
     for (const auto& e : c->a)
       if (e.type == Json::Str) sh->categories.push_back(e.s);
-  if (const Json* p = root.get("PASSES"); p && p->type == Json::Arr && p->a.size() > 1) {
-    sh->problem = "this shader has " + std::to_string(p->a.size()) +
-                  " passes; only single-pass shaders run so far";
-    return sh;
-  }
-  if (const Json* p = root.get("PASSES"); p && p->type == Json::Arr && !p->a.empty()) {
-    if (const Json* per = p->a[0].get("PERSISTENT"); per && per->type == Json::Bool && per->b) {
-      sh->problem = "this shader keeps a picture from frame to frame; that does not run yet";
+  // Our renderer is a single, full-size RGBA8 output. Do not compile a
+  // shader that requests different framebuffer semantics and quietly show
+  // the wrong picture. ISF allows boolean or numeric pass flags, and
+  // WIDTH/HEIGHT expressions; the identity expressions need no extra buffer.
+  if (const Json* p = root.get("PASSES")) {
+    if (p->type != Json::Arr) {
+      sh->problem = "PASSES must be an array";
       return sh;
+    }
+    if (p->a.size() > 1) {
+      sh->problem = "this shader has " + std::to_string(p->a.size()) +
+                    " passes; only single-pass shaders run so far";
+      return sh;
+    }
+    if (!p->a.empty()) {
+      const Json& pass = p->a[0];
+      if (pass.type != Json::Obj) {
+        sh->problem = "a pass must be an object";
+        return sh;
+      }
+      const auto flag = [&](const char* key, bool positiveOnly, const char* unsupported) {
+        const Json* v = pass.get(key);
+        if (!v) return true;
+        if (v->type != Json::Bool && v->type != Json::Num) {
+          sh->problem = std::string(key) + " must be boolean or numeric";
+          return false;
+        }
+        const bool enabled = v->type == Json::Bool ? v->b :
+                             (positiveOnly ? v->n > 0 : v->n != 0);
+        if (enabled) {
+          sh->problem = unsupported;
+          return false;
+        }
+        return true;
+      };
+      if (!flag("PERSISTENT", true, "this shader keeps a picture from frame to frame; that does not run yet") ||
+          !flag("FLOAT", false, "floating-point pass targets are not supported yet")) return sh;
+      const auto dimension = [&](const char* key, const char* identity) {
+        const Json* v = pass.get(key);
+        if (!v) return true;
+        if (v->type == Json::Str) {
+          const auto first = v->s.find_first_not_of(" \t\r\n");
+          const auto last = v->s.find_last_not_of(" \t\r\n");
+          if (first != std::string::npos && v->s.compare(first, last - first + 1, identity) == 0)
+            return true;
+        }
+        sh->problem = std::string("only full-size pass targets are supported; unsupported ") + key;
+        return false;
+      };
+      if (!dimension("WIDTH", "$WIDTH") || !dimension("HEIGHT", "$HEIGHT")) return sh;
     }
   }
   std::vector<Input> fixed;   // past the knobs a cue has: these stay at their defaults
@@ -412,9 +441,24 @@ std::shared_ptr<Shader> parseShader(const std::string& text, const std::string& 
       else if (t == "long") { input.type = InputType::Long; input.comps = 1; }
       else if (t == "point2D") { input.type = InputType::Point2D; input.comps = 2; }
       else if (t == "event") { input.type = InputType::Event; input.comps = 1; }
-      else if (t == "image" || t == "audio" || t == "audioFFT") {
+      else if (t == "audioFFT") {
+        if (sh->audioFftWidth) {
+          sh->problem = "only one audioFFT input is supported";
+          return sh;
+        }
+        const Json* max = e.get("MAX");
+        const double width = max && max->type == Json::Num ? max->n : 0.0;
+        if (max && (width < 1 || width > kMaxAudioFftWidth || std::floor(width) != width)) {
+          sh->problem = "audioFFT MAX must be a whole number from 1 to 512";
+          return sh;
+        }
+        sh->audioFftName = input.name;
+        sh->audioFftWidth = max ? static_cast<unsigned>(width) : kMaxAudioFftWidth;
+        continue;  // sampler, not a uniform or user-editable value
+      }
+      else if (t == "image" || t == "audio") {
         sh->problem = "the input \"" + input.name + "\" is a" + (t == "image" ? "n image" : "n audio") +
-                      " input; only shaders that make a picture on their own (no image inputs) run so far";
+                      " input; only imported images and audioFFT samplers are supported so far";
         return sh;
       } else {
         sh->problem = "the input \"" + input.name + "\" has a type this does not know: " + t;
@@ -491,8 +535,8 @@ std::shared_ptr<Shader> parseShader(const std::string& text, const std::string& 
   g << "#version 450\n"
        "layout(local_size_x = 8, local_size_y = 8, local_size_z = 1) in;\n"
        "layout(set = 1, binding = 0, rgba8) uniform writeonly image2D isf_out;\n";
-  for (std::size_t i = 0; i < sh->imported.size(); ++i) {
-    g << "layout(set = 0, binding = " << i << ") uniform sampler2D " << sh->imported[i].name << ";\n";
+  for (std::size_t i = 0; i < sh->samplerCount(); ++i) {
+    g << "layout(set = 0, binding = " << i << ") uniform sampler2D " << sh->samplerName(i) << ";\n";
   }
   g <<
        "layout(std140, set = 2, binding = 0) uniform ISFBlock {\n"
@@ -533,7 +577,7 @@ std::shared_ptr<Shader> parseShader(const std::string& text, const std::string& 
        "vec4 isf_FragCoord = vec4(0.0);\n"
        "vec2 isf_FragNormCoord = vec2(0.0);\n"
        "vec2 vv_FragNormCoord = vec2(0.0);\n";
-  if (!sh->imported.empty()) {
+  if (sh->samplerCount()) {
     // The asset's bottom-first rows make all sampling helpers (and direct
     // texture() use) follow the ISF/GLSL coordinate system.
     g << "#define IMG_SIZE(i) vec2(textureSize(i, 0))\n"
@@ -700,7 +744,7 @@ bool compileShader(Shader& sh) {
     // shader cannot introduce another buffer/image binding and get undefined
     // device state, even if its source manages to compile.
     if (res.uniform_buffers.size() != 1 || res.storage_images.size() != 1 ||
-        res.sampled_images.size() != sh.imported.size() || !res.storage_buffers.empty() ||
+        res.sampled_images.size() != sh.samplerCount() || !res.storage_buffers.empty() ||
         !res.separate_images.empty() || !res.separate_samplers.empty() || !res.subpass_inputs.empty() ||
         !res.push_constant_buffers.empty() || !res.atomic_counters.empty() || !res.acceleration_structures.empty() ||
         !res.gl_plain_uniforms.empty() || !res.tensors.empty() || !res.shader_record_buffers.empty() ||
@@ -716,12 +760,12 @@ bool compileShader(Shader& sh) {
       sh.problem = "shader changed the host's resource binding layout";
       return false;
     }
-    for (std::size_t i = 0; i < sh.imported.size(); ++i) {
+    for (std::size_t i = 0; i < sh.samplerCount(); ++i) {
       const auto found = std::find_if(res.sampled_images.begin(), res.sampled_images.end(), [&](const auto& r) {
-        return r.name == sh.imported[i].name && hasBinding(r, 0, static_cast<unsigned>(i));
+        return r.name == sh.samplerName(i) && hasBinding(r, 0, static_cast<unsigned>(i));
       });
       if (found == res.sampled_images.end()) {
-        sh.problem = "shader changed an imported image binding";
+        sh.problem = "shader changed a sampled image binding";
         return false;
       }
     }
@@ -736,7 +780,7 @@ bool compileShader(Shader& sh) {
     msl.set_msl_options(mo);
     // SDL_GPU's Metal table puts sampled textures first, then storage.
     // SPIRV-Cross must not choose the slots from declaration order.
-    for (std::size_t i = 0; i < sh.imported.size(); ++i) {
+    for (std::size_t i = 0; i < sh.samplerCount(); ++i) {
       spirv_cross::MSLResourceBinding b {};
       b.stage = spv::ExecutionModelGLCompute;
       b.desc_set = 0;
@@ -749,7 +793,7 @@ bool compileShader(Shader& sh) {
     outBinding.stage = spv::ExecutionModelGLCompute;
     outBinding.desc_set = 1;
     outBinding.binding = 0;
-    outBinding.msl_texture = static_cast<unsigned>(sh.imported.size());
+    outBinding.msl_texture = static_cast<unsigned>(sh.samplerCount());
     msl.add_msl_resource_binding(outBinding);
     sh.msl = msl.compile();
   } catch (const std::exception& e) {
@@ -872,6 +916,89 @@ std::shared_ptr<const Shader> loadShader(const std::string& path) {
   return gShaderCache.finish(ticket, std::move(sh));
 }
 
+namespace project_assets {
+std::shared_ptr<const Shader> loadBoundShader(const std::string& cuePath,
+                                             const std::shared_ptr<const Resolution>& binding) {
+  const auto path = boundPath(cuePath, binding);
+  if (!path.empty() || !isProjectRelative(cuePath)) return loadShader(path);
+  auto sh = std::make_shared<Shader>();
+  sh->path = cuePath;
+  sh->problem = binding && binding->cuePath == cuePath && !binding->problem.empty()
+    ? binding->problem : "project-relative shader must be resolved by opening its show";
+  return sh;
+}
+
+Manifest inspect(const std::string& shaderFile) {
+  Manifest out;
+  const auto bad = [&](const std::string& why) {
+    out.problem = why;
+    out.files.clear();
+    return out;
+  };
+  namespace fs = dbfs;
+  try {
+    std::error_code ec;
+    const auto path = fs::u8path(shaderFile);
+    const auto parent = path.parent_path();
+    const auto folder = fs::canonical(parent.empty() ? fs::path(".") : parent, ec);
+    if (ec) return bad("cannot resolve shader folder");
+    const auto source = fs::canonical(path, ec);
+    if (ec || !fs::is_regular_file(source, ec) || ec) return bad("shader is not a regular file");
+    const auto bytes = fs::file_size(source, ec);
+    if (ec || bytes > kMaxShaderBytes) return bad("shader is unreadable or exceeds the source limit");
+    std::ifstream in(source, std::ios::binary);
+    if (!in) return bad("cannot read shader");
+    std::string text(static_cast<std::size_t>(bytes) + 1, '\0');
+    in.read(text.data(), static_cast<std::streamsize>(text.size()));
+    if (in.bad() || static_cast<std::uintmax_t>(in.gcount()) != bytes) return bad("shader changed while reading");
+    text.resize(static_cast<std::size_t>(bytes));
+    const auto shader = parseShader(text, shaderFile);
+    if (!shader->problem.empty() || !loadImportedImages(*shader)) return bad(shader->problem);
+    const auto filename = path.filename().generic_string();
+    if (!detail::relativeName(filename)) return bad("shader filename is not portable");
+    out.files.push_back({filename, source.string()});
+    std::set<std::string> seen {filename};
+    // A full-path case fold alone misses file/directory conflicts such as
+    // "A.png" and "a.png/inside.png", or two spellings of the same directory.
+    // Both work on a case-sensitive source disk but cannot be moved intact
+    // through a case-insensitive bundle filesystem.
+    std::map<std::string,std::pair<std::string,bool>> portableNodes;
+    const auto portableName=[&](const std::string& relative) {
+      std::string prefix,component;
+      std::istringstream parts(relative);
+      while(std::getline(parts,component,'/')) {
+        if(!prefix.empty()) {prefix+='/';}
+        prefix+=component;
+        const bool file=prefix==relative;
+        const auto folded=detail::asciiFold(prefix);
+        auto [entry,inserted]=portableNodes.emplace(folded,std::make_pair(prefix,file));
+        if(!inserted && entry->second!=std::make_pair(prefix,file)) {return false;}
+      }
+      return true;
+    };
+    if(!portableName(filename)) {return bad("shader filename is not portable");}
+    for (const auto& image : shader->imported) {
+      // Existing shaders may use ./ prefixes. Normalize them, but never
+      // change their actual relative destination after joining the folder.
+      const auto relative = fs::u8path(image.relativePath).lexically_normal().generic_string();
+      if (!detail::relativeName(relative)) return bad("imported image path is not portable: " + image.name);
+      const auto asset = fs::canonical(folder / fs::u8path(relative), ec);
+      if (ec || !detail::below(folder, asset) || !fs::is_regular_file(asset, ec) || ec)
+        return bad("imported image escapes shader folder: " + image.name);
+      if (seen.insert(relative).second) {
+        if (!portableName(relative))
+          return bad("case-insensitive asset destination collision: " + relative);
+        out.files.push_back({relative, asset.string()});
+      } else if (relative == filename)
+        return bad("imported image collides with shader filename");
+    }
+  } catch (const std::exception&) {
+    return bad("could not inspect shader assets");
+  }
+  return out;
+}
+} // namespace project_assets
+
 void forgetShaders() { gShaderCache.clear(); }
 void forgetShader(const std::string& path) { gShaderCache.forget(path); }
 
@@ -901,7 +1028,8 @@ void FrameClock::reset() {
 }
 
 FrameMoment FrameClock::sample(const std::string& cueId, std::uint64_t shaderId,
-                               double time, std::time_t timestamp) {
+                               double time, std::time_t timestamp,
+                               std::shared_ptr<const SpectrumFrame> spectrum) {
   if (!std::isfinite(time)) {
     reset();
     return {};
@@ -911,13 +1039,17 @@ FrameMoment FrameClock::sample(const std::string& cueId, std::uint64_t shaderId,
     started_ = true;
     cueId_ = cueId;
     shaderId_ = shaderId;
+    static std::atomic<std::uint64_t> activation {0};
+    moment_.generation = activation.fetch_add(1, std::memory_order_relaxed) + 1;
     moment_.time = time;
     moment_.date = dateAt(timestamp);
+    moment_.spectrum = std::move(spectrum);
   } else if (time > moment_.time) {
     moment_.delta = time - moment_.time;
     moment_.time = time;
     ++moment_.frame;
     moment_.date = dateAt(timestamp);
+    moment_.spectrum = std::move(spectrum);
   }
   return moment_;
 }
@@ -954,3 +1086,65 @@ void packUniforms(const Shader& shader, const std::vector<float>& value, double 
 }
 
 }  // namespace deckboy::isf
+
+namespace deckboy::matte_wipe {
+std::shared_ptr<const Asset> loadAsset(const std::string& path) {
+  auto out=std::make_shared<Asset>();
+  out->path=path;
+  // Undo snapshots and active TAKEs can retain an asset no longer in the
+  // current show. Charge every live allocation, including these owners.
+  auto admit=[&]() -> std::shared_ptr<const Asset> {
+    if(!out->ok())return out;
+    static std::mutex lock;
+    static std::vector<std::weak_ptr<const Asset>> live;
+    std::lock_guard<std::mutex> hold(lock);
+    std::size_t bytes=out->bytes;
+    for(auto it=live.begin();it!=live.end();) {
+      if(auto a=it->lock()){bytes+=a->bytes;++it;}else it=live.erase(it);
+    }
+    if(bytes>64u*1024u*1024u || live.size()>=16) {
+      out->problem="live matte asset budget exceeded (including undo and held TAKEs)";
+      std::vector<std::uint8_t>().swap(out->rgba);out->shader.reset();out->bytes=0;
+    } else live.emplace_back(out);
+    return out;
+  };
+  try {
+    const auto file=dbfs::u8path(path);
+    std::error_code ec;
+    if(!dbfs::is_regular_file(file,ec) || ec) {out->problem="matte file is missing";return out;}
+    std::string ext=file.extension().string();
+    std::transform(ext.begin(),ext.end(),ext.begin(),[](unsigned char c){return static_cast<char>(std::tolower(c));});
+    if(ext==".fs"||ext==".frag"||ext==".glsl") {
+      const auto sh=isf::loadShader(path);
+      if(!sh || !sh->ok()) {out->problem=sh?sh->problem:"shader unavailable";return out;}
+      // A matte has its own explicit generated clock. Audio-input fields
+      // need a separately pinned publisher and are not yet available here.
+      if(sh->audioFftWidth) {out->problem="matte shader cannot use audioFFT yet";return out;}
+      const std::size_t code=sh->spirv.size()*sizeof(std::uint32_t)+sh->hlsl.size()+sh->msl.size()+sh->glsl.size()+sh->dxil.size();
+      out->bytes=code;
+      for(const auto& a:sh->imported) out->bytes+=a.rgba.size();
+      if(out->bytes>32u*1024u*1024u) {out->problem="matte shader exceeds 32 MiB asset budget";return out;}
+      out->shader=sh;return admit();
+    }
+    if(ext!=".png" && ext!=".jpg" && ext!=".jpeg") {out->problem="matte must be PNG/JPEG or an ISF shader";return out;}
+    // Same production import decoder: bounded local regular file, at most
+    // 16 MiB encoded and 2048x2048 decoded; no process/network fallback.
+    isf::Shader one;one.path=(file.parent_path()/".matte-source.fs").string();
+    isf::ImportedImage image;image.name="matte";image.relativePath=file.filename().string();
+    one.imported.push_back(std::move(image));
+    if(!isf::loadImportedImages(one)) {out->problem=one.problem;return out;}
+    auto& pixels=one.imported[0];
+    out->width=pixels.width;out->height=pixels.height;out->rgba=std::move(pixels.rgba);
+    const auto row=std::size_t(out->width)*4;
+    // ISF imports are bottom-first. The transition texture is top-first.
+    for(int y=0;y<out->height/2;++y)
+      std::swap_ranges(out->rgba.begin()+std::size_t(y)*row,out->rgba.begin()+std::size_t(y+1)*row,
+                       out->rgba.begin()+std::size_t(out->height-1-y)*row);
+    out->bytes=out->rgba.size();
+  } catch(const std::exception&) {
+    out->problem="matte file could not be prepared";
+    std::vector<std::uint8_t>().swap(out->rgba);out->shader.reset();out->bytes=0;
+  }
+  return admit();
+}
+} // namespace deckboy::matte_wipe

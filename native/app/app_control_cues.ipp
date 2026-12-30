@@ -689,12 +689,9 @@
     }
 
     const bool sacn = cue.dmxProtocol == "sacn";
-    std::string host = trim(cue.dmxHost).empty() ? std::string("255.255.255.255")
-                                                 : trim(cue.dmxHost);
-    // sACN to "everybody" is its universe's multicast group, not a broadcast.
-    if (sacn && host == "255.255.255.255") host = deckboy::platform::sacnMulticastAddress(cue.dmxUniverse);
-    sockaddr_in probe {};
-    if (inet_pton(AF_INET, host.c_str(), &probe.sin_addr) != 1) {
+    const auto destination = deckboy::platform::dmxDestinationForCue(trim(cue.dmxHost), sacn, cue.dmxUniverse);
+    const std::string& host = destination.host;
+    if (!destination.ok()) {
       const std::string why = cue.name + ": " + host + " is not an IPv4 address";
       triggerToast(why);
       return why;
@@ -704,9 +701,7 @@
                           : std::clamp(cue.dmxPort, 1, 65535);
     auto universeFor = [&](int number) -> DmxUniverse& {
       const int clamped = sacn ? std::clamp(number, 1, 63999) : std::clamp(number, 0, 32767);
-      std::string to = host;
-      if (sacn && trim(cue.dmxHost).empty()) to = deckboy::platform::sacnMulticastAddress(clamped);
-      return dmxUniverseFor(clamped, to, port, sacn);
+      return dmxUniverseFor(clamped, destination.forUniverse(clamped), port, sacn);
     };
     // Every universe this cue touches starts its fade from WHERE THE LEVELS
     // ARE, not from zero, so a cue that takes the house from 80% to 20% does

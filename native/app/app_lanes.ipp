@@ -99,12 +99,12 @@
     }
   }
 
-  void destroyLane(DeckRuntime::Lane& lane) {
+  void destroyLane(DeckRuntime::Lane& lane, bool retireOutputCaches = true) {
     if (!lane.rt) return;
     // The hidden renderer is the playlist's: never destroyed from here.
     lane.rt->outputRenderer = nullptr;
     lane.rt->outputWindow = nullptr;
-    destroyDeckRuntime(*lane.rt);
+    destroyDeckRuntime(*lane.rt, retireOutputCaches);
     lane.rt.reset();
     lane.cueIndex = -1;
   }
@@ -221,7 +221,7 @@
     refreshOutputSoundLists();
   }
 
-  void endAllLanes() {
+  void endAllLanes(bool retireOutputCaches = true) {
     bool any = false;
     for (DeckRuntime& runtime : deckRuntimes_) {
       runtime.orderIndex = -1;
@@ -230,12 +230,12 @@
       runtime.timelinePending.clear();
       runtime.timelinePausedAtMs = 0;
       for (auto& entry : runtime.lanes) {
-        destroyLane(entry.second);
+        destroyLane(entry.second, retireOutputCaches);
         any = true;
       }
       runtime.lanes.clear();
     }
-    if (any) refreshOutputSoundLists();
+    if (any && retireOutputCaches) refreshOutputSoundLists();
   }
 
   // The TAKE, into the lane. The whole of takeSelected runs, with the lane's

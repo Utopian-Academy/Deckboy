@@ -1173,7 +1173,7 @@
         if (t == "moire-field") return QuickAction::CueSectionMoireToggle;
         // Lumia shares the Moire section flag: a cue is only ever one of them,
         // and the toggle enum lives in types.hpp.
-        if (t == "lumia") return QuickAction::CueSectionMoireToggle;
+        if (t == "lumia" || t == "optical-lab") return QuickAction::CueSectionMoireToggle;
         if (t == "illusion") return QuickAction::CueSectionMoireToggle;
         if (t == "isf") return QuickAction::CueSectionMoireToggle;   // a shader shares it too
         // Surf and the Colour cue share it as well. Surf was left out, so its

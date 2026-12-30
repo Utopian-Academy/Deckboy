@@ -7066,3 +7066,182 @@ NDI could not make the sender	NDI が送信側を作れませんでした
 NDI ON PROGRAM	NDI オンエア
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	水平・垂直の偏向を個別に設定できる仮想ラスターで、ねじれ、走査、発光、2色に対応します。速度を0にすると場が固定されます。
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	手続き的に生成した高さ場に明るいラスターの軌跡を投影します。奥行き、走査密度、線の幅、動き、パレットを調整します。
+SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, PERFORMANCE, SET <項目> <値> または APPLY
+unknown	不明
+Seed	乱数シード
+Thickness	膜厚
+Wavelength	波長
+Art-Net Pixels	Art-Net ピクセル
+Invalid Art-Net pixel mapping	Art-Net ピクセルのマッピングが無効です
+motion mosh GPU	モーションモッシュ GPU
+GPU required	GPU が必要
+Blend vector warp from along-motion to perpendicular	動きに沿うベクトル変形から直交方向の変形へブレンド
+Chromatic Slip	色チャンネルスリップ
+Confidence Fracture	信頼度の破断
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON または OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: ON/OFF またはオシレーターのプロパティ名と値が必要です
+FX MOSHLFO: expected a finite number	FX MOSHLFO: 有限の数値が必要です
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: エフェクト番号と STRENGTH または SHAPE が必要です
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: モーションオペレーターを持つのは Flow Mosh のみです
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP 強度 形状 (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: エフェクト番号が必要です
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: モーションオペレーターを持つのは Flow Mosh のみです
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: 次を使用してください LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	オペレーター形状のオシレーター
+Operator strength oscillator	オペレーター強度のオシレーター
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	任意のリアルタイムベクトルオペレーターです。基準では元のシェーダーを使います。破断は残差を間接指標として使い、スリップは各チャンネルのベクトル方向を変えます。非対応のグラフィックスカードは元のシェーダーを維持します。
+Reference	基準
+Residual sensitivity, not measured optical-flow confidence	残差への感度であり、測定されたオプティカルフローの信頼度ではありません
+Strength of the optional operator; 0 is the original shader	任意のオペレーターの強度。0 では元のシェーダーを維持します
+operator	オペレーター
+Operator shape	オペレーター形状
+Operator strength	オペレーター強度
+Separates colour channels across motion.	動きに対して横方向に色チャンネルを分離します。
+Darkens the retained image over time.	保持された画像を時間とともに暗くします。
+Suppresses low-luminance areas.	輝度の低い領域を抑制します。
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	スペクトラムプリズム — 控えめな校正目盛りを備えた蛍光体のステレオリング2つ。Deckboyの有効な入力を監視し、なければフォーカス中の再生プレイリストを監視します。
+record audio pipe connection failed	録画音声パイプの接続に失敗しました
+record audio pipe connection timed out	録画音声パイプの接続がタイムアウトしました
+record audio pipe startup backlog exceeded	録画音声パイプの起動時キューが上限を超えました
+LUMINANCE MATTE	輝度マット
+Luminance matte	輝度マット
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <ローカルファイル>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	明るいピクセルを先に表示
+Softness in normalized luminance, 0 is hard	正規化輝度でのエッジの柔らかさ。0 はシャープな境界
+Stretch, fit with transparent-black bars, or fill with a centred crop	引き伸ばす、透明な黒帯付きで収める、または中央を切り出して全面を埋める
+cue paste: matte asset unavailable in this show	キューの貼り付け：このショーでマット素材を使用できません
+matte asset budget exceeded	マット素材の上限を超えました
+matte asset memory budget exceeded	マット素材のメモリ上限を超えました
+matte feather: 0..0.5	マットのフェザー：0..0.5
+matte file path cannot be resolved	マットファイルのパスを解決できません
+matte invert: ON or OFF	マットの反転：ON または OFF
+matte layout: FIT, FILL or STRETCH	マットの配置：FIT、FILL または STRETCH
+matte: select an incoming cue first	マット：先に次のキューを選択してください
+select an incoming cue first	先に次のキューを選択してください
+unknown MATTE command	不明な MATTE コマンド
+The Shifting Realms	移ろう世界
+private preview	プライベートプレビュー
+isolated projection preview (F9 closes)	独立した投影プレビュー（F9 で閉じる）
+Separate preview unavailable	別のプレビューを使用できません
+Move the game projection window onto a separate display before fullscreen.	全画面表示にする前に、ゲームの投影ウィンドウを別のディスプレイへ移動してください。
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	キャリブレーション：4 つの角をドラッグ | F2 初期形状 | C 終了 | F5 部屋を保存
+Invalid / folded corner pin rejected	無効または折り返されたコーナーピンは拒否されました
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	マップ：左クリックで多角形 / Enter で確定 / 右ドラッグで頂点を移動 / Backspace で削除
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	シグナルマッチ：先に 3 シグナル / A,D,W と矢印キー / ゲームパッドの方向キーまたはスティック + 下側ボタン（South）
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab マップ | C キャリブレーション | F9 出力 | F10 全画面 | P 一時停止 | R リセット
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 初期レイアウト | Esc 下書きをキャンセル | 凸形の障害物：最大 12 点
+Invalid geometry or room file action rejected.	無効な形状または部屋ファイルの操作は拒否されました。
+Room saved / loaded	部屋を保存 / 読み込みました
+F5 save room | F6 reload room	F5 部屋を保存 | F6 部屋を再読み込み
+Use --room FILE.pixroom to enable explicit map saving.	明示的なマップ保存を有効にするには --room FILE.pixroom を使用してください。
+DRAW - R RESET	引き分け - R リセット
+TEAL WINS - R RESET	青緑チームの勝利 - R リセット
+AMBER WINS - R RESET	琥珀色チームの勝利 - R リセット
+Close every Deckboy instance (including legacy/default builds), then run:	Deckboy の全インスタンス（旧版・既定ビルドを含む）を終了してから、次を実行してください：
+Test only:	テスト専用：
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	Deckboy がセッションを使用中、またはロックが利用できないため、Pixellandia を起動できません
+Invalid room file; no state changed.	無効な部屋ファイルです。状態は変更されませんでした。
+Unable to load interface language	インターフェイスの言語を読み込めません
+Unable to load interface font	インターフェイスのフォントを読み込めません
+Unable to initialize Pixellandia	Pixellandia を初期化できません
+Invalid command line.	無効なコマンドラインです。
+cannot locate per-user LocalAppData	ユーザーの LocalAppData が見つかりません
+session gate already owned	セッションロックはすでに取得されています
+cannot open session gate	セッションロックを開けません
+session gate is not a plain file	セッションロックは通常のファイルではありません
+session gate lock refused	セッションロックの取得が拒否されました
+session gate not a regular file owned by this user	セッションロックはこのユーザーが所有する通常のファイルではありません
+load image or shader	画像またはシェーダーを読み込む
+change matte file	マットファイルを変更
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	ローカルの PNG/JPEG または ISF シェーダーを選択。マットは TAKE 前に準備されます
+animated built-in	内蔵アニメーション
+Use the built-in animated luminance field	内蔵のアニメーション輝度フィールドを使用
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	キュー {1}：輝度マットにはライブ GPU 出力が必要です。オフラインレンダリングは非対応です
+Not yet: {1}	まだ利用できません：{1}
+render: {1}	レンダリング：{1}
+matte: {1}	マット：{1}
+bundle: {1}	バンドル：{1}
+asset belongs to another project or has a stale URI binding	素材は別のプロジェクトに属しているか、URI の関連付けが古くなっています
+asset changed while reading	読み込み中に素材が変更されました
+asset could not be read	素材を読み込めませんでした
+asset destination collision	素材の配置先が競合しています
+asset folder unavailable	素材フォルダーを利用できません
+asset is not a regular file	素材は通常のファイルではありません
+asset path cannot be made absolute	素材のパスを絶対パスにできません
+bundle asset stage already used	バンドル素材の準備領域はすでに使用されています
+bundle destination folder is unavailable	バンドルの保存先フォルダーを利用できません
+bundle destination has too many sibling entries	バンドルの保存先に同階層の項目が多すぎます
+bundle destination is the live show	バンドルの保存先が実行中のショーです
+cannot inspect bundle destination folder	バンドルの保存先フォルダーを確認できません
+cannot read staged shader	準備済みシェーダーを読み込めません
+could not create asset folder	素材フォルダーを作成できませんでした
+could not create staged asset	準備済み素材を作成できませんでした
+could not reserve asset group	素材グループを確保できませんでした
+could not reserve bundle asset directory	バンドル素材ディレクトリを確保できませんでした
+could not stage shader/matte bundle assets	シェーダー/マットのバンドル素材を準備できませんでした
+live matte asset budget exceeded (including undo and held TAKEs)	ライブマット素材の上限を超えました（取り消しと保持された TAKE を含む）
+matte asset count budget exceeded	マット素材の個数上限を超えました
+matte file could not be prepared	マットファイルを準備できませんでした
+matte file is missing	マットファイルが見つかりません
+matte filename is not portable	マットのファイル名に移植性がありません
+matte is not prepared for this source; reload before bundling	このソース用にマットが準備されていません。バンドル前に再読み込みしてください
+matte must be PNG/JPEG or an ISF shader	マットは PNG/JPEG または ISF シェーダーである必要があります
+matte path cannot be resolved	マットのパスを解決できません
+matte shader cannot use audioFFT yet	マットシェーダーはまだ audioFFT を使用できません
+matte shader exceeds 32 MiB asset budget	マットシェーダーが素材の上限 32 MiB を超えています
+no unused bundle asset directory	未使用のバンドル素材ディレクトリがありません
+prepared matte differs from disk; reload before bundling	準備済みマットがディスク上のファイルと異なります。バンドル前に再読み込みしてください
+shader bundle decoded asset budget exceeded	シェーダーバンドルのデコード済み素材の上限を超えました
+shader or matte asset path cannot be resolved	シェーダーまたはマット素材のパスを解決できません
+shader unavailable	シェーダーを利用できません
+shader/matte bundle asset count budget exceeded	シェーダー/マットバンドルの素材個数上限を超えました
+shader/matte bundle byte budget exceeded or file unreadable	シェーダー/マットバンドルのバイト上限を超えたか、ファイルが読み込めません
+staged asset URI is not portable	準備済み素材の URI に移植性がありません
+staged asset failed destination binding	準備済み素材を保存先に関連付けられませんでした
+staged asset write failed	準備済み素材への書き込みに失敗しました
+staged shader changed while reading	読み込み中に準備済みシェーダーが変更されました
+staged shader could not compile	準備済みシェーダーをコンパイルできませんでした
+staged shader imports changed	準備済みシェーダーのインポートが変更されました
+staged shader source exceeds limit	準備済みシェーダーのソースが上限を超えています
+staged shader/import manifest differs	準備済みシェーダー/インポートのマニフェストが異なります
+cannot read shader	シェーダーを読み込めません
+cannot resolve project folder	プロジェクトフォルダーを特定できません
+cannot resolve project-relative shader	プロジェクト相対パスのシェーダーを解決できません
+cannot resolve shader folder	シェーダーフォルダーを特定できません
+case-insensitive asset destination collision: {1}	大文字と小文字を区別しない素材の保存先の衝突: {1}
+could not inspect shader assets	シェーダーの素材を確認できませんでした
+cue has no shader path	キューにシェーダーのパスがありません
+imported image collides with shader filename	インポートした画像の名前がシェーダーのファイル名と重複しています
+imported image escapes shader folder: {1}	インポートした画像がシェーダーフォルダーの外にあります: {1}
+imported image path is not portable: {1}	インポートした画像のパスに移植性がありません: {1}
+invalid project-relative shader path	プロジェクト相対シェーダーパスが無効です
+project shader is missing or outside project folder	プロジェクトのシェーダーが見つからないか、プロジェクトフォルダーの外にあります
+project shader's asset folder is outside project folder	プロジェクトのシェーダー素材フォルダーがプロジェクトフォルダーの外にあります
+project-relative shader must be resolved by opening its show	プロジェクト相対シェーダーを解決するには、そのショーを開く必要があります
+shader changed while reading	読み込み中にシェーダーが変更されました
+shader filename is not portable	シェーダーのファイル名に移植性がありません
+shader is not a regular file	シェーダーが通常のファイルではありません
+shader is unreadable or exceeds the source limit	シェーダーを読み込めないか、ソースサイズの上限を超えています
+shader: {1}	シェーダー: {1}
+this shader cannot run: {1}	このシェーダーは実行できません: {1}
+Broad patterns at 0, fine and closely spaced at 100	0では幅広いパターン、100では細かく密集したパターン
+Change the initial shape and phase of the field	場の初期形状と位相を変更
+Collapse/expand the optical laboratory's controls	光学ラボのコントロールを折りたたむ/展開
+Colour of the monochromatic light; violet to red	単色光の色。紫から赤まで
+FIELD	場
+Film thickness changes its interference colours	薄膜の厚さで干渉色が変わる
+Optical path difference changes the polarizer colours	光路差で偏光子の色が変わる
+Overall light intensity before display encoding	表示エンコード前の全体の光強度
+Play the repeating motion forwards, backwards or back and forth	繰り返し動作を順方向、逆方向、または往復で再生
+Polarizer	偏光子
+Rotate the direction of the interference fringes	干渉縞の方向を回転
+Seconds for one full cycle of motion	動きが1周期する時間（秒）
+Thin film	薄膜
+Thin-film colours, two-beam fringes or polarizer colour patterns	薄膜の干渉色、2光束の干渉縞、または偏光子の色パターン
+Turn the analyser relative to the first polarizer	最初の偏光子に対して検光子を回転
+Two beams	2光束
+Raster	ラスター
+raster	ラスター
+Detail raster	細部に合わせるラスター
+Native raster	ネイティブラスター
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	細部に合わせるラスターは「細部」の設定に従い、ネイティブラスターは従来の GPU ラスターを維持します

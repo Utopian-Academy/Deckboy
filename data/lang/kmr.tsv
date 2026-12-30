@@ -7050,3 +7050,182 @@ NDI could not make the sender	NDI nekarî şandêr çêke
 NDI ON PROGRAM	NDI LI WEŞANÊ
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Rasterekî mecazî bi tewandina asoyî û stûnî ya serbixwe, pêçandin, skankirin, biriqîn û du rengan. Lezê bike sifir da ku qad bisekine.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Xêzên rasterê yên ronî li ser qadeke bilindahiyê ya bi pêvajoyê hatî çêkirin tên projeyekirin. Kûrahî, têrbûna skanê, firehiya xêzê, tevger û paletê eyar bike.
+SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, PERFORMANCE, SET <parametre> <nirx> an APPLY
+unknown	nenas
+Seed	Tovê tesadufî
+Thickness	Stûrahî
+Wavelength	Dirêjahiya pêlê
+Art-Net Pixels	Pîkselên Art-Net
+Invalid Art-Net pixel mapping	Nexşeya pîkselên Art-Net nederbasdar e
+motion mosh GPU	têkçûna tevgerê GPU
+GPU required	GPU pêwîst e
+Blend vector warp from along-motion to perpendicular	Tevlîkirina xwarbûna vektorê ji alîyê tevgerê ber bi aliyê rastgoşe li ser tevgerê
+Chromatic Slip	Şemitîna rengî
+Confidence Fracture	Şikestina baweriyê
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON yan OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: ON/OFF an yek taybetmendiya osîlatorê û nirxa wê tê hêvîkirin
+FX MOSHLFO: expected a finite number	FX MOSHLFO: hejmareke bi sînor tê xwestin
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: Hejmara efektê û STRENGTH an SHAPE tê hêvîkirin
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: Tenê di Flow Mosh de operatora tevgerê heye
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP hêz şikl (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: Hejmara efektê tê hêvîkirin
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: Tenê di Flow Mosh de operatora tevgerê heye
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: bikar bîne LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	Osîlatora şiklê operatorê
+Operator strength oscillator	Osîlatora hêza operatorê
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	Operatora vektorê ya zindî û bijarteyî. Referans Şeyderê orîjînal bikar tîne. Şikestina baweriyê nîşaneke neyekser a bermayiyê bikar tîne; Şemitîna rengî alîyê vektorê yê kanalên rengê diguherîne. Kartên grafîkê yên ku nayên piştgirîkirin Şeyderê orîjînal diparêzin.
+Reference	Referans
+Residual sensitivity, not measured optical-flow confidence	Hestiyariya bermayiyê, ne baweriya herikîna optîkî ya pîvandî
+Strength of the optional operator; 0 is the original shader	Hêza operatora bijarteyî; 0 Şeyderê orîjînal e
+operator	operatora vektorê
+Operator shape	Şiklê operatorê
+Operator strength	Hêza operatorê
+Separates colour channels across motion.	Kanalên rengê li ser alîyê rastgoşe bi tevgerê cuda dike.
+Darkens the retained image over time.	Wêneyê ku hatiye parastin bi demê re tarî dike.
+Suppresses low-luminance areas.	Herêmên bi ronahiya kêm ditepisîne.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	Prîzma spektrumê — du xelekên fosforê yên stereo bi şebekeke hêsan a kalîbrasyonê. Guh dide têketina çalak a Deckboy, an na lîsteya lêdana ku di fokusê de ye û tê lêdan.
+record audio pipe connection failed	Girêdana boriyê ya tomarkirina deng bi ser neket
+record audio pipe connection timed out	Dema çavnihêriya girêdana boriyê ya tomarkirina deng bi dawî bû
+record audio pipe startup backlog exceeded	Rezika çavnihêriya destpêkê ya boriyê ya tomarkirina deng ji sînor derbas bû
+LUMINANCE MATTE	MATTE YA RONAHIYÊ
+Luminance matte	Matte ya ronahiyê
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <pelê herêmî>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	Pêşî pîkselên ronî xuya bike
+Softness in normalized luminance, 0 is hard	Nermî di ronahiya normalîzekirî de, 0 tûj e
+Stretch, fit with transparent-black bars, or fill with a centred crop	Dirêj bike, bi bendên reş ên şefaf bicih bike, an bi birîna ji navendê tije bike
+cue paste: matte asset unavailable in this show	pêvekirina cue: çavkaniya matte di vê pêşandanê de tune ye
+matte asset budget exceeded	sînorê çavkaniyên matte derbas bû
+matte asset memory budget exceeded	sînorê bîra çavkaniyên matte derbas bû
+matte feather: 0..0.5	nermkirina matte: 0..0.5
+matte file path cannot be resolved	rêça pelê matte nayê çareserkirin
+matte invert: ON or OFF	berevajîkirina matte: ON an OFF
+matte layout: FIT, FILL or STRETCH	rêzkirina matte: FIT, FILL an STRETCH
+matte: select an incoming cue first	matte: pêşî cueya bê hilbijêre
+select an incoming cue first	pêşî cueya bê hilbijêre
+unknown MATTE command	fermána MATTE nayê naskirin
+The Shifting Realms	Cîhanên Guhêrbar
+private preview	pêşdîtina taybet
+isolated projection preview (F9 closes)	pêşdîtina projeksiyona veqetandî (F9 digire)
+Separate preview unavailable	pêşdîtina cuda peyda nabe
+Move the game projection window onto a separate display before fullscreen.	Paceya projeksiyona lîstikê berî tam-ekranê bibe ser ekranekî cuda.
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	KALÎBRASYON: 4 quncikan bikişîne | F2 şêwaza bingehîn | C derkeve | F5 odeyê tomar bike
+Invalid / folded corner pin rejected	Sazkirina quncikên nederbasdar / qatbûyî hat redkirin
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	NEXŞE: klîka çep pirgoşe / Enter qefil bike / bi klîka rast xalê bikişîne / Backspace jê bibe
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	PÊŞBAZIYA SÎNYALÊ: 3 sînyalên pêşî / A,D,W û tîr / pad d-pad an stick + South
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab nexşe | C kalîbre bike | F9 derketin | F10 tam-ekran | P raweste | R ji nû ve
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 plana bingehîn | Esc pêşnûmeyê betal bike | astengên konveks: herî zêde 12 xal
+Invalid geometry or room file action rejected.	Geometrî an çalakiya pelê odeyê ya nederbasdar hat redkirin.
+Room saved / loaded	Ode hat tomarkirin / barkirin
+F5 save room | F6 reload room	F5 odeyê tomar bike | F6 odeyê ji nû ve bar bike
+Use --room FILE.pixroom to enable explicit map saving.	Ji bo tomarkirina eşkere ya nexşeyê --room FILE.pixroom bikar bîne.
+DRAW - R RESET	HEVSAN - R JI NÛ VE
+TEAL WINS - R RESET	ŞÎN-KESK BI SER KET - R JI NÛ VE
+AMBER WINS - R RESET	KEHREBAR BI SER KET - R JI NÛ VE
+Close every Deckboy instance (including legacy/default builds), then run:	Hemû mînakên Deckboy bigire (herwiha guhertoyên kevn/bingehîn), paşê bimeşîne:
+Test only:	Tenê ceribandin:
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	Pixellandia nikare dest pê bike heger Deckboy xwediyê danişînê ye, an deriyê wê peyda nabe
+Invalid room file; no state changed.	Pelê odeyê nederbasdar e; rewş neguherî.
+Unable to load interface language	Zimanê navrûyê nehat barkirin
+Unable to load interface font	Fonta navrûyê nehat barkirin
+Unable to initialize Pixellandia	Pixellandia dest pê nekir
+Invalid command line.	Rêza fermanê nederbasdar e.
+cannot locate per-user LocalAppData	LocalAppData ya bikarhêner nayê dîtin
+session gate already owned	deriyê danişînê jixwe hatiye girtin
+cannot open session gate	deriyê danişînê nayê vekirin
+session gate is not a plain file	deriyê danişînê ne pelekî asayî ye
+session gate lock refused	qefilandina deriyê danişînê hat redkirin
+session gate not a regular file owned by this user	deriyê danişînê ne pelê asayî yê vî bikarhênerî ye
+load image or shader	wêne an şeyderê bar bike
+change matte file	pelê matte biguherîne
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	PNG/JPEG ya herêmî an şeyderê ISF hilbijêre; matte berî TAKE tê amadekirin
+animated built-in	anîmasyona hundirîn
+Use the built-in animated luminance field	qada rohnahiya anîmasyonkirî ya hundirîn bikar bîne
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	Cue {1}: matte ya ronahiyê derketina GPU ya zindî dixwaze; rendera offline nayê piştgirîkirin
+Not yet: {1}	Hê na: {1}
+render: {1}	Amadekirina wêneyê: {1}
+matte: {1}	Maskeya pêkhatinê: {1}
+bundle: {1}	pakêt: {1}
+asset belongs to another project or has a stale URI binding	çavkanî ji projeyeke din e an girêdana URI ya kevn heye
+asset changed while reading	çavkanî dema xwendinê guherî
+asset could not be read	çavkanî nehat xwendin
+asset destination collision	pevçûna cihê armanca çavkaniyê
+asset folder unavailable	peldanka çavkaniyan peyda nabe
+asset is not a regular file	çavkanî ne peleke asayî ye
+asset path cannot be made absolute	rêça çavkaniyê nikare mutlaq bibe
+bundle asset stage already used	qonaxa çavkaniya pakêtê jixwe hatiye bikaranîn
+bundle destination folder is unavailable	peldanka armanca pakêtê peyda nabe
+bundle destination has too many sibling entries	armanca pakêtê pir zêde navnîşên hevast heye
+bundle destination is the live show	armanca pakêtê pêşandana zindî ye
+cannot inspect bundle destination folder	peldanka armanca pakêtê nayê kontrolkirin
+cannot read staged shader	şeyderê amadekirî nayê xwendin
+could not create asset folder	peldanka çavkaniyan nehat afirandin
+could not create staged asset	çavkaniya amadekirî nehat afirandin
+could not reserve asset group	koma çavkaniyan nehat veqetandin
+could not reserve bundle asset directory	peldanka çavkaniyên pakêtê nehat veqetandin
+could not stage shader/matte bundle assets	çavkaniyên pakêtê yên şeyder/matte nehatin amadekirin
+live matte asset budget exceeded (including undo and held TAKEs)	sînorê çavkaniyên matte yên zindî derbas bû (tevî vegerandin û TAKE yên hatine girtin)
+matte asset count budget exceeded	sînorê hejmara çavkaniyên matte derbas bû
+matte file could not be prepared	pelê matte nehat amadekirin
+matte file is missing	pelê matte winda ye
+matte filename is not portable	navê pelê matte ne veguhêzbar e
+matte is not prepared for this source; reload before bundling	matte ji bo vê çavkaniyê amade nîne; berî pakêtkirinê ji nû ve bar bike
+matte must be PNG/JPEG or an ISF shader	matte divê PNG/JPEG an şeyderekî ISF be
+matte path cannot be resolved	rêça matte nayê çareserkirin
+matte shader cannot use audioFFT yet	şeyderê matte hê nikare audioFFT bikar bîne
+matte shader exceeds 32 MiB asset budget	şeyderê matte ji sînorê çavkaniyê 32 MiB zêdetir e
+no unused bundle asset directory	peldanka çavkaniyên pakêtê ya bikarneanî tune ye
+prepared matte differs from disk; reload before bundling	matte ya amadekirî ji pelê li dîskê cuda ye; berî pakêtkirinê ji nû ve bar bike
+shader bundle decoded asset budget exceeded	sînorê çavkaniya dekodkirî ya pakêta şeyderê derbas bû
+shader or matte asset path cannot be resolved	rêça çavkaniya şeyder an matte nayê çareserkirin
+shader unavailable	şeyder peyda nabe
+shader/matte bundle asset count budget exceeded	sînorê hejmara çavkaniyên pakêtê yên şeyder/matte derbas bû
+shader/matte bundle byte budget exceeded or file unreadable	sînorê baytê pakêta şeyder/matte derbas bû an pel nayê xwendin
+staged asset URI is not portable	URI ya çavkaniya amadekirî ne veguhêzbar e
+staged asset failed destination binding	girêdana çavkaniya amadekirî bi armancê bi ser neket
+staged asset write failed	nivîsandina çavkaniya amadekirî bi ser neket
+staged shader changed while reading	şeyderê amadekirî dema xwendinê guherî
+staged shader could not compile	şeyderê amadekirî nehat kompaylkirin
+staged shader imports changed	importên şeyderê amadekirî guherîn
+staged shader source exceeds limit	çavkaniya şeyderê amadekirî ji sînorê zêdetir e
+staged shader/import manifest differs	manîfesta şeyder/importa amadekirî cuda ye
+cannot read shader	şeyder nayê xwendin
+cannot resolve project folder	peldanka projeyê nayê çareserkirin
+cannot resolve project-relative shader	şeyderê bi rêça nisbî ya projeyê nayê çareserkirin
+cannot resolve shader folder	peldanka şeyderê nayê çareserkirin
+case-insensitive asset destination collision: {1}	pevçûna cihê armanca çavkaniyê bê cudahiya tîpên mezin û biçûk: {1}
+could not inspect shader assets	çavkaniyên şeyderê nehatin kontrolkirin
+cue has no shader path	cue rêça şeyderê tune ye
+imported image collides with shader filename	navê wêneya importkirî bi navê pelê şeyderê re pev dikeve
+imported image escapes shader folder: {1}	wêneya importkirî ji peldanka şeyderê derdikeve: {1}
+imported image path is not portable: {1}	rêça wêneya importkirî ne veguhêzbar e: {1}
+invalid project-relative shader path	rêça nisbî ya şeyderê ya projeyê nederbasdar e
+project shader is missing or outside project folder	şeyderê projeyê winda ye an li derveyî peldanka projeyê ye
+project shader's asset folder is outside project folder	peldanka çavkaniya şeyderê projeyê li derveyî peldanka projeyê ye
+project-relative shader must be resolved by opening its show	şeyderê bi rêça nisbî ya projeyê divê bi vekirina pêşandana xwe bê çareserkirin
+shader changed while reading	şeyder dema xwendinê guherî
+shader filename is not portable	navê pelê şeyderê ne veguhêzbar e
+shader is not a regular file	şeyder ne peleke asayî ye
+shader is unreadable or exceeds the source limit	şeyder nayê xwendin an ji sînorê çavkaniyê zêdetir e
+shader: {1}	şeyder: {1}
+this shader cannot run: {1}	ev şeyder nikare bixebite: {1}
+Broad patterns at 0, fine and closely spaced at 100	Nexşeyên fireh li 0; yên hûr û nêzî hev li 100
+Change the initial shape and phase of the field	Şikl û qonaxa destpêkê ya qadê biguherîne
+Collapse/expand the optical laboratory's controls	Kontrolên laboratuwara optîkê bigire an fireh bike
+Colour of the monochromatic light; violet to red	Rengê ronahiya yekreng; ji binefşî heta sor
+FIELD	QAD
+Film thickness changes its interference colours	Stûrahiya qatê rengên têkdanê yên wê diguherîne
+Optical path difference changes the polarizer colours	Cudahiya dirêjahiya rêyên ronahiyê rengên parzûna polarîzasyonê diguherîne
+Overall light intensity before display encoding	Tundiya giştî ya ronahiyê berî kodkirina ji bo ekranê
+Play the repeating motion forwards, backwards or back and forth	Tevgera dubarekirî ber bi pêş, berevajî an bi çûnûhatinê bilîze
+Polarizer	Parzûna polarîzasyonê
+Rotate the direction of the interference fringes	Aliyê xêzên têkdanê bizivirîne
+Seconds for one full cycle of motion	Çirke ji bo yek çerxa tam a tevgerê
+Thin film	Qata zirav
+Thin-film colours, two-beam fringes or polarizer colour patterns	Rengên qata zirav, xêzên du tîrêjan an nexşeyên rengê parzûna polarîzasyonê
+Turn the analyser relative to the first polarizer	Parzûna analîzê li gorî parzûna polarîzasyonê ya yekem bizivirîne
+Two beams	Du tîrêj
+Raster	Tora pîkselan
+raster	tora pîkselan
+Detail raster	Tora pîkselan a hûrgiliyê
+Native raster	Tora pîkselan a xwecî
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Tora pîkselan a hûrgiliyê li gorî mîhenga Hûrgilî ye; tora pîkselan a xwecî tora pîkselan a kevn a GPU diparêze

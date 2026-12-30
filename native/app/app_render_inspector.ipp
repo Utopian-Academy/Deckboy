@@ -491,8 +491,9 @@
       return inspDrawEditableRow(ix, rowY, label, value, action, tip, valueColor);
     };
 
-    auto drawInspectorStatusRow = [&](int rowY, const std::string& label, const std::string& value, bool warning) {
-      return inspDrawStatusRow(ix, rowY, label, value, warning);
+    auto drawInspectorStatusRow = [&](int rowY, const std::string& label, const std::string& value, bool warning,
+                                      bool valueAlreadyLocalized = false) {
+      return inspDrawStatusRow(ix, rowY, label, value, warning, valueAlreadyLocalized);
     };
 
     auto drawCueTagRow = [&](int rowY, const Cue& cue, const std::string& tip) {
@@ -1891,6 +1892,18 @@
             double value = 0.0;
             readNumericParam(*selectedCue, row.id, value);
             char text[24];
+            if (row.id == NumericParam::NeonRaster) {
+              // Translated choices may be much longer than the fixed 24-byte
+              // numeric buffer: give the full UTF-8 text to the row renderer.
+              const std::string rasterLabel = value >= 0.5
+                  ? deckboy::core::i18n::translate("Native raster")
+                  : deckboy::core::i18n::translate("Detail raster");
+              ndY += inspDrawQuickRow(ix, ndY, row.key, QuickAction::NumericParamDec, rasterLabel,
+                QuickAction::NumericParamInc, QuickAction::ToggleLoop, false, false,
+                row.tip, true, QuickAction::EditNumericParam, static_cast<int>(row.id));
+              ndY += kInspectorRowStep;
+              continue;
+            }
             if (row.id == NumericParam::NeonView) {
               std::snprintf(text, sizeof(text), "%s", neonDriftViewName(static_cast<int>(value)));
             } else if (row.id == NumericParam::NeonPalette) {
@@ -2092,6 +2105,59 @@
         finishInspectorSection(luSection, luY);
         ry = luY + kInspectorSectionGap;
       }
+      if (selectedCue->kind == CueKind::Pattern &&
+          normalizePatternTypeId(selectedCue->path) == "optical-lab") {
+        auto section = beginInspectorSection(ry, "Optical Laboratory", cueSectionMoireOpen_,
+          QuickAction::CueSectionMoireToggle, uiCatalogueKey("Collapse/expand the optical laboratory's controls"));
+        int y = section.bodyStartY;
+        if (cueSectionMoireOpen_) {
+          for (const auto& row : deckboy::params::paramRowsForCue(*selectedCue, true)) {
+            if (row.id == NumericParam::None) {
+              const SDL_Rect head {ix.ctrl.x + ix.inset, y, ix.ctrlW - ix.inset * 2, ix.rowH};
+              drawTextSafe(controlRenderer_, fontSmall_, head, row.key, pal.fgSoft);
+              y += kInspectorRowStep;
+              continue;
+            }
+            double value = 0;
+            if (!readNumericParam(*selectedCue, row.id, value)) continue;
+            char text[40];
+            if (row.id == NumericParam::OpticalMode)
+              std::snprintf(text, sizeof(text), "%s", deckboy::optical::modeName(static_cast<int>(value)));
+            else if (row.id == NumericParam::OpticalMotion)
+              std::snprintf(text, sizeof(text), "%s", deckboy::optical::motionName(static_cast<int>(value)));
+            else if (row.id == NumericParam::OpticalPeriod)
+              std::snprintf(text, sizeof(text), "%.0f s", value);
+            else if (row.id == NumericParam::OpticalSeed)
+              std::snprintf(text, sizeof(text), "%.0f", value);
+            else if (row.id == NumericParam::OpticalThickness || row.id == NumericParam::OpticalLambda)
+              std::snprintf(text, sizeof(text), "%.1f nm", value);
+            else if (row.id == NumericParam::OpticalAngle)
+              std::snprintf(text, sizeof(text), "%.1f deg", value);
+            else
+              std::snprintf(text, sizeof(text), "%.1f%%", value);
+            const int id = static_cast<int>(row.id);
+            if (!deckboy::params::opticalLfoControl(row.id)) {
+              y += inspDrawQuickRow(ix, y, row.key, QuickAction::NumericParamDec, text,
+                QuickAction::NumericParamInc, QuickAction::ToggleLoop, false, false,
+                row.tip, true, QuickAction::EditNumericParam, id);
+              y += kInspectorRowStep;
+              continue;
+            }
+            const auto it = selectedCue->paramLfo.find(id);
+            const deckboy::effects::ParamLfo still;
+            const auto& lfo = it == selectedCue->paramLfo.end() ? still : it->second;
+            const int packed = kParamLfoPackBase + id;
+            y += inspDrawQuickRow(ix, y, row.key, QuickAction::NumericParamDec, text,
+              QuickAction::NumericParamInc, QuickAction::ToggleLoop, false, false,
+              row.tip, true, QuickAction::EditNumericParam, id,
+              QuickAction::EffectLfoToggle, lfo.on, packed, "~", "Put this control on an oscillator");
+            y += kInspectorRowStep;
+            if (lfo.on) y = inspDrawLfoRowFor(ix, y, lfo, packed);
+          }
+        }
+        finishInspectorSection(section, y);
+        ry = y + kInspectorSectionGap;
+      }
       // A SHADER (ISF): the file's own inputs as rows. Shares the Moire
       // section's open flag: a cue is only ever one of them.
       if (selectedCue && isShaderCue(*selectedCue)) {
@@ -2119,12 +2185,14 @@
           }
           if (!shader || !shader->problem.empty()) {
             const PaletteNotice look = paletteNotice(true);
-            const auto lines = wrapForWidth(fontSmall_, shader ? shader->problem : std::string("not loaded"), textW - uiScaled(12));
+            const auto rawReason = shader ? shader->problem : std::string("not loaded");
+            const auto lines = wrapForWidth(fontSmall_, deckboy::core::asset_ui::reasonForDisplay(rawReason),
+                                            textW - uiScaled(12), !deckboy::core::i18n::activeIsCypher());
             SDL_Rect box {textX, shY, textW, static_cast<int>(lines.size()) * proseH + uiScaled(8)};
             drawUIPanel(box, look.fill, look.border, look.border);
             int ly = box.y + uiScaled(4);
             for (const auto& line : lines) {
-              drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {textX + uiScaled(6), ly, textW - uiScaled(12), proseH}, line, look.ink);
+              drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {textX + uiScaled(6), ly, textW - uiScaled(12), proseH}, line, look.ink, false);
               ly += proseH;
             }
             shY += box.h + uiScaled(8);
@@ -4531,6 +4599,30 @@
       finishInspectorSection(afxSection, afxY);
     }
 
+    // The matte is a transition on the incoming cue, independent of cue kind.
+    if (selectedCue && (parseTransitionStyleToken(selectedCue->cueTransitionStyle.empty()
+            ? focusedDeck().transitionStyle : selectedCue->cueTransitionStyle) == TransitionStyle::Matte ||
+            !selectedCue->matteWipe.path.empty())) {
+      int y = inspectorSectionBottomMax_ + kInspectorSectionGap;
+      y = drawInspectorMessageRow(y,"LUMINANCE MATTE");
+      y = drawInspectorActionRow(y,selectedCue->matteWipe.path.empty() ? uiCatalogueKey("load image or shader") : uiCatalogueKey("change matte file"),
+          QuickAction::MatteLoad,uiCatalogueKey("Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE"));
+      y = drawInspectorActionRow(y,uiCatalogueKey("animated built-in"),QuickAction::MatteBuiltin,uiCatalogueKey("Use the built-in animated luminance field"));
+      y = drawChoiceRow(y,"fit",matteLayoutName(selectedCue->matteWipe.layout),QuickAction::MatteLayout,
+            "Stretch, fit with transparent-black bars, or fill with a centred crop");
+      y = drawChoiceRow(y,"invert",selectedCue->matteWipe.invert?"on":"off",QuickAction::MatteInvert,"Reveal light pixels first");
+      char feather[24];std::snprintf(feather,sizeof(feather),"%.2f",selectedCue->matteWipe.feather);
+      drawQuickRow(y,"feather",QuickAction::MatteFeatherDec,feather,QuickAction::MatteFeatherInc,
+          QuickAction::MatteFeatherInc,false,false,"Softness in normalized luminance, 0 is hard");
+      y+=kInspectorRowStep;
+      if (!selectedCue->matteWipe.path.empty()) {
+        const bool ready=selectedCue->matteAsset&&selectedCue->matteAsset->ok();
+        const auto value=ready ? fs::path(selectedCue->matteAsset->path).filename().string() :
+          deckboy::core::asset_ui::reasonForDisplay(selectedCue->matteAsset ? selectedCue->matteAsset->problem : std::string("unavailable"));
+        y=drawInspectorStatusRow(y,"source",value,!ready,true);
+      }
+      inspectorSectionBottomMax_=y;
+    }
     // Common metadata belongs outside every per-kind branch.
     if (selectedCue) {
       int metadataY = inspectorSectionBottomMax_ + kInspectorSectionGap;

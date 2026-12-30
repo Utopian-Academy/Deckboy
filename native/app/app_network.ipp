@@ -703,7 +703,7 @@
   // One TCP command. Replies follow vMix's shape: "<COMMAND> OK ..." or
   // "<COMMAND> ER <reason>", which is what the panels parse.
   void vmixHandleTcpCommand(SocketHandle client, const std::string& raw,
-                            bool& disconnect) {
+                            bool& disconnect, bool operatorPeer) {
     const std::string line = trim(raw);
     if (line.empty()) return;
     std::string verb = line;
@@ -793,7 +793,14 @@
         vmixSendLine(client, "FUNCTION ER Function not supported: " + function);
         return;
       }
-      enqueueRemoteCommand(command);
+      if (deckboy::operator_lock::denied(networkOperatorLock_.load(), operatorPeer, command)) {
+        vmixSendLine(client, "FUNCTION ER Network operator lock");
+        return;
+      }
+      if (!enqueueRemoteCommand(command, kInvalidSocket, 0, {}, false, operatorPeer)) {
+        vmixSendLine(client, "FUNCTION ER Command queue full");
+        return;
+      }
       vmixSendLine(client, "FUNCTION OK Completed");
       return;
     }
@@ -824,7 +831,7 @@
     vmixSendLine(client, "ER Unknown command: " + verb);
   }
 
-  void vmixHandleHttpClient(SocketHandle client) {
+  void vmixHandleHttpClient(SocketHandle client, bool operatorPeer) {
     std::string request;
     std::array<char, 2048> buffer {};
     // The same five-second deadline the OSC query server uses, for the same
@@ -890,7 +897,14 @@
                        "Function not supported: " + functionArg->second + "\n");
       return;
     }
-    enqueueRemoteCommand(command);
+    if (deckboy::operator_lock::denied(networkOperatorLock_.load(), operatorPeer, command)) {
+      sendHttpResponse(client, "403 Forbidden", "text/plain", "Network operator lock");
+      return;
+    }
+    if (!enqueueRemoteCommand(command, kInvalidSocket, 0, {}, false, operatorPeer)) {
+      sendHttpResponse(client, "503 Service Unavailable", "text/plain", "Command queue full");
+      return;
+    }
     std::string xml;
     {
       std::lock_guard<std::mutex> lock(vmixSnapshotMutex_);
@@ -901,6 +915,7 @@
 
   void vmixLoop() {
     std::map<SocketHandle, std::string> buffers;
+    std::map<SocketHandle, bool> operatorPeers;
     while (!vmixStop_.load()) {
       fd_set readFds;
       FD_ZERO(&readFds);
@@ -942,7 +957,7 @@
           // HTTP here is one request per connection, answered inline, exactly
           // like the OSC query server. The TCP surface is the one that holds
           // connections open.
-          vmixHandleHttpClient(client);
+          vmixHandleHttpClient(client, !peerIsLoopback(address));
           closeSocket(client);
         }
       }
@@ -966,6 +981,7 @@
           } else {
             vmixClients_.push_back(client);
             buffers[client] = "";
+            operatorPeers[client] = !peerIsLoopback(address);
           }
         }
       }
@@ -1000,7 +1016,7 @@
           if (nl == std::string::npos) break;
           const std::string line = pending.substr(at, nl - at);
           at = nl + 1;
-          vmixHandleTcpCommand(client, line, disconnect);
+          vmixHandleTcpCommand(client, line, disconnect, operatorPeers.count(client) == 0 || operatorPeers.at(client));
           if (vmixSendFailed_.count(client)) disconnect = true;
           if (disconnect) break;
         }
@@ -1019,6 +1035,7 @@
                              vmixClients_.end());
           vmixSubscribers_.erase(client);
           buffers.erase(client);
+          operatorPeers.erase(client);
           closeSocket(client);
         }
       }
@@ -1587,15 +1604,19 @@
       "CLICK", "HOVER", "PRESS", "KEY", "TYPE", "SCROLL", "SCROLLBAR", "DROPTEST", "TESTTHROW", "TESTAUDIOSTALL",
       "UISNAP", "OUTSNAP", "OUTPROBE", "TRUST", "COMPANIONPASS", "MIDIIN",
       // Pairing a phone or raising what phones may do widens access.
-      "PHONE", "CREW"};
+      "PHONE", "CREW", "INCIDENT"};
     if (kLocalOnly.count(verb)) return true;
+    if (verb == "SHOWLOCK" && parts.size() > 1 &&
+        !(parts.size() == 2 && toUpper(parts[1]) == "STATUS")) return true;
+    if (verb == "ARTNET" && parts.size() > 1 && toUpper(parts[1]) == "PIXELS" &&
+        !(parts.size() == 3 && toUpper(parts[2]) == "STATUS")) return true;
     if (verb == "SUBTITLE" && parts.size() > 1 && toUpper(parts[1]) == "CONVERT") return true;
     // Writes a file at a path the caller names.
     if (verb == "MASK" && parts.size() > 1 && toUpper(parts[1]) == "EXPORT") return true;
     // Reads a file at a path the caller names.
     if (verb == "MASK" && parts.size() > 1 && toUpper(parts[1]) == "IMPORT") return true;
     // Reads a file at a path the caller names, and its reply says what was in it.
-    if (verb == "SHADER" && parts.size() > 1 && toUpper(parts[1]) == "LOAD") return true;
+    if ((verb == "SHADER" || verb == "MATTE") && parts.size() > 1 && toUpper(parts[1]) == "LOAD") return true;
     // Reads a file at a path the caller names and shows it on the outputs.
     if (verb == "NEONDRIFT" && parts.size() > 2) {
       const std::string sub = toUpper(parts[1]);
@@ -1751,7 +1772,8 @@
   // are exposed to the phone; the HTTP threads read this immutable snapshot.
   std::string buildWebRemoteState() const {
     std::ostringstream out;
-    out << "{\"focus\":" << project_.focusedDeckIndex + 1 << ",\"decks\":[";
+    out << "{\"networkOperatorLock\":" << (networkOperatorLock_.load() ? "true" : "false")
+        << ",\"focus\":" << project_.focusedDeckIndex + 1 << ",\"decks\":[";
     for (std::size_t d = 0; d < project_.decks.size(); ++d) {
       const Deck& deck = project_.decks[d];
       if (d) out << ',';
@@ -3749,7 +3771,7 @@ html,body{width:100%;height:100%;overflow:hidden}
     // without something saying so.
     if (upper == "HELP ALL" || upper == "HELP FULL" || upper == "?? ") {
       sendSnapshot(
-        "DECKBOY_0.01 every verb (454)\n"
+        "DECKBOY_0.01 every verb (457)\n"
         "ADDTIMER ALLGO ALLPAUSE ALLPLAY ALLSTOP ALLTAKE ANIM ANIMATION ARM AUDITION\n"
         "ARTNET ARTNETEVENT ARTNETPORT ART_NET_PORT ASCII ATEM ATEMEVENT\n"
         "ATEMTRIGGER AUDIO AUDIOCUE AUDIOENABLED AUDIOFX AUDIOGAIN AUDIOMONO\n"
@@ -3788,13 +3810,14 @@ html,body{width:100%;height:100%;overflow:hidden}
         "SCHEDULE SECTION SEEK SEEKPOS SELECT SELECTALL SELECTID SFX SHORTID SHUFFLE\n"
         "SHORTCUTS SKIP SKIPBACK SKIPEND SOURCE SPEED SPOKEN SPOUTCUE SRC ST2110\n"
         "STANDBY STARTUP STILL STILLDUR STOPALL STING STREAM SYNTH KEYS NOTESTEP PRESENTER SPLITNOTES PROMPTER\n"
-        "STOP STYLE SUB SUBTITLE SUBTITLES FILL SWIRL SUTEKH NEONDRIFT MOIRE ILLUSION LUMIA SHADER SYNCGO SYNCTAKE SYNTHNOTEOFF\n"
+        "STOP STYLE SUB SUBTITLE SUBTITLES FILL SWIRL SUTEKH NEONDRIFT MOIRE ILLUSION LUMIA SHADER MATTE SYNCGO SYNCTAKE SYNTHNOTEOFF\n"
         "SYNTHNOTEON SYPHONCUE TAKE TAKEID TALLYEVENT TC TCMARK TIMECODE TONECUE\n"
         "TIMECODEEXT FOLLOW UNFOLLOW SYNC TIME\n"
         "TIMECODELTC TIMECODEMARK TIMEOVERLAY TIMER TIMERCUE TOGGLE\n"
         "TRANSITION TRANSITIONSTYLE TRANSITIONTONEXT TRIM TRIMIN TRIMOUT\n"
         "TUTORIAL TRACKER SEQUENCE MUSIC GEOLFO UNDO REDO TRIGGER MIDINOTE MIDIMAP MIDIIN OSCTRIGGER MEMOCUE MEMO DEVAMP CAPTIONS MEDIAMTX SCOREFEED AUDIOTRACK MIC FIXTURE VIDEODIP\n"
         "TEMPO UPDATE VIDEO VIEW VJ VMIX VOICE VOLUME WARP WATCH WEBMONITOR WHEEL WIDTH WIGGLE WINDOWSOURCE XFADE UPSCALE FACE\n"
+        "SHOWLOCK INCIDENT\n"
         "cue indices are 1-based; every command answers OK or ERR.\n"
       );
       return true;
@@ -3813,6 +3836,8 @@ html,body{width:100%;height:100%;overflow:hidden}
         "spine:     PREWAIT <s> POSTWAIT <s> CONTINUE OFF|AUTO|FOLLOW - AUTO counts from the cue STARTING, FOLLOW from it ENDING\n"
         "           PENDING - what each deck is about to take, and in how long\n"
         "check:     CHECK [<n>] - everything wrong with the show, before doors rather than at take; <n> jumps to one\n"
+        "           CHECK DISPLAYS - inspect display name identity/fallback without moving outputs\n"
+        "           CHECK PERFORMANCE; SCREENS STAGE PERFORMANCE - opt-in partial diagnostics, headroom unknown\n"
         "target:    TARGET NEW|CUE <deck> <cue>|VERB start/stop/pause/resume/load/arm/disarm|CLEAR|FIRE - a cue that acts on another cue\n"
         "arm:       ARM|DISARM [<n>|ALL] - a disarmed cue stays in the list and does nothing; GO steps over it\n"
         "audition:  AUDITION [OFF|END|STATUS] (PFL) - play the selected cue to the preview only; outputs keep what they have\n"
@@ -3838,6 +3863,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "           BUGSWAT [START|SHOWME [PAW]|SKIP|PLAY|EXIT|STATUS] the Motion lesson's game\n"
         "           LESSONS [OPEN|CLOSE|START id|TRACK PIXEL|VIDEO|LIST] part two of learning; TUTORIAL drives the running one\n"
         "dmx out:   DMXCUE NEW|SET <1=255,10-14=64>|FADE <s>|UNIVERSE <n>|HOST <ipv4>|PORT <n>|FIRE|BLACKOUT - Art-Net levels on GO\n"
+        "pixel in:  ARTNET PIXELS SET <ip> <w> <h> <universe> <channel> RGB|GRB|RGBW LINEAR|SERPENTINE SYNC|UNSYNC; STATUS or OFF; local commissioning, triggers off\n"
         "matrix:    MATRIX [SET <src 1-2> <dest 1-128> <0-100>|SEED|CLEAR] - per-cue audio crosspoints; empty means the plain stereo pair\n"
         "           MATRIX SET <src 1-2> <output> [L|R] <0-100> - by name, on a playlist in the PATCH\n"
         "object:    OBJECT [PLAYLIST <n>] [ON|OFF|AT <x> <y> [<seconds>]|X|Y <v>|AED <az> <el> <dist>|SPREAD <0-100>|STOP] - the cue's place in the room the named outputs make, -100..100; OSC /adm/obj/<n>/xyz (ADM-OSC)\n"
@@ -3929,7 +3955,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "scoreboard: SCOREFEED [STATUS | FILE <path> | URL <address> | OFF | SET <field> <value> | CLEAR | FIELDS | TEXT] - live scores for {{Home Score}} in lower thirds\n"
         "face: FACE [STATUS | EYES <style> | MOUTH <style> | SIZE 60-150 | COLOUR THEME|<name> | STARS|MOODS|POKES ON|OFF | MOVEMENT <speed> | TALK TIPS|YOURS|BOTH|QUIET | LINE ADD <text> | LINE CLEAR | LINES | RESET] - the little companion, your way\n"
         "captions: CAPTIONS [STATUS|ON|OFF|GENERATE [model]] - make captions on this computer (first time: a one-off model download)\n"
-        "devamp: DEVAMP [<deck>] - the looping cue plays out this pass, then ends as if it had not looped\n"
+        "devamp: DEVAMP [<deck>] - the looping cue exits at the earliest safe pass; buffered content can defer its exit\n"
         "audio track: AUDIOTRACK [NEXT|<n>] - which of the selected cue's sound tracks plays (a second language, a commentary)\n"
         "memo: MEMOCUE <text> - a note in the running order; GO shows it and changes nothing\n"
         "triggers: TRIGGER [KEY F1-F10|F12|NUM0-9 | MIDI <note> | OSC /addr | AT HH:MM[:SS]] [OFF] - what fires the selected cue\n"
@@ -4023,6 +4049,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "       LUMIA FLOW|WATER|RIPPLE|JET|PRISM|SPLIT|FOCUS|SHIMMER|ANGLE|SPIN|LENS|GLOW|BRIGHT|TRAIL <0-100>\n"
         "       LUMIA MIRRORS <0-12> | LUMIA LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value]\n"
         "shader: SHADER [STATUS] | LOAD <path to a .fs file> | SET <input> <value...> | LFO <input> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value]\n"
+        "matte: MATTE STATUS | BUILTIN | LOAD <local PNG/JPEG/ISF file> | FEATHER 0..0.5 | LAYOUT FIT/FILL/STRETCH | INVERT ON/OFF\n"
         "        (a colour is #rrggbb or r g b [a] from 0 to 1; a choice is its label; a point is x y)\n"
         "decklink: DECKLINK ON|OFF|TOGGLE | DEVICE <n> | MODE <mode> | 10BIT on|off\n"
         "          DECKLINK KEYFILL ON|OFF|TOGGLE [key device] | KEYDEVICE <n>\n"
@@ -4064,6 +4091,8 @@ html,body{width:100%;height:100%;overflow:hidden}
         "        RECFORMAT <WxH|program> [fps|program]  (recording standard + rate)\n"
         "        RECCODEC <h264|hevc|prores_lt|prores_422|prores_hq|prores_4444|dnxhr_lb|dnxhr_sq|dnxhr_hq|dnxhr_hqx>\n"
         "        RECTC <hh:mm:ss:ff|timeofday> [df|ndf|auto]   RECSEGMENT <minutes> [megabytes]\n"
+        "network operator lock: SHOWLOCK [STATUS|ON|OFF] (only local machine changes it)\n"
+        "incident:  INCIDENT ON|OFF|STATUS|MARK|CLEAR|READ [after-seq] [1-64] (direct loopback TCP only, RAM only)\n"
         "cue indices are 1-based; every command answers 'OK <VERB>' or 'ERR unknown command: <VERB>'\n");
       return true;
     }
@@ -4278,11 +4307,31 @@ html,body{width:100%;height:100%;overflow:hidden}
     artNetHooked_ = true;
     artNetBridge_.setEventSink(
       [this](const std::string& line) { enqueueRemoteCommand(line); });
+    artNetBridge_.setPixelSink([](std::shared_ptr<const deckboy::dmx::PixelFrame> frame) {
+      deckboy::dmx::programPixelSource().publish(std::move(frame));
+    });
   }
 
-  void startArtNetBridgeListener() {
+  bool startArtNetBridgeListener() {
     ensureArtNetHooked();
-    artNetBridge_.start(resolvedArtNetBridgePort(), !project_.allowRemoteNetwork);
+    deckboy::dmx::RouteConfig route;
+    route.triggers = project_.dmxArtNetEnabled && !artNetPixels_;
+    route.pixels = artNetPixels_;
+    return artNetBridge_.start(resolvedArtNetBridgePort(), !project_.allowRemoteNetwork, route);
+  }
+  std::string artNetPixelStatus() const {
+    return deckboy::dmx::pixelSourceStatus(artNetPixels_, artNetBridge_.running(),
+      artNetBridge_.latestPixels(), deckboy::dmx::pixelNowMs());
+  }
+  void disableArtNetPixelRoute() {
+    if (!artNetPixels_) return;
+    artNetPixels_.reset();
+    stopArtNetBridgeListener();
+    // Never silently fall back to any-universe triggers after a pixel feed.
+    if (project_.dmxArtNetEnabled) {
+      project_.dmxArtNetEnabled = false;
+      markProjectDirty();
+    }
   }
 
   void stopArtNetBridgeListener() { artNetBridge_.stop(); }
@@ -5720,11 +5769,9 @@ html,body{width:100%;height:100%;overflow:hidden}
     // and 0xF1 was simply being dropped one layer below, which is why the
     // catalog used to report mtc as a stub off Linux and blame ALSA for it.
     //
-    // MMC and MSC are not ALSA-only either, and have not been since this path
-    // gained onSysEx: they arrive here and go through showcontrol::parse. What
-    // IS still true is that the ALSA loop parses them a second time, inline and
-    // by hand, so the two platforms can disagree about the same desk -- see the
-    // SysEx case in midiLoop().
+    // MMC and MSC use the same parser on every platform. ALSA preserves the
+    // raw frame through the command queue; RtMidi dispatches here from
+    // pumpMidiInput on the main thread.
     stopMidiInput();
     auto devices = deckboy::platform::midi::MidiInput::listDevices();
     if (devices.empty()) {
@@ -6053,30 +6100,14 @@ html,body{width:100%;height:100%;overflow:hidden}
           cmd = mtcCommandFromQuarterFrame(ev->data.control.value);
           break;
         case SND_SEQ_EVENT_SYSEX: {
-          // Check for MMC (F0 7F <dev> 06 <cmd> F7)
-          auto* data = static_cast<unsigned char*>(ev->data.ext.ptr);
-          size_t len = ev->data.ext.len;
-          if (len >= 6 && data[0] == 0xF0 && data[1] == 0x7F && data[3] == 0x06) {
-            switch (data[4]) {
-              case 0x01: cmd = "STOP"; break;   // MMC Stop
-              case 0x02: cmd = "PLAY"; break;   // MMC Play
-              case 0x03: cmd = "PLAY"; break;   // MMC Deferred Play
-              case 0x05: cmd = "STOP"; break;   // MMC Record Exit (treat as stop)
-              case 0x44: {                        // MMC Goto
-                if (len >= 12 && data[5] == 0x06) {
-                  // Timecode target: data[7]=hr, data[8]=min, data[9]=sec, data[10]=fr
-                  double secs = data[7] * 3600.0 + data[8] * 60.0 + data[9] + data[10] / 30.0;
-                  cmd = "SEEKPOS " + std::to_string(secs);
-                }
-                break;
-              }
-              default: break;
-            }
-          }
-          // Check for MSC (F0 7F <dev> 02 <cmdFmt> 01 <cueNum> F7)
-          if (len >= 7 && data[0] == 0xF0 && data[1] == 0x7F && data[3] == 0x02 && data[5] == 0x01) {
-            int cueNum = data[6]; // cue number
-            cmd = "GOTO " + std::to_string(cueNum);
+          // Do not interpret device, format, and cue numbers a second way.
+          // The raw frame is copied before ALSA releases the event, then
+          // the normal command queue runs the same main-thread parser that
+          // RtMidi uses. In particular a lighting GO or another device's
+          // STOP must not change the video.
+          const auto* data = static_cast<const std::uint8_t*>(ev->data.ext.ptr);
+          if (auto queued = deckboy::showcontrol::queuedSysExCommand(data, ev->data.ext.len)) {
+            cmd = std::move(*queued);
           }
           break;
         }
@@ -6138,7 +6169,7 @@ html,body{width:100%;height:100%;overflow:hidden}
           while (!line.empty() && (line.back() == '\r' || line.back() == '\n')) line.pop_back();
           if (line.empty()) continue;
 
-          std::string resp = hyperDeckHandleCommand(line);
+          std::string resp = hyperDeckHandleCommand(line, !peerIsLoopback(clientAddr));
           if (!resp.empty()) {
             send(clientFd, resp.c_str(), static_cast<int>(resp.size()), kSocketSendFlags);
           }
@@ -6148,23 +6179,25 @@ html,body{width:100%;height:100%;overflow:hidden}
     }
   }
 
-  std::string hyperDeckHandleCommand(const std::string& line) {
+  std::string hyperDeckHandleCommand(const std::string& line, bool operatorPeer) {
     // Parse "verb: key: val" style
     std::string cmd = line;
     // Lowercase for matching
     std::string cmdL;
     for (char ch : cmd) cmdL += static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
 
-    auto enqueueAndWait = [this](const std::string& rc) {
-      enqueueRemoteCommand(rc);
+    auto enqueueAndWait = [this, operatorPeer](const std::string& rc) {
+      if (deckboy::operator_lock::denied(networkOperatorLock_.load(), operatorPeer, rc))
+        return false;
+      return enqueueRemoteCommand(rc, kInvalidSocket, 0, {}, false, operatorPeer);
     };
 
     if (cmdL == "play") {
-      enqueueAndWait("PLAY");
+      if (!enqueueAndWait("PLAY")) return "100 syntax error\r\n\r\n";
       return "200 ok\r\n\r\n";
     }
     if (cmdL == "stop") {
-      enqueueAndWait("STOP");
+      if (!enqueueAndWait("STOP")) return "100 syntax error\r\n\r\n";
       return "200 ok\r\n\r\n";
     }
     if (cmdL.rfind("goto:", 0) == 0) {
@@ -6173,14 +6206,14 @@ html,body{width:100%;height:100%;overflow:hidden}
       if (ci != std::string::npos) {
         std::string numStr = cmd.substr(ci + 8);
         while (!numStr.empty() && (numStr[0] == ' ' || numStr[0] == '\t')) numStr.erase(0, 1);
-        enqueueAndWait("GOTO " + numStr);
+        if (!enqueueAndWait("GOTO " + numStr)) return "100 syntax error\r\n\r\n";
         return "200 ok\r\n\r\n";
       }
       size_t ti = cmdL.find("timeline:");
       if (ti != std::string::npos) {
         std::string tcStr = cmd.substr(ti + 9);
         while (!tcStr.empty() && (tcStr[0] == ' ' || tcStr[0] == '\t')) tcStr.erase(0, 1);
-        enqueueAndWait("TC SET " + tcStr);
+        if (!enqueueAndWait("TC SET " + tcStr)) return "100 syntax error\r\n\r\n";
         return "200 ok\r\n\r\n";
       }
       return "200 ok\r\n\r\n";
@@ -6190,8 +6223,8 @@ html,body{width:100%;height:100%;overflow:hidden}
       if (ci != std::string::npos) {
         std::string numStr = cmd.substr(ci + 8);
         while (!numStr.empty() && (numStr[0] == ' ' || numStr[0] == '\t')) numStr.erase(0, 1);
-        enqueueAndWait("GOTO " + numStr);
-        enqueueAndWait("PLAY");
+        if (!enqueueAndWait("GOTO " + numStr)) return "100 syntax error\r\n\r\n";
+        if (!enqueueAndWait("PLAY")) return "100 syntax error\r\n\r\n";
         return "200 ok\r\n\r\n";
       }
       return "200 ok\r\n\r\n";
@@ -7690,9 +7723,80 @@ bool looksLikeHttpRequestLine(const std::string& line) {
 
   // Tell every follower this desk has stopped leading on purpose, so a backup
   // does not take a deliberate stop (LEAD OFF, the desk closing) for a
-  // failure. Mini and Pocket ignore the line.
-  void endSyncLead(const std::string& why) {
-    for (const auto& f : syncFollowers_) sendCompanionLine(f.socket, "SYNC END " + why, f.generation);
+  // failure. Pocket and Desk disarm a backup on the complete line.
+  void endSyncLead(const std::string& why, bool closing = false) {
+    if (!closing) {
+      for (const auto& f : syncFollowers_)
+        sendCompanionLine(f.socket, "SYNC END " + why, f.generation);
+      return;
+    }
+    if (syncFollowers_.empty() || !companionThread_.joinable()) return;
+
+    // Only the network thread writes sockets, including on shutdown.
+    // Queue the final ordered line and retain only the corresponding live
+    // socket generations. All reply maps are protected by the same mutex
+    // used by their existing sender; no wait or sleep owns that mutex.
+    struct Target { SocketHandle socket; std::uint64_t generation; };
+    std::vector<Target> waiting;
+    std::size_t failed = 0;
+    const std::string payload = "SYNC END " + why + "\n";
+    {
+      std::lock_guard<std::mutex> lk(companionClientsMutex_);
+      for (const auto& f : syncFollowers_) {
+        const auto current = companionClientGenerations_.find(f.socket);
+        if (current == companionClientGenerations_.end() ||
+            current->second != f.generation ||
+            std::find(companionClients_.begin(), companionClients_.end(), f.socket) == companionClients_.end())
+          continue; // no longer a connected follower
+        if (companionDrainingClients_.count(f.socket)) {
+          ++failed;
+          continue;
+        }
+        const auto oldSize = companionClientReplies_[f.socket].size();
+        queueCompanionReplyLocked(f.socket, payload);
+        if (companionDrainingClients_.count(f.socket) ||
+            companionClientReplies_[f.socket].size() != oldSize + payload.size()) {
+          ++failed;  // e.g. the existing bounded reply queue rejected END
+          continue;
+        }
+        waiting.push_back({f.socket, f.generation});
+      }
+    }
+
+    // A select snapshot can be up to 100 ms old. Give the existing sender
+    // a short bounded opportunity to accept the complete ordered reply into
+    // TCP before the normal shutdown stops/joins the network thread.
+    // A stalled or lost receiver cannot hold shutdown forever.
+    constexpr Uint64 kCloseDrainMs = 300;
+    const Uint64 deadline = SDL_GetTicks() + kCloseDrainMs;
+    while (!waiting.empty()) {
+      {
+        std::lock_guard<std::mutex> lk(companionClientsMutex_);
+        for (auto it = waiting.begin(); it != waiting.end();) {
+          const auto current = companionClientGenerations_.find(it->socket);
+          const auto reply = companionClientReplies_.find(it->socket);
+          if (current == companionClientGenerations_.end() ||
+              current->second != it->generation ||
+              reply == companionClientReplies_.end() ||
+              companionDrainingClients_.count(it->socket)) {
+            ++failed; // a dropped queue or recycled descriptor is not delivery
+            it = waiting.erase(it);
+          } else if (reply->second.empty()) {
+            it = waiting.erase(it); // successful local send; not a peer ACK
+          } else {
+            ++it;
+          }
+        }
+      }
+      if (waiting.empty()) break;
+      if (SDL_GetTicks() >= deadline) {
+        failed += waiting.size();
+        break;
+      }
+      SDL_Delay(5);
+    }
+    if (failed)
+      std::cerr << "sync: graceful close could not flush END to " << failed << " follower(s)\n";
   }
 
   // ── SYNC: this desk as a FOLLOWER of another desk ──
@@ -7887,6 +7991,7 @@ bool looksLikeHttpRequestLine(const std::string& line) {
       deskFollowNextProbe_ = now + (deskFollowClock_.size() < 8 ? 150 : 2000);
     }
     char buf[8192];
+    const char* closedWhy = nullptr;
     for (;;) {
       const int n = static_cast<int>(recv(deskFollowSock_, buf, sizeof(buf), 0));
       if (n > 0) {
@@ -7894,18 +7999,22 @@ bool looksLikeHttpRequestLine(const std::string& line) {
         if (deskFollowIn_.size() > 262144) { loseLeader("The leading desk sent too much"); return; }
         continue;
       }
-      if (n == 0) { loseLeader("The leading desk closed the connection"); return; }
-      if (!deskFollowWouldBlock()) { loseLeader("Lost the connection to the leading desk"); return; }
+      if (n == 0) {
+        closedWhy = "The leading desk closed the connection";
+        break;
+      }
+      if (!deskFollowWouldBlock()) {
+        closedWhy = "Lost the connection to the leading desk";
+        break;
+      }
       break;
     }
-    std::size_t eol;
-    while ((eol = deskFollowIn_.find('\n')) != std::string::npos) {
-      std::string line = deskFollowIn_.substr(0, eol);
-      deskFollowIn_.erase(0, eol + 1);
-      if (!line.empty() && line.back() == '\r') line.pop_back();
-      takeDeskFollowLine(line);
-      if (deskFollowSock_ == kInvalidSocket) return;
-    }
+    if (!deckboy::core::follow::finishRead(deskFollowIn_, closedWhy,
+        [this](const std::string& line) {
+          takeDeskFollowLine(line);
+          return deskFollowSock_ != kInvalidSocket;
+        },
+        [this](const char* why) { loseLeader(why); })) return;
     // THE HEARTBEAT: the leader writes four times a second. Read the clock
     // again: a line just taken set the heard time after `now`.
     const Uint64 after = SDL_GetTicks();
@@ -8141,6 +8250,7 @@ bool looksLikeHttpRequestLine(const std::string& line) {
   void backupTakeOver(const std::string& why, bool drill) {
     if (backupLive_ || !followingAsBackup()) return;
     backupLive_ = true;
+    noteIncident(deckboy::incident::Kind::BackupTakeover, drill ? 1 : 0);
     backupDrill_ = drill;
     backupLiveWhy_ = why;
     backupLiveAt_ = SDL_GetTicks();
@@ -8158,6 +8268,7 @@ bool looksLikeHttpRequestLine(const std::string& line) {
   void backupRearm() {
     if (!backupLive_) return;
     atemSwitcher_.cancelProgramCut();   // a takeover cut still waiting must not land on the primary
+    noteIncident(deckboy::incident::Kind::BackupRearm);
     backupLive_ = false;
     backupDrill_ = false;
     backupLiveWhy_.clear();
@@ -8277,8 +8388,16 @@ bool looksLikeHttpRequestLine(const std::string& line) {
       "CLICK", "MOUSE", "WHEEL", "SCROLL", "RECORD", "REC", "AVSYNC", "TALLY", "AUTH", "FOLLOW",
       "TIME", "SYNC", "TESTAUDIOSTALL", "INPUTMONITOR", "LESSON", "TOUR", "SAVE", "OPEN", "NEW",
       "PROPLAYER", "AUDITION", "PRELOAD", "SHUFFLE", "MONITOR", "UIASSETS", "DEVICES", "COMPANIONPASS",
-      "TRUST", "FIND", "SFX", "LOCATE", "IDENTIFY"};
+      "TRUST", "FIND", "SFX", "LOCATE", "IDENTIFY", "INCIDENT", "SHOWLOCK"};
     if (kNotEdits.count(verb)) return {};
+    // Raw show-control input only changes transport/selection, never a show
+    // parameter. Unlike generic MIDIIN mappings it needs no undo snapshot.
+    if (verb == "MIDIIN" && second == "SYSEX" && words.size() == 3) return {};
+    if (verb == "ARTNET" && second == "PIXELS") return {}; // session commissioning
+    if (words.size() == 2 && ((verb == "CHECK" && second == "DISPLAYS") ||
+        ((verb == "CHECK" || verb == "BROKEN") && second == "PERFORMANCE"))) return {};
+    if (verb == "SCREENS" && second == "STAGE" && words.size() == 3 &&
+        toUpper(words[2]) == "PERFORMANCE") return {};
     if (verb == "OUTPUT" && (second == "ON" || second == "OFF" || second == "SELECT" || second == "TOGGLE" ||
                              second.empty())) {
       return {};
@@ -8327,6 +8446,10 @@ bool looksLikeHttpRequestLine(const std::string& line) {
       // The phone counts as another machine too. Every level of a nested
       // command is checked against this in handleRemoteCommand.
       remoteCallerIsNetwork_ = command.fromNetworkPeer || command.webReply != nullptr;
+      remoteOperatorPeer_ = command.fromOperatorPeer || remoteCallerIsNetwork_;
+      if (remoteCommandError_.empty() &&
+          deckboy::operator_lock::denied(networkOperatorLock_.load(), remoteOperatorPeer_, command.text))
+        remoteCommandError_ = "network operator lock is on";
       remoteReplyTo_ = command.replyTo;          // FOLLOW keeps the caller's socket
       remoteReplyGeneration_ = command.replyGeneration;
       const bool refusedBeforeRunning = !remoteCommandError_.empty();
@@ -8335,7 +8458,7 @@ bool looksLikeHttpRequestLine(const std::string& line) {
       // Most remote setters made no undo step (OUT, SCALE, CROP, FX ADD,
       // AUDIOGAIN, CUEAUDIO, SPEED...), so UNDO from Companion undid whatever
       // came before -- in the live-edit sweep, the import itself (audit F11).
-      const std::string undoVerb = remoteVerbEditsShow(command.text);
+      const std::string undoVerb = remoteCommandError_.empty() ? remoteVerbEditsShow(command.text) : std::string();
       if (!undoVerb.empty() && remoteUndoBaseSerial_ != projectEditSerial_) {
         remoteUndoBase_ = project_;
         remoteUndoBaseFile_ = currentProjectFile_;
@@ -8343,7 +8466,17 @@ bool looksLikeHttpRequestLine(const std::string& line) {
       }
       const std::uint64_t serialBefore = projectEditSerial_;
       const std::size_t undoDepthBefore = undoStack_.size();
-      if (remoteCommandError_.empty()) handleRemoteCommand(command.text);
+      if (remoteCommandError_.empty()) {
+        // True only for this direct, loopback TCP request; never carry this
+        // capability into future sequence ticks or hardware-triggered commands.
+        incidentDirectLocal_ = deckboy::incident::directLocal(
+          command.replyTo != kInvalidSocket, remoteOperatorPeer_, command.webReply != nullptr,
+          remoteDispatchDepth_ + 1);
+        handleRemoteCommand(command.text);
+        incidentDirectLocal_ = false;
+      }
+      if (!remoteCommandError_.empty() || !remoteCommandRecognized_)
+        noteIncident(deckboy::incident::Kind::ControlRejected, remoteOperatorPeer_ ? 1 : 0);
       if (!undoVerb.empty() && remoteCommandError_.empty() && projectEditSerial_ != serialBefore &&
           undoStack_.size() == undoDepthBefore && remoteUndoBaseSerial_ == serialBefore) {
         // A fader on a controller sends a run of the same command: one step
@@ -8382,6 +8515,7 @@ bool looksLikeHttpRequestLine(const std::string& line) {
         }
       }
       remoteCallerIsNetwork_ = false;
+      remoteOperatorPeer_ = false;
       if (!command.monitorKind.empty()) recordInputMonitorOutcome(command, refusedBeforeRunning);
       // A phone reads the state straight after its command answers; refresh
       // it now rather than at the next once-a-second sync, so a press is seen

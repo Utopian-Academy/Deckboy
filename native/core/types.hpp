@@ -30,6 +30,8 @@
 #include "fixtures.hpp"
 #include "audio_effects.hpp"
 #include "vj_clock.hpp"
+#include "optical_lab.hpp"
+#include "matte_wipe.hpp"
 #include "sampler.hpp"
 #include "music_tracker.hpp"
 #include "masks.hpp"
@@ -945,6 +947,8 @@ inline constexpr int kSutekhTweakStride = 80;   // engine/sutekh_tunneller.hpp k
 // rest are 0-1 so an oscillator can swing them (Cue::paramLfo).
 inline constexpr int kNeonDriftViewCount = 2;
 inline const char* neonDriftViewName(int view) { return view == 1 ? "360" : "flat"; }
+inline constexpr int kNeonDriftRasterCount = 2;
+inline const char* neonDriftRasterName(int raster) { return raster == 1 ? "Native raster" : "Detail raster"; }
 constexpr int kNeonDriftMixKinds = 17;   // neondrift::kMixKinds
 constexpr int kNeonDriftPalettes = 7;
 constexpr int kNeonDriftObjectSets = 5;
@@ -983,7 +987,8 @@ struct NeonDriftSettings {
   double fov = 0.5;       // flat view: 60 to 130 degrees across
   double colour = 0.0;    // turns every colour round the wheel
   double bright = 0.5;
-  int detail = 1;         // 0 coarse, 1 normal, 2 fine (the march's steps; the CPU's raster)
+  int detail = 1;         // 0 coarse, 1 normal, 2 fine (the march's steps and Detail raster)
+  bool nativeRaster = false; // new cues use Detail; old serialized cues retain their legacy GPU raster
   // SWAPPABLE (James, 2026-12-21, all five): the colour set (0 club, 1 ice,
   // 2 sunset, 3 acid, 4 mono, 5 candy, 6 your own `colours`), which kinds fly
   // past (0 everything, 1 shapes, 2 lights, 3 toys, 4 only your own) and how
@@ -1520,6 +1525,7 @@ enum class TransitionStyle {
   Shatter,     // the old picture as a dropped pane: shards fly off in waves
   Clouds,      // weather rises through the frame and eats the old picture
   Ghastly,     // the colour drains, the picture smears upward, wisps eat it
+  Matte,       // output-space luminance matte, animated or selected image/shader
   Count
 };
 
@@ -1591,6 +1597,8 @@ constexpr int kIsfLfoPackBase = 1 << 27;
 constexpr int kIllusionLfoPackBase = 1 << 28;
 // Cue::paramLfo: kParamLfoPackBase + the NumericParam id.
 constexpr int kParamLfoPackBase = 1 << 29;
+// Distinct from all old packed effect/source LFO IDs; 2 IDs per Flow Mosh.
+constexpr int kFlowMoshLfoPackBase = 1 << 30;
 constexpr int kToneLfoFreq = 0;
 constexpr int kToneLfoLevel = 1;
 constexpr int kToneLfoCount = 2;
@@ -1926,6 +1934,9 @@ inline constexpr int kDatamoshLookCount   = 3;
 //
 // Fields are grouped by alignment to minimize struct padding.
 // ---------------------------------------------------------------------------
+namespace deckboy::isf::project_assets { struct Resolution; }
+namespace deckboy::matte_wipe { struct Asset; }
+
 struct Cue {
   // -- 8-byte aligned: strings -----------------------------------------------
   std::string id;                          // internal UUID (generated on import)
@@ -1988,6 +1999,8 @@ struct Cue {
   // an index repoints at the neighbour the moment anything above it moves.
   std::string targetCueId;
   std::string cueTransitionStyle;          // per-cue override: "cut"/"crossfade"/"dipblack" (empty=inherit)
+  deckboy::matte_wipe::Settings matteWipe; // optional matte settings for the incoming TAKE
+  std::shared_ptr<const deckboy::matte_wipe::Asset> matteAsset; // runtime-only prepared local asset
   std::string lowerThirdText;              // primary text line for LowerThird cue kind
   std::string lowerThirdSubtext;           // secondary text line for LowerThird cue kind
   std::string pipTargetCue;               // cue ID whose output is the PiP background
@@ -2369,6 +2382,7 @@ struct Cue {
   // A Moire source's controls. Only meaningful on a "moire-field" pattern cue.
   MoireSettings moire;
   LumiaSettings lumia;
+  deckboy::optical::Settings opticalLab;
   // An Illusion source's controls. Only meaningful on an "illusion" pattern cue.
   IllusionSettings illusion;
   // A Surf source's controls and what it throws in by itself (core/surf.hpp).
@@ -2448,6 +2462,12 @@ struct Cue {
   // file-backed cue's media can't be found on disk. Drives the MISSING row
   // badge and the toolbar RELINK button.
   bool mediaMissing = false;
+  // Runtime-only: explicit project-relative ISF URI binding, resolved on show open.
+  // Persist only Cue::path so moving the whole show resolves against its new folder.
+  std::shared_ptr<const deckboy::isf::project_assets::Resolution> isfProjectBinding;
+  // The exact project-relative matte request and canonical folder it belongs
+  // to. Runtime-only, just like the shader cue's binding.
+  std::shared_ptr<const deckboy::isf::project_assets::Resolution> matteProjectBinding;
 };
 
 // Is any of this cue's geometry on an oscillator? Asked per frame by the
@@ -4643,7 +4663,12 @@ enum class QuickAction {
   // app_input.ipp), and every named output into the layout's ring.
   AudioObjectToggle, AudioObjectSpreadDec, AudioObjectSpreadInc, AudioObjectPad, AudioObjectLayout,
   // SCALING (appended): a cue's smooth / hard pixels switch (Cue::hardPixels).
-  ToggleHardPixels
+  ToggleHardPixels,
+  // Append only: old remote QUICK IDs remain stable.
+  FlowMoshMode, FlowMoshStrengthDec, FlowMoshStrengthInc, FlowMoshStrengthEdit,
+  FlowMoshShapeDec, FlowMoshShapeInc, FlowMoshShapeEdit,
+  // Luminance matte controls (appended: preserve prior action IDs).
+  MatteLoad, MatteBuiltin, MatteInvert, MatteLayout, MatteFeatherDec, MatteFeatherInc
 };
 
 // ---------------------------------------------------------------------------

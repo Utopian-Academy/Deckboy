@@ -25,7 +25,7 @@
   }
 
   static std::shared_ptr<const deckboy::isf::Shader> shaderOfCue(const Cue& cue) {
-    return deckboy::isf::loadShader(deckboy::isf::pathFromCuePath(cue.path));
+    return deckboy::isf::project_assets::loadBoundShader(cue.path, cue.isfProjectBinding);
   }
 
   // Shaders shipped with Deckboy, and the folder the operator's own live in.
@@ -68,7 +68,7 @@
     markProjectDirty();
     const auto shader = shaderOfCue(cue);
     if (shader && !shader->problem.empty()) {
-      triggerToast("shader: " + shader->problem, ToastKind::Warning, kToastReadableMs);
+      assetProblemToast("shader: {1}", "shader: ", shader->problem);
     }
   }
 
@@ -83,6 +83,7 @@
       // the operator typed stays.
       const std::string oldStem = dbfs::u8path(deckboy::isf::pathFromCuePath(cue->path)).stem().string();
       cue->path = deckboy::isf::cuePathFor(file);
+      cue->isfProjectBinding.reset();
       if (cue->name.empty() || cue->name == "Shader" || cue->name == oldStem) {
         cue->name = dbfs::path(file).stem().string();
       }
@@ -112,13 +113,18 @@
   void editShaderFile() {
     const Cue* cue = selectedCueMutable();
     if (!cue || !isShaderCue(*cue)) return;
-    const std::string file = deckboy::isf::pathFromCuePath(cue->path);
+    const std::string file = deckboy::isf::project_assets::boundPath(cue->path, cue->isfProjectBinding);
+    if (file.empty()) {
+      triggerToast("shader: reopen the show after restoring its shader file", ToastKind::Warning, kToastReadableMs);
+      return;
+    }
     deckboy::isf::forgetShader(file);   // only this shader is reloaded
     if (!deckboy::platform::openExternalUrl(file)) deckboy::platform::revealFileInFileManager(file);
   }
 
   // Word wrap to a pixel width, for a message under a row.
-  std::vector<std::string> wrapForWidth(TTF_Font* font, const std::string& text, int width) {
+  std::vector<std::string> wrapForWidth(TTF_Font* font, const std::string& text, int width,
+                                        bool alreadyLocalized = false) {
     std::vector<std::string> lines;
     std::string line;
     std::size_t pos = 0;
@@ -127,7 +133,8 @@
       const std::string word = text.substr(pos, space == std::string::npos ? std::string::npos : space - pos);
       const std::string trial = line.empty() ? word : line + " " + word;
       int tw = 0;
-      textSizeShown(font, trial.c_str(), 0, &tw, nullptr);
+      if (alreadyLocalized) deckboy::render::shaping::textSize(font,trial.c_str(),trial.size(),&tw,nullptr);
+      else textSizeShown(font, trial.c_str(), 0, &tw, nullptr);
       if (tw > width && !line.empty()) {
         lines.push_back(line);
         line = word;
@@ -280,7 +287,9 @@
       return;
     }
     if (!shader || !shader->ok()) {
-      failRemoteCommand("this shader cannot run: " + (shader ? shader->problem : std::string("not loaded")));
+      const auto raw=shader ? shader->problem : std::string("not loaded");
+      remoteCommandError_="this shader cannot run: "+raw;
+      assetProblemToast("this shader cannot run: {1}", "this shader cannot run: ", raw);
       return;
     }
     if ((sub != "SET" && sub != "LFO") || parts.size() < 3) {

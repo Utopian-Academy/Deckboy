@@ -6785,3 +6785,186 @@ NDI could not make the sender	NDI nepavyko sukurti siųstuvo
 NDI ON PROGRAM	NDI EFYRE
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Virtualus rastras su nepriklausoma horizontalia ir vertikalia spindulio nuokrypa, sukimu, skenavimu, švytėjimu ir dviem spalvomis. Nustatykite greitį į nulį, kad laukas sustingtų.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Šviečiančios rastro linijos projektuojamos virš procedūriškai sukurto aukščių lauko. Reguliuokite gylį, skenavimo tankį, linijos plotį, judėjimą ir paletę.
+SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> arba APPLY
+unknown	nežinoma
+Seed	Atsitiktinė sėkla
+Thickness	Storis
+Wavelength	Bangos ilgis
+Art-Net Pixels	Art-Net pikseliai
+Invalid Art-Net pixel mapping	Netinkamas Art-Net pikselių susiejimas
+bundle: project-relative shader export is not supported yet	paketas: šeiderių, kurių keliai santykiniai projekto atžvilgiu, eksportas dar nepalaikomas
+motion mosh GPU	judesio mosh GPU
+GPU required	reikia GPU
+Blend vector warp from along-motion to perpendicular	Maišyk vektorių deformaciją nuo judesio krypties iki statmenos krypties
+Chromatic Slip	Chromatinis poslinkis
+Confidence Fracture	Patikimumo lūžis
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON arba OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: tikėtasi ON/OFF arba osciliatoriaus savybės ir jos vertės
+FX MOSHLFO: expected a finite number	FX MOSHLFO: laukiamas baigtinis skaičius
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: tikėtasi efekto numerio ir STRENGTH arba SHAPE
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: tik Flow Mosh turi judesio operatorių
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP stiprumas forma (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: tikėtasi efekto numerio
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: tik Flow Mosh turi judesio operatorių
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: naudokite LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	Operatoriaus formos osciliatorius
+Operator strength oscillator	Operatoriaus stiprumo osciliatorius
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	Pasirenkamas tiesioginio vaizdo vektorių operatorius. Atskaita naudoja pirminį šešėliuoklį. Lūžis naudoja liekaną kaip netiesioginį rodiklį; Poslinkis keičia kiekvieno kanalo vektorių kryptį. Nepalaikančios vaizdo plokštės išlaiko pirminį šešėliuoklį.
+Reference	Atskaita
+Residual sensitivity, not measured optical-flow confidence	Jautrumas liekanai, o ne išmatuotas optinio srauto patikimumas
+Strength of the optional operator; 0 is the original shader	Pasirenkamo operatoriaus stiprumas; 0 išlaiko pirminį šešėliuoklį
+operator	operatorius
+Operator shape	Operatoriaus forma
+Operator strength	Operatoriaus stiprumas
+Separates colour channels across motion.	Atskiria spalvų kanalus skersai judėjimo.
+Darkens the retained image over time.	Laikui bėgant tamsina išlaikytą vaizdą.
+Suppresses low-luminance areas.	Slopina mažo skaisčio sritis.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	Spektrinė prizmė — du stereo fosforo žiedai su subtiliu kalibravimo tinkleliu. Klauso aktyvios Deckboy įvesties, o jei jos nėra — fokusuoto grojančio grojaraščio.
+record audio pipe connection failed	Nepavyko prijungti įrašymo garso kanalo
+record audio pipe connection timed out	Baigėsi įrašymo garso kanalo prijungimo laikas
+record audio pipe startup backlog exceeded	Įrašymo garso kanalo paleidimo eilė viršijo ribą
+LUMINANCE MATTE	SKAISČIO KAUKĖ
+Luminance matte	Skaisčio kaukė
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <vietinis failas>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	Pirmiausia atskleisti šviesius pikselius
+Softness in normalized luminance, 0 is hard	Normalizuoto skaisčio švelnumas, 0 reiškia aštrų kraštą
+Stretch, fit with transparent-black bars, or fill with a centred crop	Ištempti, sutalpinti su skaidriomis juodomis juostomis arba užpildyti apkerpant centre
+cue paste: matte asset unavailable in this show	Įklijuojant cue: kaukės išteklius šiame šou neprieinamas
+matte asset budget exceeded	Viršytas kaukių išteklių biudžetas
+matte asset memory budget exceeded	Viršytas kaukių išteklių atminties biudžetas
+matte feather: 0..0.5	Kaukės krašto švelnumas: 0..0.5
+matte file path cannot be resolved	Nepavyksta nustatyti kaukės failo kelio
+matte invert: ON or OFF	Invertuoti kaukę: ON arba OFF
+matte layout: FIT, FILL or STRETCH	Kaukės išdėstymas: FIT, FILL arba STRETCH
+matte: select an incoming cue first	Kaukė: pirma pasirinkite įeinantį cue
+select an incoming cue first	Pirma pasirinkite įeinantį cue
+unknown MATTE command	Nežinoma MATTE komanda
+bundle: disarm outputs and stop playback before preparing shader assets	Paketas: prieš ruošiant šešėlių programų išteklius, išjunkite išvestis ir sustabdykite atkūrimą
+fit	Sutalpinti
+The Shifting Realms	Kintančios karalystės
+private preview	Privati peržiūra
+isolated projection preview (F9 closes)	Atskira projekcijos peržiūra (F9 uždaro)
+Separate preview unavailable	Atskira peržiūra neprieinama
+Move the game projection window onto a separate display before fullscreen.	Prieš įjungdami viso ekrano režimą, žaidimo projekcijos langą perkelkite į atskirą ekraną.
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	KALIBRAVIMAS: vilkite 4 kampus | F2 tapatybė | C išeiti | F5 išsaugoti kambarį
+Invalid / folded corner pin rejected	Netinkamas arba užlenktas kampų koregavimas atmestas
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	ŽEMĖLAPIS: kairiuoju pelės mygtuku daugiakampis / Enter fiksuoti / dešiniuoju vilkti viršūnę / Backspace pašalinti
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	SIGNALŲ VARŽYBOS: pirmi 3 signalai / A,D,W ir rodyklės / krypties valdiklis arba svirtelė + South
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab žemėlapis | C kalibruoti | F9 išvestis | F10 visas ekranas | P pauzė | R atkurti
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 numatytasis išdėstymas | Esc atšaukti juodraštį | iškilios kliūtys: daugiausia 12 taškų
+Invalid geometry or room file action rejected.	Netinkama geometrija ar kambario failo operacija atmesta.
+Room saved / loaded	Kambarys išsaugotas / įkeltas
+F5 save room | F6 reload room	F5 išsaugoti kambarį | F6 iš naujo įkelti kambarį
+Use --room FILE.pixroom to enable explicit map saving.	Naudokite --room FILE.pixroom, kad būtų galima aiškiai išsaugoti žemėlapį.
+DRAW - R RESET	LYGIOSIOS – R ATKURTI
+TEAL WINS - R RESET	ŽALSVA LAIMI – R ATKURTI
+AMBER WINS - R RESET	GINTARINĖ LAIMI – R ATKURTI
+Close every Deckboy instance (including legacy/default builds), then run:	Uždarykite visus Deckboy egzempliorius (įskaitant ankstesnes/numatytąsias versijas), tada vykdykite:
+Test only:	Tik testas:
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	Pixellandia negali paleisti, kol sesija priklauso Deckboy arba sesijos užraktas neprieinamas
+Invalid room file; no state changed.	Netinkamas kambario failas; būsena nepakeista.
+Unable to load interface language	Nepavyko įkelti sąsajos kalbos
+Unable to load interface font	Nepavyko įkelti sąsajos šrifto
+Unable to initialize Pixellandia	Nepavyko inicijuoti Pixellandia
+Invalid command line.	Netinkama komandinė eilutė.
+cannot locate per-user LocalAppData	Nepavyksta rasti naudotojo LocalAppData
+session gate already owned	Sesijos užraktas jau užimtas
+cannot open session gate	Nepavyksta atidaryti sesijos užrakto
+session gate is not a plain file	Sesijos užraktas nėra paprastas failas
+session gate lock refused	Sesijos užraktas atmestas
+session gate not a regular file owned by this user	Sesijos užraktas nėra įprastas šio naudotojo failas
+load image or shader	Įkelti vaizdą arba šeiderį
+change matte file	Keisti kaukės failą
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	Pasirinkite vietinį PNG/JPEG arba ISF šeiderį; kaukė paruošiama prieš TAKE
+animated built-in	Animuotas įtaisytasis laukas
+Use the built-in animated luminance field	Naudoti įtaisytąjį animuotą skaisčio lauką
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	Cue {1}: skaisčio kaukei reikalinga tiesioginė GPU išvestis; išankstinis generavimas į failą nepalaikomas
+Not yet: {1}	Dar negalima: {1}
+render: {1}	Generavimas: {1}
+matte: {1}	Kaukė: {1}
+bundle: {1}	Paketas: {1}
+on	įjungta
+asset belongs to another project or has a stale URI binding	Išteklius priklauso kitam projektui arba turi pasenusią URI sąsają
+asset changed while reading	Išteklius pasikeitė skaitant
+asset could not be read	Nepavyko perskaityti ištekliaus
+asset destination collision	Ištekliaus paskirties kelio konfliktas
+asset folder unavailable	Išteklių aplankas neprieinamas
+asset is not a regular file	Išteklius nėra įprastas failas
+asset path cannot be made absolute	Nepavyksta nustatyti absoliutaus ištekliaus kelio
+bundle asset stage already used	Paketo išteklių paruošimo etapas jau panaudotas
+bundle destination folder is unavailable	Paketo paskirties aplankas neprieinamas
+bundle destination has too many sibling entries	Paketo paskirties aplanke per daug to paties lygio įrašų
+bundle destination is the live show	Paketo paskirtis yra veikiantis šou
+cannot inspect bundle destination folder	Nepavyksta patikrinti paketo paskirties aplanko
+cannot read staged shader	Nepavyksta perskaityti paruošto šeiderio
+could not create asset folder	Nepavyko sukurti išteklių aplanko
+could not create staged asset	Nepavyko sukurti paruošto ištekliaus
+could not reserve asset group	Nepavyko rezervuoti išteklių grupės
+could not reserve bundle asset directory	Nepavyko rezervuoti paketo išteklių katalogo
+could not stage shader/matte bundle assets	Nepavyko paruošti šeiderių / kaukių paketo išteklių
+live matte asset budget exceeded (including undo and held TAKEs)	Viršytas aktyvių kaukių išteklių biudžetas (įskaitant atšaukimą ir išlaikytus TAKE)
+matte asset count budget exceeded	Viršyta kaukių išteklių skaičiaus riba
+matte file could not be prepared	Nepavyko paruošti kaukės failo
+matte file is missing	Trūksta kaukės failo
+matte filename is not portable	Kaukės failo vardas neperkeliamas
+matte is not prepared for this source; reload before bundling	Kaukė neparuošta šiam šaltiniui; prieš pakuodami įkelkite iš naujo
+matte must be PNG/JPEG or an ISF shader	Kaukė turi būti PNG/JPEG arba ISF šeideris
+matte path cannot be resolved	Nepavyksta nustatyti kaukės kelio
+matte shader cannot use audioFFT yet	Kaukės šeideris dar negali naudoti audioFFT
+matte shader exceeds 32 MiB asset budget	Kaukės šeideris viršija 32 MiB išteklių biudžetą
+no unused bundle asset directory	Nėra nenaudojamo paketo išteklių katalogo
+prepared matte differs from disk; reload before bundling	Paruošta kaukė skiriasi nuo failo diske; prieš pakuodami įkelkite iš naujo
+shader bundle decoded asset budget exceeded	Viršytas dekoduotų šeiderių paketo išteklių biudžetas
+shader or matte asset path cannot be resolved	Nepavyksta nustatyti šeiderio ar kaukės ištekliaus kelio
+shader unavailable	Šeideris neprieinamas
+shader/matte bundle asset count budget exceeded	Viršyta šeiderių / kaukių paketo išteklių skaičiaus riba
+shader/matte bundle byte budget exceeded or file unreadable	Viršytas šeiderių / kaukių paketo baitų biudžetas arba failas neperskaitomas
+staged asset URI is not portable	Paruošto ištekliaus URI neperkeliamas
+staged asset failed destination binding	Nepavyko susieti paruošto ištekliaus su paskirtimi
+staged asset write failed	Nepavyko įrašyti paruošto ištekliaus
+staged shader changed while reading	Paruoštas šeideris pasikeitė skaitant
+staged shader could not compile	Nepavyko sukompiliuoti paruošto šeiderio
+staged shader imports changed	Paruošto šeiderio importai pasikeitė
+staged shader source exceeds limit	Paruošto šeiderio pirminis kodas viršija ribą
+staged shader/import manifest differs	Paruošto šeiderio ir importų manifestas skiriasi
+cannot read shader	Nepavyksta perskaityti šeiderio
+cannot resolve project folder	Nepavyksta nustatyti projekto aplanko
+cannot resolve project-relative shader	Nepavyksta nustatyti projekto atžvilgiu santykinio šeiderio kelio
+cannot resolve shader folder	Nepavyksta nustatyti šeiderių aplanko
+case-insensitive asset destination collision: {1}	Ištekliaus paskirties konfliktas nepaisant raidžių dydžio: {1}
+could not inspect shader assets	Nepavyko patikrinti šeiderio išteklių
+cue has no shader path	Cue neturi šeiderio kelio
+imported image collides with shader filename	Importuotas vaizdas konfliktuoja su šeiderio failo vardu
+imported image escapes shader folder: {1}	Importuotas vaizdas yra už šeiderių aplanko ribų: {1}
+imported image path is not portable: {1}	Importuoto vaizdo kelias neperkeliamas: {1}
+invalid project-relative shader path	Netinkamas projekto atžvilgiu santykinis šeiderio kelias
+project shader is missing or outside project folder	Projekto šeiderio nėra arba jis yra už projekto aplanko ribų
+project shader's asset folder is outside project folder	Projekto šeiderio išteklių aplankas yra už projekto aplanko ribų
+project-relative shader must be resolved by opening its show	Projekto atžvilgiu santykinį šeiderį reikia nustatyti atidarant jo šou
+shader changed while reading	Šeideris pasikeitė skaitant
+shader filename is not portable	Šeiderio failo vardas neperkeliamas
+shader is not a regular file	Šeideris nėra įprastas failas
+shader is unreadable or exceeds the source limit	Šeideris neperskaitomas arba viršija pirminio kodo ribą
+shader: {1}	Šeiderio klaida: {1}
+this shader cannot run: {1}	Šio šeiderio negalima vykdyti: {1}
+Broad patterns at 0, fine and closely spaced at 100	Platūs raštai ties 0, smulkūs ir tankiai išsidėstę ties 100
+Change the initial shape and phase of the field	Keisti pradinę lauko formą ir fazę
+Collapse/expand the optical laboratory's controls	Sutraukti/išskleisti optikos laboratorijos valdiklius
+Colour of the monochromatic light; violet to red	Monochromatinės šviesos spalva; nuo violetinės iki raudonos
+FIELD	LAUKAS
+Film thickness changes its interference colours	Plėvelės storis keičia jos interferencines spalvas
+Optical path difference changes the polarizer colours	Optinių kelių skirtumas keičia poliarizacijos spalvas
+Overall light intensity before display encoding	Bendras šviesos intensyvumas prieš koduojant ekranui
+Play the repeating motion forwards, backwards or back and forth	Atkurti pasikartojantį judesį pirmyn, atgal arba pirmyn ir atgal
+Polarizer	Poliarizatorius
+Rotate the direction of the interference fringes	Pasukti interferencinių juostelių kryptį
+Seconds for one full cycle of motion	Vieno viso judesio ciklo trukmė sekundėmis
+Thin film	Plona plėvelė
+Thin-film colours, two-beam fringes or polarizer colour patterns	Plonų plėvelių spalvos, dviejų spindulių interferencinės juostelės arba poliarizacijos spalvų raštai
+Turn the analyser relative to the first polarizer	Pasukti analizatorių pirmojo poliarizatoriaus atžvilgiu
+Two beams	Du spinduliai
+Raster	Atvaizdavimo raiška
+raster	atvaizdavimo raiška
+Detail raster	Raiška pagal detalumą
+Native raster	Savoji raiška
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Raiška pagal detalumą atitinka nuostatą „Detalumas“; savoji raiška išlaiko ankstesnį GPU rastrą

@@ -11,10 +11,16 @@
 *	HAP / MOV
 *	HAP Alpha / MOV
 *	HAP Q / MOV
+*	INCIDENT OFF
+*	INCIDENT ON
+*	INCIDENT ON|OFF|STATUS|MARK|CLEAR|READ [after] [limit]
+*	INCIDENT READ [after-sequence] [1-64]
+*	MIDIIN SYSEX <hex>
 *	Motion JPEG / AVI
 *	PgDn/Up
 *	QuickTime RLE / MOV
 *	RTMP / RTMPS
+*	SHOWLOCK ON|OFF|STATUS
 *	SUPER DECKBOY!
 *	Space
 *	TESTAUDIOSTALL: expected 1-5000 ms
@@ -2992,7 +2998,7 @@ zu	STATUS | MACHINES | MACHINE|FROM|TO <1-29|year|name> | TRAVEL|LINGER|GLIDE|SP
 # Time Tunneller do; its remote command syntax is typed as written.
 *	Neon Drift
 *	LFO <SPEED|DENSITY|SIZE|SPIN|RIBBONS|WIND|LOOK|BANK|GLOW|LENS|COLOUR|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [value]
-*	STATUS | VIEW FLAT|360 | SPEED|DENSITY|SIZE|SPIN|RIBBONS|WIND|BANK|GLOW|LENS|COLOUR|BRIGHT <0-100> | LOOK <0-360> | DETAIL <0-2|coarse|normal|fine> | LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value] | PALETTE <club|ice|sunset|acid|mono|candy|yours> | PAINT <1-7> <colour> | OBJECTS <everything|shapes|lights|toys|yours> | MIX <kind> <0-100> | PICTUREON <panels|screens|lanterns|ribbons> | PICTURE <file|NONE> | LOGO <file|NONE> | MODEL ADD <file> | MODEL OFF | MODEL CLEAR
+*	STATUS | VIEW FLAT|360 | SPEED|DENSITY|SIZE|SPIN|RIBBONS|WIND|BANK|GLOW|LENS|COLOUR|BRIGHT <0-100> | LOOK <0-360> | DETAIL <0-2|coarse|normal|fine> | RASTER DETAIL|NATIVE | LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value] | PALETTE <club|ice|sunset|acid|mono|candy|yours> | PAINT <1-7> <colour> | OBJECTS <everything|shapes|lights|toys|yours> | MIX <kind> <0-100> | PICTUREON <panels|screens|lanterns|ribbons> | PICTURE <file|NONE> | LOGO <file|NONE> | MODEL ADD <file> | MODEL OFF | MODEL CLEAR
 *	PALETTE <club|ice|sunset|acid|mono|candy|yours>
 *	OBJECTS <everything|shapes|lights|toys|yours>
 *	PICTUREON <panels|screens|lanterns|ribbons>
@@ -3337,3 +3343,11 @@ pl	Preset
 *	NDI: {1}
 *	NDI® is a registered trademark of Vizrt NDI AB.
 *	That library is not for this computer (x86-64).
+
+# Optical Laboratory is the named experimental Deckboy generator.
+*	Optical Laboratory
+
+# Optical parameters use standard SI symbols and invariant numeric ranges.
+*	0-1500 nm
+*	1-120 s
+*	400-700 nm

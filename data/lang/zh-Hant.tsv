@@ -7059,3 +7059,182 @@ NDI could not make the sender	NDI 無法建立傳送端
 NDI ON PROGRAM	NDI 正在播出
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	具有獨立水平和垂直偏轉、扭曲、掃描、發光及兩種顏色的虛擬光柵。將速度設為零即可固定場。
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	將發光的光柵線投影到程序生成的高度場上。調整深度、掃描密度、線條寬度、運動和調色盤。
+SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, PERFORMANCE, SET <項目> <值> 或 APPLY
+unknown	未知
+Seed	隨機種子
+Thickness	厚度
+Wavelength	波長
+Art-Net Pixels	Art-Net 像素
+Invalid Art-Net pixel mapping	Art-Net 像素對應無效
+motion mosh GPU	動態錯碼 GPU
+GPU required	需要 GPU
+Blend vector warp from along-motion to perpendicular	將向量扭曲從沿運動方向混合到垂直方向
+Chromatic Slip	色彩滑移
+Confidence Fracture	信賴度斷裂
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON 或 OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: 需要 ON/OFF，或一個振盪器屬性及其值
+FX MOSHLFO: expected a finite number	FX MOSHLFO: 需要一個有限數值
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: 需要效果編號及 STRENGTH 或 SHAPE
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: 只有 Flow Mosh 具有動態算子
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP 強度 形狀 (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: 需要效果編號
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: 只有 Flow Mosh 具有動態算子
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: 請使用 LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	算子形狀振盪器
+Operator strength oscillator	算子強度振盪器
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	選用的即時向量算子。基準使用原始著色器。斷裂以殘差作為間接指標；滑移改變各色版的向量方向。不支援的顯示卡保留原始著色器。
+Reference	基準
+Residual sensitivity, not measured optical-flow confidence	殘差靈敏度，而非實測光流信賴度
+Strength of the optional operator; 0 is the original shader	選用算子的強度；0 保留原始著色器
+operator	算子
+Operator shape	算子形狀
+Operator strength	算子強度
+Separates colour channels across motion.	沿垂直於運動的方向分離色彩通道。
+Darkens the retained image over time.	隨時間逐漸調暗保留的影像。
+Suppresses low-luminance areas.	抑制低亮度區域。
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	頻譜稜鏡 — 兩個帶有低調校準網格的螢光立體聲環。監聽 Deckboy 的使用中輸入，否則監聽取得焦點且正在播放的播放清單。
+record audio pipe connection failed	錄製音訊管道連線失敗
+record audio pipe connection timed out	錄製音訊管道連線逾時
+record audio pipe startup backlog exceeded	錄製音訊管道啟動積壓超過上限
+LUMINANCE MATTE	亮度遮罩
+Luminance matte	亮度遮罩
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <本機檔案>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	先顯示較亮的像素
+Softness in normalized luminance, 0 is hard	以正規化亮度定義邊緣柔和度；0 表示硬邊緣
+Stretch, fit with transparent-black bars, or fill with a centred crop	拉伸、配合尺寸並保留透明黑邊，或置中裁切以填滿
+cue paste: matte asset unavailable in this show	貼上提示項目：此演出中沒有該遮罩素材
+matte asset budget exceeded	超出遮罩素材上限
+matte asset memory budget exceeded	超出遮罩素材記憶體上限
+matte feather: 0..0.5	遮罩羽化：0..0.5
+matte file path cannot be resolved	無法解析遮罩檔案路徑
+matte invert: ON or OFF	遮罩反轉：ON 或 OFF
+matte layout: FIT, FILL or STRETCH	遮罩版面配置：FIT、FILL 或 STRETCH
+matte: select an incoming cue first	遮罩：請先選擇即將進入的提示項目
+select an incoming cue first	請先選擇即將進入的提示項目
+unknown MATTE command	未知的 MATTE 指令
+The Shifting Realms	變幻諸界
+private preview	私人預覽
+isolated projection preview (F9 closes)	獨立投影預覽（F9 關閉）
+Separate preview unavailable	無法使用獨立預覽
+Move the game projection window onto a separate display before fullscreen.	進入全螢幕前，請將遊戲投影視窗移到另一台顯示器。
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	校正：拖曳 4 個角 | F2 原始形狀 | C 離開 | F5 儲存房間
+Invalid / folded corner pin rejected	已拒絕無效或摺疊的角點定位
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	地圖：左鍵繪製多邊形 / Enter 鎖定 / 右鍵拖曳頂點 / Backspace 移除
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	訊號對戰：先取得 3 個訊號 / A,D,W 和方向鍵 / 控制器方向鍵或搖桿 + 下方按鈕 (South)
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab 地圖 | C 校正 | F9 輸出 | F10 全螢幕 | P 暫停 | R 重設
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 預設版面 | Esc 取消草稿 | 凸形障礙物：最多 12 個點
+Invalid geometry or room file action rejected.	已拒絕無效的幾何形狀或房間檔案操作。
+Room saved / loaded	房間已儲存 / 已載入
+F5 save room | F6 reload room	F5 儲存房間 | F6 重新載入房間
+Use --room FILE.pixroom to enable explicit map saving.	使用 --room FILE.pixroom 啟用明確的地圖儲存。
+DRAW - R RESET	平手 - R 重設
+TEAL WINS - R RESET	青綠色方獲勝 - R 重設
+AMBER WINS - R RESET	琥珀色方獲勝 - R 重設
+Close every Deckboy instance (including legacy/default builds), then run:	關閉所有 Deckboy 執行個體（包括舊版/預設組建），然後執行：
+Test only:	僅供測試：
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	Deckboy 占用工作階段或工作階段鎖定不可用時，無法啟動 Pixellandia
+Invalid room file; no state changed.	房間檔案無效；狀態未變更。
+Unable to load interface language	無法載入介面語言
+Unable to load interface font	無法載入介面字型
+Unable to initialize Pixellandia	無法初始化 Pixellandia
+Invalid command line.	命令列無效。
+cannot locate per-user LocalAppData	找不到使用者的 LocalAppData 目錄
+session gate already owned	工作階段鎖定已被占用
+cannot open session gate	無法開啟工作階段鎖定
+session gate is not a plain file	工作階段鎖定不是一般檔案
+session gate lock refused	工作階段鎖定被拒絕
+session gate not a regular file owned by this user	工作階段鎖定不是此使用者擁有的一般檔案
+load image or shader	載入影像或著色器
+change matte file	變更遮罩檔案
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	選擇本機 PNG/JPEG 或 ISF 著色器；遮罩將在 TAKE 前準備好
+animated built-in	內建動畫
+Use the built-in animated luminance field	使用內建動畫亮度場
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	提示項目 {1}：亮度遮罩需要即時 GPU 輸出；不支援離線算圖
+Not yet: {1}	尚未提供：{1}
+render: {1}	算圖：{1}
+matte: {1}	遮罩：{1}
+bundle: {1}	資源套件：{1}
+asset belongs to another project or has a stale URI binding	素材屬於其他專案或含有過期的 URI 繫結
+asset changed while reading	讀取時素材發生變化
+asset could not be read	無法讀取素材
+asset destination collision	素材目的地位置衝突
+asset folder unavailable	素材資料夾無法使用
+asset is not a regular file	素材不是一般檔案
+asset path cannot be made absolute	無法將素材路徑轉換為絕對路徑
+bundle asset stage already used	資源套件素材暫存區已被使用
+bundle destination folder is unavailable	資源套件目的地資料夾無法使用
+bundle destination has too many sibling entries	資源套件目的地有過多同層項目
+bundle destination is the live show	資源套件目的地是目前直播演出
+cannot inspect bundle destination folder	無法檢查資源套件目的地資料夾
+cannot read staged shader	無法讀取暫存著色器
+could not create asset folder	無法建立素材資料夾
+could not create staged asset	無法建立暫存素材
+could not reserve asset group	無法保留素材群組
+could not reserve bundle asset directory	無法保留資源套件素材目錄
+could not stage shader/matte bundle assets	無法暫存著色器/遮罩資源套件素材
+live matte asset budget exceeded (including undo and held TAKEs)	超出即時遮罩素材預算（包括復原及保留的 TAKE）
+matte asset count budget exceeded	超出遮罩素材數量限制
+matte file could not be prepared	無法準備遮罩檔案
+matte file is missing	遮罩檔案遺失
+matte filename is not portable	遮罩檔案名稱不可移植
+matte is not prepared for this source; reload before bundling	遮罩尚未針對此來源準備；請在打包前重新載入
+matte must be PNG/JPEG or an ISF shader	遮罩必須是 PNG/JPEG 或 ISF 著色器
+matte path cannot be resolved	無法解析遮罩路徑
+matte shader cannot use audioFFT yet	遮罩著色器尚無法使用 audioFFT
+matte shader exceeds 32 MiB asset budget	遮罩著色器超出 32 MiB 素材預算
+no unused bundle asset directory	沒有未使用的資源套件素材目錄
+prepared matte differs from disk; reload before bundling	已準備的遮罩與磁碟上的檔案不同；請在打包前重新載入
+shader bundle decoded asset budget exceeded	超出著色器資源套件解碼素材預算
+shader or matte asset path cannot be resolved	無法解析著色器或遮罩素材路徑
+shader unavailable	著色器無法使用
+shader/matte bundle asset count budget exceeded	超出著色器/遮罩資源套件素材數量限制
+shader/matte bundle byte budget exceeded or file unreadable	超出著色器/遮罩資源套件位元組預算或無法讀取檔案
+staged asset URI is not portable	暫存素材的 URI 不可移植
+staged asset failed destination binding	暫存素材繫結目的地失敗
+staged asset write failed	暫存素材寫入失敗
+staged shader changed while reading	讀取時暫存著色器發生變化
+staged shader could not compile	無法編譯暫存著色器
+staged shader imports changed	暫存著色器的匯入項目已變更
+staged shader source exceeds limit	暫存著色器原始碼超出限制
+staged shader/import manifest differs	暫存著色器/匯入清單不一致
+cannot read shader	無法讀取著色器
+cannot resolve project folder	無法確定專案資料夾
+cannot resolve project-relative shader	無法解析專案相對路徑的著色器
+cannot resolve shader folder	無法確定著色器資料夾
+case-insensitive asset destination collision: {1}	不區分大小寫時資源目的地路徑發生衝突：{1}
+could not inspect shader assets	無法檢查著色器資源
+cue has no shader path	提示項沒有著色器路徑
+imported image collides with shader filename	匯入的影像名稱與著色器檔名衝突
+imported image escapes shader folder: {1}	匯入的影像位於著色器資料夾之外：{1}
+imported image path is not portable: {1}	匯入的影像路徑不可移植：{1}
+invalid project-relative shader path	專案相對著色器路徑無效
+project shader is missing or outside project folder	專案著色器遺失或位於專案資料夾之外
+project shader's asset folder is outside project folder	專案著色器的資源資料夾位於專案資料夾之外
+project-relative shader must be resolved by opening its show	必須開啟相應演出才能解析專案相對著色器
+shader changed while reading	讀取時著色器已變更
+shader filename is not portable	著色器檔名不可移植
+shader is not a regular file	著色器不是一般檔案
+shader is unreadable or exceeds the source limit	著色器無法讀取或超出原始碼大小限制
+shader: {1}	著色器：{1}
+this shader cannot run: {1}	無法執行此著色器：{1}
+Broad patterns at 0, fine and closely spaced at 100	0 時圖案寬疏，100 時細密
+Change the initial shape and phase of the field	變更場的初始形狀與相位
+Collapse/expand the optical laboratory's controls	摺疊/展開光學實驗室控制項
+Colour of the monochromatic light; violet to red	單色光的顏色；從紫光到紅光
+FIELD	場
+Film thickness changes its interference colours	薄膜厚度改變其干涉色
+Optical path difference changes the polarizer colours	光程差改變偏光片產生的顏色
+Overall light intensity before display encoding	顯示編碼前的整體光強度
+Play the repeating motion forwards, backwards or back and forth	正向、反向或往返播放循環運動
+Polarizer	偏光片
+Rotate the direction of the interference fringes	旋轉干涉條紋方向
+Seconds for one full cycle of motion	運動完整一週期的秒數
+Thin film	薄膜
+Thin-film colours, two-beam fringes or polarizer colour patterns	薄膜干涉色、雙光束干涉條紋或偏光片的色彩圖案
+Turn the analyser relative to the first polarizer	相對於第一片偏光片旋轉檢偏器
+Two beams	雙光束
+Raster	點陣
+raster	點陣
+Detail raster	細節點陣
+Native raster	原生點陣
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	細節點陣依循「細節」設定；原生點陣保留原有 GPU 點陣

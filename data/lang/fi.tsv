@@ -7059,3 +7059,182 @@ NDI could not make the sender	NDI ei voinut luoda lähetintä
 NDI ON PROGRAM	NDI LÄHETYKSESSÄ
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Virtuaalinen rasteri, jossa on erilliset vaaka- ja pystypoikkeutukset, kierto, pyyhkäisy, hehku ja kaksi väriä. Pidä kenttä paikallaan asettamalla nopeudeksi nolla.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Valoisat rasteriviivat heijastetaan proseduraaliselle korkeuskentälle. Säädä syvyyttä, pyyhkäisytiheyttä, viivan leveyttä, liikettä ja väripalettia.
+SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, PERFORMANCE, SET <kohde> <arvo> tai APPLY
+unknown	tuntematon
+Seed	Satunnaissiemen
+Thickness	Paksuus
+Wavelength	Aallonpituus
+Art-Net Pixels	Art-Net-pikselit
+Invalid Art-Net pixel mapping	Virheellinen Art-Net-pikselimääritys
+motion mosh GPU	liikesotku GPU
+GPU required	GPU vaaditaan
+Blend vector warp from along-motion to perpendicular	Sekoita vektorivääristymää liikkeen suuntaisesta kohtisuoraan
+Chromatic Slip	Värikanavasiirtymä
+Confidence Fracture	Luottamusmurtuma
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON tai OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: odotettiin ON/OFF tai oskillaattorin ominaisuutta ja arvoa
+FX MOSHLFO: expected a finite number	FX MOSHLFO: odotettiin äärellistä lukua
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: odotettiin tehosteen numeroa sekä STRENGTH tai SHAPE
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: vain Flow Moshissa on liikeoperaattori
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP voimakkuus muoto (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: odotettiin tehosteen numeroa
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: vain Flow Moshissa on liikeoperaattori
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: käytä LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	Operaattorin muodon oskillaattori
+Operator strength oscillator	Operaattorin voimakkuuden oskillaattori
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	Valinnainen reaaliaikainen vektorioperaattori. Vertailu käyttää alkuperäistä varjostinta. Murtuma käyttää jäännösvirhettä epäsuorana mittarina; Siirtymä muuttaa kanavakohtaisten vektorien suuntaa. Kortit, joilla ei ole tukea, säilyttävät alkuperäisen varjostimen.
+Reference	Vertailu
+Residual sensitivity, not measured optical-flow confidence	Jäännösvirheen herkkyys, ei mitattu optisen virtauksen luottamus
+Strength of the optional operator; 0 is the original shader	Valinnaisen operaattorin voimakkuus; 0 säilyttää alkuperäisen varjostimen
+operator	operaattori
+Operator shape	Operaattorin muoto
+Operator strength	Operaattorin voimakkuus
+Separates colour channels across motion.	Erottaa värikanavat liikkeen poikittaissuunnassa.
+Darkens the retained image over time.	Tummentaa säilytettyä kuvaa ajan myötä.
+Suppresses low-luminance areas.	Vaimentaa pienen luminanssin alueita.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	Spektriprisma — kaksi stereofosforirengasta ja hillitty kalibrointiristikko. Kuuntelee Deckboyn aktiivista tuloa, muuten kohdistettua toistettavaa soittolistaa.
+record audio pipe connection failed	Tallennuksen ääniputken yhteys epäonnistui
+record audio pipe connection timed out	Tallennuksen ääniputken yhteys aikakatkaistiin
+record audio pipe startup backlog exceeded	Tallennuksen ääniputken käynnistysjono ylitti rajan
+LUMINANCE MATTE	LUMINANSSIMASKI
+Luminance matte	Luminanssimaski
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <paikallinen tiedosto>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	Paljasta vaaleat pikselit ensin
+Softness in normalized luminance, 0 is hard	Pehmeys normalisoidussa luminanssissa, 0 on terävä reuna
+Stretch, fit with transparent-black bars, or fill with a centred crop	Venytä, sovita läpinäkyvillä mustilla palkeilla tai täytä keskeltä rajaten
+cue paste: matte asset unavailable in this show	Cuen liittäminen: maskiresurssi ei ole käytettävissä tässä showssa
+matte asset budget exceeded	Maskiresurssien budjetti ylitetty
+matte asset memory budget exceeded	Maskiresurssien muistibudjetti ylitetty
+matte feather: 0..0.5	Maskin pehmeys: 0..0.5
+matte file path cannot be resolved	Maskitiedoston polkua ei voi ratkaista
+matte invert: ON or OFF	Käännä maski: ON tai OFF
+matte layout: FIT, FILL or STRETCH	Maskin asettelu: FIT, FILL tai STRETCH
+matte: select an incoming cue first	Maski: valitse ensin saapuva cue
+select an incoming cue first	Valitse ensin saapuva cue
+unknown MATTE command	Tuntematon MATTE-komento
+The Shifting Realms	Muuttuvat valtakunnat
+private preview	Yksityinen esikatselu
+isolated projection preview (F9 closes)	Erillinen projektion esikatselu (F9 sulkee)
+Separate preview unavailable	Erillinen esikatselu ei ole käytettävissä
+Move the game projection window onto a separate display before fullscreen.	Siirrä pelin projektioikkuna erilliselle näytölle ennen koko näytön tilaa.
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	KALIBROINTI: vedä 4 kulmaa | F2 identiteetti | C poistu | F5 tallenna huone
+Invalid / folded corner pin rejected	Virheellinen tai taittunut kulmakorjaus hylättiin
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	KARTTA: vasen napsautus monikulmio / Enter lukitse / oikealla vedä kärkeä / Backspace poista
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	SIGNAALIKISA: ensin 3 signaalia / A,D,W ja nuolet / ristiohjain tai sauva + South
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab kartta | C kalibroi | F9 ulostulo | F10 koko näyttö | P tauko | R nollaa
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 oletusasettelu | Esc peru luonnos | kuperat esteet: enint. 12 pistettä
+Invalid geometry or room file action rejected.	Virheellinen geometria tai huonetiedoston toiminto hylättiin.
+Room saved / loaded	Huone tallennettu / ladattu
+F5 save room | F6 reload room	F5 tallenna huone | F6 lataa huone uudelleen
+Use --room FILE.pixroom to enable explicit map saving.	Käytä --room FILE.pixroom ottaaksesi kartan erillisen tallennuksen käyttöön.
+DRAW - R RESET	TASAPELI – R NOLLAA
+TEAL WINS - R RESET	TURKOOSI VOITTAA – R NOLLAA
+AMBER WINS - R RESET	MERIPIHKANVÄRINEN VOITTAA – R NOLLAA
+Close every Deckboy instance (including legacy/default builds), then run:	Sulje kaikki Deckboy-esiintymät (myös vanhat/oletusversiot) ja suorita sitten:
+Test only:	Vain testi:
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	Pixellandia ei voi käynnistyä, kun Deckboy omistaa istunnon tai istuntolukko ei ole käytettävissä
+Invalid room file; no state changed.	Virheellinen huonetiedosto; tilaa ei muutettu.
+Unable to load interface language	Käyttöliittymän kieltä ei voitu ladata
+Unable to load interface font	Käyttöliittymän fonttia ei voitu ladata
+Unable to initialize Pixellandia	Pixellandiaa ei voitu alustaa
+Invalid command line.	Virheellinen komentorivi.
+cannot locate per-user LocalAppData	Käyttäjäkohtaista LocalAppDataa ei löydy
+session gate already owned	Istuntolukko on jo varattu
+cannot open session gate	Istuntolukkoa ei voi avata
+session gate is not a plain file	Istuntolukko ei ole tavallinen tiedosto
+session gate lock refused	Istuntolukitus evättiin
+session gate not a regular file owned by this user	Istuntolukko ei ole tämän käyttäjän omistama tavallinen tiedosto
+load image or shader	Lataa kuva tai varjostin
+change matte file	Vaihda maskitiedosto
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	Valitse paikallinen PNG/JPEG tai ISF-varjostin; maski valmistellaan ennen TAKE-toimintoa
+animated built-in	Animoitu sisäänrakennettu kenttä
+Use the built-in animated luminance field	Käytä sisäänrakennettua animoitua luminanssikenttää
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	Cue {1}: luminanssimaski tarvitsee reaaliaikaisen GPU-ulostulon; offline-renderöintiä ei tueta
+Not yet: {1}	Ei vielä mahdollista: {1}
+render: {1}	Renderöinti: {1}
+matte: {1}	Maski: {1}
+bundle: {1}	Paketti: {1}
+asset belongs to another project or has a stale URI binding	Resurssi kuuluu toiseen projektiin tai sen URI-sidonta on vanhentunut
+asset changed while reading	Resurssi muuttui lukemisen aikana
+asset could not be read	Resurssia ei voitu lukea
+asset destination collision	Resurssin kohdepolku on ristiriidassa
+asset folder unavailable	Resurssikansio ei ole käytettävissä
+asset is not a regular file	Resurssi ei ole tavallinen tiedosto
+asset path cannot be made absolute	Resurssin polkua ei voi muuttaa absoluuttiseksi
+bundle asset stage already used	Paketin resurssien valmistelu on jo käytetty
+bundle destination folder is unavailable	Paketin kohdekansio ei ole käytettävissä
+bundle destination has too many sibling entries	Paketin kohteessa on liian monta rinnakkaista merkintää
+bundle destination is the live show	Paketin kohde on käynnissä oleva show
+cannot inspect bundle destination folder	Paketin kohdekansiota ei voida tarkastaa
+cannot read staged shader	Valmisteltua varjostinta ei voi lukea
+could not create asset folder	Resurssikansiota ei voitu luoda
+could not create staged asset	Valmisteltua resurssia ei voitu luoda
+could not reserve asset group	Resurssiryhmää ei voitu varata
+could not reserve bundle asset directory	Paketin resurssihakemistoa ei voitu varata
+could not stage shader/matte bundle assets	Varjostin-/maskipaketin resursseja ei voitu valmistella
+live matte asset budget exceeded (including undo and held TAKEs)	Aktiivisten maskiresurssien budjetti ylitetty (ml. kumoaminen ja pidetyt TAKEt)
+matte asset count budget exceeded	Maskiresurssien lukumääräraja ylitetty
+matte file could not be prepared	Maskitiedostoa ei voitu valmistella
+matte file is missing	Maskitiedosto puuttuu
+matte filename is not portable	Maskitiedoston nimi ei ole siirrettävä
+matte is not prepared for this source; reload before bundling	Maskia ei ole valmisteltu tälle lähteelle; lataa uudelleen ennen pakkaamista
+matte must be PNG/JPEG or an ISF shader	Maskin on oltava PNG/JPEG tai ISF-varjostin
+matte path cannot be resolved	Maskin polkua ei voi ratkaista
+matte shader cannot use audioFFT yet	Maskivarjostin ei vielä voi käyttää audioFFT:tä
+matte shader exceeds 32 MiB asset budget	Maskivarjostin ylittää 32 MiB:n resurssibudjetin
+no unused bundle asset directory	Ei käyttämätöntä paketin resurssihakemistoa
+prepared matte differs from disk; reload before bundling	Valmisteltu maski poikkeaa levyllä olevasta; lataa uudelleen ennen pakkaamista
+shader bundle decoded asset budget exceeded	Varjostinpaketin purettujen resurssien budjetti ylitetty
+shader or matte asset path cannot be resolved	Varjostin- tai maskiresurssin polkua ei voi ratkaista
+shader unavailable	Varjostin ei ole käytettävissä
+shader/matte bundle asset count budget exceeded	Varjostin-/maskipaketin resurssien lukumääräraja ylitetty
+shader/matte bundle byte budget exceeded or file unreadable	Varjostin-/maskipaketin tavubudjetti ylitetty tai tiedostoa ei voi lukea
+staged asset URI is not portable	Valmistellun resurssin URI ei ole siirrettävä
+staged asset failed destination binding	Valmistellun resurssin sidonta kohteeseen epäonnistui
+staged asset write failed	Valmistellun resurssin kirjoittaminen epäonnistui
+staged shader changed while reading	Valmisteltu varjostin muuttui lukemisen aikana
+staged shader could not compile	Valmisteltua varjostinta ei voitu kääntää
+staged shader imports changed	Valmistellun varjostimen tuonnit muuttuivat
+staged shader source exceeds limit	Valmistellun varjostimen lähdekoodi ylittää rajan
+staged shader/import manifest differs	Valmistellun varjostimen ja tuontien luettelo poikkeaa alkuperäisestä
+cannot read shader	Varjostinta ei voi lukea
+cannot resolve project folder	Projektikansiota ei voi ratkaista
+cannot resolve project-relative shader	Projektin suhteellista varjostinpolkua ei voi ratkaista
+cannot resolve shader folder	Varjostinkansion polkua ei voi ratkaista
+case-insensitive asset destination collision: {1}	Resurssin kohdepolun kirjainkoosta riippumaton ristiriita: {1}
+could not inspect shader assets	Varjostinresursseja ei voitu tarkastaa
+cue has no shader path	Cuella ei ole varjostinpolkua
+imported image collides with shader filename	Tuotu kuva on ristiriidassa varjostimen tiedostonimen kanssa
+imported image escapes shader folder: {1}	Tuotu kuva on varjostinkansion ulkopuolella: {1}
+imported image path is not portable: {1}	Tuodun kuvan polku ei ole siirrettävä: {1}
+invalid project-relative shader path	Virheellinen projektin suhteellinen varjostinpolku
+project shader is missing or outside project folder	Projektin varjostin puuttuu tai on projektikansion ulkopuolella
+project shader's asset folder is outside project folder	Projektin varjostimen resurssikansio on projektikansion ulkopuolella
+project-relative shader must be resolved by opening its show	Projektin suhteellinen varjostin on ratkaistava avaamalla sen show
+shader changed while reading	Varjostin muuttui lukemisen aikana
+shader filename is not portable	Varjostimen tiedostonimi ei ole siirrettävä
+shader is not a regular file	Varjostin ei ole tavallinen tiedosto
+shader is unreadable or exceeds the source limit	Varjostinta ei voi lukea tai sen lähdekoodi ylittää rajan
+shader: {1}	Varjostinvirhe: {1}
+this shader cannot run: {1}	Tätä varjostinta ei voi suorittaa: {1}
+Broad patterns at 0, fine and closely spaced at 100	Leveät kuviot arvolla 0, hienot ja tiheät arvolla 100
+Change the initial shape and phase of the field	Muuta kentän alkumuotoa ja vaihetta
+Collapse/expand the optical laboratory's controls	Piilota/näytä optiikkalaboratorion säätimet
+Colour of the monochromatic light; violet to red	Monokromaattisen valon väri; violetista punaiseen
+FIELD	KENTTÄ
+Film thickness changes its interference colours	Kalvon paksuus muuttaa sen interferenssivärejä
+Optical path difference changes the polarizer colours	Optinen matkaero muuttaa polarisaatiovärejä
+Overall light intensity before display encoding	Valon kokonaisintensiteetti ennen näyttöä varten tehtävää koodausta
+Play the repeating motion forwards, backwards or back and forth	Toista jaksollinen liike eteenpäin, taaksepäin tai edestakaisin
+Polarizer	Polarisaattori
+Rotate the direction of the interference fringes	Kierrä interferenssiraitojen suuntaa
+Seconds for one full cycle of motion	Sekuntia yhtä täyttä liikejaksoa kohti
+Thin film	Ohutkalvo
+Thin-film colours, two-beam fringes or polarizer colour patterns	Ohutkalvon värit, kahden säteen interferenssiraidat tai polarisaatiovärikuviot
+Turn the analyser relative to the first polarizer	Kierrä analysaattoria ensimmäiseen polarisaattoriin nähden
+Two beams	Kaksi sädettä
+Raster	Renderöintitarkkuus
+raster	renderöintitarkkuus
+Detail raster	Yksityiskohtien mukainen tarkkuus
+Native raster	Natiivitarkkuus
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Yksityiskohtien mukainen tarkkuus seuraa Yksityiskohdat-asetusta; natiivitarkkuus säilyttää aiemman GPU-rasterin

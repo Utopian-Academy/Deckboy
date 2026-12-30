@@ -7055,3 +7055,182 @@ NDI could not make the sender	Cha b' urrainn do NDI an cuiridh a dhèanamh
 NDI ON PROGRAM	NDI AIR AN ADHAR
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Raster mas-fhìor le claonadh còmhnard is dìreach neo-eisimeileach, toinneamh, sganadh, deàrrsadh agus dà dhath. Suidhich an luaths gu neoni gus an raon a chumail.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Lorgannan raster soillsichte air an tilgeil air raon àirde air a chruthachadh le modh-obrach. Atharraich doimhneachd, dùmhlachd sganaidh, leud loidhne, gluasad agus pailead.
+SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, PERFORMANCE, SET <dè> <luach> no APPLY
+unknown	neo-aithnichte
+Seed	Sìol air thuaiream
+Thickness	Tiughad
+Wavelength	Fad tuinne
+Art-Net Pixels	Piogsailean Art-Net
+Invalid Art-Net pixel mapping	Mapadh piogsailean Art-Net mì-dhligheach
+motion mosh GPU	truailleadh gluasaid GPU
+GPU required	tha GPU a dhìth
+Blend vector warp from along-motion to perpendicular	Measgaich saobhadh nam vectaran bho thaobh na gluasaid gu taobh ceart-cheàrnach
+Chromatic Slip	Sleamhnachadh dathach
+Confidence Fracture	Briseadh earbsachd
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON no OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: bha dùil ri ON/OFF no ri feart an osgadair agus a luach
+FX MOSHLFO: expected a finite number	FX MOSHLFO: bha dùil ri àireamh chrìochnaichte
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: bha dùil ri àireamh na buaidhe agus STRENGTH no SHAPE
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: chan eil obraiche gluasaid ach aig Flow Mosh
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP neart cumadh (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: bha dùil ri àireamh buaidhe
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: chan eil obraiche gluasaid ach aig Flow Mosh
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: cleachd LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	Osgadair cumadh an obraiche
+Operator strength oscillator	Osgadair neart an obraiche
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	Obraiche vectaran beò roghainneil. Cleachdaidh an t-iomradh an sgàileadair tùsail. Cleachdaidh am briseadh an còrr mar thomhas neo-dhìreach; atharraichidh an sleamhnachadh comhair vectaran gach seanail. Cumaidh cairtean nach eil taic riutha an sgàileadair tùsail.
+Reference	Iomradh
+Residual sensitivity, not measured optical-flow confidence	Mothalachd don chòrr, chan e earbsachd shruth optaigeach air a tomhas
+Strength of the optional operator; 0 is the original shader	Neart an obraiche roghainneil; cumaidh 0 an sgàileadair tùsail
+operator	obraiche
+Operator shape	Cumadh an obraiche
+Operator strength	Neart an obraiche
+Separates colour channels across motion.	Sgaraidh e seanalan nan dathan tarsainn air a’ ghluasad.
+Darkens the retained image over time.	Dorchnaichidh e an dealbh glèidhte thar ùine.
+Suppresses low-luminance areas.	Mùchaidh e raointean le soilleireachd ìosal.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	Priosam speactram — dà fhàinne stereo de phosphor le cliath chalabrachaidh shocair. Èistidh e ri ion-chur gnìomhach Deckboy, no ris an liosta-chluiche fhòcasach a tha a’ cluich.
+record audio pipe connection failed	Dh’fhàillig ceangal pìob-fuaime a’ chlàraidh
+record audio pipe connection timed out	Dh’fhalbh ùine ceangal pìob-fuaime a’ chlàraidh
+record audio pipe startup backlog exceeded	Chaidh crìoch ciudha tòiseachaidh pìob-fuaime a’ chlàraidh thairis
+LUMINANCE MATTE	MASG LUMINANCE
+Luminance matte	Masg luminance
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <faidhle ionadail>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	Nochd piogsail shoilleir an toiseach
+Softness in normalized luminance, 0 is hard	Bogachd ann an luminance àbhaisteach, tha 0 cruaidh
+Stretch, fit with transparent-black bars, or fill with a centred crop	Sìn, cuir ann le bàraichean dubha follaiseach, no lìon le bàrr gearraidh sa mheadhan
+cue paste: matte asset unavailable in this show	Cuir cue ann: chan eil maoin a’ mhasga ri fhaighinn san taisbeanadh seo
+matte asset budget exceeded	Chaidh crìoch maoin a’ mhasga thairis
+matte asset memory budget exceeded	Chaidh crìoch cuimhne maoin a’ mhasga thairis
+matte feather: 0..0.5	Bogachd a’ mhasga: 0..0.5
+matte file path cannot be resolved	Chan urrainnear slighe faidhle a’ mhasga fhuasgladh
+matte invert: ON or OFF	Tionndaidh am masg bun os cionn: ON no OFF
+matte layout: FIT, FILL or STRETCH	Cruth a’ mhasga: FIT, FILL no STRETCH
+matte: select an incoming cue first	Masg: tagh cue a tha a’ tighinn a-steach an toiseach
+select an incoming cue first	Tagh cue a tha a’ tighinn a-steach an toiseach
+unknown MATTE command	Àithne MATTE neo-aithnichte
+The Shifting Realms	Na Rìoghachdan Caochlaideach
+private preview	Ro-shealladh prìobhaideach
+isolated projection preview (F9 closes)	Ro-shealladh tilgeadh fa leth (dùinidh F9 e)
+Separate preview unavailable	Chan eil ro-shealladh fa leth ri fhaighinn
+Move the game projection window onto a separate display before fullscreen.	Gluais uinneag tilgeadh a’ gheama gu taisbeanadh fa leth mus tèid i làn-sgrìn.
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	CALABRADH: slaod 4 oiseanan | F2 cruth tùsail | C fàg | F5 glèidh an seòmar
+Invalid / folded corner pin rejected	Chaidh prìne oisein mì-dhligheach no fillte a dhiùltadh
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	MAPA: briog clì air poileagan / Enter glas / slaod deas an stùc / Backspace thoir air falbh
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	MAIDSEADH CHOMHARRAN: a’ chiad 3 comharran / A,D,W agus saighdean / d-pad no maide-smachd + South
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab mapa | C calabraich | F9 às-chur | F10 làn-sgrìn | P stad sealach | R ath-shuidhich
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 cruth bunaiteach | Esc sguir den dreachd | cnapan-starra convex: 12 puing aig a’ char as motha
+Invalid geometry or room file action rejected.	Chaidh geoimeatraidh mì-dhligheach no gnìomh faidhle an t-seòmair a dhiùltadh.
+Room saved / loaded	Chaidh an seòmar a ghlèidheadh / a luchdadh
+F5 save room | F6 reload room	F5 glèidh an seòmar | F6 ath-luchdaich an seòmar
+Use --room FILE.pixroom to enable explicit map saving.	Cleachd --room FILE.pixroom gus mapa a ghlèidheadh gu soilleir.
+DRAW - R RESET	CO-IONANN - R ATH-SHUIDHICH
+TEAL WINS - R RESET	BUANNAICHIDH AN GORM-UAINE - R ATH-SHUIDHICH
+AMBER WINS - R RESET	BUANNAICHIDH AN ÒMAR - R ATH-SHUIDHICH
+Close every Deckboy instance (including legacy/default builds), then run:	Dùin gach lethbhreac ruith de Deckboy (a’ gabhail a-steach tionndaidhean dìleib/bunaiteach), an uair sin ruith:
+Test only:	Airson deuchainn a-mhàin:
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	Chan urrainn do Pixellandia tòiseachadh fhad ’s a tha an seisean aig Deckboy, no mura h-eil glas an t-seisein ri fhaighinn
+Invalid room file; no state changed.	Faidhle seòmair mì-dhligheach; cha deach staid atharrachadh.
+Unable to load interface language	Cha ghabh cànan na h-eadar-aghaidh a luchdadh
+Unable to load interface font	Cha ghabh cruth-clò na h-eadar-aghaidh a luchdadh
+Unable to initialize Pixellandia	Cha ghabh Pixellandia a thòiseachadh
+Invalid command line.	Loidhne-àithne mì-dhligheach.
+cannot locate per-user LocalAppData	Chan urrainnear LocalAppData an neach-cleachdaidh a lorg
+session gate already owned	Tha sealbh air glas an t-seisein mu thràth
+cannot open session gate	Chan urrainnear glas an t-seisein fhosgladh
+session gate is not a plain file	Chan e faidhle àbhaisteach a th’ ann an glas an t-seisein
+session gate lock refused	Chaidh glasadh an t-seisein a dhiùltadh
+session gate not a regular file owned by this user	Chan e faidhle àbhaisteach leis a’ chleachdaiche seo a th’ ann an glas an t-seisein
+load image or shader	luchdaich ìomhaigh no sgàileadair
+change matte file	atharraich faidhle a’ mhasga
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	Tagh PNG/JPEG ionadail no sgàileadair ISF; thèid am masg ullachadh ro TAKE
+animated built-in	beothaichte togte a-steach
+Use the built-in animated luminance field	Cleachd an raon luminance beothaichte togte a-steach
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	Cue {1}: feumaidh am masg luminance às-chur beò an GPU; chan eil taic ri reandaradh far loidhne
+Not yet: {1}	Chan eil fhathast: {1}
+render: {1}	reandaradh: {1}
+matte: {1}	masg: {1}
+bundle: {1}	pasgan: {1}
+asset belongs to another project or has a stale URI binding	Buinidh a’ mhaoin do phròiseact eile no tha ceangal URI seann-fhasanta aice
+asset changed while reading	Dh’atharraich a’ mhaoin fhad ’s a bhathar ga leughadh
+asset could not be read	Cha ghabhadh a’ mhaoin a leughadh
+asset destination collision	Còmhstri air ceann-uidhe na maoine
+asset folder unavailable	Chan eil pasgan na maoine ri fhaighinn
+asset is not a regular file	Chan e faidhle àbhaisteach a th’ anns a’ mhaoin
+asset path cannot be made absolute	Chan urrainnear slighe na maoine a dhèanamh na slighe iomlan
+bundle asset stage already used	Chaidh àite ullachaidh maoin a’ phasgain a chleachdadh mu thràth
+bundle destination folder is unavailable	Chan eil pasgan ceann-uidhe a’ phasgain ri fhaighinn
+bundle destination has too many sibling entries	Tha cus innteartan co-aoiseach aig ceann-uidhe a’ phasgain
+bundle destination is the live show	Is e an taisbeanadh beò ceann-uidhe a’ phasgain
+cannot inspect bundle destination folder	Chan urrainnear pasgan ceann-uidhe a’ phasgain a sgrùdadh
+cannot read staged shader	Chan urrainnear an sgàileadair ullaichte a leughadh
+could not create asset folder	Cha ghabhadh pasgan na maoine a chruthachadh
+could not create staged asset	Cha ghabhadh maoin ullaichte a chruthachadh
+could not reserve asset group	Cha ghabhadh buidheann maoine a ghlèidheadh
+could not reserve bundle asset directory	Cha ghabhadh eòlaire maoin a’ phasgain a ghlèidheadh
+could not stage shader/matte bundle assets	Cha ghabhadh maoin sgàileadair/masg a’ phasgain ullachadh
+live matte asset budget exceeded (including undo and held TAKEs)	Chaidh crìoch maoin a’ mhasga bheò thairis (a’ gabhail a-steach neo-dhèanamh agus TAKE air an cumail)
+matte asset count budget exceeded	Chaidh crìoch àireamh maoin a’ mhasga thairis
+matte file could not be prepared	Cha ghabhadh faidhle a’ mhasga ullachadh
+matte file is missing	Tha faidhle a’ mhasga a dhìth
+matte filename is not portable	Chan eil ainm faidhle a’ mhasga so-ghiùlain
+matte is not prepared for this source; reload before bundling	Chan eil am masg ullaichte airson an tùis seo; ath-luchdaich mus tèid a phasgadh
+matte must be PNG/JPEG or an ISF shader	Feumaidh am masg a bhith na PNG/JPEG no na sgàileadair ISF
+matte path cannot be resolved	Chan urrainnear slighe a’ mhasga fhuasgladh
+matte shader cannot use audioFFT yet	Chan urrainn do sgàileadair a’ mhasga audioFFT a chleachdadh fhathast
+matte shader exceeds 32 MiB asset budget	Tha sgàileadair a’ mhasga os cionn crìoch maoine 32 MiB
+no unused bundle asset directory	Chan eil eòlaire maoin pasgain gun chleachdadh ann
+prepared matte differs from disk; reload before bundling	Tha am masg ullaichte eadar-dhealaichte bhon fhear air an diosg; ath-luchdaich mus tèid a phasgadh
+shader bundle decoded asset budget exceeded	Chaidh crìoch maoin a chaidh a dhì-chòdachadh ann am pasgan an sgàileadair thairis
+shader or matte asset path cannot be resolved	Chan urrainnear slighe maoin an sgàileadair no a’ mhasga fhuasgladh
+shader unavailable	Chan eil an sgàileadair ri fhaighinn
+shader/matte bundle asset count budget exceeded	Chaidh crìoch àireamh maoin pasgan sgàileadair/masg thairis
+shader/matte bundle byte budget exceeded or file unreadable	Chaidh crìoch baidhtichean pasgan sgàileadair/masg thairis no chan urrainnear am faidhle a leughadh
+staged asset URI is not portable	Chan eil URI na maoine ullaichte so-ghiùlain
+staged asset failed destination binding	Dh’fhàillig ceangal na maoine ullaichte ris a’ cheann-uidhe
+staged asset write failed	Dh’fhàillig sgrìobhadh na maoine ullaichte
+staged shader changed while reading	Dh’atharraich an sgàileadair ullaichte fhad ’s a bhathar ga leughadh
+staged shader could not compile	Cha ghabhadh an sgàileadair ullaichte a chur ri chèile
+staged shader imports changed	Dh’atharraich in-mhalairtean an sgàileadair ullaichte
+staged shader source exceeds limit	Tha tùs an sgàileadair ullaichte os cionn na crìche
+staged shader/import manifest differs	Tha clàr an sgàileadair ullaichte agus nan in-mhalairt eadar-dhealaichte
+cannot read shader	Chan urrainnear an sgàileadair a leughadh
+cannot resolve project folder	Chan urrainnear slighe pasgan a’ phròiseict fhuasgladh
+cannot resolve project-relative shader	Chan urrainnear an sgàileadair co-cheangailte ris a’ phròiseact fhuasgladh
+cannot resolve shader folder	Chan urrainnear slighe pasgan an sgàileadair fhuasgladh
+case-insensitive asset destination collision: {1}	Còmhstri air ceann-uidhe na maoine gun aire do litrichean mòra is beaga: {1}
+could not inspect shader assets	Cha ghabhadh maoin an sgàileadair a sgrùdadh
+cue has no shader path	Chan eil slighe sgàileadair aig a’ cue
+imported image collides with shader filename	Tha an dealbh a chaidh a thoirt a-steach a’ strì ri ainm faidhle an sgàileadair
+imported image escapes shader folder: {1}	Tha an dealbh a chaidh a thoirt a-steach taobh a-muigh pasgan an sgàileadair: {1}
+imported image path is not portable: {1}	Chan eil slighe an deilbh a chaidh a thoirt a-steach so-ghiùlain: {1}
+invalid project-relative shader path	Slighe sgàileadair co-cheangailte ris a’ phròiseact mì-dhligheach
+project shader is missing or outside project folder	Tha sgàileadair a’ phròiseict a dhìth no taobh a-muigh pasgan a’ phròiseict
+project shader's asset folder is outside project folder	Tha pasgan maoin sgàileadair a’ phròiseict taobh a-muigh pasgan a’ phròiseict
+project-relative shader must be resolved by opening its show	Feumar an sgàileadair co-cheangailte ris a’ phròiseact fhuasgladh le bhith a’ fosgladh an taisbeanaidh aige
+shader changed while reading	Dh’atharraich an sgàileadair fhad ’s a bhathar ga leughadh
+shader filename is not portable	Chan eil ainm faidhle an sgàileadair so-ghiùlain
+shader is not a regular file	Chan e faidhle àbhaisteach a th’ anns an sgàileadair
+shader is unreadable or exceeds the source limit	Chan urrainnear an sgàileadair a leughadh no tha e os cionn crìoch a’ chòd thùsail
+shader: {1}	Mearachd sgàileadair: {1}
+this shader cannot run: {1}	Chan urrainn don sgàileadair seo ruith: {1}
+Broad patterns at 0, fine and closely spaced at 100	Pàtranan leathann aig 0, pàtranan mìne dlùth ri chèile aig 100
+Change the initial shape and phase of the field	Atharraich cumadh agus ìre thùsail an raoin
+Collapse/expand the optical laboratory's controls	Paisg no leudaich smachdan obair-lann an t-solais
+Colour of the monochromatic light; violet to red	Dath an t-solais aon-datha; bho bhìolait gu dearg
+FIELD	RAON
+Film thickness changes its interference colours	Bidh tiughad an fhilm ag atharrachadh a dhathan eadar-theachd
+Optical path difference changes the polarizer colours	Bidh an diofar eadar faid slighean an t-solais ag atharrachadh dathan a' pholaradair
+Overall light intensity before display encoding	Dianachd iomlan an t-solais mus tèid an taisbeanadh a chòdachadh
+Play the repeating motion forwards, backwards or back and forth	Cluich an gluasad ath-aithriseach air adhart, air ais no a-null ’s a-nall
+Polarizer	Polaradair
+Rotate the direction of the interference fringes	Tionndaidh comhair nan stiallan eadar-theachd
+Seconds for one full cycle of motion	Diogan airson aon chuairt shlàn den ghluasad
+Thin film	Film tana
+Thin-film colours, two-beam fringes or polarizer colour patterns	Dathan film tana, stiallan dà ghath no pàtranan datha a' pholaradair
+Turn the analyser relative to the first polarizer	Tionndaidh an anailisiche an coimeas ris a' chiad pholaradair
+Two beams	Dà ghath
+Raster	Rastar
+raster	rastar
+Detail raster	Rastar mion-fhios
+Native raster	Rastar dùthchasach
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Tha rastar mion-fhios a' leantainn suidheachadh Mion-fhios; cumaidh rastar dùthchasach seann rastar an GPU

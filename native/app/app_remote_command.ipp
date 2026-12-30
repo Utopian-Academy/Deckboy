@@ -241,12 +241,100 @@
                                  (words.empty() ? std::string() : toUpper(words[0])));
       return;
     }
+    const bool operatorPeer = remoteCallerIsNetwork_ || remoteOperatorPeer_;
+    if (deckboy::operator_lock::denied(networkOperatorLock_.load(), operatorPeer, rawCommand)) {
+      // Reuse the fully translated local-only warning; the control protocol
+      // keeps the precise lock reason without translating command replies.
+      failRemoteCommand("only accepted from this computer");
+      remoteCommandError_ = "network operator lock is on";
+      return;
+    }
     auto parts = splitWhitespace(rawCommand);
     if (parts.empty()) {
       return;
     }
 
     std::string command = toUpper(parts[0]);
+    if (command == "SHOWLOCK") {
+      const auto action = parts.size() == 2 ? toUpper(parts[1]) : std::string();
+      if (parts.size() == 1 || action == "STATUS") {
+        remoteCommandDetail_ = networkOperatorLock_.load() ? "network operator lock ON" : "network operator lock OFF";
+      } else if (operatorPeer) {
+        failRemoteCommand("only accepted from this computer");
+      } else if (action == "ON" || action == "OFF") {
+        networkOperatorLock_.store(action == "ON");
+        remoteCommandDetail_ = "network operator lock " + action;
+        showLog("CONTROL", remoteCommandDetail_);
+      } else {
+        failRemoteCommand("SHOWLOCK ON|OFF|STATUS");
+      }
+      return;
+    }
+    if (command == "INCIDENT") {
+      // Require the actual top-level local request, not merely "not marked
+      // as network" (a queued hardware command or delayed macro isn't local
+      // operator authorization for the recorder).
+      if (!incidentDirectLocal_ || remoteDispatchDepth_ != 1) {
+        failRemoteCommand("only accepted from this computer");
+        remoteCommandError_ = "INCIDENT requires a direct loopback TCP connection";
+        return;
+      }
+      const auto sub = parts.size() > 1 ? toUpper(parts[1]) : std::string("STATUS");
+      if (sub == "READ" && parts.size() <= 4) {
+        std::uint64_t after = 0, limit = 32;
+        if ((parts.size() > 2 && !deckboy::incident::parseUnsigned(parts[2], after)) ||
+            (parts.size() > 3 && !deckboy::incident::parseUnsigned(parts[3], limit)) ||
+            limit == 0 || limit > deckboy::incident::Trail<>::kReadMax) {
+          failRemoteCommand("INCIDENT READ [after-sequence] [1-64]");
+          return;
+        }
+        const auto status = incidentStatus();
+        std::ostringstream out;
+        out << "oldest=" << status.oldest << " newest=" << status.newest
+            << " overwritten=" << status.overwritten
+            << " gap=" << (status.oldest && after < status.oldest - 1 ? "yes" : "no");
+        const auto read = incidentTrail_ ? incidentTrail_->readAfter(after, static_cast<std::size_t>(limit),
+          [&](const deckboy::incident::Event& event) {
+            out << " | " << event.sequence << " +" << event.monotonicMs << "ms "
+                << deckboy::incident::token(event.kind) << " " << event.a << "," << event.b << "," << event.c;
+          }) : 0;
+        out << " | count=" << read;
+        remoteCommandDetail_ = out.str();
+        return;
+      }
+      if (parts.size() > 2) {
+        failRemoteCommand("INCIDENT ON|OFF|STATUS|MARK|CLEAR|READ [after] [limit]");
+        return;
+      }
+      if (sub == "ON") {
+        if (!incidentTrail_) incidentTrail_ = std::make_unique<deckboy::incident::Trail<>>();
+        incidentTrail_->start(SDL_GetTicks());
+      } else if (sub == "OFF") {
+        if (incidentTrail_) incidentTrail_->freeze(SDL_GetTicks());
+      } else if (sub == "MARK") {
+        if (!incidentTrail_ || !incidentTrail_->enabled()) {
+          failRemoteCommand("INCIDENT ON");
+          remoteCommandError_ = "INCIDENT is off";
+          return;
+        }
+        noteIncident(deckboy::incident::Kind::Mark);
+      } else if (sub == "CLEAR") {
+        if (incidentTrail_ && !incidentTrail_->clear()) {
+          failRemoteCommand("INCIDENT OFF");
+          remoteCommandError_ = "freeze INCIDENT before clearing";
+          return;
+        }
+      } else if (sub != "STATUS") {
+        failRemoteCommand("INCIDENT ON|OFF|STATUS|MARK|CLEAR|READ [after] [limit]");
+        return;
+      }
+      const auto status = incidentStatus();
+      remoteCommandDetail_ = std::string("enabled=") + (status.enabled ? "yes" : "no") +
+          " retained=" + std::to_string(status.size) + "/" + std::to_string(status.capacity) +
+          " overwritten=" + std::to_string(status.overwritten) + " oldest=" + std::to_string(status.oldest) +
+          " newest=" + std::to_string(status.newest) + " RAM-only";
+      return;
+    }
     // The sync conductor's verbs (app_network.ipp, SYNC_DESIGN.md). Four
     // different verbs, one branch each; handleSyncCommand tells them apart.
     if (command == "FOLLOW") {
@@ -688,6 +776,14 @@
       return;
     }
     if (command == "CHECK" || command == "BROKEN") {
+      if (command == "CHECK" && parts.size() == 2 && toUpper(parts[1]) == "DISPLAYS") {
+        remoteCommandDetail_ = displayIdentityReport();
+        return;
+      }
+      if (parts.size() == 2 && toUpper(parts[1]) == "PERFORMANCE") {
+        remoteCommandDetail_ = performanceCheckStatus();
+        return;
+      }
       // CHECK        -> list everything wrong with the show
       // CHECK <n>    -> jump to the nth problem
       //
@@ -1194,6 +1290,26 @@
     //   each optionally followed by CH <1-16> (channel 1 otherwise).
     if (command == "MIDIIN") {
       const std::string kind = parts.size() > 1 ? toUpper(parts[1]) : std::string();
+      if (kind == "SYSEX") {
+        // Network adapters keep separate provenance from TCP/web. Even with
+        // SHOWLOCK off, a remote adapter cannot impersonate the MIDI wire.
+        if (operatorPeer) {
+          failRemoteCommand("only accepted from this computer");
+          return;
+        }
+        // The same local-only command carries ALSA's raw frame from its
+        // input thread and lets CI exercise the real show-control handler.
+        const auto data = parts.size() == 3
+          ? deckboy::showcontrol::decodeSysExToken(parts[2])
+          : std::nullopt;
+        if (!data) {
+          failRemoteCommand("MIDIIN SYSEX <hex>");
+          return;
+        }
+        onMidiSysEx(*data);
+        remoteCommandDetail_ = "SysEx received";
+        return;
+      }
       if (kind == "OSC") {
         if (parts.size() < 3) {
           failRemoteCommand("MIDIIN OSC: an address, and optionally a number");
@@ -1326,11 +1442,13 @@
       if (parts.size() > 1) {
         deckIndex = std::atoi(parts[1].c_str()) - 1;
       }
-      if (!devampDeck(deckIndex)) {
-        failRemoteCommand("DEVAMP: nothing is playing on that deck");
+      bool deferred = false;
+      std::uint64_t exitPass = 0;
+      if (!devampDeck(deckIndex, &deferred, &exitPass)) {
+        failRemoteCommand("DEVAMP: no active looping cue on that deck");
         return;
       }
-      remoteCommandDetail_ = "ends after this pass";
+      remoteCommandDetail_ = deferred ? "exit deferred to already reserved pass " + std::to_string(exitPass) : "ends after this pass";
       return;
     }
     // AUDIOTRACK [NEXT|<n>]: which of the selected cue's sound tracks plays.
@@ -2782,8 +2900,7 @@
       }
       if (sub == "HOST" && parts.size() >= 3) {
         const std::string host = trim(parts[2]);
-        sockaddr_in probe {};
-        if (inet_pton(AF_INET, host.c_str(), &probe.sin_addr) != 1) {
+        if (!deckboy::platform::isDmxIpv4Address(host)) {
           failRemoteCommand("DMXCUE HOST: " + host + " is not an IPv4 address");
           return;
         }
@@ -4890,8 +5007,67 @@
       return;
     }
     if (command == "ARTNET" || command == "DMXARTNET" || command == "DMX_ARTNET" || command == "DMX") {
+      if (command == "ARTNET" && parts.size() > 1 && toUpper(parts[1]) == "PIXELS") {
+        const std::string sub = parts.size() > 2 ? toUpper(parts[2]) : std::string("STATUS");
+        if (sub == "STATUS" && parts.size() <= 3) {
+          remoteCommandDetail_ = artNetPixelStatus();
+          return;
+        }
+        if (operatorPeer) {
+          failRemoteCommand("only accepted from this computer");
+          return;
+        }
+        if (sub == "OFF" && parts.size() == 3) {
+          disableArtNetPixelRoute();
+          remoteCommandDetail_ = artNetPixelStatus();
+          return;
+        }
+        if (sub != "SET" || parts.size() != 11) {
+          failRemoteCommand("Invalid Art-Net pixel mapping");
+          remoteCommandError_ = "ARTNET PIXELS SET <ip> <width> <height> <universe> <channel> RGB|GRB|RGBW LINEAR|SERPENTINE SYNC|UNSYNC";
+          return;
+        }
+        if (project_.dmxArtNetEnabled) {
+          failRemoteCommand(deckboy::core::i18n::translate("TURN OFF") + ": " +
+                            deckboy::core::i18n::translate("Art-Net / DMX"));
+          remoteCommandError_ = "Turn Art-Net triggers off first";
+          return;
+        }
+        std::array<std::string,8> tokens;
+        std::array<std::string_view,8> fields;
+        for (std::size_t i=0; i<fields.size(); ++i) {
+          tokens[i] = toUpper(parts[i+3]); fields[i] = tokens[i];
+        }
+        const auto config = deckboy::dmx::parsePixelRoute(fields);
+        if (!config) {
+          failRemoteCommand("Invalid Art-Net pixel mapping");
+          return;
+        }
+        // Validate first. Bind failure stays explicitly pixel-only, with
+        // the old picture cleared rather than surprise legacy triggers.
+        artNetPixels_ = *config;
+        if (!startArtNetBridgeListener()) {
+          failRemoteCommand("source unavailable");
+          remoteCommandError_ = "Art-Net pixel receiver unavailable";
+          return;
+        }
+        remoteCommandDetail_ = artNetPixelStatus();
+        return;
+      }
       auto state = parseToggleWord(1);
       if (toggleWordIsBad(1)) return;
+      if (artNetPixels_) {
+        if (operatorPeer) {
+          failRemoteCommand("only accepted from this computer");
+          return;
+        }
+        if (state.value_or(!project_.dmxArtNetEnabled)) {
+          failRemoteCommand(deckboy::core::i18n::translate("TURN OFF") + ": " +
+                            deckboy::core::i18n::translate("Art-Net Pixels"));
+          remoteCommandError_ = "Turn Art-Net pixels off first";
+          return;
+        }
+      }
       if (!state) {
         setIntegrationAdapterEnabled("ARTNET", !project_.dmxArtNetEnabled);
       } else {
@@ -4900,6 +5076,10 @@
       return;
     }
     if (command == "ARTNETPORT" || command == "DMXPORT" || command == "ART_NET_PORT") {
+      if (artNetPixels_ && parts.size() > 1 && operatorPeer) {
+        failRemoteCommand("only accepted from this computer");
+        return;
+      }
       if (parts.size() < 2) {
         triggerToast("artnet port: " + std::to_string(project_.artNetPort));
         // The answer goes to the CALLER as well as the screen: a query
@@ -4918,6 +5098,10 @@
         if (mode == "ON") {
           setAllIntegrationAdaptersEnabled(true);
         } else if (mode == "OFF") {
+          if (artNetPixels_ && operatorPeer) {
+            failRemoteCommand("only accepted from this computer");
+            return;
+          }
           setAllIntegrationAdaptersEnabled(false);
         } else {
           triggerToast("integrations: " + integrationBackendRouteSummary());
@@ -6513,6 +6697,111 @@
         remoteCommandDetail_ = reply.empty() ? "no effects" : reply;
         return;
       }
+      // FM1 settings are separate from the six old effect parameters.
+      // FX MOSHOP <index> [REF|FRACTURE|SLIP <strength> <shape>]
+      // No mode is inferred from a legacy choice or an existing knob.
+      if (sub == "MOSHOP") {
+        const std::string indexText = parts.size() > 2 ? parts[2] : std::string();
+        char* end = nullptr;
+        const long n = std::strtol(indexText.c_str(), &end, 10);
+        if (end == indexText.c_str() || end != indexText.c_str() + indexText.size() ||
+            n < 1 || static_cast<unsigned long>(n) > cue->effects.size()) {
+          failRemoteCommand("FX MOSHOP: expected an effect number");
+          return;
+        }
+        auto& fx = cue->effects[static_cast<std::size_t>(n - 1)];
+        if (fx.kind != deckboy::effects::CueEffectKind::FlowMosh) {
+          failRemoteCommand("FX MOSHOP: only Flow Mosh has a motion operator");
+          return;
+        }
+        auto& op = fx.flowMoshOperator;
+        if (parts.size() != 3) {
+          if (parts.size() != 6) {
+            failRemoteCommand("FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)");
+            return;
+          }
+          const std::string mode = toUpper(parts[3]);
+          using M = deckboy::effects::FlowMoshOperatorMode;
+          const M chosen = mode == "REF" ? M::Reference :
+                           mode == "FRACTURE" ? M::ConfidenceFracture :
+                           mode == "SLIP" ? M::ChromaticSlip : static_cast<M>(-1);
+          const auto fit = [](const std::string& text, float& out) {
+            char* last = nullptr;
+            const float v = deckboy::core::utils::finiteStrtof(text.c_str(), &last);
+            if (last == text.c_str() || last != text.c_str() + text.size() || !std::isfinite(v) || v < 0 || v > 1)
+              return false;
+            out = v;
+            return true;
+          };
+          float strength, shape;
+          if (static_cast<int>(chosen) < 0 || !fit(parts[4], strength) || !fit(parts[5], shape)) {
+            failRemoteCommand("FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)");
+            return;
+          }
+          pushUndoSnapshot();
+          op.mode = chosen; op.strength = strength; op.shape = shape;
+          markProjectDirty();
+        }
+        // This is saved control state, not a claim that the device supports it.
+        const char* label = op.mode == deckboy::effects::FlowMoshOperatorMode::ConfidenceFracture ? "FRACTURE" :
+                            op.mode == deckboy::effects::FlowMoshOperatorMode::ChromaticSlip ? "SLIP" : "REF";
+        remoteCommandDetail_ = std::string("configured ") + label + " strength=" + std::to_string(op.strength) +
+                               " shape=" + std::to_string(op.shape);
+        return;
+      }
+      // FX MOSHLFO <index> STRENGTH|SHAPE [ON|OFF|RATE ...]
+      // Uses the ordinary oscillator setter, with strict argument validation
+      // before mutation and an isolated settings copy for transactional updates.
+      if (sub == "MOSHLFO") {
+        const std::string indexText = parts.size() > 2 ? parts[2] : std::string();
+        char* end = nullptr;
+        const long n = std::strtol(indexText.c_str(), &end, 10);
+        const std::string slot = parts.size() > 3 ? toUpper(parts[3]) : std::string();
+        if (end == indexText.c_str() || end != indexText.c_str() + indexText.size() ||
+            n < 1 || static_cast<unsigned long>(n) > cue->effects.size() ||
+            (slot != "STRENGTH" && slot != "SHAPE")) {
+          failRemoteCommand("FX MOSHLFO: expected effect number and STRENGTH or SHAPE");
+          return;
+        }
+        auto& fx = cue->effects[static_cast<std::size_t>(n - 1)];
+        if (fx.kind != deckboy::effects::CueEffectKind::FlowMosh) {
+          failRemoteCommand("FX MOSHLFO: only Flow Mosh has a motion operator");
+          return;
+        }
+        auto& op = fx.flowMoshOperator;
+        auto& lfo = slot == "STRENGTH" ? op.strengthLfo : op.shapeLfo;
+        if (parts.size() > 4) {
+          const std::string what = toUpper(parts[4]);
+          const bool noValue = what == "ON" || what == "OFF";
+          const bool named = what == "SHAPE" || what == "LISTEN" || what == "SYNC";
+          const bool integral = what == "ZONE" || what == "CHANNEL" || what == "CC";
+          const bool number = integral || what == "RATE" || what == "DEPTH" ||
+                              what == "PHASE" || what == "BEATS" || what == "AMOUNT";
+          if ((!noValue && !named && !number) || parts.size() != (noValue ? 5u : 6u)) {
+            failRemoteCommand("FX MOSHLFO: expected ON/OFF or one oscillator property and value");
+            return;
+          }
+          if (what == "SYNC" && toUpper(parts[5]) != "ON" && toUpper(parts[5]) != "OFF") {
+            failRemoteCommand("FX MOSHLFO SYNC: ON or OFF"); return;
+          }
+          if (number) {
+            char* last = nullptr; const auto& t = parts[5]; const double v = deckboy::core::utils::finiteStrtod(t.c_str(), &last);
+            if (last == t.c_str() || last != t.c_str() + t.size() || !std::isfinite(v) ||
+                (integral && (t.size() > 3 || t.find_first_not_of("0123456789") != std::string::npos))) {
+              failRemoteCommand("FX MOSHLFO: expected a finite number"); return;
+            }
+          }
+          auto updated = lfo;
+          if (!setLfoFromRemote(updated, parts, 4, "FX MOSHLFO")) return;
+          pushUndoSnapshot();
+          lfo = updated;
+          markProjectDirty();
+        }
+        std::ostringstream info;
+        deckboy::effects::writeParamLfo(info, lfo);
+        remoteCommandDetail_ = info.str();
+        return;
+      }
       // FX GET <n>: one effect's knobs, in percent, as AUDIOFX reports its own.
       if (sub == "GET") {
         const int n = parts.size() > 2 ? std::atoi(parts[2].c_str()) : 0;
@@ -6880,7 +7169,7 @@
       }
       failRemoteCommand("FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | "
                         "PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | "
-                        "COPY | PASTE | CLEAR");
+                        "MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR");
       return;
     }
     // STYLE: the selected picture's layer styles (core/layer_style.hpp).
@@ -8991,7 +9280,7 @@
     if (command == "NEONDRIFT") {
       static const char* kUsage =
         "STATUS | VIEW FLAT|360 | SPEED|DENSITY|SIZE|SPIN|RIBBONS|WIND|BANK|GLOW|LENS|COLOUR|BRIGHT <0-100> | "
-        "LOOK <0-360> | DETAIL <0-2|coarse|normal|fine> | LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value] | "
+        "LOOK <0-360> | DETAIL <0-2|coarse|normal|fine> | RASTER DETAIL|NATIVE | LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value] | "
         "PALETTE <club|ice|sunset|acid|mono|candy|yours> | PAINT <1-7> <colour> | "
         "OBJECTS <everything|shapes|lights|toys|yours> | MIX <kind> <0-100> | "
         "PICTUREON <panels|screens|lanterns|ribbons> | PICTURE <file|NONE> | LOGO <file|NONE> | "
@@ -9016,7 +9305,8 @@
              : name == "LENS" || name == "FOV" ? NumericParam::NeonFov
              : name == "COLOUR" || name == "COLOR" ? NumericParam::NeonColour
              : name == "BRIGHT" || name == "BRIGHTNESS" ? NumericParam::NeonBright
-             : name == "DETAIL" ? NumericParam::NeonDetail : NumericParam::None;
+             : name == "DETAIL" ? NumericParam::NeonDetail
+             : name == "RASTER" ? NumericParam::NeonRaster : NumericParam::None;
       };
       if (sub == "STATUS" && parts.size() <= 2) {
         const NeonDriftSettings& n = cue->neonDrift;
@@ -9028,6 +9318,7 @@
                << " bank=" << std::lround(n.roll * 100) << " glow=" << std::lround(n.glow * 100)
                << " lens=" << std::lround(n.fov * 100) << " colour=" << std::lround(n.colour * 100)
                << " bright=" << std::lround(n.bright * 100) << " detail=" << n.detail
+               << " raster=" << (n.nativeRaster ? "native" : "detail")
                << " palette=" << neonDriftPaletteName(n.palette) << " objects=" << neonDriftObjectsName(n.objects)
                << " pictureon=" << (n.pictureOn == 0 ? "panels" : neonDriftPictureOnName(n.pictureOn) + 2)
                << " picture=" << (n.picture.empty() ? 0 : 1) << " logo=" << (n.logo.empty() ? 0 : 1)
@@ -9185,6 +9476,10 @@
         const std::string word = toUpper(arg);
         if (word == "FLAT" || word == "0") value = 0.0;
         else if (word == "360" || word == "1" || word == "EQUIRECT" || word == "EQUIRECTANGULAR") value = 1.0;
+      } else if (id == NumericParam::NeonRaster) {
+        const std::string word = toUpper(arg);
+        if (word == "DETAIL" || word == "0") value = 0.0;
+        else if (word == "NATIVE" || word == "1") value = 1.0;
       } else if (id == NumericParam::NeonDetail) {
         const std::string word = toLower(arg);
         if (word == "coarse") value = 0.0;
@@ -9496,6 +9791,10 @@
       markProjectDirty();
       return;
     }
+    if (command == "MATTE") {
+      handleMatteCommand(parts);
+      return;
+    }
     // SHADER: the selected shader cue's file and inputs (app_isf.ipp).
     if (command == "SHADER") {
       handleShaderCommand(parts);
@@ -9612,7 +9911,7 @@
         if (!recognised) {
           failRemoteCommand("transitionstyle: unknown style \"" + parts[1] +
                             "\" -- try cut, crossfade, dip, dipwhite, "
-                            "push-left/right/up/down, wipe-left/right/up/down, iris, portal");
+                            "push-left/right/up/down, wipe-left/right/up/down, iris, portal, matte");
           return;
         }
         setTransitionStyle(style);

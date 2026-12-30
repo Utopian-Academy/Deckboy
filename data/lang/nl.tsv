@@ -6978,3 +6978,183 @@ NDI could not make the sender	NDI kon de zender niet maken
 NDI ON PROGRAM	NDI IN BEELD
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Een virtueel raster met onafhankelijke horizontale en verticale afbuiging, verdraaiing, scanning, gloed en twee kleuren. Zet de snelheid op nul om het veld vast te zetten.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Lichtgevende rasterlijnen geprojecteerd over een procedureel hoogteveld. Pas diepte, scandichtheid, lijnbreedte, beweging en kleurenpalet aan.
+SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> of APPLY
+unknown	onbekend
+Seed	Willekeurig zaad
+Thickness	Dikte
+Wavelength	Golflengte
+Art-Net Pixels	Art-Net-pixels
+Invalid Art-Net pixel mapping	Ongeldige Art-Net-pixeltoewijzing
+shader: reopen the show after restoring its shader file	shader: open de show opnieuw nadat het shaderbestand is hersteld
+motion mosh GPU	bewegingsmosh GPU
+GPU required	GPU vereist
+Blend vector warp from along-motion to perpendicular	Meng de vectorvervorming van de bewegingsrichting naar de loodrechte richting
+Chromatic Slip	Chromatische verschuiving
+Confidence Fracture	Betrouwbaarheidsbreuk
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON of OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: ON/OFF of één oscillatoreigenschap met waarde verwacht
+FX MOSHLFO: expected a finite number	FX MOSHLFO: eindig getal verwacht
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: effectnummer en STRENGTH of SHAPE verwacht
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: alleen Flow Mosh heeft een bewegingsoperator
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP sterkte vorm (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: effectnummer verwacht
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: alleen Flow Mosh heeft een bewegingsoperator
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: gebruik LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	Oscillator voor de operatorvorm
+Operator strength oscillator	Oscillator voor de operatorsterkte
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	Optionele live-vectoroperator. Referentie gebruikt de oorspronkelijke shader. Breuk gebruikt het residu als indirecte indicator; Verschuiving varieert de vectorrichting per kanaal. Niet-ondersteunde kaarten behouden de oorspronkelijke shader.
+Reference	Referentie
+Residual sensitivity, not measured optical-flow confidence	Gevoeligheid voor het residu, niet gemeten betrouwbaarheid van de optische stroom
+Strength of the optional operator; 0 is the original shader	Sterkte van de optionele operator; 0 behoudt de oorspronkelijke shader
+operator	vectoroperator
+Operator shape	Operatorvorm
+Operator strength	Operatorsterkte
+Separates colour channels across motion.	Scheidt kleurkanalen dwars op de beweging.
+Darkens the retained image over time.	Maakt het vastgehouden beeld na verloop van tijd donkerder.
+Suppresses low-luminance areas.	Onderdrukt gebieden met lage luminantie.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	Spectrumprisma — twee stereoringen van fosfor met een subtiel kalibratieraster. Luistert naar de actieve ingang van Deckboy, anders naar de gefocuste afspeellijst die speelt.
+record audio pipe connection failed	Verbinding met de audioleiding voor opname mislukt
+record audio pipe connection timed out	Verbinding met de audioleiding voor opname kreeg een time-out
+record audio pipe startup backlog exceeded	Opstartwachtrij van de audioleiding voor opname overschreed de limiet
+LUMINANCE MATTE	LUMINANTIEMASKER
+Luminance matte	Luminantiemasker
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <lokaal bestand>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	Onthul lichte pixels eerst
+Softness in normalized luminance, 0 is hard	Zachtheid in genormaliseerde luminantie, 0 is een harde rand
+Stretch, fit with transparent-black bars, or fill with a centred crop	Uitrekken, passend maken met transparant-zwarte balken of vullen door gecentreerd bijsnijden
+cue paste: matte asset unavailable in this show	Cue plakken: maskerbestand niet beschikbaar in deze show
+matte asset budget exceeded	Budget voor maskerbestanden overschreden
+matte asset memory budget exceeded	Geheugenbudget voor maskerbestanden overschreden
+matte feather: 0..0.5	Maskerzachtheid: 0..0.5
+matte file path cannot be resolved	Pad van maskerbestand kan niet worden opgelost
+matte invert: ON or OFF	Masker omkeren: ON of OFF
+matte layout: FIT, FILL or STRETCH	Maskerindeling: FIT, FILL of STRETCH
+matte: select an incoming cue first	Masker: selecteer eerst de inkomende cue
+select an incoming cue first	Selecteer eerst de inkomende cue
+unknown MATTE command	Onbekend MATTE-commando
+The Shifting Realms	De veranderende rijken
+private preview	Privévoorbeeld
+isolated projection preview (F9 closes)	Geïsoleerde projectievoorvertoning (F9 sluit)
+Separate preview unavailable	Apart voorbeeld niet beschikbaar
+Move the game projection window onto a separate display before fullscreen.	Verplaats het projectievenster van het spel naar een apart scherm voordat je volledig scherm inschakelt.
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	KALIBRATIE: sleep 4 hoeken | F2 identiteit | C afsluiten | F5 kamer opslaan
+Invalid / folded corner pin rejected	Ongeldige of gevouwen hoekcorrectie geweigerd
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	KAART: linksklik veelhoek / Enter vastzetten / hoekpunt rechts slepen / Backspace verwijderen
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	SIGNAALWEDSTRIJD: eerst 3 signalen / A,D,W en pijlen / navigatieknop of stick + South
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab kaart | C kalibreren | F9 uitvoer | F10 volledig scherm | P pauze | R resetten
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 standaardindeling | Esc concept annuleren | convexe obstakels: max. 12 punten
+Invalid geometry or room file action rejected.	Ongeldige geometrie of kamerbestandsactie geweigerd.
+Room saved / loaded	Kamer opgeslagen / geladen
+F5 save room | F6 reload room	F5 kamer opslaan | F6 kamer opnieuw laden
+Use --room FILE.pixroom to enable explicit map saving.	Gebruik --room FILE.pixroom om expliciet opslaan van kaarten mogelijk te maken.
+DRAW - R RESET	GELIJKSPEL – R RESETTEN
+TEAL WINS - R RESET	TURKOOIS WINT – R RESETTEN
+AMBER WINS - R RESET	AMBER WINT – R RESETTEN
+Close every Deckboy instance (including legacy/default builds), then run:	Sluit alle Deckboy-instanties (ook oudere/standaardversies) en voer dan uit:
+Test only:	Alleen test:
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	Pixellandia kan niet starten zolang Deckboy de sessie bezit of het sessieslot niet beschikbaar is
+Invalid room file; no state changed.	Ongeldig kamerbestand; toestand ongewijzigd.
+Unable to load interface language	Interfacetaal kon niet worden geladen
+Unable to load interface font	Interfacelettertype kon niet worden geladen
+Unable to initialize Pixellandia	Pixellandia kon niet worden geïnitialiseerd
+Invalid command line.	Ongeldige opdrachtregel.
+cannot locate per-user LocalAppData	Gebruikersspecifieke LocalAppData niet gevonden
+session gate already owned	Sessieslot al bezet
+cannot open session gate	Sessieslot kan niet worden geopend
+session gate is not a plain file	Sessieslot is geen gewoon bestand
+session gate lock refused	Sessievergrendeling geweigerd
+session gate not a regular file owned by this user	Sessieslot is geen gewoon bestand van deze gebruiker
+load image or shader	Afbeelding of shader laden
+change matte file	Maskerbestand wijzigen
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	Kies een lokale PNG/JPEG of ISF-shader; het masker wordt voorbereid vóór TAKE
+animated built-in	Ingebouwde animatie
+Use the built-in animated luminance field	Gebruik het ingebouwde geanimeerde luminantieveld
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	Cue {1}: het luminantiemasker vereist live GPU-uitvoer; offline renderen wordt niet ondersteund
+Not yet: {1}	Nog niet mogelijk: {1}
+render: {1}	Renderen: {1}
+matte: {1}	Masker: {1}
+bundle: {1}	Bundel: {1}
+asset belongs to another project or has a stale URI binding	Bron behoort tot een ander project of heeft een verouderde URI-binding
+asset changed while reading	Bron is tijdens het lezen gewijzigd
+asset could not be read	Bron kon niet worden gelezen
+asset destination collision	Conflict op doelpad van bron
+asset folder unavailable	Bronmap niet beschikbaar
+asset is not a regular file	Bron is geen gewoon bestand
+asset path cannot be made absolute	Bronpad kan niet absoluut worden gemaakt
+bundle asset stage already used	Voorbereidingsstap van bundel is al gebruikt
+bundle destination folder is unavailable	Doelmap van bundel niet beschikbaar
+bundle destination has too many sibling entries	Bundeldoel heeft te veel items op hetzelfde niveau
+bundle destination is the live show	Bundeldoel is de actieve show
+cannot inspect bundle destination folder	Doelmap van bundel kan niet worden geïnspecteerd
+cannot read staged shader	Voorbereide shader kan niet worden gelezen
+could not create asset folder	Bronmap kon niet worden aangemaakt
+could not create staged asset	Voorbereide bron kon niet worden aangemaakt
+could not reserve asset group	Brongroep kon niet worden gereserveerd
+could not reserve bundle asset directory	Bronmap voor bundel kon niet worden gereserveerd
+could not stage shader/matte bundle assets	Shader-/maskerbronnen konden niet voor de bundel worden voorbereid
+live matte asset budget exceeded (including undo and held TAKEs)	Budget voor actieve maskerbronnen overschreden (inclusief ongedaan maken en vastgehouden TAKEs)
+matte asset count budget exceeded	Aantalgrens voor maskerbronnen overschreden
+matte file could not be prepared	Maskerbestand kon niet worden voorbereid
+matte file is missing	Maskerbestand ontbreekt
+matte filename is not portable	Bestandsnaam van masker is niet overdraagbaar
+matte is not prepared for this source; reload before bundling	Masker is niet voorbereid voor deze bron; laad opnieuw vóór het bundelen
+matte must be PNG/JPEG or an ISF shader	Masker moet PNG/JPEG of ISF-shader zijn
+matte path cannot be resolved	Maskerpad kan niet worden opgelost
+matte shader cannot use audioFFT yet	Maskershader kan audioFFT nog niet gebruiken
+matte shader exceeds 32 MiB asset budget	Maskershader overschrijdt bronbudget van 32 MiB
+no unused bundle asset directory	Geen ongebruikte bronmap voor bundel
+prepared matte differs from disk; reload before bundling	Voorbereid masker wijkt af van het bestand op schijf; laad opnieuw vóór bundelen
+shader bundle decoded asset budget exceeded	Budget voor gedecodeerde shaderbundelbronnen overschreden
+shader or matte asset path cannot be resolved	Shader- of maskerbronpad kan niet worden opgelost
+shader unavailable	Shader niet beschikbaar
+shader/matte bundle asset count budget exceeded	Aantalgrens voor shader-/maskerbundelbronnen overschreden
+shader/matte bundle byte budget exceeded or file unreadable	Bytebudget van shader-/maskerbundel overschreden of bestand onleesbaar
+staged asset URI is not portable	URI van voorbereide bron is niet overdraagbaar
+staged asset failed destination binding	Voorbereide bron kon niet aan doel worden gekoppeld
+staged asset write failed	Schrijven van voorbereide bron mislukt
+staged shader changed while reading	Voorbereide shader is tijdens het lezen gewijzigd
+staged shader could not compile	Voorbereide shader kon niet worden gecompileerd
+staged shader imports changed	Imports van voorbereide shader zijn gewijzigd
+staged shader source exceeds limit	Broncode van voorbereide shader overschrijdt limiet
+staged shader/import manifest differs	Manifest van voorbereide shader en imports wijkt af
+cannot read shader	Shader kan niet worden gelezen
+cannot resolve project folder	Projectmap kan niet worden opgelost
+cannot resolve project-relative shader	Projectrelatieve shader kan niet worden opgelost
+cannot resolve shader folder	Shadermap kan niet worden opgelost
+case-insensitive asset destination collision: {1}	Hoofdletterongevoelig conflict op doelpad van bron: {1}
+could not inspect shader assets	Shaderbronnen konden niet worden geïnspecteerd
+cue has no shader path	Cue heeft geen shaderpad
+imported image collides with shader filename	Geïmporteerde afbeelding conflicteert met bestandsnaam van shader
+imported image escapes shader folder: {1}	Geïmporteerde afbeelding ligt buiten de shadermap: {1}
+imported image path is not portable: {1}	Pad van geïmporteerde afbeelding is niet overdraagbaar: {1}
+invalid project-relative shader path	Ongeldig projectrelatief shaderpad
+project shader is missing or outside project folder	Projectshader ontbreekt of ligt buiten projectmap
+project shader's asset folder is outside project folder	Bronmap van de projectshader ligt buiten projectmap
+project-relative shader must be resolved by opening its show	Projectrelatieve shader moet door openen van zijn show worden opgelost
+shader changed while reading	Shader is tijdens het lezen gewijzigd
+shader filename is not portable	Bestandsnaam van shader is niet overdraagbaar
+shader is not a regular file	Shader is geen gewoon bestand
+shader is unreadable or exceeds the source limit	Shader is onleesbaar of overschrijdt de bronlimiet
+shader: {1}	Shaderfout: {1}
+this shader cannot run: {1}	Deze shader kan niet worden uitgevoerd: {1}
+Broad patterns at 0, fine and closely spaced at 100	Brede patronen bij 0, fijne en dicht bij elkaar liggende bij 100
+Change the initial shape and phase of the field	Wijzig de beginvorm en fase van het veld
+Collapse/expand the optical laboratory's controls	Klap de bedieningselementen van het optische laboratorium in/uit
+Colour of the monochromatic light; violet to red	Kleur van het monochromatische licht; violet tot rood
+FIELD	VELD
+Film thickness changes its interference colours	De dikte van de film verandert de interferentiekleuren
+Optical path difference changes the polarizer colours	Het optische weglengteverschil verandert de polarisatiekleuren
+Overall light intensity before display encoding	Totale lichtintensiteit vóór codering voor het scherm
+Play the repeating motion forwards, backwards or back and forth	Speel de herhaalde beweging vooruit, achteruit of heen en weer af
+Polarizer	Polarisator
+Rotate the direction of the interference fringes	Draai de richting van de interferentiebanden
+Seconds for one full cycle of motion	Seconden voor één volledige bewegingscyclus
+Thin film	Dunne film
+Thin-film colours, two-beam fringes or polarizer colour patterns	Kleuren van dunne films, interferentiebanden van twee bundels of kleurpatronen door polarisatie
+Turn the analyser relative to the first polarizer	Draai de analysator ten opzichte van de eerste polarisator
+Two beams	Twee bundels
+Raster	Renderresolutie
+raster	renderresolutie
+Detail raster	Resolutie volgens detail
+Native raster	Oorspronkelijke resolutie
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Resolutie volgens detail volgt de instelling Detail; oorspronkelijke resolutie behoudt het eerdere GPU-raster

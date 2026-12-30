@@ -70,10 +70,20 @@
 #include "render/layer_style_draw.hpp"
 #include "core/face.hpp"
 #include "core/show_control.hpp"
+#include "core/follow_sync.hpp"
+#include "core/operator_lock.hpp"
+#include "core/display_identity.hpp"
+#include "core/incident_trail.hpp"
+#include "core/quantised_take.hpp"
 #include "core/midi_map.hpp"
 #include "core/bugswat.hpp"
 #include "core/types.hpp"
 #include "core/numeric_params.hpp"
+#include "engine/optical_lab_gpu.hpp"
+#include "engine/isf_project_assets.hpp"
+#include "engine/matte_asset.hpp"
+#include "engine/isf_bundle_assets.hpp"
+#include "core/matte_cue_identity.hpp"
 
 namespace {
 const bool paramsShaderLookupInstalled = [] {
@@ -83,6 +93,8 @@ const bool paramsShaderLookupInstalled = [] {
 }
 
 #include "core/output_runtime.hpp"
+#include "core/recording_audio_input.hpp"
+#include "core/output_cache_lifecycle.hpp"
 #include "core/scopes.hpp"
 #include "platform/mac_audio_default.hpp"
 #include "platform/mac_output_level.hpp"
@@ -100,12 +112,17 @@ const bool paramsShaderLookupInstalled = [] {
 #include "deckboy_version.hpp"
 #include "core/paths.hpp"
 #include "core/subprocess.hpp"
+#include "core/encode_capacity.hpp"
 #include "core/score_feed.hpp"
 #include "core/web_tls.hpp"
 #include "core/palette.hpp"
 #include "core/expression_parser.hpp"
 #include "core/single_instance_guard.hpp"
+#ifdef DECKBOY_PIXELLANDIA_SESSION_GATE
+#include "pixellandia/session_gate.hpp"
+#endif
 #include "core/cue_helpers.hpp"
+#include "core/row_picture_visibility.hpp"
 #include "core/direction_bake.hpp"
 #include "core/upscale_job.hpp"
 #include "engine/direction_remux.hpp"
@@ -129,6 +146,7 @@ const bool paramsShaderLookupInstalled = [] {
 #include "core/test_card.hpp"
 #include "core/system_browser.hpp"
 #include "engine/media_engine.hpp"
+#include "engine/isf_audio.hpp"
 #include "engine/record_input.hpp"
 #include "core/isf_cue.hpp"
 #include "core/sha256.hpp"
@@ -186,6 +204,7 @@ const bool paramsShaderLookupInstalled = [] {
 #endif
 #include "platform/nmc_sync.hpp"
 #include "platform/artnet_bridge.hpp"
+#include "platform/dmx_destination.hpp"
 #include "platform/atem.hpp"
 #include "platform/integration_backend.hpp"
 #include "platform/output_backend.hpp"
@@ -202,6 +221,7 @@ const bool paramsShaderLookupInstalled = [] {
 #include "platform/ptp_client.hpp"
 #include "platform/asio_audio.hpp"
 #include "core/i18n.hpp"
+#include "core/asset_ui_reason.hpp"
 #include "platform/nmos_node.hpp"
 #include "render/primitives.hpp"
 #include "render/font_fallbacks.hpp"
@@ -2696,6 +2716,7 @@ class App {
       loadingOverlayProgress(frac * 0.9);
     });
     overlayDeskSettings();
+    prepareMatteAssetsForShow();
     if (!crashedShowSkipped_.empty()) {
       const std::string name = crashedShowSkipped_.filename().string();
       showLog("SHOW-SKIPPED", name + " closed Deckboy while it opened last time");
@@ -2812,13 +2833,14 @@ class App {
 
   void shutdown() {
     clearShowOpeningMarker();   // a normal quit: whatever opened last did not crash us
+    // Announce deliberate shutdown before potentially slow worker joins.
+    endSyncLead("the leading desk closed", true);
     mediaScanGeneration_.fetch_add(1);  // signal a running scan worker to bail
     if (mediaScanThread_.joinable()) {
       mediaScanThread_.join();
     }
     stopIntegrationBridges();
     stopHyperDeckServer();
-    endSyncLead("the leading desk closed");
     // Phones fetching media: stop sending and give the threads a moment to close.
     stopSyncMedia();
     if (carriedWriter_.joinable()) carriedWriter_.join();
@@ -3537,6 +3559,15 @@ class App {
     settingsVideoSubTab_ = std::clamp(videoSubTab, 0, 4);
   }
 
+  void noteIncident(deckboy::incident::Kind kind, int a = 0, int b = 0, int c = 0) noexcept {
+    if (incidentTrail_ && incidentTrail_->enabled()) incidentTrail_->record(SDL_GetTicks(), kind, a, b, c);
+  }
+
+  deckboy::incident::Status incidentStatus() const noexcept {
+    return incidentTrail_ ? incidentTrail_->status() :
+      deckboy::incident::Status{false, 0, deckboy::incident::Trail<>::kCapacity, 0, 0, 0};
+  }
+
   // ---- Show log ------------------------------------------------------------
   // Append-only record of what actually happened, so that after a show goes
   // wrong the operator can answer "what fired, and when?". Deckboy could not
@@ -4219,6 +4250,7 @@ class App {
 #include "app/app_numeric_params.ipp"
   // Shaders as a source (ISF): the SHADER verb, inputs, file buttons
 #include "app/app_isf.ipp"
+#include "app/app_matte.ipp"
   // X/Y pad: one finger, two controls (phone remote)
 #include "app/app_pad.ipp"
 #include "app/app_quick_action.ipp"
@@ -5199,7 +5231,8 @@ class App {
   }
 
   int inspDrawStatusRow(const InspectorCtx& ix, int rowY,
-                        const std::string& label, const std::string& value, bool warning) {
+                        const std::string& label, const std::string& value, bool warning,
+                        bool valueAlreadyLocalized = false) {
     int gap = ix.ellipsize ? 8 : 6;
     int contentW = ix.ctrlW - ix.inset * 2;
     int labelW = inspLabelColumnWidth(ix, contentW, gap);
@@ -5211,9 +5244,12 @@ class App {
     SDL_Rect valueTextRect {valueRect.x + uiScaled(6), valueRect.y,
                             valueRect.w - uiScaled(12), valueRect.h};
     SDL_Color valueColor = warning ? SDL_Color {140, 40, 20, 255} : pal.deep;
-    std::string displayValue = ix.ellipsize
+    std::string displayValue = ix.ellipsize && !valueAlreadyLocalized
       ? ellipsizeToPixelWidth(ix.valueFont, value, valueTextRect.w) : value;
-    drawTextSafe(controlRenderer_, ix.valueFont, valueTextRect, displayValue, valueColor);
+    // The paint path fits the localized string before clipping; no second
+    // translation of technical detail or its wrapped fragments.
+    drawTextSafe(controlRenderer_, ix.valueFont, valueTextRect, displayValue, valueColor,
+                 !valueAlreadyLocalized);
     return rowY + ix.rowStep;
   }
 
@@ -6465,13 +6501,15 @@ class App {
           QuickAction::EffectParamCEdit, QuickAction::EffectParamDEdit, QuickAction::EffectParamEEdit,
           QuickAction::EffectParamFEdit};
         const int lfoSlot = deckboy::effects::cueEffectLfoIndex(which);
+        // Labels and tips are independent; never construct std::string from a null tip.
+        const char* paramTip = deckboy::effects::cueEffectParamTipFor(fx, which);
         const float rawParam = deckboy::effects::cueEffectParam(fx, which);
         const std::string paramText =
           inspEffectParamValueText(cue, fx, which, rawParam);
         const std::optional<std::uint32_t> chip = effectChipColour(fx, which);
         rowY += inspDrawQuickRow(ix, rowY, paramLabel, kDec[which], paramText, kInc[which],
                          QuickAction::ToggleLoop, false, false,
-                         deckboy::effects::cueEffectParamTipFor(fx, which),
+                         paramTip ? paramTip : "",
                          true, kEdit[which], i,
                          QuickAction::EffectLfoToggle, fx.lfo[lfoSlot].on,
                          i * 8 + lfoSlot, "~",
@@ -6482,6 +6520,36 @@ class App {
                          colourPicker_.open && colourPicker_.effect == i && colourPicker_.slot == which);
         rowY += ix.rowStep;
         rowY = inspDrawLfoRow(ix, rowY, fx, lfoSlot, i);
+      }
+      if (fx.kind == deckboy::effects::CueEffectKind::FlowMosh) {
+        using M = deckboy::effects::FlowMoshOperatorMode;
+        const auto& op = fx.flowMoshOperator;
+        const char* mode = op.mode == M::ConfidenceFracture ? "Confidence Fracture" :
+                           op.mode == M::ChromaticSlip ? "Chromatic Slip" : "Reference";
+        rowY = inspDrawChoiceRow(ix, rowY, "operator", mode, QuickAction::FlowMoshMode,
+          "Optional live vector operator. Reference is the original shader. "
+          "Fracture uses a residual proxy, Slip varies channel vector direction. "
+          "Unsupported cards retain the original shader.", i);
+        if (deckboy::effects::flowMoshOperatorActive(op.mode)) {
+          const int strengthPacked = kFlowMoshLfoPackBase + i * 2;
+          const int shapePacked = strengthPacked + 1;
+          rowY += inspDrawQuickRow(ix, rowY, "strength", QuickAction::FlowMoshStrengthDec,
+            std::to_string(static_cast<int>(std::lround(op.strength * 100.0f))) + "%",
+            QuickAction::FlowMoshStrengthInc, QuickAction::ToggleLoop, false, false,
+            "Strength of the optional operator; 0 is the original shader", true, QuickAction::FlowMoshStrengthEdit, i,
+            QuickAction::EffectLfoToggle, op.strengthLfo.on, strengthPacked, "~", "Operator strength oscillator");
+          rowY += ix.rowStep;
+          if (op.strengthLfo.on) rowY = inspDrawLfoRowFor(ix, rowY, op.strengthLfo, strengthPacked);
+          rowY += inspDrawQuickRow(ix, rowY, op.mode == M::ConfidenceFracture ? "sensitivity" : "direction",
+            QuickAction::FlowMoshShapeDec, std::to_string(static_cast<int>(std::lround(op.shape * 100.0f))) + "%",
+            QuickAction::FlowMoshShapeInc, QuickAction::ToggleLoop, false, false,
+            op.mode == M::ConfidenceFracture ? "Residual sensitivity, not measured optical-flow confidence" :
+              "Blend vector warp from along-motion to perpendicular",
+            true, QuickAction::FlowMoshShapeEdit, i,
+            QuickAction::EffectLfoToggle, op.shapeLfo.on, shapePacked, "~", "Operator shape oscillator");
+          rowY += ix.rowStep;
+          if (op.shapeLfo.on) rowY = inspDrawLfoRowFor(ix, rowY, op.shapeLfo, shapePacked);
+        }
       }
       // The effect's choices: one of a list, as a dropdown row.
       for (int which = 0; which < 2; ++which) {
@@ -7226,6 +7294,10 @@ class App {
                                 pal.mid, pal.deep);
     }
     int rowY = startY;
+    if (deckboy::effects::cueEffectStackRequiresGpu(cue.effects)) {
+      const bool onGpu=deckEffectsOnGpu(project_.focusedDeckIndex);
+      rowY=inspDrawMessageRow(ix,rowY,"GPU required",onGpu ? pal.tile : pal.mid,onGpu ? pal.inkSoft : pal.deep);
+    }
     // WHAT THE CHAIN COSTS, measured on this machine at this raster.
     //
     // There is a cap of twelve effects, and a cap only bounds the damage: a
@@ -10146,10 +10218,7 @@ class App {
   double vjMixShown_ = 0.0;
   // When the bar started dropping in, so the reveal can be eased.
   double vjBarRevealAt_ = 0.0;
-  int vjTakeDeck_ = -1;        // which deck asked for the held take
-  std::vector<int> vjSceneDecks_;   // more decks that fire with the held take (a Clip Grid column)
   bool vjTakeFiring_ = false;  // guards the deferred take against re-queueing
-  bool vjTakeAdvances_ = false;     // a held operator TAKE moves the selection on when it fires
   bool operatorTakeAdvances_ = false;   // inside operatorTake (jumpSelectedCue then select the next)
 
   // ATEM switcher client (read-only program-bus watcher)
@@ -10752,6 +10821,11 @@ class App {
   std::map<std::string, TimerRuntime> timerRuntimes_;
   Uint64 lastTimerPruneSec_ = 0;
   // Show log: append-only record of what fired and when. See showLog().
+  // Independent opt-in, RAM-only incident recorder. Main-thread owner;
+  // no show log text, file I/O or producer locks.
+  // Allocate the fixed ring only when a local operator explicitly arms it.
+  std::unique_ptr<deckboy::incident::Trail<>> incidentTrail_;
+  bool incidentDirectLocal_ = false;
   std::ofstream showLogFile_;
   bool showLogEnabled_ = true;
   deckboy::schedule::ScheduleClock scheduleClock_;  // see processScheduledStarts()
@@ -11363,6 +11437,7 @@ class App {
     std::shared_ptr<WebRemoteReply> webReply;
     // Sent by another machine (not loopback). Some verbs only this computer may use.
     bool fromNetworkPeer = false;
+    bool fromOperatorPeer = false; // adapter provenance, not its trust policy
     // Where it came from, for the MIDI and OSC monitor; empty for commands
     // Deckboy queues for itself, which the monitor leaves out.
     std::string monitorKind;
@@ -11403,6 +11478,8 @@ class App {
   // another machine worked, and a DASH slot that reached itself through DECK
   // overflowed the stack and closed the app.
   bool remoteCallerIsNetwork_ = false;
+  bool remoteOperatorPeer_ = false;
+  std::atomic<bool> networkOperatorLock_{false};
   int remoteDispatchDepth_ = 0;
   // Each level costs about 195 KB of stack (handleRemoteCommand is one very
   // large function; measured 2026-10-21), so 12 levels is ~2.3 MB: inside the
@@ -11452,6 +11529,10 @@ class App {
   std::vector<SDL_Rect> deckOpacityFaderRects_;
   std::vector<std::int16_t> vuSamples_;
   std::mutex vuSamplesMutex_;
+  // Only requested by a playing audioFFT shader; the playlist history uses
+  // the existing VU lock, the live-input history is desk-thread-only.
+  std::atomic<bool> isfSpectrumCaptureWanted_ {false};
+  deckboy::isf::SpectrumHistory isfPlaylistSpectrum_, isfLiveSpectrum_;
   std::atomic<int> vuFocusedDeck_ {0};
   Uint64 vuSamplesUpdatedAtMs_ = 0;
   Uint64 vuDisplayUpdatedAtMs_ = 0;
@@ -12182,6 +12263,8 @@ class App {
   // see platform/nmc_sync.hpp for why that is not sixteen members here.
   deckboy::platform::NmcSync nmcSync_;
   deckboy::platform::ArtNetBridge artNetBridge_;
+  // Session-local: never infer a receiver config from taking a cue.
+  std::optional<deckboy::dmx::PixelMap> artNetPixels_;
   deckboy::platform::AtemTallyBridge atemTallyBridge_;
   deckboy::platform::AtemSwitcherClient atemSwitcher_;
   bool atemSwitcherHooked_ = false;
@@ -12667,7 +12750,10 @@ constexpr CliFlagHelp kCliModeHelp[] = {
   {"--help, -h", "print this help and exit"},
   {"--version", "print the version and exit"},
   {"--self-check", "report ffmpeg / SDK / runtime availability and exit"},
+  {"--encode-capacity-check record|stream codec WxH fps kbps [encoder|auto] [seconds] [gopSeconds]",
+   "OFF-AIR ONLY: two synthetic egress video encoder trials; show capacity stays unknown"},
   {"--smoke", "run the built-in smoke suite and exit"},
+  {"--matte-bundle-check", "check actual Desk matte bundle/clipboard/local command safety headlessly"},
   {"--autosave-check <dir>", "check retry, quit and recovery headlessly; use a new directory and set DECKBOY_STATE_DIR=<dir>/state"},
   {"--sync-pop-test", "run the A/V sync pop test and exit"},
   {"--hap-probe <file.mov>", "demux a HAP file to blocks and report, no window"},
@@ -12720,7 +12806,7 @@ constexpr CliFlagHelp kCliOptionHelp[] = {
 };
 
 constexpr const char* kCliModeFlags[] = {
-  "--version", "--self-check", "--smoke", "--autosave-check", "--sync-pop-test",
+  "--version", "--self-check", "--encode-capacity-check", "--smoke", "--matte-bundle-check", "--autosave-check", "--sync-pop-test",
   "--pattern-bench", "--pattern-dump", "--code-dump", "--code-check",
   "--effect-dump", "--gpu-effect-dump", "--effect-bench", "--tracker-picture-bench", "--image-check", "--transition-dump", "--gpu-transition-dump", "--gpu-source-dump",
   "--lower-third-bench",
@@ -12827,6 +12913,13 @@ int runDeckboyCliMode(const std::string& mode, const std::vector<std::string>& o
   }
   if (mode == "--self-check") {
     return App::runSelfCheck();
+  }
+  if (mode == "--encode-capacity-check") {
+    return deckboy::encode_preflight::runCli(ops, std::cout, std::cerr);
+  }
+  if (mode == "--matte-bundle-check") {
+    try {return App::runMatteBundleCheck();}
+    catch(const std::exception& error) {std::cerr<<"matte-bundle-check exception: "<<error.what()<<'\n';return 1;}
   }
   if (mode == "--smoke") {
     try {
@@ -13581,6 +13674,21 @@ int runDeckboyMain(int argc, char** argv) {
       return 0;
     }
   }
+
+#ifdef DECKBOY_PIXELLANDIA_SESSION_GATE
+  // One lifetime gate BEFORE any CLI mode that might instantiate App or open
+  // devices. Even --allow-multi-instance cannot bypass it. Pure help/version
+  // and the updater's test stand-in are not Desk sessions. No loop work.
+  deckboy::pixellandia::SessionGate pixellandiaDeskGate;
+  const bool pureVersion = args.size() == 1 && args[0] == "--version";
+  if (!pureVersion &&
+      pixellandiaDeskGate.acquire(deckboy::pixellandia::SessionMode::desk) !=
+      deckboy::pixellandia::GateResult::acquired) {
+    std::cerr << "Deckboy cannot start while Pixellandia owns the session, or its gate is unavailable: "
+              << pixellandiaDeskGate.reason() << '\n';
+    return 2;
+  }
+#endif
 
   // Global modifiers first, and removed from the line, so they may appear
   // before or after a mode flag and its operands.

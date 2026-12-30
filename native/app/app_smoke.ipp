@@ -771,6 +771,94 @@
     return failures ? 1 : 0;
   }
 
+  // A bounded headless entry point for the actual Desk methods. Also runs
+  // from the full smoke suite; the ordinary smoke gate is not weakened.
+  static int runMatteBundleCheck() {
+    std::cout << std::unitbuf;
+    int failures=0;
+    auto expect=[&](bool condition,const std::string& label) {
+      std::cout<<(condition?"[ok] ":"[fail] ")<<label<<'\n';
+      if(!condition) {++failures;}
+    };
+    // ── PORTABLE MATTE ASSET / LOCAL FILE GATE ──────────────────────────
+    {
+      expect(App::remoteVerbIsLocalOnly("MATTE LOAD /tmp/field.fs") &&
+             App::remoteVerbIsLocalOnly("deck 1 matte load /tmp/mask.png") &&
+             App::remoteVerbIsLocalOnly("DASH SET 1 Card|MATTE LOAD /tmp/mask.png") &&
+             App::remoteVerbIsLocalOnly("SCRIPTCUE ADD MATTE LOAD /tmp/mask.png") &&
+             !App::remoteVerbIsLocalOnly("MATTE STATUS") &&
+             !App::remoteVerbIsLocalOnly("MATTE FEATHER 0.1"),
+             "matte file load is local-only even inside stored commands; normal controls remain");
+      const fs::path work=fs::temp_directory_path()/("deckboy-matte-bundle-"+std::to_string(SDL_GetTicksNS()));
+      std::error_code ec;
+      fs::create_directories(work/"source",ec);
+      fs::create_directories(work/"other",ec);
+      const fs::path mask=work/"source"/"mask.png";
+      std::vector<std::uint8_t> pixels(4*4*4,255);
+      pixels[0]=0;
+      std::string why;
+      expect(writeRgbaPng(utf8OfPath(mask),pixels,4,4,why) &&
+             writeRgbaPng(utf8OfPath(work/"other"/"mask.png"),pixels,4,4,why),
+             "write owned local matte fixtures");
+      App app;
+      app.showSplashOverlay_=false;
+      app.showStartupDialog_=false;
+      app.project_.decks={Deck{}};
+      app.project_.focusedDeckIndex=0;
+      app.currentProjectFile_=work/"source"/"show.deckboy";
+      Cue a;a.kind=CueKind::Pattern;a.path="pattern://smpte-bars";a.id="matte-A";a.name="A";
+      a.cueTransitionStyle="matte";a.matteWipe.path="project://mask.png";
+      a.matteWipe.layout=deckboy::matte_wipe::Layout::Fill;a.matteWipe.invert=true;a.matteWipe.feather=.125;
+      Cue b;b.kind=CueKind::Pattern;b.path="pattern://smpte-bars";b.id="matte-B";b.name="B";
+      app.project_.decks[0].cues={a,b};
+      app.selectOnlyCue(app.project_.decks[0],0);
+      for(auto& o:app.project_.outputs) {o.enabled=false;}
+      app.prepareMatteAssetsForShow();
+      const auto prepared=app.project_.decks[0].cues[0].matteAsset;
+      expect(prepared&&prepared->ok(),"desk prepares actual project-relative matte");
+      app.copySelectedCueSettings();
+      // Use the real selection operation: selectedIndices is unioned with
+      // selectedIndex, so setting just the latter can edit BOTH cues.
+      app.selectOnlyCue(app.project_.decks[0],1);
+      expect(app.selectedCueIndices(app.project_.decks[0])==std::vector<int>{1},
+             "fixture selects exactly the target cue");
+      app.pasteSelectedCueSettings();
+      const auto& pasted=app.project_.decks[0].cues[1];
+      expect(pasted.id=="matte-B"&&pasted.matteAsset==prepared&&pasted.matteWipe.path==a.matteWipe.path&&
+             pasted.matteWipe.layout==a.matteWipe.layout&&pasted.matteWipe.invert&&pasted.matteWipe.feather==a.matteWipe.feather,
+             "desk paste copies complete matte settings with target cue identity");
+      app.resetSelectedCueSettings();
+      expect(app.project_.decks[0].cues[1].matteWipe.path.empty()&&!app.project_.decks[0].cues[1].matteAsset,
+             "desk reset clears prepared matte");
+      app.currentProjectFile_=work/"other"/"show.deckboy";
+      app.pasteSelectedCueSettings();
+      expect(app.project_.decks[0].cues[1].matteWipe.path.empty(),
+             "desk rejects old-folder clipboard even when identical URI exists");
+      app.currentProjectFile_=work/"source"/"show.deckboy";
+      expect(app.project_.decks[0].cues[0].matteWipe.path==a.matteWipe.path&&
+             app.project_.decks[0].cues[0].matteAsset==prepared&&
+             app.project_.decks[0].cues[0].matteProjectBinding&&
+             app.project_.decks[0].cues[0].matteProjectBinding->ok(),
+             "fixture original external matte remains intact before bundle");
+      expect(saveProject(app.currentProjectFile_,app.project_),"save original matte show");
+      if(app.project_.outputs.empty()) {app.project_.outputs.push_back(OutputTarget{});}
+      app.project_.outputs[0].enabled=true;
+      const auto bundle=work/"away"/"show.deckboy";
+      expect(!app.exportProjectBundleTo(bundle,false)&&!fs::exists(bundle),"armed show refuses shader asset export without writing");
+      app.project_.outputs[0].enabled=false;
+      expect(app.exportProjectBundleTo(bundle,false),"actual desk export stages local matte before project save");
+      const auto back=loadProject(bundle);
+      expect(!back.decks.empty()&&!back.decks[0].cues.empty()&&
+             back.decks[0].cues[0].matteProjectBinding&&back.decks[0].cues[0].matteProjectBinding->ok()&&
+             app.project_.decks[0].cues[0].matteWipe.path=="project://mask.png",
+             "actual bundle reopens with bound asset while live source URI remains unchanged");
+      fs::remove_all(work,ec);
+    }
+
+    std::cout<<"matte-bundle-check: "<<(failures?"FAILED":"passed")<<" ("<<failures<<" failures)\n";
+    return failures?1:0;
+  }
+
   static int runSmoke() {
     // Preserve the last completed check if a later assertion or dependency throws.
     std::cout << std::unitbuf;
@@ -6358,6 +6446,8 @@
       }
       fs::remove_all(work, ec);
     }
+
+    expect(runMatteBundleCheck()==0,"portable matte Desk bundle and local command gate");
 
     // ── THE X/Y PAD ────────────────────────────────────────────────────────
     // Assign two controls, move the finger, let go: HOLD springs back, LATCH

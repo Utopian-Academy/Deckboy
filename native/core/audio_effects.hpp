@@ -193,7 +193,8 @@ inline double stereoCorrelation(const std::int16_t* interleaved, std::size_t fra
 }
 
 // In place, radix 2. The length must be a power of two.
-inline void fftInPlace(std::vector<std::complex<double>>& a) {
+template <class Buffer>
+inline void fftInPlace(Buffer& a) {
   const std::size_t n = a.size();
   for (std::size_t i = 1, j = 0; i < n; ++i) {
     std::size_t bit = n >> 1;

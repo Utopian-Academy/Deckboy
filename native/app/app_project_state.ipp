@@ -413,6 +413,7 @@
   std::string buildStatusSnapshot() const {
     std::ostringstream output;
     output << "DECKBOY_0.01"
+           << " showlock=" << (networkOperatorLock_.load() ? "on" : "off")
            << " focus=" << (project_.focusedDeckIndex + 1)
            << " decks=" << project_.decks.size()
            << " focused_output=" << (project_.focusedOutputIndex + 1)
@@ -523,6 +524,10 @@
                << " dur=" << formatSeconds(engine->duration())
                << " vol=" << static_cast<int>(std::round(engine->volume() * 100.0f))
                << " decode_fps=" << decodeFps
+               << " inproc_decode=" << (engine->inprocDecodeActive() ? 1 : 0)
+               << " loop_pass=" << engine->loopDisplayPass()
+               << " loop_buffered_pass=" << engine->loopBufferedPass()
+               << " devamp_exit_pass=" << engine->devampExitPass()
                // The frames the scheduler has skipped or held to stay on the
                // clock, and lock-to-screen's speed trim (1.00000 = none).
                << " cadence_skips=" << engine->cadenceSkips()
@@ -639,11 +644,17 @@
                                  ? runtimeForOutput(outputIndex)->presentsMissed : 0)
              << " switch_missed=" << (runtimeForOutput(outputIndex)
                                         ? runtimeForOutput(outputIndex)->presentsInSwitch : 0)
+             << " optical_queue_guard=" << (runtimeForOutput(outputIndex) && runtimeForOutput(outputIndex)->opticalQueueBounded ? "on" : "off")
+             << " optical_submitted=" << (runtimeForOutput(outputIndex) ? runtimeForOutput(outputIndex)->opticalGpuSubmitted : 0)
+             << " optical_dropped=" << (runtimeForOutput(outputIndex) ? runtimeForOutput(outputIndex)->opticalGpuDropped : 0)
+             << " optical_in_flight=" << (runtimeForOutput(outputIndex) ? runtimeForOutput(outputIndex)->opticalGpuInFlight : 0)
+             << " optical_peak=" << (runtimeForOutput(outputIndex) ? runtimeForOutput(outputIndex)->opticalGpuPeak : 0)
              << " target_hz=" << (runtimeForOutput(outputIndex)
                                     ? runtimeForOutput(outputIndex)->presentTargetHz : 0.0)
              << " worst_gap_ms=" << static_cast<int>(std::lround(runtimeForOutput(outputIndex)
                                   ? runtimeForOutput(outputIndex)->worstPresentGapMs : 0.0))
              << outputPresentGeometryStatus(outputIndex)
+             << outputBudgetStatus(outputIndex)
              << " stream_fps=" << streamFps
              << " stream_q=" << streamQueued
              << " stream_sent=" << streamWritten
@@ -799,6 +810,7 @@
     std::ostringstream output;
     output << "{"
            << "\"app\":\"DECKBOY_0.01\","
+           << "\"networkOperatorLock\":" << (networkOperatorLock_.load() ? "true" : "false") << ","
            << "\"focusedDeck\":" << (project_.focusedDeckIndex + 1) << ","
            // What the desk's window says, and where the programme's OUTPUT
            // chip is, for the checks that read the title and click the chip.
@@ -926,6 +938,11 @@
              << "\"fullscreen\":" << (outputWindowIsFullscreen(outputIndex) ? "true" : "false") << ","
              << "\"outputFps\":" << outputFps << ","
              << "\"streamFps\":" << streamFps << ","
+             << "\"opticalQueueGuard\":" << (runtime && runtime->opticalQueueBounded ? "true" : "false") << ","
+             << "\"opticalGpuSubmitted\":" << (runtime ? runtime->opticalGpuSubmitted : 0) << ","
+             << "\"opticalGpuDropped\":" << (runtime ? runtime->opticalGpuDropped : 0) << ","
+             << "\"opticalGpuInFlight\":" << (runtime ? runtime->opticalGpuInFlight : 0) << ","
+             << "\"opticalGpuPeak\":" << (runtime ? runtime->opticalGpuPeak : 0) << ","
              << "\"backendRoute\":\"" << escapeJson(backendRoute) << "\""
              << "}";
     }
@@ -1015,7 +1032,8 @@
       // What its effect chain costs per frame on this machine (the inspector
       // shows the same number), so a check can say which layer is the slow one.
       output << ",\"fxMs\":" << effectChainCostForDeck(static_cast<int>(deckIndex))
-             << ",\"fxGpu\":" << (deckEffectsOnGpu(static_cast<int>(deckIndex)) ? "true" : "false");
+             << ",\"fxGpu\":" << (deckEffectsOnGpu(static_cast<int>(deckIndex)) ? "true" : "false")
+             << ",\"fxGpuRequired\":" << ((activeCue && deckboy::effects::cueEffectStackRequiresGpu(activeCue->effects)) ? "true" : "false");
       output << "}";
     }
     output << "]}\n";
@@ -1319,6 +1337,17 @@
     if (!target) {
       return;
     }
+    if (backendId == "dmx-artnet" && artNetPixels_) {
+      if (enabled) {
+        triggerToast(deckboy::core::i18n::translate("TURN OFF") + ": " +
+                     deckboy::core::i18n::translate("Art-Net Pixels"));
+      } else {
+        disableArtNetPixelRoute();
+        triggerToast(deckboy::core::i18n::translate("Art-Net / DMX") + ": " +
+                     deckboy::core::i18n::translate("OFF"));
+      }
+      return;
+    }
     if (*target == enabled) {
       bool supported = isIntegrationBackendSupported(backendId);
       triggerToast(label + ": " + (enabled ? "on" : "off") + (enabled && !supported ? " (stub)" : ""));
@@ -1345,6 +1374,7 @@
 
   void setAllIntegrationAdaptersEnabled(bool enabled) {
     normalizeProject(project_);
+    if (!enabled && artNetPixels_) disableArtNetPixelRoute();
     bool changed = false;
     auto apply = [&](bool& value) {
       if (value != enabled) {
@@ -1357,7 +1387,12 @@
     apply(project_.nmcSyncEnabled);
     apply(project_.mtcIngestEnabled);
     apply(project_.ltcIngestEnabled);
-    apply(project_.dmxArtNetEnabled);
+    if (!artNetPixels_) {
+      apply(project_.dmxArtNetEnabled);
+    } else if (project_.dmxArtNetEnabled) {
+      project_.dmxArtNetEnabled = false;
+      changed = true;
+    }
     if (enabled && project_.atemTriggerEnabled && !atemTallyBridge_.running()) {
       startAtemBridgeListener();
     }
@@ -1405,6 +1440,7 @@
     if (requireSafetyContext && !fromOutputWindow && !anyWindowOutputEnabled) {
       return false;
     }
+    noteIncident(deckboy::incident::Kind::PanicOutputsOff);
 
     bool anyEnabled = false;
     for (int outputIndex = 0; outputIndex < static_cast<int>(project_.outputs.size()); ++outputIndex) {
@@ -1424,7 +1460,6 @@
     // sound running against a dark program — the operator hit panic to kill
     // everything AV.
     cancelAllPendingTakes();
-    vjTakePending_ = false;
     fadeRuns_.clear();
     clearPreload();
     endAudition(false);
@@ -1454,6 +1489,7 @@
   }
 
   void executePanicDeckAction(const std::string& token) {
+    noteIncident(deckboy::incident::Kind::PanicDeckAction);
     std::string profile = normalizePanicProfileToken(token);
     int savedFocus = project_.focusedDeckIndex;
     bool changed = false;
@@ -1516,6 +1552,7 @@
       runPanicOutputsOff(false, 0);
       return;
     }
+    noteIncident(deckboy::incident::Kind::PanicArmed);
     pendingPanicProfileToken_ = profile;
     panicProfilePending_ = true;
     panicProfileRequestedAt_ = SDL_GetTicks();
@@ -1604,7 +1641,39 @@
   int bundlesWritten_ = 0;   // this session, for the "on the road" lesson
   int takesMade_ = 0;        // TAKEs this session, for lessons that ask for one "again"
 
+  bool projectHasRelativeShaderAssets() const {
+    const auto relative=[](const Cue& cue) {
+      return (cue.kind == CueKind::Pattern && deckboy::isf::project_assets::isProjectRelative(cue.path)) ||
+             cue.matteWipe.path.rfind("project://",0)==0;
+    };
+    for (const auto& deck : project_.decks) {
+      for (const auto& cue : deck.cues) {if(relative(cue)) {return true;}}
+    }
+    for (const auto& cue:project_.trackerSteps) {if(relative(cue)) {return true;}}
+    return false;
+  }
+
+  bool canSaveProjectShadersAs(const fs::path& destination) const {
+    if (!projectHasRelativeShaderAssets()) return true;
+    std::error_code sourceEc, targetEc;
+    const auto currentDir = currentProjectFile_.parent_path();
+    const auto destinationDir = destination.parent_path();
+    const auto source = fs::canonical(currentDir.empty() ? fs::path(".") : currentDir, sourceEc);
+    const auto target = fs::canonical(destinationDir.empty() ? fs::path(".") : destinationDir, targetEc);
+    // Save As is NOT a bundle. Saving the same relative URI in another
+    // folder can bind to a different asset. Explicit BUNDLE rebases and
+    // stages assets; ordinary Save As refuses rather than imply success.
+    return !sourceEc && !targetEc && source == target;
+  }
+
   bool exportProjectBundleTo(const fs::path& destinationFile, bool withToast = true) {
+    // Shader parse/compile and source copying can take seconds. Existing
+    // pure-media bundle behaviour is unchanged; the new asset stage is
+    // explicitly off-air and never reads files during playout.
+    if (deckboy::isf::project_assets::hasExternalShaderAssets(project_)&&showIsLive()) {
+      if(withToast) {triggerToast("bundle: disarm outputs and stop playback before preparing shader assets",ToastKind::Warning,kToastReadableMs);}
+      return false;
+    }
     normalizeProject(project_);
 
     fs::path bundleProjectFile = normalizeProjectPath(destinationFile);
@@ -1630,6 +1699,16 @@
     }
 
     Project bundledProject = project_;
+    // Stage shader and matte assets before any of the existing media copy.
+    // If the show save fails, this transaction rolls back only its own
+    // new asset directory, never the original show's files.
+    deckboy::isf::project_assets::BundleStage shaderAssets(currentProjectFile_.string(),bundleProjectFile.string());
+    std::string assetProblem;
+    if (!shaderAssets.stage(bundledProject,assetProblem)) {
+      SDL_Log("shader bundle: %s",assetProblem.c_str());
+      if(withToast) assetProblemToast("bundle: {1}", "bundle: ", assetProblem);
+      return false;
+    }
     fs::path mediaDirName = bundleProjectFile.stem().string() + "_media";
     fs::path mediaDirPath = bundleProjectFile.parent_path() / mediaDirName;
     fs::create_directories(mediaDirPath, ec);
@@ -1757,6 +1836,7 @@
       return false;
     }
 
+    shaderAssets.commit();
     if (withToast) {
       std::ostringstream message;
       message << "bundle exported";
@@ -2933,6 +3013,7 @@
   void clearVuMeterState(bool resetDisplay = false) {
     std::lock_guard<std::mutex> lock(vuSamplesMutex_);
     vuSamples_.clear();
+    isfPlaylistSpectrum_.clear();
     vuSamplesUpdatedAtMs_ = 0;
     if (resetDisplay) {
       vuDisplayRmsLeft_ = 0.0f;
@@ -3451,6 +3532,17 @@
                               Uint32 durationMs = 1200) {
     triggerToast(std::move(message), kind, durationMs);
     toast_.translated = true;
+  }
+
+  // Only the operator's envelope is localized; raw machine errors remain
+  // canonical at the command and engine boundaries.
+  void assetProblemToast(const std::string& key, const std::string& rawPrefix,
+                         const std::string& raw) {
+    if(deckboy::core::i18n::activeIsCypher())
+      triggerToast(rawPrefix+raw,ToastKind::Warning,kToastReadableMs);
+    else
+      triggerToastTranslated(deckboy::core::i18n::format(key,{deckboy::core::asset_ui::reasonForDisplay(raw)}),
+                             ToastKind::Warning,kToastReadableMs);
   }
 
   void queueUiPattern(const std::vector<std::pair<double, int>>& notes, float level = 0.13f) {
@@ -4048,6 +4140,12 @@
             << '|' << il.size << '|' << il.count << '|' << il.edge << '|' << il.speed << '|' << il.centreX
             << '|' << il.centreY << '|' << il.tone << '|' << il.hue1 << '|' << il.hue2 << '|'
             << serializeMoireInks(il.themeInks) << '|' << serializeGeometryLfos(il.lfo);
+      } else if (type == "optical-lab") {
+        const auto s = deckboy::optical::normalized(cue.opticalLab);
+        key << '|' << s.mode << '|' << s.motion << '|' << s.seed << '|' << s.period
+            << '|' << s.density << '|' << s.thickness << '|' << s.wavelength
+            << '|' << s.angle << '|' << s.brightness
+            << '|' << serializeParamLfoMap(cue.paramLfo);
       } else if (type == "lumia") {
         const LumiaSettings& l = cue.lumia;
         key << '|' << l.palette << '|' << l.mode << '|' << l.topBottom << '|' << l.listens << '|'
@@ -4935,13 +5033,14 @@
   bool enqueueRemoteCommand(std::string command, SocketHandle replyTo = kInvalidSocket,
                             std::uint64_t replyGeneration = 0,
                             std::shared_ptr<WebRemoteReply> webReply = {},
-                            bool fromNetworkPeer = false) {
+                            bool fromNetworkPeer = false, bool fromOperatorPeer = false) {
     PendingRemoteCommand pending;
     pending.text = std::move(command);
     pending.replyTo = replyTo;
     pending.replyGeneration = replyGeneration;
     pending.webReply = std::move(webReply);
     pending.fromNetworkPeer = fromNetworkPeer;
+    pending.fromOperatorPeer = fromOperatorPeer;
     std::lock_guard<std::mutex> lock(remoteCommandMutex_);
     if (remoteCommands_.size() >= 512 || pending.text.size() > 65536) return false;
     remoteCommands_.push_back(std::move(pending));

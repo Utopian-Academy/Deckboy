@@ -459,7 +459,8 @@ std::string neonDriftPathIn(const std::string& text) {
 // "view|speed|...|detail" (the first fourteen, as before), then the colour
 // set, its seven colours (hex, joined by ','), the object set, MIX (seventeen,
 // joined by ','), where the picture shows, the picture, the logo and the
-// models (joined by ';'). A part left off keeps its default.
+// models (joined by ';'), then the optional versioned raster mode. Missing
+// raster means the legacy Native GPU raster; new Detail cues write an explicit token.
 std::string serializeNeonDrift(const NeonDriftSettings& n) {
   std::ostringstream out;
   out << n.view << '|' << n.speed << '|' << n.density << '|' << n.size << '|' << n.spin << '|' << n.ribbons << '|'
@@ -469,7 +470,9 @@ std::string serializeNeonDrift(const NeonDriftSettings& n) {
   const bool own = n.palette != fresh.palette || n.colours != fresh.colours || n.objects != fresh.objects ||
                    n.mix != fresh.mix || n.pictureOn != fresh.pictureOn || !n.picture.empty() || !n.logo.empty() ||
                    !n.models.empty();
-  if (!own) return out.str();
+  // Keep historical compact Native serialization byte-for-byte. Detail must
+  // write the full optional block so its appended mode never shifts a field.
+  if (!own && n.nativeRaster) return out.str();
   out << '|' << n.palette << '|';
   for (std::size_t i = 0; i < n.colours.size(); ++i) {
     char hex[8];
@@ -480,10 +483,12 @@ std::string serializeNeonDrift(const NeonDriftSettings& n) {
   for (std::size_t i = 0; i < n.mix.size(); ++i) out << (i ? "," : "") << n.mix[i];
   out << '|' << n.pictureOn << '|' << neonDriftPathOut(n.picture) << '|' << neonDriftPathOut(n.logo) << '|';
   for (std::size_t i = 0; i < n.models.size(); ++i) out << (i ? ";" : "") << neonDriftPathOut(n.models[i]);
+  if (!n.nativeRaster) out << "|detail";
   return out.str();
 }
 
 void parseNeonDrift(const std::string& field, NeonDriftSettings& n) {
+  n.nativeRaster = true; // old fields, including empty/missing fields, keep the accepted look
   if (field.empty()) return;
   const NeonDriftSettings fresh;
   double v[14] = {static_cast<double>(fresh.view), fresh.speed, fresh.density, fresh.size, fresh.spin, fresh.ribbons,
@@ -568,6 +573,8 @@ void parseNeonDrift(const std::string& field, NeonDriftSettings& n) {
     for (const std::string& m : split(parts[21], ';'))
       if (!m.empty() && n.models.size() < static_cast<std::size_t>(kNeonDriftMaxModels)) n.models.push_back(neonDriftPathIn(m));
   }
+  if (parts.size() > 22 && parts[22] == "detail") n.nativeRaster = false;
+  // Unknown or explicit "native" modes keep the conservative legacy raster.
 }
 
 // A Sutekh Time Tunneller's controls, one field, in SutekhSettings' order:

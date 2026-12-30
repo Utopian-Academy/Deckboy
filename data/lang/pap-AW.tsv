@@ -7018,3 +7018,182 @@ NDI could not make the sender	NDI no por a traha e manadó
 NDI ON PROGRAM	NDI NA AIRE
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Un raster virtual cu desviacion horizontal y vertical independiente, torsion, scan, resplandor y dos color. Pone velocidad na cero pa tene e campo fiho.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Liñanan luminoso di raster proyecta riba un campo di altura genera cu procedimiento. Ahusta profundidad, densidad di scan, anchura di liña, movemento y paleta.
+SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> of APPLY
+unknown	desconoci
+Seed	Simia aleatorio
+Thickness	Dikura
+Wavelength	Longitud di onda
+Art-Net Pixels	Pixelnan Art-Net
+Invalid Art-Net pixel mapping	Mapeo di pixel Art-Net no válido
+motion mosh GPU	fayo di movimento GPU
+GPU required	GPU necesario
+Blend vector warp from along-motion to perpendicular	Mescla deformacion di vector for di direccion di movimiento pa direccion perpendicular
+Chromatic Slip	Deslisamento cromatico
+Confidence Fracture	Fractura di confiansa
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON of OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: ta spera ON/OFF of un propiedad di oscilador y su balor
+FX MOSHLFO: expected a finite number	FX MOSHLFO: ta spera un number finito
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: ta spera number di efecto y STRENGTH of SHAPE
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: solamente Flow Mosh tin un operador di movimiento
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP fuerza forma (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: ta spera un number di efecto
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: solamente Flow Mosh tin un operador di movimiento
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: usa LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	Oscilador di forma di operador
+Operator strength oscillator	Oscilador di fuerza di operador
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	Operador vectorial en bibo opcional. Referencia ta usa e sombreador original. Fractura ta usa e residuo como indicador indirecto; Deslisamento ta varia direccion di vector di cada canal. Tarhetanan grafico cu no tin sostén ta mantene e sombreador original.
+Reference	Referencia
+Residual sensitivity, not measured optical-flow confidence	Sensibilidad pa e residuo, no confiansa midi di flujo optico
+Strength of the optional operator; 0 is the original shader	Fuerza di e operador opcional; 0 ta mantene e sombreador original
+operator	operador vectorial
+Operator shape	Forma di operador
+Operator strength	Fuerza di operador
+Separates colour channels across motion.	Separa e canalnan di color transversal na e movimento.
+Darkens the retained image over time.	Ta scurece e imagen reteni cu paso di tempo.
+Suppresses low-luminance areas.	Ta suprimi e areanan cu luminancia abou.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	Prisma espectral — dos aniya stereo di fosfor cu un rejilla discreto di calibracion. Ta scucha e entrada activo di Deckboy, sino e playlist enfoca cu ta toca.
+record audio pipe connection failed	Conexion di e tubo di audio di grabacion a faya
+record audio pipe connection timed out	Tempo di conexion di e tubo di audio di grabacion a caba
+record audio pipe startup backlog exceeded	Fila inicial di dato di e tubo di audio di grabacion a surpasa e limite
+LUMINANCE MATTE	MATTE DI LUMINANCIA
+Luminance matte	Matte di luminancia
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <archivo local>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	Revela e pixelnan cla promé
+Softness in normalized luminance, 0 is hard	Suavidad di borde segun luminancia normalisa; 0 ta un borde duro
+Stretch, fit with transparent-black bars, or fill with a centred crop	Rek, pas cu baranan preto transparente, of yena cortando den centro
+cue paste: matte asset unavailable in this show	Pega cue: e recurso di matte no ta disponibel den e show aki
+matte asset budget exceeded	Limite di recurso di matte a wordo surpasa
+matte asset memory budget exceeded	Limite di memoria pa recursonan di matte a wordo surpasa
+matte feather: 0..0.5	Suavidad di matte: 0..0.5
+matte file path cannot be resolved	No por determina e ruta di e archivo di matte
+matte invert: ON or OFF	Inverti matte: ON of OFF
+matte layout: FIT, FILL or STRETCH	Disposicion di matte: FIT, FILL of STRETCH
+matte: select an incoming cue first	Matte: selecta e cue entrante promé
+select an incoming cue first	Selecta e cue entrante promé
+unknown MATTE command	Comando MATTE desconoci
+The Shifting Realms	E reinonan cambiante
+private preview	Vista preliminar priva
+isolated projection preview (F9 closes)	Vista preliminar di proyeccion aisla (F9 ta cera)
+Separate preview unavailable	Vista preliminar separa no ta disponibel
+Move the game projection window onto a separate display before fullscreen.	Promé cu bai na pantalla completo, move bentana di proyeccion di e wega pa un pantalla separa.
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	CALIBRACION: hala 4 skina | F2 identidad | C sali | F5 warda camber
+Invalid / folded corner pin rejected	Coreccion di skina invalido of dobla a wordo rechasa
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	MAPA: clic robes pa poligono / Enter fiha / clic drechi i hala vertice / Backspace kita
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	WEGA DI SEÑAL: promé 3 señal / A,D,W i flecha / pad direccional of stick + South
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab mapa | C calibra | F9 salida | F10 pantalla completo | P pausa | R reinicia
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 disposicion predetermina | Esc cancela borrador | obstaculonan convexo: maximo 12 punto
+Invalid geometry or room file action rejected.	Geometria invalido of accion di archivo di camber a wordo rechasa.
+Room saved / loaded	Camber warda / carga
+F5 save room | F6 reload room	F5 warda camber | F6 carga camber atrobe
+Use --room FILE.pixroom to enable explicit map saving.	Usa --room FILE.pixroom pa activa wardamento explicito di mapa.
+DRAW - R RESET	EMPATE – R REINICIA
+TEAL WINS - R RESET	TURQUESA TA GANA – R REINICIA
+AMBER WINS - R RESET	AMBAR TA GANA – R REINICIA
+Close every Deckboy instance (including legacy/default builds), then run:	Cera tur instancia di Deckboy (incluyendo version anterior/predetermina), despues ehecuta:
+Test only:	Prueba solamente:
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	Pixellandia no por cuminsa mientras Deckboy ta dueño di e sesion of e seguro di sesion no ta disponibel
+Invalid room file; no state changed.	Archivo di camber invalido; estado no a cambia.
+Unable to load interface language	No por a carga idioma di interface
+Unable to load interface font	No por a carga tipo di letra di interface
+Unable to initialize Pixellandia	No por a inicialisa Pixellandia
+Invalid command line.	Liña di comando invalido.
+cannot locate per-user LocalAppData	No por localisa LocalAppData di e usuario
+session gate already owned	Seguro di sesion ya ta ocupa
+cannot open session gate	No por habri seguro di sesion
+session gate is not a plain file	Seguro di sesion no ta un archivo normal
+session gate lock refused	Seguro di sesion a wordo rechasa
+session gate not a regular file owned by this user	Seguro di sesion no ta un archivo regular cu ta di e usuario aki
+load image or shader	Carga imagen of shader
+change matte file	Cambia archivo di matte
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	Selecta un PNG/JPEG local of shader ISF; matte ta prepara promé cu TAKE
+animated built-in	Animacion incorpora
+Use the built-in animated luminance field	Usa e campo di luminancia anima incorpora
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	Cue {1}: matte di luminancia mester salida GPU en vivo; renderiza offline no ta soporta
+Not yet: {1}	Ainda no ta posibel: {1}
+render: {1}	Renderisacion: {1}
+matte: {1}	Mascara: {1}
+bundle: {1}	Paquete: {1}
+asset belongs to another project or has a stale URI binding	E recurso ta pertenece na otro proyecto of tin un enlace URI caduca
+asset changed while reading	E recurso a cambia durante lesamento
+asset could not be read	No por a lesa e recurso
+asset destination collision	Conflicto den e ruta di destino di recurso
+asset folder unavailable	Folder di recursonan no ta disponibel
+asset is not a regular file	E recurso no ta un archivo normal
+asset path cannot be made absolute	No por converti e ruta di recurso den un ruta absoluto
+bundle asset stage already used	E fase di preparacion di recurso di paquete ya a wordo usa
+bundle destination folder is unavailable	Folder di destino di paquete no ta disponibel
+bundle destination has too many sibling entries	Destino di paquete tin demasiado entrada na e mesun nivel
+bundle destination is the live show	Destino di paquete ta e show activo
+cannot inspect bundle destination folder	No por inspecta folder di destino di paquete
+cannot read staged shader	No por lesa e shader prepara
+could not create asset folder	No por a crea folder di recursonan
+could not create staged asset	No por a crea e recurso prepara
+could not reserve asset group	No por a reserva grupo di recursonan
+could not reserve bundle asset directory	No por a reserva directorio di recursonan di paquete
+could not stage shader/matte bundle assets	No por a prepara recursonan di shader/matte pa paquete
+live matte asset budget exceeded (including undo and held TAKEs)	Limite di recursonan di matte activo a wordo surpasa (incluyendo deshaci i TAKE reteni)
+matte asset count budget exceeded	Limite di cantidad di recursonan di matte a wordo surpasa
+matte file could not be prepared	No por a prepara archivo di matte
+matte file is missing	Archivo di matte ta falta
+matte filename is not portable	Nomber di archivo di matte no ta portabel
+matte is not prepared for this source; reload before bundling	Matte no ta prepara pa e fuente aki; carga atrobe promé cu empaca
+matte must be PNG/JPEG or an ISF shader	Matte mester ta PNG/JPEG of un shader ISF
+matte path cannot be resolved	No por determina e ruta di matte
+matte shader cannot use audioFFT yet	Shader di matte ainda no por usa audioFFT
+matte shader exceeds 32 MiB asset budget	Shader di matte ta surpasa limite di recursonan di 32 MiB
+no unused bundle asset directory	No tin directorio di recursonan di paquete sin usa
+prepared matte differs from disk; reload before bundling	Matte prepara ta diferente for di archivo riba disco; carga atrobe promé cu empaca
+shader bundle decoded asset budget exceeded	Limite di recursonan decodifica di paquete di shader a wordo surpasa
+shader or matte asset path cannot be resolved	No por determina e ruta di recurso di shader of matte
+shader unavailable	Shader no ta disponibel
+shader/matte bundle asset count budget exceeded	Limite di cantidad di recursonan di paquete di shader/matte a wordo surpasa
+shader/matte bundle byte budget exceeded or file unreadable	Limite di byte di paquete di shader/matte a wordo surpasa of archivo no por wordo lesa
+staged asset URI is not portable	URI di recurso prepara no ta portabel
+staged asset failed destination binding	No por a liga recurso prepara na destino
+staged asset write failed	Skirbimento di recurso prepara a faya
+staged shader changed while reading	Shader prepara a cambia durante lesamento
+staged shader could not compile	No por a compila shader prepara
+staged shader imports changed	Importacionnan di shader prepara a cambia
+staged shader source exceeds limit	Codigo fuente di shader prepara ta surpasa limite
+staged shader/import manifest differs	Manifiesto di shader prepara i su importacionnan ta diferente
+cannot read shader	No por lesa shader
+cannot resolve project folder	No por determina folder di proyecto
+cannot resolve project-relative shader	No por determina shader relativo na proyecto
+cannot resolve shader folder	No por determina folder di shader
+case-insensitive asset destination collision: {1}	Conflicto na destino di recurso sin distingui letter grandi i chikito: {1}
+could not inspect shader assets	No por a inspecta recursonan di shader
+cue has no shader path	Cue no tin ruta di shader
+imported image collides with shader filename	Imagen importa ta conflicta cu nomber di archivo di shader
+imported image escapes shader folder: {1}	Imagen importa ta pafor di folder di shader: {1}
+imported image path is not portable: {1}	Ruta di imagen importa no ta portabel: {1}
+invalid project-relative shader path	Ruta di shader relativo na proyecto ta invalido
+project shader is missing or outside project folder	Shader di proyecto ta falta of ta pafor di folder di proyecto
+project shader's asset folder is outside project folder	Folder di recursonan di shader di proyecto ta pafor di folder di proyecto
+project-relative shader must be resolved by opening its show	Mester determina shader relativo na proyecto habriendo su show
+shader changed while reading	Shader a cambia durante lesamento
+shader filename is not portable	Nomber di archivo di shader no ta portabel
+shader is not a regular file	Shader no ta un archivo regular
+shader is unreadable or exceeds the source limit	No por lesa shader of e ta surpasa limite di codigo fuente
+shader: {1}	Error di shader: {1}
+this shader cannot run: {1}	E shader aki no por ehecuta: {1}
+Broad patterns at 0, fine and closely spaced at 100	Patronnan hancho na 0, fini y pega cerca di otro na 100
+Change the initial shape and phase of the field	Cambia e forma y fase inicial di e campo
+Collapse/expand the optical laboratory's controls	Cera/expandi e controlnan di laboratorio optico
+Colour of the monochromatic light; violet to red	Color di e luz monocromatico; di violeta te cora
+FIELD	CAMPO
+Film thickness changes its interference colours	Dikura di e capa ta cambia su colornan di interferencia
+Optical path difference changes the polarizer colours	Diferencia den largura di e camindanan di luz ta cambia e colornan di e polarizador
+Overall light intensity before display encoding	Intensidad total di luz prome cu codificacion pa pantaya
+Play the repeating motion forwards, backwards or back and forth	Toca e movimento repetitivo dilanti, atras of bai y bin
+Polarizer	Polarizador di luz
+Rotate the direction of the interference fringes	Gira direccion di e franjanan di interferencia
+Seconds for one full cycle of motion	Segundonan pa un ciclo completo di movimento
+Thin film	Capa fini
+Thin-film colours, two-beam fringes or polarizer colour patterns	Color di capa fini, franjanan di dos rayo of patronnan di color di polarizador
+Turn the analyser relative to the first polarizer	Gira e analizador compara cu e prome polarizador
+Two beams	Dos rayo
+Raster	Reda di pixel
+raster	reda di pixel
+Detail raster	Reda di pixel di detaye
+Native raster	Reda di pixel original
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Reda di pixel di detaye ta sigui e configuracion Detaye; Reda di pixel original ta mantene e reda di pixel bieuw di GPU

@@ -6995,3 +6995,56 @@ NDI could not make the sender	NDI ⵓⵔ ⵉⵣⵎⵉⵔ ⴰⴷ ⵉⵙⴽⵔ ⴰ
 NDI ON PROGRAM	NDI ⴳ ⵓⵙⵉⴼⴹ
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	ⴰⵔⴰⵙⵜⵔ ⵓⵏⵍⵉⵏ ⵙ ⵓⵙⵎⵓⵜⵜⵉ ⴰⴳⵍⴰⵡⴰⵏ ⴷ ⵓⴱⴷⵉⴷ, ⴽⵔⴰⵢⴳⴰⵜⵜ ⵢⴰⵏ ⵉⵎⴰⵏ ⵏⵏⵙ, ⴰⵙⵏⵏⴹ, ⴰⵙⵉⴹⵏ, ⵜⴰⴼⴰⵡⵜ ⴷ ⵙⵉⵏ ⵉⵏⵉⵜⵏ. ⵙⴱⴷⴷ ⴰⵣⵣⴰⵍ ⵖⵔ 0 ⵃⵎⴰ ⴰⴷ ⵜⵟⵟⴼⵜ ⴰⵏⵏⴰⵔ.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	ⵉⵣⵉⵔⵉⴳⵏ ⵏ ⵓⵔⴰⵙⵜⵔ ⵏ ⵜⴰⴼⴰⵡⵜ ⵉⵜⵜⵓⵙⴽⵔⵏ ⴼ ⵓⵏⵏⴰⵔ ⵏ ⵜⵖⵣⵉ ⵉⵜⵜⵓⵙⴽⵔⵏ ⵙ ⵜⴽⴰⵍⴰ. ⵙⴳⴳⴷ ⵜⴰⵣⵔⴰⵔⵜ, ⵜⴰⵥⴰⵢⵜ ⵏ ⵓⵙⵉⴹⵏ, ⵜⴰⵍⴱⴰⴹⵜ ⵏ ⵉⵣⵉⵔⵉ, ⴰⵎⵓⵙⵙⵓ ⴷ ⵜⴰⵏⴰⵢⵜ.
+SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> ⵏⵖ APPLY
+unknown	ⵓⵔ ⵉⵜⵜⵓⵙⵙⵏⵏ
+Seed	ⵣⵔⵔⵉⵄⴰ
+Thickness	ⵜⵓⵣⵓⵔⵜ
+Wavelength	ⵜⵉⵖⵣⵉ ⵏ ⵓⵎⵓⵊ
+Art-Net Pixels	ⵉⴱⵉⴽⵙⵉⵍⵏ Art-Net
+Invalid Art-Net pixel mapping	ⵜⴰⴳⵔⵜⵉⵍⵜ ⵏ ⵉⴱⵉⴽⵙⵉⵍⵏ Art-Net ⵓⵔ ⵜⵎⵙⴰⵡⴰⵏ
+motion mosh GPU	ⴰⵅⵙⵙⴰⵔ ⵏ ⵓⵎⵓⵜⵉ GPU
+GPU required	GPU ⵉⵇⵇⴰⵏ
+Blend vector warp from along-motion to perpendicular	ⵙⵎⴰⵔ ⴰⵙⵏⵖⵍ ⵏ ⵓⵎⵙⴳⵔⵉ ⵙⴳ ⵜⴰⵏⵉⵍⴰ ⵏ ⵓⵎⵓⵙⵙⵓ ⴰⵔ ⵜⴰⵏⵉⵍⴰ ⵏ 90°
+Chromatic Slip	ⴰⵏⵣⴰⵢ ⵏ ⵉⵏⵉⵜⵏ
+Confidence Fracture	ⴰⵔⵥⵓⵎ ⵏ ⵍⴰⵎⴰⵏ
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON ⵏⵉⵖ OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: ⵉⵜⵜⵓⵔⴰⵊⵓ ON/OFF ⵏⵉⵖ ⵢⴰⵜ ⵜⵎⵥⵍⴰⵢⵜ ⵏ ⵓⵎⵙⵏⴼⵍ ⴷ ⵡⴰⵙⵙⴰⵍ ⵏⵏⵙ
+FX MOSHLFO: expected a finite number	FX MOSHLFO: ⵉⵜⵜⵓⵔⴰⵊⵓ ⵢⴰⵏ ⵓⵎⴹⴰⵏ ⵉⵎⴳⴳⵓⵔ
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: ⵉⵜⵜⵓⵔⴰⵊⵓ ⵓⵟⵟⵓⵏ ⵏ ⵓⵙⵏⴼⵍ ⴷ STRENGTH ⵏⵉⵖ SHAPE
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: ⴷ Flow Mosh ⵖⴰⵙ ⴰⵢ ⵉⵙⵄⴰⵏ ⴰⵎⴰⵀⴰⵍ ⵏ ⵓⵎⵓⵙⵙⵓ
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP ⵜⴰⵣⵎⵔⵜ ⵜⴰⵍⵖⴰ (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: ⵉⵜⵜⵓⵔⴰⵊⵓ ⵓⵟⵟⵓⵏ ⵏ ⵓⵙⵏⴼⵍ
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: ⴷ Flow Mosh ⵖⴰⵙ ⴰⵢ ⵉⵙⵄⴰⵏ ⴰⵎⴰⵀⴰⵍ ⵏ ⵓⵎⵓⵙⵙⵓ
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: ⵙⵙⵎⵔⵙ LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	ⴰⵎⵙⵏⴼⵍ ⵏ ⵜⴰⵍⵖⴰ ⵏ ⵓⵎⴰⵀⴰⵍ
+Operator strength oscillator	ⴰⵎⵙⵏⴼⵍ ⵏ ⵜⴰⵣⵎⵔⵜ ⵏ ⵓⵎⴰⵀⴰⵍ
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	ⴰⵎⴰⵀⴰⵍ ⵏ ⵓⵎⵙⴳⵔⵉ ⵙ ⵡⴰⴽⵓⴷ ⵉⵍⴰⵡ, ⴰⴼⵔⴰⵢ. ⴰⵎⵙⵉⵖ ⴰⵎⴰⵣⵡⴰⵔⵓ ⴷ ⴰⵎⵙⵙⵉⵙ. ⴰⵔⵥⵓⵎ ⵉⵙⵙⵎⵔⴰⵙ ⴰⵣⴰⵎⵓⵍ ⵏ ⵡⴰⵢⵏ ⵉⵇⵇⵉⵎⴰⵏ, ⴰⵏⵣⴰⵢ ⵉⵙⵏⴼⴰⵍ ⵜⴰⵏⵉⵍⴰ ⵏ ⵓⵎⵙⴳⵔⵉ ⵏ ⵉⵏⵉⵜⵏ. ⵜⵉⴽⴰⵕⴹⵉⵏ ⵓⵔ ⵉⵜⵜⵓⵙⴷⵓⵙⵏ ⴰⴷ ⵃⵔⵣⵏⵜ ⴰⵎⵙⵉⵖ ⴰⵎⴰⵣⵡⴰⵔⵓ.
+Reference	ⴰⵎⵙⵙⵉⵙ
+Residual sensitivity, not measured optical-flow confidence	ⵜⴰⵙⵏⴼⴰⵍⵜ ⵏ ⵡⴰⵢⵏ ⵉⵇⵇⵉⵎⴰⵏ, ⵓⵔ ⴷ ⵍⴰⵎⴰⵏ ⵉⵜⵜⵓⵙⵇⵇⴰⴹⵏ ⵏ ⵓⵎⵓⵙⵙⵓ ⴰⵎⵣⵔⴰⵏ
+Strength of the optional operator; 0 is the original shader	ⵜⴰⵣⵎⵔⵜ ⵏ ⵓⵎⴰⵀⴰⵍ ⴰⴼⵔⴰⵢ; 0 ⴷ ⴰⵎⵙⵉⵖ ⴰⵎⴰⵣⵡⴰⵔⵓ
+operator	ⴰⵎⴰⵀⴰⵍ ⵏ ⵓⵎⵙⴳⵔⵉ
+Operator shape	ⵜⴰⵍⵖⴰ ⵏ ⵓⵎⴰⵀⴰⵍ
+Operator strength	ⵜⴰⵣⵎⵔⵜ ⵏ ⵓⵎⴰⵀⴰⵍ
+Separates colour channels across motion.	ⵉⴱⴹⴰ ⵉⴱⵔⴷⴰⵏ ⵏ ⵉⵏⵉⵜⵏ ⵙ ⵓⵎⵓⵙⵙⵓ.
+Darkens the retained image over time.	ⵉⵙⵙⴱⵔⴱⵔ ⵜⵓⴳⵏⴰ ⵉⵜⵜⵓⵃⵔⵣⵏ ⵙ ⵡⴰⴽⵓⴷ.
+Suppresses low-luminance areas.	ⵉⵙⵙⴼⵙⵉ ⵜⵉⵏⴹⵇⵉⵏ ⴰⵏⵉⴷⴰ ⵉⴷⵔⵓⵙⵏ ⵜⴰⴼⴰⵜ.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	ⴰⴱⵔⵉⵣⴰⵎ ⵏ ⵓⵙⴱⵉⴽⵜⵔⴰⵎ — ⵙⵉⵏ ⵉⵣⵔⵥⵓⵔⵏ ⵙⵜⵉⵔⵢⵓ ⵏ ⵓⴼⵓⵙⴼⵓⵔ ⴰⴽⴷ ⵜⴰⴼⵔⵔⵓⵏⵜ ⵏ ⵓⵙⴽⵢⴷ ⵜⴰⵙⵓⵙⴰⵎⵜ. ⵉⵙⵙⴼⵍⵉⴷ ⵉ ⵓⵏⴽⵛⵓⵎ ⵓⵔⵎⵉⴷ ⵏ Deckboy, ⵏⵉⵖ ⵉ ⵜⴰⴱⴷⴰⵔⵜ ⵉⵜⵜⵓⵙⵜⵢⴰⵏ ⵉⵜⵜⵓⵔⴰⵔⵏ.
+record audio pipe connection failed	ⵜⵓⵇⵇⵏⴰ ⵏ ⵓⴱⴰⴷⵓ ⵏ ⵉⵎⵙⵍⵉ ⵏ ⵓⵙⴽⵍⵙ ⵓⵔ ⵜⵎⵎⵓⵜⵜⵉ
+record audio pipe connection timed out	ⵉⵎⵎⵓⵜ ⵡⴰⴽⵓⴷ ⵏ ⵜⵓⵇⵇⵏⴰ ⵏ ⵓⴱⴰⴷⵓ ⵏ ⵉⵎⵙⵍⵉ ⵏ ⵓⵙⴽⵍⵙ
+record audio pipe startup backlog exceeded	ⴰⴹⴼⴰⵔ ⵏ ⵜⵏⵖⵔⵓⴼⵜ ⵏ ⵓⵙⴽⴽⵔ ⵏ ⵓⴱⴰⴷⵓ ⵏ ⵉⵎⵙⵍⵉ ⵏ ⵓⵙⴽⵍⵙ ⵉⵄⴷⴷⴰ ⵜⵉⵍⵉⵙⴰ
+LUMINANCE MATTE	ⴰⵎⴰⵜⵜ ⵏ ⵜⴼⴰⵡⵜ
+Luminance matte	ⴰⵎⴰⵜⵜ ⵏ ⵜⴼⴰⵡⵜ
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <ⴰⴼⴰⵢⵍⵓ ⴰⴷⵖⴰⵔⴰⵏ>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	ⵙⴽⵏ ⵉⴱⵉⴽⵙⵍⵏ ⵉⴼⴰⵡⵏ ⴷⴰⵜ
+Softness in normalized luminance, 0 is hard	ⵜⴰⵍⵎⴰⵢⵜ ⵙ ⵜⴼⴰⵡⵜ ⵉⵜⵜⵓⵙⵎⵜⵜⵉⵏ; 0 ⵉⴳⴰ ⵉⵔⵉ ⵉⵇⵓⵔⵏ
+Stretch, fit with transparent-black bars, or fill with a centred crop	ⵣⵣⵓⴳⵔ, ⵙⵎⵙⴰⵙⴰ ⵙ ⵜⵉⵙⴼⵉⴼⵉⵏ ⵜⵉⴱⵔⴽⴰⵏⵏ ⵜⵉⴼⵔⴰⵡⴰⵏⵉⵏ, ⵏⵖ ⵄⵎⵎⵔ ⵙ ⵓⵙⵎⵥⵥⵉ ⴳ ⵓⵍⵓⵎⵎⴰⵙ
+cue paste: matte asset unavailable in this show	ⴰⵙⵏⵜⴹ ⵏ cue: ⵓⵍⴰⵛ ⴰⵎⴰⵜⵜ ⴳ ⵓⵙⵙⴽⴰⵏ ⴰⴷ
+matte asset budget exceeded	ⵓⴳⴰⵔ ⵏ ⵜⵉⵍⵉⵙⵜ ⵏ ⵉⵎⴰⵜⵜⵏ
+matte asset memory budget exceeded	ⵓⴳⴰⵔ ⵏ ⵜⵉⵍⵉⵙⵜ ⵏ ⵜⴽⴰⵜⵓⵜ ⵏ ⵉⵎⴰⵜⵜⵏ
+matte feather: 0..0.5	ⴰⵙⵎⵍⵍⵓ ⵏ ⵓⵎⴰⵜⵜ: 0..0.5
+matte file path cannot be resolved	ⵓⵔ ⵉⵣⵎⵉⵔ ⴰⴷ ⵢⴰⴼⴰ ⴰⴱⵔⵉⴷ ⵏ ⵓⴼⴰⵢⵍⵓ ⵏ ⵓⵎⴰⵜⵜ
+matte invert: ON or OFF	ⴰⵙⵎⵎⴰⵜⵜⵉ ⵏ ⵓⵎⴰⵜⵜ: ON ⵏⵖ OFF
+matte layout: FIT, FILL or STRETCH	ⴰⵙⵔⵔⵙ ⵏ ⵓⵎⴰⵜⵜ: FIT, FILL ⵏⵖ STRETCH
+matte: select an incoming cue first	ⴰⵎⴰⵜⵜ: ⵙⵜⵉ cue ⵡⵉⵏ ⴷ ⵉⴷⴷⵏ ⴷⴰⵜ
+select an incoming cue first	ⵙⵜⵉ cue ⵡⵉⵏ ⴷ ⵉⴷⴷⵏ ⴷⴰⵜ
+unknown MATTE command	ⴰⵏⴹⴹⴰⵎ MATTE ⵓⵔ ⵉⵜⵜⵡⴰⵙⵙⵏ

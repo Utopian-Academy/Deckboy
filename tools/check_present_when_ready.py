@@ -33,6 +33,9 @@ import subprocess
 import sys
 import tempfile
 import time
+from pathlib import Path
+
+from deckboy_testroot import populate
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 failures = 0
@@ -56,7 +59,9 @@ def send(port, command, timeout=10.0):
 
 def fields(status, names):
     out = {}
-    for word in status.replace("\n", " ").split():
+    # Only output 1 is traced; do not accept a deck or another output's fields.
+    line = next((line for line in status.splitlines() if line.startswith("OUTPUT 1 ")), "")
+    for word in line.split():
         key, _, value = word.partition("=")
         if key in names and key not in out:
             out[key] = value
@@ -78,22 +83,31 @@ def analyse(path, freq):
 
     def rate(xs):
         xs = xs[len(xs) // 4:]   # leave out the start
-        return (len(xs) - 1) / ((xs[-1][0] - xs[0][0]) / freq) if len(xs) > 10 else 0.0
+        if len(xs) <= 10 or xs[-1][0] <= xs[0][0]:
+            raise ValueError("missing or invalid present trace")
+        return (len(xs) - 1) / ((xs[-1][0] - xs[0][0]) / freq)
 
     def median_wait(xs):
         xs = xs[len(xs) // 4:]
-        return statistics.median((b - a) * 1000.0 / freq for a, b in xs) if xs else 0.0
+        if not xs or any(b < a for a, b in xs):
+            raise ValueError("missing or invalid present interval")
+        return statistics.median((b - a) * 1000.0 / freq for a, b in xs)
 
     return rate(out), median_wait(out), rate(desk)
 
 
 def run(exe, port, display, seconds, gate, root):
     trace = os.path.join(root, "trace-%s.csv" % gate)
+    testroot = Path(root) / ("root-" + gate)
+    populate(str(testroot))
+    show = testroot / "data/default.deckboy"
+    show.write_text("update_check\t0\nui_sounds\t0\n", encoding="utf-8")
     env = dict(os.environ, SDL_AUDIO_DRIVER="dummy", DECKBOY_COMPANION_PORT=str(port),
+               DECKBOY_ROOT=str(testroot), DECKBOY_PROJECT=str(show),
                DECKBOY_STATE_DIR=os.path.join(root, "state-" + gate), DECKBOY_PRESENT_TRACE=trace,
-               DECKBOY_PRESENT_WHEN_READY=gate)
+               DECKBOY_PRESENT_WHEN_READY=gate, DECKBOY_OUTPUT_RENDERER="direct3d11")
     log = open(os.path.join(root, "log-%s.txt" % gate), "w")
-    proc = subprocess.Popen([exe, "--allow-multi-instance"], cwd=os.path.dirname(exe), env=env, stdout=log,
+    proc = subprocess.Popen([exe, "--allow-multi-instance", str(show)], cwd=os.path.dirname(exe), env=env, stdout=log,
                             stderr=subprocess.STDOUT)
     status = ""
     try:
@@ -127,10 +141,13 @@ def main():
     ap.add_argument("--port", type=int, default=5903)
     ap.add_argument("--display", type=int, default=2)
     ap.add_argument("--seconds", type=int, default=40)
+    ap.add_argument("--require-flipped", action="store_true",
+                    help="require actual independent flip in both runs, not composed parity")
+    ap.add_argument("--keep", action="store_true", help="retain raw traces and logs")
     args = ap.parse_args()
     if sys.platform != "win32":
         print("Windows only: the gate is for Direct3D 11 swap chains")
-        return 0
+        return 1 if args.require_flipped else 0
     import ctypes
     freq_value = ctypes.c_int64()
     ctypes.windll.kernel32.QueryPerformanceFrequency(ctypes.byref(freq_value))
@@ -142,16 +159,35 @@ def main():
     for gate in ("0", "1"):
         status, trace = run(exe, args.port, args.display, args.seconds, gate, root)
         f = fields(status, keys)
-        out_rate, wait_ms, desk_rate = analyse(trace, freq)
+        try:
+            out_rate, wait_ms, desk_rate = analyse(trace, freq)
+        except (OSError, ValueError) as exc:
+            check(False, "valid actual trace required", str(exc))
+            print("evidence: " + root)
+            return 1
         results[gate] = (f, out_rate, wait_ms, desk_rate)
         print("gate %s: %s | output %.2f presents/s, present wait median %.2f ms | desk %.2f presents/s"
               % ("on " if gate == "1" else "off", " ".join("%s=%s" % (k, f.get(k, "?")) for k in keys),
                  out_rate, wait_ms, desk_rate))
         time.sleep(3)
-    off, on = results["0"], results["1"]
+    judge(results["0"], results["1"], args.require_flipped)
+    if args.keep or failures:
+        print("evidence: " + root)
+    else:
+        shutil.rmtree(root, ignore_errors=True)
+    print("%s: %d failure(s)" % ("PASS" if failures == 0 else "FAIL", failures))
+    return 1 if failures else 0
+
+
+def judge(off, on, require_flipped):
+    required = {"dxgi_mode", "target_hz", "paced_hz", "ready_skips", "missed"}
+    if not all(required <= set(run[0]) and run[1] > 0 and run[3] > 0 for run in (off, on)):
+        check(False, "complete output status and nonempty desk/output traces required")
+        return
     mode = on[0].get("dxgi_mode", "unknown")
     check(off[0].get("ready_skips") == "0", "gate off: no pass skipped")
-    if mode in ("overlay", "none"):
+    off_mode = off[0].get("dxgi_mode", "unknown")
+    if mode in ("overlay", "none") and off_mode in ("overlay", "none"):
         target = float(on[0].get("target_hz", "0") or 0)
         paced = float(on[0].get("paced_hz", "0") or 0)
         check(int(on[0].get("ready_skips", "0")) > 0, "flipped output: the gate skipped passes")
@@ -159,13 +195,13 @@ def main():
         check(int(on[0].get("missed", "0")) <= int(off[0].get("missed", "0")),
               "it missed no more frames than the plain present", (on[0].get("missed"), off[0].get("missed")))
         check(on[2] <= 2.0, "its presents waited 2 ms or less at the median", on[2])
-    else:
-        print("      the output is %s: the gate does not apply, so only sameness is judged" % mode)
+    elif mode == off_mode == "composed":
+        print("      composed parity only: independent flip remains UNVERIFIED")
+        check(not require_flipped, "physical independent flip required")
         check(on[0].get("ready_skips") == "0", "gate on, composed output: no pass skipped")
         check(abs(on[1] - off[1]) < 1.0, "the output's rate is the same", (on[1], off[1]))
-    shutil.rmtree(root, ignore_errors=True)
-    print("%s: %d failure(s)" % ("PASS" if failures == 0 else "FAIL", failures))
-    return 1 if failures else 0
+    else:
+        check(False, "matching known presentation paths required", (off_mode, mode))
 
 
 if __name__ == "__main__":

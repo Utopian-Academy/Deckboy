@@ -2083,6 +2083,17 @@
   struct SdlDialogRequest {
     App* app = nullptr;
     std::function<void(std::vector<std::string>)> onResult;
+    std::vector<std::string> filterLabels;
+    std::vector<SDL_DialogFileFilter> localizedFilters;
+    SdlDialogRequest(App* owner,std::function<void(std::vector<std::string>)> cb)
+      : app(owner),onResult(std::move(cb)) {}
+    void localize(const std::vector<SDL_DialogFileFilter>& filters) {
+      filterLabels.reserve(filters.size());
+      localizedFilters.reserve(filters.size());
+      for (const auto& f:filters) filterLabels.push_back(deckboy::core::i18n::translate(f.name ? f.name : ""));
+      for (std::size_t i=0;i<filters.size();++i)
+        localizedFilters.push_back({filterLabels[i].c_str(),filters[i].pattern});
+    }
   };
 
   static void sdlDialogTrampoline(void* userdata, const char* const* filelist, int /*filter*/) {
@@ -2130,15 +2141,18 @@
   // open; the result callback may land on another thread, which is why
   // sdlDialogOpen_ is atomic and results are marshalled through a locked queue.
   void showOpenFileDialog(const std::vector<SDL_DialogFileFilter>& filters, bool allowMany,
-                          std::function<void(std::vector<std::string>)> onResult) {
+                          std::function<void(std::vector<std::string>)> onResult,
+                          bool localizeNames = false) {
     if (sdlDialogOpen_.load(std::memory_order_acquire)) {
       return;  // one native dialog at a time; a second click is a no-op
     }
     sdlDialogOpen_.store(true, std::memory_order_release);
     auto* req = new SdlDialogRequest{this, std::move(onResult)};
+    if (localizeNames) req->localize(filters);
+    const auto& shownFilters=localizeNames ? req->localizedFilters : filters;
     SDL_ShowOpenFileDialog(&App::sdlDialogTrampoline, req, controlWindow_,
-                           filters.empty() ? nullptr : filters.data(),
-                           static_cast<int>(filters.size()), nullptr, allowMany);
+                           shownFilters.empty() ? nullptr : shownFilters.data(),
+                           static_cast<int>(shownFilters.size()), nullptr, allowMany);
   }
 
   void showSaveFileDialog(const std::vector<SDL_DialogFileFilter>& filters,
@@ -2226,6 +2240,7 @@
   // settle a show differently from opening it.
   void settleIncomingShow(bool withProgress = false) {
     normalizeProject(project_);
+    prepareMatteAssetsForShow();
     // Apply the show's saved color theme. Empty = leave the current theme
     // as-is (older theme-less shows don't stomp the operator's pick).
     if (!project_.theme.empty()) {
@@ -2260,6 +2275,8 @@
     if (!rebuildOutputRuntimes()) {
       std::cerr << "Output runtime creation failed: " << SDL_GetError() << '\n';
     }
+    noteIncident(deckboy::incident::Kind::ShowChanged, static_cast<int>(project_.decks.size()),
+                 project_.loadedCleanly ? 1 : 0);
   }
 
   // Re-point every per-show network service at what the open show asks for.
@@ -2367,6 +2384,10 @@
                          // saved show is always openable by the .deckboy filter.
                          if (chosen.extension() != ".deckboy") {
                            chosen += ".deckboy";
+                         }
+                         if (!canSaveProjectShadersAs(chosen)) {
+                           triggerToast("save as: keep this show beside its project-relative shaders", ToastKind::Warning, kToastReadableMs);
+                           return;
                          }
                          currentProjectFile_ = chosen;
                          saveProjectNow(true);
@@ -3306,6 +3327,8 @@
       {0, 0, 0, 0},
       [this]() { addNdiSourceCueFromPrompt(); }
     });
+    contextItems_.push_back({"  Art-Net Pixels", {0, 0, 0, 0},
+                            [this]() { addGeneratorCue("artnet-pixels"); }});
     // ONE ENTRY PER CARD, rather than a chooser behind a chooser. NDI has to
     // be typed because its sources are names on a network that come and go; a
     // capture card is hardware in this machine and the SDK will say which ones
@@ -3393,6 +3416,8 @@
       {0, 0, 0, 0},
       [this]() { addLumiaCue(); }
     });
+    contextItems_.push_back({"  Optical Laboratory", {0, 0, 0, 0},
+                            [this]() { addGeneratorCue("optical-lab"); }});
     // A build's own generators (core/private_extras.hpp).
     for (const auto& extra : deckboy::extras::generators()) {
       if (!generatorAvailable(extra)) continue;
@@ -3732,6 +3757,8 @@
       list.emplace_back("surf",           "Surf (a sea to throw things into)");
       list.emplace_back("tracker",        "Tracker (the music tracker's song)");
       list.emplace_back("lumia",          "Lumia (laser light and mirrors)");
+      list.emplace_back("optical-lab",    "Optical Laboratory");
+      list.emplace_back("artnet-pixels",  "Art-Net Pixels");
       list.emplace_back("sutekh",         "Sutekh Time Tunneller (video synths, 1962 to 2026)");
       list.emplace_back("neondrift",      "Neon Drift (a flight through neon space, flat or 360)");
       list.emplace_back("isf",            "Shader (an ISF .fs file)");
@@ -5470,6 +5497,10 @@
     // still-duration auto-advance from playlist defaults.
     cue.pauseOnLastFrame = true;
     cue.stillDurationSeconds = 0.0;
+    // A fixture cell is a discrete light, not a smooth video sample. New
+    // pixel-input cues start with exact cells; the usual SCALING control
+    // still lets the operator intentionally interpolate them.
+    if (typeId == "artnet-pixels") cue.hardPixels = true;
 
     // Pocket Test carries the A/V sync pop — it HAS audio (which also makes
     // the inspector's audio controls appear) and defaults audible; mute via

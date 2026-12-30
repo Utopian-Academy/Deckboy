@@ -7067,3 +7067,182 @@ NDI could not make the sender	NDI не зміг створити відправ�
 NDI ON PROGRAM	NDI В ЕФІРІ
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Віртуальний растр із незалежним горизонтальним і вертикальним відхиленням, скручуванням, розгорткою, світінням та двома кольорами. Встановіть швидкість на нуль, щоб зафіксувати поле.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Світні лінії растра, спроєктовані на процедурно створене поле висот. Налаштуйте глибину, щільність розгортки, ширину лінії, рух і палітру.
+SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, PERFORMANCE, SET <параметр> <значення> або APPLY
+unknown	невідомо
+Seed	Випадкове зерно
+Thickness	Товщина
+Wavelength	Довжина хвилі
+Art-Net Pixels	Пікселі Art-Net
+Invalid Art-Net pixel mapping	Неприпустиме зіставлення пікселів Art-Net
+motion mosh GPU	збій руху GPU
+GPU required	потрібен GPU
+Blend vector warp from along-motion to perpendicular	Змішування векторної деформації від напрямку руху до перпендикулярного напрямку
+Chromatic Slip	Хроматичне ковзання
+Confidence Fracture	Розлом достовірності
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON або OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: очікувалося ON/OFF або одна властивість осцилятора та її значення
+FX MOSHLFO: expected a finite number	FX MOSHLFO: очікувалося скінченне число
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: очікувався номер ефекту та STRENGTH або SHAPE
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: лише Flow Mosh має оператор руху
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP сила форма (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: очікувався номер ефекту
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: лише Flow Mosh має оператор руху
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: використовуйте LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	Осцилятор форми оператора
+Operator strength oscillator	Осцилятор сили оператора
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	Необов'язковий векторний оператор реального часу. Еталон використовує вихідний шейдер. Розлом використовує залишкову похибку як непрямий показник; Ковзання змінює напрямок векторів кожного каналу. Непідтримувані карти зберігають вихідний шейдер.
+Reference	Еталон
+Residual sensitivity, not measured optical-flow confidence	Чутливість до залишкової похибки, а не виміряна достовірність оптичного потоку
+Strength of the optional operator; 0 is the original shader	Сила необов'язкового оператора; 0 зберігає вихідний шейдер
+operator	оператор
+Operator shape	Форма оператора
+Operator strength	Сила оператора
+Separates colour channels across motion.	Розділяє колірні канали поперек руху.
+Darkens the retained image over time.	З часом затемнює утримуване зображення.
+Suppresses low-luminance areas.	Пригнічує ділянки з низькою яскравістю.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	Спектральна призма — два стереокільця люмінофора з ненав'язливою калібрувальною сіткою. Слухає активний вхід Deckboy, інакше — активний список відтворення у фокусі.
+record audio pipe connection failed	Не вдалося з'єднати аудіоканал запису
+record audio pipe connection timed out	Час підключення аудіоканалу запису вичерпано
+record audio pipe startup backlog exceeded	Початкова черга аудіоканалу запису перевищила ліміт
+LUMINANCE MATTE	МАСКА ЗА ЯСКРАВІСТЮ
+Luminance matte	Маска за яскравістю
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <локальний файл>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	Спочатку відкривати світлі пікселі
+Softness in normalized luminance, 0 is hard	М'якість за нормалізованою яскравістю; 0 означає різкий край
+Stretch, fit with transparent-black bars, or fill with a centred crop	Розтягнути, вписати з прозорими чорними смугами або заповнити з обрізанням по центру
+cue paste: matte asset unavailable in this show	Вставлення кью: ресурс маски недоступний у цьому шоу
+matte asset budget exceeded	Перевищено ліміт ресурсів маски
+matte asset memory budget exceeded	Перевищено ліміт пам'яті ресурсів маски
+matte feather: 0..0.5	Розтушовування маски: 0..0.5
+matte file path cannot be resolved	Не вдалося визначити шлях до файлу маски
+matte invert: ON or OFF	Інверсія маски: ON або OFF
+matte layout: FIT, FILL or STRETCH	Розміщення маски: FIT, FILL або STRETCH
+matte: select an incoming cue first	Маска: спочатку виберіть вхідний кью
+select an incoming cue first	Спочатку виберіть вхідний кью
+unknown MATTE command	Невідома команда MATTE
+The Shifting Realms	Мінливі світи
+private preview	приватний попередній перегляд
+isolated projection preview (F9 closes)	ізольований попередній перегляд проєкції (F9 закриває)
+Separate preview unavailable	Окремий попередній перегляд недоступний
+Move the game projection window onto a separate display before fullscreen.	Перед повноекранним режимом перемістіть вікно проєкції гри на окремий дисплей.
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	КАЛІБРУВАННЯ: перетягніть 4 кути | F2 початкова форма | C вихід | F5 зберегти кімнату
+Invalid / folded corner pin rejected	Некоректну або перегнуту геометрію кутів відхилено
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	КАРТА: лівий клік — багатокутник / Enter — закріпити / перетягнути вершину правою кнопкою / Backspace — вилучити
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	МАТЧ ЗА СИГНАЛИ: перші 3 сигнали / A,D,W і стрілки / хрестовина або стік геймпада + нижня кнопка (South)
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab карта | C калібрування | F9 вивід | F10 повноекранний режим | P пауза | R скидання
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 початкове розташування | Esc скасувати чернетку | опуклі перешкоди: макс. 12 точок
+Invalid geometry or room file action rejected.	Некоректну геометрію або операцію з файлом кімнати відхилено.
+Room saved / loaded	Кімнату збережено / завантажено
+F5 save room | F6 reload room	F5 зберегти кімнату | F6 перезавантажити кімнату
+Use --room FILE.pixroom to enable explicit map saving.	Використовуйте --room FILE.pixroom, щоб дозволити явне збереження карти.
+DRAW - R RESET	НІЧИЯ - R СКИДАННЯ
+TEAL WINS - R RESET	БІРЮЗОВІ ПЕРЕМОГЛИ - R СКИДАННЯ
+AMBER WINS - R RESET	БУРШТИНОВІ ПЕРЕМОГЛИ - R СКИДАННЯ
+Close every Deckboy instance (including legacy/default builds), then run:	Закрийте всі екземпляри Deckboy (включно зі старими/типовими збірками), а потім виконайте:
+Test only:	Лише для тестування:
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	Pixellandia не може запуститися, коли Deckboy володіє сеансом або його блокування недоступне
+Invalid room file; no state changed.	Некоректний файл кімнати; стан не змінено.
+Unable to load interface language	Не вдалося завантажити мову інтерфейсу
+Unable to load interface font	Не вдалося завантажити шрифт інтерфейсу
+Unable to initialize Pixellandia	Не вдалося ініціалізувати Pixellandia
+Invalid command line.	Некоректний командний рядок.
+cannot locate per-user LocalAppData	Не вдалося знайти теку користувача LocalAppData
+session gate already owned	Блокування сеансу вже зайняте
+cannot open session gate	Не вдалося відкрити блокування сеансу
+session gate is not a plain file	Блокування сеансу не є звичайним файлом
+session gate lock refused	У блокуванні сеансу відмовлено
+session gate not a regular file owned by this user	Блокування сеансу не є звичайним файлом, що належить цьому користувачеві
+load image or shader	завантажити зображення або шейдер
+change matte file	змінити файл маски
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	Виберіть локальний PNG/JPEG або шейдер ISF; маску буде підготовлено до TAKE
+animated built-in	вбудована анімація
+Use the built-in animated luminance field	Використовувати вбудоване анімоване поле яскравості
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	Кью {1}: маска за яскравістю потребує живого виводу GPU; офлайн-рендеринг не підтримується
+Not yet: {1}	Ще ні: {1}
+render: {1}	рендеринг: {1}
+matte: {1}	маска: {1}
+bundle: {1}	пакет: {1}
+asset belongs to another project or has a stale URI binding	Ресурс належить іншому проєкту або має застарілу прив'язку URI
+asset changed while reading	Ресурс змінився під час читання
+asset could not be read	Не вдалося прочитати ресурс
+asset destination collision	Конфлікт у місці призначення ресурсу
+asset folder unavailable	Тека ресурсу недоступна
+asset is not a regular file	Ресурс не є звичайним файлом
+asset path cannot be made absolute	Не вдалося перетворити шлях ресурсу на абсолютний
+bundle asset stage already used	Проміжну область ресурсів пакета вже використано
+bundle destination folder is unavailable	Цільова тека пакета недоступна
+bundle destination has too many sibling entries	У теці призначення пакета забагато сусідніх елементів
+bundle destination is the live show	Місце призначення пакета — активне шоу
+cannot inspect bundle destination folder	Не вдалося перевірити цільову теку пакета
+cannot read staged shader	Не вдалося прочитати підготовлений шейдер
+could not create asset folder	Не вдалося створити теку ресурсу
+could not create staged asset	Не вдалося створити підготовлений ресурс
+could not reserve asset group	Не вдалося зарезервувати групу ресурсів
+could not reserve bundle asset directory	Не вдалося зарезервувати каталог ресурсів пакета
+could not stage shader/matte bundle assets	Не вдалося підготувати ресурси шейдера/маски для пакета
+live matte asset budget exceeded (including undo and held TAKEs)	Перевищено ліміт активних ресурсів маски (включно зі скасуванням і утримуваними TAKE)
+matte asset count budget exceeded	Перевищено ліміт кількості ресурсів маски
+matte file could not be prepared	Не вдалося підготувати файл маски
+matte file is missing	Файл маски відсутній
+matte filename is not portable	Ім'я файлу маски непереносиме
+matte is not prepared for this source; reload before bundling	Маску не підготовлено для цього джерела; перезавантажте перед пакуванням
+matte must be PNG/JPEG or an ISF shader	Маска має бути PNG/JPEG або шейдером ISF
+matte path cannot be resolved	Не вдалося визначити шлях до маски
+matte shader cannot use audioFFT yet	Шейдер маски поки не може використовувати audioFFT
+matte shader exceeds 32 MiB asset budget	Шейдер маски перевищує ліміт ресурсів 32 MiB
+no unused bundle asset directory	Немає невикористаного каталогу ресурсів пакета
+prepared matte differs from disk; reload before bundling	Підготовлена маска відрізняється від файлу на диску; перезавантажте перед пакуванням
+shader bundle decoded asset budget exceeded	Перевищено ліміт декодованих ресурсів пакета шейдера
+shader or matte asset path cannot be resolved	Не вдалося визначити шлях до ресурсу шейдера або маски
+shader unavailable	Шейдер недоступний
+shader/matte bundle asset count budget exceeded	Перевищено ліміт кількості ресурсів пакета шейдера/маски
+shader/matte bundle byte budget exceeded or file unreadable	Перевищено ліміт пакета шейдера/маски в байтах або файл неможливо прочитати
+staged asset URI is not portable	URI підготовленого ресурсу непереносимий
+staged asset failed destination binding	Не вдалося прив'язати підготовлений ресурс до місця призначення
+staged asset write failed	Не вдалося записати підготовлений ресурс
+staged shader changed while reading	Підготовлений шейдер змінився під час читання
+staged shader could not compile	Не вдалося скомпілювати підготовлений шейдер
+staged shader imports changed	Імпорти підготовленого шейдера змінилися
+staged shader source exceeds limit	Вихідний код підготовленого шейдера перевищує ліміт
+staged shader/import manifest differs	Маніфест підготовленого шейдера/імпортів відрізняється
+cannot read shader	Не вдалося прочитати шейдер
+cannot resolve project folder	Не вдалося визначити теку проєкту
+cannot resolve project-relative shader	Не вдалося знайти шейдер за відносним шляхом проєкту
+cannot resolve shader folder	Не вдалося визначити теку шейдера
+case-insensitive asset destination collision: {1}	Конфлікт цільових шляхів ресурсів без урахування регістру: {1}
+could not inspect shader assets	Не вдалося перевірити ресурси шейдера
+cue has no shader path	К'ю не має шляху до шейдера
+imported image collides with shader filename	Ім'я імпортованого зображення збігається з іменем файлу шейдера
+imported image escapes shader folder: {1}	Імпортоване зображення перебуває поза текою шейдера: {1}
+imported image path is not portable: {1}	Шлях імпортованого зображення не є переносним: {1}
+invalid project-relative shader path	Неприпустимий відносний шлях до шейдера проєкту
+project shader is missing or outside project folder	Шейдер проєкту відсутній або перебуває поза текою проєкту
+project shader's asset folder is outside project folder	Тека ресурсів шейдера проєкту перебуває поза текою проєкту
+project-relative shader must be resolved by opening its show	Відкрийте шоу, щоб визначити відносний шлях до шейдера
+shader changed while reading	Шейдер змінився під час читання
+shader filename is not portable	Ім'я файлу шейдера не є переносним
+shader is not a regular file	Шейдер не є звичайним файлом
+shader is unreadable or exceeds the source limit	Шейдер неможливо прочитати або перевищено обмеження розміру вихідного коду
+shader: {1}	Шейдер: {1}
+this shader cannot run: {1}	Цей шейдер не може виконуватися: {1}
+Broad patterns at 0, fine and closely spaced at 100	Широкі візерунки при 0, дрібні й щільно розташовані при 100
+Change the initial shape and phase of the field	Змінити початкову форму й фазу поля
+Collapse/expand the optical laboratory's controls	Згорнути/розгорнути елементи керування оптичної лабораторії
+Colour of the monochromatic light; violet to red	Колір монохроматичного світла; від фіолетового до червоного
+FIELD	ПОЛЕ
+Film thickness changes its interference colours	Товщина плівки змінює її інтерференційні кольори
+Optical path difference changes the polarizer colours	Різниця оптичних шляхів змінює кольори при поляризації
+Overall light intensity before display encoding	Загальна інтенсивність світла перед кодуванням для екрана
+Play the repeating motion forwards, backwards or back and forth	Відтворювати повторюваний рух уперед, назад або туди й назад
+Polarizer	Поляризатор
+Rotate the direction of the interference fringes	Повернути напрям інтерференційних смуг
+Seconds for one full cycle of motion	Секунди на один повний цикл руху
+Thin film	Тонка плівка
+Thin-film colours, two-beam fringes or polarizer colour patterns	Кольори тонкої плівки, смуги від двох пучків або кольорові візерунки при поляризації
+Turn the analyser relative to the first polarizer	Повернути аналізатор відносно першого поляризатора
+Two beams	Два пучки
+Raster	Роздільність рендерингу
+raster	роздільність рендерингу
+Detail raster	Роздільність за деталізацією
+Native raster	Нативна роздільність
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Роздільність за деталізацією відповідає налаштуванню «Деталі»; нативна роздільність зберігає попередній растр GPU

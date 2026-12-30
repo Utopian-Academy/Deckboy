@@ -6977,3 +6977,183 @@ NDI could not make the sender	NDI n'a pas pu créer l'émetteur
 NDI ON PROGRAM	NDI À L'ANTENNE
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Une trame virtuelle avec déflexions horizontale et verticale indépendantes, torsion, balayage, lueur et deux couleurs. Règle la vitesse sur zéro pour figer le champ.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Des lignes de trame lumineuses projetées sur un champ de hauteurs généré procéduralement. Règle la profondeur, la densité de balayage, la largeur de ligne, le mouvement et la palette.
+SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY	SCREENS STAGE : STATUS, PERFORMANCE, SET <what> <value> ou APPLY
+unknown	inconnu
+Seed	Graine aléatoire
+Thickness	Épaisseur
+Wavelength	Longueur d’onde
+Art-Net Pixels	Pixels Art-Net
+Invalid Art-Net pixel mapping	Correspondance des pixels Art-Net invalide
+shader: reopen the show after restoring its shader file	shader : rouvrez le show après avoir restauré son fichier de shader
+motion mosh GPU	mosh de mouvement GPU
+GPU required	GPU requis
+Blend vector warp from along-motion to perpendicular	Mélange de la déformation vectorielle dans le sens du mouvement jusqu'à sa perpendiculaire
+Chromatic Slip	Glissement chromatique
+Confidence Fracture	Fracture de confiance
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON ou OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: ON/OFF ou une propriété de l'oscillateur et sa valeur attendus
+FX MOSHLFO: expected a finite number	FX MOSHLFO: nombre fini attendu
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: numéro d'effet et STRENGTH ou SHAPE attendus
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: seul Flow Mosh possède un opérateur de mouvement
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP intensité forme (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: numéro d'effet attendu
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: seul Flow Mosh possède un opérateur de mouvement
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: utilisez LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	Oscillateur de forme de l'opérateur
+Operator strength oscillator	Oscillateur d'intensité de l'opérateur
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	Opérateur vectoriel en direct facultatif. Référence utilise le shader d'origine. Fracture utilise le résidu comme indicateur indirect ; Glissement modifie la direction des vecteurs de chaque canal. Les cartes non compatibles conservent le shader d'origine.
+Reference	Référence
+Residual sensitivity, not measured optical-flow confidence	Sensibilité au résidu, et non mesure de confiance du flux optique
+Strength of the optional operator; 0 is the original shader	Intensité de l'opérateur facultatif ; 0 conserve le shader d'origine
+operator	opérateur
+Operator shape	Forme de l'opérateur
+Operator strength	Intensité de l'opérateur
+Separates colour channels across motion.	Sépare les canaux de couleur transversalement au mouvement.
+Darkens the retained image over time.	Assombrit progressivement l’image conservée.
+Suppresses low-luminance areas.	Atténue les zones de faible luminance.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	Prisme spectral — deux anneaux stéréo de phosphore avec un discret réticule de calibration. Écoute l’entrée active de Deckboy ou, à défaut, la liste en cours de lecture qui a le focus.
+record audio pipe connection failed	Échec de connexion du canal audio d’enregistrement
+record audio pipe connection timed out	Délai de connexion du canal audio d’enregistrement dépassé
+record audio pipe startup backlog exceeded	File d’attente de démarrage du canal audio d’enregistrement dépassée
+LUMINANCE MATTE	CACHE DE LUMINANCE
+Luminance matte	Cache de luminance
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <fichier local>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	Révéler d’abord les pixels clairs
+Softness in normalized luminance, 0 is hard	Adoucissement en luminance normalisée ; 0 donne un bord net
+Stretch, fit with transparent-black bars, or fill with a centred crop	Étirer, ajuster avec des bandes noires transparentes ou remplir par un recadrage centré
+cue paste: matte asset unavailable in this show	coller le cue : ressource de cache indisponible dans ce show
+matte asset budget exceeded	budget de ressources de cache dépassé
+matte asset memory budget exceeded	budget mémoire des ressources de cache dépassé
+matte feather: 0..0.5	adoucir le cache : 0..0.5
+matte file path cannot be resolved	impossible de résoudre le chemin du fichier de cache
+matte invert: ON or OFF	inverser le cache : ON ou OFF
+matte layout: FIT, FILL or STRETCH	disposition du cache : FIT, FILL ou STRETCH
+matte: select an incoming cue first	cache : sélectionnez d’abord un cue entrant
+select an incoming cue first	sélectionnez d’abord un cue entrant
+unknown MATTE command	commande MATTE inconnue
+The Shifting Realms	Les Royaumes changeants
+private preview	aperçu privé
+isolated projection preview (F9 closes)	aperçu de projection isolé (F9 ferme)
+Separate preview unavailable	Aperçu séparé indisponible
+Move the game projection window onto a separate display before fullscreen.	Déplacez la fenêtre de projection du jeu vers un autre écran avant le plein écran.
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	CALIBRATION : glisser les 4 coins | F2 identité | C quitter | F5 enregistrer la salle
+Invalid / folded corner pin rejected	Coin de calibration invalide ou replié refusé
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	CARTE : clic gauche polygone / Enter valider / glisser un sommet au clic droit / Backspace supprimer
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	MATCH DE SIGNAUX : 3 signaux pour gagner / A,D,W et flèches / croix ou stick + bouton South de la manette
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab carte | C calibrer | F9 sortie | F10 plein écran | P pause | R réinitialiser
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 disposition par défaut | Esc annuler le tracé | obstacles convexes : 12 points max.
+Invalid geometry or room file action rejected.	Géométrie invalide ou action sur le fichier de salle refusée.
+Room saved / loaded	Salle enregistrée / chargée
+F5 save room | F6 reload room	F5 enregistrer la salle | F6 recharger la salle
+Use --room FILE.pixroom to enable explicit map saving.	Utilisez --room FILE.pixroom pour activer l’enregistrement explicite de la carte.
+DRAW - R RESET	ÉGALITÉ - R RÉINITIALISER
+TEAL WINS - R RESET	TURQUOISE GAGNE - R RÉINITIALISER
+AMBER WINS - R RESET	AMBRE GAGNE - R RÉINITIALISER
+Close every Deckboy instance (including legacy/default builds), then run:	Fermez toutes les instances de Deckboy (y compris anciennes et par défaut), puis lancez :
+Test only:	Test uniquement :
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	Pixellandia ne peut pas démarrer tant que Deckboy détient la session, ou le verrou de session est indisponible
+Invalid room file; no state changed.	Fichier de salle invalide ; aucun état modifié.
+Unable to load interface language	Impossible de charger la langue de l’interface
+Unable to load interface font	Impossible de charger la police de l’interface
+Unable to initialize Pixellandia	Impossible d’initialiser Pixellandia
+Invalid command line.	Ligne de commande invalide.
+cannot locate per-user LocalAppData	impossible de localiser LocalAppData de l’utilisateur
+session gate already owned	verrou de session déjà détenu
+cannot open session gate	impossible d’ouvrir le verrou de session
+session gate is not a plain file	le verrou de session n’est pas un fichier ordinaire
+session gate lock refused	verrouillage de session refusé
+session gate not a regular file owned by this user	le verrou de session n’est pas un fichier régulier appartenant à cet utilisateur
+load image or shader	charger une image ou un shader
+change matte file	changer le fichier de cache
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	Sélectionnez un fichier PNG/JPEG ou un shader ISF local ; le cache est préparé avant TAKE
+animated built-in	animation intégrée
+Use the built-in animated luminance field	Utiliser le champ de luminance animé intégré
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	Cue {1} : le cache de luminance exige une sortie GPU en direct ; le rendu hors ligne n’est pas pris en charge
+Not yet: {1}	Pas encore : {1}
+render: {1}	rendu : {1}
+matte: {1}	cache : {1}
+bundle: {1}	paquet : {1}
+asset belongs to another project or has a stale URI binding	la ressource appartient à un autre projet ou son association URI est obsolète
+asset changed while reading	la ressource a changé pendant la lecture
+asset could not be read	impossible de lire la ressource
+asset destination collision	conflit de destination de ressource
+asset folder unavailable	dossier de ressources indisponible
+asset is not a regular file	la ressource n’est pas un fichier régulier
+asset path cannot be made absolute	impossible de rendre absolu le chemin de la ressource
+bundle asset stage already used	l’étape de préparation des ressources du paquet a déjà été utilisée
+bundle destination folder is unavailable	dossier de destination du paquet indisponible
+bundle destination has too many sibling entries	la destination du paquet comporte trop d’entrées au même niveau
+bundle destination is the live show	la destination du paquet est le show en direct
+cannot inspect bundle destination folder	impossible d’examiner le dossier de destination du paquet
+cannot read staged shader	impossible de lire le shader préparé
+could not create asset folder	impossible de créer le dossier de ressources
+could not create staged asset	impossible de créer la ressource préparée
+could not reserve asset group	impossible de réserver le groupe de ressources
+could not reserve bundle asset directory	impossible de réserver le dossier de ressources du paquet
+could not stage shader/matte bundle assets	impossible de préparer les ressources de shader/cache du paquet
+live matte asset budget exceeded (including undo and held TAKEs)	budget des ressources de cache en direct dépassé (y compris annulations et TAKE maintenus)
+matte asset count budget exceeded	nombre maximal de ressources de cache dépassé
+matte file could not be prepared	impossible de préparer le fichier de cache
+matte file is missing	fichier de cache manquant
+matte filename is not portable	nom de fichier de cache non portable
+matte is not prepared for this source; reload before bundling	le cache n’est pas préparé pour cette source ; rechargez avant la création du paquet
+matte must be PNG/JPEG or an ISF shader	le cache doit être un PNG/JPEG ou un shader ISF
+matte path cannot be resolved	impossible de résoudre le chemin du cache
+matte shader cannot use audioFFT yet	le shader du cache ne peut pas encore utiliser audioFFT
+matte shader exceeds 32 MiB asset budget	le shader du cache dépasse le budget de ressources de 32 MiB
+no unused bundle asset directory	aucun dossier de ressources du paquet inutilisé
+prepared matte differs from disk; reload before bundling	le cache préparé diffère de celui sur disque ; rechargez avant la création du paquet
+shader bundle decoded asset budget exceeded	budget des ressources décodées du paquet de shaders dépassé
+shader or matte asset path cannot be resolved	impossible de résoudre le chemin de la ressource de shader ou de cache
+shader unavailable	shader indisponible
+shader/matte bundle asset count budget exceeded	nombre maximal de ressources du paquet de shaders/caches dépassé
+shader/matte bundle byte budget exceeded or file unreadable	budget en octets du paquet de shaders/caches dépassé ou fichier illisible
+staged asset URI is not portable	l’URI de la ressource préparée n’est pas portable
+staged asset failed destination binding	échec de l’association à la destination de la ressource préparée
+staged asset write failed	échec de l’écriture de la ressource préparée
+staged shader changed while reading	le shader préparé a changé pendant la lecture
+staged shader could not compile	impossible de compiler le shader préparé
+staged shader imports changed	les imports du shader préparé ont changé
+staged shader source exceeds limit	la source du shader préparé dépasse la limite
+staged shader/import manifest differs	le manifeste du shader préparé ou de ses imports diffère
+cannot read shader	Impossible de lire le shader
+cannot resolve project folder	Impossible de résoudre le dossier du projet
+cannot resolve project-relative shader	Impossible de résoudre le shader relatif au projet
+cannot resolve shader folder	Impossible de résoudre le dossier du shader
+case-insensitive asset destination collision: {1}	Collision de destination de ressource sans distinction de casse : {1}
+could not inspect shader assets	Impossible d’inspecter les ressources du shader
+cue has no shader path	Le cue n’a pas de chemin de shader
+imported image collides with shader filename	L’image importée entre en conflit avec le nom de fichier du shader
+imported image escapes shader folder: {1}	L’image importée est hors du dossier du shader : {1}
+imported image path is not portable: {1}	Le chemin de l’image importée n’est pas portable : {1}
+invalid project-relative shader path	Chemin de shader relatif au projet non valide
+project shader is missing or outside project folder	Le shader du projet est absent ou hors du dossier du projet
+project shader's asset folder is outside project folder	Le dossier de ressources du shader du projet est hors du dossier du projet
+project-relative shader must be resolved by opening its show	Le shader relatif au projet doit être résolu en ouvrant son show
+shader changed while reading	Le shader a changé pendant sa lecture
+shader filename is not portable	Le nom de fichier du shader n’est pas portable
+shader is not a regular file	Le shader n’est pas un fichier ordinaire
+shader is unreadable or exceeds the source limit	Le shader est illisible ou dépasse la limite du code source
+shader: {1}	Erreur de shader : {1}
+this shader cannot run: {1}	Ce shader ne peut pas s’exécuter : {1}
+Broad patterns at 0, fine and closely spaced at 100	Motifs larges à 0, fins et serrés à 100
+Change the initial shape and phase of the field	Changer la forme initiale et la phase du champ
+Collapse/expand the optical laboratory's controls	Replier/déplier les commandes du laboratoire d'optique
+Colour of the monochromatic light; violet to red	Couleur de la lumière monochromatique ; du violet au rouge
+FIELD	CHAMP
+Film thickness changes its interference colours	L'épaisseur de la couche modifie ses couleurs d'interférence
+Optical path difference changes the polarizer colours	La différence de marche optique modifie les couleurs de polarisation
+Overall light intensity before display encoding	Intensité lumineuse globale avant l'encodage pour l'affichage
+Play the repeating motion forwards, backwards or back and forth	Lire le mouvement répétitif en avant, en arrière ou en aller-retour
+Polarizer	Polariseur
+Rotate the direction of the interference fringes	Modifier l'orientation des franges d'interférence
+Seconds for one full cycle of motion	Secondes pour un cycle complet de mouvement
+Thin film	Couche mince
+Thin-film colours, two-beam fringes or polarizer colour patterns	Couleurs de couche mince, franges à deux faisceaux ou motifs colorés de polarisation
+Turn the analyser relative to the first polarizer	Tourner l'analyseur par rapport au premier polariseur
+Two beams	Deux faisceaux
+Raster	Résolution de rendu
+raster	résolution de rendu
+Detail raster	Résolution selon le détail
+Native raster	Résolution native
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	La résolution selon le détail suit le réglage Détail ; la résolution native conserve l'ancienne trame de rendu GPU

@@ -7075,3 +7075,182 @@ NDI could not make the sender	تعذّر على NDI إنشاء المرسِل
 NDI ON PROGRAM	NDI على الهواء
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	شبكة مسح افتراضية بانحراف أفقي وعمودي مستقلين والتواء ومسح وتوهج ولونين. اضبط السرعة على صفر لتثبيت المجال.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	خطوط مسح مضيئة معروضة فوق حقل ارتفاع إجرائي. اضبط العمق وكثافة المسح وعرض الخطوط والحركة ولوحة الألوان.
+SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, PERFORMANCE, SET <المعامل> <القيمة> أو APPLY
+unknown	غير معروف
+Seed	بذرة عشوائية
+Thickness	السماكة
+Wavelength	الطول الموجي
+Art-Net Pixels	بكسلات Art-Net
+Invalid Art-Net pixel mapping	تعيين بكسلات Art-Net غير صالح
+motion mosh GPU	تشويش الحركة GPU
+GPU required	يتطلب GPU
+Blend vector warp from along-motion to perpendicular	امزج تشويه المتجهات من اتجاه الحركة إلى الاتجاه العمودي عليه
+Chromatic Slip	انزلاق لوني
+Confidence Fracture	تصدّع الثقة
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON أو OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: المطلوب ON/OFF أو خاصية واحدة للمذبذب وقيمتها
+FX MOSHLFO: expected a finite number	FX MOSHLFO: المطلوب عدد منتهٍ
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: المطلوب رقم التأثير و STRENGTH أو SHAPE
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: يحتوي Flow Mosh وحده على مؤثر حركة
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP قوة الشكل (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: المطلوب رقم تأثير
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: يحتوي Flow Mosh وحده على مؤثر حركة
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: استخدم LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	مذبذب شكل المؤثر
+Operator strength oscillator	مذبذب قوة المؤثر
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	مؤثر متجهات اختياري في الوقت الحقيقي. يستخدم المرجع المظلّل الأصلي. يستخدم التصدّع الباقي كمؤشر غير مباشر، ويغيّر الانزلاق اتجاه متجهات كل قناة. تحتفظ بطاقات الرسوم غير المدعومة بالمظلّل الأصلي.
+Reference	المرجع
+Residual sensitivity, not measured optical-flow confidence	حساسية الباقي، وليست ثقة التدفق البصري المقاسة
+Strength of the optional operator; 0 is the original shader	قوة المؤثر الاختياري؛ القيمة 0 تحتفظ بالمظلّل الأصلي
+operator	مؤثر متجهات
+Operator shape	شكل المؤثر
+Operator strength	قوة المؤثر
+Separates colour channels across motion.	يفصل قنوات الألوان عبر اتجاه الحركة.
+Darkens the retained image over time.	يُعتِم الصورة المحتفظ بها بمرور الوقت.
+Suppresses low-luminance areas.	يخمد المناطق منخفضة النصوع.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	منشور الطيف — حلقتان ستيريو من الفوسفور مع شبكة معايرة هادئة. يستمع إلى مدخل Deckboy النشط، وإلا إلى قائمة التشغيل قيد التشغيل ذات التركيز.
+record audio pipe connection failed	فشل الاتصال بأنبوب صوت التسجيل
+record audio pipe connection timed out	انتهت مهلة الاتصال بأنبوب صوت التسجيل
+record audio pipe startup backlog exceeded	تجاوز تراكم بيانات بدء تشغيل أنبوب صوت التسجيل الحد المسموح
+LUMINANCE MATTE	قناع النصوع
+Luminance matte	قناع النصوع
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <ملف محلي>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	أظهر البكسلات الفاتحة أولًا
+Softness in normalized luminance, 0 is hard	نعومة الحواف وفق النصوع المطبّع؛ القيمة 0 تعني حافة حادة
+Stretch, fit with transparent-black bars, or fill with a centred crop	تمديد أو ملاءمة مع أشرطة سوداء شفافة أو ملء مع اقتصاص مركزي
+cue paste: matte asset unavailable in this show	لصق الإشارة: أصل القناع غير متاح في هذا العرض
+matte asset budget exceeded	تم تجاوز ميزانية أصول القناع
+matte asset memory budget exceeded	تم تجاوز ميزانية ذاكرة أصول القناع
+matte feather: 0..0.5	نعومة حواف القناع: 0..0.5
+matte file path cannot be resolved	تعذّر تحديد مسار ملف القناع
+matte invert: ON or OFF	عكس القناع: ON أو OFF
+matte layout: FIT, FILL or STRETCH	تخطيط القناع: FIT أو FILL أو STRETCH
+matte: select an incoming cue first	القناع: اختر إشارة الدخول أولًا
+select an incoming cue first	اختر إشارة الدخول أولًا
+unknown MATTE command	أمر MATTE غير معروف
+The Shifting Realms	العوالم المتحولة
+private preview	معاينة خاصة
+isolated projection preview (F9 closes)	معاينة إسقاط معزولة (F9 للإغلاق)
+Separate preview unavailable	المعاينة المنفصلة غير متاحة
+Move the game projection window onto a separate display before fullscreen.	انقل نافذة إسقاط اللعبة إلى شاشة منفصلة قبل وضع ملء الشاشة.
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	المعايرة: اسحب 4 زوايا | F2 الشكل الأصلي | C خروج | F5 حفظ الغرفة
+Invalid / folded corner pin rejected	رُفض تحديد الزوايا غير الصالح أو المطوي
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	الخريطة: نقر أيسر لرسم مضلع / Enter للتثبيت / سحب الرأس بالزر الأيمن / Backspace للإزالة
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	مباراة الإشارات: أول 3 إشارات / A,D,W والأسهم / لوحة اتجاهات وحدة التحكم أو عصاها + الزر السفلي (South)
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab الخريطة | C المعايرة | F9 الإخراج | F10 ملء الشاشة | P إيقاف مؤقت | R إعادة ضبط
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 التخطيط الافتراضي | Esc إلغاء المسودة | عوائق محدبة: 12 نقطة كحد أقصى
+Invalid geometry or room file action rejected.	رُفضت هندسة غير صالحة أو عملية ملف الغرفة.
+Room saved / loaded	تم حفظ الغرفة / تحميلها
+F5 save room | F6 reload room	F5 حفظ الغرفة | F6 إعادة تحميل الغرفة
+Use --room FILE.pixroom to enable explicit map saving.	استخدم --room FILE.pixroom لتمكين حفظ الخريطة صراحةً.
+DRAW - R RESET	تعادل - R إعادة ضبط
+TEAL WINS - R RESET	فاز الفريق الفيروزي - R إعادة ضبط
+AMBER WINS - R RESET	فاز الفريق الكهرماني - R إعادة ضبط
+Close every Deckboy instance (including legacy/default builds), then run:	أغلق جميع نُسخ Deckboy (بما فيها الإصدارات القديمة/الافتراضية)، ثم شغّل:
+Test only:	للاختبار فقط:
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	لا يمكن بدء Pixellandia عندما يملك Deckboy الجلسة أو لا يتوفر قفلها
+Invalid room file; no state changed.	ملف غرفة غير صالح؛ لم تتغير الحالة.
+Unable to load interface language	تعذّر تحميل لغة الواجهة
+Unable to load interface font	تعذّر تحميل خط الواجهة
+Unable to initialize Pixellandia	تعذّر تهيئة Pixellandia
+Invalid command line.	سطر أوامر غير صالح.
+cannot locate per-user LocalAppData	تعذّر تحديد مجلد LocalAppData الخاص بالمستخدم
+session gate already owned	قفل الجلسة مشغول بالفعل
+cannot open session gate	تعذّر فتح قفل الجلسة
+session gate is not a plain file	قفل الجلسة ليس ملفًا عاديًا
+session gate lock refused	رُفض تأمين قفل الجلسة
+session gate not a regular file owned by this user	قفل الجلسة ليس ملفًا عاديًا يملكه هذا المستخدم
+load image or shader	تحميل صورة أو مُظلّل
+change matte file	تغيير ملف القناع
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	اختر PNG/JPEG محليًا أو مُظلّل ISF؛ يُحضَّر القناع قبل TAKE
+animated built-in	متحرك مدمج
+Use the built-in animated luminance field	استخدم مجال النصوع المتحرك المدمج
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	الإشارة {1}: يتطلب قناع النصوع إخراج GPU الحي؛ العرض دون اتصال غير مدعوم
+Not yet: {1}	ليس بعد: {1}
+render: {1}	العرض: {1}
+matte: {1}	القناع: {1}
+bundle: {1}	الحزمة: {1}
+asset belongs to another project or has a stale URI binding	الأصل تابع لمشروع آخر أو له ارتباط URI قديم
+asset changed while reading	تغيّر الأصل أثناء القراءة
+asset could not be read	تعذّرت قراءة الأصل
+asset destination collision	تعارض في وجهة الأصل
+asset folder unavailable	مجلد الأصل غير متاح
+asset is not a regular file	الأصل ليس ملفًا عاديًا
+asset path cannot be made absolute	تعذّر تحويل مسار الأصل إلى مسار مطلق
+bundle asset stage already used	سبق استخدام منطقة تجهيز أصول الحزمة
+bundle destination folder is unavailable	مجلد وجهة الحزمة غير متاح
+bundle destination has too many sibling entries	تحتوي وجهة الحزمة على عدد كبير جدًا من العناصر الشقيقة
+bundle destination is the live show	وجهة الحزمة هي العرض الحي
+cannot inspect bundle destination folder	تعذّر فحص مجلد وجهة الحزمة
+cannot read staged shader	تعذّرت قراءة المُظلّل المجهّز
+could not create asset folder	تعذّر إنشاء مجلد الأصل
+could not create staged asset	تعذّر إنشاء الأصل المجهّز
+could not reserve asset group	تعذّر حجز مجموعة الأصول
+could not reserve bundle asset directory	تعذّر حجز دليل أصول الحزمة
+could not stage shader/matte bundle assets	تعذّر تجهيز أصول حزمة المُظلّل/القناع
+live matte asset budget exceeded (including undo and held TAKEs)	تم تجاوز ميزانية أصول القناع الحية (بما فيها التراجع وعمليات TAKE المحتفظ بها)
+matte asset count budget exceeded	تم تجاوز الحد الأقصى لعدد أصول القناع
+matte file could not be prepared	تعذّر تحضير ملف القناع
+matte file is missing	ملف القناع مفقود
+matte filename is not portable	اسم ملف القناع غير قابل للنقل
+matte is not prepared for this source; reload before bundling	القناع غير مجهّز لهذا المصدر؛ أعد تحميله قبل إنشاء الحزمة
+matte must be PNG/JPEG or an ISF shader	يجب أن يكون القناع PNG/JPEG أو مُظلّل ISF
+matte path cannot be resolved	تعذّر تحديد مسار القناع
+matte shader cannot use audioFFT yet	لا يمكن لمُظلّل القناع استخدام audioFFT بعد
+matte shader exceeds 32 MiB asset budget	يتجاوز مُظلّل القناع ميزانية الأصول البالغة 32 MiB
+no unused bundle asset directory	لا يوجد دليل غير مستخدم لأصول الحزمة
+prepared matte differs from disk; reload before bundling	القناع المجهّز مختلف عن الملف على القرص؛ أعد تحميله قبل إنشاء الحزمة
+shader bundle decoded asset budget exceeded	تم تجاوز ميزانية الأصول المفكوكة لحزمة المُظلّل
+shader or matte asset path cannot be resolved	تعذّر تحديد مسار أصل المُظلّل أو القناع
+shader unavailable	المُظلّل غير متاح
+shader/matte bundle asset count budget exceeded	تم تجاوز الحد الأقصى لعدد أصول حزمة المُظلّل/القناع
+shader/matte bundle byte budget exceeded or file unreadable	تم تجاوز ميزانية البايتات لحزمة المُظلّل/القناع أو أن الملف غير قابل للقراءة
+staged asset URI is not portable	URI الأصل المجهّز غير قابل للنقل
+staged asset failed destination binding	تعذّر ربط الأصل المجهّز بالوجهة
+staged asset write failed	فشلت كتابة الأصل المجهّز
+staged shader changed while reading	تغيّر المُظلّل المجهّز أثناء القراءة
+staged shader could not compile	تعذّر تجميع المُظلّل المجهّز
+staged shader imports changed	تغيّرت الملفات المستوردة للمُظلّل المجهّز
+staged shader source exceeds limit	يتجاوز المصدر المجهّز للمُظلّل الحد المسموح
+staged shader/import manifest differs	بيان المُظلّل المجهّز/الاستيرادات مختلف
+cannot read shader	تعذّرت قراءة المظلّل
+cannot resolve project folder	تعذّر تحديد مجلد المشروع
+cannot resolve project-relative shader	تعذّر العثور على المظلّل بمسار نسبي للمشروع
+cannot resolve shader folder	تعذّر تحديد مجلد المظلّل
+case-insensitive asset destination collision: {1}	تعارض في وجهة الأصول دون تمييز حالة الأحرف: {1}
+could not inspect shader assets	تعذّر فحص أصول المظلّل
+cue has no shader path	لا تحتوي الإشارة على مسار للمظلّل
+imported image collides with shader filename	اسم الصورة المستوردة يتعارض مع اسم ملف المظلّل
+imported image escapes shader folder: {1}	الصورة المستوردة خارج مجلد المظلّل: {1}
+imported image path is not portable: {1}	مسار الصورة المستوردة غير قابل للنقل: {1}
+invalid project-relative shader path	مسار المظلّل النسبي للمشروع غير صالح
+project shader is missing or outside project folder	مظلّل المشروع مفقود أو خارج مجلد المشروع
+project shader's asset folder is outside project folder	مجلد أصول مظلّل المشروع خارج مجلد المشروع
+project-relative shader must be resolved by opening its show	يجب فتح العرض لتحديد مسار المظلّل النسبي للمشروع
+shader changed while reading	تغيّر المظلّل أثناء القراءة
+shader filename is not portable	اسم ملف المظلّل غير قابل للنقل
+shader is not a regular file	المظلّل ليس ملفًا عاديًا
+shader is unreadable or exceeds the source limit	يتعذّر قراءة المظلّل أو يتجاوز حد حجم المصدر
+shader: {1}	المظلّل: {1}
+this shader cannot run: {1}	لا يمكن تشغيل هذا المظلّل: {1}
+Broad patterns at 0, fine and closely spaced at 100	أنماط عريضة عند 0، ودقيقة ومتقاربة عند 100
+Change the initial shape and phase of the field	غيّر الشكل والطور الابتدائيين للحقل
+Collapse/expand the optical laboratory's controls	طيّ/توسيع عناصر تحكّم المختبر البصري
+Colour of the monochromatic light; violet to red	لون الضوء أحادي اللون؛ من البنفسجي إلى الأحمر
+FIELD	الحقل
+Film thickness changes its interference colours	تتحكّم سماكة الغشاء في ألوان تداخله
+Optical path difference changes the polarizer colours	يغيّر فرق المسار البصري ألوان المستقطِب
+Overall light intensity before display encoding	شدة الضوء الكلية قبل ترميز العرض
+Play the repeating motion forwards, backwards or back and forth	شغّل الحركة المتكررة للأمام أو بالعكس أو ذهاباً وإياباً
+Polarizer	مستقطِب
+Rotate the direction of the interference fringes	أدِر اتجاه أهداب التداخل
+Seconds for one full cycle of motion	عدد الثواني لدورة حركة كاملة
+Thin film	غشاء رقيق
+Thin-film colours, two-beam fringes or polarizer colour patterns	ألوان الغشاء الرقيق أو أهداب الشعاعين أو أنماط ألوان المستقطِب
+Turn the analyser relative to the first polarizer	أدِر المُحلِّل بالنسبة إلى المستقطِب الأول
+Two beams	شعاعان
+Raster	أبعاد الصورة
+raster	أبعاد الصورة
+Detail raster	أبعاد حسب التفاصيل
+Native raster	الأبعاد الأصلية
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	تتبع الأبعاد حسب التفاصيل إعداد التفاصيل؛ أما الأبعاد الأصلية فتحافظ على أبعاد التصيير السابقة لوحدة معالجة الرسوميات

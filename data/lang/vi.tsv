@@ -7042,3 +7042,182 @@ NDI could not make the sender	NDI không tạo được bên gửi
 NDI ON PROGRAM	NDI ĐANG PHÁT
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Raster ảo có độ lệch ngang và dọc độc lập, xoắn, quét, phát sáng và hai màu. Đặt tốc độ về 0 để giữ trường đứng yên.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Các đường raster phát sáng được chiếu lên trường độ cao tạo theo thủ tục. Điều chỉnh độ sâu, mật độ quét, độ rộng đường, chuyển động và bảng màu.
+SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> hoặc APPLY
+unknown	không xác định
+Seed	Hạt giống ngẫu nhiên
+Thickness	Độ dày
+Wavelength	Bước sóng
+Art-Net Pixels	Điểm ảnh Art-Net
+Invalid Art-Net pixel mapping	Ánh xạ điểm ảnh Art-Net không hợp lệ
+motion mosh GPU	lỗi chuyển động GPU
+GPU required	cần GPU
+Blend vector warp from along-motion to perpendicular	Trộn biến dạng vectơ từ hướng chuyển động sang hướng vuông góc
+Chromatic Slip	Trượt sắc độ
+Confidence Fracture	Đứt gãy độ tin cậy
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON hoặc OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: cần ON/OFF hoặc một thuộc tính bộ dao động và giá trị của nó
+FX MOSHLFO: expected a finite number	FX MOSHLFO: cần một số hữu hạn
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: cần số hiệu ứng và STRENGTH hoặc SHAPE
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: chỉ Flow Mosh có toán tử chuyển động
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP cường độ hình dạng (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: cần số hiệu ứng
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: chỉ Flow Mosh có toán tử chuyển động
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: dùng LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	Bộ dao động hình dạng toán tử
+Operator strength oscillator	Bộ dao động cường độ toán tử
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	Toán tử vectơ trực tiếp tùy chọn. Tham chiếu dùng trình tô bóng gốc. Đứt gãy dùng sai số dư làm chỉ báo gián tiếp; Trượt thay đổi hướng vectơ của từng kênh. Card đồ họa không được hỗ trợ giữ nguyên trình tô bóng gốc.
+Reference	Tham chiếu
+Residual sensitivity, not measured optical-flow confidence	Độ nhạy với sai số dư, không phải độ tin cậy đo được của luồng quang học
+Strength of the optional operator; 0 is the original shader	Cường độ toán tử tùy chọn; 0 giữ nguyên trình tô bóng gốc
+operator	toán tử
+Operator shape	Hình dạng toán tử
+Operator strength	Cường độ toán tử
+Separates colour channels across motion.	Tách các kênh màu theo hướng ngang với chuyển động.
+Darkens the retained image over time.	Làm tối hình ảnh được giữ lại theo thời gian.
+Suppresses low-luminance areas.	Giảm các vùng có độ chói thấp.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	Lăng kính phổ — hai vòng huỳnh quang stereo với lưới hiệu chuẩn nhẹ. Nghe đầu vào đang hoạt động của Deckboy, nếu không thì nghe danh sách đang phát được lấy nét.
+record audio pipe connection failed	Kết nối đường ống âm thanh ghi hình thất bại
+record audio pipe connection timed out	Kết nối đường ống âm thanh ghi hình hết thời gian chờ
+record audio pipe startup backlog exceeded	Hàng đợi khởi động của đường ống âm thanh ghi hình vượt giới hạn
+LUMINANCE MATTE	MATTE ĐỘ CHÓI
+Luminance matte	Matte độ chói
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <tệp cục bộ>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	Hiện các điểm ảnh sáng trước
+Softness in normalized luminance, 0 is hard	Độ mềm theo độ chói chuẩn hóa; 0 cho cạnh sắc
+Stretch, fit with transparent-black bars, or fill with a centred crop	Kéo giãn, vừa khung với các dải đen trong suốt hoặc lấp đầy bằng cách cắt ảnh ở giữa
+cue paste: matte asset unavailable in this show	dán cue: tài nguyên matte không có trong show này
+matte asset budget exceeded	vượt giới hạn tài nguyên matte
+matte asset memory budget exceeded	vượt giới hạn bộ nhớ của tài nguyên matte
+matte feather: 0..0.5	làm mềm matte: 0..0.5
+matte file path cannot be resolved	không thể xác định đường dẫn tệp matte
+matte invert: ON or OFF	đảo matte: ON hoặc OFF
+matte layout: FIT, FILL or STRETCH	bố cục matte: FIT, FILL hoặc STRETCH
+matte: select an incoming cue first	matte: chọn cue sắp phát trước
+select an incoming cue first	chọn cue sắp phát trước
+unknown MATTE command	lệnh MATTE không xác định
+The Shifting Realms	Những Vương Quốc Biến Đổi
+private preview	xem trước riêng tư
+isolated projection preview (F9 closes)	xem trước trình chiếu độc lập (F9 để đóng)
+Separate preview unavailable	Không có cửa sổ xem trước riêng
+Move the game projection window onto a separate display before fullscreen.	Chuyển cửa sổ trình chiếu của trò chơi sang màn hình khác trước khi bật toàn màn hình.
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	HIỆU CHỈNH: kéo 4 góc | F2 đặt lại | C thoát | F5 lưu phòng
+Invalid / folded corner pin rejected	Đã từ chối ghim góc sai / bị gập
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	BẢN ĐỒ: nhấp trái tạo đa giác / Enter khóa / kéo đỉnh bằng nút phải / Backspace xóa
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	ĐẤU TÍN HIỆU: giành 3 tín hiệu trước / A,D,W và phím mũi tên / D-pad hoặc cần điều khiển + nút South
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab bản đồ | C hiệu chỉnh | F9 đầu ra | F10 toàn màn hình | P tạm dừng | R đặt lại
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 bố cục mặc định | Esc hủy bản nháp | vật cản lồi: tối đa 12 điểm
+Invalid geometry or room file action rejected.	Đã từ chối hình học hoặc thao tác tệp phòng không hợp lệ.
+Room saved / loaded	Đã lưu / tải phòng
+F5 save room | F6 reload room	F5 lưu phòng | F6 tải lại phòng
+Use --room FILE.pixroom to enable explicit map saving.	Dùng --room FILE.pixroom để bật lưu bản đồ theo yêu cầu.
+DRAW - R RESET	HÒA - R ĐẶT LẠI
+TEAL WINS - R RESET	XANH NGỌC THẮNG - R ĐẶT LẠI
+AMBER WINS - R RESET	HỔ PHÁCH THẮNG - R ĐẶT LẠI
+Close every Deckboy instance (including legacy/default builds), then run:	Đóng mọi phiên bản Deckboy đang chạy (kể cả bản cũ/mặc định), rồi chạy:
+Test only:	Chỉ để kiểm thử:
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	Pixellandia không thể khởi động khi Deckboy đang giữ phiên, hoặc khóa phiên không khả dụng
+Invalid room file; no state changed.	Tệp phòng không hợp lệ; không thay đổi trạng thái.
+Unable to load interface language	Không thể tải ngôn ngữ giao diện
+Unable to load interface font	Không thể tải phông chữ giao diện
+Unable to initialize Pixellandia	Không thể khởi tạo Pixellandia
+Invalid command line.	Dòng lệnh không hợp lệ.
+cannot locate per-user LocalAppData	không thể tìm LocalAppData của người dùng
+session gate already owned	khóa phiên đã được giữ
+cannot open session gate	không thể mở khóa phiên
+session gate is not a plain file	khóa phiên không phải tệp thường
+session gate lock refused	yêu cầu khóa phiên bị từ chối
+session gate not a regular file owned by this user	khóa phiên không phải tệp thường thuộc sở hữu người dùng này
+load image or shader	tải ảnh hoặc shader
+change matte file	đổi tệp matte
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	Chọn PNG/JPEG hoặc shader ISF cục bộ; matte được chuẩn bị trước TAKE
+animated built-in	hoạt ảnh tích hợp
+Use the built-in animated luminance field	Dùng trường độ chói động tích hợp
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	Cue {1}: matte độ chói cần đầu ra GPU trực tiếp; không hỗ trợ kết xuất ngoại tuyến
+Not yet: {1}	Chưa hỗ trợ: {1}
+render: {1}	kết xuất: {1}
+matte: {1}	mặt nạ: {1}
+bundle: {1}	gói: {1}
+asset belongs to another project or has a stale URI binding	tài nguyên thuộc dự án khác hoặc có liên kết URI đã lỗi thời
+asset changed while reading	tài nguyên đã thay đổi trong khi đọc
+asset could not be read	không thể đọc tài nguyên
+asset destination collision	xung đột đích của tài nguyên
+asset folder unavailable	thư mục tài nguyên không khả dụng
+asset is not a regular file	tài nguyên không phải tệp thường
+asset path cannot be made absolute	không thể chuyển đường dẫn tài nguyên sang đường dẫn tuyệt đối
+bundle asset stage already used	giai đoạn chuẩn bị tài nguyên gói đã được sử dụng
+bundle destination folder is unavailable	thư mục đích của gói không khả dụng
+bundle destination has too many sibling entries	đích của gói có quá nhiều mục cùng cấp
+bundle destination is the live show	đích của gói là show đang phát trực tiếp
+cannot inspect bundle destination folder	không thể kiểm tra thư mục đích của gói
+cannot read staged shader	không thể đọc shader đã chuẩn bị
+could not create asset folder	không thể tạo thư mục tài nguyên
+could not create staged asset	không thể tạo tài nguyên đã chuẩn bị
+could not reserve asset group	không thể dành chỗ cho nhóm tài nguyên
+could not reserve bundle asset directory	không thể dành chỗ cho thư mục tài nguyên gói
+could not stage shader/matte bundle assets	không thể chuẩn bị tài nguyên shader/matte của gói
+live matte asset budget exceeded (including undo and held TAKEs)	vượt giới hạn tài nguyên matte trực tiếp (kể cả lịch sử hoàn tác và TAKE đang giữ)
+matte asset count budget exceeded	vượt giới hạn số tài nguyên matte
+matte file could not be prepared	không thể chuẩn bị tệp matte
+matte file is missing	thiếu tệp matte
+matte filename is not portable	tên tệp matte không có tính di động
+matte is not prepared for this source; reload before bundling	matte chưa được chuẩn bị cho nguồn này; tải lại trước khi đóng gói
+matte must be PNG/JPEG or an ISF shader	matte phải là PNG/JPEG hoặc shader ISF
+matte path cannot be resolved	không thể xác định đường dẫn matte
+matte shader cannot use audioFFT yet	shader matte chưa thể dùng audioFFT
+matte shader exceeds 32 MiB asset budget	shader matte vượt giới hạn tài nguyên 32 MiB
+no unused bundle asset directory	không có thư mục tài nguyên gói chưa sử dụng
+prepared matte differs from disk; reload before bundling	matte đã chuẩn bị khác với tệp trên đĩa; tải lại trước khi đóng gói
+shader bundle decoded asset budget exceeded	vượt giới hạn tài nguyên đã giải mã của gói shader
+shader or matte asset path cannot be resolved	không thể xác định đường dẫn tài nguyên shader hoặc matte
+shader unavailable	shader không khả dụng
+shader/matte bundle asset count budget exceeded	vượt giới hạn số tài nguyên của gói shader/matte
+shader/matte bundle byte budget exceeded or file unreadable	vượt giới hạn byte của gói shader/matte hoặc không đọc được tệp
+staged asset URI is not portable	URI của tài nguyên đã chuẩn bị không có tính di động
+staged asset failed destination binding	không thể liên kết tài nguyên đã chuẩn bị với đích
+staged asset write failed	ghi tài nguyên đã chuẩn bị thất bại
+staged shader changed while reading	shader đã chuẩn bị thay đổi trong khi đọc
+staged shader could not compile	không thể biên dịch shader đã chuẩn bị
+staged shader imports changed	các tệp nhập của shader đã chuẩn bị đã thay đổi
+staged shader source exceeds limit	mã nguồn shader đã chuẩn bị vượt giới hạn
+staged shader/import manifest differs	bản kê shader hoặc tệp nhập đã chuẩn bị không khớp
+cannot read shader	Không thể đọc shader
+cannot resolve project folder	Không xác định được thư mục dự án
+cannot resolve project-relative shader	Không xác định được shader theo đường dẫn tương đối với dự án
+cannot resolve shader folder	Không xác định được thư mục shader
+case-insensitive asset destination collision: {1}	Xung đột đích của tài nguyên khi không phân biệt chữ hoa và chữ thường: {1}
+could not inspect shader assets	Không thể kiểm tra tài nguyên shader
+cue has no shader path	Cue không có đường dẫn shader
+imported image collides with shader filename	Ảnh nhập vào trùng tên tệp shader
+imported image escapes shader folder: {1}	Ảnh nhập vào nằm ngoài thư mục shader: {1}
+imported image path is not portable: {1}	Đường dẫn ảnh nhập vào không thể chuyển sang máy khác: {1}
+invalid project-relative shader path	Đường dẫn shader tương đối với dự án không hợp lệ
+project shader is missing or outside project folder	Shader của dự án bị thiếu hoặc nằm ngoài thư mục dự án
+project shader's asset folder is outside project folder	Thư mục tài nguyên của shader dự án nằm ngoài thư mục dự án
+project-relative shader must be resolved by opening its show	Phải mở show tương ứng để xác định shader theo đường dẫn tương đối với dự án
+shader changed while reading	Shader đã thay đổi trong khi đọc
+shader filename is not portable	Tên tệp shader không thể chuyển sang máy khác
+shader is not a regular file	Shader không phải là tệp thông thường
+shader is unreadable or exceeds the source limit	Không thể đọc shader hoặc mã nguồn vượt quá giới hạn
+shader: {1}	Trình đổ bóng: {1}
+this shader cannot run: {1}	Shader này không thể chạy: {1}
+Broad patterns at 0, fine and closely spaced at 100	Mẫu rộng ở 0, mảnh và sít nhau ở 100
+Change the initial shape and phase of the field	Đổi hình dạng và pha ban đầu của trường
+Collapse/expand the optical laboratory's controls	Thu gọn/mở rộng các điều khiển của phòng thí nghiệm quang học
+Colour of the monochromatic light; violet to red	Màu ánh sáng đơn sắc; từ tím đến đỏ
+FIELD	TRƯỜNG
+Film thickness changes its interference colours	Độ dày màng làm thay đổi màu giao thoa của nó
+Optical path difference changes the polarizer colours	Hiệu quang trình làm đổi màu của kính phân cực
+Overall light intensity before display encoding	Cường độ ánh sáng tổng thể trước khi mã hóa hiển thị
+Play the repeating motion forwards, backwards or back and forth	Phát chuyển động lặp theo chiều tiến, đảo ngược hoặc qua lại
+Polarizer	Kính phân cực
+Rotate the direction of the interference fringes	Xoay hướng vân giao thoa
+Seconds for one full cycle of motion	Số giây cho một chu kỳ chuyển động đầy đủ
+Thin film	Màng mỏng
+Thin-film colours, two-beam fringes or polarizer colour patterns	Màu màng mỏng, vân giao thoa hai chùm tia hoặc mẫu màu kính phân cực
+Turn the analyser relative to the first polarizer	Xoay kính phân tích so với kính phân cực thứ nhất
+Two beams	Hai chùm tia
+Raster	Lưới raster
+raster	lưới raster
+Detail raster	Raster theo chi tiết
+Native raster	Raster gốc
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Raster theo chi tiết tuân theo thiết lập Chi tiết; Raster gốc giữ nguyên raster GPU cũ

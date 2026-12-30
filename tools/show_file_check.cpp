@@ -2,6 +2,7 @@
 // Links the public codec without main.cpp. No windows, audio or media decode.
 #include "core/show_file.hpp"
 #include "core/fs.hpp"
+#include "engine/isf_project_assets.hpp"
 #include <cmath>
 #include <fstream>
 #include <limits>
@@ -50,6 +51,100 @@ int main(int argc, char** argv) {
     require(deckboy::showfile::save(seed.string(), project), "seed save");
     project = deckboy::showfile::load(seed.string());
     project.title = "Codec\tfixture\\with\nUnicode \xc3\xa9";
+    {
+      Project neon;
+      neon.decks.resize(1);
+      Cue fresh;
+      fresh.kind = CueKind::Pattern;
+      fresh.path = "neondrift";
+      fresh.name = "New Detail";
+      require(!fresh.neonDrift.nativeRaster, "new Neon cue defaults to Detail raster");
+      Cue old = fresh;
+      old.name = "Existing Native";
+      old.neonDrift.nativeRaster = true;
+      Cue assets = fresh;
+      assets.name = "Detail with assets";
+      assets.neonDrift.picture = "custom/frame|clip.mp4";
+      assets.neonDrift.logo = "custom/logo%file.png";
+      assets.neonDrift.models = {"custom/a;b.obj", "custom/second.glb"};
+      // Match the desk and the main fixture above: initialize generated
+      // identities/defaults before applying the values under test. The codec
+      // normalizes them on load, so comparing an unseeded first save against
+      // a normalized second save would fail for unrelated fields.
+      neon.decks[0].cues = {fresh, fresh, fresh};
+      const auto neonSeed = dir / "neon-raster-seed.deckboy";
+      require(deckboy::showfile::save(neonSeed.string(), neon), "seed Neon raster fixture");
+      neon = deckboy::showfile::load(neonSeed.string());
+      require(neon.decks.size() == 1 && neon.decks[0].cues.size() == 3,
+              "Neon seed retains all three cues");
+      const Cue values[] = {fresh, old, assets};
+      for (int i = 0; i < 3; ++i) {
+        auto& cue = neon.decks[0].cues[i];
+        cue.name = values[i].name;
+        cue.neonDrift = values[i].neonDrift;
+      }
+      const auto a = dir / "neon-raster.deckboy";
+      const auto b = dir / "neon-raster-again.deckboy";
+      require(deckboy::showfile::save(a.string(), neon), "save Neon raster modes");
+      const auto reopened = roundTrip(a, b);
+      const auto& cues = reopened.decks[0].cues;
+      require(cues.size() == 3 && !cues[0].neonDrift.nativeRaster &&
+                  cues[1].neonDrift.nativeRaster && !cues[2].neonDrift.nativeRaster,
+              "Neon raster modes roundtrip");
+      require(cues[2].neonDrift == assets.neonDrift, "optional Neon assets retain exact fields");
+      // Restore pre-mode saved strings by removing only the appended token.
+      std::string legacyText = bytes(a);
+      std::size_t at = 0;
+      int removed = 0;
+      while ((at = legacyText.find("|detail\t", at)) != std::string::npos) {
+        legacyText.erase(at, 7);
+        ++removed;
+      }
+      require(removed == 2, "only Detail cues append a mode token");
+      const auto legacy = dir / "neon-raster-legacy.deckboy";
+      { std::ofstream out(legacy, std::ios::binary); out << legacyText; }
+      const auto restored = deckboy::showfile::load(legacy.string());
+      for (const auto& c : restored.decks[0].cues)
+        require(c.neonDrift.nativeRaster, "pre-mode Neon show preserves Native raster");
+      auto oldAssets = assets.neonDrift;
+      oldAssets.nativeRaster = true;
+      require(restored.decks[0].cues[2].neonDrift == oldAssets,
+              "legacy own-asset fields retain their indices");
+      // An unrecognized appended mode must fall back to Native just as an
+      // absent token does, without corrupting the existing own-asset fields.
+      std::string invalidText = bytes(a);
+      at = 0;
+      int replaced = 0;
+      while ((at = invalidText.find("|detail\t", at)) != std::string::npos) {
+        invalidText.replace(at, 7, "|unknown-raster");
+        ++replaced;
+      }
+      require(replaced == 2, "invalid raster fixture edits only Detail tokens");
+      const auto invalid = dir / "neon-raster-invalid.deckboy";
+      { std::ofstream out(invalid, std::ios::binary); out << invalidText; }
+      const auto fallback = deckboy::showfile::load(invalid.string());
+      require(fallback.decks.size() == 1 && fallback.decks[0].cues.size() == 3,
+              "unknown raster mode retains all cues");
+      for (const auto& c : fallback.decks[0].cues)
+        require(c.neonDrift.nativeRaster, "unknown raster mode falls back to Native");
+      require(fallback.decks[0].cues[2].neonDrift == oldAssets,
+              "unknown raster mode leaves own-assets intact");
+    }
+    {
+      auto& m=project.decks[0].cues[1];m.cueTransitionStyle="matte";
+      m.matteWipe.path="project://mattes/field with spaces.fs";m.matteWipe.layout=deckboy::matte_wipe::Layout::Fill;
+      m.matteWipe.feather=0.125;m.matteWipe.invert=true;
+      const auto a=dir/"matte-codec.deckboy", b=dir/"matte-codec-again.deckboy";
+      require(deckboy::showfile::save(a.string(),project),"matte save");
+      const auto reopened=roundTrip(a,b);
+      const auto& c=reopened.decks[0].cues[1];
+      require(c.cueTransitionStyle=="matte"&&c.matteWipe.path==m.matteWipe.path&&c.matteWipe.layout==m.matteWipe.layout&&
+              c.matteWipe.feather==0.125&&c.matteWipe.invert&&!c.matteAsset,"matte roundtrip, runtime not serialized");
+      const auto& old=reopened.decks[0].cues[0].matteWipe;
+      require(old.path.empty()&&old.layout==deckboy::matte_wipe::Layout::Fit&&old.feather==0.08&&!old.invert,"legacy defaults");
+      m.matteWipe={};m.cueTransitionStyle.clear();
+    }
+
     for (auto& deck : project.decks) {
       for (auto& cue : deck.cues) {
         cue.audioChannelMode = cue.kind == CueKind::Video ? 1 : 2;
@@ -86,6 +181,10 @@ int main(int argc, char** argv) {
     }
     // OBJECT AUDIO: one cue placed in the room (its own line after the cue),
     // and the speakers: a pair placed, one channel placed, one not.
+    // A keyed optical record must round-trip without shifting existing fields.
+    auto& opticalCue = project.decks[1].cues[1];
+    opticalCue.path = "pattern://optical-lab";
+    opticalCue.opticalLab = {2, 1, 54321u, 17.0, 66.0, 875.0, 600.0, 35.0, 72.0};
     project.decks[1].cues[0].audioObject = {true, 0.25f, -0.5f, 0.375f};
     {
       NamedAudioOutput foh;
@@ -149,6 +248,13 @@ int main(int argc, char** argv) {
       std::cout << "Pro Player: escaped metadata round trip and 3-field legacy tail pass\n";
     }
     require(loaded.title == project.title && loaded.decks.size() == 2, "title/decks preserved");
+    const auto optical = loaded.decks[1].cues[1].opticalLab;
+    require(optical.mode == 2 && optical.motion == 1 && optical.seed == 54321u &&
+            optical.period == 17.0 && optical.density == 66.0 && optical.thickness == 875.0 &&
+            optical.wavelength == 600.0 && optical.angle == 35.0 && optical.brightness == 72.0,
+            "optical settings round-trip");
+    require(loaded.decks[0].cues[1].opticalLab.seed == 1u,
+            "optical settings do not leak to another cue");
     {
       const Cue::AudioObject want {true, 0.25f, -0.5f, 0.375f};
       require(loaded.decks[1].cues[0].audioObject == want, "a cue's place in the room preserved");
@@ -458,6 +564,60 @@ int main(int argc, char** argv) {
       { std::ofstream out(legacy, std::ios::binary); out << text; }
       check(deckboy::showfile::load(legacy.string()), "a show saved with L<lo>:<hi>");
       std::cout << "codex-roundtrip: effect oscillator limits, LTC routing, tone sweep, an empty pattern's length\n";
+    }
+    // Explicit project-relative shader binding must be runtime-only and
+    // resolve against the show, including when moved to another folder.
+    {
+      namespace assets = deckboy::isf::project_assets;
+      const auto first = dir / "isf-portability-original";
+      const auto moved = dir / "isf-portability-moved";
+      require(!fs::exists(first) && !fs::exists(moved), "fresh shader portability fixtures");
+      fs::create_directories(first / "shaders");
+      { std::ofstream shader(first / "shaders" / "card.fs"); shader << "/*{}*/ void main(){gl_FragColor=vec4(1.);}"; }
+      Project show;
+      show.decks.resize(1);
+      Cue portable;
+      portable.kind = CueKind::Pattern;
+      portable.path = assets::cuePathForProjectAsset("shaders/card.fs");
+      portable.name = "Portable shader";
+      Cue legacy = portable;
+      legacy.path = "pattern://isf:C:/Legacy/Card.fs";
+      legacy.name = "Legacy shader";
+      Cue missing = portable;
+      missing.path = assets::cuePathForProjectAsset("shaders/missing.fs");
+      missing.name = "Missing shader";
+      show.decks[0].cues = {portable, legacy, missing};
+      const auto showPath = first / "show.deckboy";
+      require(deckboy::showfile::save(showPath.string(), show), "portable shader show save");
+      const auto loaded = deckboy::showfile::load(showPath.string());
+      const auto& pc = loaded.decks[0].cues[0];
+      require(pc.path == portable.path && pc.isfProjectBinding && pc.isfProjectBinding->ok() &&
+              assets::boundPath(pc.path, pc.isfProjectBinding) == fs::canonical(first / "shaders" / "card.fs").string(),
+              "portable shader binds to physical project folder");
+      require(!loaded.decks[0].cues[1].isfProjectBinding &&
+              assets::boundPath(legacy.path, {}) == "C:/Legacy/Card.fs", "legacy absolute shader unchanged");
+      require(loaded.decks[0].cues[2].isfProjectBinding && !loaded.decks[0].cues[2].isfProjectBinding->ok() &&
+              assets::boundPath(missing.path, loaded.decks[0].cues[2].isfProjectBinding).empty(),
+              "missing explicit URI has a diagnostic and no fallback");
+      const auto again = first / "saved-again.deckboy";
+      require(deckboy::showfile::save(again.string(), loaded), "save bound portable cue");
+      require(bytes(again).find(portable.path) != std::string::npos &&
+              bytes(again).find(pc.isfProjectBinding->path) == std::string::npos,
+              "runtime-only binding is not written into the serialized show");
+      fs::create_directories(moved);
+      require(!deckboy::showfile::save((moved / "wrong-folder.deckboy").string(), loaded) &&
+              !fs::exists(moved / "wrong-folder.deckboy"), "cross-folder save refuses to orphan bound shader URI");
+      fs::remove(moved);
+      fs::rename(first, moved);
+      const auto reopened = deckboy::showfile::load((moved / "saved-again.deckboy").string());
+      const auto& rc = reopened.decks[0].cues[0];
+      require(rc.path == portable.path && rc.isfProjectBinding && rc.isfProjectBinding->ok() &&
+              rc.isfProjectBinding->path != pc.isfProjectBinding->path &&
+              fs::is_regular_file(fs::path(rc.isfProjectBinding->path)),
+              "moving the entire saved folder and reopening recomputes binding");
+      require(assets::boundPath(missing.path, rc.isfProjectBinding).empty(), "stale runtime binding never reused for another URI");
+      std::cout << "portable shader: project-relative runtime binding survives save and relocation; missing fails closed\n";
+      fs::remove_all(moved);
     }
     if (argc == 3) roundTrip(fs::path(argv[2]), dir / "desk-again.deckboy");
     std::cout << "show-file failures: 0\n";

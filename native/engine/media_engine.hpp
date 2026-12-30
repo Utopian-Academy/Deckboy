@@ -57,6 +57,7 @@
 
 #include "core/constants.hpp"
 #include "core/dj_mix.hpp"
+#include "core/loop_seam_commit.hpp"
 #include "platform/audio_plugin.hpp"     // AudioPluginInstance (plugin chain slots)
 #include "platform/capture_backend.hpp"  // SourceCapturePlan (window/camera capture)
 #include "platform/decklink.hpp"
@@ -948,7 +949,13 @@ class MediaEngine {
   bool playedToEnd() const { return playedToEnd_; }
   // Let a looping cue out: it finishes the pass it is on and then ends as if
   // it had not looped. Cleared by the next cue load.
-  void devamp() { devampRequested_ = true; }
+  bool devamp();  // true when an already committed pass defers the exit
+  std::uint64_t loopDisplayPass() const { return static_cast<std::uint64_t>(loopPassesPlayed_) + 1; }
+  std::uint64_t loopBufferedPass() const {
+    const auto committed = inprocDecodeActive_ ? loopSeamCommit_.committedPass() : 0;
+    return loopDisplayPass() + (committed > passesWrapped_ ? committed - passesWrapped_ : 0);
+  }
+  std::uint64_t devampExitPass() const { return devampRequested_ ? devampExitAfterPass_ + 1 : 0; }
   bool isBrowserCapturing() const { return isBrowserCapturing_; }
   bool isSourceCapturing() const { return isSourceCapturing_; }
   const DecodedFrame* currentFrame() const; // pointer to the currently displayed frame
@@ -1237,6 +1244,20 @@ class MediaEngine {
   double outgoingKeepSeconds() const { return std::max(outgoingSeconds_, outgoingKeepFloor_); }
   // Seconds since the take, while the outgoing picture is held (follows the
   // T-bar's hold like outgoingProgress01).
+  const deckboy::matte_wipe::Settings& matteTakeSettings() const { return matteTakeSettings_; }
+  const std::shared_ptr<const deckboy::matte_wipe::Asset>& matteTakeAsset() const { return matteTakeAsset_; }
+  std::uint64_t matteTakeGeneration() const { return matteTakeGeneration_; }
+  // Sample once per logical frame, including across separate output cards.
+  double matteElapsed(std::uint64_t frame) {
+    if (frame != matteSampleFrame_) {
+      matteSampleFrame_=frame; const double now=std::clamp(outgoingElapsed(),0.0,86400.0);
+      matteDelta_=std::max(0.0,(std::floor(now*60.0)-std::floor(matteElapsed_*60.0))/60.0);
+      matteElapsed_=now;
+    }
+    return matteElapsed_;
+  }
+  double matteDelta() const {return matteDelta_;}
+  deckboy::isf::Date matteDate() const {return matteDate_;}
   double outgoingElapsed() const { return heldFrame_.has_value() ? heldElapsed() : 0.0; }
   bool outgoingKept() const {
     return heldFrame_.has_value() && outgoingKeepSeconds() > 0.0001 && heldElapsed() < outgoingKeepSeconds();
@@ -1493,7 +1514,7 @@ class MediaEngine {
                            int decodeW, int decodeH, FramePixelFormat decodeFormat,
                            double speed);
   bool finishInprocDecoders(const Cue& cue, const std::string& mediaPath,
-                            double mediaStartSeconds, double cueStartSeconds,
+                            std::uint64_t videoStartIndex, double cueStartSeconds,
                             int decodeW, int decodeH, FramePixelFormat decodeFormat,
                             double speed,
                             std::unique_ptr<deckboy::libav::VideoPipeline> openedVideo,
@@ -1931,6 +1952,11 @@ private:
   // held frame so the compositor can honour it.
   double outgoingSeconds_ = 0.0;
   double outgoingKeepFloor_ = 0.0;   // the slowest output's own transition (setOutgoingKeepFloor)
+  deckboy::matte_wipe::Settings matteTakeSettings_;
+  std::shared_ptr<const deckboy::matte_wipe::Asset> matteTakeAsset_;
+  std::uint64_t matteTakeGeneration_=0,matteSampleFrame_=~std::uint64_t(0);
+  double matteElapsed_=0,matteDelta_=0;
+  deckboy::isf::Date matteDate_{};
   TransitionStyle outgoingStyle_ = TransitionStyle::Cut;
   // True while heldFrame_ is fed from an outgoing tail (beginLiveOutgoing);
   // cleared by every take, which starts the held frame afresh.
@@ -2421,7 +2447,9 @@ private:
   std::atomic<bool> decoderEof_ {false};     // decode threads have reached EOF
   bool reachedEnd_ = false;                  // cue playback has finished
   bool playedToEnd_ = false;                 // see playedToEnd()
-  bool devampRequested_ = false;             // next loop point ends instead
+  bool devampRequested_ = false;             // let the active loop finish
+  std::uint64_t devampExitAfterPass_ = 0;     // absolute pass since TAKE, includes committed lookahead
+  deckboy::core::loop_seam::CommitFence loopSeamCommit_;
   bool decodersRunning_ = false;             // decode running for the active cue (main thread)
 
   // -- State: seamless loops (see "THE LOOP SEAM" in update()) -----------------
@@ -2440,7 +2468,7 @@ private:
   std::uint64_t indexBase_ = 0;              // frame index of the current pass's first frame
   int loopPassesPlayed_ = 0;                 // passes finished since the cue was taken (Cue::loopCount)
   bool seamlessLoopWanted() const;
-  bool seamlessLoopInFlight() const;
+  bool seamlessLoopInFlight();
   bool wrapLoopSeamlessly(double rawPosition);
   void restartLoopFromTop();
   void serviceLoopSeam();
@@ -2467,6 +2495,7 @@ private:
     std::string mediaPath;
     double mediaStartSeconds = 0.0;
     double cueStartSeconds = 0.0;
+    std::uint64_t videoStartIndex = 0;
     int decodeW = 0;
     int decodeH = 0;
     FramePixelFormat decodeFormat = FramePixelFormat::RGBA32;
@@ -2522,6 +2551,12 @@ private:
   // keep time here.
   double drawClock_ = 0.0;
   double drawClockWall_ = -1.0;
+  double lastOpticalCpuPreviewSeconds_ = -1.0;
+  std::uint64_t lastOpticalCpuPreviewMoment_ = 0;
+  double lastOpticalDeskRequestSeconds_ = -1.0;
+  std::uint64_t lastOpticalDeskShownMoment_ = 0;
+  std::uint64_t lastOpticalDeskRequestedMoment_ = 0;
+  std::uint64_t firstOpticalGpuMoment_ = 0;
   deckboy::isf::FrameClock isfClock_;  // owned by this cue activation
   double lastPatternRebuildSeconds_ = -1.0;  // animated-pattern rebuild throttle (30 fps; a slow source 9)
   // Persistent workers for the synth's row loops. Creating a pool per frame
@@ -2539,6 +2574,11 @@ private:
   std::vector<std::uint8_t> gpuDeskPixels_;
   int gpuDeskW_ = 0, gpuDeskH_ = 0;
   std::uint64_t gpuDeskMoment_ = 0;
+  // Optical moments have a reserved counter namespace: keep their GPU
+  // readback separate so a late optical frame cannot block other sources.
+  std::vector<std::uint8_t> opticalDeskPixels_;
+  int opticalDeskW_ = 0, opticalDeskH_ = 0;
+  std::uint64_t opticalDeskMoment_ = 0;
   int gpuDeskFromCard_ = -1;   // last frame's source of the desk picture, logged when it changes
 
   // -- State: browser capture --------------------------------------------------

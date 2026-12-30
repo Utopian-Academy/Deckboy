@@ -28,6 +28,7 @@
 #include <vector>
 
 #include "render/text_shaper.hpp"
+#include "core/fs.hpp"
 
 namespace deckboy::render {
 
@@ -35,6 +36,9 @@ namespace deckboy::render {
 // "en", "ja", "zh-Hans", "fa"), only fonts that exist on this machine, best
 // first.
 std::vector<shaping::FallbackFont> scriptFallbacks(const std::string& uiLanguage);
+// Explicit read-only data directory for separate optional applications.
+std::vector<shaping::FallbackFont> scriptFallbacks(const std::string& uiLanguage,
+                                                    const dbfs::path& dataDir);
 
 // How the last scriptFallbacks() found the system's faces: "fontconfig", or
 // "fixed list" (always on Windows and macOS; on Linux when fontconfig is not

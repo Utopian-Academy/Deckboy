@@ -6983,3 +6983,183 @@ NDI could not make the sender	NDI kunne ikke oprette senderen
 NDI ON PROGRAM	NDI PÅ PROGRAM
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Et virtuelt raster med uafhængig vandret og lodret afbøjning, vridning, scanning, glød og to farver. Sæt hastigheden til nul for at fastholde feltet.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Belyste rasterlinjer projiceret over et proceduralt højdefelt. Juster dybde, scanningstæthed, linjebredde, bevægelse og farvepalet.
+SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> eller APPLY
+unknown	ukendt
+Seed	Tilfældighedsfrø
+Thickness	Tykkelse
+Wavelength	Bølgelængde
+Art-Net Pixels	Art-Net-pixel
+Invalid Art-Net pixel mapping	Ugyldig Art-Net-pixeltilknytning
+shader: reopen the show after restoring its shader file	shader: åbn showet igen, når du har gendannet shaderfilen
+motion mosh GPU	bevægelsesmosh GPU
+GPU required	GPU påkrævet
+Blend vector warp from along-motion to perpendicular	Bland vektorforvrængningen fra bevægelsesretningen til den vinkelrette retning
+Chromatic Slip	Kromatisk forskydning
+Confidence Fracture	Konfidensbrud
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON eller OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: ON/OFF eller en oscillatoregenskab med værdi forventet
+FX MOSHLFO: expected a finite number	FX MOSHLFO: et endeligt tal forventet
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: effektnummer og STRENGTH eller SHAPE forventet
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: kun Flow Mosh har en bevægelsesoperator
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP styrke form (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: effektnummer forventet
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: kun Flow Mosh har en bevægelsesoperator
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: brug LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	Oscillator til operatorformen
+Operator strength oscillator	Oscillator til operatorstyrken
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	Valgfri live-vektoroperator. Reference bruger den oprindelige shader. Brud bruger residualet som indirekte indikator; Forskydning varierer vektorretningen for hver kanal. Ikke-understøttede grafikkort beholder den oprindelige shader.
+Reference	Referencevisning
+Residual sensitivity, not measured optical-flow confidence	Residualfølsomhed, ikke målt konfidens for optisk flow
+Strength of the optional operator; 0 is the original shader	Styrke for den valgfri operator; 0 beholder den oprindelige shader
+operator	operatorfunktion
+Operator shape	Operatorform
+Operator strength	Operatorstyrke
+Separates colour channels across motion.	Adskiller farvekanaler på tværs af bevægelsen.
+Darkens the retained image over time.	Gør det fastholdte billede mørkere over tid.
+Suppresses low-luminance areas.	Undertrykker områder med lav luminans.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	Spektrumprisme — to stereoringe af fosfor med et diskret kalibreringsgitter. Lytter til Deckboys aktive indgang, ellers til den fokuserede playliste, der afspilles.
+record audio pipe connection failed	Forbindelsen til optagelsens lydrør mislykkedes
+record audio pipe connection timed out	Forbindelsen til optagelsens lydrør fik timeout
+record audio pipe startup backlog exceeded	Startkøen for optagelsens lydrør overskred grænsen
+LUMINANCE MATTE	LUMINANSMASKE
+Luminance matte	Luminansmaske
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <lokal fil>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	Vis lyse pixels først
+Softness in normalized luminance, 0 is hard	Blødhed i normaliseret luminans, 0 er en hård kant
+Stretch, fit with transparent-black bars, or fill with a centred crop	Stræk, tilpas med gennemsigtige sorte bjælker, eller fyld med centreret beskæring
+cue paste: matte asset unavailable in this show	Indsæt cue: maskeressourcen er ikke tilgængelig i dette show
+matte asset budget exceeded	Budget for maskeressourcer overskredet
+matte asset memory budget exceeded	Hukommelsesbudget for maskeressourcer overskredet
+matte feather: 0..0.5	Maskeblødhed: 0..0.5
+matte file path cannot be resolved	Maskefilens sti kan ikke findes
+matte invert: ON or OFF	Invertér masken: ON eller OFF
+matte layout: FIT, FILL or STRETCH	Maskelayout: FIT, FILL eller STRETCH
+matte: select an incoming cue first	Maske: vælg først den indkommende cue
+select an incoming cue first	Vælg først den indkommende cue
+unknown MATTE command	Ukendt MATTE-kommando
+The Shifting Realms	De skiftende riger
+private preview	Privat forhåndsvisning
+isolated projection preview (F9 closes)	Isoleret projektionsvisning (F9 lukker)
+Separate preview unavailable	Separat forhåndsvisning er ikke tilgængelig
+Move the game projection window onto a separate display before fullscreen.	Flyt spillets projektionsvindue til en separat skærm, før du går i fuld skærm.
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	KALIBRERING: træk 4 hjørner | F2 identitet | C afslut | F5 gem rum
+Invalid / folded corner pin rejected	Ugyldig eller foldet hjørnejustering afvist
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	KORT: venstreklik polygon / Enter fastlås / træk hjørne med højreknap / Backspace fjern
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	SIGNALKAMP: først 3 signaler / A,D,W og pile / styrekryds eller pind + South
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab kort | C kalibrér | F9 udgang | F10 fuld skærm | P pause | R nulstil
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 standardlayout | Esc annullér kladde | konvekse forhindringer: maks. 12 punkter
+Invalid geometry or room file action rejected.	Ugyldig geometri eller handling for rumfil afvist.
+Room saved / loaded	Rum gemt / indlæst
+F5 save room | F6 reload room	F5 gem rum | F6 genindlæs rum
+Use --room FILE.pixroom to enable explicit map saving.	Brug --room FILE.pixroom til at aktivere eksplicit lagring af kort.
+DRAW - R RESET	UAFGJORT – R NULSTIL
+TEAL WINS - R RESET	TURKIS VINDER – R NULSTIL
+AMBER WINS - R RESET	RAVGUL VINDER – R NULSTIL
+Close every Deckboy instance (including legacy/default builds), then run:	Luk alle Deckboy-forekomster (inklusive ældre/standard-builds), og kør derefter:
+Test only:	Kun test:
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	Pixellandia kan ikke starte, mens Deckboy ejer sessionen, eller sessionslåsen ikke er tilgængelig
+Invalid room file; no state changed.	Ugyldig rumfil; tilstanden er uændret.
+Unable to load interface language	Kunne ikke indlæse grænsefladens sprog
+Unable to load interface font	Kunne ikke indlæse grænsefladens skrifttype
+Unable to initialize Pixellandia	Kunne ikke initialisere Pixellandia
+Invalid command line.	Ugyldig kommandolinje.
+cannot locate per-user LocalAppData	Kan ikke finde brugerens LocalAppData
+session gate already owned	Sessionslåsen er allerede optaget
+cannot open session gate	Kan ikke åbne sessionslåsen
+session gate is not a plain file	Sessionslåsen er ikke en almindelig fil
+session gate lock refused	Sessionslåsen blev afvist
+session gate not a regular file owned by this user	Sessionslåsen er ikke en almindelig fil ejet af denne bruger
+load image or shader	Indlæs billede eller shader
+change matte file	Skift maskefil
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	Vælg en lokal PNG/JPEG eller ISF-shader; masken klargøres før TAKE
+animated built-in	Indbygget animation
+Use the built-in animated luminance field	Brug det indbyggede animerede luminansfelt
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	Cue {1}: luminansmasken kræver aktiv GPU-udgang; offline-rendering understøttes ikke
+Not yet: {1}	Endnu ikke muligt: {1}
+render: {1}	Rendering: {1}
+matte: {1}	Maske: {1}
+bundle: {1}	Pakke: {1}
+asset belongs to another project or has a stale URI binding	Ressourcen tilhører et andet projekt eller har en forældet URI-binding
+asset changed while reading	Ressourcen ændrede sig under læsning
+asset could not be read	Ressourcen kunne ikke læses
+asset destination collision	Konflikt i ressourcens destinationssti
+asset folder unavailable	Ressourcemappen er ikke tilgængelig
+asset is not a regular file	Ressourcen er ikke en almindelig fil
+asset path cannot be made absolute	Ressourcens sti kan ikke gøres absolut
+bundle asset stage already used	Pakkens ressourceklargøring er allerede brugt
+bundle destination folder is unavailable	Pakkens destinationsmappe er ikke tilgængelig
+bundle destination has too many sibling entries	Pakkens destination har for mange naboposter
+bundle destination is the live show	Pakkens destination er det aktive show
+cannot inspect bundle destination folder	Kan ikke undersøge pakkens destinationsmappe
+cannot read staged shader	Kan ikke læse den klargjorte shader
+could not create asset folder	Kunne ikke oprette ressourcemappen
+could not create staged asset	Kunne ikke oprette den klargjorte ressource
+could not reserve asset group	Kunne ikke reservere ressourcegruppen
+could not reserve bundle asset directory	Kunne ikke reservere pakkens ressourcemappe
+could not stage shader/matte bundle assets	Kunne ikke klargøre pakkens shader-/maskeressourcer
+live matte asset budget exceeded (including undo and held TAKEs)	Budget for levende maskeressourcer overskredet (inklusive fortrydelse og fastholdte TAKEs)
+matte asset count budget exceeded	Antalsgrænsen for maskeressourcer er overskredet
+matte file could not be prepared	Maskefilen kunne ikke klargøres
+matte file is missing	Maskefilen mangler
+matte filename is not portable	Maskefilens navn kan ikke flyttes sikkert
+matte is not prepared for this source; reload before bundling	Masken er ikke klargjort til denne kilde; genindlæs før pakning
+matte must be PNG/JPEG or an ISF shader	Masken skal være PNG/JPEG eller en ISF-shader
+matte path cannot be resolved	Maskens sti kan ikke opløses
+matte shader cannot use audioFFT yet	Maskens shader kan endnu ikke bruge audioFFT
+matte shader exceeds 32 MiB asset budget	Maskens shader overskrider ressourcebudgettet på 32 MiB
+no unused bundle asset directory	Ingen ubrugt ressourcemappe til pakken
+prepared matte differs from disk; reload before bundling	Den klargjorte maske afviger fra diskfilen; genindlæs før pakning
+shader bundle decoded asset budget exceeded	Budget for afkodede shaderpakkeressourcer overskredet
+shader or matte asset path cannot be resolved	Stien til shader- eller maskeressourcen kan ikke opløses
+shader unavailable	Shader ikke tilgængelig
+shader/matte bundle asset count budget exceeded	Antalsgrænsen for shader-/maskepakkens ressourcer overskredet
+shader/matte bundle byte budget exceeded or file unreadable	Shader-/maskepakkens bytebudget er overskredet, eller filen kan ikke læses
+staged asset URI is not portable	Den klargjorte ressources URI kan ikke flyttes sikkert
+staged asset failed destination binding	Den klargjorte ressource kunne ikke bindes til destinationen
+staged asset write failed	Skrivning af klargjort ressource mislykkedes
+staged shader changed while reading	Den klargjorte shader ændrede sig under læsning
+staged shader could not compile	Den klargjorte shader kunne ikke kompileres
+staged shader imports changed	Den klargjorte shaders importer ændrede sig
+staged shader source exceeds limit	Den klargjorte shaders kildekode overskrider grænsen
+staged shader/import manifest differs	Manifestet for den klargjorte shader og dens importer afviger
+cannot read shader	Kan ikke læse shaderen
+cannot resolve project folder	Kan ikke opløse projektmappen
+cannot resolve project-relative shader	Kan ikke opløse den projektrelative shader
+cannot resolve shader folder	Kan ikke opløse shadermappen
+case-insensitive asset destination collision: {1}	Konflikt på ressourcens destinationssti uden skelnen mellem store og små bogstaver: {1}
+could not inspect shader assets	Kunne ikke undersøge shaderressourcerne
+cue has no shader path	Cue har ingen shadersti
+imported image collides with shader filename	Importeret billede kolliderer med shaderfilens navn
+imported image escapes shader folder: {1}	Importeret billede ligger uden for shadermappen: {1}
+imported image path is not portable: {1}	Det importerede billedes sti kan ikke flyttes sikkert: {1}
+invalid project-relative shader path	Ugyldig projektrelativ shadersti
+project shader is missing or outside project folder	Projektshaderen mangler eller ligger uden for projektmappen
+project shader's asset folder is outside project folder	Projektshaderens ressourcemappe ligger uden for projektmappen
+project-relative shader must be resolved by opening its show	Den projektrelative shader skal opløses ved at åbne dens show
+shader changed while reading	Shaderen ændrede sig under læsning
+shader filename is not portable	Shaderfilens navn kan ikke flyttes sikkert
+shader is not a regular file	Shaderen er ikke en almindelig fil
+shader is unreadable or exceeds the source limit	Shaderen kan ikke læses eller overskrider kildegrænsen
+shader: {1}	Shaderfejl: {1}
+this shader cannot run: {1}	Denne shader kan ikke køre: {1}
+Broad patterns at 0, fine and closely spaced at 100	Brede mønstre ved 0, fine og tætsiddende ved 100
+Change the initial shape and phase of the field	Skift feltets oprindelige form og fase
+Collapse/expand the optical laboratory's controls	Fold det optiske laboratoriums kontroller sammen/ud
+Colour of the monochromatic light; violet to red	Farven på det monokromatiske lys; violet til rød
+FIELD	FELT
+Film thickness changes its interference colours	Filmens tykkelse ændrer dens interferensfarver
+Optical path difference changes the polarizer colours	Forskellen i optisk vejlængde ændrer farverne ved polarisering
+Overall light intensity before display encoding	Samlet lysintensitet før kodning til skærmen
+Play the repeating motion forwards, backwards or back and forth	Afspil den gentagne bevægelse forlæns, baglæns eller frem og tilbage
+Polarizer	Polarisator
+Rotate the direction of the interference fringes	Drej interferensstribernes retning
+Seconds for one full cycle of motion	Sekunder for én fuld bevægelsescyklus
+Thin film	Tynd film
+Thin-film colours, two-beam fringes or polarizer colour patterns	Tyndfilmsfarver, interferensstriber fra to stråler eller polarisationsfarvemønstre
+Turn the analyser relative to the first polarizer	Drej analysatoren i forhold til den første polarisator
+Two beams	To stråler
+Raster	Renderopløsning
+raster	renderopløsning
+Detail raster	Opløsning efter detalje
+Native raster	Oprindelig opløsning
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Opløsning efter detalje følger indstillingen Detalje; oprindelig opløsning bevarer det hidtidige GPU-raster

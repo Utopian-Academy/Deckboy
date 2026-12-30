@@ -1416,13 +1416,23 @@
       return false;
     }
     const bool hasShader = std::any_of(cues.begin(), cues.end(), [](const Cue& c) { return isShaderCue(c); });
+    // Only the active optical cue needs its built-in shader backend. Unlike
+    // editable ISF, it also carries precompiled Direct3D 12 code.
+    const MediaEngine* engine = mediaEngineForDeck(deckIndex);
+    const Cue* active = engine ? engine->activeCue() : nullptr;
+    const bool opticalActive = active && active->kind == CueKind::Pattern &&
+        normalizePatternTypeId(active->path) == "optical-lab";
+    const auto opticalShader = opticalActive ? deckboy::optical::readyGpuShader() : nullptr;
     bool any = false;
     for (int i = 0; i < static_cast<int>(project_.outputs.size()); ++i) {
       OutputRuntime* runtime = runtimeForOutput(i);
       if (!project_.outputs[static_cast<std::size_t>(i)].enabled || !runtime || !runtime->outputRenderer) continue;
       if (!ensureGpuEffects(*runtime)) return false;
       // A shader needs a device that takes SPIR-V, MSL or HLSL (not Direct3D 12).
-      if (hasShader && !deckboy::gpu::gpuEffectsRunIsf(runtime->gpuEffects, nullptr)) return false;
+      if (hasShader && !opticalActive && !deckboy::gpu::gpuEffectsRunIsf(runtime->gpuEffects, nullptr)) return false;
+      if (opticalActive && (!opticalShader ||
+          !deckboy::gpu::gpuEffectsRunPrecompiledShader(runtime->gpuEffects, *opticalShader, nullptr) ||
+          !deckboy::gpu::gpuIsfProblem(runtime->gpuEffects, *opticalShader).empty())) return false;
       any = true;
     }
     return any;
@@ -2172,7 +2182,9 @@
       cueIt->second != cueKey ||
       newPixels ||
       stackAnimates ||
-      shrinkChanged;
+      shrinkChanged ||
+      (sourceFrame->gpuSource && outputRuntime->gpuEffects &&
+       deckboy::gpu::gpuOpticalSourceCanRetry(outputRuntime->gpuEffects, sourceDeckIndex, *sourceFrame->gpuSource));
     bool drewOnGpu = false;
     // WHERE A LAYER'S TIME GOES, under DECKBOY_UI_PROFILE: preparing the
     // picture (reduce, grade), the effects, the upload. Logged per playlist
@@ -2214,7 +2226,9 @@
         // trace on the CPU.
         int deskW = 0, deskH = 0;
         std::uint64_t deskMoment = 0;
-        if (sourceFrame->gpuSource->deskW > 0 && sourceRuntime && sourceRuntime->mediaEngine &&
+        const bool opticalReadback = sourceFrame->gpuSource->shader &&
+            sourceFrame->gpuSource->shader->id == deckboy::optical::gpuShaderId;
+        if (!opticalReadback && sourceFrame->gpuSource->deskW > 0 && sourceRuntime && sourceRuntime->mediaEngine &&
             deckboy::gpu::readGpuSourceDesk(outputRuntime->gpuEffects, sourceDeckIndex, outputRuntime->gpuSourceDesk,
                                             deskW, deskH, deskMoment)) {
           sourceRuntime->mediaEngine->offerGpuSourceDesk(outputRuntime->gpuSourceDesk, deskW, deskH, deskMoment);
@@ -2363,6 +2377,17 @@
       outputRuntime->layerBridgePixelPointers[sourceDeckIndex] = pixelsAddress;
       outputRuntime->layerBridgeCueKeys[sourceDeckIndex] = std::move(cueKey);
     }
+    // Poll a small optical copy even when PAUSE means the full program
+    // texture needs no new dispatch. Never wait for a fence or staging map.
+    if (sourceFrame->gpuSource && sourceFrame->gpuSource->shader &&
+        sourceFrame->gpuSource->shader->id == deckboy::optical::gpuShaderId &&
+        outputRuntime->gpuEffects && sourceRuntime && sourceRuntime->mediaEngine) {
+      int deskW = 0, deskH = 0;
+      std::uint64_t deskMoment = 0;
+      if (deckboy::gpu::readGpuSourceDesk(outputRuntime->gpuEffects, sourceDeckIndex, outputRuntime->gpuSourceDesk,
+                                         deskW, deskH, deskMoment))
+        sourceRuntime->mediaEngine->offerGpuSourceDesk(outputRuntime->gpuSourceDesk, deskW, deskH, deskMoment);
+    }
     float deckOpacity = layerOpacity(sourceDeckIndex);
     float fadeGain = static_cast<float>(sourceRuntime->mediaEngine->currentVisualFadeGain());
     // THE CROSSFADER, folded into the opacity this deck already had rather than
@@ -2489,8 +2514,20 @@
     const double seconds = view.seconds;
     if (seconds <= 0.0001 || view.style == TransitionStyle::Cut) return;   // a cut has nothing to draw
     const DecodedFrame* out = cpuFrameForTransition(rt, engine.outgoingFrame(),
-                                                    sourceDeckIndex, "out", true);
-    if (!out || out->width <= 0 || out->height <= 0) return;
+                                                    sourceDeckIndex, "out", true, view.style==TransitionStyle::Matte);
+    if (!out || out->width <= 0 || out->height <= 0) {
+      if(view.style==TransitionStyle::Matte && view.active && engine.outgoingFrame() && !rasterW) {
+        auto& state=rt.matteSlots[sourceDeckIndex];
+        const auto gen=engine.matteTakeGeneration();
+        if(state.generation!=gen || !state.fallback) {
+          deckboy::gpu::releaseGpuMatteSlot(rt.gpuEffects,kGpuMatteSlotBase+sourceDeckIndex);
+          deckboy::gpu::releaseGpuMatteSlot(rt.gpuEffects,kGpuMatteFieldSlotBase+sourceDeckIndex);
+          state={};state.generation=gen;state.fallback=true;
+          SDL_Log("matte-fallback deck=%d: incompatible held source (cut, no download)",sourceDeckIndex);
+        }
+      }
+      return;
+    }
     if (out->pixels.empty() && !out->isGpu() && !heldGpuLookFor(rt, sourceDeckIndex, *out)) return;
 
     const double progress = view.progress;
@@ -2500,6 +2537,11 @@
     }
 
     const TransitionStyle style = view.style;
+    if(style==TransitionStyle::Matte) {
+      if(drawGpuMatteLayer(rt,sourceDeckIndex,engine,*out,seconds,heldGain,target,transitionBlend,layerWarp,ownsBars,rasterW)) return;
+      // An unsupported decoder surface cannot be downloaded for this style.
+      if(out->isGpu() && !canDrawGpuFrame(rt,*out) && !heldGpuLookFor(rt,sourceDeckIndex,*out)) return;
+    }
 
     // ── PUSH ────────────────────────────────────────────────────────────
     //
@@ -2769,7 +2811,7 @@
   // allowGpu: a zero-copy frame on this output's own device comes back as it
   // is, for renderTransitionFrame to draw from the card (canDrawGpuFrame).
   const DecodedFrame* cpuFrameForTransition(OutputRuntime& runtime, const DecodedFrame* frame,
-                                            int deckIndex, const char* role, bool allowGpu = false) {
+                                            int deckIndex, const char* role, bool allowGpu = false, bool noDownload=false) {
     if (frame) {
       const bool outgoing = std::string(role) == "out";
       const Cue* look = activeCuePtr(deckIndex);
@@ -2800,6 +2842,7 @@
     if (allowGpu && canDrawGpuFrame(runtime, *frame)) {
       return frame;
     }
+    if(noDownload) return decoderFrameOnCard(runtime,*frame)?frame:nullptr;
 #if DECKBOY_INPROC_DECODE
     const std::string key = std::string(role) + ":" + std::to_string(deckIndex);
     auto& cached = runtime.transitionCpuFrames[key];
@@ -2846,6 +2889,8 @@
   // download (~8.5 ms), a build on every core (~7-10 ms) and a 33 MB upload
   // a frame (check_hotspots.py, 2026-11-12). False when it cannot run here:
   // the caller builds the layer on the CPU as before.
+  static constexpr int kGpuMatteSlotBase = 1 << 21;
+  static constexpr int kGpuMatteFieldSlotBase = 1 << 22;
   static constexpr int kGpuTransitionSlotBase = 1 << 20;   // clear of the playlists' own slots
 
   // A decoded frame still on this output's device that the video processor
@@ -2944,6 +2989,122 @@
     renderTextureWithCueGeometry(rt.outputRenderer, tex, w, h, &outgoingGeometry, target, transitionBlend,
                                  layerWarp, 0, picture->placedWidth(), picture->placedHeight());
     return true;
+  }
+
+  // Direct GPU projection: never draw to an SDL target and hope Flush
+  // submits it, and never download a held look to manufacture a matte.
+  bool drawGpuMatteLayer(OutputRuntime& rt,int deck,MediaEngine& engine,const DecodedFrame& out,
+      double seconds,float gain,const SDL_Rect& target,SDL_BlendMode blend,const OutputLayer* warp,bool bars,int rasterW) {
+    namespace mw=deckboy::matte_wipe;namespace gpu=deckboy::gpu;
+    if(rasterW) return false;
+    auto& state=rt.matteSlots[deck];
+    const auto generation=engine.matteTakeGeneration();
+    if(state.generation!=generation) {
+      gpu::releaseGpuMatteSlot(rt.gpuEffects,kGpuMatteSlotBase+deck);
+      gpu::releaseGpuMatteSlot(rt.gpuEffects,kGpuMatteFieldSlotBase+deck);
+      state={};state.generation=generation;
+    }
+    auto fail=[&](const char* why){
+      if(!state.fallback) SDL_Log("matte-fallback deck=%d: %s",deck,why);
+      state.fallback=true;state.pixels=0;state.field.reset();
+      gpu::releaseGpuMatteSlot(rt.gpuEffects,kGpuMatteSlotBase+deck);
+      gpu::releaseGpuMatteSlot(rt.gpuEffects,kGpuMatteFieldSlotBase+deck);
+      return false;
+    };
+    if(state.fallback)return false;
+    static const bool cpuOnly=[](){const char* p=std::getenv("DECKBOY_CPU_TRANSITIONS");return p&&*p&&*p!='0';}();
+    const auto geometry=engine.outgoingGeometryCue();
+    if(!generation || cpuOnly || rt.hdr || (warp&&warp->warpEnabled) || geometry.meshEnabled ||
+       geometry.layerStyle.any() || !ensureGpuEffects(rt)) return fail("unsupported GPU, HDR or layer geometry");
+    constexpr std::size_t cap=4096u*2160u;
+    auto sizeOk=[&](int w,int h){return w>0&&h>0&&w<=4096&&h<=4096&&std::size_t(w)*h<=cap;};
+    if(!sizeOk(target.w,target.h))return fail("output raster exceeds matte budget");
+    std::size_t used=std::size_t(target.w)*target.h;
+    for(const auto& [d,s]:rt.matteSlots) if(d!=deck) used+=s.pixels;
+    if(used>2*cap)return fail("active matte raster budget exceeded");
+    state.pixels=std::size_t(target.w)*target.h;
+    auto draw=[&](SDL_Texture* tex){
+      if(!tex)return false;
+      SDL_SetTextureBlendMode(tex,blend);SDL_SetTextureAlphaMod(tex,static_cast<Uint8>(std::lround(255*std::clamp(gain,0.f,1.f))));
+      SDL_FRect rect{float(target.x),float(target.y),float(target.w),float(target.h)};
+      const bool ok=SDL_RenderTexture(rt.outputRenderer,tex,nullptr,&rect);
+      SDL_SetTextureAlphaMod(tex,255);
+      if(ok&&!state.announced){state.announced=true;SDL_Log("matte-gpu deck=%d",deck);}
+      return ok;
+    };
+    const int id=kGpuMatteSlotBase+deck;
+    if(!gpu::gpuMatteCanSubmit(rt.gpuEffects)) {
+      if(draw(gpu::lastGpuMatte(rt.gpuEffects,id,generation,target.w,target.h)))return true;
+      return fail("GPU matte queue busy");
+    }
+    gpu::TransitionSource source;std::shared_ptr<const std::vector<std::uint8_t>> converted;
+    int sw=out.width,sh=out.height;std::uint64_t stamp=0;
+    // Kept SDL render-target looks need compositor ordering that SDL GPU
+    // cannot expose without a present/readback. Preserve them via dissolve.
+    if(heldGpuLookFor(rt,deck,out))return fail("held compositor look");
+    if(decoderFrameOnCard(rt,out)) {
+      sw&=~1;sh&=~1;source.decoderTexture2D=out.gpuTexture;source.decoderSubresource=out.gpuSubresource;
+      source.colorspace=static_cast<unsigned>(frameColorspace(out));stamp=reinterpret_cast<std::uintptr_t>(out.gpuTexture)^(std::uint64_t(out.gpuSubresource)<<40);
+    } else if(!out.isGpu() && sizeOk(sw,sh) && !out.pixels.empty()) {
+      if(out.format==FramePixelFormat::RGBA32 && out.pixels.size()>=std::size_t(sw)*sh*4)source.rgba=out.pixels.data();
+      else {converted=MediaEngine::outgoingRgbaPixels(out);if(!converted||converted->size()<std::size_t(sw)*sh*4)return fail("unavailable outgoing pixels");source.rgba=converted->data();}
+      stamp=reinterpret_cast<std::uintptr_t>(out.pixels.data());
+    } else return fail("incompatible outgoing source");
+    if(!sizeOk(sw,sh)||out.placedWidth()<1||out.placedHeight()<1)return fail("source raster exceeds matte budget");
+    source.stamp=(stamp^(std::uint64_t(out.index)<<1)^(generation*0x9e3779b97f4a7c15ull))|1;
+    source.matteGeneration=generation;
+    const auto& cfg=engine.matteTakeSettings();const auto asset=engine.matteTakeAsset();
+    int mwid=target.w,mhei=target.h;int flags=cfg.invert?1:0;
+    flags|=static_cast<int>(cfg.layout)<<1;
+    const double elapsed=engine.matteElapsed(motionDriverFrameCounter_);
+    const auto tick=static_cast<std::uint32_t>(elapsed*60);
+    const double progress=std::clamp(elapsed/seconds,0.0,1.0);
+    if(cfg.path.empty()) flags|=8;
+    else if(!asset||!asset->ok())return fail("matte asset unavailable");
+    else if(asset->shader) {
+      const double scale=std::min(1.0,1024.0/std::max(target.w,target.h));
+      // runGpuSource requires a valid source raster even for procedural ISF.
+      mwid=std::max(2,int(std::lround(scale*target.w)));mhei=std::max(2,int(std::lround(scale*target.h)));
+      if(!state.field) {
+        state.field=std::make_shared<gpu::SourcePlan>();state.field->kind=gpu::SourcePlan::Isf;
+        state.field->shader=asset->shader;deckboy::isf::defaultsFor(*state.field->shader,state.field->isfValues);
+      }
+      auto& field=*state.field;field.width=field.srcW=mwid;field.height=field.srcH=mhei;field.moment=tick;
+      field.isfTime=tick/60.0;field.isfDelta=engine.matteDelta();field.isfFrame=tick;field.isfGeneration=generation;field.isfDate=engine.matteDate();
+      source.matteTexture=gpu::runGpuSource(rt.gpuEffects,kGpuMatteFieldSlotBase+deck,field);
+      if(!source.matteTexture)return fail("matte field dispatch failed");
+    } else {
+      mwid=asset->width;mhei=asset->height;source.matteRgba=asset->rgba.data();
+      source.matteStamp=reinterpret_cast<std::uintptr_t>(asset.get())|1;
+    }
+    const auto key=mw::makePlan(target.w,target.h,mwid,mhei,progress,cfg.feather,cfg.invert,cfg.layout);
+    if(!key)return fail("matte plan invalid");
+    const auto place=cuePlacementFor(&geometry,out.placedWidth(),out.placedHeight(),SDL_Rect{0,0,target.w,target.h});
+    if(bars&&std::abs(place.rotationDegrees)<0.01f)flags|=16;
+    if(geometry.flipHorizontal)flags|=32;if(geometry.flipVertical)flags|=64;if(geometry.hardPixels)flags|=128;
+    gpu::TransitionPlan plan;plan.style=gpu::TransitionPlan::Matte;plan.width=target.w;plan.height=target.h;
+    plan.i[0]=key->cutoff;plan.i[1]=key->halfFeather;plan.i[2]=static_cast<int>(key->phase);plan.i[3]=flags;
+    plan.matteWidth=mwid;plan.matteHeight=mhei;plan.matteSourceWidth=sw;plan.matteSourceHeight=sh;plan.matteTick=tick;
+    const float x=float(sw)/out.placedWidth(),y=float(sh)/out.placedHeight();
+    const double a=place.rotationDegrees*3.14159265358979323846/180.0;
+    const float affine[]={place.source.x*x,place.source.y*y,place.source.w*x,place.source.h*y,
+      float(place.destination.x),float(place.destination.y),float(place.destination.w),float(place.destination.h),float(std::cos(a)),float(std::sin(a))};
+    std::copy(std::begin(affine),std::end(affine),plan.matteGeometry);
+    if(draw(gpu::runGpuTransition(rt.gpuEffects,id,source,plan)))return true;
+    return fail("matte dispatch failed");
+  }
+
+  void sweepMatteSlots(OutputRuntime& rt,int output) {
+    for(auto it=rt.matteSlots.begin();it!=rt.matteSlots.end();) {
+      const auto* deck=runtimeForDeck(it->first);
+      if(deck&&deck->mediaEngine&&deck->mediaEngine->matteTakeGeneration()==it->second.generation) {
+        const auto v=outputTransitionView(output,it->first,*deck->mediaEngine);
+        if(v.active&&v.style==TransitionStyle::Matte){++it;continue;}
+      }
+      deckboy::gpu::releaseGpuMatteSlot(rt.gpuEffects,kGpuMatteSlotBase+it->first);
+      deckboy::gpu::releaseGpuMatteSlot(rt.gpuEffects,kGpuMatteFieldSlotBase+it->first);
+      it=rt.matteSlots.erase(it);
+    }
   }
 
   // Frees a deck's transition slot once its transition is over (the buffers
@@ -3405,6 +3566,9 @@
     shutdownOutputDeckLink(runtime);
     shutdownOutputSpout(runtime);
     shutdownOutputSt2110(runtime);
+    if (deckboy::budget::telemetryEnabled()) {
+      recordOutputBudgetWall(runtime, width, height, outputPassStartNs, SDL_GetTicksNS());
+    }
     recordOutputFramePresented(outputIndex);
     if (uiProfileEnabled_) {
       const Uint64 endNs = SDL_GetTicksNS();
@@ -3432,6 +3596,7 @@
       return;
     }
     if (!runtime->gpuTransitionSlots.empty()) sweepGpuTransitionSlots(*runtime);
+    if (!runtime->matteSlots.empty()) sweepMatteSlots(*runtime,outputIndex);
     const OutputTarget& output = project_.outputs[outputIndex];
     if (!output.enabled && !monitorOnly) {
       if (outputIndex == scopesOutputIndex() && scopesCaptureRenderer_) releaseScopesCapture();
@@ -3945,6 +4110,7 @@
       shutdownOutputSt2110(*runtime);
     }
     const Uint64 afterTapNs = SDL_GetTicksNS();
+    if (!monitorOnly) recordOutputBudgetWall(*runtime, renderW, renderH, outputPassStartNs, afterTapNs);
     if (!outputSnapPath_.empty() && outputIndex == outputSnapIndex_ && !screenless && !monitorOnly) {
       if (SDL_Surface* shot = SDL_RenderReadPixels(runtime->outputRenderer, nullptr)) {
         const std::string& path = outputSnapPath_;
@@ -3970,6 +4136,14 @@
       }
       outputSnapPath_.clear();
     }
+    // Reap only already-signaled source fences, including after the optical
+    // cue has gone off air. Keep STATUS independent of graphics-device access.
+    const auto opticalStats = deckboy::gpu::gpuOpticalSourceStats(runtime->gpuEffects);
+    runtime->opticalQueueBounded = opticalStats.bounded;
+    runtime->opticalGpuSubmitted = opticalStats.submitted;
+    runtime->opticalGpuDropped = opticalStats.dropped;
+    runtime->opticalGpuInFlight = opticalStats.inFlight;
+    runtime->opticalGpuPeak = opticalStats.peakInFlight;
     // A window output presents to its screen; an offscreen one (a stream
     // output on the GPU renderer, createOffscreenGpuRenderer) presents only
     // to hand its frame to the GPU. Either way the frame is on the GPU after

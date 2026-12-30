@@ -7064,3 +7064,182 @@ NDI could not make the sender	NDI가 송신기를 만들지 못했습니다
 NDI ON PROGRAM	NDI 송출 중
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	수평·수직 편향을 독립적으로 조절하는 가상 래스터로, 비틀림, 주사, 발광 및 두 가지 색상을 지원합니다. 속도를 0으로 설정하면 필드가 고정됩니다.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	절차적으로 생성된 높이 필드 위에 투사되는 빛나는 래스터 선입니다. 깊이, 주사 밀도, 선 너비, 움직임, 색상 팔레트를 조정합니다.
+SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, PERFORMANCE, SET <항목> <값> 또는 APPLY
+unknown	알 수 없음
+Seed	난수 시드
+Thickness	두께
+Wavelength	파장
+Art-Net Pixels	Art-Net 픽셀
+Invalid Art-Net pixel mapping	잘못된 Art-Net 픽셀 매핑
+motion mosh GPU	모션 모시 GPU
+GPU required	GPU 필요
+Blend vector warp from along-motion to perpendicular	벡터 왜곡을 모션 방향에서 수직 방향으로 혼합
+Chromatic Slip	색채 미끄러짐
+Confidence Fracture	신뢰도 파열
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON 또는 OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: ON/OFF 또는 발진기 속성 하나와 값이 필요합니다
+FX MOSHLFO: expected a finite number	FX MOSHLFO: 유한한 숫자가 필요합니다
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: 효과 번호와 STRENGTH 또는 SHAPE가 필요합니다
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: Flow Mosh에만 모션 연산자가 있습니다
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP 강도 모양 (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: 효과 번호가 필요합니다
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: Flow Mosh에만 모션 연산자가 있습니다
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: 다음을 사용하세요 LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	연산자 모양 발진기
+Operator strength oscillator	연산자 강도 발진기
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	선택적 실시간 벡터 연산자입니다. 기준은 기존 셰이더를 사용합니다. 파열은 잔차를 간접 지표로 사용하며, 미끄러짐은 각 채널의 벡터 방향을 바꿉니다. 지원되지 않는 그래픽 카드는 기존 셰이더를 유지합니다.
+Reference	기준
+Residual sensitivity, not measured optical-flow confidence	잔차 감도이며 측정된 광학 흐름 신뢰도가 아닙니다
+Strength of the optional operator; 0 is the original shader	선택적 연산자의 강도. 0이면 기존 셰이더를 유지합니다
+operator	연산자
+Operator shape	연산자 모양
+Operator strength	연산자 강도
+Separates colour channels across motion.	움직임에 가로질러 색상 채널을 분리합니다.
+Darkens the retained image over time.	유지된 영상을 시간이 지남에 따라 어둡게 합니다.
+Suppresses low-luminance areas.	휘도가 낮은 영역을 억제합니다.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	스펙트럼 프리즘 — 은은한 보정 눈금이 있는 두 개의 인광 스테레오 링. Deckboy의 활성 입력을 듣고, 없으면 포커스된 재생 중인 플레이리스트를 듣습니다.
+record audio pipe connection failed	녹화 오디오 파이프 연결 실패
+record audio pipe connection timed out	녹화 오디오 파이프 연결 시간 초과
+record audio pipe startup backlog exceeded	녹화 오디오 파이프 시작 대기열 한도 초과
+LUMINANCE MATTE	휘도 매트
+Luminance matte	휘도 매트
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <로컬 파일>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	밝은 픽셀부터 표시
+Softness in normalized luminance, 0 is hard	정규화된 휘도를 기준으로 한 가장자리의 부드러움. 0은 선명한 경계
+Stretch, fit with transparent-black bars, or fill with a centred crop	늘이기, 투명한 검정 여백을 두고 맞추기 또는 중앙을 잘라 채우기
+cue paste: matte asset unavailable in this show	큐 붙여넣기: 이 쇼에서 매트 에셋을 사용할 수 없습니다
+matte asset budget exceeded	매트 에셋 한도를 초과했습니다
+matte asset memory budget exceeded	매트 에셋 메모리 한도를 초과했습니다
+matte feather: 0..0.5	매트 페더: 0..0.5
+matte file path cannot be resolved	매트 파일 경로를 확인할 수 없습니다
+matte invert: ON or OFF	매트 반전: ON 또는 OFF
+matte layout: FIT, FILL or STRETCH	매트 배치: FIT, FILL 또는 STRETCH
+matte: select an incoming cue first	매트: 먼저 들어오는 큐를 선택하세요
+select an incoming cue first	먼저 들어오는 큐를 선택하세요
+unknown MATTE command	알 수 없는 MATTE 명령
+The Shifting Realms	변화하는 세계
+private preview	비공개 미리보기
+isolated projection preview (F9 closes)	격리된 프로젝션 미리보기 (F9로 닫기)
+Separate preview unavailable	별도 미리보기를 사용할 수 없습니다
+Move the game projection window onto a separate display before fullscreen.	전체 화면으로 전환하기 전에 게임 프로젝션 창을 별도 디스플레이로 옮기세요.
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	보정: 모서리 4개 끌기 | F2 기본 형태 | C 종료 | F5 방 저장
+Invalid / folded corner pin rejected	잘못되었거나 접힌 코너 핀이 거부되었습니다
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	맵: 왼쪽 클릭으로 다각형 / Enter 고정 / 오른쪽 끌기로 꼭짓점 이동 / Backspace 제거
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	신호 매치: 먼저 신호 3개 / A,D,W 및 화살표 / 게임패드 방향키 또는 스틱 + 아래쪽 버튼 (South)
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab 맵 | C 보정 | F9 출력 | F10 전체 화면 | P 일시 정지 | R 초기화
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 기본 배치 | Esc 초안 취소 | 볼록 장애물: 최대 12점
+Invalid geometry or room file action rejected.	잘못된 지오메트리 또는 방 파일 작업이 거부되었습니다.
+Room saved / loaded	방 저장 / 불러오기 완료
+F5 save room | F6 reload room	F5 방 저장 | F6 방 다시 불러오기
+Use --room FILE.pixroom to enable explicit map saving.	맵을 명시적으로 저장하려면 --room FILE.pixroom을 사용하세요.
+DRAW - R RESET	무승부 - R 초기화
+TEAL WINS - R RESET	청록색 팀 승리 - R 초기화
+AMBER WINS - R RESET	호박색 팀 승리 - R 초기화
+Close every Deckboy instance (including legacy/default builds), then run:	모든 Deckboy 인스턴스(이전/기본 빌드 포함)를 닫은 다음 실행하세요:
+Test only:	테스트 전용:
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	Deckboy가 세션을 소유하거나 세션 잠금을 사용할 수 없는 동안 Pixellandia를 시작할 수 없습니다
+Invalid room file; no state changed.	잘못된 방 파일입니다. 상태가 변경되지 않았습니다.
+Unable to load interface language	인터페이스 언어를 불러올 수 없습니다
+Unable to load interface font	인터페이스 글꼴을 불러올 수 없습니다
+Unable to initialize Pixellandia	Pixellandia를 초기화할 수 없습니다
+Invalid command line.	잘못된 명령줄입니다.
+cannot locate per-user LocalAppData	사용자의 LocalAppData 폴더를 찾을 수 없습니다
+session gate already owned	세션 잠금이 이미 사용 중입니다
+cannot open session gate	세션 잠금을 열 수 없습니다
+session gate is not a plain file	세션 잠금이 일반 파일이 아닙니다
+session gate lock refused	세션 잠금이 거부되었습니다
+session gate not a regular file owned by this user	세션 잠금이 이 사용자가 소유한 일반 파일이 아닙니다
+load image or shader	이미지 또는 셰이더 불러오기
+change matte file	매트 파일 변경
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	로컬 PNG/JPEG 또는 ISF 셰이더를 선택하세요. 매트는 TAKE 전에 준비됩니다
+animated built-in	내장 애니메이션
+Use the built-in animated luminance field	내장 애니메이션 휘도 필드 사용
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	큐 {1}: 휘도 매트에는 실시간 GPU 출력이 필요합니다. 오프라인 렌더링은 지원되지 않습니다
+Not yet: {1}	아직 없음: {1}
+render: {1}	렌더링: {1}
+matte: {1}	매트: {1}
+bundle: {1}	번들: {1}
+asset belongs to another project or has a stale URI binding	에셋이 다른 프로젝트에 속하거나 오래된 URI 연결을 사용합니다
+asset changed while reading	읽는 도중 에셋이 변경되었습니다
+asset could not be read	에셋을 읽을 수 없습니다
+asset destination collision	에셋 저장 위치 충돌
+asset folder unavailable	에셋 폴더를 사용할 수 없습니다
+asset is not a regular file	에셋이 일반 파일이 아닙니다
+asset path cannot be made absolute	에셋 경로를 절대 경로로 만들 수 없습니다
+bundle asset stage already used	번들 에셋 준비 영역이 이미 사용되었습니다
+bundle destination folder is unavailable	번들 대상 폴더를 사용할 수 없습니다
+bundle destination has too many sibling entries	번들 대상의 같은 계층 항목이 너무 많습니다
+bundle destination is the live show	번들 대상이 현재 진행 중인 쇼입니다
+cannot inspect bundle destination folder	번들 대상 폴더를 검사할 수 없습니다
+cannot read staged shader	준비된 셰이더를 읽을 수 없습니다
+could not create asset folder	에셋 폴더를 만들 수 없습니다
+could not create staged asset	준비된 에셋을 만들 수 없습니다
+could not reserve asset group	에셋 그룹을 예약할 수 없습니다
+could not reserve bundle asset directory	번들 에셋 디렉터리를 예약할 수 없습니다
+could not stage shader/matte bundle assets	셰이더/매트 번들 에셋을 준비할 수 없습니다
+live matte asset budget exceeded (including undo and held TAKEs)	라이브 매트 에셋 한도를 초과했습니다(실행 취소 및 유지된 TAKE 포함)
+matte asset count budget exceeded	매트 에셋 개수 한도를 초과했습니다
+matte file could not be prepared	매트 파일을 준비할 수 없습니다
+matte file is missing	매트 파일이 없습니다
+matte filename is not portable	매트 파일 이름을 다른 환경으로 이전할 수 없습니다
+matte is not prepared for this source; reload before bundling	이 소스에 대해 매트가 준비되지 않았습니다. 번들 생성 전에 다시 불러오세요
+matte must be PNG/JPEG or an ISF shader	매트는 PNG/JPEG 또는 ISF 셰이더여야 합니다
+matte path cannot be resolved	매트 경로를 확인할 수 없습니다
+matte shader cannot use audioFFT yet	매트 셰이더는 아직 audioFFT를 사용할 수 없습니다
+matte shader exceeds 32 MiB asset budget	매트 셰이더가 32 MiB 에셋 한도를 초과했습니다
+no unused bundle asset directory	사용하지 않은 번들 에셋 디렉터리가 없습니다
+prepared matte differs from disk; reload before bundling	준비된 매트가 디스크 파일과 다릅니다. 번들 생성 전에 다시 불러오세요
+shader bundle decoded asset budget exceeded	셰이더 번들의 디코딩된 에셋 한도를 초과했습니다
+shader or matte asset path cannot be resolved	셰이더 또는 매트 에셋 경로를 확인할 수 없습니다
+shader unavailable	셰이더를 사용할 수 없습니다
+shader/matte bundle asset count budget exceeded	셰이더/매트 번들 에셋 개수 한도를 초과했습니다
+shader/matte bundle byte budget exceeded or file unreadable	셰이더/매트 번들 바이트 한도를 초과했거나 파일을 읽을 수 없습니다
+staged asset URI is not portable	준비된 에셋 URI를 다른 환경으로 이전할 수 없습니다
+staged asset failed destination binding	준비된 에셋의 대상 연결에 실패했습니다
+staged asset write failed	준비된 에셋 쓰기에 실패했습니다
+staged shader changed while reading	읽는 도중 준비된 셰이더가 변경되었습니다
+staged shader could not compile	준비된 셰이더를 컴파일할 수 없습니다
+staged shader imports changed	준비된 셰이더의 가져오기 항목이 변경되었습니다
+staged shader source exceeds limit	준비된 셰이더 소스가 한도를 초과했습니다
+staged shader/import manifest differs	준비된 셰이더/가져오기 매니페스트가 다릅니다
+cannot read shader	셰이더를 읽을 수 없습니다
+cannot resolve project folder	프로젝트 폴더를 확인할 수 없습니다
+cannot resolve project-relative shader	프로젝트 상대 경로의 셰이더를 확인할 수 없습니다
+cannot resolve shader folder	셰이더 폴더를 확인할 수 없습니다
+case-insensitive asset destination collision: {1}	대소문자를 구분하지 않는 에셋 대상 경로 충돌: {1}
+could not inspect shader assets	셰이더 에셋을 검사할 수 없습니다
+cue has no shader path	큐에 셰이더 경로가 없습니다
+imported image collides with shader filename	가져온 이미지 이름이 셰이더 파일 이름과 충돌합니다
+imported image escapes shader folder: {1}	가져온 이미지가 셰이더 폴더 밖에 있습니다: {1}
+imported image path is not portable: {1}	가져온 이미지의 경로를 다른 시스템에서 사용할 수 없습니다: {1}
+invalid project-relative shader path	잘못된 프로젝트 상대 셰이더 경로입니다
+project shader is missing or outside project folder	프로젝트 셰이더가 없거나 프로젝트 폴더 밖에 있습니다
+project shader's asset folder is outside project folder	프로젝트 셰이더의 에셋 폴더가 프로젝트 폴더 밖에 있습니다
+project-relative shader must be resolved by opening its show	프로젝트 상대 셰이더를 확인하려면 해당 쇼를 열어야 합니다
+shader changed while reading	읽는 동안 셰이더가 변경되었습니다
+shader filename is not portable	셰이더 파일 이름을 다른 시스템에서 사용할 수 없습니다
+shader is not a regular file	셰이더가 일반 파일이 아닙니다
+shader is unreadable or exceeds the source limit	셰이더를 읽을 수 없거나 소스 크기 제한을 초과했습니다
+shader: {1}	셰이더: {1}
+this shader cannot run: {1}	이 셰이더를 실행할 수 없습니다: {1}
+Broad patterns at 0, fine and closely spaced at 100	0에서는 넓은 패턴, 100에서는 가늘고 촘촘한 패턴
+Change the initial shape and phase of the field	장의 초기 모양과 위상 변경
+Collapse/expand the optical laboratory's controls	광학 실험실 컨트롤 접기/펼치기
+Colour of the monochromatic light; violet to red	단색광의 색상, 보라색에서 빨간색까지
+FIELD	장
+Film thickness changes its interference colours	박막 두께가 간섭색을 바꿉니다
+Optical path difference changes the polarizer colours	광로차가 편광판의 색상을 바꿉니다
+Overall light intensity before display encoding	디스플레이 인코딩 전 전체 빛의 세기
+Play the repeating motion forwards, backwards or back and forth	반복 모션을 정방향, 역방향 또는 왕복으로 재생
+Polarizer	편광판
+Rotate the direction of the interference fringes	간섭무늬 방향 회전
+Seconds for one full cycle of motion	모션 한 주기의 시간(초)
+Thin film	박막
+Thin-film colours, two-beam fringes or polarizer colour patterns	박막의 간섭색, 두 빛줄기의 간섭무늬 또는 편광판의 색 패턴
+Turn the analyser relative to the first polarizer	첫 번째 편광판을 기준으로 검광자를 회전
+Two beams	두 빛줄기
+Raster	래스터
+raster	래스터
+Detail raster	세부 설정에 따른 래스터
+Native raster	네이티브 래스터
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	세부 설정에 따른 래스터는 세부 설정을 따르며, 네이티브 래스터는 기존 GPU 래스터를 유지합니다

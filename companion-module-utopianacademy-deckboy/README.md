@@ -2,6 +2,10 @@
 
 Bitfocus Companion module for [Deckboy](https://github.com/Utopian-Academy/Deckboy).
 
+This checkout documents module 1.3.0. The latest released Deckboy bundle may
+contain an earlier module; the new controls described here are source features,
+not an announcement of released availability.
+
 This replaces the older *Generic TCP/UDP* recipe in [`docs/streamdeck/`](../docs/streamdeck/).
 That recipe could only push commands one way, so a Stream Deck key never knew
 whether the cue it fired actually went live. This module polls Deckboy's
@@ -63,7 +67,7 @@ Transport (`Take`, `GO`, `Play`, `Pause`, `Stop`, `Rerack`, `Skip ±`), cue
 selection (`Select`/`Take` by number, `Goto` by id or name), `Seek`, levels
 (master volume, master dimmer, deck fader), `Loop`, `Shuffle`, output control
 (`on/off`, `fullscreen`, `send to display`), `Clear`, `Blackout`, `PANIC`, and
-find (`set token`, `next`, `previous`, `take match`). Since 1.3.0 also the DJ
+find (`set token`, `next`, `previous`, `take match`). The 1.3.0 source also includes the DJ
 decks' EQ, tempo and sync, turntables, the music tracker's mixer, scores by
 hand, end actions and AI upscaling. Every action is in
 [`companion/HELP.md`](companion/HELP.md).

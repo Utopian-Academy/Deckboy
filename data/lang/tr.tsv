@@ -7052,3 +7052,182 @@ NDI could not make the sender	NDI göndericiyi oluşturamadı
 NDI ON PROGRAM	NDI YAYINDA
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Yatay ve dikey sapmaları bağımsız, bükülme, tarama, parlama ve iki renk içeren sanal bir raster. Alanı sabitlemek için hızı sıfıra ayarla.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	İşlemsel bir yükseklik alanına yansıtılan ışıklı raster çizgileri. Derinliği, tarama yoğunluğunu, çizgi genişliğini, hareketi ve paleti ayarla.
+SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, PERFORMANCE, SET <parametre> <değer> veya APPLY
+unknown	bilinmeyen
+Seed	Rastgelelik tohumu
+Thickness	Kalınlık
+Wavelength	Dalga boyu
+Art-Net Pixels	Art-Net pikselleri
+Invalid Art-Net pixel mapping	Geçersiz Art-Net piksel eşlemesi
+motion mosh GPU	hareket bozma GPU
+GPU required	GPU gerekli
+Blend vector warp from along-motion to perpendicular	Vektör bükülmesini hareket yönünden dik yöne doğru karıştır
+Chromatic Slip	Kromatik kayma
+Confidence Fracture	Güven kırılması
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON veya OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: ON/OFF ya da bir osilatör özelliği ve değeri bekleniyordu
+FX MOSHLFO: expected a finite number	FX MOSHLFO: sonlu bir sayı bekleniyordu
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: efekt numarası ve STRENGTH ya da SHAPE bekleniyordu
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: yalnızca Flow Mosh bir hareket operatörüne sahiptir
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP güç şekil (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: bir efekt numarası bekleniyordu
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: yalnızca Flow Mosh bir hareket operatörüne sahiptir
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: kullanın LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	Operatör şekli osilatörü
+Operator strength oscillator	Operatör gücü osilatörü
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	İsteğe bağlı canlı vektör operatörü. Referans özgün gölgelendiriciyi kullanır. Kırılma, artık hatayı dolaylı gösterge olarak kullanır; Kayma, her kanalın vektör yönünü değiştirir. Desteklenmeyen kartlar özgün gölgelendiriciyi korur.
+Reference	Referans
+Residual sensitivity, not measured optical-flow confidence	Artık hataya hassasiyet; ölçülmüş optik akış güveni değil
+Strength of the optional operator; 0 is the original shader	İsteğe bağlı operatörün gücü; 0 özgün gölgelendiriciyi korur
+operator	operatör
+Operator shape	Operatör şekli
+Operator strength	Operatör gücü
+Separates colour channels across motion.	Renk kanallarını harekete dik yönde ayırır.
+Darkens the retained image over time.	Tutulan görüntüyü zamanla karartır.
+Suppresses low-luminance areas.	Düşük parlaklıklı alanları bastırır.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	Spektrum prizması — hafif bir kalibrasyon ızgarasıyla iki stereo fosfor halkası. Deckboy'un etkin girişini, yoksa odakta çalan listeyi dinler.
+record audio pipe connection failed	Kayıt ses borusu bağlantısı başarısız oldu
+record audio pipe connection timed out	Kayıt ses borusu bağlantısı zaman aşımına uğradı
+record audio pipe startup backlog exceeded	Kayıt ses borusu başlangıç kuyruğu sınırı aşıldı
+LUMINANCE MATTE	PARLAKLIK MASKESİ
+Luminance matte	Parlaklık maskesi
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <yerel dosya>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	Önce açık renkli pikselleri göster
+Softness in normalized luminance, 0 is hard	Normalleştirilmiş parlaklıkta kenar yumuşaklığı; 0 keskin kenar demektir
+Stretch, fit with transparent-black bars, or fill with a centred crop	Esnet, saydam siyah şeritlerle sığdır veya ortadan kırparak doldur
+cue paste: matte asset unavailable in this show	İşaret yapıştırma: maske varlığı bu gösteride kullanılamıyor
+matte asset budget exceeded	Maske varlığı sınırı aşıldı
+matte asset memory budget exceeded	Maske varlığının bellek sınırı aşıldı
+matte feather: 0..0.5	Maske kenar yumuşaklığı: 0..0.5
+matte file path cannot be resolved	Maske dosyasının yolu çözümlenemiyor
+matte invert: ON or OFF	Maskeyi ters çevir: ON veya OFF
+matte layout: FIT, FILL or STRETCH	Maske yerleşimi: FIT, FILL veya STRETCH
+matte: select an incoming cue first	Maske: önce gelen işareti seçin
+select an incoming cue first	Önce gelen işareti seçin
+unknown MATTE command	Bilinmeyen MATTE komutu
+The Shifting Realms	Değişen Diyarlar
+private preview	özel önizleme
+isolated projection preview (F9 closes)	yalıtılmış projeksiyon önizlemesi (F9 kapatır)
+Separate preview unavailable	Ayrı önizleme kullanılamıyor
+Move the game projection window onto a separate display before fullscreen.	Tam ekrana geçmeden önce oyunun projeksiyon penceresini ayrı bir ekrana taşıyın.
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	KALİBRASYON: 4 köşeyi sürükle | F2 özgün biçim | C çıkış | F5 odayı kaydet
+Invalid / folded corner pin rejected	Geçersiz veya katlanmış köşe geometrisi reddedildi
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	HARİTA: çokgen için sol tık / Enter kilitle / köşeyi sağ tuşla sürükle / Backspace kaldır
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	SİNYAL MAÇI: ilk 3 sinyal / A,D,W ve oklar / oyun kumandası yön tuşu veya çubuk + alt düğme (South)
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab harita | C kalibre et | F9 çıkış | F10 tam ekran | P duraklat | R sıfırla
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 varsayılan yerleşim | Esc taslağı iptal et | dışbükey engeller: en çok 12 nokta
+Invalid geometry or room file action rejected.	Geçersiz geometri veya oda dosyası işlemi reddedildi.
+Room saved / loaded	Oda kaydedildi / yüklendi
+F5 save room | F6 reload room	F5 odayı kaydet | F6 odayı yeniden yükle
+Use --room FILE.pixroom to enable explicit map saving.	Haritayı açıkça kaydetmeyi etkinleştirmek için --room FILE.pixroom kullanın.
+DRAW - R RESET	BERABERLİK - R SIFIRLA
+TEAL WINS - R RESET	TURKUAZ KAZANDI - R SIFIRLA
+AMBER WINS - R RESET	KEHRİBAR KAZANDI - R SIFIRLA
+Close every Deckboy instance (including legacy/default builds), then run:	Tüm Deckboy örneklerini (eski/varsayılan derlemeler dahil) kapatın, ardından çalıştırın:
+Test only:	Yalnızca test:
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	Deckboy oturumun sahibiyken veya oturum kilidi kullanılamıyorken Pixellandia başlatılamaz
+Invalid room file; no state changed.	Geçersiz oda dosyası; durum değişmedi.
+Unable to load interface language	Arayüz dili yüklenemedi
+Unable to load interface font	Arayüz yazı tipi yüklenemedi
+Unable to initialize Pixellandia	Pixellandia başlatılamadı
+Invalid command line.	Geçersiz komut satırı.
+cannot locate per-user LocalAppData	Kullanıcıya ait LocalAppData bulunamadı
+session gate already owned	Oturum kilidi zaten alındı
+cannot open session gate	Oturum kilidi açılamadı
+session gate is not a plain file	Oturum kilidi normal bir dosya değil
+session gate lock refused	Oturum kilitleme isteği reddedildi
+session gate not a regular file owned by this user	Oturum kilidi bu kullanıcıya ait normal bir dosya değil
+load image or shader	görüntü veya gölgelendirici yükle
+change matte file	maske dosyasını değiştir
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	Yerel PNG/JPEG veya ISF gölgelendirici seçin; maske TAKE öncesinde hazırlanır
+animated built-in	yerleşik animasyon
+Use the built-in animated luminance field	Yerleşik animasyonlu parlaklık alanını kullan
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	İşaret {1}: parlaklık maskesi canlı GPU çıkışı gerektirir; çevrimdışı işleme desteklenmez
+Not yet: {1}	Henüz değil: {1}
+render: {1}	işleme: {1}
+matte: {1}	maske: {1}
+bundle: {1}	paket: {1}
+asset belongs to another project or has a stale URI binding	Varlık başka bir projeye ait veya eski bir URI bağlantısı içeriyor
+asset changed while reading	Varlık okunurken değişti
+asset could not be read	Varlık okunamadı
+asset destination collision	Varlık hedefinde çakışma
+asset folder unavailable	Varlık klasörü kullanılamıyor
+asset is not a regular file	Varlık normal bir dosya değil
+asset path cannot be made absolute	Varlık yolu mutlak yola dönüştürülemiyor
+bundle asset stage already used	Paket varlık hazırlama alanı zaten kullanılmış
+bundle destination folder is unavailable	Paketin hedef klasörü kullanılamıyor
+bundle destination has too many sibling entries	Paket hedefinde aynı düzeyde çok fazla girdi var
+bundle destination is the live show	Paketin hedefi canlı gösterinin kendisi
+cannot inspect bundle destination folder	Paketin hedef klasörü incelenemiyor
+cannot read staged shader	Hazırlanan gölgelendirici okunamıyor
+could not create asset folder	Varlık klasörü oluşturulamadı
+could not create staged asset	Hazırlanan varlık oluşturulamadı
+could not reserve asset group	Varlık grubu ayrılamadı
+could not reserve bundle asset directory	Paket varlık dizini ayrılamadı
+could not stage shader/matte bundle assets	Gölgelendirici/maske paket varlıkları hazırlanamadı
+live matte asset budget exceeded (including undo and held TAKEs)	Canlı maske varlığı sınırı aşıldı (geri alma ve tutulan TAKE işlemleri dahil)
+matte asset count budget exceeded	Maske varlığı sayısı sınırı aşıldı
+matte file could not be prepared	Maske dosyası hazırlanamadı
+matte file is missing	Maske dosyası eksik
+matte filename is not portable	Maske dosya adı taşınabilir değil
+matte is not prepared for this source; reload before bundling	Maske bu kaynak için hazırlanmadı; paketlemeden önce yeniden yükleyin
+matte must be PNG/JPEG or an ISF shader	Maske PNG/JPEG veya ISF gölgelendirici olmalı
+matte path cannot be resolved	Maske yolu çözümlenemiyor
+matte shader cannot use audioFFT yet	Maske gölgelendiricisi henüz audioFFT kullanamıyor
+matte shader exceeds 32 MiB asset budget	Maske gölgelendiricisi 32 MiB varlık sınırını aşıyor
+no unused bundle asset directory	Kullanılmamış paket varlık dizini yok
+prepared matte differs from disk; reload before bundling	Hazırlanan maske disktekinden farklı; paketlemeden önce yeniden yükleyin
+shader bundle decoded asset budget exceeded	Gölgelendirici paketinin kodu çözülmüş varlık sınırı aşıldı
+shader or matte asset path cannot be resolved	Gölgelendirici veya maske varlığı yolu çözümlenemiyor
+shader unavailable	Gölgelendirici kullanılamıyor
+shader/matte bundle asset count budget exceeded	Gölgelendirici/maske paket varlığı sayısı sınırı aşıldı
+shader/matte bundle byte budget exceeded or file unreadable	Gölgelendirici/maske paketinin bayt sınırı aşıldı veya dosya okunamıyor
+staged asset URI is not portable	Hazırlanan varlığın URI'si taşınabilir değil
+staged asset failed destination binding	Hazırlanan varlığın hedefe bağlanması başarısız oldu
+staged asset write failed	Hazırlanan varlık yazılamadı
+staged shader changed while reading	Hazırlanan gölgelendirici okunurken değişti
+staged shader could not compile	Hazırlanan gölgelendirici derlenemedi
+staged shader imports changed	Hazırlanan gölgelendiricinin içe aktarmaları değişti
+staged shader source exceeds limit	Hazırlanan gölgelendirici kaynağı sınırı aşıyor
+staged shader/import manifest differs	Hazırlanan gölgelendirici/içe aktarma bildirim listesi farklı
+cannot read shader	Gölgelendirici okunamıyor
+cannot resolve project folder	Proje klasörü belirlenemiyor
+cannot resolve project-relative shader	Projeye göreli gölgelendirici yolu çözümlenemiyor
+cannot resolve shader folder	Gölgelendirici klasörü belirlenemiyor
+case-insensitive asset destination collision: {1}	Büyük/küçük harf farkı gözetilmediğinde varlık hedefi çakışması: {1}
+could not inspect shader assets	Gölgelendirici varlıkları incelenemedi
+cue has no shader path	Cue için gölgelendirici yolu yok
+imported image collides with shader filename	İçe aktarılan görselin adı gölgelendirici dosya adıyla çakışıyor
+imported image escapes shader folder: {1}	İçe aktarılan görsel gölgelendirici klasörünün dışında: {1}
+imported image path is not portable: {1}	İçe aktarılan görselin yolu taşınabilir değil: {1}
+invalid project-relative shader path	Geçersiz projeye göreli gölgelendirici yolu
+project shader is missing or outside project folder	Projenin gölgelendiricisi eksik veya proje klasörünün dışında
+project shader's asset folder is outside project folder	Proje gölgelendiricisinin varlık klasörü proje klasörünün dışında
+project-relative shader must be resolved by opening its show	Projeye göreli gölgelendiriciyi çözümlemek için ilgili şovu açın
+shader changed while reading	Gölgelendirici okunurken değişti
+shader filename is not portable	Gölgelendirici dosya adı taşınabilir değil
+shader is not a regular file	Gölgelendirici normal bir dosya değil
+shader is unreadable or exceeds the source limit	Gölgelendirici okunamıyor veya kaynak boyutu sınırını aşıyor
+shader: {1}	Gölgelendirici: {1}
+this shader cannot run: {1}	Bu gölgelendirici çalıştırılamaz: {1}
+Broad patterns at 0, fine and closely spaced at 100	0'da geniş desenler, 100'de ince ve sık desenler
+Change the initial shape and phase of the field	Alanın başlangıç biçimini ve fazını değiştir
+Collapse/expand the optical laboratory's controls	Optik laboratuvarının denetimlerini daralt/genişlet
+Colour of the monochromatic light; violet to red	Tek renkli ışığın rengi; mordan kırmızıya
+FIELD	ALAN
+Film thickness changes its interference colours	Filmin kalınlığı girişim renklerini değiştirir
+Optical path difference changes the polarizer colours	Optik yol farkı polarizasyon renklerini değiştirir
+Overall light intensity before display encoding	Ekran için kodlama öncesi toplam ışık şiddeti
+Play the repeating motion forwards, backwards or back and forth	Tekrarlayan hareketi ileri, geri veya ileri geri oynat
+Polarizer	Polarizör
+Rotate the direction of the interference fringes	Girişim saçaklarının yönünü döndür
+Seconds for one full cycle of motion	Bir tam hareket döngüsünün süresi (saniye)
+Thin film	İnce film
+Thin-film colours, two-beam fringes or polarizer colour patterns	İnce film renkleri, iki demetin girişim saçakları veya polarizasyon renk desenleri
+Turn the analyser relative to the first polarizer	Analizörü ilk polarizöre göre döndür
+Two beams	İki ışık demeti
+Raster	Görüntü işleme çözünürlüğü
+raster	görüntü işleme çözünürlüğü
+Detail raster	Ayrıntıya göre çözünürlük
+Native raster	Doğal çözünürlük
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Ayrıntıya göre çözünürlük Ayrıntı ayarını izler; doğal çözünürlük önceki GPU rasterini korur

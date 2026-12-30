@@ -357,6 +357,65 @@ bool effectIndexValid(const std::vector<deckboy::effects::CueEffect>* stack, int
   return stack && index >= 0 && index < static_cast<int>(stack->size());
 }
 
+// Optional Flow Mosh controls use their own state, not legacy A-F.
+deckboy::effects::FlowMoshOperator* flowMoshOperatorAt(int index) {
+  auto* stack = selectedEffectStack();
+  if (!effectIndexValid(stack, index)) return nullptr;
+  auto& fx = (*stack)[static_cast<std::size_t>(index)];
+  return fx.kind == deckboy::effects::CueEffectKind::FlowMosh ? &fx.flowMoshOperator : nullptr;
+}
+
+void flowMoshOpenMode(int index) {
+  auto* op = flowMoshOperatorAt(index);
+  const Cue* cue = selectedCueMutable();
+  if (!op || !cue) return;
+  SDL_Rect anchor {};
+  for (const auto& qb : quickButtons_)
+    if (qb.action == QuickAction::FlowMoshMode && qb.param == index && qb.rect.w > anchor.w) anchor = qb.rect;
+  const std::vector<std::pair<std::string, std::string>> choices {
+    {"0", "Reference"}, {"1", "Confidence Fracture"}, {"2", "Chromatic Slip"}};
+  openDropdown("effect.flowmosh.mode", anchor, choices, std::to_string(static_cast<int>(op->mode)),
+               [this, index, id=cue->id](const std::string& value) {
+                 const Cue* now = selectedCueMutable();
+                 if (!now || now->id != id || (value != "0" && value != "1" && value != "2")) return;
+                 if (auto* current = flowMoshOperatorAt(index)) {
+                   pushUndoSnapshot();
+                   current->mode = static_cast<deckboy::effects::FlowMoshOperatorMode>(value[0] - '0');
+                   markProjectDirty();
+                 }
+               });
+}
+
+void flowMoshNudge(int index, bool shape, float delta) {
+  if (auto* op = flowMoshOperatorAt(index)) {
+    float& value = shape ? op->shape : op->strength;
+    if (std::isfinite(delta) && std::isfinite(value)) {
+      value = std::clamp(value + delta, 0.0f, 1.0f);
+      markProjectDirty();
+    }
+  }
+}
+
+void flowMoshEdit(int index, bool shape) {
+  auto* op = flowMoshOperatorAt(index);
+  const Cue* cue = selectedCueMutable();
+  if (!op || !cue) return;
+  const float raw = shape ? op->shape : op->strength;
+  if (!std::isfinite(raw)) return;
+  const char* label = shape ? "Operator shape" : "Operator strength";
+  openInlineNumericExpressionEditor(shape ? "cue.effect.flowmosh.shape" : "cue.effect.flowmosh.strength",
+    label, "0-100% (supports + - * / and ())", std::to_string(static_cast<int>(std::lround(raw * 100.0f))),
+    [this, index, shape, id=cue->id](double value) {
+      const Cue* now = selectedCueMutable();
+      if (!now || now->id != id || !std::isfinite(value)) return;
+      if (auto* current = flowMoshOperatorAt(index)) {
+        pushUndoSnapshot();
+        (shape ? current->shape : current->strength) = static_cast<float>(std::clamp(value / 100.0, 0.0, 1.0));
+        markProjectDirty();
+      }
+    });
+}
+
 void effectStackRemove(int index) {
   auto* stack = selectedEffectStack();
   if (!effectIndexValid(stack, index)) {
@@ -442,6 +501,12 @@ void effectStackNudge(int index, float delta) {
 // Every one of these takes the PACKED id described on the QuickAction enum:
 // effectIndex * 8 + slot, slot 0-3 for paramA-D and 4 for the amount.
 deckboy::effects::ParamLfo* effectLfoAt(int packed) {
+  if (packed >= kFlowMoshLfoPackBase) {
+    const int relative = packed - kFlowMoshLfoPackBase;
+    auto* op = flowMoshOperatorAt(relative / 2);
+    if (!op) return nullptr;
+    return (relative % 2) ? &op->shapeLfo : &op->strengthLfo;
+  }
   // Any other number of a source's (Cue::paramLfo): the highest range.
   if (packed >= kParamLfoPackBase) {
     Cue* cue = selectedCueMutable();

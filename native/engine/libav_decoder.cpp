@@ -22,6 +22,7 @@
 #include "core/io_utils.hpp"          // readSome, for PipeDemuxer
 
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <chrono>
 #include <cmath>
@@ -108,6 +109,16 @@ bool seekStreamTo(AVFormatContext* fmt, int stream, AVRational timeBase, double 
   if (!fmt || stream < 0) {
     return false;
   }
+  if (!std::isfinite(startSeconds) || startSeconds < 0.0 ||
+      timeBase.num <= 0 || timeBase.den <= 0) return false;
+  const long double target =
+      (static_cast<long double>(mediaTimeOrigin(fmt)) + startSeconds) /
+      av_q2d(timeBase);
+  // Guard the floating-to-integer conversion in seekTimestamp, including
+  // callers supplied with a finite but absurdly large position.
+  if (!std::isfinite(target) ||
+      target >= static_cast<long double>(INT64_MAX) ||
+      target <= static_cast<long double>(INT64_MIN)) return false;
   const AVStream* st = fmt->streams[stream];
   const int64_t ts = startSeconds > 0.001
     ? seekTimestamp(fmt, timeBase, startSeconds)
@@ -550,11 +561,13 @@ struct VideoPipeline::Impl {
   // Back to the in-point on the same open pipeline, for a loop: a seek and a
   // decoder flush, milliseconds, where opening the file again took long
   // enough to empty the frame queue at the seam.
-  bool rewind() {
-    if (interrupt.load() || !fmtCtx || streamIndex < 0) {
+  bool rewind() { return seekTo(params.rewindSeconds >= 0.0 ? params.rewindSeconds : params.startSeconds); }
+
+  bool seekTo(double seconds) {
+    if (!std::isfinite(seconds) || seconds < 0 || interrupt.load() || !fmtCtx || streamIndex < 0) {
       return false;
     }
-    if (!seekStreamTo(fmtCtx, streamIndex, timeBase, params.startSeconds)) {
+    if (!seekStreamTo(fmtCtx, streamIndex, timeBase, seconds)) {
       return false;
     }
     ahead.clear();
@@ -567,7 +580,7 @@ struct VideoPipeline::Impl {
     pendingFrame = DecodedFrame{};
     consecutiveErrors = 0;
     seenFirstKey = false;
-    dropBeforeSeconds = params.startSeconds > 0.001 ? params.startSeconds : -1.0;
+    dropBeforeSeconds = seconds > 0.001 ? seconds : -1.0;
     return true;
   }
 
@@ -978,10 +991,17 @@ struct VideoPipeline::Impl {
     }
   }
 
+  int sourceYcbcrMatrix() const {
+    // An RGB file converted to NV12 has YCbCr samples, not an identity
+    // (GBR) matrix. Choose the same SDR matrix for the actual conversion
+    // and the output metadata; retain explicitly tagged YUV matrices.
+    return frame->colorspace == AVCOL_SPC_UNSPECIFIED || frame->colorspace == AVCOL_SPC_RGB
+      ? (frame->height <= 576 ? AVCOL_SPC_SMPTE170M : AVCOL_SPC_BT709) : frame->colorspace;
+  }
+
   SDL_Colorspace sourceColorspace() const {
     const bool sd = frame->height <= 576;
-    const int matrix = frame->colorspace == AVCOL_SPC_UNSPECIFIED
-      ? (sd ? AVCOL_SPC_SMPTE170M : AVCOL_SPC_BT709) : frame->colorspace;
+    const int matrix = sourceYcbcrMatrix();
     const int primaries = frame->color_primaries == AVCOL_PRI_UNSPECIFIED
       ? (sd ? AVCOL_PRI_SMPTE170M : AVCOL_PRI_BT709) : frame->color_primaries;
     const int transfer = frame->color_trc == AVCOL_TRC_UNSPECIFIED
@@ -1498,8 +1518,10 @@ struct VideoPipeline::Impl {
     if (!swsCtx) {
       return false;
     }
-    const int matrix = frame->colorspace == AVCOL_SPC_UNSPECIFIED
-      ? (frame->height <= 576 ? SWS_CS_ITU601 : SWS_CS_ITU709) : frame->colorspace;
+    const int matrix = params.format == FramePixelFormat::NV12
+      ? sourceYcbcrMatrix()
+      : frame->colorspace == AVCOL_SPC_UNSPECIFIED
+        ? (frame->height <= 576 ? SWS_CS_ITU601 : SWS_CS_ITU709) : frame->colorspace;
     const int* coefficients = sws_getCoefficients(matrix);
     const int fullRange = frame->color_range == AVCOL_RANGE_JPEG ? 1 : 0;
     if (sws_setColorspaceDetails(swsCtx, coefficients, fullRange, coefficients,
@@ -1597,6 +1619,7 @@ void* VideoPipeline::device() const {
 }
 
 bool VideoPipeline::rewind() { return impl_->rewind(); }
+bool VideoPipeline::seekTo(double seconds) { return impl_->seekTo(seconds); }
 
 bool VideoPipeline::frameAt(double seconds, DecodedFrame& out) { return impl_->frameAt(seconds, out); }
 
@@ -1794,6 +1817,7 @@ struct MonoAudioJoin {
 
 struct AudioPipeline::Impl {
   AudioOpenParams params;
+  double originalStartSeconds = 0.0;
   std::atomic<bool> interrupt {false};
   // Destruction order matters: the join's cancellation reference must
   // remain valid until after the join itself has been destroyed.
@@ -1868,15 +1892,24 @@ struct AudioPipeline::Impl {
   // Back to the in-point on the same open pipeline, for a loop. The resampler
   // or tempo chain starts clean: the previous pass's tail was flushed into
   // `staged` at its end, and anything still staged past a cut is discarded.
-  bool rewind() {
-    if (interrupt.load()) return false;
-    if (monoJoin) return monoJoin->open(params);
+  bool rewind() { return seekTo(originalStartSeconds); }
+
+  bool seekTo(double seconds) {
+    if (!std::isfinite(seconds) || seconds < 0 || interrupt.load()) return false;
+    if (monoJoin) {
+      auto next = params;
+      next.startSeconds = seconds;
+      if (!monoJoin->open(next)) return false;
+      params.startSeconds = seconds;
+      return true;
+    }
     if (!fmtCtx || !codecCtx || streamIndex < 0) {
       return false;
     }
-    if (!seekStreamTo(fmtCtx, streamIndex, timeBase, params.startSeconds)) {
+    if (!seekStreamTo(fmtCtx, streamIndex, timeBase, seconds)) {
       return false;
     }
+    params.startSeconds = seconds;
     avcodec_flush_buffers(codecCtx);
     if (filterGraph) { avfilter_graph_free(&filterGraph); filterSrc = filterSink = nullptr; }
     if (swrCtx) { swr_free(&swrCtx); }
@@ -2245,8 +2278,38 @@ AudioPipeline::AudioPipeline() : impl_(std::make_unique<Impl>()) {}
 AudioPipeline::~AudioPipeline() { close(); }
 
 bool AudioPipeline::open(const AudioOpenParams& params) {
+  impl_->originalStartSeconds = params.rewindSeconds >= 0.0 ? params.rewindSeconds : params.startSeconds;
   impl_->params = params;
-  return impl_->open();
+  // A coarse-timestamp container (e.g. Matroska's millisecond PTS) cannot
+  // identify an arbitrary seek packet to the sample. For an explicitly
+  // supplied cue in-point and a nearby seek, decode from that stable restart
+  // origin and discard the exact output sample count instead. Bound the
+  // extra decode to one second, unit speed and a normal output rate; distant
+  // seeks and other playback modes retain the existing fast seek path.
+  const double delta = params.startSeconds - impl_->originalStartSeconds;
+  const bool boundedPreroll = params.rewindSeconds >= 0.0 && std::isfinite(delta) &&
+      delta > 0.0 && delta <= 1.0 && std::abs(params.speed - 1.0) <= 1e-9 && !params.tape &&
+      !params.allMonoTracks && params.sampleRate > 0 && params.sampleRate <= 192000;
+  if (boundedPreroll) impl_->params.startSeconds = impl_->originalStartSeconds;
+  if (!impl_->open()) return false;
+  if (boundedPreroll) {
+    // read() leaves any extra decoded samples staged in their original order.
+    // Fixed-size scratch: no allocation proportional to the seek position.
+    std::array<std::int16_t,4096> discard {};
+    const int channels = impl_->outputChannels;
+    if (channels <= 0 || channels > static_cast<int>(discard.size())) return false;
+    const int capacity = static_cast<int>(discard.size()) / channels * channels;
+    std::int64_t remaining = std::llround(delta * params.sampleRate) * channels;
+    while (remaining > 0 && !impl_->interrupt.load()) {
+      const int request = static_cast<int>(std::min<std::int64_t>(remaining, capacity));
+      const int got = read(discard.data(), request);
+      if (got <= 0 || got > request) return false;
+      remaining -= got;
+    }
+    if (remaining != 0 || impl_->interrupt.load()) return false;
+    impl_->params.startSeconds = params.startSeconds;
+  }
+  return true;
 }
 
 void VideoPipeline::setHalfRate(bool enabled) { impl_->halfRate.store(enabled, std::memory_order_relaxed); }
@@ -2285,6 +2348,7 @@ int AudioPipeline::read(std::int16_t* out, int maxSamples) {
 int AudioPipeline::channels() const { return impl_->outputChannels; }
 
 bool AudioPipeline::rewind() { return impl_->rewind(); }
+bool AudioPipeline::seekTo(double seconds) { return impl_->seekTo(seconds); }
 
 void AudioPipeline::requestStop() { impl_->interrupt.store(true); }
 

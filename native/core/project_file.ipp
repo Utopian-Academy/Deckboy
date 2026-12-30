@@ -1369,6 +1369,19 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
         // vs + 251: HARD PIXELS, square pixels when drawn bigger or smaller
         << '\t' << (cue.hardPixels ? 1 : 0)
         << '\n';
+      if (cue.kind == CueKind::Pattern && normalizePatternTypeId(cue.path) == "optical-lab") {
+        const auto s = deckboy::optical::normalized(cue.opticalLab);
+        output << "cue_optical\t" << s.mode << '\t' << s.motion << '\t' << s.seed
+               << '\t' << s.period << '\t' << s.density << '\t' << s.thickness
+               << '\t' << s.wavelength << '\t' << s.angle << '\t' << s.brightness << '\n';
+      }
+      const deckboy::matte_wipe::Settings& matte = cue.matteWipe;
+      if (!matte.path.empty() || matte.layout != deckboy::matte_wipe::Layout::Fit ||
+          matte.feather != 0.08 || matte.invert) {
+        output << "cue_matte\t" << escapeField(matte.path) << '\t'
+               << static_cast<int>(matte.layout) << '\t' << matte.feather << '\t'
+               << (matte.invert ? 1 : 0) << '\t' << escapeField(cue.id) << '\n';
+      }
       // WHERE IT STANDS IN THE ROOM, on a line of its own so the cue record
       // above keeps its length: "cue_object <x> <y> <spread>", for the cue
       // just written, only when its object is on.
@@ -1496,6 +1509,38 @@ bool saveProject(const fs::path& projectFile, const Project& project, bool patie
   static std::mutex saving;
   std::lock_guard<std::mutex> oneAtATime(saving);
   fs::path resolved = projectFile.empty() ? Paths::defaultProjectFile() : projectFile;
+  // A loaded portable shader's URI is relative to the directory it came
+  // from. Until the bundle exporter copies/rebases assets transactionally,
+  // a save of this bound show to another folder would be misleading.
+  std::string destinationFolder;
+  auto bindingFolderMatches = [&](const std::shared_ptr<const deckboy::isf::project_assets::Resolution>& binding) {
+    if (!binding || !binding->projectRelative) { return true; }
+    if (destinationFolder.empty()) {
+      std::error_code ec;
+      const auto parent = resolved.parent_path();
+      const auto target = fs::canonical(parent.empty() ? fs::path(".") : parent, ec);
+      if (ec) { return false; }
+      destinationFolder = target.string();
+    }
+    return binding->projectFolder == destinationFolder;
+  };
+  auto boundCueCanSave = [&](const Cue& cue) {
+    if (cue.isfProjectBinding && cue.isfProjectBinding->cuePath == cue.path &&
+        !bindingFolderMatches(cue.isfProjectBinding)) { return false; }
+    if (cue.matteWipe.path.rfind("project://",0)==0 && cue.matteProjectBinding) {
+      if (cue.matteProjectBinding->cuePath != deckboy::isf::cuePathFor(cue.matteWipe.path) ||
+          !bindingFolderMatches(cue.matteProjectBinding)) { return false; }
+    }
+    return true;
+  };
+  for (const auto& deck : project.decks) {
+    for (const auto& cue : deck.cues) {
+      if (!boundCueCanSave(cue)) { return false; }
+    }
+  }
+  for (const auto& cue : project.trackerSteps) {
+    if (!boundCueCanSave(cue)) { return false; }
+  }
   if (resolved.has_parent_path()) {
     std::error_code ec;
     fs::create_directories(resolved.parent_path(), ec);
@@ -2712,7 +2757,8 @@ std::string utf8FromLegacyCodePage(const std::string& in) {
 }
 
 Project loadProject(const fs::path& projectFile,
-                    const std::function<void(double)>& onProgress = {}) {
+                    const std::function<void(double)>& onProgress = {},
+                    const std::function<void(int, const std::string&, bool)>& onCueRecord = {}) {
   Project project;
   fs::path resolved = projectFile.empty() ? Paths::defaultProjectFile() : projectFile;
   std::ifstream input(resolved, std::ios::binary);
@@ -2931,6 +2977,10 @@ Project loadProject(const fs::path& projectFile,
         deck.audioPatch = parseAudioPatch(safeString(fields, 60 + warpFieldOffset));
       }
     } else if (fields[0] == "cue") {
+      // A malformed/skipped cue must not leave its following supplemental
+      // rows attached to the previously accepted cue.
+      lastCueDeck = -2;
+      lastCueIndex = 0;
       int deckIndex = 0;
       size_t offset = 1;
       if (fields.size() >= 19) {
@@ -3702,8 +3752,9 @@ Project loadProject(const fs::path& projectFile,
         if (fields.size() >= static_cast<std::size_t>(vs + 248)) {
           cue.swirl.mode = std::clamp(safeInt(fields, vs + 247, 0), 0, kSwirlModeCount - 1);
         }
-        if (fields.size() >= static_cast<std::size_t>(vs + 249)) {
-          parseNeonDrift(safeString(fields, vs + 248), cue.neonDrift);
+        if (cue.kind == CueKind::Pattern && normalizePatternTypeId(cue.path) == "neondrift") {
+          parseNeonDrift(fields.size() >= static_cast<std::size_t>(vs + 249)
+                             ? safeString(fields, vs + 248) : std::string(), cue.neonDrift);
         }
         if (fields.size() >= static_cast<std::size_t>(vs + 251)) {
           cue.liveUpscale = safeBool(fields, vs + 250, false);
@@ -3745,16 +3796,25 @@ Project loadProject(const fs::path& projectFile,
       // it was opened. Every kind before this one carried a path, even the
       // generated ones ("pattern://", "timer://"), so the gate was safe until
       // now.
-      if (!cue.path.empty() || cue.kind == CueKind::Master ||
+      const bool retained = !cue.path.empty() || cue.kind == CueKind::Master ||
           cue.kind == CueKind::Target || cue.kind == CueKind::Fade ||
           cue.kind == CueKind::Memo || cue.kind == CueKind::Group ||
           cue.kind == CueKind::Midi || cue.kind == CueKind::Network ||
           cue.kind == CueKind::Timecode || cue.kind == CueKind::Script ||
-          cue.kind == CueKind::Dmx || cue.kind == CueKind::Text) {
+          cue.kind == CueKind::Dmx || cue.kind == CueKind::Text;
+      // A parity audit needs the exact ID that was saved, including missing
+      // or duplicated values which normalizeProject repairs later, and the
+      // record count before this reader discards pathless file cues.
+      if (onCueRecord) onCueRecord(deckIndex, cue.id, retained);
+      if (retained) {
         if (cue.name.empty()) {
           cue.name = cue.kind == CueKind::Master
             ? std::string("Master")
             : fs::path(cue.path).stem().string();
+        }
+        if (cue.kind == CueKind::Pattern && deckboy::isf::project_assets::isProjectRelative(cue.path)) {
+          cue.isfProjectBinding = std::make_shared<const deckboy::isf::project_assets::Resolution>(
+              deckboy::isf::project_assets::resolve(cue.path, resolved.string()));
         }
         if (deckIndex == -1 && cue.kind == CueKind::Master) {
           project.trackerSteps.push_back(cue);   // the tracker's own step
@@ -3765,6 +3825,58 @@ Project loadProject(const fs::path& projectFile,
           lastCueDeck = deckIndex;
           lastCueIndex = ensureDeck(deckIndex).cues.size() - 1;
         }
+      }
+    } else if (fields[0] == "cue_optical") {
+      Cue* cue = nullptr;
+      if (lastCueDeck == -1 && lastCueIndex < project.trackerSteps.size()) {
+        cue = &project.trackerSteps[lastCueIndex];
+      } else if (lastCueDeck >= 0 && lastCueDeck < static_cast<int>(project.decks.size()) &&
+                 lastCueIndex < project.decks[static_cast<std::size_t>(lastCueDeck)].cues.size()) {
+        cue = &project.decks[static_cast<std::size_t>(lastCueDeck)].cues[lastCueIndex];
+      }
+      if (cue && cue->kind == CueKind::Pattern && normalizePatternTypeId(cue->path) == "optical-lab") {
+        auto s = deckboy::optical::Settings{};
+        s.mode = safeInt(fields, 1, s.mode);
+        s.motion = safeInt(fields, 2, s.motion);
+        s.seed = static_cast<unsigned>(std::max(0, safeInt(fields, 3, static_cast<int>(s.seed))));
+        s.period = safeDouble(fields, 4, s.period);
+        s.density = safeDouble(fields, 5, s.density);
+        s.thickness = safeDouble(fields, 6, s.thickness);
+        s.wavelength = safeDouble(fields, 7, s.wavelength);
+        s.angle = safeDouble(fields, 8, s.angle);
+        s.brightness = safeDouble(fields, 9, s.brightness);
+        cue->opticalLab = deckboy::optical::normalized(s);
+      }
+    } else if (fields[0] == "cue_matte") {
+      Cue* cue = nullptr;
+      if (lastCueDeck == -1 && lastCueIndex < project.trackerSteps.size())
+        cue = &project.trackerSteps[lastCueIndex];
+      else if (lastCueDeck >= 0 && lastCueDeck < static_cast<int>(project.decks.size()) &&
+               lastCueIndex < project.decks[static_cast<std::size_t>(lastCueDeck)].cues.size())
+        cue = &project.decks[static_cast<std::size_t>(lastCueDeck)].cues[lastCueIndex];
+      // Old draft files had five fields. New files also name the exact
+      // owner; a detached/reordered row may never affect another cue.
+      if (cue && fields.size() >= 5 &&
+          (fields.size() == 5 || safeString(fields,5) == cue->id)) {
+        // The supplementary record is atomic. A numeric prefix ("0.1x"),
+        // NaN, or unknown enum must not overwrite an earlier valid record
+        // with silently coerced settings.
+        const auto layout=fields[2],polarity=toLower(fields[4]);
+        const bool invert=polarity=="1"||polarity=="true"||polarity=="yes"||polarity=="on";
+        const bool normal=polarity=="0"||polarity=="false"||polarity=="no"||polarity=="off";
+        try {
+          std::size_t end=0;
+          const double feather=std::stod(fields[3],&end);
+          if ((layout=="0"||layout=="1"||layout=="2") && (invert||normal) &&
+              end==fields[3].size() && std::isfinite(feather) && feather>=0 && feather<=0.5 &&
+              fields[1].find('\0')==std::string::npos) {
+            cue->matteWipe.path=fields[1];
+            cue->matteWipe.layout=static_cast<deckboy::matte_wipe::Layout>(layout[0]-'0');
+            cue->matteWipe.feather=feather;
+            cue->matteWipe.invert=invert;
+            cue->matteProjectBinding=deckboy::isf::project_assets::bindMatte(cue->matteWipe.path,resolved.string());
+          }
+        } catch(const std::exception&) { /* leave previous complete settings intact */ }
       }
     } else if (fields[0] == "cue_object") {
       // The cue on the line before it: its place in the room.

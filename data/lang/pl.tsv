@@ -7028,3 +7028,183 @@ NDI could not make the sender	NDI nie mogło utworzyć nadajnika
 NDI ON PROGRAM	NDI NA ANTENIE
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Wirtualny raster z niezależnym odchylaniem poziomym i pionowym, skręcaniem, skanowaniem, poświatą i dwoma kolorami. Ustaw prędkość na zero, aby zamrozić pole.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Świecące linie rastra rzutowane na proceduralne pole wysokości. Dostosuj głębokość, gęstość skanowania, szerokość linii, ruch i paletę.
+SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> lub APPLY
+unknown	nieznane
+Seed	Ziarno losowe
+Thickness	Grubość
+Wavelength	Długość fali
+Art-Net Pixels	Piksele Art-Net
+Invalid Art-Net pixel mapping	Nieprawidłowe mapowanie pikseli Art-Net
+shader: reopen the show after restoring its shader file	shader: otwórz ponownie spektakl po przywróceniu pliku shadera
+motion mosh GPU	mosh ruchu GPU
+GPU required	wymagany GPU
+Blend vector warp from along-motion to perpendicular	Mieszaj zniekształcenie wektorowe od kierunku ruchu do kierunku prostopadłego
+Chromatic Slip	Przesunięcie chromatyczne
+Confidence Fracture	Pęknięcie ufności
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON lub OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: oczekiwano ON/OFF lub jednej właściwości oscylatora i jej wartości
+FX MOSHLFO: expected a finite number	FX MOSHLFO: oczekiwano liczby skończonej
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: oczekiwano numeru efektu oraz STRENGTH lub SHAPE
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: tylko Flow Mosh ma operator ruchu
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP siła kształt (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: oczekiwano numeru efektu
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: tylko Flow Mosh ma operator ruchu
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: użyj LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	Oscylator kształtu operatora
+Operator strength oscillator	Oscylator siły operatora
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	Opcjonalny operator wektorowy na żywo. Odniesienie używa pierwotnego shadera. Pęknięcie wykorzystuje resztę jako wskaźnik pośredni; Przesunięcie zmienia kierunek wektorów poszczególnych kanałów. Nieobsługiwane karty zachowują pierwotny shader.
+Reference	Odniesienie
+Residual sensitivity, not measured optical-flow confidence	Czułość na resztę, nie zmierzona ufność przepływu optycznego
+Strength of the optional operator; 0 is the original shader	Siła opcjonalnego operatora; 0 zachowuje pierwotny shader
+operator	operator wektorowy
+Operator shape	Kształt operatora
+Operator strength	Siła operatora
+Separates colour channels across motion.	Rozdziela kanały barwne poprzecznie do ruchu.
+Darkens the retained image over time.	Z czasem przyciemnia zachowany obraz.
+Suppresses low-luminance areas.	Tłumi obszary o niskiej luminancji.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	Pryzmat widmowy — dwa stereofoniczne pierścienie luminoforu z dyskretną siatką kalibracyjną. Nasłuchuje aktywnego wejścia Deckboy, a w przeciwnym razie odtwarzanej playlisty z fokusem.
+record audio pipe connection failed	Nie udało się połączyć potoku audio nagrywania
+record audio pipe connection timed out	Przekroczono czas łączenia potoku audio nagrywania
+record audio pipe startup backlog exceeded	Przekroczono limit kolejki startowej potoku audio nagrywania
+LUMINANCE MATTE	MASKA LUMINANCJI
+Luminance matte	Maska luminancji
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <plik lokalny>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	Najpierw odsłaniaj jasne piksele
+Softness in normalized luminance, 0 is hard	Miękkość w znormalizowanej luminancji, 0 oznacza ostrą krawędź
+Stretch, fit with transparent-black bars, or fill with a centred crop	Rozciągnij, dopasuj z przezroczystymi czarnymi pasami lub wypełnij przez wyśrodkowane kadrowanie
+cue paste: matte asset unavailable in this show	Wklejanie cue: zasób maski jest niedostępny w tym pokazie
+matte asset budget exceeded	Przekroczono budżet zasobów maski
+matte asset memory budget exceeded	Przekroczono budżet pamięci zasobów maski
+matte feather: 0..0.5	Miękkość maski: 0..0.5
+matte file path cannot be resolved	Nie można ustalić ścieżki pliku maski
+matte invert: ON or OFF	Odwróć maskę: ON lub OFF
+matte layout: FIT, FILL or STRETCH	Układ maski: FIT, FILL lub STRETCH
+matte: select an incoming cue first	Maska: najpierw wybierz nadchodzące cue
+select an incoming cue first	Najpierw wybierz nadchodzące cue
+unknown MATTE command	Nieznane polecenie MATTE
+The Shifting Realms	Zmienne krainy
+private preview	Prywatny podgląd
+isolated projection preview (F9 closes)	Izolowany podgląd projekcji (F9 zamyka)
+Separate preview unavailable	Oddzielny podgląd niedostępny
+Move the game projection window onto a separate display before fullscreen.	Przed włączeniem pełnego ekranu przenieś okno projekcji gry na osobny ekran.
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	KALIBRACJA: przeciągnij 4 narożniki | F2 identyczność | C wyjdź | F5 zapisz pokój
+Invalid / folded corner pin rejected	Odrzucono nieprawidłową lub złożoną korekcję narożników
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	MAPA: lewy przycisk wielokąt / Enter zablokuj / przeciągnij wierzchołek prawym / Backspace usuń
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	MECZ SYGNAŁOWY: pierwsze 3 sygnały / A,D,W i strzałki / krzyżak lub drążek + South
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab mapa | C kalibruj | F9 wyjście | F10 pełny ekran | P pauza | R reset
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 układ domyślny | Esc anuluj szkic | przeszkody wypukłe: maks. 12 punktów
+Invalid geometry or room file action rejected.	Odrzucono nieprawidłową geometrię lub operację na pliku pokoju.
+Room saved / loaded	Pokój zapisany / wczytany
+F5 save room | F6 reload room	F5 zapisz pokój | F6 wczytaj ponownie
+Use --room FILE.pixroom to enable explicit map saving.	Użyj --room FILE.pixroom, aby włączyć jawne zapisywanie mapy.
+DRAW - R RESET	REMIS – R RESET
+TEAL WINS - R RESET	TURKUSOWY WYGRYWA – R RESET
+AMBER WINS - R RESET	BURSZTYNOWY WYGRYWA – R RESET
+Close every Deckboy instance (including legacy/default builds), then run:	Zamknij wszystkie instancje Deckboy (także starsze/domyślne kompilacje), a następnie uruchom:
+Test only:	Tylko test:
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	Pixellandia nie może się uruchomić, gdy Deckboy jest właścicielem sesji lub blokada sesji jest niedostępna
+Invalid room file; no state changed.	Nieprawidłowy plik pokoju; stan bez zmian.
+Unable to load interface language	Nie udało się wczytać języka interfejsu
+Unable to load interface font	Nie udało się wczytać czcionki interfejsu
+Unable to initialize Pixellandia	Nie udało się zainicjować Pixellandia
+Invalid command line.	Nieprawidłowy wiersz polecenia.
+cannot locate per-user LocalAppData	Nie można znaleźć LocalAppData użytkownika
+session gate already owned	Blokada sesji jest już zajęta
+cannot open session gate	Nie można otworzyć blokady sesji
+session gate is not a plain file	Blokada sesji nie jest zwykłym plikiem
+session gate lock refused	Odmówiono zablokowania sesji
+session gate not a regular file owned by this user	Blokada sesji nie jest zwykłym plikiem tego użytkownika
+load image or shader	Wczytaj obraz lub shader
+change matte file	Zmień plik maski
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	Wybierz lokalny PNG/JPEG lub shader ISF; maska zostanie przygotowana przed TAKE
+animated built-in	Wbudowana animacja
+Use the built-in animated luminance field	Użyj wbudowanego animowanego pola luminancji
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	Cue {1}: maska luminancji wymaga wyjścia GPU na żywo; renderowanie offline nie jest obsługiwane
+Not yet: {1}	Jeszcze niemożliwe: {1}
+render: {1}	Renderowanie: {1}
+matte: {1}	Maska: {1}
+bundle: {1}	Pakiet: {1}
+asset belongs to another project or has a stale URI binding	Zasób należy do innego projektu lub ma nieaktualne powiązanie URI
+asset changed while reading	Zasób zmienił się podczas odczytu
+asset could not be read	Nie udało się odczytać zasobu
+asset destination collision	Kolizja ścieżki docelowej zasobu
+asset folder unavailable	Folder zasobów niedostępny
+asset is not a regular file	Zasób nie jest zwykłym plikiem
+asset path cannot be made absolute	Nie można przekształcić ścieżki zasobu w bezwzględną
+bundle asset stage already used	Etap przygotowania zasobów pakietu został już użyty
+bundle destination folder is unavailable	Folder docelowy pakietu jest niedostępny
+bundle destination has too many sibling entries	Cel pakietu ma zbyt wiele wpisów na tym samym poziomie
+bundle destination is the live show	Celem pakietu jest aktywny pokaz
+cannot inspect bundle destination folder	Nie można sprawdzić folderu docelowego pakietu
+cannot read staged shader	Nie można odczytać przygotowanego shadera
+could not create asset folder	Nie udało się utworzyć folderu zasobów
+could not create staged asset	Nie udało się utworzyć przygotowanego zasobu
+could not reserve asset group	Nie udało się zarezerwować grupy zasobów
+could not reserve bundle asset directory	Nie udało się zarezerwować katalogu zasobów pakietu
+could not stage shader/matte bundle assets	Nie udało się przygotować zasobów pakietu shaderów/masek
+live matte asset budget exceeded (including undo and held TAKEs)	Przekroczono budżet aktywnych zasobów masek (w tym cofanie i utrzymane TAKE)
+matte asset count budget exceeded	Przekroczono limit liczby zasobów masek
+matte file could not be prepared	Nie udało się przygotować pliku maski
+matte file is missing	Brakuje pliku maski
+matte filename is not portable	Nazwa pliku maski nie jest przenośna
+matte is not prepared for this source; reload before bundling	Maska nie jest przygotowana dla tego źródła; wczytaj ponownie przed pakowaniem
+matte must be PNG/JPEG or an ISF shader	Maska musi być plikiem PNG/JPEG lub shaderem ISF
+matte path cannot be resolved	Nie można ustalić ścieżki maski
+matte shader cannot use audioFFT yet	Shader maski nie może jeszcze używać audioFFT
+matte shader exceeds 32 MiB asset budget	Shader maski przekracza budżet zasobów 32 MiB
+no unused bundle asset directory	Brak nieużywanego katalogu zasobów pakietu
+prepared matte differs from disk; reload before bundling	Przygotowana maska różni się od pliku na dysku; wczytaj ponownie przed pakowaniem
+shader bundle decoded asset budget exceeded	Przekroczono budżet zdekodowanych zasobów pakietu shaderów
+shader or matte asset path cannot be resolved	Nie można ustalić ścieżki zasobu shadera lub maski
+shader unavailable	Shader niedostępny
+shader/matte bundle asset count budget exceeded	Przekroczono limit liczby zasobów pakietu shaderów/masek
+shader/matte bundle byte budget exceeded or file unreadable	Przekroczono limit bajtów pakietu shaderów/masek lub plik jest nieczytelny
+staged asset URI is not portable	URI przygotowanego zasobu nie jest przenośny
+staged asset failed destination binding	Nie udało się powiązać przygotowanego zasobu z celem
+staged asset write failed	Zapis przygotowanego zasobu nie powiódł się
+staged shader changed while reading	Przygotowany shader zmienił się podczas odczytu
+staged shader could not compile	Nie udało się skompilować przygotowanego shadera
+staged shader imports changed	Importy przygotowanego shadera uległy zmianie
+staged shader source exceeds limit	Kod źródłowy przygotowanego shadera przekracza limit
+staged shader/import manifest differs	Manifest przygotowanego shadera i importów różni się
+cannot read shader	Nie można odczytać shadera
+cannot resolve project folder	Nie można ustalić folderu projektu
+cannot resolve project-relative shader	Nie można ustalić ścieżki shadera względem projektu
+cannot resolve shader folder	Nie można ustalić folderu shadera
+case-insensitive asset destination collision: {1}	Kolizja ścieżki docelowej zasobu bez rozróżniania wielkości liter: {1}
+could not inspect shader assets	Nie udało się sprawdzić zasobów shadera
+cue has no shader path	Cue nie ma ścieżki shadera
+imported image collides with shader filename	Importowany obraz koliduje z nazwą pliku shadera
+imported image escapes shader folder: {1}	Importowany obraz jest poza folderem shadera: {1}
+imported image path is not portable: {1}	Ścieżka importowanego obrazu nie jest przenośna: {1}
+invalid project-relative shader path	Nieprawidłowa ścieżka shadera względem projektu
+project shader is missing or outside project folder	Shader projektu nie istnieje lub jest poza folderem projektu
+project shader's asset folder is outside project folder	Folder zasobów shadera projektu znajduje się poza folderem projektu
+project-relative shader must be resolved by opening its show	Ścieżkę shadera względem projektu należy ustalić, otwierając jego pokaz
+shader changed while reading	Shader zmienił się podczas odczytu
+shader filename is not portable	Nazwa pliku shadera nie jest przenośna
+shader is not a regular file	Shader nie jest zwykłym plikiem
+shader is unreadable or exceeds the source limit	Shader jest nieczytelny lub przekracza limit kodu źródłowego
+shader: {1}	Błąd shadera: {1}
+this shader cannot run: {1}	Nie można uruchomić tego shadera: {1}
+Broad patterns at 0, fine and closely spaced at 100	Szerokie wzory przy 0, drobne i gęsto rozmieszczone przy 100
+Change the initial shape and phase of the field	Zmień początkowy kształt i fazę pola
+Collapse/expand the optical laboratory's controls	Zwiń/rozwiń elementy sterujące laboratorium optycznego
+Colour of the monochromatic light; violet to red	Barwa światła monochromatycznego; od fioletu do czerwieni
+FIELD	POLE
+Film thickness changes its interference colours	Grubość warstwy zmienia jej barwy interferencyjne
+Optical path difference changes the polarizer colours	Różnica dróg optycznych zmienia barwy polaryzacyjne
+Overall light intensity before display encoding	Całkowite natężenie światła przed kodowaniem do wyświetlenia
+Play the repeating motion forwards, backwards or back and forth	Odtwarzaj powtarzający się ruch do przodu, do tyłu lub tam i z powrotem
+Polarizer	Polaryzator
+Rotate the direction of the interference fringes	Obróć kierunek prążków interferencyjnych
+Seconds for one full cycle of motion	Sekundy na jeden pełny cykl ruchu
+Thin film	Cienka warstwa
+Thin-film colours, two-beam fringes or polarizer colour patterns	Barwy cienkiej warstwy, prążki interferencyjne dwóch wiązek lub barwne wzory polaryzacyjne
+Turn the analyser relative to the first polarizer	Obróć analizator względem pierwszego polaryzatora
+Two beams	Dwie wiązki
+Raster	Rozdzielczość renderowania
+raster	rozdzielczość renderowania
+Detail raster	Rozdzielczość według szczegółów
+Native raster	Rozdzielczość natywna
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Rozdzielczość według szczegółów jest zgodna z ustawieniem „Szczegóły”; rozdzielczość natywna zachowuje dotychczasowy raster GPU

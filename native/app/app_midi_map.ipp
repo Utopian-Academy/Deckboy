@@ -93,6 +93,7 @@
       }
     }
     q.fromPeer = fromPeer;
+    q.msg.operatorPeer = fromPeer;
     q.from = from;
     queueMidiMapMessage(std::move(q));
   }
@@ -405,8 +406,12 @@
 
   // Run a command AT the row's target. The operator's focus and selection are
   // put back exactly as they were: a knob turning never moves the desk.
-  bool runMidiMapCommand(const deckboy::midimap::Row& row, const std::string& command, bool fromPeer,
+  bool runMidiMapCommand(const deckboy::midimap::Row& row, const std::string& command, bool fromPeer, bool deferredPeer,
                          std::string& outcome) {
+    if (deckboy::operator_lock::denied(networkOperatorLock_.load(), fromPeer || deferredPeer, command)) {
+      outcome = "network operator lock is on";
+      return false;
+    }
     const MidiMapAim aim = resolveMidiMapAim(row);
     if (!aim.error.empty()) {
       outcome = aim.error;
@@ -423,9 +428,12 @@
     }
     const bool savedNetwork = remoteCallerIsNetwork_;
     remoteCallerIsNetwork_ = fromPeer;
+    const bool savedOperatorPeer = remoteOperatorPeer_;
+    remoteOperatorPeer_ = savedOperatorPeer || fromPeer || deferredPeer;
     remoteCommandDetail_.clear();
     handleRemoteCommand(command);
     remoteCallerIsNetwork_ = savedNetwork;
+    remoteOperatorPeer_ = savedOperatorPeer;
     if (aim.deck >= 0) {
       if (aim.deck < static_cast<int>(project_.decks.size())) {
         Deck& deck = project_.decks[static_cast<std::size_t>(aim.deck)];
@@ -558,6 +566,14 @@
       batch.swap(midiMapQueue_);
     }
     const double now = SDL_GetTicks() / 1000.0;
+    // Remote traffic must not become a new learned mapping while locked.
+    const bool lockOn = networkOperatorLock_.load();
+    if (lockOn && midiMapLearnArmed_) {
+      batch.erase(std::remove_if(batch.begin(), batch.end(),
+                    [lockOn](const MidiMapQueued& entry) {
+                      return !deckboy::operator_lock::learnSampleAllowed(lockOn, entry.fromPeer);
+                    }), batch.end());
+    }
     if (!batch.empty()) {
       // LEARN: the next real message is the answer, and nothing else happens
       // with it -- learning a key must not also fire what it used to do.
@@ -579,7 +595,8 @@
         // The turns that follow tell an encoder from a knob.
         if (!midiMapLearnArmed_ && midiMapLearned_) {
           for (const auto& q : batch) {
-            if (q.msg.source == midiMapLearned_->source && q.msg.number == midiMapLearned_->number &&
+            if (deckboy::operator_lock::learnSampleAllowed(lockOn, q.fromPeer) &&
+                q.msg.source == midiMapLearned_->source && q.msg.number == midiMapLearned_->number &&
                 midiMapLearnedValues_.size() < 16) {
               midiMapLearnedValues_.push_back(q.msg.value);
             }
@@ -589,7 +606,8 @@
       }
       if (midiMapLearned_ && midiMapLearnedValues_.size() < 16) {
         for (const auto& q : batch) {
-          if (q.msg.source == midiMapLearned_->source && q.msg.number == midiMapLearned_->number) {
+          if (deckboy::operator_lock::learnSampleAllowed(lockOn, q.fromPeer) &&
+              q.msg.source == midiMapLearned_->source && q.msg.number == midiMapLearned_->number) {
             midiMapLearnedValues_.push_back(q.msg.value);
           }
         }
@@ -659,7 +677,7 @@
     }
     e.command = action.command;
     std::string outcome;
-    const bool ok = runMidiMapCommand(*row, action.command, q && q->fromPeer, outcome);
+    const bool ok = runMidiMapCommand(*row, action.command, q && q->fromPeer, action.operatorPeer, outcome);
     if (ok && q) controllerAnswered(q->msg, action.command);   // rumble on GO
     e.outcome = ok ? 'D' : 'R';
     // A command with nothing to report (MASTERVOL answers with no detail)

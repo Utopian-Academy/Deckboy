@@ -6957,3 +6957,182 @@ NDI could not make the sender	ʻAʻole hiki iā NDI ke hana i ka mea hoʻouna
 NDI ON PROGRAM	NDI MA KA LEWA
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	He raster kamepiula me ka hoʻoneʻe kūʻokoʻa ma ka ʻaoʻao a ma ke kū, ka wili, ka nānā laina, ka ʻōlinolino a me ʻelua waihoʻoluʻu. Hoʻonoho i ka māmā i 0 e paʻa ai ke kahua.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Nā laina raster ʻālohilohi i hoʻolele ʻia ma luna o kahi kahua kiʻekiʻe i hana ʻia e ke kaʻina hana. Hoʻololi i ka hohonu, ka mānoanoa o ka nānā laina, ka ākea laina, ka neʻe a me ka papa waihoʻoluʻu.
+SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> a i ʻole APPLY
+unknown	ʻike ʻole ʻia
+Seed	Hua hoʻomaka
+Thickness	Mānoanoa
+Wavelength	Lōʻihi nalu
+Art-Net Pixels	Nā kiko kiʻi Art-Net
+Invalid Art-Net pixel mapping	Hewa ka palapala kiko kiʻi Art-Net
+motion mosh GPU	pōʻino neʻe GPU
+GPU required	pono ka GPU
+Blend vector warp from along-motion to perpendicular	Hoʻohui i ka hoʻowili wekeka mai ke kuhikuhi o ka neʻe a i ke kihi kū pololei
+Chromatic Slip	Ka Paheʻe Waihoʻoluʻu
+Confidence Fracture	Ka Māwae o ka Hilinaʻi
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON a i ʻole OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: Ua manaʻo ʻia ʻo ON/OFF a i ʻole hoʻokahi waiwai o ka oscillator a me kona helu
+FX MOSHLFO: expected a finite number	FX MOSHLFO: Manaʻo ʻia hoʻokahi helu palena
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: Ua manaʻo ʻia ka helu hopena a me STRENGTH a i ʻole SHAPE
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: ʻO Flow Mosh wale nō ka mea nona ka mea hana neʻe
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP ikaika kinona (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: Ua manaʻo ʻia ka helu hopena
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: ʻO Flow Mosh wale nō ka mea nona ka mea hana neʻe
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: e hoʻohana iā LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	Oscillator kinona o ka mea hana
+Operator strength oscillator	Oscillator ikaika o ka mea hana
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	He mea hana wekeka ola koho. ʻO ka Mea hoʻomalumalu kumu ka mea hoʻohālike. Hoʻohana ka Māwae i hōʻailona koena; hoʻololi ka Paheʻe i ke kuhikuhi wekeka o nā kahawai waihoʻoluʻu. Mālama nā kāleka kākoʻo ʻole i ka Mea hoʻomalumalu kumu.
+Reference	Mea hoʻohālike
+Residual sensitivity, not measured optical-flow confidence	Ka ʻike nāwaliwali o ke koena, ʻaʻole ka hilinaʻi o ke kahe ʻike i ana ʻia
+Strength of the optional operator; 0 is the original shader	Ikaika o ka mea hana koho; ʻo 0 ka Mea hoʻomalumalu kumu
+operator	Mea hana wekeka
+Operator shape	Kinona o ka mea hana
+Operator strength	Ikaika o ka mea hana
+Separates colour channels across motion.	Hoʻokaʻawale i nā kahawai waihoʻoluʻu ma ke kihi kū pololei i ka neʻe.
+Darkens the retained image over time.	Hoʻopouli i ke kiʻi i mālama ʻia i ka hala ʻana o ka manawa.
+Suppresses low-luminance areas.	Hoʻēmi i nā wahi ʻālohilohi haʻahaʻa.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	Spectrum Prism — ʻelua apo phosphor no ke kani stereo me kahi māka ana mālie. Hoʻolohe i ke komo leo ʻeleu o Deckboy, a i ʻole i ka papa pāʻani e holo nei i koho ʻia.
+record audio pipe connection failed	Ua hāʻule ka hoʻopili ʻana i ka paipu leo hoʻopaʻa
+record audio pipe connection timed out	Ua pau ka manawa no ka hoʻopili ʻana i ka paipu leo hoʻopaʻa
+record audio pipe startup backlog exceeded	Ua ʻoi aku ka ʻikepili e kali nei i ka hoʻomaka ʻana o ka paipu leo hoʻopaʻa ma mua o ka palena
+LUMINANCE MATTE	MASK ʻĀLOHILOHI
+Luminance matte	Mask ʻālohilohi
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <waihona kūloko>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	Hōʻike mua i nā pikela mālamalama
+Softness in normalized luminance, 0 is hard	Palupalu ma ka ʻālohilohi maʻamau, 0 ka ʻoi paʻakikī
+Stretch, fit with transparent-black bars, or fill with a centred crop	Kikoo, hoʻokomo me nā pā ʻeleʻele mōakāka, a i ʻole hoʻopiha me ka ʻoki waena
+cue paste: matte asset unavailable in this show	Kāpili cue: ʻaʻole loaʻa ka waihona mask i kēia hōʻike
+matte asset budget exceeded	Ua ʻoi aku ka waihona mask ma mua o ka palena
+matte asset memory budget exceeded	Ua ʻoi aku ka waihona mask ma mua o ka palena hoʻomanaʻo
+matte feather: 0..0.5	Ka palupalu mask: 0..0.5
+matte file path cannot be resolved	ʻAʻole hiki ke loaʻa ke ala waihona mask
+matte invert: ON or OFF	Ka hoʻohuli mask: ON a i ʻole OFF
+matte layout: FIT, FILL or STRETCH	Ka hoʻonohonoho mask: FIT, FILL a i ʻole STRETCH
+matte: select an incoming cue first	Mask: koho mua i kahi cue e hiki mai ana
+select an incoming cue first	Koho mua i kahi cue e hiki mai ana
+unknown MATTE command	Kauoha MATTE ʻike ʻole ʻia
+The Shifting Realms	Nā Ao Loli Mau
+private preview	Nāmua pilikino
+isolated projection preview (F9 closes)	Nāmua hoʻolele kiʻi hoʻokaʻawale ʻia (F9 e pani)
+Separate preview unavailable	ʻAʻole loaʻa ka nāmua kaʻawale
+Move the game projection window onto a separate display before fullscreen.	E hoʻoneʻe i ka puka aniani hoʻolele pāʻani i kahi pale ʻokoʻa ma mua o ka hōʻike piha.
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	HOʻOPONOPONO ANA: kauō i nā kihi 4 | F2 kūlana kumu | C haʻalele | F5 mālama lumi
+Invalid / folded corner pin rejected	Ua hōʻole ʻia ke kui kihi hewa a pelu paha
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	PALAPALA ʻĀINA: kaomi hema i ka poligona / Enter laka / kauō ʻākau i ke kihi / Backspace wehe
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	HOʻOHĀLIKELIKE HŌʻAILONA: nā hōʻailona 3 mua / A,D,W a me nā pua / d-pad a i ʻole lāʻau hoʻokele + South
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab palapala ʻāina | C hoʻoponopono ana | F9 puka kiʻi | F10 pale piha | P hoʻomaha | R hoʻonohonoho hou
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 hoʻonohonoho kumu | Esc hoʻopau i ka manaʻo | nā ālai convex: 12 kiko keu loa
+Invalid geometry or room file action rejected.	Ua hōʻole ʻia ke kinona hewa a i ʻole ka hana waihona lumi.
+Room saved / loaded	Ua mālama / hoʻouka ʻia ka lumi
+F5 save room | F6 reload room	F5 mālama lumi | F6 hoʻouka hou i ka lumi
+Use --room FILE.pixroom to enable explicit map saving.	E hoʻohana i --room FILE.pixroom i hiki ke mālama maopopo i ka palapala ʻāina.
+DRAW - R RESET	KAULIKE - R HOʻONOHONOHO HOU
+TEAL WINS - R RESET	LANAKILA KA POLŪ ʻŌMAʻOMAʻO - R HOʻONOHONOHO HOU
+AMBER WINS - R RESET	LANAKILA KA MELEMELE KULA - R HOʻONOHONOHO HOU
+Close every Deckboy instance (including legacy/default builds), then run:	E pani i nā laʻana Deckboy a pau (me nā mana kahiko/kumu), a laila e holo:
+Test only:	No ka hoʻāʻo wale nō:
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	ʻAʻole hiki iā Pixellandia ke hoʻomaka i ka wā e paʻa ai ke kau iā Deckboy, a i ʻole ke loaʻa ʻole ka puka laka o ke kau.
+Invalid room file; no state changed.	Waihona lumi hewa; ʻaʻohe kūlana i loli.
+Unable to load interface language	ʻAʻole hiki ke hoʻouka i ka ʻōlelo o ke kikowaena
+Unable to load interface font	ʻAʻole hiki ke hoʻouka i ke kinona huapalapala o ke kikowaena
+Unable to initialize Pixellandia	ʻAʻole hiki ke hoʻomaka i Pixellandia
+Invalid command line.	Laina kauoha hewa.
+cannot locate per-user LocalAppData	ʻAʻole hiki ke loaʻa ka LocalAppData o ka mea hoʻohana
+session gate already owned	Ua paʻa ʻē ka puka laka o ke kau
+cannot open session gate	ʻAʻole hiki ke wehe i ka puka laka o ke kau
+session gate is not a plain file	ʻAʻole he waihona maʻamau ka puka laka o ke kau
+session gate lock refused	Ua hōʻole ʻia ka laka o ka puka komo o ke kau
+session gate not a regular file owned by this user	ʻAʻole he waihona maʻamau na kēia mea hoʻohana ka puka laka o ke kau
+load image or shader	hoʻouka i ke kiʻi a i ʻole ka mea hoʻomalumalu
+change matte file	hoʻololi i ka waihona mask
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	Koho i ka PNG/JPEG kūloko a i ʻole ka mea hoʻomalumalu ISF; hoʻomākaukau ʻia ka mask ma mua o TAKE
+animated built-in	mea hoʻoneʻe i kūkulu ʻia i loko
+Use the built-in animated luminance field	Hoʻohana i ke kahua ʻālohilohi hoʻoneʻe i kūkulu ʻia i loko
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	Cue {1}: pono ka mask ʻālohilohi i ka puka GPU ola; ʻaʻole kākoʻo ʻia ka hoʻolilo kiʻi waho pūnaewele
+Not yet: {1}	ʻAʻole i kēia manawa: {1}
+render: {1}	hoʻolilo kiʻi: {1}
+matte: {1}	mask: {1}
+bundle: {1}	pūʻolo: {1}
+asset belongs to another project or has a stale URI binding	Na kekahi papahana ʻē ka waihona a i ʻole he loulou URI kahiko kona
+asset changed while reading	Ua loli ka waihona i ka wā e heluhelu ʻia ana
+asset could not be read	ʻAʻole hiki ke heluhelu ʻia ka waihona
+asset destination collision	Kūʻē nā wahi e hoʻonoho ai i ka waihona
+asset folder unavailable	ʻAʻole loaʻa ka waihona waihona
+asset is not a regular file	ʻAʻole he waihona maʻamau kēia
+asset path cannot be made absolute	ʻAʻole hiki ke hoʻolilo i ke ala waihona i ala piha
+bundle asset stage already used	Ua hoʻohana ʻē ʻia ka wahi hoʻomākaukau waihona pūʻolo
+bundle destination folder is unavailable	ʻAʻole loaʻa ka papa kuhikuhi kahi e hoʻonoho ai i ka pūʻolo
+bundle destination has too many sibling entries	Nui loa nā mea i loko o ka papa kuhikuhi makua o kahi pūʻolo
+bundle destination is the live show	ʻO kahi e hoʻonoho ai i ka pūʻolo ka hōʻike ola
+cannot inspect bundle destination folder	ʻAʻole hiki ke nānā i ka papa kuhikuhi wahi pūʻolo
+cannot read staged shader	ʻAʻole hiki ke heluhelu i ka mea hoʻomalumalu i hoʻomākaukau ʻia
+could not create asset folder	ʻAʻole hiki ke hana i ka papa kuhikuhi waihona
+could not create staged asset	ʻAʻole hiki ke hana i ka waihona hoʻomākaukau ʻia
+could not reserve asset group	ʻAʻole hiki ke hoʻokaʻawale i ka pūʻulu waihona
+could not reserve bundle asset directory	ʻAʻole hiki ke hoʻokaʻawale i ka papa kuhikuhi waihona pūʻolo
+could not stage shader/matte bundle assets	ʻAʻole hiki ke hoʻomākaukau i nā waihona mea hoʻomalumalu/mask o ka pūʻolo
+live matte asset budget exceeded (including undo and held TAKEs)	Ua ʻoi aku ka hoʻohana waihona mask ola ma mua o ka palena (me ka hoʻihoʻi a me nā TAKE i paʻa)
+matte asset count budget exceeded	Ua ʻoi aku ka heluna waihona mask ma mua o ka palena
+matte file could not be prepared	ʻAʻole hiki ke hoʻomākaukau i ka waihona mask
+matte file is missing	Ua nalowale ka waihona mask
+matte filename is not portable	ʻAʻole hiki ke lawe i ka inoa waihona mask i kekahi ʻōnaehana ʻē
+matte is not prepared for this source; reload before bundling	ʻAʻole hoʻomākaukau ʻia ka mask no kēia kumu; hoʻouka hou ma mua o ka pūʻolo
+matte must be PNG/JPEG or an ISF shader	Pono ka mask he PNG/JPEG a i ʻole he mea hoʻomalumalu ISF
+matte path cannot be resolved	ʻAʻole hiki ke loaʻa ke ala mask
+matte shader cannot use audioFFT yet	ʻAʻole hiki i ka mea hoʻomalumalu mask ke hoʻohana i audioFFT i kēia manawa
+matte shader exceeds 32 MiB asset budget	Ua ʻoi aku ka mea hoʻomalumalu mask ma mua o ka palena waihona 32 MiB
+no unused bundle asset directory	ʻAʻohe papa kuhikuhi waihona pūʻolo i hoʻohana ʻole ʻia
+prepared matte differs from disk; reload before bundling	ʻOkoʻa ka mask i hoʻomākaukau ʻia mai ko ka pā hōkeo; hoʻouka hou ma mua o ka pūʻolo
+shader bundle decoded asset budget exceeded	Ua ʻoi aku nā waihona pūʻolo mea hoʻomalumalu i wehe ʻia ma mua o ka palena
+shader or matte asset path cannot be resolved	ʻAʻole hiki ke loaʻa ke ala waihona mea hoʻomalumalu a i ʻole mask
+shader unavailable	ʻAʻole loaʻa ka mea hoʻomalumalu
+shader/matte bundle asset count budget exceeded	Ua ʻoi aku ka heluna waihona pūʻolo mea hoʻomalumalu/mask ma mua o ka palena
+shader/matte bundle byte budget exceeded or file unreadable	Ua ʻoi aku ka nui paita o ka pūʻolo mea hoʻomalumalu/mask ma mua o ka palena a i ʻole ʻaʻole hiki ke heluhelu i ka waihona
+staged asset URI is not portable	ʻAʻole hiki ke lawe i ka URI o ka waihona hoʻomākaukau ʻia i kekahi ʻōnaehana ʻē
+staged asset failed destination binding	Ua hāʻule ka hoʻopili ʻana o ka waihona hoʻomākaukau ʻia me kona wahi e hele ai
+staged asset write failed	Ua hāʻule ke kākau ʻana i ka waihona hoʻomākaukau ʻia
+staged shader changed while reading	Ua loli ka mea hoʻomalumalu hoʻomākaukau ʻia i ka wā e heluhelu ʻia ana
+staged shader could not compile	ʻAʻole hiki ke hoʻākoakoa i ka mea hoʻomalumalu hoʻomākaukau ʻia
+staged shader imports changed	Ua loli nā mea i lawe ʻia mai e ka mea hoʻomalumalu hoʻomākaukau ʻia
+staged shader source exceeds limit	Ua ʻoi aku ke kumu o ka mea hoʻomalumalu hoʻomākaukau ʻia ma mua o ka palena
+staged shader/import manifest differs	ʻOkoʻa ka papa inoa o ka mea hoʻomalumalu hoʻomākaukau ʻia a me nā mea i lawe ʻia mai
+cannot read shader	ʻAʻole hiki ke heluhelu i ka mea hoʻomalumalu
+cannot resolve project folder	ʻAʻole hiki ke loaʻa ke ala o ka papa kuhikuhi papahana
+cannot resolve project-relative shader	ʻAʻole hiki ke loaʻa ke ala pili papahana o ka mea hoʻomalumalu
+cannot resolve shader folder	ʻAʻole hiki ke loaʻa ke ala o ka papa kuhikuhi mea hoʻomalumalu
+case-insensitive asset destination collision: {1}	Kūʻē nā wahi waihona me ka nānā ʻole i ka nui a me ka liʻiliʻi o nā huapalapala: {1}
+could not inspect shader assets	ʻAʻole hiki ke nānā i nā waihona mea hoʻomalumalu
+cue has no shader path	ʻAʻohe ala mea hoʻomalumalu o ke cue
+imported image collides with shader filename	Kūʻē ke kiʻi i hoʻokomo ʻia i ka inoa waihona mea hoʻomalumalu
+imported image escapes shader folder: {1}	Aia ke kiʻi i hoʻokomo ʻia ma waho o ka papa kuhikuhi mea hoʻomalumalu: {1}
+imported image path is not portable: {1}	ʻAʻole hiki ke lawe i ke ala o ke kiʻi i hoʻokomo ʻia i kekahi ʻōnaehana ʻē: {1}
+invalid project-relative shader path	He ala pili papahana hewa no ka mea hoʻomalumalu
+project shader is missing or outside project folder	Ua nalowale ka mea hoʻomalumalu papahana a i ʻole aia ma waho o ka papa kuhikuhi papahana
+project shader's asset folder is outside project folder	Aia ka papa kuhikuhi waihona o ka mea hoʻomalumalu papahana ma waho o ka papa kuhikuhi papahana
+project-relative shader must be resolved by opening its show	Pono e wehe i kona hōʻike e loaʻa ai ke ala pili papahana o ka mea hoʻomalumalu
+shader changed while reading	Ua loli ka mea hoʻomalumalu i ka wā e heluhelu ʻia ana
+shader filename is not portable	ʻAʻole hiki ke lawe i ka inoa waihona mea hoʻomalumalu i kekahi ʻōnaehana ʻē
+shader is not a regular file	ʻAʻole he waihona maʻamau ka mea hoʻomalumalu
+shader is unreadable or exceeds the source limit	ʻAʻole hiki ke heluhelu i ka mea hoʻomalumalu a i ʻole ua ʻoi aku ma mua o ka palena kumu
+shader: {1}	Hewa mea hoʻomalumalu: {1}
+this shader cannot run: {1}	ʻAʻole hiki ke holo kēia mea hoʻomalumalu: {1}
+Broad patterns at 0, fine and closely spaced at 100	Nā kāpoʻe ākea ma 0, nā kāpoʻe liʻiliʻi pili loa ma 100
+Change the initial shape and phase of the field	Hoʻololi i ke kinona a me ka pae mua o ke kahua
+Collapse/expand the optical laboratory's controls	Pani a wehe paha i nā kāohi o ke keʻena hoʻokolohua mālamalama
+Colour of the monochromatic light; violet to red	Ka waihoʻoluʻu o ka mālamalama kala hoʻokahi; mai ka poni a i ka ʻulaʻula
+FIELD	KAHUA
+Film thickness changes its interference colours	Hoʻololi ka mānoanoa o ka ʻili i nā waihoʻoluʻu o ka hālāwai nalu
+Optical path difference changes the polarizer colours	Hoʻololi ka ʻokoʻa o ka lōʻihi o nā ala mālamalama i nā waihoʻoluʻu o ke kānana hoʻonohonoho nalu
+Overall light intensity before display encoding	Ka ikaika holoʻokoʻa o ka mālamalama ma mua o ka hoʻopāʻālua ʻana no ka papakaumaka
+Play the repeating motion forwards, backwards or back and forth	Hoʻokani i ka neʻe pōʻai i mua, i hope, a i ʻole i mua a i hope
+Polarizer	Kānana hoʻonohonoho nalu mālamalama
+Rotate the direction of the interference fringes	Huli i ke kuhikuhina o nā kaha hālāwai nalu
+Seconds for one full cycle of motion	Nā kekona no hoʻokahi pōʻai piha o ka neʻe
+Thin film	ʻIli lahilahi
+Thin-film colours, two-beam fringes or polarizer colour patterns	Nā waihoʻoluʻu o ka ʻili lahilahi, nā kaha o nā kukuna ʻelua, a i ʻole nā kāpoʻe waihoʻoluʻu o ke kānana nalu
+Turn the analyser relative to the first polarizer	Huli i ke kānana kālailai ke hoʻohālikelike ʻia me ke kānana nalu mua
+Two beams	ʻElua kukuna
+Raster	Makaʻaha
+raster	makaʻaha
+Detail raster	Makaʻaha kikoʻī
+Native raster	Makaʻaha kumu
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Hāhai ka makaʻaha kikoʻī i ka hoʻonohonoho Kikoʻī; mālama ka makaʻaha kumu i ka makaʻaha GPU kahiko

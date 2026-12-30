@@ -1254,6 +1254,7 @@
     carryRefused_.clear();
     backupArmed_ = false;
     carryWantShow_ = false;
+    carrySavePending_ = false;
     carryRetryAt_ = 0;
     dropFollowSocket();
     followError_.clear();
@@ -1450,21 +1451,26 @@
       nextTimeProbe_ = now + (clockSamples_.size() < 8 ? 150 : 2000);
     }
     char buf[4096];
+    const char* closedWhy = nullptr;
     for (;;) {
       const int n = static_cast<int>(recv(followSock_, buf, sizeof(buf), 0));
       if (n > 0) { followBuffer_.append(buf, static_cast<std::size_t>(n)); continue; }
-      if (n == 0) { loseDesk("The desk closed the connection"); return; }
-      if (!wouldBlock()) { loseDesk("Lost the connection to the desk"); return; }
+      if (n == 0) {
+        closedWhy = "The desk closed the connection";
+        break;
+      }
+      if (!wouldBlock()) {
+        closedWhy = "Lost the connection to the desk";
+        break;
+      }
       break;
     }
-    std::size_t eol;
-    while ((eol = followBuffer_.find('\n')) != std::string::npos) {
-      std::string line = followBuffer_.substr(0, eol);
-      followBuffer_.erase(0, eol + 1);
-      if (!line.empty() && line.back() == '\r') line.pop_back();
-      takeFollowLine(line);
-      if (followSock_ == kInvalidSocket) return;
-    }
+    if (!deckboy::core::follow::finishRead(followBuffer_, closedWhy,
+        [this](const std::string& line) {
+          takeFollowLine(line);
+          return followSock_ != kInvalidSocket;
+        },
+        [this](const char* why) { loseDesk(why); })) return;
     if (followBuffer_.size() > 65536) { loseDesk("The desk sent too much"); return; }
     // Read the clock again: a line just taken set lastHeard_ after `now`
     // was read, and `now - lastHeard_` would wrap to a huge number -- which
@@ -1783,6 +1789,48 @@
     if (dbfs::is_regular_file(dbfs::path(here), ec)) c.path = here;
   }
 
+  // A named backup and its rollback are portable only after every file is
+  // relinked to this Pocket. The raw fetched Desk playlist is never a
+  // generation of the named backup, including when an edit reuses all media.
+  bool carriedProjectLocal(const Project& p) const {
+    for (const Deck& d : p.decks)
+      for (const Cue& c : d.cues)
+        if (cueHasFile(c) && !cueMediaHere(c)) return false;
+    return true;
+  }
+
+  bool saveCompleteCarriedShow() {
+    if (!carryOpen() || carryMissing_ != 0) return false;
+    const auto retry = [this]() {
+      carrySavePending_ = true;
+      carryError_ = "Could not keep the show";
+      carryRetryAt_ = SDL_GetTicks() + 3000;
+      return false;
+    };
+    const Project local = currentShow();
+    if (!carriedProjectLocal(local) || !saveShowTo(showFile_)) return retry();
+    // saveProject keeps the first pre-save generation as its rollback. A
+    // generated backup from an older Pocket may contain Desk-side paths.
+    // Preserve a genuinely local rollback; otherwise seed it from the
+    // complete local show, never from the downloaded raw playlist.
+    const std::string rollback = showFile_ + ".bak";
+    bool localRollback = false;
+    {
+      std::ifstream existing(dbfs::path(rollback), std::ios::binary);
+      std::string first;
+      if (std::getline(existing, first) && first.rfind("title\t", 0) == 0) {
+        existing.close();
+        localRollback = carriedProjectLocal(deckboy::showfile::load(rollback));
+      }
+    }
+    if (!localRollback &&
+        !deckboy::core::replaceFileAtomically(dbfs::path(rollback),
+          deckboy::showfile::serializedProject(local))) return retry();
+    carrySavePending_ = false;
+    carryError_.clear();
+    return true;
+  }
+
   // What is still to fetch: the playlist on air first, from the cue on air
   // on, then the rest of the show. One fetch per file, however many cues use it.
   void buildCarryQueue() {
@@ -1878,9 +1926,11 @@
     buildCarryQueue();
     if (!missingCue_.empty()) syncCue_.clear();   // the cue the desk is on may be here now
     if (carryMissing_ == 0 && !showFile_.empty()) {
-      saveShowTo(showFile_);   // the copy now names this phone's files
-      notice_ = deckboy::core::i18n::format("Carrying the whole show: {1} files", {std::to_string(carryTotal_)});
-      noticeUntil_ = now + 3000;
+      carrySavePending_ = true;
+      if (saveCompleteCarriedShow()) {
+        notice_ = deckboy::core::i18n::format("Carrying the whole show: {1} files", {std::to_string(carryTotal_)});
+        noticeUntil_ = now + 3000;
+      }
     }
   }
 
@@ -1897,8 +1947,12 @@
         beforeBackupShow_ = showFile_;
       }
     }
-    if (!deckboy::core::replacePreparedFileAtomically(dbfs::path(fetched), dbfs::path(target))) {
+    // Stage in the target directory so any project-relative resolution has
+    // the same base, but never replace the stable show with raw Desk paths.
+    const std::string incoming = target + ".incoming";
+    if (!deckboy::core::replacePreparedFileAtomically(dbfs::path(fetched), dbfs::path(incoming))) {
       carryError_ = "Could not keep the show";
+      carryWantShow_ = true;
       carryRetryAt_ = SDL_GetTicks() + 3000;
       return;
     }
@@ -1908,8 +1962,11 @@
     const std::string liveId = !carryLegacy_ && carryOpen() && active_ >= 0 && active_ < static_cast<int>(cues_.size())
                                    ? cues_[static_cast<std::size_t>(active_)].id : std::string();
     const int liveSelected = selected_;
-    show_ = deckboy::showfile::load(target);
+    show_ = deckboy::showfile::load(incoming);
+    std::error_code incomingError;
+    dbfs::remove(dbfs::path(incoming), incomingError);
     showFile_ = target;
+    carrySavePending_ = false;
     for (Deck& d : show_.decks) for (Cue& c : d.cues) carryRelink(c);
     takePlaylist(std::clamp(deck, 0, std::max(0, static_cast<int>(show_.decks.size()) - 1)), !liveId.empty(), false);
     for (Cue& c : cues_) carryRelink(c);
@@ -1926,6 +1983,12 @@
       syncCue_.clear();   // the desk's next line takes its cue from the copy
     }
     buildCarryQueue();
+    // Edits can require zero transfers: commit this already-relinked
+    // revision now, rather than leaving an obsolete or raw named show.
+    if (carryMissing_ == 0) {
+      carrySavePending_ = true;
+      saveCompleteCarriedShow();
+    }
     saveSyncSettings();
     autosaveList();
     SDL_Log("pocket: carrying the desk's show (%d files, %d to fetch)", carryTotal_, carryMissing_);
@@ -1939,8 +2002,12 @@
       darkApplied_ = dark;
       setMuted(muted_);
     }
-    if (!backupRole_ || follow_ != Follow::Following || backupLive_ || fetchThread_.joinable()) return;
     const Uint64 now = SDL_GetTicks();
+    // The completed local show may need a retry after a held target file.
+    // This needs no Desk connection and does not transfer or alter cues.
+    if (backupRole_ && carrySavePending_ && carryOpen() &&
+        carryMissing_ == 0 && now >= carryRetryAt_) saveCompleteCarriedShow();
+    if (!backupRole_ || follow_ != Follow::Following || backupLive_ || fetchThread_.joinable()) return;
     if (now < carryRetryAt_) return;
     if (carryRev_.empty()) return;
     if (carryWantShow_ || carryLegacy_ || carryRev_ != carryHave_ || !carryOpen()) {
@@ -2019,6 +2086,7 @@
     backupArmed_ = false;
     carryQueue_.clear();
     carryWantShow_ = false;
+    carrySavePending_ = false;
     if (!on && carryOpen() && !beforeBackupShow_.empty()) {
       std::error_code ec;
       if (dbfs::exists(dbfs::path(beforeBackupShow_), ec)) openShow(beforeBackupShow_);

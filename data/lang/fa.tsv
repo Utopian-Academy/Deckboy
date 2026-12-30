@@ -7078,3 +7078,182 @@ NDI could not make the sender	NDI نتوانست فرستنده را بسازد
 NDI ON PROGRAM	NDI روی آنتن
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	یک رستر مجازی با انحراف افقی و عمودی مستقل، پیچش، پویش، درخشش و دو رنگ. برای ثابت نگه داشتن میدان، سرعت را روی صفر بگذارید.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	خطوط روشن رستر که روی یک میدان ارتفاع رویه‌ای نمایش داده می‌شوند. عمق، تراکم پویش، عرض خط، حرکت و پالت رنگ را تنظیم کنید.
+SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, PERFORMANCE, SET <پارامتر> <مقدار> یا APPLY
+unknown	ناشناخته
+Seed	بذر تصادفی
+Thickness	ضخامت
+Wavelength	طول موج
+Art-Net Pixels	پیکسل‌های Art-Net
+Invalid Art-Net pixel mapping	نگاشت پیکسل Art-Net نامعتبر است
+motion mosh GPU	خرابی حرکت GPU
+GPU required	نیازمند GPU
+Blend vector warp from along-motion to perpendicular	اعوجاج برداری را از راستای حرکت تا راستای عمود بر آن ترکیب کنید
+Chromatic Slip	لغزش رنگی
+Confidence Fracture	شکست اطمینان
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON یا OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: ON/OFF یا یک ویژگی نوسان‌ساز و مقدار آن انتظار می‌رفت
+FX MOSHLFO: expected a finite number	FX MOSHLFO: عدد متناهی انتظار می‌رفت
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: شمارهٔ جلوه و STRENGTH یا SHAPE انتظار می‌رفت
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: فقط Flow Mosh عملگر حرکت دارد
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP قدرت شکل (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: شمارهٔ جلوه انتظار می‌رفت
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: فقط Flow Mosh عملگر حرکت دارد
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: استفاده کنید از LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	نوسان‌ساز شکل عملگر
+Operator strength oscillator	نوسان‌ساز قدرت عملگر
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	عملگر برداری اختیاری در زمان واقعی. حالت مرجع از شیدر اصلی استفاده می‌کند. شکست از باقیمانده به‌عنوان شاخص غیرمستقیم استفاده می‌کند؛ لغزش جهت بردارهای هر کانال را تغییر می‌دهد. کارت‌های گرافیک پشتیبانی‌نشده شیدر اصلی را حفظ می‌کنند.
+Reference	مرجع
+Residual sensitivity, not measured optical-flow confidence	حساسیت به باقیمانده، نه اطمینان اندازه‌گیری‌شدهٔ جریان نوری
+Strength of the optional operator; 0 is the original shader	قدرت عملگر اختیاری؛ 0 شیدر اصلی را حفظ می‌کند
+operator	عملگر
+Operator shape	شکل عملگر
+Operator strength	قدرت عملگر
+Separates colour channels across motion.	کانال‌های رنگ را عمود بر حرکت جدا می‌کند.
+Darkens the retained image over time.	تصویر نگه‌داشته‌شده را به‌مرور تیره می‌کند.
+Suppresses low-luminance areas.	ناحیه‌های با روشنایی کم را سرکوب می‌کند.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	منشور طیفی — دو حلقهٔ استریوی فسفر با شبکهٔ ظریف کالیبراسیون. به ورودی فعال Deckboy گوش می‌دهد؛ در غیر این صورت به فهرست پخش در حال پخش و دارای تمرکز.
+record audio pipe connection failed	اتصال لولهٔ صدای ضبط ناموفق بود
+record audio pipe connection timed out	مهلت اتصال لولهٔ صدای ضبط به پایان رسید
+record audio pipe startup backlog exceeded	صف داده‌های آغازین لولهٔ صدای ضبط از حد مجاز گذشت
+LUMINANCE MATTE	ماسک روشنایی
+Luminance matte	ماسک روشنایی
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <فایل محلی>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	ابتدا پیکسل‌های روشن را آشکار کن
+Softness in normalized luminance, 0 is hard	نرمی بر پایه روشنایی نرمال‌شده؛ 0 یعنی لبه تیز
+Stretch, fit with transparent-black bars, or fill with a centred crop	کشیدن، جا دادن با نوارهای مشکی شفاف، یا پر کردن با برش مرکزی
+cue paste: matte asset unavailable in this show	چسباندن کیو: منبع ماسک در این نمایش موجود نیست
+matte asset budget exceeded	سقف منابع ماسک پر شده است
+matte asset memory budget exceeded	سقف حافظه منابع ماسک پر شده است
+matte feather: 0..0.5	نرمی لبه ماسک: 0..0.5
+matte file path cannot be resolved	مسیر فایل ماسک قابل تشخیص نیست
+matte invert: ON or OFF	معکوس کردن ماسک: ON یا OFF
+matte layout: FIT, FILL or STRETCH	چیدمان ماسک: FIT، FILL یا STRETCH
+matte: select an incoming cue first	ماسک: ابتدا یک کیوی ورودی را انتخاب کن
+select an incoming cue first	ابتدا یک کیوی ورودی را انتخاب کن
+unknown MATTE command	فرمان MATTE ناشناخته است
+The Shifting Realms	قلمروهای متغیر
+private preview	پیش‌نمایش خصوصی
+isolated projection preview (F9 closes)	پیش‌نمایش مجزای تصویر (F9 برای بستن)
+Separate preview unavailable	پیش‌نمایش جداگانه در دسترس نیست
+Move the game projection window onto a separate display before fullscreen.	پیش از تمام‌صفحه کردن، پنجره تصویر بازی را به نمایشگری جداگانه منتقل کنید.
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	کالیبراسیون: 4 گوشه را بکشید | F2 شکل اصلی | C خروج | F5 ذخیره اتاق
+Invalid / folded corner pin rejected	چیدمان نامعتبر یا تاخورده گوشه‌ها رد شد
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	نقشه: کلیک چپ برای چندضلعی / Enter تثبیت / کشیدن رأس با دکمه راست / Backspace حذف
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	مسابقه سیگنال: 3 سیگنال اول / A,D,W و کلیدهای جهت‌دار / کلیدهای جهت‌دار یا دسته آنالوگ کنترلر + دکمه پایین (South)
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab نقشه | C کالیبراسیون | F9 خروجی | F10 تمام‌صفحه | P مکث | R بازنشانی
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 چیدمان پیش‌فرض | Esc لغو پیش‌نویس | موانع محدب: حداکثر 12 نقطه
+Invalid geometry or room file action rejected.	هندسه نامعتبر یا عملیات فایل اتاق رد شد.
+Room saved / loaded	اتاق ذخیره / بارگذاری شد
+F5 save room | F6 reload room	F5 ذخیره اتاق | F6 بارگذاری مجدد اتاق
+Use --room FILE.pixroom to enable explicit map saving.	برای فعال کردن ذخیره صریح نقشه از --room FILE.pixroom استفاده کنید.
+DRAW - R RESET	مساوی - R بازنشانی
+TEAL WINS - R RESET	فیروزه‌ای برنده شد - R بازنشانی
+AMBER WINS - R RESET	کهربایی برنده شد - R بازنشانی
+Close every Deckboy instance (including legacy/default builds), then run:	همه نمونه‌های Deckboy (از جمله نسخه‌های قدیمی/پیش‌فرض) را ببندید، سپس اجرا کنید:
+Test only:	فقط برای آزمایش:
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	وقتی Deckboy مالک نشست است یا قفل نشست در دسترس نیست، Pixellandia نمی‌تواند شروع شود
+Invalid room file; no state changed.	فایل اتاق نامعتبر؛ وضعیت تغییری نکرد.
+Unable to load interface language	بارگذاری زبان رابط ممکن نیست
+Unable to load interface font	بارگذاری قلم رابط ممکن نیست
+Unable to initialize Pixellandia	راه‌اندازی Pixellandia ممکن نیست
+Invalid command line.	خط فرمان نامعتبر است.
+cannot locate per-user LocalAppData	پوشه LocalAppData کاربر پیدا نشد
+session gate already owned	قفل نشست از قبل در اختیار دیگری است
+cannot open session gate	باز کردن قفل نشست ممکن نیست
+session gate is not a plain file	قفل نشست فایل عادی نیست
+session gate lock refused	قفل کردن نشست رد شد
+session gate not a regular file owned by this user	قفل نشست فایل عادی متعلق به این کاربر نیست
+load image or shader	بارگذاری تصویر یا سایه‌زن
+change matte file	تغییر فایل ماسک
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	PNG/JPEG محلی یا سایه‌زن ISF را انتخاب کنید؛ ماسک پیش از TAKE آماده می‌شود
+animated built-in	پویانمایی داخلی
+Use the built-in animated luminance field	از میدان روشنایی متحرک داخلی استفاده کنید
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	کیو {1}: ماسک روشنایی به خروجی زنده GPU نیاز دارد؛ رندر آفلاین پشتیبانی نمی‌شود
+Not yet: {1}	هنوز نه: {1}
+render: {1}	رندر: {1}
+matte: {1}	ماسک: {1}
+bundle: {1}	بسته: {1}
+asset belongs to another project or has a stale URI binding	منبع به پروژه دیگری تعلق دارد یا اتصال URI آن قدیمی است
+asset changed while reading	منبع هنگام خواندن تغییر کرد
+asset could not be read	خواندن منبع ممکن نبود
+asset destination collision	تداخل در مقصد منبع
+asset folder unavailable	پوشه منبع در دسترس نیست
+asset is not a regular file	منبع یک فایل عادی نیست
+asset path cannot be made absolute	تبدیل مسیر منبع به مسیر مطلق ممکن نیست
+bundle asset stage already used	ناحیه آماده‌سازی منابع بسته قبلاً استفاده شده است
+bundle destination folder is unavailable	پوشه مقصد بسته در دسترس نیست
+bundle destination has too many sibling entries	مقصد بسته تعداد زیادی ورودی هم‌سطح دارد
+bundle destination is the live show	مقصد بسته همان نمایش زنده است
+cannot inspect bundle destination folder	بررسی پوشه مقصد بسته ممکن نیست
+cannot read staged shader	خواندن سایه‌زن آماده‌شده ممکن نیست
+could not create asset folder	ایجاد پوشه منبع ممکن نبود
+could not create staged asset	ایجاد منبع آماده‌شده ممکن نبود
+could not reserve asset group	رزرو گروه منابع ممکن نبود
+could not reserve bundle asset directory	رزرو پوشه منابع بسته ممکن نبود
+could not stage shader/matte bundle assets	آماده‌سازی منابع بسته سایه‌زن/ماسک ممکن نبود
+live matte asset budget exceeded (including undo and held TAKEs)	از سقف منابع ماسک زنده عبور شده است (شامل واگرد و عملیات TAKE نگه‌داشته‌شده)
+matte asset count budget exceeded	از سقف تعداد منابع ماسک عبور شده است
+matte file could not be prepared	آماده‌سازی فایل ماسک ممکن نبود
+matte file is missing	فایل ماسک موجود نیست
+matte filename is not portable	نام فایل ماسک قابل انتقال نیست
+matte is not prepared for this source; reload before bundling	ماسک برای این منبع آماده نشده است؛ پیش از بسته‌بندی دوباره بارگذاری کنید
+matte must be PNG/JPEG or an ISF shader	ماسک باید PNG/JPEG یا سایه‌زن ISF باشد
+matte path cannot be resolved	مسیر ماسک قابل تشخیص نیست
+matte shader cannot use audioFFT yet	سایه‌زن ماسک هنوز نمی‌تواند از audioFFT استفاده کند
+matte shader exceeds 32 MiB asset budget	سایه‌زن ماسک از سقف منابع 32 MiB عبور کرده است
+no unused bundle asset directory	پوشه استفاده‌نشده منابع بسته وجود ندارد
+prepared matte differs from disk; reload before bundling	ماسک آماده‌شده با فایل روی دیسک متفاوت است؛ پیش از بسته‌بندی دوباره بارگذاری کنید
+shader bundle decoded asset budget exceeded	از سقف منابع رمزگشایی‌شده بسته سایه‌زن عبور شده است
+shader or matte asset path cannot be resolved	مسیر منبع سایه‌زن یا ماسک قابل تشخیص نیست
+shader unavailable	سایه‌زن در دسترس نیست
+shader/matte bundle asset count budget exceeded	از سقف تعداد منابع بسته سایه‌زن/ماسک عبور شده است
+shader/matte bundle byte budget exceeded or file unreadable	از سقف بایت‌های بسته سایه‌زن/ماسک عبور شده یا فایل خواندنی نیست
+staged asset URI is not portable	URI منبع آماده‌شده قابل انتقال نیست
+staged asset failed destination binding	اتصال منبع آماده‌شده به مقصد ناموفق بود
+staged asset write failed	نوشتن منبع آماده‌شده ناموفق بود
+staged shader changed while reading	سایه‌زن آماده‌شده هنگام خواندن تغییر کرد
+staged shader could not compile	کامپایل سایه‌زن آماده‌شده ممکن نبود
+staged shader imports changed	واردسازی‌های سایه‌زن آماده‌شده تغییر کرده‌اند
+staged shader source exceeds limit	کد منبع سایه‌زن آماده‌شده از حد مجاز عبور کرده است
+staged shader/import manifest differs	فهرست سایه‌زن آماده‌شده/واردسازی‌ها متفاوت است
+cannot read shader	خواندن سایه‌زن ممکن نیست
+cannot resolve project folder	تعیین پوشهٔ پروژه ممکن نیست
+cannot resolve project-relative shader	یافتن سایه‌زن با مسیر نسبی پروژه ممکن نیست
+cannot resolve shader folder	تعیین پوشهٔ سایه‌زن ممکن نیست
+case-insensitive asset destination collision: {1}	تداخل مقصد دارایی‌ها بدون در نظر گرفتن بزرگی و کوچکی حروف: {1}
+could not inspect shader assets	بررسی دارایی‌های سایه‌زن ممکن نیست
+cue has no shader path	کیو مسیر سایه‌زن ندارد
+imported image collides with shader filename	نام تصویر واردشده با نام فایل سایه‌زن تداخل دارد
+imported image escapes shader folder: {1}	تصویر واردشده خارج از پوشهٔ سایه‌زن است: {1}
+imported image path is not portable: {1}	مسیر تصویر واردشده قابل انتقال نیست: {1}
+invalid project-relative shader path	مسیر نسبی سایه‌زن در پروژه نامعتبر است
+project shader is missing or outside project folder	سایه‌زن پروژه وجود ندارد یا خارج از پوشهٔ پروژه است
+project shader's asset folder is outside project folder	پوشهٔ دارایی‌های سایه‌زن پروژه خارج از پوشهٔ پروژه است
+project-relative shader must be resolved by opening its show	برای تعیین مسیر نسبی سایه‌زن باید نمایش آن را باز کنید
+shader changed while reading	سایه‌زن هنگام خواندن تغییر کرد
+shader filename is not portable	نام فایل سایه‌زن قابل انتقال نیست
+shader is not a regular file	سایه‌زن یک فایل عادی نیست
+shader is unreadable or exceeds the source limit	سایه‌زن قابل خواندن نیست یا از محدودیت اندازهٔ کد منبع فراتر می‌رود
+shader: {1}	سایه‌زن: {1}
+this shader cannot run: {1}	این سایه‌زن قابل اجرا نیست: {1}
+Broad patterns at 0, fine and closely spaced at 100	الگوهای پهن در 0، ریز و نزدیک به هم در 100
+Change the initial shape and phase of the field	شکل و فاز آغازین میدان را تغییر دهید
+Collapse/expand the optical laboratory's controls	بستن/بازکردن کنترل‌های آزمایشگاه اپتیک
+Colour of the monochromatic light; violet to red	رنگ نور تک‌فام؛ از بنفش تا قرمز
+FIELD	میدان
+Film thickness changes its interference colours	ضخامت لایه، رنگ‌های تداخلی آن را تغییر می‌دهد
+Optical path difference changes the polarizer colours	اختلاف مسیر نوری، رنگ‌های قطبنده را تغییر می‌دهد
+Overall light intensity before display encoding	شدت کلی نور پیش از کدگذاری نمایشگر
+Play the repeating motion forwards, backwards or back and forth	حرکت تکرارشونده را رو به جلو، معکوس یا رفت‌وبرگشت پخش کنید
+Polarizer	قطبنده
+Rotate the direction of the interference fringes	جهت نوارهای تداخل را بچرخانید
+Seconds for one full cycle of motion	مدت یک چرخهٔ کامل حرکت به ثانیه
+Thin film	لایهٔ نازک
+Thin-film colours, two-beam fringes or polarizer colour patterns	رنگ‌های لایهٔ نازک، نوارهای تداخل دو پرتو یا الگوهای رنگی قطبنده
+Turn the analyser relative to the first polarizer	تحلیل‌گر را نسبت به قطبندهٔ اول بچرخانید
+Two beams	دو پرتو
+Raster	رستر
+raster	رستر
+Detail raster	رستر تابع جزئیات
+Native raster	رستر بومی
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	رستر تابع جزئیات از تنظیم جزئیات پیروی می‌کند؛ رستر بومی رستر پیشین پردازندهٔ گرافیکی را حفظ می‌کند

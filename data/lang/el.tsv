@@ -7051,3 +7051,182 @@ NDI could not make the sender	Το NDI δεν μπόρεσε να φτιάξει
 NDI ON PROGRAM	NDI ΣΤΟΝ ΑΕΡΑ
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Ένα εικονικό ράστερ με ανεξάρτητη οριζόντια και κατακόρυφη εκτροπή, περιστροφή, σάρωση, λάμψη και δύο χρώματα. Ρύθμισε την ταχύτητα στο μηδέν για να παγώσεις το πεδίο.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Φωτεινές γραμμές ράστερ που προβάλλονται πάνω σε διαδικαστικά παραγόμενο πεδίο ύψους. Ρύθμισε το βάθος, την πυκνότητα σάρωσης, το πλάτος γραμμής, την κίνηση και την παλέτα.
+SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, PERFORMANCE, SET <παράμετρος> <τιμή> ή APPLY
+unknown	άγνωστο
+Seed	Σπόρος τυχαιότητας
+Thickness	Πάχος
+Wavelength	Μήκος κύματος
+Art-Net Pixels	Πίξελ Art-Net
+Invalid Art-Net pixel mapping	Μη έγκυρη αντιστοίχιση πίξελ Art-Net
+motion mosh GPU	αλλοίωση κίνησης GPU
+GPU required	απαιτείται GPU
+Blend vector warp from along-motion to perpendicular	Ανάμειξη της διανυσματικής παραμόρφωσης από τη διεύθυνση της κίνησης στην κάθετη
+Chromatic Slip	Χρωματική ολίσθηση
+Confidence Fracture	Ρήγμα εμπιστοσύνης
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON ή OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: αναμενόταν ON/OFF ή μία ιδιότητα του ταλαντωτή και η τιμή της
+FX MOSHLFO: expected a finite number	FX MOSHLFO: αναμενόταν πεπερασμένος αριθμός
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: αναμενόταν αριθμός εφέ και STRENGTH ή SHAPE
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: μόνο το Flow Mosh έχει τελεστή κίνησης
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP ένταση σχήμα (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: αναμενόταν αριθμός εφέ
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: μόνο το Flow Mosh έχει τελεστή κίνησης
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: χρησιμοποιήστε LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	Ταλαντωτής σχήματος του τελεστή
+Operator strength oscillator	Ταλαντωτής έντασης του τελεστή
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	Προαιρετικός διανυσματικός τελεστής σε πραγματικό χρόνο. Η Αναφορά χρησιμοποιεί τον αρχικό σκιαστή. Το Ρήγμα χρησιμοποιεί το υπόλοιπο ως έμμεσο δείκτη· η Ολίσθηση μεταβάλλει τη διεύθυνση των διανυσμάτων κάθε καναλιού. Οι μη υποστηριζόμενες κάρτες διατηρούν τον αρχικό σκιαστή.
+Reference	Αναφορά
+Residual sensitivity, not measured optical-flow confidence	Ευαισθησία στο υπόλοιπο, όχι μετρημένη εμπιστοσύνη της οπτικής ροής
+Strength of the optional operator; 0 is the original shader	Ένταση του προαιρετικού τελεστή· το 0 διατηρεί τον αρχικό σκιαστή
+operator	τελεστής
+Operator shape	Σχήμα τελεστή
+Operator strength	Ένταση τελεστή
+Separates colour channels across motion.	Διαχωρίζει τα κανάλια χρώματος εγκάρσια προς την κίνηση.
+Darkens the retained image over time.	Σκουραίνει σταδιακά τη διατηρημένη εικόνα.
+Suppresses low-luminance areas.	Καταστέλλει περιοχές χαμηλής φωτεινότητας.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	Φασματικό πρίσμα — δύο στερεοφωνικοί δακτύλιοι φωσφόρου με ένα διακριτικό πλέγμα βαθμονόμησης. Ακούει την ενεργή είσοδο του Deckboy, διαφορετικά την εστιασμένη λίστα που παίζει.
+record audio pipe connection failed	Αποτυχία σύνδεσης του αγωγού ήχου εγγραφής
+record audio pipe connection timed out	Έληξε το χρονικό όριο σύνδεσης του αγωγού ήχου εγγραφής
+record audio pipe startup backlog exceeded	Υπέρβαση του ορίου ουράς κατά την εκκίνηση του αγωγού ήχου εγγραφής
+LUMINANCE MATTE	ΜΑΣΚΑ ΦΩΤΕΙΝΟΤΗΤΑΣ
+Luminance matte	Μάσκα φωτεινότητας
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <τοπικό αρχείο>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	Αποκάλυψη των φωτεινών εικονοστοιχείων πρώτα
+Softness in normalized luminance, 0 is hard	Απαλότητα ως προς την κανονικοποιημένη φωτεινότητα· 0 σημαίνει απότομη ακμή
+Stretch, fit with transparent-black bars, or fill with a centred crop	Τέντωμα, προσαρμογή με διαφανείς μαύρες λωρίδες ή γέμισμα με κεντρική περικοπή
+cue paste: matte asset unavailable in this show	Επικόλληση cue: ο πόρος μάσκας δεν είναι διαθέσιμος στην παράσταση
+matte asset budget exceeded	Υπέρβαση του ορίου πόρων μάσκας
+matte asset memory budget exceeded	Υπέρβαση του ορίου μνήμης πόρων μάσκας
+matte feather: 0..0.5	Απαλότητα μάσκας: 0..0.5
+matte file path cannot be resolved	Δεν μπορεί να επιλυθεί η διαδρομή του αρχείου μάσκας
+matte invert: ON or OFF	Αντιστροφή μάσκας: ON ή OFF
+matte layout: FIT, FILL or STRETCH	Διάταξη μάσκας: FIT, FILL ή STRETCH
+matte: select an incoming cue first	Μάσκα: επίλεξε πρώτα ένα εισερχόμενο cue
+select an incoming cue first	Επίλεξε πρώτα ένα εισερχόμενο cue
+unknown MATTE command	Άγνωστη εντολή MATTE
+The Shifting Realms	Τα Μεταβαλλόμενα Βασίλεια
+private preview	ιδιωτική προεπισκόπηση
+isolated projection preview (F9 closes)	απομονωμένη προεπισκόπηση προβολής (F9 για κλείσιμο)
+Separate preview unavailable	Η ξεχωριστή προεπισκόπηση δεν είναι διαθέσιμη
+Move the game projection window onto a separate display before fullscreen.	Μετακινήστε το παράθυρο προβολής του παιχνιδιού σε ξεχωριστή οθόνη πριν από την πλήρη οθόνη.
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	ΒΑΘΜΟΝΟΜΗΣΗ: σύρετε 4 γωνίες | F2 αρχικό σχήμα | C έξοδος | F5 αποθήκευση δωματίου
+Invalid / folded corner pin rejected	Απορρίφθηκε μη έγκυρη ή διπλωμένη γεωμετρία γωνιών
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	ΧΑΡΤΗΣ: αριστερό κλικ για πολύγωνο / Enter κλείδωμα / σύρσιμο κορυφής με δεξί κουμπί / Backspace αφαίρεση
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	ΑΓΩΝΑΣ ΣΗΜΑΤΩΝ: πρώτα 3 σήματα / A,D,W και βέλη / σταυρός κατεύθυνσης ή μοχλός χειριστηρίου + κάτω κουμπί (South)
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab χάρτης | C βαθμονόμηση | F9 έξοδος εικόνας | F10 πλήρης οθόνη | P παύση | R επαναφορά
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 προεπιλεγμένη διάταξη | Esc ακύρωση προσχεδίου | κυρτά εμπόδια: έως 12 σημεία
+Invalid geometry or room file action rejected.	Απορρίφθηκε μη έγκυρη γεωμετρία ή ενέργεια αρχείου δωματίου.
+Room saved / loaded	Το δωμάτιο αποθηκεύτηκε / φορτώθηκε
+F5 save room | F6 reload room	F5 αποθήκευση δωματίου | F6 επαναφόρτωση δωματίου
+Use --room FILE.pixroom to enable explicit map saving.	Χρησιμοποιήστε --room FILE.pixroom για να ενεργοποιήσετε τη ρητή αποθήκευση χάρτη.
+DRAW - R RESET	ΙΣΟΠΑΛΙΑ - R ΕΠΑΝΑΦΟΡΑ
+TEAL WINS - R RESET	ΝΙΚΟΥΝ ΟΙ ΤΥΡΚΟΥΑΖ - R ΕΠΑΝΑΦΟΡΑ
+AMBER WINS - R RESET	ΝΙΚΟΥΝ ΟΙ ΚΕΧΡΙΜΠΑΡΕΝΙΟΙ - R ΕΠΑΝΑΦΟΡΑ
+Close every Deckboy instance (including legacy/default builds), then run:	Κλείστε όλα τα στιγμιότυπα Deckboy (και τις παλιές/προεπιλεγμένες εκδόσεις) και μετά εκτελέστε:
+Test only:	Μόνο για δοκιμή:
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	Το Pixellandia δεν μπορεί να ξεκινήσει όσο το Deckboy κατέχει τη συνεδρία ή το κλείδωμά της δεν είναι διαθέσιμο
+Invalid room file; no state changed.	Μη έγκυρο αρχείο δωματίου· η κατάσταση δεν άλλαξε.
+Unable to load interface language	Δεν ήταν δυνατή η φόρτωση της γλώσσας διεπαφής
+Unable to load interface font	Δεν ήταν δυνατή η φόρτωση της γραμματοσειράς διεπαφής
+Unable to initialize Pixellandia	Δεν ήταν δυνατή η αρχικοποίηση του Pixellandia
+Invalid command line.	Μη έγκυρη γραμμή εντολών.
+cannot locate per-user LocalAppData	Δεν βρέθηκε ο φάκελος LocalAppData του χρήστη
+session gate already owned	Το κλείδωμα της συνεδρίας είναι ήδη κατειλημμένο
+cannot open session gate	Δεν μπορεί να ανοιχτεί το κλείδωμα συνεδρίας
+session gate is not a plain file	Το κλείδωμα συνεδρίας δεν είναι απλό αρχείο
+session gate lock refused	Το κλείδωμα συνεδρίας απορρίφθηκε
+session gate not a regular file owned by this user	Το κλείδωμα συνεδρίας δεν είναι κανονικό αρχείο που ανήκει στον χρήστη
+load image or shader	φόρτωση εικόνας ή shader
+change matte file	αλλαγή αρχείου μάσκας
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	Επιλέξτε τοπικό PNG/JPEG ή shader ISF· η μάσκα προετοιμάζεται πριν από το TAKE
+animated built-in	ενσωματωμένη κίνηση
+Use the built-in animated luminance field	Χρήση του ενσωματωμένου κινούμενου πεδίου φωτεινότητας
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	Cue {1}: η μάσκα φωτεινότητας απαιτεί ζωντανή έξοδο GPU· η απόδοση εκτός σύνδεσης δεν υποστηρίζεται
+Not yet: {1}	Όχι ακόμη: {1}
+render: {1}	απόδοση: {1}
+matte: {1}	μάσκα: {1}
+bundle: {1}	πακέτο: {1}
+asset belongs to another project or has a stale URI binding	Ο πόρος ανήκει σε άλλο έργο ή έχει παρωχημένη σύνδεση URI
+asset changed while reading	Ο πόρος άλλαξε κατά την ανάγνωση
+asset could not be read	Δεν ήταν δυνατή η ανάγνωση του πόρου
+asset destination collision	Σύγκρουση προορισμού πόρου
+asset folder unavailable	Ο φάκελος πόρου δεν είναι διαθέσιμος
+asset is not a regular file	Ο πόρος δεν είναι κανονικό αρχείο
+asset path cannot be made absolute	Η διαδρομή του πόρου δεν μπορεί να μετατραπεί σε απόλυτη
+bundle asset stage already used	Η προσωρινή περιοχή πόρων του πακέτου έχει ήδη χρησιμοποιηθεί
+bundle destination folder is unavailable	Ο φάκελος προορισμού του πακέτου δεν είναι διαθέσιμος
+bundle destination has too many sibling entries	Ο προορισμός του πακέτου έχει υπερβολικά πολλές ομότιμες καταχωρίσεις
+bundle destination is the live show	Ο προορισμός του πακέτου είναι η ενεργή παράσταση
+cannot inspect bundle destination folder	Δεν μπορεί να ελεγχθεί ο φάκελος προορισμού του πακέτου
+cannot read staged shader	Δεν μπορεί να διαβαστεί ο προετοιμασμένος shader
+could not create asset folder	Δεν ήταν δυνατή η δημιουργία του φακέλου πόρου
+could not create staged asset	Δεν ήταν δυνατή η δημιουργία του προετοιμασμένου πόρου
+could not reserve asset group	Δεν ήταν δυνατή η δέσμευση της ομάδας πόρων
+could not reserve bundle asset directory	Δεν ήταν δυνατή η δέσμευση του καταλόγου πόρων του πακέτου
+could not stage shader/matte bundle assets	Δεν ήταν δυνατή η προετοιμασία πόρων για το πακέτο shader/μάσκας
+live matte asset budget exceeded (including undo and held TAKEs)	Υπέρβαση του ορίου ενεργών πόρων μάσκας (συμπεριλαμβανομένων αναίρεσης και διατηρούμενων TAKE)
+matte asset count budget exceeded	Υπέρβαση του ορίου πλήθους πόρων μάσκας
+matte file could not be prepared	Δεν ήταν δυνατή η προετοιμασία του αρχείου μάσκας
+matte file is missing	Το αρχείο μάσκας λείπει
+matte filename is not portable	Το όνομα αρχείου μάσκας δεν είναι φορητό
+matte is not prepared for this source; reload before bundling	Η μάσκα δεν έχει προετοιμαστεί για αυτή την πηγή· επαναφορτώστε πριν από την πακετοποίηση
+matte must be PNG/JPEG or an ISF shader	Η μάσκα πρέπει να είναι PNG/JPEG ή shader ISF
+matte path cannot be resolved	Η διαδρομή της μάσκας δεν μπορεί να επιλυθεί
+matte shader cannot use audioFFT yet	Ο shader μάσκας δεν μπορεί ακόμη να χρησιμοποιήσει audioFFT
+matte shader exceeds 32 MiB asset budget	Ο shader μάσκας υπερβαίνει το όριο πόρων των 32 MiB
+no unused bundle asset directory	Δεν υπάρχει αχρησιμοποίητος κατάλογος πόρων πακέτου
+prepared matte differs from disk; reload before bundling	Η προετοιμασμένη μάσκα διαφέρει από το αρχείο στον δίσκο· επαναφορτώστε πριν από την πακετοποίηση
+shader bundle decoded asset budget exceeded	Υπέρβαση του ορίου αποκωδικοποιημένων πόρων του πακέτου shader
+shader or matte asset path cannot be resolved	Η διαδρομή πόρου shader ή μάσκας δεν μπορεί να επιλυθεί
+shader unavailable	Ο shader δεν είναι διαθέσιμος
+shader/matte bundle asset count budget exceeded	Υπέρβαση του ορίου πλήθους πόρων του πακέτου shader/μάσκας
+shader/matte bundle byte budget exceeded or file unreadable	Υπέρβαση του ορίου byte του πακέτου shader/μάσκας ή μη αναγνώσιμο αρχείο
+staged asset URI is not portable	Το URI του προετοιμασμένου πόρου δεν είναι φορητό
+staged asset failed destination binding	Απέτυχε η σύνδεση του προετοιμασμένου πόρου με τον προορισμό
+staged asset write failed	Απέτυχε η εγγραφή του προετοιμασμένου πόρου
+staged shader changed while reading	Ο προετοιμασμένος shader άλλαξε κατά την ανάγνωση
+staged shader could not compile	Δεν ήταν δυνατή η μεταγλώττιση του προετοιμασμένου shader
+staged shader imports changed	Οι εισαγωγές του προετοιμασμένου shader άλλαξαν
+staged shader source exceeds limit	Ο πηγαίος κώδικας του προετοιμασμένου shader υπερβαίνει το όριο
+staged shader/import manifest differs	Το δηλωτικό του προετοιμασμένου shader/εισαγωγών διαφέρει
+cannot read shader	Δεν είναι δυνατή η ανάγνωση του shader
+cannot resolve project folder	Δεν είναι δυνατός ο εντοπισμός του φακέλου του έργου
+cannot resolve project-relative shader	Δεν είναι δυνατός ο εντοπισμός του shader με σχετική διαδρομή έργου
+cannot resolve shader folder	Δεν είναι δυνατός ο εντοπισμός του φακέλου του shader
+case-insensitive asset destination collision: {1}	Σύγκρουση προορισμών πόρων χωρίς διάκριση πεζών-κεφαλαίων: {1}
+could not inspect shader assets	Δεν ήταν δυνατός ο έλεγχος των πόρων του shader
+cue has no shader path	Το cue δεν έχει διαδρομή shader
+imported image collides with shader filename	Το όνομα της εισαγόμενης εικόνας συμπίπτει με το όνομα αρχείου του shader
+imported image escapes shader folder: {1}	Η εισαγόμενη εικόνα βρίσκεται εκτός του φακέλου του shader: {1}
+imported image path is not portable: {1}	Η διαδρομή της εισαγόμενης εικόνας δεν είναι φορητή: {1}
+invalid project-relative shader path	Μη έγκυρη σχετική διαδρομή shader στο έργο
+project shader is missing or outside project folder	Το shader του έργου λείπει ή βρίσκεται εκτός του φακέλου του έργου
+project shader's asset folder is outside project folder	Ο φάκελος πόρων του shader του έργου βρίσκεται εκτός του φακέλου του έργου
+project-relative shader must be resolved by opening its show	Ανοίξτε το show για να επιλυθεί η σχετική διαδρομή του shader
+shader changed while reading	Το shader άλλαξε κατά την ανάγνωση
+shader filename is not portable	Το όνομα αρχείου του shader δεν είναι φορητό
+shader is not a regular file	Το shader δεν είναι κανονικό αρχείο
+shader is unreadable or exceeds the source limit	Δεν είναι δυνατή η ανάγνωση του shader ή υπερβαίνει το όριο μεγέθους πηγαίου κώδικα
+shader: {1}	Shader: {1}
+this shader cannot run: {1}	Αυτό το shader δεν μπορεί να εκτελεστεί: {1}
+Broad patterns at 0, fine and closely spaced at 100	Πλατιά μοτίβα στο 0, λεπτά και πυκνά στο 100
+Change the initial shape and phase of the field	Αλλαγή της αρχικής μορφής και φάσης του πεδίου
+Collapse/expand the optical laboratory's controls	Σύμπτυξη/ανάπτυξη των χειριστηρίων του εργαστηρίου οπτικής
+Colour of the monochromatic light; violet to red	Χρώμα του μονοχρωματικού φωτός· από ιώδες έως κόκκινο
+FIELD	ΠΕΔΙΟ
+Film thickness changes its interference colours	Το πάχος του υμενίου αλλάζει τα χρώματα συμβολής του
+Optical path difference changes the polarizer colours	Η διαφορά οπτικού δρόμου αλλάζει τα χρώματα λόγω πόλωσης
+Overall light intensity before display encoding	Συνολική ένταση φωτός πριν από την κωδικοποίηση για την οθόνη
+Play the repeating motion forwards, backwards or back and forth	Αναπαραγωγή της επαναλαμβανόμενης κίνησης προς τα εμπρός, προς τα πίσω ή μπρος-πίσω
+Polarizer	Πολωτής
+Rotate the direction of the interference fringes	Περιστροφή της κατεύθυνσης των κροσσών συμβολής
+Seconds for one full cycle of motion	Δευτερόλεπτα για έναν πλήρη κύκλο κίνησης
+Thin film	Λεπτό υμένιο
+Thin-film colours, two-beam fringes or polarizer colour patterns	Χρώματα λεπτού υμενίου, κροσσοί από δύο δέσμες ή χρωματικά μοτίβα πόλωσης
+Turn the analyser relative to the first polarizer	Περιστροφή του αναλυτή ως προς τον πρώτο πολωτή
+Two beams	Δύο δέσμες
+Raster	Ανάλυση απεικόνισης
+raster	ανάλυση απεικόνισης
+Detail raster	Ανάλυση βάσει λεπτομέρειας
+Native raster	Εγγενής ανάλυση
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Η ανάλυση βάσει λεπτομέρειας ακολουθεί τη ρύθμιση «Λεπτομέρεια»· η εγγενής ανάλυση διατηρεί το προηγούμενο πλέγμα απεικόνισης της GPU

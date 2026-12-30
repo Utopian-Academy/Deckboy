@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Deckboy Contributors
 #pragma once
+#include <map>
 // PICTURE EFFECTS ON THE GRAPHICS CARD.
 //
 // The CPU effects (core/cue_effects.hpp) stay the reference and the fallback:
@@ -38,6 +39,9 @@ bool gpuEffectsSupportStack(const std::vector<deckboy::effects::CueEffect>& stac
 GpuEffects* createGpuEffects(SDL_Renderer* renderer);
 void destroyGpuEffects(GpuEffects* g);
 std::string gpuEffectsBackend(const GpuEffects* g);
+// Opt-in DECKBOY_GPU_TIMING=1 diagnostic, true D3D11 GPU pass spans only.
+// Empty by default, explicit partial/unsupported/unavailable coverage.
+std::string gpuEffectsPassTimingStatus(const GpuEffects* g);
 
 // Runs `stack` over an RGBA picture (w x h) for `slot` (one per playlist) and
 // returns a texture holding the result, owned by `g` and valid until the next
@@ -113,6 +117,8 @@ std::vector<LiveUpscaleReport> liveUpscaleProbeEveryAdapter(const std::string& o
 // needs the outgoing picture's pixels). Waits for the GPU; once per cue change.
 bool readGpuEffectsResult(GpuEffects* g, int slot, std::vector<std::uint8_t>& rgba, int& w, int& h);
 void releaseGpuEffectsSlot(GpuEffects* g, int slot);
+// Simultaneous injective remap: negative destinations retire; unlisted slots stay.
+bool remapGpuEffectsSlots(GpuEffects* g, const std::map<int, int>& slots);
 // Everything `from` holds (its buffers, Melt's kept picture, its last result)
 // moved to `to`, which is released first; `from` is then empty. For a cue
 // that leaves a playlist's slot but keeps playing (the outgoing tail).
@@ -131,12 +137,21 @@ bool readGpuEffectsTexture(GpuEffects* g, SDL_Texture* texture, std::vector<std:
 // the same code its builders run -- and the kernel does the pixels. The CPU
 // builders stay the reference: --gpu-transition-dump against --transition-dump.
 struct TransitionPlan {
-  enum Style : int { None = 0, Portal = 1, Shatter = 2, Clouds = 3, Ghastly = 4 };
+  enum Style : int { None = 0, Portal = 1, Shatter = 2, Clouds = 3, Ghastly = 4, Matte = 5 };
   int style = None;
   int width = 0, height = 0;      // the outgoing picture's size, and the result's
   std::int32_t i[4] = {};
   float f[8] = {};
   std::vector<float> aux;         // read by the kernel as one flat array
+  // Matte uses a sampled texture rather than an auxiliary CPU float table.
+  // i = cutoff, half-feather, phase, flags (invert/layout/builtin).
+  int matteWidth = 0, matteHeight = 0;
+  int matteSourceWidth = 0, matteSourceHeight = 0;
+  // Actual texture-space crop XYWH, output-space destination XYWH,
+  // and inverse rotation cos/sin. The output grid receives each matte
+  // sample independently even when the outgoing picture is scaled.
+  float matteGeometry[10] = {};
+  std::uint32_t matteTick = 0;
 };
 
 // The outgoing picture, width x height, from one of three places. `stamp`
@@ -145,6 +160,10 @@ struct TransitionPlan {
 // transition).
 struct TransitionSource {
   SDL_Texture* texture = nullptr;        // RGBA on this renderer (a kept GPU look)
+  SDL_Texture* matteTexture = nullptr;   // GPU-submitted same-renderer straight RGBA8 field
+  const std::uint8_t* matteRgba = nullptr; // already prepared still; direct upload, never a download
+  std::uint64_t matteStamp = 0;          // immutable still identity
+  std::uint64_t matteGeneration = 0;     // logical TAKE, independent of outgoing frame stamp
   void* decoderTexture2D = nullptr;      // Direct3D 11: the decoder's NV12/P010 array
   int decoderSubresource = 0;
   unsigned colorspace = 0;               // the decoder frame's
@@ -156,6 +175,13 @@ struct TransitionSource {
 // until the next run for the same slot. Null on any failure: the caller then
 // builds it on the CPU.
 SDL_Texture* runGpuTransition(GpuEffects* g, int slot, const TransitionSource& source, const TransitionPlan& plan);
+// Mate preflight and reuse: a bounded outstanding queue must not turn a
+// busy frame into an allocation storm. Call before dispatching its field.
+bool gpuMatteCanSubmit(GpuEffects* g);
+SDL_Texture* lastGpuMatte(GpuEffects* g, int slot, std::uint64_t generation, int w, int h);
+// Matte/field slots never request desk staging. GPU releases are deferred;
+// don't block the render tick waiting for the slot's texture copies.
+void releaseGpuMatteSlot(GpuEffects* g, int slot);
 
 // ---------------------------------------------------------------------------
 // GENERATED SOURCES MADE ON THE CARD. An Illusion is one pass (illusionMain,
@@ -174,6 +200,7 @@ struct SourcePlan {
   int width = 0, height = 0;     // the picture to make
   int srcW = 0, srcH = 0;        // the traced source
   std::uint64_t moment = 0;      // a new number for each moment to trace
+  std::uint64_t opticalGeneration = 0;  // unique TAKE/seek, never reuse an older generation
   bool reset = false;            // the trail starts afresh (a new cue, a scrub)
   // The desk's copy (0: none): the same moment drawn again at this size and
   // read back without waiting -- the desk's preview, scopes and Web Monitor
@@ -198,7 +225,9 @@ struct SourcePlan {
   std::vector<float> isfValues;
   double isfTime = 0.0, isfDelta = 0.0;
   std::int64_t isfFrame = 0;
+  std::uint64_t isfGeneration = 0;
   deckboy::isf::Date isfDate {};  // same date snapshot for every dispatch of this moment
+  std::shared_ptr<const deckboy::isf::SpectrumFrame> isfSpectrum;
   // THE SUTEKH TIME TUNNELLER (kind Sutekh): tab holds the frame's numbers
   // (sutekh::packForCard), srcW x srcH/4 is its internal raster (the buffers
   // are four rasters each), i the stages it runs (i[0]: 1 scan lines, 2 glow,
@@ -227,13 +256,28 @@ struct SourcePlan {
 };
 
 // Whether this device can run a shader (ISF) and, when it cannot, why.
+// Read-only queue counters for the native audioFFT stress diagnostic.
+struct IsfAudioQueueStats { std::size_t pending = 0, peak = 0, retired = 0, cap = 0; };
+IsfAudioQueueStats gpuIsfAudioQueueStats(const GpuEffects* g);
 bool gpuEffectsRunIsf(const GpuEffects* g, std::string* why);
+// A precompiled built-in also has a DXIL payload; check its actual formats
+// without claiming that arbitrary editable ISF files run on D3D12.
+bool gpuEffectsRunPrecompiledShader(const GpuEffects* g, const deckboy::isf::Shader& shader, std::string* why);
 // The reason a shader's own pipeline failed on this device, or empty.
 std::string gpuIsfProblem(const GpuEffects* g, const deckboy::isf::Shader& shader);
 
 // The picture, in a texture owned by `g` and valid until the next run for the
 // same slot. Null on any failure: the caller then draws the CPU picture.
 SDL_Texture* runGpuSource(GpuEffects* g, int slot, const SourcePlan& plan);
+// Back-pressure is nonblocking. Retry an overloaded optical plan when the
+// device has retired a submission, even if the cue is paused at that moment.
+bool gpuOpticalSourceCanRetry(GpuEffects* g, int slot, const SourcePlan& plan);
+struct OpticalGpuStats {
+  bool bounded = false;  // SDL GPU path; D3D11 measurements remain separate
+  std::uint64_t submitted = 0, dropped = 0;
+  unsigned inFlight = 0, peakInFlight = 0;
+};
+OpticalGpuStats gpuOpticalSourceStats(GpuEffects* g);
 // A slot no longer draws a shader source (even if it goes straight to video
 // with no GPU effect). Release its immutable imported image textures.
 void releaseGpuSourceImports(GpuEffects* g, int slot);

@@ -7011,3 +7011,183 @@ NDI could not make the sender	NDI non ha potuto creare il mittente
 NDI ON PROGRAM	NDI IN ONDA
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Un raster virtuale con deflessione orizzontale e verticale indipendenti, torsione, scansione, bagliore e due colori. Imposta la velocità a zero per bloccare il campo.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Linee raster luminose proiettate su un campo di altezze procedurale. Regola profondità, densità di scansione, larghezza linea, movimento e tavolozza.
+SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> o APPLY
+unknown	sconosciuto
+Seed	Seme casuale
+Thickness	Spessore
+Wavelength	Lunghezza d’onda
+Art-Net Pixels	Pixel Art-Net
+Invalid Art-Net pixel mapping	Mappatura pixel Art-Net non valida
+shader: reopen the show after restoring its shader file	shader: riapri lo show dopo aver ripristinato il file dello shader
+motion mosh GPU	mosh di movimento GPU
+GPU required	GPU necessaria
+Blend vector warp from along-motion to perpendicular	Miscela la deformazione vettoriale dalla direzione del movimento fino alla perpendicolare
+Chromatic Slip	Slittamento cromatico
+Confidence Fracture	Frattura di confidenza
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON o OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: atteso ON/OFF oppure una proprietà dell'oscillatore e il suo valore
+FX MOSHLFO: expected a finite number	FX MOSHLFO: atteso un numero finito
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: atteso il numero dell'effetto e STRENGTH o SHAPE
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: solo Flow Mosh ha un operatore di movimento
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP intensità forma (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: atteso un numero di effetto
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: solo Flow Mosh ha un operatore di movimento
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: usa LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	Oscillatore della forma dell'operatore
+Operator strength oscillator	Oscillatore dell'intensità dell'operatore
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	Operatore vettoriale dal vivo facoltativo. Riferimento usa lo shader originale. Frattura usa il residuo come indicatore indiretto; Slittamento varia la direzione dei vettori di ciascun canale. Le schede non supportate mantengono lo shader originale.
+Reference	Riferimento
+Residual sensitivity, not measured optical-flow confidence	Sensibilità al residuo, non confidenza misurata del flusso ottico
+Strength of the optional operator; 0 is the original shader	Intensità dell'operatore facoltativo; 0 mantiene lo shader originale
+operator	operatore
+Operator shape	Forma dell'operatore
+Operator strength	Intensità dell'operatore
+Separates colour channels across motion.	Separa i canali di colore trasversalmente al movimento.
+Darkens the retained image over time.	Scurisce nel tempo l’immagine trattenuta.
+Suppresses low-luminance areas.	Sopprime le aree a bassa luminanza.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	Prisma spettrale — due anelli stereo di fosforo con un discreto reticolo di calibrazione. Ascolta l’ingresso attivo di Deckboy, altrimenti la scaletta in riproduzione con il focus.
+record audio pipe connection failed	Connessione della pipe audio di registrazione non riuscita
+record audio pipe connection timed out	Tempo di connessione della pipe audio di registrazione scaduto
+record audio pipe startup backlog exceeded	Coda di avvio della pipe audio di registrazione oltre il limite
+LUMINANCE MATTE	MASCHERA DI LUMINANZA
+Luminance matte	Maschera di luminanza
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <file locale>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	Mostra prima i pixel chiari
+Softness in normalized luminance, 0 is hard	Morbidezza in luminanza normalizzata; 0 dà un bordo netto
+Stretch, fit with transparent-black bars, or fill with a centred crop	Stira, adatta con bande nere trasparenti o riempi con un ritaglio centrato
+cue paste: matte asset unavailable in this show	incolla cue: risorsa della maschera non disponibile in questo show
+matte asset budget exceeded	limite delle risorse della maschera superato
+matte asset memory budget exceeded	limite di memoria delle risorse della maschera superato
+matte feather: 0..0.5	sfumatura maschera: 0..0.5
+matte file path cannot be resolved	impossibile risolvere il percorso del file della maschera
+matte invert: ON or OFF	inverti maschera: ON o OFF
+matte layout: FIT, FILL or STRETCH	layout maschera: FIT, FILL o STRETCH
+matte: select an incoming cue first	maschera: seleziona prima il cue in entrata
+select an incoming cue first	seleziona prima il cue in entrata
+unknown MATTE command	comando MATTE sconosciuto
+The Shifting Realms	I Regni Mutevoli
+private preview	anteprima privata
+isolated projection preview (F9 closes)	anteprima di proiezione isolata (F9 chiude)
+Separate preview unavailable	Anteprima separata non disponibile
+Move the game projection window onto a separate display before fullscreen.	Sposta la finestra di proiezione del gioco su un altro schermo prima di passare a schermo intero.
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	CALIBRAZIONE: trascina 4 angoli | F2 identità | C esci | F5 salva stanza
+Invalid / folded corner pin rejected	Punto d’angolo non valido o ripiegato rifiutato
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	MAPPA: clic sinistro poligono / Enter blocca / trascina vertice col destro / Backspace rimuovi
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	SFIDA DEI SEGNALI: conquista 3 segnali per primo / A,D,W e frecce / croce direzionale o stick + South del controller
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab mappa | C calibra | F9 uscita | F10 schermo intero | P pausa | R ripristina
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 layout predefinito | Esc annulla bozza | ostacoli convessi: max 12 punti
+Invalid geometry or room file action rejected.	Geometria o azione sul file della stanza non valida rifiutata.
+Room saved / loaded	Stanza salvata / caricata
+F5 save room | F6 reload room	F5 salva stanza | F6 ricarica stanza
+Use --room FILE.pixroom to enable explicit map saving.	Usa --room FILE.pixroom per abilitare il salvataggio esplicito della mappa.
+DRAW - R RESET	PAREGGIO - R RIPRISTINA
+TEAL WINS - R RESET	VINCE IL VERDE PETROLIO - R RIPRISTINA
+AMBER WINS - R RESET	VINCE L’AMBRA - R RIPRISTINA
+Close every Deckboy instance (including legacy/default builds), then run:	Chiudi tutte le istanze di Deckboy (incluse quelle precedenti e predefinite), quindi avvia:
+Test only:	Solo per test:
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	Pixellandia non può avviarsi mentre Deckboy detiene la sessione, o il blocco della sessione non è disponibile
+Invalid room file; no state changed.	File della stanza non valido; stato invariato.
+Unable to load interface language	Impossibile caricare la lingua dell’interfaccia
+Unable to load interface font	Impossibile caricare il carattere dell’interfaccia
+Unable to initialize Pixellandia	Impossibile inizializzare Pixellandia
+Invalid command line.	Riga di comando non valida.
+cannot locate per-user LocalAppData	impossibile individuare LocalAppData dell’utente
+session gate already owned	blocco della sessione già acquisito
+cannot open session gate	impossibile aprire il blocco della sessione
+session gate is not a plain file	il blocco della sessione non è un file ordinario
+session gate lock refused	blocco della sessione rifiutato
+session gate not a regular file owned by this user	il blocco della sessione non è un file regolare di proprietà di questo utente
+load image or shader	carica immagine o shader
+change matte file	cambia file maschera
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	Seleziona un PNG/JPEG o shader ISF locale; la maschera viene preparata prima di TAKE
+animated built-in	animazione integrata
+Use the built-in animated luminance field	Usa il campo di luminanza animato integrato
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	Cue {1}: la maschera di luminanza richiede l’uscita GPU dal vivo; il rendering offline non è supportato
+Not yet: {1}	Non ancora: {1}
+render: {1}	rendering: {1}
+matte: {1}	maschera: {1}
+bundle: {1}	pacchetto: {1}
+asset belongs to another project or has a stale URI binding	la risorsa appartiene a un altro progetto o ha un’associazione URI obsoleta
+asset changed while reading	la risorsa è cambiata durante la lettura
+asset could not be read	impossibile leggere la risorsa
+asset destination collision	conflitto di destinazione della risorsa
+asset folder unavailable	cartella delle risorse non disponibile
+asset is not a regular file	la risorsa non è un file regolare
+asset path cannot be made absolute	impossibile rendere assoluto il percorso della risorsa
+bundle asset stage already used	la fase di preparazione delle risorse del pacchetto è già stata utilizzata
+bundle destination folder is unavailable	cartella di destinazione del pacchetto non disponibile
+bundle destination has too many sibling entries	la destinazione del pacchetto contiene troppe voci allo stesso livello
+bundle destination is the live show	la destinazione del pacchetto è lo show in diretta
+cannot inspect bundle destination folder	impossibile esaminare la cartella di destinazione del pacchetto
+cannot read staged shader	impossibile leggere lo shader preparato
+could not create asset folder	impossibile creare la cartella delle risorse
+could not create staged asset	impossibile creare la risorsa preparata
+could not reserve asset group	impossibile riservare il gruppo di risorse
+could not reserve bundle asset directory	impossibile riservare la cartella delle risorse del pacchetto
+could not stage shader/matte bundle assets	impossibile preparare le risorse shader/maschera del pacchetto
+live matte asset budget exceeded (including undo and held TAKEs)	limite delle risorse delle maschere in diretta superato (inclusa la cronologia degli annullamenti e TAKE trattenuti)
+matte asset count budget exceeded	limite del numero di risorse maschera superato
+matte file could not be prepared	impossibile preparare il file maschera
+matte file is missing	file maschera mancante
+matte filename is not portable	il nome del file maschera non è portabile
+matte is not prepared for this source; reload before bundling	la maschera non è preparata per questa sorgente; ricaricala prima di creare il pacchetto
+matte must be PNG/JPEG or an ISF shader	la maschera deve essere PNG/JPEG o uno shader ISF
+matte path cannot be resolved	impossibile risolvere il percorso della maschera
+matte shader cannot use audioFFT yet	lo shader della maschera non può ancora usare audioFFT
+matte shader exceeds 32 MiB asset budget	lo shader della maschera supera il limite di risorse di 32 MiB
+no unused bundle asset directory	nessuna cartella delle risorse del pacchetto libera
+prepared matte differs from disk; reload before bundling	la maschera preparata differisce da quella su disco; ricaricala prima di creare il pacchetto
+shader bundle decoded asset budget exceeded	limite delle risorse decodificate del pacchetto shader superato
+shader or matte asset path cannot be resolved	impossibile risolvere il percorso della risorsa shader o maschera
+shader unavailable	shader non disponibile
+shader/matte bundle asset count budget exceeded	limite del numero di risorse del pacchetto shader/maschere superato
+shader/matte bundle byte budget exceeded or file unreadable	limite in byte del pacchetto shader/maschere superato o file illeggibile
+staged asset URI is not portable	l’URI della risorsa preparata non è portabile
+staged asset failed destination binding	associazione alla destinazione della risorsa preparata non riuscita
+staged asset write failed	scrittura della risorsa preparata non riuscita
+staged shader changed while reading	lo shader preparato è cambiato durante la lettura
+staged shader could not compile	impossibile compilare lo shader preparato
+staged shader imports changed	le importazioni dello shader preparato sono cambiate
+staged shader source exceeds limit	il codice sorgente dello shader preparato supera il limite
+staged shader/import manifest differs	il manifesto dello shader preparato o delle sue importazioni è diverso
+cannot read shader	Impossibile leggere lo shader
+cannot resolve project folder	Impossibile risolvere la cartella del progetto
+cannot resolve project-relative shader	Impossibile risolvere lo shader relativo al progetto
+cannot resolve shader folder	Impossibile risolvere la cartella dello shader
+case-insensitive asset destination collision: {1}	Conflitto di destinazione della risorsa senza distinzione tra maiuscole e minuscole: {1}
+could not inspect shader assets	Impossibile ispezionare le risorse dello shader
+cue has no shader path	Il cue non ha un percorso shader
+imported image collides with shader filename	L’immagine importata è in conflitto con il nome del file dello shader
+imported image escapes shader folder: {1}	L’immagine importata è fuori dalla cartella dello shader: {1}
+imported image path is not portable: {1}	Il percorso dell’immagine importata non è portabile: {1}
+invalid project-relative shader path	Percorso shader relativo al progetto non valido
+project shader is missing or outside project folder	Lo shader del progetto manca o è fuori dalla cartella del progetto
+project shader's asset folder is outside project folder	La cartella delle risorse dello shader del progetto è fuori dalla cartella del progetto
+project-relative shader must be resolved by opening its show	Lo shader relativo al progetto va risolto aprendo il suo show
+shader changed while reading	Lo shader è cambiato durante la lettura
+shader filename is not portable	Il nome del file dello shader non è portabile
+shader is not a regular file	Lo shader non è un file regolare
+shader is unreadable or exceeds the source limit	Lo shader è illeggibile o supera il limite del codice sorgente
+shader: {1}	Errore dello shader: {1}
+this shader cannot run: {1}	Impossibile eseguire questo shader: {1}
+Broad patterns at 0, fine and closely spaced at 100	Motivi ampi a 0, fini e ravvicinati a 100
+Change the initial shape and phase of the field	Cambia la forma iniziale e la fase del campo
+Collapse/expand the optical laboratory's controls	Comprimi/espandi i controlli del laboratorio di ottica
+Colour of the monochromatic light; violet to red	Colore della luce monocromatica; dal violetto al rosso
+FIELD	CAMPO
+Film thickness changes its interference colours	Lo spessore del film cambia i suoi colori d'interferenza
+Optical path difference changes the polarizer colours	La differenza di cammino ottico cambia i colori di polarizzazione
+Overall light intensity before display encoding	Intensità luminosa complessiva prima della codifica per lo schermo
+Play the repeating motion forwards, backwards or back and forth	Riproduci il movimento ripetitivo in avanti, all'indietro o avanti e indietro
+Polarizer	Polarizzatore
+Rotate the direction of the interference fringes	Ruota la direzione delle frange d'interferenza
+Seconds for one full cycle of motion	Secondi per un ciclo completo di movimento
+Thin film	Film sottile
+Thin-film colours, two-beam fringes or polarizer colour patterns	Colori dei film sottili, frange di due fasci o motivi cromatici di polarizzazione
+Turn the analyser relative to the first polarizer	Ruota l'analizzatore rispetto al primo polarizzatore
+Two beams	Due fasci
+Raster	Risoluzione di rendering
+raster	risoluzione di rendering
+Detail raster	Risoluzione secondo il dettaglio
+Native raster	Risoluzione nativa
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	La risoluzione secondo il dettaglio segue l'impostazione Dettaglio; la risoluzione nativa mantiene la precedente griglia di rendering della GPU

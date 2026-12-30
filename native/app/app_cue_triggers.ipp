@@ -690,7 +690,7 @@
   }
 
   void handleArtNetEvent(int channel, int value) {
-    if (!project_.dmxArtNetEnabled) {
+    if (!project_.dmxArtNetEnabled || artNetPixels_) {
       return;
     }
     switch (channel) {
