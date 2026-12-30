@@ -4,7 +4,7 @@ on:
   push:
     branches: [claude/installer-pictures]
 permissions:
-  contents: read
+  contents: write   # pictures go to scratch branches; artifacts can't be read from where they are looked at
 concurrency:
   group: installer-pictures
   cancel-in-progress: true
@@ -34,9 +34,13 @@ jobs:
           python shots\win_uninst.py out\before-uninstall light "$env:LOCALAPPDATA\Programs\Deckboy\unins000.exe"
           python shots\win_shots.py $s out\before-dark dark /CURRENTUSER
           Get-Process Deckboy -ErrorAction SilentlyContinue | Stop-Process -Force
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: win, path: out }
+      - if: always()
+        shell: bash
+        run: |
+          set -e; [ -d out ] || exit 0
+          mkdir ../o && cp -r out/* ../o/ && cd ../o && git init -q -b x && git add -A
+          git -c user.name=pictures -c user.email=noreply@anthropic.com commit -qm "Installer pictures"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" "HEAD:refs/heads/claude/installer-pictures-win"
   mac:
     strategy:
       fail-fast: false
@@ -51,6 +55,10 @@ jobs:
         run: |
           gh release download v0.99.437 --repo $GITHUB_REPOSITORY --pattern "*-macos-arm64.dmg" --dir old
           bash shots/mac_shot.sh old/*.dmg out/before
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: "mac-${{ matrix.os }}", path: out }
+      - if: always()
+        shell: bash
+        run: |
+          set -e; [ -d out ] || exit 0
+          mkdir ../o && cp -r out/* ../o/ && cd ../o && git init -q -b x && git add -A
+          git -c user.name=pictures -c user.email=noreply@anthropic.com commit -qm "Installer pictures"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" "HEAD:refs/heads/claude/installer-pictures-${{ matrix.os }}"
