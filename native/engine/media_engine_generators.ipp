@@ -2818,6 +2818,11 @@ bool MediaEngine::awaitNeonDriftAssets(const Cue& cue, int timeoutMs) {
 }
 
 void MediaEngine::buildGpuSourceDeskPicture(DecodedFrame& frame, const Cue& cue, double animTime) {
+#ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
+  if(deckboy::liquid::known(normalizePatternTypeId(cue.path))){
+    buildPatternFrameInto(frame,cue,animTime,frame.width,frame.height);return;
+  }
+#endif
   if (stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) == "tracker") {
     composeTrackerFrame(frame);
     return;
@@ -2861,6 +2866,12 @@ void MediaEngine::buildGpuSourceDeskPicture(DecodedFrame& frame, const Cue& cue,
 
 bool MediaEngine::patternMadeOnGpu(const std::string& patternPath) {
   const std::string base = stripPatternMotionSuffix(normalizePatternTypeId(patternPath));
+#ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
+  if (deckboy::liquid::enabled(base) && base!="filament-trails") return true;
+#ifdef DECKBOY_EXPERIMENTAL_FILAMENT_GPU
+  if (deckboy::liquid::enabled(base) && base=="filament-trails") return true;
+#endif
+#endif
   return base == "lumia" || base == "isf" || base == "illusion" || base == "sutekh" || base == "tracker" ||
          base == "neondrift" || base == "optical-lab";
 }
@@ -3090,8 +3101,41 @@ static bool planSutekhSource(const Cue& cue, double animTime, int width, int hei
 // Its own clocks, per cue: the CPU trace of the same cue (the desk's picture)
 // keeps its own, stepped by the same moments.
 bool MediaEngine::planGpuSource(const Cue& cue, double animTime, int width, int height,
-                                deckboy::gpu::SourcePlan& plan, deckboy::isf::FrameClock* isfClock) {
+                                deckboy::gpu::SourcePlan& plan, deckboy::isf::FrameClock* isfClock, bool liquidIntegratedPhase, const deckboy::liquid::Settings* liveLiquid) {
   if (!cueMadeOnGpu(cue) || width < 2 || height < 2) return false;
+#ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
+  const auto liquidType=stripPatternMotionSuffix(normalizePatternTypeId(cue.path));
+#ifdef DECKBOY_EXPERIMENTAL_FILAMENT_GPU
+  if (deckboy::liquid::enabled(liquidType) && liquidType=="filament-trails") {
+    const double shrink=std::min({1.0,960.0/width,540.0/height});
+    const int fw=std::max(2,int(std::round(width*shrink))),fh=std::max(2,int(std::round(height*shrink)));
+    auto geometry=std::make_shared<deckboy::liquid::gpu::filament::Plan>();
+    const auto settings=deckboy::liquid::forCue(liveLiquid?*liveLiquid:cue.liquid,cue.id);
+    if (!deckboy::liquid::gpu::filament::make(settings,animTime,fw,fh,*geometry,liquidIntegratedPhase))return false;
+    static std::atomic<std::uint64_t> filamentMoments{0};
+    plan=deckboy::gpu::SourcePlan{};
+    plan.kind=deckboy::gpu::SourcePlan::LiquidSources;plan.width=fw;plan.height=fh;plan.srcW=plan.srcH=2;
+    // Disjoint moment range from four-mode plans: same shared lease/pool.
+    plan.moment=0x8000000000000000ull | ++filamentMoments;plan.filament=std::move(geometry);
+    return true;
+  }
+#endif
+  if (deckboy::liquid::enabled(liquidType) && liquidType!="filament-trails") {
+    auto params=std::make_shared<deckboy::liquid::gpu::Params>();
+    const auto settings=deckboy::liquid::forCue(liveLiquid?*liveLiquid:cue.liquid,cue.id);
+    const auto mode=static_cast<deckboy::liquid::Mode>(deckboy::liquid::modeFor(liquidType));
+    if (!deckboy::liquid::gpu::make(mode,settings,animTime,width,height,*params,liquidIntegratedPhase))return false;
+    static std::atomic<std::uint64_t> liquidMoments{0};
+    plan=deckboy::gpu::SourcePlan{};
+    plan.kind=deckboy::gpu::SourcePlan::LiquidSources;
+    plan.width=width;plan.height=height;plan.srcW=plan.srcH=2;
+    plan.moment=++liquidMoments;plan.liquid=std::move(params);
+    // CPU preview is rendered at identical phase; no readback allocations.
+    plan.deskW=plan.deskH=0;return plan.moment!=0;
+  }
+#else
+  (void)liquidIntegratedPhase; (void)liveLiquid;
+#endif
   if (plan.isfSpectrum && stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) != "isf") plan.isfSpectrum.reset();
   if (stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) == "swirl") {
     if (cue.swirl.mode == 1) return planSwirlStrataSource(cue, animTime, width, height, plan);

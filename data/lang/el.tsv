@@ -7230,3 +7230,195 @@ raster	ανάλυση απεικόνισης
 Detail raster	Ανάλυση βάσει λεπτομέρειας
 Native raster	Εγγενής ανάλυση
 Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Η ανάλυση βάσει λεπτομέρειας ακολουθεί τη ρύθμιση «Λεπτομέρεια»· η εγγενής ανάλυση διατηρεί το προηγούμενο πλέγμα απεικόνισης της GPU
+
+# Experimental effects UI: GPU Kuwahara/Droste, Volumetric Fireside, static RAM bake, and visual region tracker.
+kuwahara	Kuwahara
+infinite zoom	άπειρη μεγέθυνση
+copy scale	κλίμακα αντιγράφου
+zoom speed	ταχύτητα μεγέθυνσης
+turn per level	περιστροφή ανά επίπεδο
+delay per level	καθυστέρηση ανά επίπεδο
+Radius of four painterly smoothing quadrants, up to twelve pixels on the experimental GPU.	Ακτίνα των τεσσάρων τεταρτημορίων ζωγραφικής εξομάλυνσης, έως δώδεκα pixel στην πειραματική GPU.
+Size of each nested copy.	Μέγεθος κάθε ένθετου αντιγράφου.
+Signed levels per second; centre holds the zoom.	Επίπεδα ανά δευτερόλεπτο με πρόσημο· στο κέντρο σταματά η μεγέθυνση.
+Horizontal centre of each nested copy.	Οριζόντιο κέντρο κάθε ένθετου αντιγράφου.
+Vertical centre of each nested copy.	Κατακόρυφο κέντρο κάθε ένθετου αντιγράφου.
+Rotation per level; centre is no rotation.	Περιστροφή ανά επίπεδο· στο κέντρο δεν υπάρχει περιστροφή.
+Up to two earlier frames per level, bounded by the device memory budget.	Έως δύο προηγούμενα καρέ ανά επίπεδο, εντός των ορίων μνήμης της συσκευής.
+Volumetric Fireside	Ογκομετρικό τζάκι
+Static bake (RAM)	Προαπόδοση στατικής εικόνας (RAM)
+static image bake requires one image cue	η προαπόδοση στατικής εικόνας απαιτεί ένα cue εικόνας
+static image bake is not supported for this cue	η προαπόδοση στατικής εικόνας δεν υποστηρίζεται για αυτό το cue
+static image bake failed	αποτυχία προαπόδοσης στατικής εικόνας
+tracking mode	λειτουργία παρακολούθησης
+Choose a detector preset; changing it disables tracking until you arm again	Επιλέξτε προρύθμιση ανιχνευτή· η αλλαγή απενεργοποιεί την παρακολούθηση μέχρι να την ενεργοποιήσετε ξανά
+visual tracker (experimental)	οπτική παρακολούθηση (πειραματική)
+disable visual tracking	απενεργοποίηση οπτικής παρακολούθησης
+arm for selected live cue	ενεργοποίηση για το επιλεγμένο ζωντανό cue
+Session only: cut the selected live video on the focused output using detected regions. A new cue or seek requires re-arming	Μόνο για αυτή τη συνεδρία: μάσκα στο επιλεγμένο ζωντανό βίντεο στην ενεργή έξοδο με τις εντοπισμένες περιοχές. Νέο cue ή αλλαγή θέσης απαιτεί επανενεργοποίηση
+launcher configuration	ρυθμίσεις εκκίνησης
+red markers	κόκκινοι δείκτες
+green markers	πράσινοι δείκτες
+blue markers	μπλε δείκτες
+bright regions	φωτεινές περιοχές
+visual tracking armed; waiting for frame	οπτική παρακολούθηση οπλισμένη· αναμονή καρέ
+visual tracking active	οπτική παρακολούθηση ενεργή
+visual tracking: no fresh region; picture unchanged	οπτική παρακολούθηση: καμία πρόσφατη περιοχή· η εικόνα παραμένει ίδια
+visual tracking unsupported here; picture unchanged	οπτική παρακολούθηση δεν υποστηρίζεται εδώ· η εικόνα παραμένει ίδια
+visual tracking source changed; disable and re-arm	άλλαξε η πηγή οπτικής παρακολούθησης· απενεργοποιήστε και ενεργοποιήστε ξανά
+visual tracking worker unavailable	διεργασία οπτικής παρακολούθησης μη διαθέσιμη
+visual tracking off	οπτική παρακολούθηση ανενεργή
+visual tracking armed on another deck or output	οπτική παρακολούθηση ενεργοποιημένη σε άλλο deck ή έξοδο
+
+# Experimental analog pickup tube and physical tape controls.
+pickup tube	λυχνία λήψης εικόνας
+tube lag	υστέρηση λυχνίας
+tube exposure	έκθεση λυχνίας
+beam bloom	άλως δέσμης
+tube temperature	θερμοκρασία λυχνίας
+How long bright charge remains after the scene moves.	Πόσο διατηρείται το φορτίο των φωτεινών περιοχών μετά την κίνηση της σκηνής.
+How easily light saturates the pickup tube's charge well.	Πόσο εύκολα το φως κορένει το φρέαρ φορτίου της λυχνίας λήψης.
+Soft beam spill from overexposed parts of the picture.	Ομαλή διάχυση της δέσμης από τα υπερεκτεθειμένα τμήματα της εικόνας.
+Shifts the relative decay time of the red and blue tubes.	Μετατοπίζει τους σχετικούς χρόνους εξασθένησης της κόκκινης και της μπλε λυχνίας.
+tape physical	φυσικό μοντέλο μαγνητικής ταινίας
+oxide loss	απώλεια οξειδίου
+head spacing	απόσταση ταινίας-κεφαλής
+timebase error	σφάλμα βάσης χρόνου
+chroma drift	ολίσθηση χρωματικότητας
+tracking error	σφάλμα παρακολούθησης ίχνους
+copy generations	γενιές αντιγραφής
+Missing magnetic material causes clustered horizontal dropouts and previous-line concealment.	Η απουσία μαγνητικού υλικού προκαλεί συσσωρευμένες οριζόντιες απώλειες σήματος και κάλυψη με την προηγούμενη γραμμή.
+A gap between the tape and head reduces short-wavelength detail and adds playback noise.	Ένα διάκενο μεταξύ ταινίας και κεφαλής μειώνει τις λεπτομέρειες μικρού μήκους κύματος και προσθέτει θόρυβο αναπαραγωγής.
+Correlated timing errors bend lines, including the head-switch region near the bottom.	Συσχετισμένα σφάλματα χρονισμού καμπυλώνουν τις γραμμές, συμπεριλαμβανομένης της περιοχής εναλλαγής κεφαλών χαμηλά.
+Low-bandwidth colour arrives late and its phase drifts independently from brightness.	Το σήμα χρώματος στενού εύρους φτάνει αργά και η φάση του ολισθαίνει ανεξάρτητα από τη φωτεινότητα.
+Misaligned tracks cause a moving noise band and neighbouring-line leakage.	Ασυνευθυγράμμιστα ίχνη προκαλούν κινούμενη ζώνη θορύβου και διαρροή γειτονικών γραμμών.
+Additional analogue generations reduce detail and colour fidelity.	Επιπλέον αναλογικές γενιές αντιγραφής μειώνουν τη λεπτομέρεια και την πιστότητα χρώματος.
+
+# Experimental session-only musical modulation.
+Musical modulation	Μουσική διαμόρφωση
+Chladni (bass glow)	Chladni (λάμψη μπάσων)
+Waiting for audio	Αναμονή ήχου
+Experimental: uses the selected live input or focused playlist. Original Chladni only; manual oscillators take priority.	Πειραματικό: χρησιμοποιεί την επιλεγμένη ζωντανή είσοδο ή την ενεργή λίστα αναπαραγωγής. Μόνο το αρχικό Chladni· οι χειροκίνητοι ταλαντωτές έχουν προτεραιότητα.
+
+# Experimental musical routes and visual beat morph.
+Modulation target	Στόχος διαμόρφωσης
+Modulation source	Πηγή διαμόρφωσης
+Modulation depth	Βάθος διαμόρφωσης
+Modulation attack	Άνοδος διαμόρφωσης
+Modulation release	Αποδέσμευση διαμόρφωσης
+Musical signal	Μουσικό σήμα
+Focused effect value	Τιμή ενεργού εφέ
+Chladni line glow	Λάμψη γραμμών Chladni
+Vignette amount	Ένταση βινιέτας
+Ripple amount	Ένταση κυματισμού
+Solarise amount	Ένταση ηλιασμού
+Kick (low onset)	Μπότα (χαμηλή έναρξη)
+Mids	Μεσαία
+Highs	Πρίμα
+No matching effect	Κανένα αντίστοιχο εφέ
+Base {1}% / live {2}%	Βάση {1}% / ζωντανά {2}%
+Experimental: applies one selected route to matching active effects. Uses live input or focused playlist; manual oscillators take priority.	Πειραματικό: εφαρμόζει μία επιλεγμένη δρομολόγηση στα αντίστοιχα ενεργά εφέ. Χρησιμοποιεί ζωντανή είσοδο ή ενεργή λίστα αναπαραγωγής· οι χειροκίνητοι ταλαντωτές έχουν προτεραιότητα.
+Click to cycle. Session only.	Κάντε κλικ για εναλλαγή. Μόνο αυτή η συνεδρία.
+morph visual look - 4 beats	ομαλή οπτική μετάβαση - 4 χτύποι
+morph visual look - 8 beats	ομαλή οπτική μετάβαση - 8 χτύποι
+morph visual look - 16 beats	ομαλή οπτική μετάβαση - 16 χτύποι
+cancel look morph	ακύρωση οπτικής μετάβασης
+look morph cancelled	οπτική μετάβαση ακυρώθηκε
+look morph unavailable	οπτική μετάβαση μη διαθέσιμη
+look morph changes render path	η οπτική μετάβαση αλλάζει τη διαδρομή απόδοσης
+look morph armed	οπτική μετάβαση έτοιμη
+look morph complete	οπτική μετάβαση ολοκληρώθηκε
+
+# Experimental MCP look lab, projection simulator and five visual generators.
+MCP look read access	Πρόσβαση ανάγνωσης εμφάνισης MCP
+MCP draft edits	Επεξεργασία πρόχειρου MCP
+MCP synthetic preview	Συνθετική προεπισκόπηση MCP
+MCP save proposals	Προτάσεις αποθήκευσης MCP
+MCP pending look	Εκκρεμής εμφάνιση MCP
+Approve proposed look	Έγκριση προτεινόμενης εμφάνισης
+Cancel proposed look	Ακύρωση προτεινόμενης εμφάνισης
+Undo MCP preset	Αναίρεση προρύθμισης MCP
+MCP look requires an offline desk	Η εμφάνιση MCP απαιτεί κονσόλα εκτός αέρα
+No MCP preset to undo	Καμία προρύθμιση MCP για αναίρεση
+MCP undo refused: preset changed	Αναίρεση MCP απορρίφθηκε: η προρύθμιση άλλαξε
+MCP preset reverted	Προρύθμιση MCP αναιρέθηκε
+MCP client disconnected	Πελάτης MCP αποσυνδέθηκε
+MCP proposal cancelled	Πρόταση MCP ακυρώθηκε
+No MCP save proposal	Καμία πρόταση αποθήκευσης MCP
+MCP preset saved	Προρύθμιση MCP αποθηκεύτηκε
+MCP save refused: name or show changed	Αποθήκευση MCP απορρίφθηκε: όνομα ή σόου άλλαξε
+Enable MCP look read access first	Ενεργοποιήστε πρώτα την ανάγνωση εμφάνισης MCP
+Enable MCP draft edits first	Ενεργοποιήστε πρώτα την επεξεργασία πρόχειρου MCP
+Projection calibration (simulator)	Βαθμονόμηση προβολής (προσομοιωτής)
+Arm offline simulation	Ενεργοποίηση προσομοίωσης εκτός αέρα
+Preview next stripe	Προεπισκόπηση επόμενης λωρίδας
+Capture simulated scan	Λήψη προσομοιωμένης σάρωσης
+Apply to inactive output	Εφαρμογή σε ανενεργή έξοδο
+Cancel calibration	Ακύρωση βαθμονόμησης
+Calibration not armed	Βαθμονόμηση όχι οπλισμένη
+Simulation ready	Προσομοίωση έτοιμη
+Capturing simulated scan	Λήψη προσομοιωμένης σάρωσης σε εξέλιξη
+Scan complete: review proposal	Σάρωση ολοκληρώθηκε: ελέγξτε την πρόταση
+Calibration applied to inactive output	Βαθμονόμηση εφαρμόστηκε σε ανενεργή έξοδο
+Calibration cancelled	Βαθμονόμηση ακυρώθηκε
+Calibration rejected: output or show changed	Βαθμονόμηση απορρίφθηκε: άλλαξε η έξοδος ή το σόου
+Calibration requires an inactive fixed-raster window output	Η βαθμονόμηση απαιτεί ανενεργή έξοδο παραθύρου σταθερού ράστερ
+Calibration scan failed	Αποτυχία σάρωσης βαθμονόμησης
+Simulated pattern only	Μόνο προσομοιωμένο μοτίβο
+Undo calibration	Αναίρεση βαθμονόμησης
+Ink Flow	Ροή μελανιού
+Liquid Light	Υγρό φως
+Filament Trails	Ίχνη νημάτων
+Endless Gates	Ατελείωτες πύλες
+Turbulence	Τύρβη
+Intensity	Ένταση
+0-100%	0-100%
+0 = automatic, 1-4294967295	0 = αυτόματο, 1-4294967295
+How quickly the shapes move; 0 holds	Ταχύτητα κίνησης των σχημάτων· το 0 τα σταματά
+Overall extent of the shapes	Συνολική έκταση των σχημάτων
+Number or spacing of visible forms	Αριθμός ή απόσταση ορατών σχημάτων
+How strongly the field bends and deforms	Πόσο δυνατά κάμπτεται και παραμορφώνεται το πεδίο
+Phase of the colours	Φάση των χρωμάτων
+Brightness of the generated light	Φωτεινότητα του παραγόμενου φωτός
+0 uses the cue identity; other numbers repeat the same layout	Το 0 χρησιμοποιεί την ταυτότητα του cue· άλλοι αριθμοί επαναλαμβάνουν την ίδια διάταξη
+Collapse/expand the generator controls	Σύμπτυξη/ανάπτυξη χειριστηρίων γεννήτριας
+
+# Experimental per-cue routes, projection scene simulator, source-look presets and tracker toast.
+Modulation scope	Εμβέλεια διαμόρφωσης
+Global pilot	Γενικός πιλότος
+Per-cue routes	Δρομολογήσεις ανά cue
+Bind route	Σύνδεση δρομολόγησης
+Choose parameter...	Επιλογή παραμέτρου...
+Remove route	Αφαίρεση δρομολόγησης
+Choose route...	Επιλογή δρομολόγησης...
+Live route	Ζωντανή δρομολόγηση
+No routed effect	Κανένα δρομολογημένο εφέ
+No eligible parameter	Καμία κατάλληλη παράμετρος
+No routes on selected cue	Καμία δρομολόγηση στο επιλεγμένο cue
+Musical route set	Μουσική δρομολόγηση ορίστηκε
+Musical route removed	Μουσική δρομολόγηση αφαιρέθηκε
+Musical route unavailable	Μουσική δρομολόγηση μη διαθέσιμη
+Configure source, depth, attack and release, then bind a parameter on the selected cue. Rebind to update.	Ρυθμίστε πηγή, βάθος, άνοδο και αποδέσμευση και συνδέστε μια παράμετρο στο επιλεγμένο cue. Συνδέστε ξανά για ενημέρωση.
+Inspect next live route.	Εξετάστε την επόμενη ζωντανή δρομολόγηση.
+Preview warp grid	Προεπισκόπηση πλέγματος παραμόρφωσης
+Apply simulated warp and mask	Εφαρμογή προσομοιωμένης παραμόρφωσης και μάσκας
+Preview next simulated object	Προεπισκόπηση επόμενου προσομοιωμένου αντικειμένου
+Exclude simulated mask	Εξαίρεση προσομοιωμένης μάσκας
+Include simulated mask	Συμπερίληψη προσομοιωμένης μάσκας
+Preview relative depth sweep	Προεπισκόπηση σάρωσης σχετικού βάθους
+Relative disparity: {1} projector pixels	Σχετική ανισότητα: {1} pixel προβολέα
+Simulated object A	Προσομοιωμένο αντικείμενο A
+Simulated object B	Προσομοιωμένο αντικείμενο B
+Simulator only: not metric depth	Μόνο προσομοιωτής: όχι μετρικό βάθος
+Simulated mask unavailable	Προσομοιωμένη μάσκα μη διαθέσιμη
+Existing output mask preserved	Η υπάρχουσα μάσκα εξόδου διατηρήθηκε
+Simulated projection mask	Προσομοιωμένη μάσκα προβολής
+look - grade, key, source controls	εμφάνιση - διόρθωση χρώματος, κλειδί, χειριστήρια πηγής
+look morph source identity or topology differs	διαφέρει η ταυτότητα ή τοπολογία πηγής κατά την οπτική μετάβαση
+look morph source oscillator active	ενεργός ταλαντωτής πηγής κατά την οπτική μετάβαση
+source look unchanged - incompatible layout or oscillator	εμφάνιση πηγής αμετάβλητη - ασύμβατη διάταξη ή ταλαντωτής
+QUICK: visual tracker requires local inspector control	QUICK: η οπτική παρακολούθηση απαιτεί τοπικό χειρισμό από τον επιθεωρητή
+
+# Experimental source parameter modulation.
+Focused parameter value	Τιμή εστιασμένης παραμέτρου
+No routed parameter	Καμία δρομολογημένη παράμετρος

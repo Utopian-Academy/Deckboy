@@ -7227,3 +7227,195 @@ raster	irasta
 Detail raster	Irasta yemininingwane
 Native raster	Irasta yangempela
 Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Irasta yemininingwane ilandela isilungiselelo semininingwane; irasta yangempela igcina irasta ye-GPU yakudala
+
+# Experimental effects UI: GPU Kuwahara/Droste, Volumetric Fireside, static RAM bake, and visual region tracker.
+kuwahara	Kuwahara
+infinite zoom	ukusondeza okungapheli
+copy scale	isikali sekhophi
+zoom speed	isivinini sokusondeza
+turn per level	ukuzungeza ezingeni ngalinye
+delay per level	ukubambezeleka ezingeni ngalinye
+Radius of four painterly smoothing quadrants, up to twelve pixels on the experimental GPU.	Irediyasi yezigaba ezine zokushelela njengomdwebo, amaphikseli afika kwayishumi nambili ku-GPU yokuhlola.
+Size of each nested copy.	Ubukhulu bekhophi ngayinye efakwe phakathi kwenye.
+Signed levels per second; centre holds the zoom.	Amazinga anophawu ngomzuzwana; indawo emaphakathi imisa ukusondeza.
+Horizontal centre of each nested copy.	Isikhungo esivundlile sekhophi ngayinye efakwe phakathi kwenye.
+Vertical centre of each nested copy.	Isikhungo esime mpo sekhophi ngayinye efakwe phakathi kwenye.
+Rotation per level; centre is no rotation.	Ukuzungeza ezingeni ngalinye; akukho ukuzungeza phakathi.
+Up to two earlier frames per level, bounded by the device memory budget.	Kufika kuzinhlaka ezimbili zangaphambilini ezingeni ngalinye, ngaphakathi komkhawulo wememori yedivayisi.
+Volumetric Fireside	Umlilo weziko onevolumu
+Static bake (RAM)	Ukulungisa isithombe esimile kusengaphambili (RAM)
+static image bake requires one image cue	ukulungisa isithombe esimile kusengaphambili kudinga i-cue eyodwa yesithombe
+static image bake is not supported for this cue	le cue ayikusekeli ukulungisa isithombe esimile kusengaphambili
+static image bake failed	ukulungisa isithombe esimile kusengaphambili kwehlulekile
+tracking mode	indlela yokulandela ngomfanekiso
+Choose a detector preset; changing it disables tracking until you arm again	Khetha isilungiselelo somtshina; ukusishintsha kuvala ukulandela kuze kuvulwe futhi
+visual tracker (experimental)	ukulandela ngomfanekiso (kokuhlola)
+disable visual tracking	vala ukulandela ngomfanekiso
+arm for selected live cue	vula ku-cue ebukhoma ekhethiwe
+Session only: cut the selected live video on the focused output using detected regions. A new cue or seek requires re-arming	Kule seshini kuphela: faka imaski kuvidiyo ebukhoma ekhethiwe kokuphumayo okugxilwe kukho usebenzisa izindawo ezitholakele. I-cue entsha noma ukweqa indawo kudinga ukuvula futhi
+launcher configuration	ukulungiselelwa kwesiqalisi
+red markers	izimpawu ezibomvu
+green markers	izimpawu eziluhlaza
+blue markers	izimpawu eziluhlaza okwesibhakabhaka
+bright regions	izindawo ezikhanyayo
+visual tracking armed; waiting for frame	ukulandela ngomfanekiso sekulungile; kulindwe uhlaka
+visual tracking active	ukulandela ngomfanekiso kuyasebenza
+visual tracking: no fresh region; picture unchanged	ukulandela ngomfanekiso: akukho ndawo entsha; isithombe asishintshile
+visual tracking unsupported here; picture unchanged	ukulandela ngomfanekiso akusekelwe lapha; isithombe asishintshile
+visual tracking source changed; disable and re-arm	umthombo wokulandela ngomfanekiso ushintshile; vala uphinde uvule
+visual tracking worker unavailable	inqubo yokulandela ngomfanekiso ayitholakali
+visual tracking off	ukulandela ngomfanekiso kuvaliwe
+visual tracking armed on another deck or output	ukulandela ngomfanekiso kuvulwe kwenye idekhi noma kokunye okukhiphayo
+
+# Experimental analog pickup tube and physical tape controls.
+pickup tube	ithubhu yokuthwebula yesikhamera
+tube lag	ukusalela kwesithombe sethubhu
+tube exposure	ukuvezwa kwethubhu ekukhanyeni
+beam bloom	ukukhanya okusabalala komsebe
+tube temperature	izinga lokushisa kwethubhu
+How long bright charge remains after the scene moves.	Ukuthi ishaji yezindawo ezikhanyayo ihlala isikhathi esingakanani ngemva kokunyakaza kwesigcawu.
+How easily light saturates the pickup tube's charge well.	Ukuthi ukukhanya kugcwalisa kalula kangakanani umgodi weshaji wethubhu yokuthwebula.
+Soft beam spill from overexposed parts of the picture.	Ukusabalala okuthambile komsebe kusuka ezindaweni zesithombe ezivezwe kakhulu ekukhanyeni.
+Shifts the relative decay time of the red and blue tubes.	Kushintsha isikhathi sokuphela kweshaji okuqhathanisayo samathubhu abomvu naluhlaza okwesibhakabhaka.
+tape physical	imodeli ebonakalayo yetheyiphu kazibuthe
+oxide loss	ukulahleka kwe-oxide
+head spacing	igebe letheyiphu nekhanda
+timebase error	iphutha lesisekelo sesikhathi
+chroma drift	ukushelela kwesiginali sombala
+tracking error	iphutha lokulandela umkhondo wetheyiphu
+copy generations	izizukulwane zokukopisha
+Missing magnetic material causes clustered horizontal dropouts and previous-line concealment.	Ukushoda kwezinto zikazibuthe kubangela amaqoqo okulahleka kwesiginali emigqeni evundlile, kufihlwe ngomugqa wangaphambilini.
+A gap between the tape and head reduces short-wavelength detail and adds playback noise.	Igebe phakathi kwetheyiphu nekhanda linciphisa imininingwane yamagagasi amafushane futhi lengeza umsindo wokudlala.
+Correlated timing errors bend lines, including the head-switch region near the bottom.	Amaphutha esikhathi ahlobene agoba imigqa, kuhlanganise nendawo yokushintsha amakhanda eduze kwaphansi.
+Low-bandwidth colour arrives late and its phase drifts independently from brightness.	Isiginali sombala esinomkhawulokudlulisa omncane sifika sekwephuzile futhi isigaba saso siyashelela ngokuzimela ekukhanyeni.
+Misaligned tracks cause a moving noise band and neighbouring-line leakage.	Imikhondo engaqondani ibangela ibhande lomsindo elinyakazayo nokuvuza kwemigqa engomakhelwane.
+Additional analogue generations reduce detail and colour fidelity.	Izizukulwane ezengeziwe zamakhophi e-analogue zinciphisa imininingwane nokunemba kombala.
+
+# Experimental session-only musical modulation.
+Musical modulation	Ukushintsha ngomculo
+Chladni (bass glow)	Chladni (ukukhanya kwe-bass)
+Waiting for audio	Kulindwe umsindo
+Experimental: uses the selected live input or focused playlist. Original Chladni only; manual oscillators take priority.	Okokuhlola: kusebenzisa okungenayo obukhoma okukhethiwe noma uhlu lokudlala okugxilwe kulo. I-Chladni yokuqala kuphela; ama-oscillator alawulwa ngesandla aza kuqala.
+
+# Experimental musical routes and visual beat morph.
+Modulation target	Inhloso yokushintsha
+Modulation source	Umthombo wokushintsha
+Modulation depth	Ukujula kokushintsha
+Modulation attack	Isikhathi sokukhuphuka kokushintsha
+Modulation release	Isikhathi sokwehla kokushintsha
+Musical signal	Isiginali somculo
+Focused effect value	Inani lomphumela okugxilwe kuwo
+Chladni line glow	Ukukhanya kwemigqa ye-Chladni
+Vignette amount	Ubukhulu be-vignette
+Ripple amount	Ubukhulu bamaza
+Solarise amount	Ubukhulu be-solarise
+Kick (low onset)	I-kick (ukuqala komsindo ophansi)
+Mids	Amafrikhwensi aphakathi
+Highs	Amafrikhwensi aphezulu
+No matching effect	Awukho umphumela ofanayo
+Base {1}% / live {2}%	Isisekelo {1}% / bukhoma {2}%
+Experimental: applies one selected route to matching active effects. Uses live input or focused playlist; manual oscillators take priority.	Okokuhlola: kusebenzisa indlela eyodwa ekhethiwe emiphumeleni esebenzayo efanayo. Kusebenzisa okungenayo obukhoma noma uhlu lokudlala okugxilwe kulo; ama-oscillator alawulwa ngesandla aza kuqala.
+Click to cycle. Session only.	Chofoza ukuze ushintshe. Kule seshini kuphela.
+morph visual look - 4 beats	shintsha ukubukeka komfanekiso - amabhithi angu-4
+morph visual look - 8 beats	shintsha ukubukeka komfanekiso - amabhithi angu-8
+morph visual look - 16 beats	shintsha ukubukeka komfanekiso - amabhithi angu-16
+cancel look morph	khansela ukushintsha ukubukeka
+look morph cancelled	ukushintsha ukubukeka kukhanseliwe
+look morph unavailable	ukushintsha ukubukeka akutholakali
+look morph changes render path	ukushintsha ukubukeka kushintsha indlela yokurenda
+look morph armed	ukushintsha ukubukeka sekulungile
+look morph complete	ukushintsha ukubukeka kuqediwe
+
+# Experimental MCP look lab, projection simulator and five visual generators.
+MCP look read access	Ukufinyelela kokufunda ukubukeka kwe-MCP
+MCP draft edits	Ukuhlela okusalungiswa kwe-MCP
+MCP synthetic preview	Ukubuka kwangaphambili okwenziwe kwe-MCP
+MCP save proposals	Iziphakamiso zokulondoloza ze-MCP
+MCP pending look	Ukubukeka kwe-MCP okulindile
+Approve proposed look	Vumela ukubukeka okuhlongozwayo
+Cancel proposed look	Khansela ukubukeka okuhlongozwayo
+Undo MCP preset	Hlehlisa ukusetha kwe-MCP
+MCP look requires an offline desk	Ukubukeka kwe-MCP kudinga idekhi engekho emoyeni
+No MCP preset to undo	Akukho ukusetha kwe-MCP okungahlehliswa
+MCP undo refused: preset changed	Ukuhlehlisa kwe-MCP kwenqatshiwe: ukusetha kushintshiwe
+MCP preset reverted	Ukusetha kwe-MCP kubuyiselwe emuva
+MCP client disconnected	Iklayenti le-MCP linqamukile
+MCP proposal cancelled	Isiphakamiso se-MCP sikhanseliwe
+No MCP save proposal	Asikho isiphakamiso sokulondoloza se-MCP
+MCP preset saved	Ukusetha kwe-MCP kulondoloziwe
+MCP save refused: name or show changed	Ukulondoloza kwe-MCP kwenqatshiwe: igama noma umbukiso ushintshile
+Enable MCP look read access first	Vula kuqala ukufinyelela kokufunda ukubukeka kwe-MCP
+Enable MCP draft edits first	Vula kuqala ukuhlela okusalungiswa kwe-MCP
+Projection calibration (simulator)	Ukulinganisa iphrojektha (isifanisi)
+Arm offline simulation	Lungiselela ukulingisa okungabukhoma
+Preview next stripe	Buka umugqa olandelayo kuqala
+Capture simulated scan	Thatha ukuskena okulingisiwe
+Apply to inactive output	Sebenzisa kokuphumayo okungasebenzi
+Cancel calibration	Khansela ukulinganisa
+Calibration not armed	Ukulinganisa akukalungeli
+Simulation ready	Ukulingisa kulungile
+Capturing simulated scan	Kuthathwa ukuskena okulingisiwe
+Scan complete: review proposal	Ukuskena kuqedile: buyekeza isiphakamiso
+Calibration applied to inactive output	Ukulinganisa kusetshenziswe kokuphumayo okungasebenzi
+Calibration cancelled	Ukulinganisa kukhanseliwe
+Calibration rejected: output or show changed	Ukulinganisa kwenqatshiwe: okuphumayo noma umbukiso kushintshile
+Calibration requires an inactive fixed-raster window output	Ukulinganisa kudinga ukuphuma kwewindi okungasebenzi okunophahla lwe-raster olungaguquki
+Calibration scan failed	Ukuskena kokulinganisa kwehlulekile
+Simulated pattern only	Iphethini elingisiwe kuphela
+Undo calibration	Hlehlisa ukulinganisa
+Ink Flow	Ukugeleza kukayinki
+Liquid Light	Ukukhanya okuwuketshezi
+Filament Trails	Imikhondo yemicu
+Endless Gates	Amasango angenamkhawulo
+Turbulence	Isiyaluyalu sokugeleza
+Intensity	Amandla
+0-100%	0-100%
+0 = automatic, 1-4294967295	0 = okuzenzakalelayo, 1-4294967295
+How quickly the shapes move; 0 holds	Isivinini sokunyakaza kwezimo; 0 siyazimisa
+Overall extent of the shapes	Ububanzi obuphelele bezimo
+Number or spacing of visible forms	Inani noma isikhala sezimo ezibonakalayo
+How strongly the field bends and deforms	Ukuthi inkambu igoba futhi ishintsha isimo kangakanani
+Phase of the colours	Isigaba semibala
+Brightness of the generated light	Ukukhanya kokukhanya okukhiqiziwe
+0 uses the cue identity; other numbers repeat the same layout	0 isebenzisa ubunikazi be-cue; ezinye izinombolo ziphinda ukuhlelwa okufanayo
+Collapse/expand the generator controls	Goqa/nweba izilawuli zejeneretha
+
+# Experimental per-cue routes, projection scene simulator, source-look presets and tracker toast.
+Modulation scope	Ububanzi bokuguqulwa kwesignali
+Global pilot	Ukuhlola komhlaba wonke
+Per-cue routes	Imizila ye-cue ngayinye
+Bind route	Xhumanisa umzila
+Choose parameter...	Khetha ipharamitha...
+Remove route	Susa umzila
+Choose route...	Khetha umzila...
+Live route	Umzila obukhoma
+No routed effect	Awukho umphumela oxhunyiwe
+No eligible parameter	Ayikho ipharamitha efanelekile
+No routes on selected cue	Ayikho imizila ku-cue ekhethiwe
+Musical route set	Umzila womculo usethiwe
+Musical route removed	Umzila womculo ususiwe
+Musical route unavailable	Umzila womculo awutholakali
+Configure source, depth, attack and release, then bind a parameter on the selected cue. Rebind to update.	Lungisa umthombo, ukujula, ukuhlasela nokukhulula, bese uxhumanisa ipharamitha ku-cue ekhethiwe. Xhumanisa kabusha ukuze ubuyekeze.
+Inspect next live route.	Hlola umzila obukhoma olandelayo.
+Preview warp grid	Buka igridi yokugoba kusengaphambili
+Apply simulated warp and mask	Sebenzisa ukugoba nemaski okulingisiwe
+Preview next simulated object	Buka into elingisiwe elandelayo kusengaphambili
+Exclude simulated mask	Khipha imaski elingisiwe
+Include simulated mask	Faka imaski elingisiwe
+Preview relative depth sweep	Buka ukuskena kokujula okuhlobene kusengaphambili
+Relative disparity: {1} projector pixels	Umehluko ohlobene: {1} amaphikseli ephrojektha
+Simulated object A	Into elingisiwe A
+Simulated object B	Into elingisiwe B
+Simulator only: not metric depth	Isilingisi kuphela: akusikho ukujula okulinganisiwe
+Simulated mask unavailable	Imaski elingisiwe ayitholakali
+Existing output mask preserved	Imaski yokukhipha ekhona igciniwe
+Simulated projection mask	Imaski yokuphrojetha elingisiwe
+look - grade, key, source controls	Ukubukeka - ukulungisa umbala, ikhi, izilawuli zomthombo
+look morph source identity or topology differs	Ubunikazi noma isakhiwo somthombo wokuguqula ukubukeka kuyehluka
+look morph source oscillator active	I-oscillator yomthombo wokuguqula ukubukeka iyasebenza
+source look unchanged - incompatible layout or oscillator	Ukubukeka komthombo akushintshanga - isakhiwo noma i-oscillator ayihambisani
+QUICK: visual tracker requires local inspector control	QUICK: ukulandelela okubukwayo kudinga ukulawula kwendawo kuphaneli yokuhlola
+
+# Experimental source parameter modulation.
+Focused parameter value	Inani lepharamitha egxilile
+No routed parameter	Ayikho ipharamitha exhunyiwe

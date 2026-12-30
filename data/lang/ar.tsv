@@ -7254,3 +7254,195 @@ raster	أبعاد الصورة
 Detail raster	أبعاد حسب التفاصيل
 Native raster	الأبعاد الأصلية
 Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	تتبع الأبعاد حسب التفاصيل إعداد التفاصيل؛ أما الأبعاد الأصلية فتحافظ على أبعاد التصيير السابقة لوحدة معالجة الرسوميات
+
+# Experimental effects UI: GPU Kuwahara/Droste, Volumetric Fireside, static RAM bake, and visual region tracker.
+kuwahara	كواهارا
+infinite zoom	تكبير لانهائي
+copy scale	مقياس النسخة
+zoom speed	سرعة التكبير
+turn per level	دوران لكل مستوى
+delay per level	تأخير لكل مستوى
+Radius of four painterly smoothing quadrants, up to twelve pixels on the experimental GPU.	نصف قطر أرباع التنعيم الأربعة بأسلوب الرسم، حتى اثني عشر بكسل على وحدة GPU التجريبية.
+Size of each nested copy.	حجم كل نسخة متداخلة.
+Signed levels per second; centre holds the zoom.	عدد المستويات في الثانية بإشارة موجبة أو سالبة؛ الموضع الأوسط يوقف التكبير.
+Horizontal centre of each nested copy.	المركز الأفقي لكل نسخة متداخلة.
+Vertical centre of each nested copy.	المركز العمودي لكل نسخة متداخلة.
+Rotation per level; centre is no rotation.	دوران لكل مستوى؛ لا دوران في الموضع الأوسط.
+Up to two earlier frames per level, bounded by the device memory budget.	حتى إطارين سابقين لكل مستوى، ضمن سعة ذاكرة الجهاز.
+Volumetric Fireside	مدفأة حجمية
+Static bake (RAM)	تصيير ثابت مسبق (RAM)
+static image bake requires one image cue	يتطلب تصيير الصورة الثابتة مسبقًا إشارة صورة واحدة
+static image bake is not supported for this cue	لا تدعم هذه الإشارة تصيير الصورة الثابتة مسبقًا
+static image bake failed	فشل تصيير الصورة الثابتة مسبقًا
+tracking mode	وضع التتبع
+Choose a detector preset; changing it disables tracking until you arm again	اختر إعدادًا مسبقًا للكاشف؛ يؤدي تغييره إلى تعطيل التتبع حتى إعادة تنشيطه
+visual tracker (experimental)	التتبع المرئي (تجريبي)
+disable visual tracking	تعطيل التتبع المرئي
+arm for selected live cue	تنشيط للإشارة الحية المختارة
+Session only: cut the selected live video on the focused output using detected regions. A new cue or seek requires re-arming	لهذه الجلسة فقط: استخدم المناطق المكتشفة لقناع الفيديو الحي المختار في المخرج النشط. تتطلب إشارة جديدة أو قفزة في التشغيل إعادة التنشيط
+launcher configuration	إعدادات المشغّل
+red markers	علامات حمراء
+green markers	علامات خضراء
+blue markers	علامات زرقاء
+bright regions	مناطق ساطعة
+visual tracking armed; waiting for frame	التتبع المرئي جاهز؛ بانتظار إطار
+visual tracking active	التتبع المرئي نشط
+visual tracking: no fresh region; picture unchanged	التتبع المرئي: لا منطقة حديثة؛ الصورة دون تغيير
+visual tracking unsupported here; picture unchanged	التتبع المرئي غير مدعوم هنا؛ الصورة دون تغيير
+visual tracking source changed; disable and re-arm	تغيّر مصدر التتبع المرئي؛ عطّله وأعد تنشيطه
+visual tracking worker unavailable	عملية التتبع المرئي غير متاحة
+visual tracking off	التتبع المرئي متوقف
+visual tracking armed on another deck or output	التتبع المرئي جاهز على منصة أو مخرج آخر
+
+# Experimental analog pickup tube and physical tape controls.
+pickup tube	أنبوب التقاط الصورة
+tube lag	تأخر استجابة الأنبوب
+tube exposure	تعريض الأنبوب
+beam bloom	هالة الحزمة
+tube temperature	حرارة الأنبوب
+How long bright charge remains after the scene moves.	مدة بقاء شحنة المناطق الساطعة بعد تحرك المشهد.
+How easily light saturates the pickup tube's charge well.	مدى سهولة إشباع الضوء لبئر الشحنة في أنبوب التقاط الصورة.
+Soft beam spill from overexposed parts of the picture.	انتشار ناعم للحزمة من أجزاء الصورة مفرطة التعريض.
+Shifts the relative decay time of the red and blue tubes.	يغير زمن الاضمحلال النسبي للأنبوبين الأحمر والأزرق.
+tape physical	نموذج فيزيائي للشريط المغناطيسي
+oxide loss	فقدان الأكسيد
+head spacing	المسافة بين الشريط والرأس
+timebase error	خطأ قاعدة الزمن
+chroma drift	انحراف إشارة اللون
+tracking error	خطأ تتبع المسار المغناطيسي
+copy generations	أجيال النسخ
+Missing magnetic material causes clustered horizontal dropouts and previous-line concealment.	غياب المادة المغناطيسية يسبب مجموعات من الانقطاعات الأفقية في الإشارة تُخفى بخط المسح السابق.
+A gap between the tape and head reduces short-wavelength detail and adds playback noise.	وجود فجوة بين الشريط والرأس يقلل تفاصيل الأطوال الموجية القصيرة ويضيف ضوضاء التشغيل.
+Correlated timing errors bend lines, including the head-switch region near the bottom.	أخطاء التوقيت المترابطة تحني خطوط المسح، بما فيها منطقة تبديل الرأس قرب الأسفل.
+Low-bandwidth colour arrives late and its phase drifts independently from brightness.	تصل إشارة اللون ضيقة النطاق متأخرة وينحرف طورها بصورة مستقلة عن السطوع.
+Misaligned tracks cause a moving noise band and neighbouring-line leakage.	تسبب المسارات غير المتحاذية شريط ضوضاء متحركًا وتسربًا من خطوط المسح المجاورة.
+Additional analogue generations reduce detail and colour fidelity.	تقلل الأجيال الإضافية للنسخ التماثلي التفاصيل ودقة الألوان.
+
+# Experimental session-only musical modulation.
+Musical modulation	تعديل موسيقي
+Chladni (bass glow)	كلادني (توهج الجهير)
+Waiting for audio	بانتظار الصوت
+Experimental: uses the selected live input or focused playlist. Original Chladni only; manual oscillators take priority.	تجريبي: يستخدم المدخل الحي المختار أو قائمة التشغيل النشطة. كلادني الأصلي فقط؛ الأولوية للمذبذبات اليدوية.
+
+# Experimental musical routes and visual beat morph.
+Modulation target	هدف التعديل
+Modulation source	مصدر التعديل
+Modulation depth	عمق التعديل
+Modulation attack	هجوم التعديل
+Modulation release	تحرير التعديل
+Musical signal	الإشارة الموسيقية
+Focused effect value	قيمة التأثير محل التركيز
+Chladni line glow	توهج خطوط كلادني
+Vignette amount	شدة التظليل الطرفي
+Ripple amount	شدة التموج
+Solarise amount	شدة السولرة
+Kick (low onset)	طبلة الجهير (بداية تردد منخفض)
+Mids	الترددات الوسطى
+Highs	الترددات العالية
+No matching effect	لا تأثير مطابق
+Base {1}% / live {2}%	أساسي {1}% / حي {2}%
+Experimental: applies one selected route to matching active effects. Uses live input or focused playlist; manual oscillators take priority.	تجريبي: يطبق مسارًا واحدًا محددًا على التأثيرات النشطة المطابقة. يستخدم المدخل الحي أو قائمة التشغيل النشطة؛ الأولوية للمذبذبات اليدوية.
+Click to cycle. Session only.	انقر للتبديل بالتتابع. لهذه الجلسة فقط.
+morph visual look - 4 beats	تحويل المظهر المرئي - 4 نبضات
+morph visual look - 8 beats	تحويل المظهر المرئي - 8 نبضات
+morph visual look - 16 beats	تحويل المظهر المرئي - 16 نبضة
+cancel look morph	إلغاء تحويل المظهر
+look morph cancelled	تم إلغاء تحويل المظهر
+look morph unavailable	تحويل المظهر غير متاح
+look morph changes render path	تحويل المظهر يغير مسار التصيير
+look morph armed	تحويل المظهر جاهز
+look morph complete	اكتمل تحويل المظهر
+
+# Experimental MCP look lab, projection simulator and five visual generators.
+MCP look read access	صلاحية قراءة مظهر MCP
+MCP draft edits	تحرير مسودة MCP
+MCP synthetic preview	معاينة MCP اصطناعية
+MCP save proposals	اقتراحات حفظ MCP
+MCP pending look	مظهر MCP قيد الانتظار
+Approve proposed look	الموافقة على المظهر المقترح
+Cancel proposed look	إلغاء المظهر المقترح
+Undo MCP preset	التراجع عن إعداد MCP المسبق
+MCP look requires an offline desk	يتطلب مظهر MCP منصة غير نشطة على الهواء
+No MCP preset to undo	لا إعداد MCP مسبق للتراجع عنه
+MCP undo refused: preset changed	رُفض التراجع عن MCP: تغير الإعداد المسبق
+MCP preset reverted	تم التراجع عن إعداد MCP المسبق
+MCP client disconnected	انقطع اتصال عميل MCP
+MCP proposal cancelled	أُلغي اقتراح MCP
+No MCP save proposal	لا اقتراح حفظ MCP
+MCP preset saved	تم حفظ إعداد MCP المسبق
+MCP save refused: name or show changed	رُفض حفظ MCP: تغير الاسم أو العرض
+Enable MCP look read access first	مكّن صلاحية قراءة مظهر MCP أولًا
+Enable MCP draft edits first	مكّن تحرير مسودة MCP أولًا
+Projection calibration (simulator)	معايرة الإسقاط (محاكي)
+Arm offline simulation	تجهيز المحاكاة دون بث
+Preview next stripe	معاينة الشريط التالي
+Capture simulated scan	التقاط مسح محاكى
+Apply to inactive output	تطبيق على المخرج غير النشط
+Cancel calibration	إلغاء المعايرة
+Calibration not armed	المعايرة غير جاهزة
+Simulation ready	المحاكاة جاهزة
+Capturing simulated scan	جارٍ التقاط مسح محاكى
+Scan complete: review proposal	اكتمل المسح: راجع الاقتراح
+Calibration applied to inactive output	طُبقت المعايرة على مخرج غير نشط
+Calibration cancelled	أُلغيت المعايرة
+Calibration rejected: output or show changed	رُفضت المعايرة: تغير المخرج أو العرض
+Calibration requires an inactive fixed-raster window output	تتطلب المعايرة مخرج نافذة غير نشط بشبكة بكسلات ثابتة
+Calibration scan failed	فشل مسح المعايرة
+Simulated pattern only	نمط محاكى فقط
+Undo calibration	التراجع عن المعايرة
+Ink Flow	تدفق الحبر
+Liquid Light	ضوء سائل
+Filament Trails	آثار الخيوط
+Endless Gates	بوابات لا نهائية
+Turbulence	اضطراب
+Intensity	شدة
+0-100%	0-100%
+0 = automatic, 1-4294967295	0 = تلقائي، 1-4294967295
+How quickly the shapes move; 0 holds	سرعة حركة الأشكال؛ 0 يوقفها
+Overall extent of the shapes	الامتداد الكلي للأشكال
+Number or spacing of visible forms	عدد الأشكال المرئية أو المسافة بينها
+How strongly the field bends and deforms	مدى انحناء الحقل وتشوهه
+Phase of the colours	طور الألوان
+Brightness of the generated light	سطوع الضوء المتولد
+0 uses the cue identity; other numbers repeat the same layout	يستخدم 0 هوية الإشارة؛ الأرقام الأخرى تكرر الترتيب نفسه
+Collapse/expand the generator controls	طي/توسيع عناصر التحكم بالمولد
+
+# Experimental per-cue routes, projection scene simulator, source-look presets and tracker toast.
+Modulation scope	نطاق التعديل
+Global pilot	وضع تجريبي عام
+Per-cue routes	مسارات لكل إشارة
+Bind route	ربط المسار
+Choose parameter...	اختر معلَمة...
+Remove route	إزالة المسار
+Choose route...	اختر مسارًا...
+Live route	مسار حي
+No routed effect	لا تأثير موجَّه
+No eligible parameter	لا معلَمة مؤهلة
+No routes on selected cue	لا مسارات في الإشارة المختارة
+Musical route set	تم ضبط المسار الموسيقي
+Musical route removed	تمت إزالة المسار الموسيقي
+Musical route unavailable	المسار الموسيقي غير متاح
+Configure source, depth, attack and release, then bind a parameter on the selected cue. Rebind to update.	اضبط المصدر والعمق والهجوم والتحرير ثم اربط معلَمة في الإشارة المختارة. أعد الربط للتحديث.
+Inspect next live route.	افحص المسار الحي التالي.
+Preview warp grid	معاينة شبكة التشويه
+Apply simulated warp and mask	تطبيق التشويه والقناع المحاكيين
+Preview next simulated object	معاينة الكائن المحاكى التالي
+Exclude simulated mask	استبعاد القناع المحاكى
+Include simulated mask	تضمين القناع المحاكى
+Preview relative depth sweep	معاينة مسح العمق النسبي
+Relative disparity: {1} projector pixels	التفاوت النسبي: {1} بكسل من جهاز العرض
+Simulated object A	الكائن المحاكى A
+Simulated object B	الكائن المحاكى B
+Simulator only: not metric depth	محاكي فقط: ليس عمقًا متريًا
+Simulated mask unavailable	القناع المحاكى غير متاح
+Existing output mask preserved	تم الحفاظ على قناع المخرج الحالي
+Simulated projection mask	قناع إسقاط محاكى
+look - grade, key, source controls	المظهر - تدرج الألوان، المفتاح، عناصر تحكم المصدر
+look morph source identity or topology differs	تختلف هوية المصدر أو بنيته في تحول المظهر
+look morph source oscillator active	مذبذب المصدر نشط أثناء تحول المظهر
+source look unchanged - incompatible layout or oscillator	مظهر المصدر دون تغيير - ترتيب أو مذبذب غير متوافق
+QUICK: visual tracker requires local inspector control	QUICK: يتطلب التتبع المرئي التحكم المحلي من لوحة الفحص
+
+# Experimental source parameter modulation.
+Focused parameter value	قيمة المعامل المحدد
+No routed parameter	لا معامل مرتبط

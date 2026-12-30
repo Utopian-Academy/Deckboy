@@ -7148,3 +7148,195 @@ raster	ຣາສເຕີ
 Detail raster	ຣາສເຕີລາຍລະອຽດ
 Native raster	ຣາສເຕີຕົ້ນສະບັບ
 Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	ຣາສເຕີລາຍລະອຽດເຮັດຕາມການຕັ້ງຄ່າລາຍລະອຽດ; ຣາສເຕີຕົ້ນສະບັບຮັກສາຣາສເຕີ GPU ແບບເກົ່າ
+
+# Experimental effects UI: GPU Kuwahara/Droste, Volumetric Fireside, static RAM bake, and visual region tracker.
+kuwahara	Kuwahara
+infinite zoom	ຊູມບໍ່ສິ້ນສຸດ
+copy scale	ອັດຕາສ່ວນສຳເນົາ
+zoom speed	ຄວາມໄວຊູມ
+turn per level	ການໝຸນຕໍ່ລະດັບ
+delay per level	ການໜ່ວງຕໍ່ລະດັບ
+Radius of four painterly smoothing quadrants, up to twelve pixels on the experimental GPU.	ລັດສະໝີຂອງສີ່ສ່ວນປັບໃຫ້ລຽບແບບຮູບແຕ້ມ, ສູງສຸດສິບສອງພິກເຊວໃນ GPU ທົດລອງ.
+Size of each nested copy.	ຂະໜາດແຕ່ລະສຳເນົາທີ່ຊ້ອນກັນ.
+Signed levels per second; centre holds the zoom.	ຈຳນວນລະດັບຕໍ່ວິນາທີມີເຄື່ອງໝາຍບວກຫຼືລົບ; ຈຸດກາງຢຸດຊູມ.
+Horizontal centre of each nested copy.	ຈຸດກາງແນວນອນຂອງແຕ່ລະສຳເນົາຊ້ອນ.
+Vertical centre of each nested copy.	ຈຸດກາງແນວຕັ້ງຂອງແຕ່ລະສຳເນົາຊ້ອນ.
+Rotation per level; centre is no rotation.	ການໝຸນຕໍ່ລະດັບ; ຈຸດກາງບໍ່ໝຸນ.
+Up to two earlier frames per level, bounded by the device memory budget.	ສູງສຸດສອງເຟຣມກ່ອນໜ້າຕໍ່ລະດັບ, ຕາມຂີດຈຳກັດໜ່ວຍຄວາມຈຳອຸປະກອນ.
+Volumetric Fireside	ເຕົາໄຟສາມມິຕິ
+Static bake (RAM)	ເຣນເດີຮູບຄົງທີ່ລ່ວງໜ້າ (RAM)
+static image bake requires one image cue	ເຣນເດີຮູບຄົງທີ່ລ່ວງໜ້າຕ້ອງມີ cue ຮູບພາບໜຶ່ງ
+static image bake is not supported for this cue	cue ນີ້ບໍ່ຮອງຮັບເຣນເດີຮູບຄົງທີ່ລ່ວງໜ້າ
+static image bake failed	ເຣນເດີຮູບຄົງທີ່ລ່ວງໜ້າບໍ່ສຳເລັດ
+tracking mode	ໂໝດຕິດຕາມ
+Choose a detector preset; changing it disables tracking until you arm again	ເລືອກຄ່າຕັ້ງລ່ວງໜ້າຂອງຕົວກວດຈັບ; ການປ່ຽນຈະປິດການຕິດຕາມຈົນກວ່າເປີດຄືນ
+visual tracker (experimental)	ການຕິດຕາມພາບ (ທົດລອງ)
+disable visual tracking	ປິດການຕິດຕາມພາບ
+arm for selected live cue	ເປີດໃຊ້ສຳລັບ cue ສົດທີ່ເລືອກ
+Session only: cut the selected live video on the focused output using detected regions. A new cue or seek requires re-arming	ສະເພາະເຊສຊັນນີ້: ໃຊ້ພື້ນທີ່ກວດພົບເຮັດໜ້າກາກວິດີໂອສົດທີ່ເລືອກໃນຂາອອກທີ່ໂຟກັສ. cue ໃໝ່ຫຼືການຂ້າມຕຳແໜ່ງຕ້ອງເປີດໃຊ້ຄືນ
+launcher configuration	ການຕັ້ງຄ່າຕົວເປີດ
+red markers	ເຄື່ອງໝາຍແດງ
+green markers	ເຄື່ອງໝາຍຂຽວ
+blue markers	ເຄື່ອງໝາຍຟ້າ
+bright regions	ພື້ນທີ່ສະຫວ່າງ
+visual tracking armed; waiting for frame	ການຕິດຕາມພາບພ້ອມແລ້ວ; ລໍຖ້າເຟຣມ
+visual tracking active	ການຕິດຕາມພາບເຮັດວຽກ
+visual tracking: no fresh region; picture unchanged	ການຕິດຕາມພາບ: ບໍ່ມີພື້ນທີ່ໃໝ່; ຮູບບໍ່ປ່ຽນ
+visual tracking unsupported here; picture unchanged	ບໍ່ຮອງຮັບການຕິດຕາມພາບບ່ອນນີ້; ຮູບບໍ່ປ່ຽນ
+visual tracking source changed; disable and re-arm	ແຫຼ່ງການຕິດຕາມພາບປ່ຽນ; ປິດແລະເປີດຄືນ
+visual tracking worker unavailable	ຂະບວນການຕິດຕາມພາບບໍ່ພ້ອມໃຊ້
+visual tracking off	ການຕິດຕາມພາບປິດ
+visual tracking armed on another deck or output	ການຕິດຕາມພາບເປີດໄວ້ໃນ deck ຫຼືຂາອອກອື່ນ
+
+# Experimental analog pickup tube and physical tape controls.
+pickup tube	ຫຼອດຮັບພາບກ້ອງ
+tube lag	ພາບຄ້າງຂອງຫຼອດ
+tube exposure	ການຮັບແສງຂອງຫຼອດ
+beam bloom	ແສງຟຸ້ງຂອງລຳແສງ
+tube temperature	ອຸນຫະພູມຫຼອດ
+How long bright charge remains after the scene moves.	ປະຈຸໄຟຟ້າໃນສ່ວນສະຫວ່າງຄົງຢູ່ດົນປານໃດຫຼັງຈາກພາບເຄື່ອນ.
+How easily light saturates the pickup tube's charge well.	ແສງເຮັດໃຫ້ບ່ອນເກັບປະຈຸຂອງຫຼອດຮັບພາບອີ່ມຕົວງ່າຍປານໃດ.
+Soft beam spill from overexposed parts of the picture.	ລຳແສງກະຈາຍອ່ອນຈາກສ່ວນຮູບທີ່ຮັບແສງເກີນ.
+Shifts the relative decay time of the red and blue tubes.	ປ່ຽນເວລາສະຫຼາຍປະຈຸສຳພັນຂອງຫຼອດສີແດງແລະສີຟ້າ.
+tape physical	ແບບຈຳລອງຟີຊິກຂອງເທບແມ່ເຫຼັກ
+oxide loss	ການສູນເສຍອອກໄຊ
+head spacing	ຊ່ອງຫວ່າງເທບກັບຫົວອ່ານ
+timebase error	ຂໍ້ຜິດພາດຖານເວລາ
+chroma drift	ການຄາດເຄື່ອນສີ
+tracking error	ຂໍ້ຜິດພາດຕິດຕາມຮ່ອງເທບ
+copy generations	ຮຸ່ນການສຳເນົາ
+Missing magnetic material causes clustered horizontal dropouts and previous-line concealment.	ວັດສະດຸແມ່ເຫຼັກທີ່ຂາດຫາຍເຮັດໃຫ້ສັນຍານຂາດແນວນອນເປັນກຸ່ມ ແລະໃຊ້ເສັ້ນກ່ອນໜ້າປົກປິດ.
+A gap between the tape and head reduces short-wavelength detail and adds playback noise.	ຊ່ອງຫວ່າງລະຫວ່າງເທບແລະຫົວອ່ານຫຼຸດລາຍລະອຽດຄື້ນສັ້ນແລະເພີ່ມສຽງລົບກວນການຫຼິ້ນຄືນ.
+Correlated timing errors bend lines, including the head-switch region near the bottom.	ຂໍ້ຜິດພາດເວລາທີ່ກ່ຽວພັນກັນເຮັດໃຫ້ເສັ້ນໂຄ້ງ ລວມເຖິງເຂດສະຫຼັບຫົວໃກ້ລຸ່ມ.
+Low-bandwidth colour arrives late and its phase drifts independently from brightness.	ສັນຍານສີແບນວິດຕ່ຳມາຊ້າ ແລະເຟດຄາດເຄື່ອນໂດຍອິດສະຫຼະຈາກຄວາມສະຫວ່າງ.
+Misaligned tracks cause a moving noise band and neighbouring-line leakage.	ຮ່ອງເທບບໍ່ກົງເຮັດໃຫ້ແຖບສຽງລົບກວນເຄື່ອນແລະສັນຍານຮົ່ວຈາກເສັ້ນຂ້າງຄຽງ.
+Additional analogue generations reduce detail and colour fidelity.	ຮຸ່ນສຳເນົາອານາລັອກເພີ່ມຂຶ້ນຫຼຸດລາຍລະອຽດແລະຄວາມທ່ຽງຕົງຂອງສີ.
+
+# Experimental session-only musical modulation.
+Musical modulation	ການປັບຕາມດົນຕີ
+Chladni (bass glow)	Chladni (ແສງຕາມສຽງເບສ)
+Waiting for audio	ລໍຖ້າສຽງ
+Experimental: uses the selected live input or focused playlist. Original Chladni only; manual oscillators take priority.	ທົດລອງ: ໃຊ້ຂາເຂົ້າສົດທີ່ເລືອກຫຼືລາຍການຫຼິ້ນທີ່ໂຟກັສ. ສະເພາະ Chladni ຕົ້ນສະບັບ; ຕົວສັ່ນທີ່ປັບເອງມີບູລິມະສິດ.
+
+# Experimental musical routes and visual beat morph.
+Modulation target	ເປົ້າໝາຍການປັບ
+Modulation source	ແຫຼ່ງການປັບ
+Modulation depth	ຄວາມເລິກການປັບ
+Modulation attack	ເວລາຂຶ້ນການປັບ
+Modulation release	ເວລາລົງການປັບ
+Musical signal	ສັນຍານດົນຕີ
+Focused effect value	ຄ່າເອັບເຟັກທີ່ໂຟກັສ
+Chladni line glow	ແສງຂອງເສັ້ນ Chladni
+Vignette amount	ລະດັບຂອບມືດ
+Ripple amount	ລະດັບຄື້ນ
+Solarise amount	ລະດັບ solarise
+Kick (low onset)	Kick (ສຽງຕ່ຳເລີ່ມຕົ້ນ)
+Mids	ສຽງກາງ
+Highs	ສຽງສູງ
+No matching effect	ບໍ່ມີເອັບເຟັກທີ່ກົງກັນ
+Base {1}% / live {2}%	ພື້ນຖານ {1}% / ສົດ {2}%
+Experimental: applies one selected route to matching active effects. Uses live input or focused playlist; manual oscillators take priority.	ທົດລອງ: ໃຊ້ເສັ້ນທາງທີ່ເລືອກໜຶ່ງອັນກັບເອັບເຟັກທີ່ເປີດແລະກົງກັນ. ໃຊ້ຂາເຂົ້າສົດຫຼືລາຍການຫຼິ້ນທີ່ໂຟກັສ; ຕົວສັ່ນທີ່ປັບເອງມີບູລິມະສິດ.
+Click to cycle. Session only.	ກົດເພື່ອວົນປ່ຽນ. ສະເພາະເຊສຊັນນີ້.
+morph visual look - 4 beats	ປ່ຽນຮູບລັກສະນະພາບ - 4 ຈັງຫວະ
+morph visual look - 8 beats	ປ່ຽນຮູບລັກສະນະພາບ - 8 ຈັງຫວະ
+morph visual look - 16 beats	ປ່ຽນຮູບລັກສະນະພາບ - 16 ຈັງຫວະ
+cancel look morph	ຍົກເລີກການປ່ຽນຮູບລັກສະນະ
+look morph cancelled	ຍົກເລີກການປ່ຽນຮູບລັກສະນະແລ້ວ
+look morph unavailable	ບໍ່ສາມາດປ່ຽນຮູບລັກສະນະ
+look morph changes render path	ການປ່ຽນຮູບລັກສະນະປ່ຽນເສັ້ນທາງການເຣນເດີ
+look morph armed	ການປ່ຽນຮູບລັກສະນະພ້ອມແລ້ວ
+look morph complete	ການປ່ຽນຮູບລັກສະນະສຳເລັດ
+
+# Experimental MCP look lab, projection simulator and five visual generators.
+MCP look read access	ສິດອ່ານຮູບລັກສະນະ MCP
+MCP draft edits	ແກ້ໄຂຮ່າງ MCP
+MCP synthetic preview	ເບິ່ງລ່ວງໜ້າສັງເຄາະ MCP
+MCP save proposals	ຂໍ້ສະເໜີບັນທຶກ MCP
+MCP pending look	ຮູບລັກສະນະ MCP ລໍຖ້າ
+Approve proposed look	ອະນຸມັດຮູບລັກສະນະທີ່ສະເໜີ
+Cancel proposed look	ຍົກເລີກຮູບລັກສະນະທີ່ສະເໜີ
+Undo MCP preset	ຍ້ອນຄືນ preset MCP
+MCP look requires an offline desk	ຮູບລັກສະນະ MCP ຕ້ອງການຄອນໂຊນບໍ່ໄດ້ອອກອາກາດ
+No MCP preset to undo	ບໍ່ມີ preset MCP ໃຫ້ຍ້ອນຄືນ
+MCP undo refused: preset changed	ປະຕິເສດຍ້ອນຄືນ MCP: preset ປ່ຽນແລ້ວ
+MCP preset reverted	ຍ້ອນຄືນ preset MCP ແລ້ວ
+MCP client disconnected	ລູກຂ່າຍ MCP ຕັດເຊື່ອມຕໍ່
+MCP proposal cancelled	ຂໍ້ສະເໜີ MCP ຖືກຍົກເລີກ
+No MCP save proposal	ບໍ່ມີຂໍ້ສະເໜີບັນທຶກ MCP
+MCP preset saved	ບັນທຶກ preset MCP ແລ້ວ
+MCP save refused: name or show changed	ປະຕິເສດບັນທຶກ MCP: ຊື່ຫຼືໂຊປ່ຽນແລ້ວ
+Enable MCP look read access first	ເປີດສິດອ່ານຮູບລັກສະນະ MCP ກ່ອນ
+Enable MCP draft edits first	ເປີດແກ້ໄຂຮ່າງ MCP ກ່ອນ
+Projection calibration (simulator)	ການປັບທຽບການສາຍ (ຕົວຈຳລອງ)
+Arm offline simulation	ກຽມການຈຳລອງອອບລາຍ
+Preview next stripe	ເບິ່ງແຖບຕໍ່ໄປລ່ວງໜ້າ
+Capture simulated scan	ຈັບສະແກນຈຳລອງ
+Apply to inactive output	ນຳໃຊ້ກັບຂາອອກທີ່ບໍ່ເຮັດວຽກ
+Cancel calibration	ຍົກເລີກການປັບທຽບ
+Calibration not armed	ການປັບທຽບຍັງບໍ່ພ້ອມ
+Simulation ready	ການຈຳລອງພ້ອມ
+Capturing simulated scan	ກຳລັງຈັບສະແກນຈຳລອງ
+Scan complete: review proposal	ສະແກນສຳເລັດ: ກວດຂໍ້ສະເໜີ
+Calibration applied to inactive output	ນຳໃຊ້ການປັບທຽບກັບຂາອອກທີ່ບໍ່ເຮັດວຽກແລ້ວ
+Calibration cancelled	ຍົກເລີກການປັບທຽບແລ້ວ
+Calibration rejected: output or show changed	ປະຕິເສດການປັບທຽບ: ຂາອອກຫຼືໂຊປ່ຽນ
+Calibration requires an inactive fixed-raster window output	ການປັບທຽບຕ້ອງມີຂາອອກໜ້າຕ່າງທີ່ບໍ່ເຮັດວຽກແລະ raster ຄົງທີ່
+Calibration scan failed	ສະແກນປັບທຽບບໍ່ສຳເລັດ
+Simulated pattern only	ສະເພາະຮູບແບບຈຳລອງ
+Undo calibration	ຍ້ອນຄືນການປັບທຽບ
+Ink Flow	ການໄຫຼຫມຶກ
+Liquid Light	ແສງຂອງແຫຼວ
+Filament Trails	ຮອຍເສັ້ນໃຍ
+Endless Gates	ປະຕູບໍ່ສິ້ນສຸດ
+Turbulence	ການໄຫຼປັ່ນປ່ວນ
+Intensity	ຄວາມແຮງ
+0-100%	0-100%
+0 = automatic, 1-4294967295	0 = ອັດຕະໂນມັດ, 1-4294967295
+How quickly the shapes move; 0 holds	ຄວາມໄວຮູບຮ່າງເຄື່ອນ; 0 ເຮັດໃຫ້ຢຸດ
+Overall extent of the shapes	ຂອບເຂດລວມຂອງຮູບຮ່າງ
+Number or spacing of visible forms	ຈຳນວນຫຼືໄລຍະຫ່າງຮູບຮ່າງທີ່ເຫັນ
+How strongly the field bends and deforms	ຂອບເຂດບິດແລະໂຄ້ງແຮງປານໃດ
+Phase of the colours	ເຟດຂອງສີ
+Brightness of the generated light	ຄວາມສະຫວ່າງແສງທີ່ສ້າງ
+0 uses the cue identity; other numbers repeat the same layout	0 ໃຊ້ ID ຂອງ cue; ຕົວເລກອື່ນຊ້ຳຮູບແບບດຽວກັນ
+Collapse/expand the generator controls	ຫຍໍ້/ຂະຫຍາຍຕົວຄວບຄຸມຕົວສ້າງ
+
+# Experimental per-cue routes, projection scene simulator, source-look presets and tracker toast.
+Modulation scope	ຂອບເຂດການປັບສັນຍານ
+Global pilot	ການທົດລອງລວມ
+Per-cue routes	ເສັ້ນທາງແຕ່ລະຄິວ
+Bind route	ຜູກເສັ້ນທາງ
+Choose parameter...	ເລືອກພາຣາມິເຕີ...
+Remove route	ລຶບເສັ້ນທາງ
+Choose route...	ເລືອກເສັ້ນທາງ...
+Live route	ເສັ້ນທາງສົດ
+No routed effect	ບໍ່ມີເອັບເຟັກທີ່ຜູກ
+No eligible parameter	ບໍ່ມີພາຣາມິເຕີທີ່ເໝາະສົມ
+No routes on selected cue	ບໍ່ມີເສັ້ນທາງໃນຄິວທີ່ເລືອກ
+Musical route set	ຕັ້ງເສັ້ນທາງດົນຕີແລ້ວ
+Musical route removed	ລຶບເສັ້ນທາງດົນຕີແລ້ວ
+Musical route unavailable	ເສັ້ນທາງດົນຕີບໍ່ພ້ອມ
+Configure source, depth, attack and release, then bind a parameter on the selected cue. Rebind to update.	ຕັ້ງແຫຼ່ງສັນຍານ, ຄວາມເລິກ, ເວລາຂຶ້ນ ແລະ ເວລາລົງ, ແລ້ວຜູກພາຣາມິເຕີໃນຄິວທີ່ເລືອກ. ຜູກຄືນເພື່ອອັບເດດ.
+Inspect next live route.	ກວດເສັ້ນທາງສົດຖັດໄປ.
+Preview warp grid	ເບິ່ງຕາຂ່າຍບິດລ່ວງໜ້າ
+Apply simulated warp and mask	ນຳໃຊ້ການບິດ ແລະ ໜ້າກາກຈຳລອງ
+Preview next simulated object	ເບິ່ງວັດຖຸຈຳລອງຖັດໄປ
+Exclude simulated mask	ຕັດໜ້າກາກຈຳລອງອອກ
+Include simulated mask	ລວມໜ້າກາກຈຳລອງ
+Preview relative depth sweep	ເບິ່ງການກວາດຄວາມເລິກສຳພັນ
+Relative disparity: {1} projector pixels	ຄວາມຕ່າງສຳພັນ: {1} ພິກເຊວໂປຣເຈັກເຕີ
+Simulated object A	ວັດຖຸຈຳລອງ A
+Simulated object B	ວັດຖຸຈຳລອງ B
+Simulator only: not metric depth	ຈຳລອງເທົ່ານັ້ນ: ບໍ່ແມ່ນຄວາມເລິກແບບວັດແທກ
+Simulated mask unavailable	ໜ້າກາກຈຳລອງບໍ່ພ້ອມ
+Existing output mask preserved	ຮັກສາໜ້າກາກຜົນອອກເດີມໄວ້
+Simulated projection mask	ໜ້າກາກການສາຍພາບຈຳລອງ
+look - grade, key, source controls	ຮູບແບບ - ປັບສີ, ຄີ, ຄວບຄຸມແຫຼ່ງ
+look morph source identity or topology differs	ຕົວຕົນ ຫຼື ໂຄງສ້າງແຫຼ່ງການປ່ຽນຮູບແບບຕ່າງກັນ
+look morph source oscillator active	ຕົວສັ່ນຂອງແຫຼ່ງປ່ຽນຮູບແບບເຮັດວຽກ
+source look unchanged - incompatible layout or oscillator	ຮູບແບບແຫຼ່ງບໍ່ປ່ຽນ - ໂຄງສ້າງ ຫຼື ຕົວສັ່ນບໍ່ເຂົ້າກັນ
+QUICK: visual tracker requires local inspector control	QUICK: ການຕິດຕາມພາບຕ້ອງການການຄວບຄຸມທ້ອງຖິ່ນໃນແຜງກວດກາ
+
+# Experimental source parameter modulation.
+Focused parameter value	ຄ່າພາຣາມິເຕີທີ່ໂຟກັສ
+No routed parameter	ບໍ່ມີພາຣາມິເຕີທີ່ຜູກ

@@ -7245,3 +7245,195 @@ raster	ラスター
 Detail raster	細部に合わせるラスター
 Native raster	ネイティブラスター
 Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	細部に合わせるラスターは「細部」の設定に従い、ネイティブラスターは従来の GPU ラスターを維持します
+
+# Experimental effects UI: GPU Kuwahara/Droste, Volumetric Fireside, static RAM bake, and visual region tracker.
+kuwahara	桑原フィルター
+infinite zoom	無限ズーム
+copy scale	コピー倍率
+zoom speed	ズーム速度
+turn per level	階層ごとの回転
+delay per level	階層ごとの遅延
+Radius of four painterly smoothing quadrants, up to twelve pixels on the experimental GPU.	絵画風に平滑化する4象限の半径。実験的GPUでは最大12ピクセル。
+Size of each nested copy.	入れ子になった各コピーのサイズ。
+Signed levels per second; centre holds the zoom.	1秒あたりの階層数（符号付き）。中央でズームを停止。
+Horizontal centre of each nested copy.	入れ子になった各コピーの水平中心。
+Vertical centre of each nested copy.	入れ子になった各コピーの垂直中心。
+Rotation per level; centre is no rotation.	階層ごとの回転。中央では回転なし。
+Up to two earlier frames per level, bounded by the device memory budget.	各階層につき過去最大2フレーム。デバイスのメモリ容量で制限。
+Volumetric Fireside	ボリュメトリック暖炉
+Static bake (RAM)	静止画の事前描画 (RAM)
+static image bake requires one image cue	静止画の事前描画には画像キューが1つ必要です
+static image bake is not supported for this cue	このキューでは静止画の事前描画は非対応です
+static image bake failed	静止画の事前描画に失敗しました
+tracking mode	トラッキングモード
+Choose a detector preset; changing it disables tracking until you arm again	検出器のプリセットを選択。変更すると再有効化までトラッキングが無効になります
+visual tracker (experimental)	ビジュアルトラッカー（実験的）
+disable visual tracking	ビジュアルトラッキングを無効化
+arm for selected live cue	選択したライブキューで有効化
+Session only: cut the selected live video on the focused output using detected regions. A new cue or seek requires re-arming	このセッションのみ：検出領域を使って選択中のライブ映像をフォーカス中の出力でマスクします。新しいキューまたはシーク後は再有効化が必要です
+launcher configuration	ランチャー設定
+red markers	赤色マーカー
+green markers	緑色マーカー
+blue markers	青色マーカー
+bright regions	明るい領域
+visual tracking armed; waiting for frame	ビジュアルトラッキング準備完了、フレーム待ち
+visual tracking active	ビジュアルトラッキング動作中
+visual tracking: no fresh region; picture unchanged	ビジュアルトラッキング：新しい領域なし、映像変更なし
+visual tracking unsupported here; picture unchanged	ここではビジュアルトラッキング非対応、映像変更なし
+visual tracking source changed; disable and re-arm	ビジュアルトラッキングのソースが変更されました。無効化して再有効化してください
+visual tracking worker unavailable	ビジュアルトラッキング処理を利用できません
+visual tracking off	ビジュアルトラッキング無効
+visual tracking armed on another deck or output	別のデッキまたは出力でビジュアルトラッキングが有効です
+
+# Experimental analog pickup tube and physical tape controls.
+pickup tube	撮像管
+tube lag	撮像管の残像
+tube exposure	撮像管の露出
+beam bloom	ビームのブルーム
+tube temperature	撮像管の色温度
+How long bright charge remains after the scene moves.	シーンが動いた後、明るい部分の電荷が残る時間。
+How easily light saturates the pickup tube's charge well.	光によって撮像管の電荷蓄積領域がどれだけ飽和しやすいか。
+Soft beam spill from overexposed parts of the picture.	画像の露出過多部分からの柔らかなビームの広がり。
+Shifts the relative decay time of the red and blue tubes.	赤と青の撮像管の相対的な減衰時間を変化させます。
+tape physical	磁気テープ物理モデル
+oxide loss	酸化物の欠損
+head spacing	テープとヘッドの間隔
+timebase error	時間軸誤差
+chroma drift	色信号のドリフト
+tracking error	トラック追従誤差
+copy generations	コピー世代数
+Missing magnetic material causes clustered horizontal dropouts and previous-line concealment.	磁性体の欠損によって水平にまとまった信号欠落が生じ、前の走査線で補完されます。
+A gap between the tape and head reduces short-wavelength detail and adds playback noise.	テープとヘッドの隙間により短波長の細部が減り、再生ノイズが加わります。
+Correlated timing errors bend lines, including the head-switch region near the bottom.	相関したタイミング誤差により、下部のヘッド切り替え領域を含む走査線が曲がります。
+Low-bandwidth colour arrives late and its phase drifts independently from brightness.	低帯域の色信号は遅れて届き、その位相は輝度とは独立してずれます。
+Misaligned tracks cause a moving noise band and neighbouring-line leakage.	トラックのずれにより移動するノイズ帯と隣接走査線の漏れが発生します。
+Additional analogue generations reduce detail and colour fidelity.	アナログコピーの世代が増えるほど、細部と色再現性が低下します。
+
+# Experimental session-only musical modulation.
+Musical modulation	音楽モジュレーション
+Chladni (bass glow)	クラドニ（低音のグロー）
+Waiting for audio	音声待ち
+Experimental: uses the selected live input or focused playlist. Original Chladni only; manual oscillators take priority.	実験的：選択したライブ入力またはフォーカス中のプレイリストを使用します。オリジナルのクラドニのみ。手動オシレーターが優先されます。
+
+# Experimental musical routes and visual beat morph.
+Modulation target	モジュレーション先
+Modulation source	モジュレーション元
+Modulation depth	モジュレーションの深さ
+Modulation attack	モジュレーションのアタック
+Modulation release	モジュレーションのリリース
+Musical signal	音楽信号
+Focused effect value	フォーカス中のエフェクト値
+Chladni line glow	クラドニのラインのグロー
+Vignette amount	ビネット量
+Ripple amount	リップル量
+Solarise amount	ソラリゼーション量
+Kick (low onset)	キック（低域オンセット）
+Mids	中域
+Highs	高域
+No matching effect	一致するエフェクトなし
+Base {1}% / live {2}%	基準 {1}% / ライブ {2}%
+Experimental: applies one selected route to matching active effects. Uses live input or focused playlist; manual oscillators take priority.	実験的：選択した1つのルートを一致する有効なエフェクトに適用します。ライブ入力またはフォーカス中のプレイリストを使用し、手動オシレーターが優先されます。
+Click to cycle. Session only.	クリックして切り替えます。このセッションのみ。
+morph visual look - 4 beats	ビジュアルルックをモーフィング - 4拍
+morph visual look - 8 beats	ビジュアルルックをモーフィング - 8拍
+morph visual look - 16 beats	ビジュアルルックをモーフィング - 16拍
+cancel look morph	ルックモーフィングをキャンセル
+look morph cancelled	ルックモーフィングをキャンセルしました
+look morph unavailable	ルックモーフィングは利用できません
+look morph changes render path	ルックモーフィングで描画経路が変わります
+look morph armed	ルックモーフィング準備完了
+look morph complete	ルックモーフィング完了
+
+# Experimental MCP look lab, projection simulator and five visual generators.
+MCP look read access	MCPルックの読み取りアクセス
+MCP draft edits	MCP下書き編集
+MCP synthetic preview	MCP合成プレビュー
+MCP save proposals	MCP保存提案
+MCP pending look	保留中のMCPルック
+Approve proposed look	提案されたルックを承認
+Cancel proposed look	提案されたルックをキャンセル
+Undo MCP preset	MCPプリセットを元に戻す
+MCP look requires an offline desk	MCPルックにはオフラインのデスクが必要です
+No MCP preset to undo	元に戻すMCPプリセットがありません
+MCP undo refused: preset changed	MCP取り消し拒否：プリセットが変更されました
+MCP preset reverted	MCPプリセットを元に戻しました
+MCP client disconnected	MCPクライアント切断
+MCP proposal cancelled	MCP提案をキャンセルしました
+No MCP save proposal	MCP保存提案なし
+MCP preset saved	MCPプリセットを保存しました
+MCP save refused: name or show changed	MCP保存拒否：名前またはショーが変更されました
+Enable MCP look read access first	まずMCPルックの読み取りアクセスを有効化してください
+Enable MCP draft edits first	まずMCP下書き編集を有効化してください
+Projection calibration (simulator)	投影キャリブレーション（シミュレーター）
+Arm offline simulation	オフラインシミュレーションを準備
+Preview next stripe	次のストライプをプレビュー
+Capture simulated scan	シミュレートしたスキャンを取り込む
+Apply to inactive output	無効な出力に適用
+Cancel calibration	キャリブレーションをキャンセル
+Calibration not armed	キャリブレーション未準備
+Simulation ready	シミュレーション準備完了
+Capturing simulated scan	シミュレートしたスキャンを取り込み中
+Scan complete: review proposal	スキャン完了：提案を確認
+Calibration applied to inactive output	無効な出力にキャリブレーションを適用しました
+Calibration cancelled	キャリブレーションをキャンセルしました
+Calibration rejected: output or show changed	キャリブレーション拒否：出力またはショーが変更されました
+Calibration requires an inactive fixed-raster window output	キャリブレーションには固定ラスタの無効なウィンドウ出力が必要です
+Calibration scan failed	キャリブレーションのスキャンに失敗しました
+Simulated pattern only	シミュレートしたパターンのみ
+Undo calibration	キャリブレーションを元に戻す
+Ink Flow	インクの流れ
+Liquid Light	液体の光
+Filament Trails	フィラメントの軌跡
+Endless Gates	無限の門
+Turbulence	乱流
+Intensity	強度
+0-100%	0-100%
+0 = automatic, 1-4294967295	0 = 自動、1-4294967295
+How quickly the shapes move; 0 holds	形状の移動速度。0で停止
+Overall extent of the shapes	形状全体の広がり
+Number or spacing of visible forms	見える形状の数または間隔
+How strongly the field bends and deforms	場の曲がりや変形の強さ
+Phase of the colours	色の位相
+Brightness of the generated light	生成される光の明るさ
+0 uses the cue identity; other numbers repeat the same layout	0はキュー識別子を使用。他の数値は同じ配置を再現
+Collapse/expand the generator controls	ジェネレーターのコントロールを折りたたむ/展開
+
+# Experimental per-cue routes, projection scene simulator, source-look presets and tracker toast.
+Modulation scope	モジュレーション範囲
+Global pilot	グローバルパイロット
+Per-cue routes	キューごとのルート
+Bind route	ルートを割り当てる
+Choose parameter...	パラメーターを選択...
+Remove route	ルートを削除
+Choose route...	ルートを選択...
+Live route	ライブルート
+No routed effect	ルート割り当て済みエフェクトなし
+No eligible parameter	対象パラメーターなし
+No routes on selected cue	選択中のキューにルートなし
+Musical route set	音楽ルートを設定しました
+Musical route removed	音楽ルートを削除しました
+Musical route unavailable	音楽ルートは利用できません
+Configure source, depth, attack and release, then bind a parameter on the selected cue. Rebind to update.	ソース、深さ、アタック、リリースを設定し、選択したキューのパラメーターを割り当てます。更新するには再割り当てします。
+Inspect next live route.	次のライブルートを確認します。
+Preview warp grid	ワープグリッドをプレビュー
+Apply simulated warp and mask	シミュレーションのワープとマスクを適用
+Preview next simulated object	次のシミュレートオブジェクトをプレビュー
+Exclude simulated mask	シミュレートマスクを除外
+Include simulated mask	シミュレートマスクを含める
+Preview relative depth sweep	相対深度スイープをプレビュー
+Relative disparity: {1} projector pixels	相対視差：プロジェクターの {1} ピクセル
+Simulated object A	シミュレートオブジェクト A
+Simulated object B	シミュレートオブジェクト B
+Simulator only: not metric depth	シミュレーターのみ：実測深度ではありません
+Simulated mask unavailable	シミュレートマスクは利用できません
+Existing output mask preserved	既存の出力マスクを保持
+Simulated projection mask	シミュレート投影マスク
+look - grade, key, source controls	ルック - グレーディング、キー、ソースコントロール
+look morph source identity or topology differs	ルックモーフィングのソース識別子またはトポロジーが異なります
+look morph source oscillator active	ルックモーフィング中にソースオシレーターが有効です
+source look unchanged - incompatible layout or oscillator	ソースルックを変更していません - 配置またはオシレーターが非互換
+QUICK: visual tracker requires local inspector control	QUICK: ビジュアルトラッカーにはローカルのインスペクター操作が必要です
+
+# Experimental source parameter modulation.
+Focused parameter value	フォーカス中のパラメーター値
+No routed parameter	ルーティング済みパラメーターなし

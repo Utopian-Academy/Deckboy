@@ -1460,9 +1460,10 @@
     const deckboy::effects::LfoTakeScope onceFrom(cue.id);
     const bool moving = deckboy::effects::modulateCueEffectStack(
       cue.effects, lfoSeconds_, lfoBeats_, modulated,
-      deckRuntime && deckRuntime->mediaEngine ? deckRuntime->mediaEngine->programAudioLevel01() : 0.0);
+      deckRuntime && deckRuntime->mediaEngine ? deckRuntime->mediaEngine->programAudioLevel01() : 0.0, true, cue.id);
     const auto& stack = moving ? modulated : cue.effects;
     if (!deckboy::gpu::gpuEffectsSupportStack(stack) || !ensureGpuEffects(runtime) ||
+        !deckboy::gpu::gpuEffectsSupportStackFor(runtime.gpuEffects,stack) ||
         !deckboy::gpu::gpuEffectsTakeNv12(runtime.gpuEffects)) {
       return nullptr;
     }
@@ -1478,6 +1479,10 @@
     deckboy::effects::CueEffectContext ctx;
     ctx.frameIndex = frame.index;
     ctx.seconds = lfoSeconds_;
+#if defined(DECKBOY_EXPERIMENTAL_PICKUP_TUBE)
+    ctx.pickupLive=true;ctx.pickupOwner=std::hash<std::string>{}(cue.id);
+    if(cue.kind==CueKind::Video&&deckRuntime&&deckRuntime->mediaEngine)ctx.pickupSourceSeconds=deckRuntime->mediaEngine->position();
+#endif
     ctx.pixelScale = 1.0 / shrink;
     // An effect that remembers (Mega Ripple's water) reads the deck's own
     // slots and advances them once a frame, exactly as the CPU path does.
@@ -1776,6 +1781,9 @@
       return;
     }
     const Cue* sourceCue = activeCuePtr(sourceDeckIndex);
+#if defined(DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU)
+    deckboy::gpu::pruneGpuPickupHistory(outputRuntime->gpuEffects,sourceDeckIndex,sourceCue?&sourceCue->effects:nullptr);
+#endif
     if (!sourceCue) {
       noteLayerVisibility(*outputRuntime, outputIndex, sourceDeckIndex, false, "no active cue");
       return;
@@ -1870,6 +1878,9 @@
         sourceFrame->gpuSource->kind != deckboy::gpu::SourcePlan::Isf)) {
       deckboy::gpu::releaseGpuSourceImports(outputRuntime->gpuEffects, sourceDeckIndex);
     }
+    if (outputRuntime->gpuEffects && (!sourceFrame || !sourceFrame->gpuSource ||
+        sourceFrame->gpuSource->kind != deckboy::gpu::SourcePlan::LiquidSources))
+      deckboy::gpu::releaseGpuLiquidSource(outputRuntime->gpuEffects,sourceDeckIndex);
     DecodedFrame cachedGpuDescriptor;
     if (!sourceFrame || sourceFrame->width <= 0 || sourceFrame->height <= 0 ||
         (sourceFrame->pixels.empty() && !sourceFrame->isGpu())) {
@@ -2127,6 +2138,7 @@
         deckboy::effects::cueEffectStackActive(sourceCue->effects) &&
         (cueHasPixelEffects(*sourceCue) || cueAudioChainNeedsPicture(*sourceCue) ||
          !deckboy::gpu::gpuEffectsSupportStack(sourceCue->effects) || !ensureGpuEffects(*outputRuntime) ||
+         !deckboy::gpu::gpuEffectsSupportStackFor(outputRuntime->gpuEffects,sourceCue->effects) ||
          !deckboy::gpu::gpuEffectsTakeNv12(outputRuntime->gpuEffects))) {
       nv12AsRgba.width = sourceFrame->width;
       nv12AsRgba.height = sourceFrame->height;
@@ -2174,7 +2186,7 @@
     // trigger it.
     const bool stackAnimates =
       deckboy::effects::cueEffectStackAnimates(sourceCue->effects) ||
-      deckboy::effects::cueEffectStackHasLfo(sourceCue->effects);
+      deckboy::effects::cueEffectStackHasLfo(sourceCue->effects, true, sourceCue->id);
     bool needsUpload =
       frameIt == outputRuntime->layerBridgeFrameIndices.end() ||
       cueIt == outputRuntime->layerBridgeCueKeys.end() ||
@@ -2273,6 +2285,10 @@
                 ? motionDriverFrameCounter_
                 : sourceFrame->index;
             fxCtx.seconds = lfoSeconds_;   // the LFOs' clock, so a strobe and the monitor agree
+#if defined(DECKBOY_EXPERIMENTAL_PICKUP_TUBE)
+            fxCtx.pickupLive=true;fxCtx.pickupOwner=std::hash<std::string>{}(sourceCue->id);
+            if(sourceCue->kind==CueKind::Video && sourceRuntime && sourceRuntime->mediaEngine)fxCtx.pickupSourceSeconds=sourceRuntime->mediaEngine->position();
+#endif
             // Only advance a driver when something will actually read it --
             // decoding a clip nobody is puppeteering would be a cost with no
             // picture to show for it.
@@ -2303,7 +2319,7 @@
             // half of the loop the Ouroboros audio effect closes.
             const bool moving = deckboy::effects::modulateCueEffectStack(
               sourceCue->effects, lfoSeconds_, lfoBeats_, modulated,
-              sourceRuntime->mediaEngine->programAudioLevel01());
+              sourceRuntime->mediaEngine->programAudioLevel01(), true, sourceCue->id);
             // Timed, because "why is it stuttering" is a question an operator
             // should not have to answer by deleting effects one at a time. This
             // is the REAL cost on this machine at this raster, not an estimate.
@@ -2319,7 +2335,7 @@
                 return a.kind == deckboy::audiofx::AudioEffectKind::Ouroboros && !a.bypassed;
               });
             if (!soundReadsPicture && deckboy::gpu::gpuEffectsSupportStack(stackToRun) &&
-                ensureGpuEffects(*outputRuntime)) {
+                ensureGpuEffects(*outputRuntime) && deckboy::gpu::gpuEffectsSupportStackFor(outputRuntime->gpuEffects,stackToRun)) {
               if (SDL_Texture* done = deckboy::gpu::runGpuEffects(
                     outputRuntime->gpuEffects, sourceDeckIndex, outputRuntime->layerBridgeScratchPixels.data(),
                     fxW, fxH, stackToRun, fxCtx)) {

@@ -7243,3 +7243,195 @@ raster	래스터
 Detail raster	세부 설정에 따른 래스터
 Native raster	네이티브 래스터
 Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	세부 설정에 따른 래스터는 세부 설정을 따르며, 네이티브 래스터는 기존 GPU 래스터를 유지합니다
+
+# Experimental effects UI: GPU Kuwahara/Droste, Volumetric Fireside, static RAM bake, and visual region tracker.
+kuwahara	쿠와하라
+infinite zoom	무한 줌
+copy scale	복사본 배율
+zoom speed	줌 속도
+turn per level	레벨당 회전
+delay per level	레벨당 지연
+Radius of four painterly smoothing quadrants, up to twelve pixels on the experimental GPU.	회화풍으로 평활화하는 네 사분면의 반경. 실험용 GPU에서 최대 12픽셀.
+Size of each nested copy.	중첩된 각 복사본의 크기.
+Signed levels per second; centre holds the zoom.	초당 레벨 수(부호 포함). 중앙에서는 줌이 멈춥니다.
+Horizontal centre of each nested copy.	중첩된 각 복사본의 가로 중심.
+Vertical centre of each nested copy.	중첩된 각 복사본의 세로 중심.
+Rotation per level; centre is no rotation.	레벨당 회전. 중앙에서는 회전하지 않습니다.
+Up to two earlier frames per level, bounded by the device memory budget.	레벨당 최대 이전 두 프레임, 장치 메모리 한도 내에서 사용.
+Volumetric Fireside	볼류메트릭 벽난로
+Static bake (RAM)	정적 사전 렌더링 (RAM)
+static image bake requires one image cue	정적 이미지 사전 렌더링에는 이미지 큐 하나가 필요합니다
+static image bake is not supported for this cue	이 큐는 정적 이미지 사전 렌더링을 지원하지 않습니다
+static image bake failed	정적 이미지 사전 렌더링 실패
+tracking mode	추적 모드
+Choose a detector preset; changing it disables tracking until you arm again	검출기 프리셋을 선택하세요. 변경하면 다시 활성화할 때까지 추적이 비활성화됩니다
+visual tracker (experimental)	시각 추적기 (실험적)
+disable visual tracking	시각 추적 비활성화
+arm for selected live cue	선택한 라이브 큐에 활성화
+Session only: cut the selected live video on the focused output using detected regions. A new cue or seek requires re-arming	이 세션에만 적용: 검출된 영역을 사용해 활성 출력의 선택된 라이브 영상을 마스킹합니다. 새 큐 또는 탐색 후 다시 활성화해야 합니다
+launcher configuration	런처 설정
+red markers	빨간색 마커
+green markers	녹색 마커
+blue markers	파란색 마커
+bright regions	밝은 영역
+visual tracking armed; waiting for frame	시각 추적 준비됨; 프레임 대기 중
+visual tracking active	시각 추적 활성
+visual tracking: no fresh region; picture unchanged	시각 추적: 새 영역 없음; 영상 변경 없음
+visual tracking unsupported here; picture unchanged	여기서는 시각 추적 미지원; 영상 변경 없음
+visual tracking source changed; disable and re-arm	시각 추적 소스 변경됨; 비활성화 후 다시 활성화하세요
+visual tracking worker unavailable	시각 추적 작업 프로세스를 사용할 수 없음
+visual tracking off	시각 추적 꺼짐
+visual tracking armed on another deck or output	다른 데크 또는 출력에서 시각 추적 준비됨
+
+# Experimental analog pickup tube and physical tape controls.
+pickup tube	촬상관
+tube lag	촬상관 잔상
+tube exposure	촬상관 노출
+beam bloom	빔 번짐
+tube temperature	촬상관 온도
+How long bright charge remains after the scene moves.	장면이 움직인 후 밝은 부분의 전하가 얼마나 오래 남는지 설정합니다.
+How easily light saturates the pickup tube's charge well.	빛에 의해 촬상관의 전하 우물이 얼마나 쉽게 포화되는지 설정합니다.
+Soft beam spill from overexposed parts of the picture.	과다 노출된 영상 부분에서 빔이 부드럽게 번집니다.
+Shifts the relative decay time of the red and blue tubes.	빨간색과 파란색 촬상관의 상대적인 감쇠 시간을 변경합니다.
+tape physical	물리적 자기 테이프
+oxide loss	산화물 손실
+head spacing	테이프와 헤드 간격
+timebase error	시간축 오류
+chroma drift	색차 신호 드리프트
+tracking error	트랙 추적 오류
+copy generations	복사 세대 수
+Missing magnetic material causes clustered horizontal dropouts and previous-line concealment.	자성 물질이 손실되면 수평 신호 드롭아웃이 모여 발생하고 이전 주사선으로 보완됩니다.
+A gap between the tape and head reduces short-wavelength detail and adds playback noise.	테이프와 헤드 사이의 간격은 짧은 파장 세부 묘사를 줄이고 재생 잡음을 추가합니다.
+Correlated timing errors bend lines, including the head-switch region near the bottom.	상관된 타이밍 오류는 하단의 헤드 전환 영역을 포함해 주사선을 휘게 합니다.
+Low-bandwidth colour arrives late and its phase drifts independently from brightness.	대역폭이 낮은 색차 신호는 늦게 도착하며 위상이 휘도와 독립적으로 변동합니다.
+Misaligned tracks cause a moving noise band and neighbouring-line leakage.	트랙 정렬 오류로 움직이는 잡음 띠와 인접 주사선 누설이 발생합니다.
+Additional analogue generations reduce detail and colour fidelity.	아날로그 복사 세대가 늘어나면 세부 묘사와 색상 정확도가 감소합니다.
+
+# Experimental session-only musical modulation.
+Musical modulation	음악 모듈레이션
+Chladni (bass glow)	클라드니 (베이스 글로우)
+Waiting for audio	오디오 대기 중
+Experimental: uses the selected live input or focused playlist. Original Chladni only; manual oscillators take priority.	실험적: 선택한 라이브 입력 또는 포커스된 재생 목록을 사용합니다. 원본 클라드니에만 적용하며 수동 오실레이터가 우선합니다.
+
+# Experimental musical routes and visual beat morph.
+Modulation target	모듈레이션 대상
+Modulation source	모듈레이션 소스
+Modulation depth	모듈레이션 깊이
+Modulation attack	모듈레이션 어택
+Modulation release	모듈레이션 릴리스
+Musical signal	음악 신호
+Focused effect value	포커스된 효과 값
+Chladni line glow	클라드니 선 글로우
+Vignette amount	비네트 강도
+Ripple amount	리플 강도
+Solarise amount	솔라라이즈 강도
+Kick (low onset)	킥 (저역 온셋)
+Mids	중역
+Highs	고역
+No matching effect	일치하는 효과 없음
+Base {1}% / live {2}%	기준 {1}% / 라이브 {2}%
+Experimental: applies one selected route to matching active effects. Uses live input or focused playlist; manual oscillators take priority.	실험적: 선택한 경로 하나를 일치하는 활성 효과에 적용합니다. 라이브 입력 또는 포커스된 재생 목록을 사용하며 수동 오실레이터가 우선합니다.
+Click to cycle. Session only.	클릭하여 순환 선택. 이 세션에만 적용.
+morph visual look - 4 beats	시각적 룩 모핑 - 4박
+morph visual look - 8 beats	시각적 룩 모핑 - 8박
+morph visual look - 16 beats	시각적 룩 모핑 - 16박
+cancel look morph	룩 모핑 취소
+look morph cancelled	룩 모핑 취소됨
+look morph unavailable	룩 모핑을 사용할 수 없음
+look morph changes render path	룩 모핑이 렌더링 경로를 변경함
+look morph armed	룩 모핑 준비됨
+look morph complete	룩 모핑 완료
+
+# Experimental MCP look lab, projection simulator and five visual generators.
+MCP look read access	MCP 룩 읽기 접근
+MCP draft edits	MCP 초안 편집
+MCP synthetic preview	MCP 합성 미리보기
+MCP save proposals	MCP 저장 제안
+MCP pending look	대기 중인 MCP 룩
+Approve proposed look	제안된 룩 승인
+Cancel proposed look	제안된 룩 취소
+Undo MCP preset	MCP 프리셋 실행 취소
+MCP look requires an offline desk	MCP 룩은 오프라인 데크가 필요합니다
+No MCP preset to undo	실행 취소할 MCP 프리셋 없음
+MCP undo refused: preset changed	MCP 실행 취소 거부: 프리셋이 변경됨
+MCP preset reverted	MCP 프리셋 되돌림
+MCP client disconnected	MCP 클라이언트 연결 끊김
+MCP proposal cancelled	MCP 제안 취소됨
+No MCP save proposal	MCP 저장 제안 없음
+MCP preset saved	MCP 프리셋 저장됨
+MCP save refused: name or show changed	MCP 저장 거부: 이름 또는 쇼 변경됨
+Enable MCP look read access first	먼저 MCP 룩 읽기 접근을 활성화하세요
+Enable MCP draft edits first	먼저 MCP 초안 편집을 활성화하세요
+Projection calibration (simulator)	투사 보정 (시뮬레이터)
+Arm offline simulation	오프라인 시뮬레이션 준비
+Preview next stripe	다음 줄무늬 미리보기
+Capture simulated scan	시뮬레이션 스캔 캡처
+Apply to inactive output	비활성 출력에 적용
+Cancel calibration	보정 취소
+Calibration not armed	보정 준비 안 됨
+Simulation ready	시뮬레이션 준비됨
+Capturing simulated scan	시뮬레이션 스캔 캡처 중
+Scan complete: review proposal	스캔 완료: 제안 검토
+Calibration applied to inactive output	비활성 출력에 보정 적용됨
+Calibration cancelled	보정 취소됨
+Calibration rejected: output or show changed	보정 거부: 출력 또는 쇼 변경됨
+Calibration requires an inactive fixed-raster window output	보정에는 고정 래스터 비활성 창 출력이 필요합니다
+Calibration scan failed	보정 스캔 실패
+Simulated pattern only	시뮬레이션 패턴만
+Undo calibration	보정 실행 취소
+Ink Flow	잉크 흐름
+Liquid Light	액체 빛
+Filament Trails	필라멘트 자취
+Endless Gates	끝없는 관문
+Turbulence	난류
+Intensity	강도
+0-100%	0-100%
+0 = automatic, 1-4294967295	0 = 자동, 1-4294967295
+How quickly the shapes move; 0 holds	형태의 이동 속도. 0이면 정지
+Overall extent of the shapes	형태의 전체 범위
+Number or spacing of visible forms	보이는 형태의 수 또는 간격
+How strongly the field bends and deforms	필드가 구부러지고 변형되는 강도
+Phase of the colours	색상의 위상
+Brightness of the generated light	생성된 빛의 밝기
+0 uses the cue identity; other numbers repeat the same layout	0은 큐 ID를 사용하고 다른 숫자는 같은 배치를 반복합니다
+Collapse/expand the generator controls	생성기 컨트롤 접기/펼치기
+
+# Experimental per-cue routes, projection scene simulator, source-look presets and tracker toast.
+Modulation scope	모듈레이션 범위
+Global pilot	전역 파일럿
+Per-cue routes	큐별 경로
+Bind route	경로 연결
+Choose parameter...	매개변수 선택...
+Remove route	경로 제거
+Choose route...	경로 선택...
+Live route	라이브 경로
+No routed effect	라우팅된 효과 없음
+No eligible parameter	적합한 매개변수 없음
+No routes on selected cue	선택한 큐에 경로 없음
+Musical route set	음악 경로 설정됨
+Musical route removed	음악 경로 제거됨
+Musical route unavailable	음악 경로를 사용할 수 없음
+Configure source, depth, attack and release, then bind a parameter on the selected cue. Rebind to update.	소스, 깊이, 어택, 릴리스를 설정한 후 선택한 큐의 매개변수를 연결합니다. 업데이트하려면 다시 연결하세요.
+Inspect next live route.	다음 라이브 경로를 확인합니다.
+Preview warp grid	워프 그리드 미리보기
+Apply simulated warp and mask	시뮬레이션 워프 및 마스크 적용
+Preview next simulated object	다음 시뮬레이션 객체 미리보기
+Exclude simulated mask	시뮬레이션 마스크 제외
+Include simulated mask	시뮬레이션 마스크 포함
+Preview relative depth sweep	상대 깊이 스윕 미리보기
+Relative disparity: {1} projector pixels	상대 시차: 프로젝터 픽셀 {1}개
+Simulated object A	시뮬레이션 객체 A
+Simulated object B	시뮬레이션 객체 B
+Simulator only: not metric depth	시뮬레이터 전용: 실제 거리 깊이가 아님
+Simulated mask unavailable	시뮬레이션 마스크를 사용할 수 없음
+Existing output mask preserved	기존 출력 마스크 보존됨
+Simulated projection mask	시뮬레이션 투사 마스크
+look - grade, key, source controls	룩 - 색보정, 키, 소스 컨트롤
+look morph source identity or topology differs	룩 모핑의 소스 ID 또는 토폴로지가 다름
+look morph source oscillator active	룩 모핑 중 소스 오실레이터 활성
+source look unchanged - incompatible layout or oscillator	소스 룩 변경 없음 - 레이아웃 또는 오실레이터 호환 불가
+QUICK: visual tracker requires local inspector control	QUICK: 시각 추적에는 로컬 인스펙터 조작이 필요합니다
+
+# Experimental source parameter modulation.
+Focused parameter value	포커스된 매개변수 값
+No routed parameter	라우팅된 매개변수 없음

@@ -7240,3 +7240,195 @@ raster	ڕاستەر
 Detail raster	ڕاستەری وردەکاری
 Native raster	ڕاستەری ڕەسەن
 Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	ڕاستەری وردەکاری بەدوای ڕێکخستنی وردەکاری دەڕوات؛ ڕاستەری ڕەسەن ڕاستەری کۆنی GPU دەپارێزێت
+
+# Experimental effects UI: GPU Kuwahara/Droste, Volumetric Fireside, static RAM bake, and visual region tracker.
+kuwahara	کواهارا
+infinite zoom	نزیککردنەوەی بێکۆتایی
+copy scale	پێوانەی لەبەرگیراوە
+zoom speed	خێرایی نزیککردنەوە
+turn per level	سوڕانەوە بۆ هەر ئاستێک
+delay per level	دواخستن بۆ هەر ئاستێک
+Radius of four painterly smoothing quadrants, up to twelve pixels on the experimental GPU.	نیوەتیرەی چوار بەشی نەرمکردنەوەی وەک نیگارکێشی، تا دوازدە پیکسڵ لە GPU ی تاقیکاری.
+Size of each nested copy.	قەبارەی هەر لەبەرگیراوەیەکی ناو یەک.
+Signed levels per second; centre holds the zoom.	ئاستەکان بە نیشانەی ئەرێنی یان نەرێنی لە چرکەیەکدا؛ ناوەڕاست نزیککردنەوە دەوەستێنێت.
+Horizontal centre of each nested copy.	ناوەڕاستی ئاسۆیی هەر لەبەرگیراوەیەکی ناو یەک.
+Vertical centre of each nested copy.	ناوەڕاستی ستوونی هەر لەبەرگیراوەیەکی ناو یەک.
+Rotation per level; centre is no rotation.	سوڕانەوە بۆ هەر ئاستێک؛ لە ناوەڕاستدا سوڕانەوە نییە.
+Up to two earlier frames per level, bounded by the device memory budget.	تا دوو چوارچێوەی پێشوو بۆ هەر ئاستێک، لە سنووری بیرگەی ئامێرەکەدا.
+Volumetric Fireside	ئاگری بخاری سێ ڕەهەندی
+Static bake (RAM)	ڕەندەری پێشوەختەی جێگیر (RAM)
+static image bake requires one image cue	ڕەندەری پێشوەختەی وێنەی جێگیر پێویستی بە یەک cue ی وێنە هەیە
+static image bake is not supported for this cue	ئەم cue ە پشتیوانی ڕەندەری پێشوەختەی وێنەی جێگیر ناکات
+static image bake failed	ڕەندەری پێشوەختەی وێنەی جێگیر سەرکەوتوو نەبوو
+tracking mode	دۆخی بەدواداچوون
+Choose a detector preset; changing it disables tracking until you arm again	ڕێکخستنی پێشوەختەی دۆزەرەوە هەڵبژێرە؛ گۆڕینەکە بەدواداچوون ناچالاک دەکات تا دووبارە چالاکی بکەیتەوە
+visual tracker (experimental)	بەدواداچوونی بینراو (تاقیکاری)
+disable visual tracking	بەدواداچوونی بینراو ناچالاک بکە
+arm for selected live cue	بۆ cue ی ڕاستەوخۆی هەڵبژێردراو چالاک بکە
+Session only: cut the selected live video on the focused output using detected regions. A new cue or seek requires re-arming	تەنها ئەم دانیشتنە: ویدیۆی ڕاستەوخۆی هەڵبژێردراو لە دەرچوونی چالاک بە ناوچە دۆزراوەکان ماسک بکە. cue ی نوێ یان بازدان لە شوێنی پەخش پێویستی بە چالاککردنەوە هەیە
+launcher configuration	ڕێکخستنی دەستپێکەر
+red markers	نیشانە سوورەکان
+green markers	نیشانە سەوزەکان
+blue markers	نیشانە شینەکان
+bright regions	ناوچە ڕووناکەکان
+visual tracking armed; waiting for frame	بەدواداچوونی بینراو ئامادەیە؛ چاوەڕێی چوارچێوە
+visual tracking active	بەدواداچوونی بینراو چالاکە
+visual tracking: no fresh region; picture unchanged	بەدواداچوونی بینراو: ناوچەی نوێ نییە؛ وێنە نەگۆڕاوە
+visual tracking unsupported here; picture unchanged	بەدواداچوونی بینراو لێرە پشتیوانی ناکرێت؛ وێنە نەگۆڕاوە
+visual tracking source changed; disable and re-arm	سەرچاوەی بەدواداچوونی بینراو گۆڕا؛ ناچالاکی بکە و دووبارە چالاکی بکەرەوە
+visual tracking worker unavailable	پرۆسەی بەدواداچوونی بینراو بەردەست نییە
+visual tracking off	بەدواداچوونی بینراو کوژاوە
+visual tracking armed on another deck or output	بەدواداچوونی بینراو لە deck یان دەرچوونێکی تر ئامادەیە
+
+# Experimental analog pickup tube and physical tape controls.
+pickup tube	تیوپی وێنەگرتنی کامێرا
+tube lag	مانەوەی وێنەی تیوپ
+tube exposure	ڕووناکیدانی تیوپ
+beam bloom	بڵاوبوونەوەی تیشک
+tube temperature	پلەی گەرمی تیوپ
+How long bright charge remains after the scene moves.	دوای جووڵەی دیمەنەکە بارەی کارەبایی بەشە ڕووناکەکان چەندە دەمێنێتەوە.
+How easily light saturates the pickup tube's charge well.	ڕووناکی چەند بە ئاسانی بیرەکەی بارەی کارەبایی تیوپی وێنەگرتن تێر دەکات.
+Soft beam spill from overexposed parts of the picture.	بڵاوبوونەوەی نەرم و هێواشی تیشک لە بەشە زۆر ڕووناککراوەکانی وێنە.
+Shifts the relative decay time of the red and blue tubes.	کاتی کەمبوونەوەی ڕێژەیی بارەکانی تیوپی سوور و شین دەگۆڕێت.
+tape physical	مۆدێلی فیزیکی شریتی مەگناتیسی
+oxide loss	لەدەستدانی ئۆکساید
+head spacing	بۆشایی نێوان شریت و سەر
+timebase error	هەڵەی بنەمای کات
+chroma drift	لادانی سیگناڵی ڕەنگ
+tracking error	هەڵەی بەدواداچوونی ڕێڕەوی شریت
+copy generations	نەوەکانی لەبەرگرتنەوە
+Missing magnetic material causes clustered horizontal dropouts and previous-line concealment.	نەبوونی مادەی مەگناتیسی گرووپی پچڕانی ئاسۆیی سیگناڵ دروست دەکات کە بە هێڵی پێشوو دەشاردرێنەوە.
+A gap between the tape and head reduces short-wavelength detail and adds playback noise.	بۆشایی نێوان شریت و سەر وردەکاری شەپۆلی کورت کەم دەکاتەوە و ژاوەژاوی لێدانەوە زیاد دەکات.
+Correlated timing errors bend lines, including the head-switch region near the bottom.	هەڵە کاتییە پەیوەندیدارەکان هێڵەکان دەچەمێننەوە، لەگەڵ ناوچەی گۆڕینی سەر لە نزیک خوارەوە.
+Low-bandwidth colour arrives late and its phase drifts independently from brightness.	سیگناڵی ڕەنگی بەرفراوانی باندی کەم دواکەوتوو دەگات و فازەکەی سەربەخۆ لە ڕووناکی لادەدات.
+Misaligned tracks cause a moving noise band and neighbouring-line leakage.	ڕێڕەوە ناهاوتاکان شریتی ژاوەژاوی جووڵاو و دزەکردنی سیگناڵی هێڵە دراوسێکان دروست دەکەن.
+Additional analogue generations reduce detail and colour fidelity.	نەوە زیاترەکانی لەبەرگرتنەوەی ئەنالۆگ وردەکاری و ڕاستی ڕەنگ کەم دەکەنەوە.
+
+# Experimental session-only musical modulation.
+Musical modulation	گۆڕانکاری میوزیکی
+Chladni (bass glow)	کلادنی (درەوشانەوەی باس)
+Waiting for audio	چاوەڕێی دەنگ
+Experimental: uses the selected live input or focused playlist. Original Chladni only; manual oscillators take priority.	تاقیکاری: هاتنی ڕاستەوخۆی هەڵبژێردراو یان لیستی لێدانی چالاک بەکار دەهێنێت. تەنها کلادنی سەرەکی؛ لەرێنەرە دەستییەکان پێشینەن.
+
+# Experimental musical routes and visual beat morph.
+Modulation target	ئامانجی گۆڕانکاری
+Modulation source	سەرچاوەی گۆڕانکاری
+Modulation depth	قووڵایی گۆڕانکاری
+Modulation attack	کاتی بەرزبوونەوەی گۆڕانکاری
+Modulation release	کاتی دانیشتنەوەی گۆڕانکاری
+Musical signal	سیگناڵی میوزیکی
+Focused effect value	بەهای ئەفێکتی چالاک
+Chladni line glow	درەوشانەوەی هێڵەکانی کلادنی
+Vignette amount	بڕی تاریککردنی لێوار
+Ripple amount	بڕی شەپۆل
+Solarise amount	بڕی سۆلارایز
+Kick (low onset)	کیک (دەستپێکی نزم)
+Mids	ناوەندەکان
+Highs	بەرزەکان
+No matching effect	ئەفێکتی هاوتا نییە
+Base {1}% / live {2}%	بنەما {1}% / ڕاستەوخۆ {2}%
+Experimental: applies one selected route to matching active effects. Uses live input or focused playlist; manual oscillators take priority.	تاقیکاری: یەک ڕێڕەوی هەڵبژێردراو بەسەر ئەفێکتە چالاکە هاوتاکاندا جێبەجێ دەکات. هاتنی ڕاستەوخۆ یان لیستی لێدانی چالاک بەکار دەهێنێت؛ لەرێنەرە دەستییەکان پێشینەن.
+Click to cycle. Session only.	کلیک بکە بۆ گۆڕان. تەنها ئەم دانیشتنە.
+morph visual look - 4 beats	گۆڕینی هێواشی دیمەن - 4 لێدان
+morph visual look - 8 beats	گۆڕینی هێواشی دیمەن - 8 لێدان
+morph visual look - 16 beats	گۆڕینی هێواشی دیمەن - 16 لێدان
+cancel look morph	گۆڕینی دیمەن هەڵبوەشێنەوە
+look morph cancelled	گۆڕینی دیمەن هەڵوەشایەوە
+look morph unavailable	گۆڕینی دیمەن بەردەست نییە
+look morph changes render path	گۆڕینی دیمەن ڕێڕەوی ڕەندەر دەگۆڕێت
+look morph armed	گۆڕینی دیمەن ئامادەیە
+look morph complete	گۆڕینی دیمەن تەواو بوو
+
+# Experimental MCP look lab, projection simulator and five visual generators.
+MCP look read access	دەستگەیشتنی خوێندنەوەی دیمەنی MCP
+MCP draft edits	دەستکاریکردنی پێشنووسی MCP
+MCP synthetic preview	پێشبینینی دەستکردی MCP
+MCP save proposals	پێشنیارەکانی پاشەکەوتکردنی MCP
+MCP pending look	دیمەنی MCP لە چاوەڕوانیدایە
+Approve proposed look	دیمەنی پێشنیارکراو پەسەند بکە
+Cancel proposed look	دیمەنی پێشنیارکراو هەڵبوەشێنەوە
+Undo MCP preset	ڕێکخستنی پێشوەختەی MCP بگەڕێنەوە
+MCP look requires an offline desk	دیمەنی MCP پێویستی بە کۆنسۆڵی ناڕاستەوخۆ هەیە
+No MCP preset to undo	ڕێکخستنی MCP نییە بگەڕێنرێتەوە
+MCP undo refused: preset changed	گەڕاندنەوەی MCP ڕەتکرایەوە: ڕێکخستن گۆڕاوە
+MCP preset reverted	ڕێکخستنی MCP گەڕێندرایەوە
+MCP client disconnected	پەیوەندی کڕیاری MCP پچڕا
+MCP proposal cancelled	پێشنیاری MCP هەڵوەشایەوە
+No MCP save proposal	پێشنیاری پاشەکەوتکردنی MCP نییە
+MCP preset saved	ڕێکخستنی MCP پاشەکەوت کرا
+MCP save refused: name or show changed	پاشەکەوتکردنی MCP ڕەتکرایەوە: ناو یان نمایش گۆڕاوە
+Enable MCP look read access first	سەرەتا دەستگەیشتنی خوێندنەوەی MCP چالاک بکە
+Enable MCP draft edits first	سەرەتا دەستکاریکردنی پێشنووسی MCP چالاک بکە
+Projection calibration (simulator)	کالیبراسیۆنی پڕۆژەکشن (هاوشێوەساز)
+Arm offline simulation	هاوشێوەسازی ناڕاستەوخۆ ئامادە بکە
+Preview next stripe	پێشبینینی شریتی دواتر
+Capture simulated scan	سکانی هاوشێوەکراو بگرە
+Apply to inactive output	بۆ دەرچوونی ناچالاک جێبەجێ بکە
+Cancel calibration	کالیبراسیۆن هەڵبوەشێنەوە
+Calibration not armed	کالیبراسیۆن ئامادە نییە
+Simulation ready	هاوشێوەسازی ئامادەیە
+Capturing simulated scan	سکانی هاوشێوەکراو دەگیرێت
+Scan complete: review proposal	سکان تەواو بوو: پێشنیارەکە بپشکنە
+Calibration applied to inactive output	کالیبراسیۆن بۆ دەرچوونی ناچالاک جێبەجێ کرا
+Calibration cancelled	کالیبراسیۆن هەڵوەشایەوە
+Calibration rejected: output or show changed	کالیبراسیۆن ڕەتکرایەوە: دەرچوون یان نمایش گۆڕاوە
+Calibration requires an inactive fixed-raster window output	کالیبراسیۆن پێویستی بە دەرچوونی پەنجەرەی ناچالاک بە ڕاستەری جێگیر هەیە
+Calibration scan failed	سکانی کالیبراسیۆن سەرکەوتوو نەبوو
+Simulated pattern only	تەنها نەخشەی هاوشێوەکراو
+Undo calibration	کالیبراسیۆن بگەڕێنەوە
+Ink Flow	ڕەوتی مەرەکەب
+Liquid Light	ڕووناکی شل
+Filament Trails	شوێنەواری تاڵەکان
+Endless Gates	دەروازە بێکۆتاکان
+Turbulence	تێکچوونی ڕەوت
+Intensity	توندی
+0-100%	0-100%
+0 = automatic, 1-4294967295	0 = خۆکار، 1-4294967295
+How quickly the shapes move; 0 holds	خێرایی جووڵەی شێوەکان؛ 0 دەوەستێنێت
+Overall extent of the shapes	فراوانی گشتی شێوەکان
+Number or spacing of visible forms	ژمارە یان دووری شێوە بینراوەکان
+How strongly the field bends and deforms	مەیدان چەند دەچەمێتەوە و شێوەی دەگۆڕێت
+Phase of the colours	فازی ڕەنگەکان
+Brightness of the generated light	ڕووناکی تیشکی دروستکراو
+0 uses the cue identity; other numbers repeat the same layout	0 ناسنامەی cue بەکار دەهێنێت؛ ژمارەکانی تر هەمان ڕیز دووبارە دەکەنەوە
+Collapse/expand the generator controls	کۆکردنەوە/کردنەوەی کۆنترۆڵەکانی بەرهەمهێنەر
+
+# Experimental per-cue routes, projection scene simulator, source-look presets and tracker toast.
+Modulation scope	مەودای مۆدولەکردن
+Global pilot	پایلۆتی گشتی
+Per-cue routes	ڕێڕەوی هەر کیو
+Bind route	بەستنەوەی ڕێڕەو
+Choose parameter...	پارامەتەر هەڵبژێرە...
+Remove route	لابردنی ڕێڕەو
+Choose route...	ڕێڕەو هەڵبژێرە...
+Live route	ڕێڕەوی زیندوو
+No routed effect	هیچ ئەفێکتێکی بەستراو نییە
+No eligible parameter	پارامەتەری گونجاو نییە
+No routes on selected cue	ڕێڕەوی کیوی هەڵبژێردراو نییە
+Musical route set	ڕێڕەوی میوزیک دانرا
+Musical route removed	ڕێڕەوی میوزیک لابرا
+Musical route unavailable	ڕێڕەوی میوزیک بەردەست نییە
+Configure source, depth, attack and release, then bind a parameter on the selected cue. Rebind to update.	سەرچاوە و قوڵایی و هێرش و بەرەڵاکردن ڕێک بخە، پاشان پارامەتەرێک لە کیوی هەڵبژێردراو ببەستەوە. بۆ نوێکردنەوە دووبارە بیبەستەوە.
+Inspect next live route.	ڕێڕەوی زیندووی داهاتوو بپشکنە.
+Preview warp grid	پێشبینی تۆڕی چەمانەوە
+Apply simulated warp and mask	چەمانەوە و ماسکی شبیه‌سازی کراو جێبەجێ بکە
+Preview next simulated object	پێشبینی جەستەی شبیه‌سازی کراوی داهاتوو
+Exclude simulated mask	ماسکی شبیه‌سازی کراو دەربکە
+Include simulated mask	ماسکی شبیه‌سازی کراو بخە ناوەوە
+Preview relative depth sweep	پێشبینی گەڕانی قوڵایی ڕێژەیی
+Relative disparity: {1} projector pixels	جیاوازی ڕێژەیی: {1} پیکسڵی پرۆژێکتەر
+Simulated object A	جەستەی شبیه‌سازی کراوی A
+Simulated object B	جەستەی شبیه‌سازی کراوی B
+Simulator only: not metric depth	تەنها شبیه‌ساز: قوڵایی پێوانەیی نییە
+Simulated mask unavailable	ماسکی شبیه‌سازی کراو بەردەست نییە
+Existing output mask preserved	ماسکی دەرچووی هەنووکە پارێزرا
+Simulated projection mask	ماسکی پرۆژەکردنی شبیه‌سازی کراو
+look - grade, key, source controls	دیمەن - پلە، کلیلی ڕەنگ و کۆنترۆڵی سەرچاوە
+look morph source identity or topology differs	ناسنامە یان تۆپۆلۆژی سەرچاوەی گۆڕینی دیمەن جیاوازە
+look morph source oscillator active	ئۆسیلاتۆری سەرچاوەی گۆڕینی دیمەن چالاکە
+source look unchanged - incompatible layout or oscillator	دیمەنی سەرچاوە نەگۆڕا - ڕێکخستن یان ئۆسیلاتۆر ناگونجێت
+QUICK: visual tracker requires local inspector control	QUICK: شوێنکەوتنی بینراو پێویستی بە کۆنترۆڵی ناوخۆی پشکنەرە
+
+# Experimental source parameter modulation.
+Focused parameter value	بەهای پارامەتەری سەرنج لەسەر
+No routed parameter	هیچ پارامەتەرێکی بەستراو نییە

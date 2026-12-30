@@ -1,6 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Deckboy Contributors
 #include "gpu_effects.hpp"
+#ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
+#include "liquid_gpu_runtime.hpp"
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
+#include "tape_physical_gpu.hpp"
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_RSMPS_GPU
+#include "rsmps_gpu_runtime.hpp"
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
+#include "pickup_gpu_dispatch.hpp"
+#include <new>
+#endif
 #include "core/output_cache_lifecycle.hpp"
 #include <set>
 #include "d3d11_timing.hpp"
@@ -38,6 +51,29 @@ using fx::CueEffectKind;
 namespace {
 // The shader in every form (see gpu_effects.hlsl).
 #include "gpu_effects_shaders.inc"
+#ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
+#include "liquid_source_shaders.inc"
+namespace lg = deckboy::liquid::gpu;
+#ifdef DECKBOY_EXPERIMENTAL_FILAMENT_GPU
+#include "filament_source_shaders.inc"
+namespace fg = lg::filament;
+#endif
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
+#include "tape_physical_shaders.inc"
+namespace tg = deckboy::tape_physical::gpu;
+constexpr int kTapePhysicalEntries=3;
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
+#include "pickup_gpu_shaders.inc"
+namespace pg=deckboy::pickup_gpu;
+constexpr int kPickupEntries=3;
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_RSMPS_GPU
+#include "rsmps_effects_shaders.inc"
+namespace rg = deckboy::rsmps::gpu;
+constexpr int kRsmpsEntries=4;
+#endif
 
 // gpu_effects.hlsl's cbuffer, field for field. Rows of four, so HLSL, MSL
 // and C++ all lay it out the same way.
@@ -173,6 +209,15 @@ enum Buf { CUR = 0, ALT, F1, F2, S1, S2, K0, K1, BUF_COUNT };
 
 struct Pass {
   Entry entry = E_POINT;
+#ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
+  tg::Request tapePhysical;
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
+  pg::Request pickup;
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_RSMPS_GPU
+  rg::RuntimeRequest rsmps;
+#endif
   Params params;
   int src = CUR;   // a Buf, or CUR/ALT meaning "the picture as it stands"
   int aux = CUR;
@@ -324,13 +369,79 @@ Pass mix(int mode, int aux, int auxW, int auxH, int w, int h, double amt) {
 // One effect, appended to `plan`. False: no GPU version (the caller then
 // leaves the whole stack to the CPU).
 bool planEffect(std::vector<Pass>& plan, const fx::CueEffect& e, int w, int h, const fx::CueEffectContext& ctx,
-                std::vector<std::uint8_t>* state, bool experimentAvailable) {
+                std::vector<std::uint8_t>* state, bool experimentAvailable, bool rsmpsAvailable, bool tapePhysicalAvailable, bool pickupAvailable) {
   const double amt = std::clamp(static_cast<double>(e.amount), 0.0, 1.0);
   if (e.kind == CueEffectKind::None || e.bypassed || amt <= 0.0005) return true;   // nothing to do
   const double pA = std::clamp(static_cast<double>(e.paramA), 0.0, 1.0);
   const double pB = std::clamp(static_cast<double>(e.paramB), 0.0, 1.0);
   const double pC = std::clamp(static_cast<double>(e.paramC), 0.0, 1.0);
   const double pD = std::clamp(static_cast<double>(e.paramD), 0.0, 1.0);
+#ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
+  if(e.kind==CueEffectKind::PickupTube){
+    if(!pickupAvailable||!ctx.pickupOwner||w<=0||h<=0||!std::isfinite(amt))return false;
+    Pass pass;pass.w=w;pass.h=h;auto& r=pass.pickup;
+    r.source={static_cast<unsigned>(w),static_cast<unsigned>(h)};r.owner=ctx.pickupOwner;r.frame=ctx.frameIndex;r.seconds=ctx.seconds;r.sourceSeconds=ctx.pickupSourceSeconds;
+    // History is private to this renderer's slot, not the shared CPU effect
+    // state. The per-slot moment fence prevents duplicate advancement; a
+    // different output/device may seed and advance its own slot once.
+    r.hold=false;
+    r.params={static_cast<float>(amt),static_cast<float>(pA),static_cast<float>(pB),static_cast<float>(pC),static_cast<float>(pD)};
+    if(!pg::validExtent(r.source)||!pg::finiteParams(r.params))return false;
+    plan.push_back(pass);return true;
+  }
+#else
+  (void)pickupAvailable;
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
+  if (e.kind == CueEffectKind::TapePhysical) {
+    if (!tapePhysicalAvailable || w<=0 || h<=0 || w>8192 || h>8192 || !std::isfinite(amt)) return false;
+    Pass pass;pass.w=w;pass.h=h;auto& r=pass.tapePhysical;
+    r.active=true;r.amount=amt;
+    r.time=std::isfinite(ctx.seconds)&&ctx.seconds>=0 ? ctx.seconds : double(ctx.frameIndex)/60.;
+    r.settings={pA,pB,pC,pD,double(e.paramE),double(e.paramF),e.choiceA,e.choiceB};
+    plan.push_back(pass);return true;
+  }
+#else
+  (void)tapePhysicalAvailable;
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_RSMPS_GPU
+  if(e.kind==CueEffectKind::Kuwahara||e.kind==CueEffectKind::Droste){
+    if(!rsmpsAvailable||!rg::runtimeSize(w,h)||!std::isfinite(amt)||!std::isfinite(pA))return false;
+    Pass pass;pass.w=w;pass.h=h;auto& r=pass.rsmps;r.frame=ctx.frameIndex;r.amount=amt;
+    if(e.kind==CueEffectKind::Kuwahara){
+      if(!std::isfinite(ctx.pixelScale))return false;
+      r.mode=rg::RuntimeRequest::Mode::Kuwahara;
+      r.radius=std::min(12,static_cast<int>(std::lround(16.*pA*std::clamp(ctx.pixelScale,0.,1.))));
+      if(r.radius<=0)return true;
+    }else{
+      if(!std::isfinite(pB)||!std::isfinite(pC)||!std::isfinite(pD)||!std::isfinite(e.paramE)||!std::isfinite(e.paramF))return false;
+      r.mode=rg::RuntimeRequest::Mode::Droste;r.droste.scale=.15+.53*pA;
+      r.droste.centerX=pC;r.droste.centerY=pD;r.droste.rotation=(std::clamp(double(e.paramE),0.,1.)-.5)*3.14159265358979323846;
+      r.droste.delay=static_cast<int>(std::lround(2.*std::clamp(double(e.paramF),0.,1.)));
+      r.droste.mix=amt;const double clock=std::isfinite(ctx.seconds)&&ctx.seconds>=0?ctx.seconds:double(ctx.frameIndex)/30.;
+      r.droste.phase=clock*(pB-.5)*2.;
+      // Existing per-effect state ownership token is cleared on take/seek.
+      // Each renderer slot independently advances at most once per frame.
+      if(r.droste.delay>0&&state){
+        constexpr std::uint64_t magic=0x4452535445475055ull;
+        static std::atomic<std::uint64_t> nextOwner{1};
+        std::uint64_t tag=0;
+        if(state->size()==16){std::memcpy(&tag,state->data(),8);std::memcpy(&r.owner,state->data()+8,8);}
+        if(tag!=magic||!r.owner){
+          r.owner=0;
+          if(!ctx.stateHold){
+            r.owner=nextOwner.fetch_add(1,std::memory_order_relaxed);
+            state->resize(16);std::memcpy(state->data(),&magic,8);std::memcpy(state->data()+8,&r.owner,8);
+          }
+        }
+      }
+      if(!r.owner)r.droste.delay=0;
+    }
+    plan.push_back(pass);return true;
+  }
+#else
+  (void)rsmpsAvailable;
+#endif
   Params p;
   common(p, e, amt, w, h, ctx);
   if (isRampLutKind(e.kind)) {
@@ -936,6 +1047,16 @@ bool supportedKind(CueEffectKind k) {
       return gMripGpuOk.load();
     case CueEffectKind::FlowMosh:
       return gMoshGpuOk.load();
+#ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
+    case CueEffectKind::TapePhysical: return true; // device-specific admission below
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
+    case CueEffectKind::PickupTube:return true;
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_RSMPS_GPU
+    case CueEffectKind::Kuwahara: case CueEffectKind::Droste:
+      return true; // routing potential only; actual device admission below
+#endif
     default:
       return false;
   }
@@ -958,9 +1079,28 @@ bool gpuEffectsSupportStack(const std::vector<fx::CueEffect>& stack) {
   if (cpuForced()) return false;
   bool any = false;
   int melts = 0, ripples = 0;
+#ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
+  int tapePhysical=0;
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
+  int pickupCount=0;
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_RSMPS_GPU
+  int kuwahara=0,droste=0;
+#endif
   for (const auto& e : stack) {
     if (e.kind == CueEffectKind::None || e.bypassed || e.amount <= 0.0005f) continue;
     if (!supportedKind(e.kind)) return false;
+#ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
+    if(e.kind==CueEffectKind::TapePhysical&&++tapePhysical>1)return false;
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
+    if(e.kind==CueEffectKind::PickupTube&&++pickupCount>1)return false;
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_RSMPS_GPU
+    if(e.kind==CueEffectKind::Kuwahara&&++kuwahara>1)return false;
+    if(e.kind==CueEffectKind::Droste&&++droste>1)return false;
+#endif
     // One kept picture per slot: a stack with two Melts, or a Melt and a
     // flowing or melting Mega Ripple, stays on the CPU.
     const bool keeps = e.kind == CueEffectKind::Melt || e.kind == CueEffectKind::FlowMosh ||
@@ -1124,6 +1264,18 @@ struct D3DBuf {
 
 struct D3DSlot : SlotBase {
   D3DBuf buf[BUF_COUNT];
+#ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
+  D3DBuf tapePhysicalScratch[2];
+  std::size_t tapePhysicalReserved=0;
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
+  pg::Slot<D3DBuf*> pickupSlot;
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_RSMPS_GPU
+  std::array<D3DBuf,rg::RuntimeMaxAge+1> rsmpsHistory{};
+  rg::HistoryCursor rsmpsCursor{};
+  std::size_t rsmpsReserved=0;
+#endif
   std::vector<D3DBuf> isfImports;
   D3DBuf isfAudio;
   std::uint64_t isfAudioSerial = 0;
@@ -1230,6 +1382,25 @@ struct GpuEffects {
   SDL_Renderer* renderer = nullptr;
   std::string backend;
   bool moshExperimentAvailable = false; // per renderer/device, never global
+  bool rsmpsAvailable=false; // actual complete optional family on this device
+  bool tapePhysicalAvailable=false;
+  bool pickupAvailable=false;
+#ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
+  bool liquidAvailable=false;
+#ifdef DECKBOY_EXPERIMENTAL_FILAMENT_GPU
+  bool filamentAvailable=false;
+#endif
+  lg::Pool liquidPool;
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
+  pg::BudgetLedger pickupBudget;
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
+  std::size_t tapePhysicalBytes=0;
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_RSMPS_GPU
+  std::size_t rsmpsHistoryBytes=0;
+#endif
   // THE TRACKER'S SONG (drawTrackerOnCard): each slot's picture, and the clip
   // frames already on the card, by Picture and frame, least recently used
   // going first past a budget. A Picture that is gone takes its frames with it.
@@ -1253,6 +1424,34 @@ struct GpuEffects {
   ID3D11Device* device = nullptr;
   ID3D11DeviceContext* context = nullptr;
   ID3D11ComputeShader* shaders[E_COUNT] = {};
+#ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
+  ID3D11ComputeShader* tapePhysicalShaders[kTapePhysicalEntries]={};
+  ID3D11SamplerState* tapePhysicalSampler=nullptr;
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
+  ID3D11ComputeShader* pickupShaders[kPickupEntries]={};
+  ID3D11SamplerState* pickupSampler=nullptr;
+  struct PickupD3dRetired {D3DBuf* texture=nullptr;ID3D11Query* fence=nullptr;std::size_t bytes=0;};
+  std::vector<PickupD3dRetired> pickupD3dRetired;
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_RSMPS_GPU
+  ID3D11ComputeShader* rsmpsShaders[kRsmpsEntries]={};
+  ID3D11SamplerState* rsmpsSampler=nullptr;
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
+  ID3D11ComputeShader* liquidShader=nullptr;
+  struct LiquidD3dTarget : SlotBase {D3DBuf write;ID3D11Query* fence=nullptr;
+#ifdef DECKBOY_EXPERIMENTAL_FILAMENT_GPU
+    ID3D11Buffer* accum=nullptr;ID3D11Buffer* segments=nullptr;
+    ID3D11UnorderedAccessView* accumView=nullptr;ID3D11UnorderedAccessView* segmentView=nullptr;
+    std::array<ID3D11Buffer*,3> uniforms{};
+#endif
+  };
+#ifdef DECKBOY_EXPERIMENTAL_FILAMENT_GPU
+  ID3D11ComputeShader* filamentShader=nullptr;
+#endif
+  std::array<LiquidD3dTarget,lg::kSourceSlots> liquidD3dTargets{};
+#endif
   ID3D11Buffer* constants = nullptr;
   std::map<int, D3DSlot> d3dSlots;
   timing::D3D11Ring passTiming;   // opt-in, partial GPU command spans, never waits
@@ -1266,6 +1465,30 @@ struct GpuEffects {
 #if SDL_VERSION_ATLEAST(3, 4, 0)
   SDL_GPUDevice* gpu = nullptr;
   SDL_GPUComputePipeline* pipelines[E_COUNT] = {};
+#ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
+  SDL_GPUComputePipeline* liquidPipeline=nullptr;
+  struct LiquidSdlTarget : SlotBase {SDL_GPUTexture* write=nullptr;int ww=0,hh=0;SDL_GPUFence* fence=nullptr;
+#ifdef DECKBOY_EXPERIMENTAL_FILAMENT_GPU
+    SDL_GPUBuffer* accum=nullptr;SDL_GPUBuffer* segments=nullptr;SDL_GPUTransferBuffer* segmentUpload=nullptr;
+#endif
+  };
+#ifdef DECKBOY_EXPERIMENTAL_FILAMENT_GPU
+  SDL_GPUComputePipeline* filamentPipeline=nullptr;
+#endif
+  std::array<LiquidSdlTarget,lg::kSourceSlots> liquidSdlTargets{};
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
+  SDL_GPUComputePipeline* tapePhysicalPipelines[kTapePhysicalEntries]={};
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
+  SDL_GPUComputePipeline* pickupPipelines[kPickupEntries]={};
+  SDL_GPUSampler* pickupSdlSampler=nullptr;
+  struct PickupSdlRetired {SDL_GPUTexture* texture=nullptr;std::shared_ptr<SDL_GPUFence> fence;std::size_t bytes=0;};
+  std::vector<PickupSdlRetired> pickupSdlRetired;
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_RSMPS_GPU
+  SDL_GPUComputePipeline* rsmpsPipelines[kRsmpsEntries]={};
+#endif
   // Program and any failure diagnostic have the same cache lifetime.
   struct IsfSdlProgram {
     SDL_GPUComputePipeline* pipeline = nullptr;
@@ -1290,6 +1513,21 @@ struct GpuEffects {
     std::uint64_t isfImportId = 0;
     std::size_t isfImportBytes = 0;
     SDL_GPUTexture* buf[BUF_COUNT] = {};
+#ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
+    SDL_GPUTexture* tapePhysicalScratch[2]={};
+    std::size_t tapePhysicalReserved=0;
+    int tapePhysicalW=0,tapePhysicalH=0;
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
+    pg::Slot<SDL_GPUTexture*> pickupSlot;
+    std::shared_ptr<SDL_GPUFence> pickupLastFence;
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_RSMPS_GPU
+    std::array<SDL_GPUTexture*,rg::RuntimeMaxAge+1> rsmpsHistory{};
+    rg::HistoryCursor rsmpsCursor{};
+    std::size_t rsmpsReserved=0;
+    int rsmpsW=0,rsmpsH=0;
+#endif
     int bw[BUF_COUNT] = {}, bh[BUF_COUNT] = {};
     SDL_GPUTransferBuffer* upload = nullptr;
     std::size_t uploadBytes = 0;
@@ -1343,6 +1581,20 @@ struct GpuEffects {
   std::chrono::steady_clock::time_point opticalLastLog {};
 #endif
 };
+
+bool gpuEffectsSupportStackFor(const GpuEffects* g,const std::vector<fx::CueEffect>& stack){
+  if(!g||!gpuEffectsSupportStack(stack))return false;
+#ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
+  for(const auto& e:stack)if(!e.bypassed&&e.amount>0.0005f&&e.kind==CueEffectKind::TapePhysical&&!g->tapePhysicalAvailable)return false;
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
+  for(const auto& e:stack)if(!e.bypassed&&e.amount>0.0005f&&e.kind==CueEffectKind::PickupTube&&!g->pickupAvailable)return false;
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_RSMPS_GPU
+  for(const auto& e:stack)if(!e.bypassed&&e.amount>0.0005f&&(e.kind==CueEffectKind::Kuwahara||e.kind==CueEffectKind::Droste)&&!g->rsmpsAvailable)return false;
+#endif
+  return true;
+}
 
 // Immutable imported textures are uploaded once per shader revision and slot,
 // and released when the slot changes source or is removed. Do not retain a
@@ -1502,17 +1754,34 @@ void bufSize(int buf, int w, int h, int& bw, int& bh) {
 }
 
 std::vector<Pass> makePlan(const std::vector<fx::CueEffect>& stack, int w, int h, const fx::CueEffectContext& ctx,
-                           bool& ok, bool experimentAvailable = false) {
+                           bool& ok, bool experimentAvailable = false, bool rsmpsAvailable = false, bool tapePhysicalAvailable = false, bool pickupAvailable=false) {
   std::vector<Pass> plan;
   ok = true;
+#ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
+  int tapePhysical=0;
+  for(const auto& e:stack)if(!e.bypassed&&e.amount>0.0005f&&e.kind==CueEffectKind::TapePhysical&&++tapePhysical>1){ok=false;return plan;}
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
+  int pickups=0;for(const auto& e:stack)if(!e.bypassed&&e.amount>0.0005f&&e.kind==CueEffectKind::PickupTube&&++pickups>1){ok=false;return plan;}
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_RSMPS_GPU
+  int kuwahara=0,droste=0;
+  for(const auto& e:stack)if(!e.bypassed&&e.amount>0.0005f){
+    if((e.kind==CueEffectKind::Kuwahara&&++kuwahara>1)||(e.kind==CueEffectKind::Droste&&++droste>1)){ok=false;return plan;}
+  }
+#endif
   for (std::size_t i = 0; i < stack.size(); ++i) {
     // the slot this effect remembers in, by its place in the stack (as the CPU's)
     std::vector<std::uint8_t>* state =
       ctx.effectState && i < ctx.effectState->size() ? &(*ctx.effectState)[i] : nullptr;
-    if (!planEffect(plan, stack[i], w, h, ctx, state, experimentAvailable)) {
+    [[maybe_unused]] const auto before=plan.size();
+    if (!planEffect(plan, stack[i], w, h, ctx, state, experimentAvailable, rsmpsAvailable, tapePhysicalAvailable,pickupAvailable)) {
       ok = false;
       break;
     }
+#ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
+    if(plan.size()>before&&plan.back().pickup.owner){plan.back().pickup.owner^=0x9e3779b97f4a7c15ull*static_cast<std::uint64_t>(i+1);if(!plan.back().pickup.owner)plan.back().pickup.owner=1;}
+#endif
   }
   return plan;
 }
@@ -1530,6 +1799,188 @@ int physical(int buf, bool swapped) {
 // ---------------------------------------------------------------------------
 #ifdef _WIN32
 namespace {
+#ifdef DECKBOY_EXPERIMENTAL_RSMPS_GPU
+void releaseD3dRsmpsHistory(GpuEffects* g,D3DSlot& slot){
+  for(auto& b:slot.rsmpsHistory)releaseBuf(b);
+  g->rsmpsHistoryBytes-=std::min(g->rsmpsHistoryBytes,slot.rsmpsReserved);
+  slot.rsmpsReserved=0;slot.rsmpsCursor={};
+}
+void createD3dRsmps(GpuEffects* g){
+  static std::once_flag once;
+  static std::array<std::vector<char>,kRsmpsEntries> code;
+  std::call_once(once,[&]{
+    for(int i=0;i<kRsmpsEntries;++i){
+      std::string error;
+      code[i]=d3d11CompileText(kRsmpsHlsl,kRsmpsBlobs[i].entry,error);
+      if(code[i].empty())std::cerr<<"gpu-rsmps: D3D11 compile failed "<<error<<'\n';
+    }
+  });
+  bool ok=true;
+  for(int i=0;i<kRsmpsEntries;++i){
+    if(code[i].empty()||FAILED(g->device->CreateComputeShader(code[i].data(),code[i].size(),nullptr,&g->rsmpsShaders[i]))){ok=false;break;}
+  }
+  if(ok){
+    D3D11_SAMPLER_DESC d{};d.Filter=D3D11_FILTER_MIN_MAG_MIP_POINT;
+    d.AddressU=d.AddressV=d.AddressW=D3D11_TEXTURE_ADDRESS_CLAMP;d.ComparisonFunc=D3D11_COMPARISON_NEVER;d.MaxAnisotropy=1;d.MaxLOD=D3D11_FLOAT32_MAX;
+    ok=SUCCEEDED(g->device->CreateSamplerState(&d,&g->rsmpsSampler));
+  }
+  if(!ok){for(auto*& sh:g->rsmpsShaders)releaseCom(sh);releaseCom(g->rsmpsSampler);}
+  g->rsmpsAvailable=ok;
+  std::cerr<<"gpu-rsmps: D3D11 "<<(ok?"ready":"unavailable; effects stay dry")<<'\n';
+}
+bool executeD3dRsmps(GpuEffects* g,D3DSlot& slot,int w,int h,int cur,int alt,const rg::RuntimeRequest& r){
+  if(!g->rsmpsAvailable)return false;
+  if(r.mode==rg::RuntimeRequest::Mode::Droste){
+    const auto other=g->rsmpsHistoryBytes-std::min(g->rsmpsHistoryBytes,slot.rsmpsReserved);
+    const auto want=rg::reservation(w,h,rg::RuntimeHistoryBudget-std::min(other,rg::RuntimeHistoryBudget),r.droste.delay);
+    const std::size_t bytes=static_cast<std::size_t>(w)*h*4;
+    if(want!=slot.rsmpsReserved||(want&&(slot.rsmpsHistory[0].w!=w||slot.rsmpsHistory[0].h!=h))){
+      releaseD3dRsmpsHistory(g,slot);
+      if(want){
+        const int cap=static_cast<int>(want/bytes);
+        bool ok=true;for(int i=0;i<cap;++i)if(!makeBuf(g->device,slot.rsmpsHistory[i],w,h)){ok=false;break;}
+        if(ok){slot.rsmpsReserved=want;g->rsmpsHistoryBytes+=want;}
+        else releaseD3dRsmpsHistory(g,slot);
+      }
+    }
+    auto step=rg::stepHistory(slot.rsmpsCursor,r.owner,w,h,r.frame,false,r.droste.delay,slot.rsmpsReserved);
+    if(step.write){
+      if(step.slot<0||step.slot>rg::RuntimeMaxAge||!slot.rsmpsHistory[step.slot].tex){slot.rsmpsCursor={};return false;}
+      g->context->CopyResource(slot.rsmpsHistory[step.slot].tex,slot.buf[cur].tex);
+    }
+  }
+  const auto plan=rg::livePlan(w,h,r,&slot.rsmpsCursor,g->rsmpsAvailable);
+  if(!plan.admitted||plan.passes.empty())return false;
+  auto resource=[&](rg::Ref ref)->D3DBuf*{
+    auto b=rg::bind(ref);
+    switch(b.resource){
+      case rg::Physical::Current:return &slot.buf[cur];case rg::Physical::Alternate:return &slot.buf[alt];
+      case rg::Physical::Full1:return &slot.buf[F1];case rg::Physical::Full2:return &slot.buf[F2];
+      case rg::Physical::Small1:return &slot.buf[S1];case rg::Physical::Small2:return &slot.buf[S2];
+      case rg::Physical::OwnedHistory:return b.slot>=0&&b.slot<=rg::RuntimeMaxAge?&slot.rsmpsHistory[b.slot]:nullptr;
+      default:return nullptr;
+    }
+  };
+  static_assert(sizeof(rg::Params)==sizeof(Params));
+  for(const auto& pass:plan.passes){
+    const int index=static_cast<int>(pass.stage),count=rg::samplerCount(pass.stage);
+    auto* src=resource(pass.source);auto* aux=resource(pass.aux);auto* dst=resource(pass.destination);
+    if(index<0||index>=kRsmpsEntries||!g->rsmpsShaders[index]||!src||!src->srv||!dst||!dst->uav||src==dst||(count==2&&(!aux||!aux->srv||aux==dst))){slot.rsmpsCursor={};return false;}
+    D3D11_MAPPED_SUBRESOURCE mapped{};
+    if(FAILED(g->context->Map(g->constants,0,D3D11_MAP_WRITE_DISCARD,0,&mapped))){slot.rsmpsCursor={};return false;}
+    std::memcpy(mapped.pData,&pass.params,sizeof(Params));g->context->Unmap(g->constants,0);
+    ID3D11ShaderResourceView* views[2]={src->srv,aux?aux->srv:nullptr};
+    ID3D11SamplerState* samplers[2]={g->rsmpsSampler,g->rsmpsSampler};
+    ID3D11UnorderedAccessView* target=dst->uav;
+    g->context->CSSetShader(g->rsmpsShaders[index],nullptr,0);
+    g->context->CSSetShaderResources(0,static_cast<UINT>(count),views);
+    g->context->CSSetSamplers(0,static_cast<UINT>(count),samplers);
+    g->context->CSSetUnorderedAccessViews(0,1,&target,nullptr);
+    g->context->Dispatch(static_cast<UINT>(pass.groupsX),static_cast<UINT>(pass.groupsY),1);
+    ID3D11ShaderResourceView* noViews[2]={};ID3D11SamplerState* noSamplers[2]={};ID3D11UnorderedAccessView* noTarget=nullptr;
+    g->context->CSSetUnorderedAccessViews(0,1,&noTarget,nullptr);
+    g->context->CSSetShaderResources(0,static_cast<UINT>(count),noViews);
+    g->context->CSSetSamplers(0,static_cast<UINT>(count),noSamplers);
+  }
+  return true;
+}
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
+void releaseD3dTapePhysical(GpuEffects* g,D3DSlot& slot){
+  for(auto& b:slot.tapePhysicalScratch)releaseBuf(b);
+  g->tapePhysicalBytes-=std::min(g->tapePhysicalBytes,slot.tapePhysicalReserved);
+  slot.tapePhysicalReserved=0;
+}
+void createD3dTapePhysical(GpuEffects* g){
+  static std::once_flag once;static std::array<std::vector<char>,kTapePhysicalEntries> code;
+  std::call_once(once,[&]{
+    for(int i=0;i<kTapePhysicalEntries;++i){
+      std::string error;code[i]=d3d11CompileText(kTapePhysicalHlsl,kTapePhysicalBlobs[i].entry,error);
+      if(code[i].empty())std::cerr<<"gpu-tape-physical: D3D11 compile failed "<<error<<'\n';
+    }
+  });
+  bool ok=true;
+  for(int i=0;i<kTapePhysicalEntries;++i)
+    if(code[i].empty()||FAILED(g->device->CreateComputeShader(code[i].data(),code[i].size(),nullptr,&g->tapePhysicalShaders[i]))){ok=false;break;}
+  if(ok){
+    D3D11_SAMPLER_DESC d{};d.Filter=D3D11_FILTER_MIN_MAG_MIP_POINT;
+    d.AddressU=d.AddressV=d.AddressW=D3D11_TEXTURE_ADDRESS_CLAMP;d.ComparisonFunc=D3D11_COMPARISON_NEVER;d.MaxLOD=D3D11_FLOAT32_MAX;
+    ok=SUCCEEDED(g->device->CreateSamplerState(&d,&g->tapePhysicalSampler));
+  }
+  if(!ok){for(auto*& sh:g->tapePhysicalShaders)releaseCom(sh);releaseCom(g->tapePhysicalSampler);}
+  g->tapePhysicalAvailable=ok;
+}
+bool executeD3dTapePhysical(GpuEffects* g,D3DSlot& slot,int w,int h,int cur,int alt,const tg::Request& r){
+  const auto plan=tg::makePlan(w,h,r,g->tapePhysicalAvailable);if(!plan.admitted)return false;
+  if(!slot.tapePhysicalReserved||slot.tapePhysicalScratch[0].w!=plan.work.w||slot.tapePhysicalScratch[0].h!=plan.work.h){
+    if(!tg::canReserve(g->tapePhysicalBytes,slot.tapePhysicalReserved,plan.bytes))return false;
+    releaseD3dTapePhysical(g,slot);
+    if(!makeBuf(g->device,slot.tapePhysicalScratch[0],plan.work.w,plan.work.h)||
+       !makeBuf(g->device,slot.tapePhysicalScratch[1],plan.work.w,plan.work.h)){
+      releaseD3dTapePhysical(g,slot);return false;
+    }
+    slot.tapePhysicalReserved=plan.bytes;g->tapePhysicalBytes+=plan.bytes;
+  }
+  auto resource=[&](tg::Resource x)->D3DBuf*{
+    switch(x){case tg::Resource::Current:return &slot.buf[cur];case tg::Resource::Alternate:return &slot.buf[alt];
+      case tg::Resource::Small1:return &slot.tapePhysicalScratch[0];case tg::Resource::Small2:return &slot.tapePhysicalScratch[1];}
+    return nullptr;
+  };
+  static_assert(sizeof(tg::Params)==sizeof(Params));
+  for(unsigned i=0;i<plan.count;++i){
+    const auto& pass=plan.passes[i];const int index=static_cast<int>(pass.stage),count=tg::samplerCount(pass.stage);
+    auto* src=resource(pass.source);auto* aux=resource(pass.aux);auto* dst=resource(pass.destination);
+    if(index<0||index>=kTapePhysicalEntries||!g->tapePhysicalShaders[index]||!src||!src->srv||
+       !dst||!dst->uav||src==dst||(count==2&&(!aux||!aux->srv||aux==dst)))return false;
+    D3D11_MAPPED_SUBRESOURCE mapped{};
+    if(FAILED(g->context->Map(g->constants,0,D3D11_MAP_WRITE_DISCARD,0,&mapped)))return false;
+    std::memcpy(mapped.pData,&pass.params,sizeof(Params));g->context->Unmap(g->constants,0);
+    ID3D11ShaderResourceView* views[2]={src->srv,aux?aux->srv:nullptr};
+    ID3D11SamplerState* samplers[2]={g->tapePhysicalSampler,g->tapePhysicalSampler};ID3D11UnorderedAccessView* target=dst->uav;
+    g->context->CSSetShader(g->tapePhysicalShaders[index],nullptr,0);
+    g->context->CSSetShaderResources(0,static_cast<UINT>(count),views);
+    g->context->CSSetSamplers(0,static_cast<UINT>(count),samplers);
+    g->context->CSSetUnorderedAccessViews(0,1,&target,nullptr);
+    g->context->Dispatch(static_cast<UINT>(pass.gx),static_cast<UINT>(pass.gy),1);
+    ID3D11ShaderResourceView* noViews[2]={};ID3D11SamplerState* noSamplers[2]={};ID3D11UnorderedAccessView* noTarget=nullptr;
+    g->context->CSSetUnorderedAccessViews(0,1,&noTarget,nullptr);
+    g->context->CSSetShaderResources(0,static_cast<UINT>(count),noViews);
+    g->context->CSSetSamplers(0,static_cast<UINT>(count),noSamplers);
+  }
+  return true;
+}
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
+void collectD3dPickup(GpuEffects* g,bool destroying=false){for(auto it=g->pickupD3dRetired.begin();it!=g->pickupD3dRetired.end();){if(!destroying&&(!it->fence||g->context->GetData(it->fence,nullptr,0,D3D11_ASYNC_GETDATA_DONOTFLUSH)!=S_OK)){++it;continue;}if(it->texture){releaseBuf(*it->texture);delete it->texture;}releaseCom(it->fence);(void)g->pickupBudget.collect(it->bytes);it=g->pickupD3dRetired.erase(it);}}
+struct D3dPickupBackend {
+ GpuEffects* g;
+ D3DBuf* allocate(pg::Extent e,pg::TextureFormat format){if(format!=pg::TextureFormat::Rgba16Float)return nullptr;auto* b=new(std::nothrow) D3DBuf{};if(!b)return nullptr;D3D11_TEXTURE2D_DESC d{};d.Width=e.w;d.Height=e.h;d.MipLevels=1;d.ArraySize=1;d.Format=DXGI_FORMAT_R16G16B16A16_FLOAT;d.SampleDesc.Count=1;d.Usage=D3D11_USAGE_DEFAULT;d.BindFlags=D3D11_BIND_SHADER_RESOURCE|D3D11_BIND_UNORDERED_ACCESS;if(FAILED(g->device->CreateTexture2D(&d,nullptr,&b->tex))||FAILED(g->device->CreateShaderResourceView(b->tex,nullptr,&b->srv))||FAILED(g->device->CreateUnorderedAccessView(b->tex,nullptr,&b->uav))){releaseBuf(*b);delete b;return nullptr;}b->w=static_cast<int>(e.w);b->h=static_cast<int>(e.h);return b;}
+ bool retire(D3DBuf* b,std::size_t bytes){ID3D11Query* query=nullptr;D3D11_QUERY_DESC d{D3D11_QUERY_EVENT,0};if(g->device&&g->context&&SUCCEEDED(g->device->CreateQuery(&d,&query)))g->context->End(query);g->pickupD3dRetired.push_back({b,query,bytes});return false;}
+ bool encode(pg::Stage stage,D3DBuf* src,D3DBuf* aux,D3DBuf* dst,pg::Extent extent,const pg::Uniforms& u){const int i=static_cast<int>(stage);if(i<0||i>=kPickupEntries||!g->pickupShaders[i]||!src->srv||!aux->srv||!dst->uav)return false;D3D11_MAPPED_SUBRESOURCE mapped{};if(FAILED(g->context->Map(g->constants,0,D3D11_MAP_WRITE_DISCARD,0,&mapped)))return false;std::memcpy(mapped.pData,&u,sizeof u);g->context->Unmap(g->constants,0);ID3D11ShaderResourceView* views[2]={src->srv,aux->srv};ID3D11SamplerState* samplers[2]={g->pickupSampler,g->pickupSampler};ID3D11UnorderedAccessView* target=dst->uav;g->context->CSSetShader(g->pickupShaders[i],nullptr,0);g->context->CSSetConstantBuffers(0,1,&g->constants);g->context->CSSetShaderResources(0,2,views);g->context->CSSetSamplers(0,2,samplers);g->context->CSSetUnorderedAccessViews(0,1,&target,nullptr);g->context->Dispatch((extent.w+7)/8,(extent.h+7)/8,1);ID3D11ShaderResourceView* none[2]={};ID3D11SamplerState* noSampler[2]={};ID3D11UnorderedAccessView* noTarget=nullptr;g->context->CSSetUnorderedAccessViews(0,1,&noTarget,nullptr);g->context->CSSetShaderResources(0,2,none);g->context->CSSetSamplers(0,2,noSampler);return true;}
+};
+void createD3dPickup(GpuEffects* g){UINT support=0;constexpr UINT required=D3D11_FORMAT_SUPPORT_SHADER_SAMPLE|D3D11_FORMAT_SUPPORT_TYPED_UNORDERED_ACCESS_VIEW;if(FAILED(g->device->CheckFormatSupport(DXGI_FORMAT_R16G16B16A16_FLOAT,&support))||(support&required)!=required)return;static std::once_flag once;static std::array<std::vector<char>,kPickupEntries> code;std::call_once(once,[&]{for(int i=0;i<kPickupEntries;++i){std::string error;const std::string text=i==2?std::string("#define PICKUP_COMPOSITE\n")+kPickupHlsl:std::string(kPickupHlsl);code[i]=d3d11CompileText(text,kPickupBlobs[i].entry,error);if(code[i].empty())std::cerr<<"gpu-pickup: D3D11 compile failed "<<error<<'\n';}});bool ok=true;for(int i=0;i<kPickupEntries;++i)if(code[i].empty()||FAILED(g->device->CreateComputeShader(code[i].data(),code[i].size(),nullptr,&g->pickupShaders[i]))){ok=false;break;}if(ok){D3D11_SAMPLER_DESC d{};d.Filter=D3D11_FILTER_MIN_MAG_MIP_LINEAR;d.AddressU=d.AddressV=d.AddressW=D3D11_TEXTURE_ADDRESS_CLAMP;d.ComparisonFunc=D3D11_COMPARISON_NEVER;d.MaxLOD=D3D11_FLOAT32_MAX;ok=SUCCEEDED(g->device->CreateSamplerState(&d,&g->pickupSampler));}if(!ok){for(auto*& sh:g->pickupShaders)releaseCom(sh);releaseCom(g->pickupSampler);}g->pickupAvailable=ok;}
+void releaseD3dPickup(GpuEffects* g,D3DSlot& slot){D3dPickupBackend b{g};pg::retire(slot.pickupSlot,g->pickupBudget,b);}
+struct D3dPickupTxn {GpuEffects* g;D3DSlot& slot;D3dPickupBackend backend{g};~D3dPickupTxn(){if(slot.pickupSlot.pending)(void)pg::finish(slot.pickupSlot,g->pickupBudget,backend,false);}bool encode(int cur,int alt,pg::Request r){r.generation=reinterpret_cast<std::uintptr_t>(g->device);return pg::encode(slot.pickupSlot,g->pickupBudget,backend,r,{g->pickupAvailable,g->pickupAvailable,g->pickupAvailable},&slot.buf[cur],&slot.buf[alt]);}bool finish(){return !slot.pickupSlot.pending||pg::finish(slot.pickupSlot,g->pickupBudget,backend,true);}};
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
+void createD3dLiquid(GpuEffects* g) {
+  static_assert(sizeof(Params)>=sizeof(lg::Params));
+  UINT support=0;constexpr UINT required=D3D11_FORMAT_SUPPORT_TYPED_UNORDERED_ACCESS_VIEW;
+  if(FAILED(g->device->CheckFormatSupport(DXGI_FORMAT_R8G8B8A8_UNORM,&support))||!(support&required))return;
+  static std::once_flag once;static std::vector<char> code;
+  std::call_once(once,[&]{std::string error;code=d3d11CompileText(kLiquidHlsl,"liquidSourcesMain",error);
+    if(code.empty())std::cerr<<"gpu-liquid: D3D11 source unavailable "<<error<<'\n';});
+  g->liquidAvailable=!code.empty()&&SUCCEEDED(g->device->CreateComputeShader(code.data(),code.size(),nullptr,&g->liquidShader));
+  if(!g->liquidAvailable)releaseCom(g->liquidShader);
+#ifdef DECKBOY_EXPERIMENTAL_FILAMENT_GPU
+  static std::once_flag filamentOnce;static std::vector<char> filamentCode;
+  std::call_once(filamentOnce,[&]{std::string error;filamentCode=d3d11CompileText(kFilamentHlsl,"filamentMain",error);
+    if(filamentCode.empty())std::cerr<<"gpu-filament: D3D11 source unavailable "<<error<<'\n';});
+  g->filamentAvailable=!filamentCode.empty()&&SUCCEEDED(g->device->CreateComputeShader(filamentCode.data(),filamentCode.size(),nullptr,&g->filamentShader));
+  if(!g->filamentAvailable)releaseCom(g->filamentShader);
+#endif
+}
+#endif
 bool d3d11Create(GpuEffects* g) {
   g->device = static_cast<ID3D11Device*>(
     SDL_GetPointerProperty(SDL_GetRendererProperties(g->renderer), SDL_PROP_RENDERER_D3D11_DEVICE_POINTER, nullptr));
@@ -1573,8 +2024,20 @@ bool d3d11Create(GpuEffects* g) {
   cb.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
   if (FAILED(g->device->CreateBuffer(&cb, nullptr, &g->constants))) return false;
   g->backend = "direct3d11";
+#ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
+  createD3dTapePhysical(g);
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
+  createD3dPickup(g);
+#endif
   g->passTiming.backend().attach(g->device, g->context);
   g->passTiming.setEnabled(deckboy::budget::telemetryEnabled());
+#ifdef DECKBOY_EXPERIMENTAL_RSMPS_GPU
+  createD3dRsmps(g);
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
+  createD3dLiquid(g);
+#endif
   return true;
 }
 
@@ -1614,6 +2077,18 @@ void releaseNv12Views(D3DSlot& s) {
 }
 
 void d3d11Destroy(GpuEffects* g) {
+#ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
+  for(auto& t:g->liquidD3dTargets){releaseCom(t.fence);releaseBuf(t.write);if(t.display)SDL_DestroyTexture(t.display);t.display=nullptr;
+#ifdef DECKBOY_EXPERIMENTAL_FILAMENT_GPU
+    releaseCom(t.accumView);releaseCom(t.segmentView);releaseCom(t.accum);releaseCom(t.segments);
+    for(auto*& b:t.uniforms)releaseCom(b);
+#endif
+  }
+#ifdef DECKBOY_EXPERIMENTAL_FILAMENT_GPU
+  releaseCom(g->filamentShader);g->filamentAvailable=false;
+#endif
+  releaseCom(g->liquidShader);g->liquidAvailable=false;g->liquidPool={};
+#endif
   g->passTiming.reset();
   for (auto& [slot, s] : g->d3dSlots) {
     dropD3dIsfImports(s);
@@ -1621,6 +2096,15 @@ void d3d11Destroy(GpuEffects* g) {
     releaseUpscaleTimers(s);
     releaseNv12Views(s);
     for (auto& b : s.buf) releaseBuf(b);
+#ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
+    releaseD3dTapePhysical(g,s);
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
+    releaseD3dPickup(g,s);
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_RSMPS_GPU
+    releaseD3dRsmpsHistory(g,s);
+#endif
     releaseCom(s.staging);
     releaseCom(s.auxSrv);
     releaseCom(s.auxTex);
@@ -1646,6 +2130,17 @@ void d3d11Destroy(GpuEffects* g) {
   releaseCom(g->d3dIsfSampler);
   releaseCom(g->constants);
   for (auto*& s : g->shaders) releaseCom(s);
+#ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
+  for(auto*& sh:g->tapePhysicalShaders)releaseCom(sh);
+  releaseCom(g->tapePhysicalSampler);g->tapePhysicalAvailable=false;
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_RSMPS_GPU
+  for(auto*& sh:g->rsmpsShaders)releaseCom(sh);
+  releaseCom(g->rsmpsSampler);g->rsmpsAvailable=false;
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
+  collectD3dPickup(g,true);for(auto*& sh:g->pickupShaders)releaseCom(sh);releaseCom(g->pickupSampler);g->pickupAvailable=false;
+#endif
   releaseCom(g->context);
 }
 
@@ -1656,6 +2151,15 @@ SDL_Texture* d3d11Run(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, in
                       const Params* nv12Params = nullptr, ID3D11Texture2D* rgbaOnCard = nullptr,
                       bool measurePass = true) {
   D3DSlot& slot = g->d3dSlots[slotIndex];
+#ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
+  collectD3dPickup(g);D3dPickupTxn pickupTxn{g,slot};if(slot.pickupSlot.reserved&&!std::any_of(plan.begin(),plan.end(),[](const Pass& p){return p.pickup.owner!=0;}))releaseD3dPickup(g,slot);
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
+  if(slot.tapePhysicalReserved&&!std::any_of(plan.begin(),plan.end(),[](const Pass& p){return p.tapePhysical.active;}))releaseD3dTapePhysical(g,slot);
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_RSMPS_GPU
+  if(slot.rsmpsReserved&&!std::any_of(plan.begin(),plan.end(),[](const Pass& p){return p.rsmps.mode==rg::RuntimeRequest::Mode::Droste&&p.rsmps.droste.delay>0;}))releaseD3dRsmpsHistory(g,slot);
+#endif
   const bool wantKept = std::any_of(plan.begin(), plan.end(), [](const Pass& p) { return p.kept != 0; });
   const bool hasMosh=std::any_of(plan.begin(),plan.end(),[](const Pass& p){return p.moshOwner!=0;});
   if (!hasMosh && wantKept && slot.moshOwner) { slot.keptValid=false; slot.moshOwner=0; slot.moshPrimed=false; }
@@ -1803,6 +2307,21 @@ SDL_Texture* d3d11Run(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, in
     const int gx = pass.groupsX > 0 ? pass.groupsX : (pass.w + 7) / 8;
     const int gy = pass.groupsY > 0 ? pass.groupsY : (pass.h + 7) / 8;
     const int cur = physical(CUR, swapped);
+#ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
+    if(pass.pickup.owner){if(!pickupTxn.encode(cur,physical(ALT,swapped),pass.pickup))return nullptr;swapped=!swapped;continue;}
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
+    if(pass.tapePhysical.active){
+      if(!executeD3dTapePhysical(g,slot,w,h,cur,physical(ALT,swapped),pass.tapePhysical))return nullptr;
+      swapped=!swapped;continue;
+    }
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_RSMPS_GPU
+    if(pass.rsmps.mode!=rg::RuntimeRequest::Mode::None){
+      if(!executeD3dRsmps(g,slot,w,h,cur,physical(ALT,swapped),pass.rsmps))return nullptr;
+      swapped=!swapped;continue;
+    }
+#endif
     // MELT'S KEPT PICTURE (Pass::kept). Seeded when it is new, or the cue
     // changed (the frame went back, or jumped), or its size or direction did;
     // held on the same frame (a paused cue, a second output); otherwise one
@@ -1852,6 +2371,9 @@ SDL_Texture* d3d11Run(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, in
   g->context->CSSetShader(nullptr, nullptr, 0);
   slot.result = physical(CUR, swapped);
   g->context->CopyResource(slot.displayTex, slot.buf[slot.result].tex);
+#ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
+  if(!pickupTxn.finish())return nullptr;
+#endif
   timingScope.complete();
   return display;
 }
@@ -1899,6 +2421,173 @@ bool d3d11Read(GpuEffects* g, int slotIndex, std::vector<std::uint8_t>& rgba, in
 // at present, after it, on the same device, so the draws see the result.
 #if SDL_VERSION_ATLEAST(3, 4, 0)
 namespace {
+#ifdef DECKBOY_EXPERIMENTAL_RSMPS_GPU
+void releaseSdlRsmpsHistory(GpuEffects* g,GpuEffects::SdlSlot& slot){
+  for(auto*& t:slot.rsmpsHistory){if(t)SDL_ReleaseGPUTexture(g->gpu,t);t=nullptr;}
+  g->rsmpsHistoryBytes-=std::min(g->rsmpsHistoryBytes,slot.rsmpsReserved);
+  slot.rsmpsReserved=0;slot.rsmpsCursor={};slot.rsmpsW=slot.rsmpsH=0;
+}
+void createSdlRsmps(GpuEffects* g,SDL_GPUShaderFormat formats){
+  bool ok=true;
+  for(int i=0;i<kRsmpsEntries;++i){
+    const auto& blob=kRsmpsBlobs[i];SDL_GPUComputePipelineCreateInfo info{};
+    info.entrypoint=blob.entry;
+    if((formats&SDL_GPU_SHADERFORMAT_MSL)!=0){info.format=SDL_GPU_SHADERFORMAT_MSL;info.code=reinterpret_cast<const Uint8*>(kRsmpsMsl);info.code_size=sizeof(kRsmpsMsl)-1;}
+    else if((formats&SDL_GPU_SHADERFORMAT_SPIRV)!=0){info.format=SDL_GPU_SHADERFORMAT_SPIRV;info.code=blob.spirv;info.code_size=blob.spirvSize;}
+    else if((formats&SDL_GPU_SHADERFORMAT_DXIL)!=0){info.format=SDL_GPU_SHADERFORMAT_DXIL;info.code=blob.dxil;info.code_size=blob.dxilSize;}
+    else {ok=false;break;}
+    info.num_samplers=static_cast<Uint32>(rg::samplerCount(static_cast<rg::Stage>(i)));info.num_readwrite_storage_textures=1;
+    info.num_uniform_buffers=1;info.threadcount_x=info.threadcount_y=8;info.threadcount_z=1;
+    g->rsmpsPipelines[i]=SDL_CreateGPUComputePipeline(g->gpu,&info);
+    if(!g->rsmpsPipelines[i]){ok=false;break;}
+  }
+  if(!ok){for(auto*& pipe:g->rsmpsPipelines){if(pipe)SDL_ReleaseGPUComputePipeline(g->gpu,pipe);pipe=nullptr;}}
+  g->rsmpsAvailable=ok;
+  std::cerr<<"gpu-rsmps: SDL_GPU "<<(ok?"ready":"unavailable; effects stay dry")<<'\n';
+}
+bool executeSdlRsmps(GpuEffects* g,GpuEffects::SdlSlot& slot,SDL_GPUCommandBuffer* cmd,int w,int h,int cur,int alt,const rg::RuntimeRequest& r){
+  if(!g->rsmpsAvailable)return false;
+  if(r.mode==rg::RuntimeRequest::Mode::Droste){
+    const auto other=g->rsmpsHistoryBytes-std::min(g->rsmpsHistoryBytes,slot.rsmpsReserved);
+    const auto want=rg::reservation(w,h,rg::RuntimeHistoryBudget-std::min(other,rg::RuntimeHistoryBudget),r.droste.delay);
+    const std::size_t bytes=static_cast<std::size_t>(w)*h*4;
+    if(want!=slot.rsmpsReserved||(want&&(slot.rsmpsW!=w||slot.rsmpsH!=h))){
+      releaseSdlRsmpsHistory(g,slot);
+      if(want){
+        const int cap=static_cast<int>(want/bytes);bool ok=true;
+        SDL_GPUTextureCreateInfo info{};info.type=SDL_GPU_TEXTURETYPE_2D;info.format=SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
+        info.usage=SDL_GPU_TEXTUREUSAGE_SAMPLER;info.width=static_cast<Uint32>(w);info.height=static_cast<Uint32>(h);
+        info.layer_count_or_depth=1;info.num_levels=1;
+        for(int i=0;i<cap;++i){slot.rsmpsHistory[i]=SDL_CreateGPUTexture(g->gpu,&info);if(!slot.rsmpsHistory[i]){ok=false;break;}}
+        if(ok){slot.rsmpsReserved=want;slot.rsmpsW=w;slot.rsmpsH=h;g->rsmpsHistoryBytes+=want;}
+        else releaseSdlRsmpsHistory(g,slot);
+      }
+    }
+    auto step=rg::stepHistory(slot.rsmpsCursor,r.owner,w,h,r.frame,false,r.droste.delay,slot.rsmpsReserved);
+    if(step.write){
+      if(step.slot<0||step.slot>rg::RuntimeMaxAge||!slot.rsmpsHistory[step.slot]){slot.rsmpsCursor={};return false;}
+      auto* copy=SDL_BeginGPUCopyPass(cmd);if(!copy){slot.rsmpsCursor={};return false;}
+      SDL_GPUTextureLocation src{};src.texture=slot.buf[cur];SDL_GPUTextureLocation dst{};dst.texture=slot.rsmpsHistory[step.slot];
+      SDL_CopyGPUTextureToTexture(copy,&src,&dst,static_cast<Uint32>(w),static_cast<Uint32>(h),1,false);
+      SDL_EndGPUCopyPass(copy);
+    }
+  }
+  const auto plan=rg::livePlan(w,h,r,&slot.rsmpsCursor,g->rsmpsAvailable);
+  if(!plan.admitted||plan.passes.empty())return false;
+  auto resource=[&](rg::Ref ref)->SDL_GPUTexture*{
+    auto b=rg::bind(ref);
+    switch(b.resource){
+      case rg::Physical::Current:return slot.buf[cur];case rg::Physical::Alternate:return slot.buf[alt];
+      case rg::Physical::Full1:return slot.buf[F1];case rg::Physical::Full2:return slot.buf[F2];
+      case rg::Physical::Small1:return slot.buf[S1];case rg::Physical::Small2:return slot.buf[S2];
+      case rg::Physical::OwnedHistory:return b.slot>=0&&b.slot<=rg::RuntimeMaxAge?slot.rsmpsHistory[b.slot]:nullptr;
+      default:return nullptr;
+    }
+  };
+  static_assert(sizeof(rg::Params)==sizeof(Params));
+  for(const auto& pass:plan.passes){
+    const int index=static_cast<int>(pass.stage),count=rg::samplerCount(pass.stage);
+    auto* src=resource(pass.source);auto* aux=resource(pass.aux);auto* dst=resource(pass.destination);
+    if(index<0||index>=kRsmpsEntries||!g->rsmpsPipelines[index]||!src||!dst||src==dst||(count==2&&(!aux||aux==dst))){slot.rsmpsCursor={};return false;}
+    SDL_GPUStorageTextureReadWriteBinding out{};out.texture=dst;out.cycle=false;
+    auto* cp=SDL_BeginGPUComputePass(cmd,&out,1,nullptr,0);if(!cp){slot.rsmpsCursor={};return false;}
+    SDL_BindGPUComputePipeline(cp,g->rsmpsPipelines[index]);
+    const SDL_GPUTextureSamplerBinding views[2]={{src,g->sampler},{aux,g->sampler}};
+    SDL_BindGPUComputeSamplers(cp,0,views,static_cast<Uint32>(count));
+    SDL_PushGPUComputeUniformData(cmd,0,&pass.params,sizeof(rg::Params));
+    SDL_DispatchGPUCompute(cp,static_cast<Uint32>(pass.groupsX),static_cast<Uint32>(pass.groupsY),1);
+    SDL_EndGPUComputePass(cp);
+  }
+  return true;
+}
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
+void releaseSdlTapePhysical(GpuEffects* g,GpuEffects::SdlSlot& slot){
+  for(auto*& t:slot.tapePhysicalScratch){if(t)SDL_ReleaseGPUTexture(g->gpu,t);t=nullptr;}
+  g->tapePhysicalBytes-=std::min(g->tapePhysicalBytes,slot.tapePhysicalReserved);
+  slot.tapePhysicalReserved=0;slot.tapePhysicalW=slot.tapePhysicalH=0;
+}
+void createSdlTapePhysical(GpuEffects* g,SDL_GPUShaderFormat formats){
+  bool ok=true;
+  for(int i=0;i<kTapePhysicalEntries;++i){
+    const auto& blob=kTapePhysicalBlobs[i];SDL_GPUComputePipelineCreateInfo info{};info.entrypoint=blob.entry;
+    if((formats&SDL_GPU_SHADERFORMAT_MSL)!=0){info.format=SDL_GPU_SHADERFORMAT_MSL;info.code=reinterpret_cast<const Uint8*>(kTapePhysicalMsl);info.code_size=sizeof(kTapePhysicalMsl)-1;}
+    else if((formats&SDL_GPU_SHADERFORMAT_SPIRV)!=0){info.format=SDL_GPU_SHADERFORMAT_SPIRV;info.code=blob.spirv;info.code_size=blob.spirvSize;}
+    else if((formats&SDL_GPU_SHADERFORMAT_DXIL)!=0){info.format=SDL_GPU_SHADERFORMAT_DXIL;info.code=blob.dxil;info.code_size=blob.dxilSize;}
+    else {ok=false;break;}
+    info.num_samplers=static_cast<Uint32>(tg::samplerCount(static_cast<tg::Stage>(i)));
+    info.num_readwrite_storage_textures=1;info.num_uniform_buffers=1;info.threadcount_x=info.threadcount_y=8;info.threadcount_z=1;
+    g->tapePhysicalPipelines[i]=SDL_CreateGPUComputePipeline(g->gpu,&info);
+    if(!g->tapePhysicalPipelines[i]){ok=false;break;}
+  }
+  if(!ok)for(auto*& pipe:g->tapePhysicalPipelines){if(pipe)SDL_ReleaseGPUComputePipeline(g->gpu,pipe);pipe=nullptr;}
+  g->tapePhysicalAvailable=ok;
+}
+bool executeSdlTapePhysical(GpuEffects* g,GpuEffects::SdlSlot& slot,SDL_GPUCommandBuffer* cmd,int w,int h,int cur,int alt,const tg::Request& r){
+  const auto plan=tg::makePlan(w,h,r,g->tapePhysicalAvailable);if(!plan.admitted)return false;
+  if(!slot.tapePhysicalReserved||slot.tapePhysicalW!=plan.work.w||slot.tapePhysicalH!=plan.work.h){
+    if(!tg::canReserve(g->tapePhysicalBytes,slot.tapePhysicalReserved,plan.bytes))return false;
+    releaseSdlTapePhysical(g,slot);
+    SDL_GPUTextureCreateInfo info{};info.type=SDL_GPU_TEXTURETYPE_2D;
+    info.format=SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;info.usage=SDL_GPU_TEXTUREUSAGE_SAMPLER|SDL_GPU_TEXTUREUSAGE_COMPUTE_STORAGE_WRITE;
+    info.width=static_cast<Uint32>(plan.work.w);info.height=static_cast<Uint32>(plan.work.h);info.layer_count_or_depth=1;info.num_levels=1;
+    for(auto*& t:slot.tapePhysicalScratch){t=SDL_CreateGPUTexture(g->gpu,&info);if(!t){releaseSdlTapePhysical(g,slot);return false;}}
+    slot.tapePhysicalReserved=plan.bytes;slot.tapePhysicalW=plan.work.w;slot.tapePhysicalH=plan.work.h;g->tapePhysicalBytes+=plan.bytes;
+  }
+  auto resource=[&](tg::Resource x)->SDL_GPUTexture*{
+    switch(x){case tg::Resource::Current:return slot.buf[cur];case tg::Resource::Alternate:return slot.buf[alt];
+      case tg::Resource::Small1:return slot.tapePhysicalScratch[0];case tg::Resource::Small2:return slot.tapePhysicalScratch[1];}
+    return nullptr;
+  };
+  static_assert(sizeof(tg::Params)==sizeof(Params));
+  for(unsigned i=0;i<plan.count;++i){
+    const auto& pass=plan.passes[i];const int index=static_cast<int>(pass.stage),count=tg::samplerCount(pass.stage);
+    auto* src=resource(pass.source);auto* aux=resource(pass.aux);auto* dst=resource(pass.destination);
+    if(index<0||index>=kTapePhysicalEntries||!g->tapePhysicalPipelines[index]||!src||!dst||src==dst||(count==2&&(!aux||aux==dst)))return false;
+    SDL_GPUStorageTextureReadWriteBinding out{};out.texture=dst;out.cycle=false;
+    auto* cp=SDL_BeginGPUComputePass(cmd,&out,1,nullptr,0);if(!cp)return false;
+    SDL_BindGPUComputePipeline(cp,g->tapePhysicalPipelines[index]);
+    const SDL_GPUTextureSamplerBinding views[2]={{src,g->sampler},{aux,g->sampler}};
+    SDL_BindGPUComputeSamplers(cp,0,views,static_cast<Uint32>(count));
+    SDL_PushGPUComputeUniformData(cmd,0,&pass.params,sizeof(tg::Params));
+    SDL_DispatchGPUCompute(cp,static_cast<Uint32>(pass.gx),static_cast<Uint32>(pass.gy),1);
+    SDL_EndGPUComputePass(cp);
+  }
+  return true;
+}
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
+void collectSdlPickup(GpuEffects* g,bool destroying=false){for(auto it=g->pickupSdlRetired.begin();it!=g->pickupSdlRetired.end();){if(!destroying&&(!it->fence||!SDL_QueryGPUFence(g->gpu,it->fence.get()))){++it;continue;}if(it->texture)SDL_ReleaseGPUTexture(g->gpu,it->texture);(void)g->pickupBudget.collect(it->bytes);it=g->pickupSdlRetired.erase(it);}}
+struct SdlPickupBackend {GpuEffects* g;GpuEffects::SdlSlot& slot;SDL_GPUCommandBuffer* cmd;
+ SDL_GPUTexture* allocate(pg::Extent e,pg::TextureFormat f){if(f!=pg::TextureFormat::Rgba16Float)return nullptr;SDL_GPUTextureCreateInfo it{};it.type=SDL_GPU_TEXTURETYPE_2D;it.format=SDL_GPU_TEXTUREFORMAT_R16G16B16A16_FLOAT;it.usage=SDL_GPU_TEXTUREUSAGE_SAMPLER|SDL_GPU_TEXTUREUSAGE_COMPUTE_STORAGE_WRITE;it.width=e.w;it.height=e.h;it.layer_count_or_depth=1;it.num_levels=1;return SDL_CreateGPUTexture(g->gpu,&it);}
+ bool retire(SDL_GPUTexture* t,std::size_t bytes){g->pickupSdlRetired.push_back({t,slot.pickupLastFence,bytes});return false;}
+ bool encode(pg::Stage stage,SDL_GPUTexture* a,SDL_GPUTexture* b,SDL_GPUTexture* d,pg::Extent e,const pg::Uniforms& u){const int i=static_cast<int>(stage);if(!cmd||i<0||i>=kPickupEntries||!g->pickupPipelines[i])return false;SDL_GPUStorageTextureReadWriteBinding out{};out.texture=d;out.cycle=false;auto* cp=SDL_BeginGPUComputePass(cmd,&out,1,nullptr,0);if(!cp)return false;SDL_BindGPUComputePipeline(cp,g->pickupPipelines[i]);const SDL_GPUTextureSamplerBinding views[2]={{a,g->pickupSdlSampler},{b,g->pickupSdlSampler}};SDL_BindGPUComputeSamplers(cp,0,views,2);SDL_PushGPUComputeUniformData(cmd,0,&u,sizeof u);SDL_DispatchGPUCompute(cp,(e.w+7)/8,(e.h+7)/8,1);SDL_EndGPUComputePass(cp);return true;}
+};
+void createSdlPickup(GpuEffects* g,SDL_GPUShaderFormat formats){const auto usage=SDL_GPU_TEXTUREUSAGE_SAMPLER|SDL_GPU_TEXTUREUSAGE_COMPUTE_STORAGE_WRITE;if(!SDL_GPUTextureSupportsFormat(g->gpu,SDL_GPU_TEXTUREFORMAT_R16G16B16A16_FLOAT,SDL_GPU_TEXTURETYPE_2D,usage)||!SDL_GPUTextureSupportsFormat(g->gpu,SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM,SDL_GPU_TEXTURETYPE_2D,usage))return;bool ok=true;for(int i=0;i<kPickupEntries;++i){const auto& blob=kPickupBlobs[i];SDL_GPUComputePipelineCreateInfo info{};info.entrypoint=blob.entry;if(formats&SDL_GPU_SHADERFORMAT_MSL){info.format=SDL_GPU_SHADERFORMAT_MSL;info.code=reinterpret_cast<const Uint8*>(kPickupMsl);info.code_size=sizeof(kPickupMsl)-1;}else if(formats&SDL_GPU_SHADERFORMAT_SPIRV){info.format=SDL_GPU_SHADERFORMAT_SPIRV;info.code=blob.spirv;info.code_size=blob.spirvSize;}else if(formats&SDL_GPU_SHADERFORMAT_DXIL){info.format=SDL_GPU_SHADERFORMAT_DXIL;info.code=blob.dxil;info.code_size=blob.dxilSize;}else{ok=false;break;}info.num_samplers=2;info.num_readwrite_storage_textures=1;info.num_uniform_buffers=1;info.threadcount_x=info.threadcount_y=8;info.threadcount_z=1;g->pickupPipelines[i]=SDL_CreateGPUComputePipeline(g->gpu,&info);if(!g->pickupPipelines[i]){ok=false;break;}}if(ok){SDL_GPUSamplerCreateInfo info{};info.min_filter=info.mag_filter=SDL_GPU_FILTER_LINEAR;info.mipmap_mode=SDL_GPU_SAMPLERMIPMAPMODE_NEAREST;info.address_mode_u=info.address_mode_v=info.address_mode_w=SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE;g->pickupSdlSampler=SDL_CreateGPUSampler(g->gpu,&info);ok=g->pickupSdlSampler!=nullptr;}if(!ok){for(auto*& q:g->pickupPipelines){if(q)SDL_ReleaseGPUComputePipeline(g->gpu,q);q=nullptr;}if(g->pickupSdlSampler)SDL_ReleaseGPUSampler(g->gpu,g->pickupSdlSampler);g->pickupSdlSampler=nullptr;}g->pickupAvailable=ok;}
+void releaseSdlPickup(GpuEffects* g,GpuEffects::SdlSlot& slot){SdlPickupBackend b{g,slot,nullptr};pg::retire(slot.pickupSlot,g->pickupBudget,b);slot.pickupLastFence.reset();}
+struct SdlPickupTxn {GpuEffects* g;GpuEffects::SdlSlot& slot;SdlPickupBackend backend{g,slot,nullptr};~SdlPickupTxn(){if(slot.pickupSlot.pending)(void)pg::finish(slot.pickupSlot,g->pickupBudget,backend,false);}bool encode(SDL_GPUCommandBuffer* cmd,int cur,int alt,pg::Request r){backend.cmd=cmd;r.generation=reinterpret_cast<std::uintptr_t>(g->gpu);return pg::encode(slot.pickupSlot,g->pickupBudget,backend,r,{g->pickupAvailable,g->pickupAvailable,g->pickupAvailable},slot.buf[cur],slot.buf[alt]);}bool submit(SDL_GPUCommandBuffer* cmd){if(!slot.pickupSlot.pending)return SDL_SubmitGPUCommandBuffer(cmd);SDL_GPUFence* fence=SDL_SubmitGPUCommandBufferAndAcquireFence(cmd);if(!fence){slot.pickupLastFence.reset();return pg::finish(slot.pickupSlot,g->pickupBudget,backend,false);}SDL_GPUDevice* device=g->gpu;slot.pickupLastFence=std::shared_ptr<SDL_GPUFence>(fence,[device](SDL_GPUFence* p){SDL_ReleaseGPUFence(device,p);});return pg::finish(slot.pickupSlot,g->pickupBudget,backend,true);}};
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
+void createSdlLiquid(GpuEffects* g,SDL_GPUShaderFormat formats){
+  const auto usage=SDL_GPU_TEXTUREUSAGE_SAMPLER|SDL_GPU_TEXTUREUSAGE_COMPUTE_STORAGE_WRITE;
+  if(!SDL_GPUTextureSupportsFormat(g->gpu,SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM,SDL_GPU_TEXTURETYPE_2D,usage))return;
+  SDL_GPUComputePipelineCreateInfo info{};info.entrypoint="liquidSourcesMain";
+  if((formats&SDL_GPU_SHADERFORMAT_MSL)!=0){info.format=SDL_GPU_SHADERFORMAT_MSL;info.code=reinterpret_cast<const Uint8*>(kLiquidMsl);info.code_size=sizeof(kLiquidMsl)-1;}
+  else if((formats&SDL_GPU_SHADERFORMAT_SPIRV)!=0){info.format=SDL_GPU_SHADERFORMAT_SPIRV;info.code=kLiquidSpirv;info.code_size=sizeof(kLiquidSpirv);}
+  else if((formats&SDL_GPU_SHADERFORMAT_DXIL)!=0){info.format=SDL_GPU_SHADERFORMAT_DXIL;info.code=kLiquidDxil;info.code_size=sizeof(kLiquidDxil);}
+  else return;
+  info.num_readwrite_storage_textures=1;info.num_uniform_buffers=1;info.threadcount_x=info.threadcount_y=8;info.threadcount_z=1;
+  // No sampled textures or storage buffers: do not bind null descriptors.
+  g->liquidPipeline=SDL_CreateGPUComputePipeline(g->gpu,&info);g->liquidAvailable=g->liquidPipeline!=nullptr;
+#ifdef DECKBOY_EXPERIMENTAL_FILAMENT_GPU
+  info.entrypoint="filamentMain";info.num_readwrite_storage_buffers=2;
+  if(info.format==SDL_GPU_SHADERFORMAT_MSL){info.code=reinterpret_cast<const Uint8*>(kFilamentMsl);info.code_size=sizeof(kFilamentMsl)-1;}
+  else if(info.format==SDL_GPU_SHADERFORMAT_SPIRV){info.code=kFilamentSpirv;info.code_size=sizeof(kFilamentSpirv);}
+  else {info.code=kFilamentDxil;info.code_size=sizeof(kFilamentDxil);}
+  g->filamentPipeline=SDL_CreateGPUComputePipeline(g->gpu,&info);g->filamentAvailable=g->filamentPipeline!=nullptr;
+#endif
+}
+#endif
 bool sdlCreate(GpuEffects* g) {
   g->gpu = static_cast<SDL_GPUDevice*>(
     SDL_GetPointerProperty(SDL_GetRendererProperties(g->renderer), SDL_PROP_RENDERER_GPU_DEVICE_POINTER, nullptr));
@@ -2018,6 +2707,18 @@ bool sdlCreate(GpuEffects* g) {
   if (!g->sampler) return false;
   const char* driver = SDL_GetGPUDeviceDriver(g->gpu);
   g->backend = std::string("sdl-gpu/") + (driver ? driver : "?");
+#ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
+  createSdlTapePhysical(g,formats);
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
+  createSdlPickup(g,formats);
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_RSMPS_GPU
+  createSdlRsmps(g,formats);
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
+  createSdlLiquid(g,formats);
+#endif
   return true;
 }
 
@@ -2083,6 +2784,15 @@ void sdlReleaseDesk(GpuEffects* g, GpuEffects::SdlSlot& s) {
 
 void sdlReleaseSlot(GpuEffects* g, GpuEffects::SdlSlot& s) {
   dropSdlIsfImports(g, s);
+#ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
+  releaseSdlTapePhysical(g,s);
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
+  releaseSdlPickup(g,s);
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_RSMPS_GPU
+  releaseSdlRsmpsHistory(g,s);
+#endif
   for (auto*& t : s.buf) {
     if (t) SDL_ReleaseGPUTexture(g->gpu, t);
     t = nullptr;
@@ -2130,8 +2840,31 @@ void sdlReleaseSlot(GpuEffects* g, GpuEffects::SdlSlot& s) {
 void sdlDestroy(GpuEffects* g) {
   if (!g->gpu) return;
   SDL_WaitForGPUIdle(g->gpu);
+#ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
+  for(auto& t:g->liquidSdlTargets){
+    if(t.fence)SDL_ReleaseGPUFence(g->gpu,t.fence);
+    if(t.write)SDL_ReleaseGPUTexture(g->gpu,t.write);
+    if(t.display)SDL_DestroyTexture(t.display);
+    t.fence=nullptr;t.write=nullptr;t.display=nullptr;
+#ifdef DECKBOY_EXPERIMENTAL_FILAMENT_GPU
+    if(t.accum)SDL_ReleaseGPUBuffer(g->gpu,t.accum);
+    if(t.segments)SDL_ReleaseGPUBuffer(g->gpu,t.segments);
+    if(t.segmentUpload)SDL_ReleaseGPUTransferBuffer(g->gpu,t.segmentUpload);
+    t.accum=nullptr;t.segments=nullptr;t.segmentUpload=nullptr;
+#endif
+  }
+#ifdef DECKBOY_EXPERIMENTAL_FILAMENT_GPU
+  if(g->filamentPipeline)SDL_ReleaseGPUComputePipeline(g->gpu,g->filamentPipeline);
+  g->filamentPipeline=nullptr;g->filamentAvailable=false;
+#endif
+  if(g->liquidPipeline)SDL_ReleaseGPUComputePipeline(g->gpu,g->liquidPipeline);
+  g->liquidPipeline=nullptr;g->liquidAvailable=false;g->liquidPool={};
+#endif
   for (auto& [slot, s] : g->sdlSlots) sdlReleaseSlot(g, s);
   g->sdlSlots.clear();
+#ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
+  collectSdlPickup(g,true);for(auto*& q:g->pickupPipelines){if(q)SDL_ReleaseGPUComputePipeline(g->gpu,q);q=nullptr;}if(g->pickupSdlSampler)SDL_ReleaseGPUSampler(g->gpu,g->pickupSdlSampler);g->pickupSdlSampler=nullptr;g->pickupAvailable=false;
+#endif
   g->opticalInFlight.clear();  // device is idle and all desk references are gone
   for (auto* fence : g->matteInFlight) SDL_ReleaseGPUFence(g->gpu, fence);
   g->matteInFlight.clear();
@@ -2152,6 +2885,14 @@ void sdlDestroy(GpuEffects* g) {
     if (p) SDL_ReleaseGPUComputePipeline(g->gpu, p);
     p = nullptr;
   }
+#ifdef DECKBOY_EXPERIMENTAL_RSMPS_GPU
+  for(auto*& pipe:g->rsmpsPipelines){if(pipe)SDL_ReleaseGPUComputePipeline(g->gpu,pipe);pipe=nullptr;}
+  g->rsmpsAvailable=false;
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
+  for(auto*& pipe:g->tapePhysicalPipelines){if(pipe)SDL_ReleaseGPUComputePipeline(g->gpu,pipe);pipe=nullptr;}
+  g->tapePhysicalAvailable=false;
+#endif
   if (g->sampler) SDL_ReleaseGPUSampler(g->gpu, g->sampler);
   g->sampler = nullptr;
   if (g->isfSampler) SDL_ReleaseGPUSampler(g->gpu, g->isfSampler);
@@ -2162,6 +2903,15 @@ SDL_Texture* sdlRun(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, int 
                     const std::vector<Pass>& plan) {
   GpuEffects::SdlSlot& slot = g->sdlSlots[slotIndex];
   forgetOpticalResult(slot);
+#ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
+  collectSdlPickup(g);SdlPickupTxn pickupTxn{g,slot};if(slot.pickupSlot.reserved&&!std::any_of(plan.begin(),plan.end(),[](const Pass& p){return p.pickup.owner!=0;}))releaseSdlPickup(g,slot);
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
+  if(slot.tapePhysicalReserved&&!std::any_of(plan.begin(),plan.end(),[](const Pass& p){return p.tapePhysical.active;}))releaseSdlTapePhysical(g,slot);
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_RSMPS_GPU
+  if(slot.rsmpsReserved&&!std::any_of(plan.begin(),plan.end(),[](const Pass& p){return p.rsmps.mode==rg::RuntimeRequest::Mode::Droste&&p.rsmps.droste.delay>0;}))releaseSdlRsmpsHistory(g,slot);
+#endif
   const bool wantKept = std::any_of(plan.begin(), plan.end(), [](const Pass& p) { return p.kept != 0; });
   const bool hasMosh=std::any_of(plan.begin(),plan.end(),[](const Pass& p){return p.moshOwner!=0;});
   if (!hasMosh && wantKept && slot.moshOwner) { slot.keptValid=false; slot.moshOwner=0; slot.moshPrimed=false; }
@@ -2285,6 +3035,23 @@ SDL_Texture* sdlRun(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, int 
     const int gx = pass.groupsX > 0 ? pass.groupsX : (pass.w + 7) / 8;
     const int gy = pass.groupsY > 0 ? pass.groupsY : (pass.h + 7) / 8;
     const int cur = physical(CUR, swapped);
+#ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
+    if(pass.pickup.owner){if(!pickupTxn.encode(cmd,cur,physical(ALT,swapped),pass.pickup)){SDL_CancelGPUCommandBuffer(cmd);return nullptr;}swapped=!swapped;continue;}
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
+    if(pass.tapePhysical.active){
+      if(!executeSdlTapePhysical(g,slot,cmd,w,h,cur,physical(ALT,swapped),pass.tapePhysical)){SDL_CancelGPUCommandBuffer(cmd);return nullptr;}
+      swapped=!swapped;continue;
+    }
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_RSMPS_GPU
+    if(pass.rsmps.mode!=rg::RuntimeRequest::Mode::None){
+      if(!executeSdlRsmps(g,slot,cmd,w,h,cur,physical(ALT,swapped),pass.rsmps)){
+        slot.rsmpsCursor={};SDL_CancelGPUCommandBuffer(cmd);return nullptr;
+      }
+      swapped=!swapped;continue;
+    }
+#endif
     // MELT'S KEPT PICTURE (Pass::kept). Seeded when it is new, or the cue
     // changed (the frame went back, or jumped), or its size or direction did;
     // held on the same frame (a paused cue, a second output); otherwise one
@@ -2329,8 +3096,15 @@ SDL_Texture* sdlRun(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, int 
   dst.texture = displayTex;
   SDL_CopyGPUTextureToTexture(copy, &src, &dst, static_cast<Uint32>(w), static_cast<Uint32>(h), 1, false);
   SDL_EndGPUCopyPass(copy);
+#ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
+  if(!pickupTxn.submit(cmd)) {
+#else
   if (!SDL_SubmitGPUCommandBuffer(cmd)) {
+#endif
     if (hasMosh) { slot.keptValid=false; slot.moshPrimed=false; slot.moshOwner=0; }
+#ifdef DECKBOY_EXPERIMENTAL_RSMPS_GPU
+    slot.rsmpsCursor={}; // queued history copy never committed
+#endif
     return nullptr;
   }
   return display;
@@ -2475,6 +3249,7 @@ std::string gpuEffectsPassTimingStatus(const GpuEffects* g) {
 SDL_Texture* runGpuEffects(GpuEffects* g, int slot, const std::uint8_t* rgba, int w, int h,
                            const std::vector<fx::CueEffect>& stack, const fx::CueEffectContext& ctx) {
   if (!g || !rgba || w < 2 || h < 2) return nullptr;
+  releaseGpuLiquidSource(g,slot);
   dropTrackerSlot(g, slot);   // this slot's picture is no longer the tracker's
   dropIsfSlot(g, slot);
   // A SEE-THROUGH PICTURE'S BLUR OR GLOW runs on the CPU (applyCueEffectStack
@@ -2487,7 +3262,7 @@ SDL_Texture* runGpuEffects(GpuEffects* g, int slot, const std::uint8_t* rgba, in
     }
   }
   bool ok = false;
-  const std::vector<Pass> plan = makePlan(stack, w, h, ctx, ok, g->moshExperimentAvailable);
+  const std::vector<Pass> plan = makePlan(stack, w, h, ctx, ok, g->moshExperimentAvailable, g->rsmpsAvailable, g->tapePhysicalAvailable,g->pickupAvailable);
   if (!ok) return nullptr;
 #ifdef _WIN32
   if (g->device) return d3d11Run(g, slot, rgba, w, h, plan);
@@ -2511,6 +3286,7 @@ SDL_Texture* runGpuEffectsNv12(GpuEffects* g, int slot, SDL_Texture* nv12, int s
                                unsigned colorspace, const std::vector<fx::CueEffect>& stack,
                                const fx::CueEffectContext& ctx) {
   if (!gpuEffectsTakeNv12(g) || !nv12 || srcW < 4 || srcH < 4) return nullptr;
+  releaseGpuLiquidSource(g,slot);
   dropTrackerSlot(g, slot);   // this slot's picture is no longer the tracker's
   dropIsfSlot(g, slot);
 #ifdef _WIN32
@@ -2524,7 +3300,7 @@ SDL_Texture* runGpuEffectsNv12(GpuEffects* g, int slot, SDL_Texture* nv12, int s
   fx::CueEffectContext sized = ctx;
   sized.width = w;
   sized.height = h;
-  const std::vector<Pass> plan = makePlan(stack, w, h, sized, ok, g->moshExperimentAvailable);
+  const std::vector<Pass> plan = makePlan(stack, w, h, sized, ok, g->moshExperimentAvailable, g->rsmpsAvailable, g->tapePhysicalAvailable,g->pickupAvailable);
   if (!ok) return nullptr;
   Params in;
   in.width = static_cast<std::uint32_t>(w);
@@ -2754,6 +3530,7 @@ SDL_Texture* runGpuEffectsDecoded(GpuEffects* g, int slot, void* texture2D, int 
                                   int shrink, unsigned colorspace, const std::vector<fx::CueEffect>& stack,
                                   const fx::CueEffectContext& ctx) {
   if (!gpuEffectsTakeNv12(g) || !texture2D || srcW < 4 || srcH < 4) return nullptr;
+  releaseGpuLiquidSource(g,slot);
   dropTrackerSlot(g, slot);   // this slot's picture is no longer the tracker's
   dropIsfSlot(g, slot);
 #ifdef _WIN32
@@ -2775,7 +3552,7 @@ SDL_Texture* runGpuEffectsDecoded(GpuEffects* g, int slot, void* texture2D, int 
   fx::CueEffectContext sized = ctx;
   sized.width = w;
   sized.height = h;
-  const std::vector<Pass> plan = makePlan(stack, w, h, sized, ok, g->moshExperimentAvailable);
+  const std::vector<Pass> plan = makePlan(stack, w, h, sized, ok, g->moshExperimentAvailable, g->rsmpsAvailable, g->tapePhysicalAvailable,g->pickupAvailable);
   if (!ok) return nullptr;
   D3DSlot& s = g->d3dSlots[slot];
   if (!videoProcess(g, s, source, subresource, desc.Format, cw, ch, w, h, colorspace)) return nullptr;
@@ -3036,6 +3813,7 @@ SDL_Texture* runGpuUpscaleDecoded(GpuEffects* g, int slot, void* texture2D, int 
   const int ch = srcH & ~1;
   w = std::clamp(w & ~1, cw, 3840);
   h = std::clamp(h & ~1, ch, 2160);
+  releaseGpuLiquidSource(g,slot);
   dropTrackerSlot(g, slot);   // this slot's picture is no longer the tracker's
   dropIsfSlot(g, slot);
   bool ok = true;
@@ -5224,7 +6002,7 @@ std::vector<SDL_Texture*> trackerTilesWithEffects(GpuEffects* g, int slot, const
   for (std::size_t i = 0; i < L.tiles.size(); ++i) {
     const music::TileDraw& D = L.tiles[i];
     if (!D.effects || D.x1 - D.x0 < 2 || D.y1 - D.y0 < 2) continue;
-    (gpuEffectsSupportStack(*D.effects) ? card : processor).push_back(i);
+    (gpuEffectsSupportStackFor(g,*D.effects) ? card : processor).push_back(i);
     (void) memory.channels[D.channel];
   }
   fx::detail::RowPool::instance().run(static_cast<int>(card.size()), [&](int k) {
@@ -5389,7 +6167,220 @@ OpticalGpuStats gpuOpticalSourceStats(GpuEffects* g) {
   return {};
 }
 
+#ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
+#ifdef _WIN32
+#ifdef DECKBOY_EXPERIMENTAL_FILAMENT_GPU
+static bool d3d11FilamentEncode(GpuEffects* g,GpuEffects::LiquidD3dTarget& t,const fg::Plan& p){
+  const auto make=[&](ID3D11Buffer*& b,ID3D11UnorderedAccessView*& v,UINT bytes,UINT stride){
+    if(b&&v)return true;
+    D3D11_BUFFER_DESC d{};d.ByteWidth=bytes;d.Usage=D3D11_USAGE_DEFAULT;d.BindFlags=D3D11_BIND_UNORDERED_ACCESS;
+    d.MiscFlags=D3D11_RESOURCE_MISC_BUFFER_STRUCTURED;d.StructureByteStride=stride;
+    D3D11_UNORDERED_ACCESS_VIEW_DESC u{};u.Format=DXGI_FORMAT_UNKNOWN;u.ViewDimension=D3D11_UAV_DIMENSION_BUFFER;u.Buffer.NumElements=bytes/stride;
+    return SUCCEEDED(g->device->CreateBuffer(&d,nullptr,&b))&&SUCCEEDED(g->device->CreateUnorderedAccessView(b,&u,&v));
+  };
+  if(!make(t.accum,t.accumView,static_cast<UINT>(fg::accumBytes),4)||
+     !make(t.segments,t.segmentView,static_cast<UINT>(fg::segmentBytes),16))return false;
+  for(auto*& b:t.uniforms)if(!b){
+    D3D11_BUFFER_DESC d{};d.ByteWidth=sizeof(fg::Uniform);d.Usage=D3D11_USAGE_DEFAULT;d.BindFlags=D3D11_BIND_CONSTANT_BUFFER;
+    if(FAILED(g->device->CreateBuffer(&d,nullptr,&b)))return false;
+  }
+  // Initialize/copy all fixed storage before dispatch, only after the lease's fence signalled.
+  g->context->UpdateSubresource(t.segments,0,nullptr,p.geometry.segments.data(),0,0);
+  for(UINT stage=0;stage<3;++stage){auto u=p.u;u.stage=stage;g->context->UpdateSubresource(t.uniforms[stage],0,nullptr,&u,0,0);}
+  g->context->CSSetShader(g->filamentShader,nullptr,0);
+  ID3D11UnorderedAccessView* views[3]={t.write.uav,t.accumView,t.segmentView};
+  ID3D11UnorderedAccessView* none[3]={};
+  for(UINT stage=0;stage<3;++stage){
+    g->context->CSSetConstantBuffers(0,1,&t.uniforms[stage]);
+    g->context->CSSetUnorderedAccessViews(0,3,views,nullptr);
+    g->context->Dispatch(stage==1?1u:(p.u.width+7)/8,stage==1?(p.u.count+63)/64:(p.u.height+7)/8,1);
+    g->context->CSSetUnorderedAccessViews(0,3,none,nullptr);
+  }
+  g->context->CSSetShader(nullptr,nullptr,0);
+  return true;
+}
+#endif
+static SDL_Texture* d3d11LiquidSource(GpuEffects* g,int owner,const SourcePlan& plan){
+#ifdef DECKBOY_EXPERIMENTAL_FILAMENT_GPU
+  const bool filament=bool(plan.filament);
+  if(filament ? !g->filamentShader : (!g->liquidShader||!g->constants))return nullptr;
+#else
+  if(!g->liquidShader||!g->constants)return nullptr;
+#endif
+  // At most two outstanding commands, never wait for a new source picture.
+  for(std::size_t i=0;i<lg::kSourceSlots;++i){
+    auto& lease=g->liquidPool.slots[i];auto& t=g->liquidD3dTargets[i];
+    if(!lease.pending||lease.poisoned||!t.fence)continue;
+    const HRESULT q=g->context->GetData(t.fence,nullptr,0,D3D11_ASYNC_GETDATA_DONOTFLUSH);
+    if(q==S_OK)g->liquidPool.completed(i);
+    else if(FAILED(q)){g->liquidPool.poison(i);g->liquidAvailable=false;
+#ifdef DECKBOY_EXPERIMENTAL_FILAMENT_GPU
+      g->filamentAvailable=false;
+#endif
+      return nullptr;}
+  }
+  const auto c=g->liquidPool.claim(owner,plan.width,plan.height,plan.moment);
+  if(c.decision==lg::Decision::Refuse)return nullptr;
+  auto& t=g->liquidD3dTargets[c.index];
+  if(c.decision==lg::Decision::Cached)return t.display;
+  const auto abort=[&]()->SDL_Texture*{g->liquidPool.aborted(c.index);
+#ifdef DECKBOY_EXPERIMENTAL_FILAMENT_GPU
+    if(filament){g->filamentAvailable=false;}else
+#endif
+    {g->liquidAvailable=false;}
+    return nullptr;};
+  // Flush SDL draws before reusing/destroying a display texture.
+  if(!SDL_FlushRenderer(g->renderer))return abort();
+  if(!makeBuf(g->device,t.write,plan.width,plan.height))return abort();
+  SDL_Texture* display=ensureDisplay(g,t,plan.width,plan.height);
+  if(!display)return abort();
+  auto* output=static_cast<ID3D11Texture2D*>(SDL_GetPointerProperty(SDL_GetTextureProperties(display),SDL_PROP_TEXTURE_D3D11_TEXTURE_POINTER,nullptr));
+  if(!output)return abort();
+  if(!t.fence){D3D11_QUERY_DESC q{};q.Query=D3D11_QUERY_EVENT;if(FAILED(g->device->CreateQuery(&q,&t.fence)))return abort();}
+#ifdef DECKBOY_EXPERIMENTAL_FILAMENT_GPU
+  if(filament){
+    if(!d3d11FilamentEncode(g,t,*plan.filament))return abort();
+  } else
+#endif
+  {
+  D3D11_MAPPED_SUBRESOURCE map{};
+  if(FAILED(g->context->Map(g->constants,0,D3D11_MAP_WRITE_DISCARD,0,&map)))return abort();
+  std::memcpy(map.pData,plan.liquid.get(),sizeof(lg::Params));g->context->Unmap(g->constants,0);
+  g->context->CSSetConstantBuffers(0,1,&g->constants);
+  g->context->CSSetShader(g->liquidShader,nullptr,0);
+  g->context->CSSetUnorderedAccessViews(0,1,&t.write.uav,nullptr);
+  g->context->Dispatch(static_cast<UINT>((plan.width+7)/8),static_cast<UINT>((plan.height+7)/8),1);
+  ID3D11UnorderedAccessView* none=nullptr;g->context->CSSetUnorderedAccessViews(0,1,&none,nullptr);
+  g->context->CSSetShader(nullptr,nullptr,0);
+  }
+  g->context->CopyResource(output,t.write.tex);
+  g->context->End(t.fence);g->liquidPool.submitted(c.index,plan.moment);
+  return display;
+}
+#endif
+#if SDL_VERSION_ATLEAST(3,4,0)
+#ifdef DECKBOY_EXPERIMENTAL_FILAMENT_GPU
+static bool sdlFilamentEncode(GpuEffects* g,GpuEffects::LiquidSdlTarget& t,const fg::Plan& p,SDL_GPUCommandBuffer* cmd){
+  const auto make=[&](SDL_GPUBuffer*& b,Uint32 size){
+    if(b)return true;
+    SDL_GPUBufferCreateInfo i{};i.usage=SDL_GPU_BUFFERUSAGE_COMPUTE_STORAGE_READ|SDL_GPU_BUFFERUSAGE_COMPUTE_STORAGE_WRITE;i.size=size;
+    b=SDL_CreateGPUBuffer(g->gpu,&i);return b!=nullptr;
+  };
+  if(!make(t.accum,static_cast<Uint32>(fg::accumBytes))||!make(t.segments,static_cast<Uint32>(fg::segmentBytes)))return false;
+  if(!t.segmentUpload){SDL_GPUTransferBufferCreateInfo i{};i.usage=SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;i.size=static_cast<Uint32>(fg::segmentBytes);t.segmentUpload=SDL_CreateGPUTransferBuffer(g->gpu,&i);}
+  if(!t.segmentUpload)return false;
+  void* data=SDL_MapGPUTransferBuffer(g->gpu,t.segmentUpload,false);if(!data)return false;
+  std::memcpy(data,p.geometry.segments.data(),fg::segmentBytes);SDL_UnmapGPUTransferBuffer(g->gpu,t.segmentUpload);
+  auto* up=SDL_BeginGPUCopyPass(cmd);if(!up)return false;
+  SDL_GPUTransferBufferLocation from{};from.transfer_buffer=t.segmentUpload;
+  SDL_GPUBufferRegion to{};to.buffer=t.segments;to.size=static_cast<Uint32>(fg::segmentBytes);
+  SDL_UploadToGPUBuffer(up,&from,&to,false);SDL_EndGPUCopyPass(up);
+  SDL_GPUStorageTextureReadWriteBinding dst{};dst.texture=t.write;dst.cycle=false;
+  SDL_GPUStorageBufferReadWriteBinding bufs[2]{};bufs[0].buffer=t.accum;bufs[1].buffer=t.segments;
+  // A distinct compute pass per dependency, not three dispatches in one pass.
+  for(Uint32 stage=0;stage<3;++stage){auto* pass=SDL_BeginGPUComputePass(cmd,&dst,1,bufs,2);if(!pass)return false;
+    auto u=p.u;u.stage=stage;SDL_BindGPUComputePipeline(pass,g->filamentPipeline);
+    SDL_PushGPUComputeUniformData(cmd,0,&u,sizeof u);
+    SDL_DispatchGPUCompute(pass,stage==1?1u:(u.width+7)/8,stage==1?(u.count+63)/64:(u.height+7)/8,1);
+    SDL_EndGPUComputePass(pass);
+  }
+  return true;
+}
+#endif
+static SDL_Texture* sdlLiquidSource(GpuEffects* g,int owner,const SourcePlan& plan){
+#ifdef DECKBOY_EXPERIMENTAL_FILAMENT_GPU
+  const bool filament=bool(plan.filament);
+  if(filament ? !g->filamentPipeline : !g->liquidPipeline)return nullptr;
+#else
+  if(!g->liquidPipeline)return nullptr;
+#endif
+  for(std::size_t i=0;i<lg::kSourceSlots;++i){
+    auto& lease=g->liquidPool.slots[i];auto& t=g->liquidSdlTargets[i];
+    if(lease.pending&&!lease.poisoned&&t.fence&&reclaimSignaledGpuFence(g,t.fence)){
+      SDL_ReleaseGPUFence(g->gpu,t.fence);t.fence=nullptr;g->liquidPool.completed(i);
+    }
+  }
+  const auto c=g->liquidPool.claim(owner,plan.width,plan.height,plan.moment);
+  if(c.decision==lg::Decision::Refuse)return nullptr;
+  auto& t=g->liquidSdlTargets[c.index];if(c.decision==lg::Decision::Cached)return t.display;
+  const auto abort=[&]()->SDL_Texture*{g->liquidPool.aborted(c.index);
+#ifdef DECKBOY_EXPERIMENTAL_FILAMENT_GPU
+    if(filament){g->filamentAvailable=false;}else
+#endif
+    {g->liquidAvailable=false;}
+    return nullptr;};
+  if(!SDL_FlushRenderer(g->renderer))return abort();
+  if(!t.write||t.ww!=plan.width||t.hh!=plan.height){
+    if(t.write)SDL_ReleaseGPUTexture(g->gpu,t.write);
+    t.write=nullptr;t.ww=t.hh=0;
+    SDL_GPUTextureCreateInfo info{};info.type=SDL_GPU_TEXTURETYPE_2D;info.format=SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
+    info.usage=SDL_GPU_TEXTUREUSAGE_SAMPLER|SDL_GPU_TEXTUREUSAGE_COMPUTE_STORAGE_WRITE;
+    info.width=static_cast<Uint32>(plan.width);info.height=static_cast<Uint32>(plan.height);info.layer_count_or_depth=1;info.num_levels=1;
+    t.write=SDL_CreateGPUTexture(g->gpu,&info);if(!t.write)return abort();t.ww=plan.width;t.hh=plan.height;
+  }
+  SDL_Texture* display=ensureDisplay(g,t,plan.width,plan.height);if(!display)return abort();
+  auto* output=static_cast<SDL_GPUTexture*>(SDL_GetPointerProperty(SDL_GetTextureProperties(display),SDL_PROP_TEXTURE_GPU_TEXTURE_POINTER,nullptr));
+  if(!output)return abort();
+  SDL_GPUCommandBuffer* cmd=SDL_AcquireGPUCommandBuffer(g->gpu);if(!cmd)return abort();
+#ifdef DECKBOY_EXPERIMENTAL_FILAMENT_GPU
+  if(filament){if(!sdlFilamentEncode(g,t,*plan.filament,cmd)){SDL_CancelGPUCommandBuffer(cmd);return abort();}} else
+#endif
+  {
+  SDL_GPUStorageTextureReadWriteBinding dst{};dst.texture=t.write;dst.cycle=false;
+  auto* pass=SDL_BeginGPUComputePass(cmd,&dst,1,nullptr,0);
+  if(!pass){SDL_CancelGPUCommandBuffer(cmd);return abort();}
+  SDL_BindGPUComputePipeline(pass,g->liquidPipeline);
+  SDL_PushGPUComputeUniformData(cmd,0,plan.liquid.get(),sizeof(lg::Params));
+  SDL_DispatchGPUCompute(pass,static_cast<Uint32>((plan.width+7)/8),static_cast<Uint32>((plan.height+7)/8),1);
+  SDL_EndGPUComputePass(pass);
+  }
+  auto* copy=SDL_BeginGPUCopyPass(cmd);if(!copy){SDL_CancelGPUCommandBuffer(cmd);return abort();}
+  SDL_GPUTextureLocation from{};from.texture=t.write;
+  SDL_GPUTextureLocation to{};to.texture=output;
+  SDL_CopyGPUTextureToTexture(copy,&from,&to,static_cast<Uint32>(plan.width),static_cast<Uint32>(plan.height),1,false);
+  SDL_EndGPUCopyPass(copy);
+  t.fence=SDL_SubmitGPUCommandBufferAndAcquireFence(cmd);
+  if(!t.fence){g->liquidPool.poison(c.index);g->liquidAvailable=false;
+#ifdef DECKBOY_EXPERIMENTAL_FILAMENT_GPU
+    g->filamentAvailable=false;
+#endif
+    return nullptr;}
+  g->liquidPool.submitted(c.index,plan.moment);return display;
+}
+#endif
+#endif
+void releaseGpuLiquidSource(GpuEffects* g,int slot){
+#ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
+  if(g)g->liquidPool.retire(slot);
+#else
+  (void)g;(void)slot;
+#endif
+}
 SDL_Texture* runGpuSource(GpuEffects* g, int slot, const SourcePlan& plan) {
+  if(plan.kind!=SourcePlan::LiquidSources)releaseGpuLiquidSource(g,slot);
+  if(plan.kind==SourcePlan::LiquidSources){
+    if(!g||slot<0)return nullptr;
+    dropIsfSlot(g,slot);dropTrackerSlot(g,slot);
+#ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
+#ifdef DECKBOY_EXPERIMENTAL_FILAMENT_GPU
+    if(plan.filament){
+      if(!g->filamentAvailable||plan.liquid||!fg::valid(*plan.filament)||
+         plan.filament->u.width!=static_cast<std::uint32_t>(plan.width)||
+         plan.filament->u.height!=static_cast<std::uint32_t>(plan.height))return nullptr;
+    } else
+#endif
+    if(!g||!g->liquidAvailable||!plan.liquid||!lg::validExtent(plan.width,plan.height)||
+      plan.liquid->width!=static_cast<std::uint32_t>(plan.width)||plan.liquid->height!=static_cast<std::uint32_t>(plan.height)||
+      !lg::valid(*plan.liquid))return nullptr;
+#ifdef _WIN32
+    if(g->device)return d3d11LiquidSource(g,slot,plan);
+#endif
+#if SDL_VERSION_ATLEAST(3,4,0)
+    if(g->gpu)return sdlLiquidSource(g,slot,plan);
+#endif
+#endif
+    return nullptr;
+  }
   if (plan.kind != SourcePlan::Isf) dropIsfSlot(g, slot);
   if (g && plan.kind == SourcePlan::Tracker && plan.width >= 2 && plan.height >= 2) {
 #if SDL_VERSION_ATLEAST(3, 4, 0)
@@ -5449,6 +6440,7 @@ SDL_Texture* lastGpuMatte(GpuEffects* g,int slot,std::uint64_t generation,int w,
   return nullptr;
 }
 SDL_Texture* runGpuTransition(GpuEffects* g, int slot, const TransitionSource& source, const TransitionPlan& plan) {
+  releaseGpuLiquidSource(g,slot);
   if(g && plan.style==TransitionPlan::Matte) {
     // Validate the integer arithmetic/raster contract before allocating.
     if((!source.texture && !source.rgba && !source.decoderTexture2D) || !source.matteGeneration || plan.width<1 || plan.height<1 || plan.width>16384 || plan.height>16384 ||
@@ -5478,8 +6470,23 @@ SDL_Texture* runGpuTransition(GpuEffects* g, int slot, const TransitionSource& s
   return nullptr;
 }
 
+#ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
+static SDL_Texture* liquidDisplay(GpuEffects* g,std::size_t i){
+ if(!g->liquidPool.slots[i].valid)return nullptr;
+#ifdef _WIN32
+ if(g->device)return g->liquidD3dTargets[i].display;
+#endif
+#if SDL_VERSION_ATLEAST(3,4,0)
+ if(g->gpu)return g->liquidSdlTargets[i].display;
+#endif
+ return nullptr;
+}
+#endif
 bool readGpuEffectsResult(GpuEffects* g, int slot, std::vector<std::uint8_t>& rgba, int& w, int& h) {
   if (!g) return false;
+#ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
+  if(const int i=g->liquidPool.activeIndex(slot);i>=0)return readGpuEffectsTexture(g,liquidDisplay(g,static_cast<std::size_t>(i)),rgba,w,h);
+#endif
   if (auto it = g->trackerTargets.find(slot); it != g->trackerTargets.end() && it->second) {
     // The tracker's picture is a render target: read it back through the renderer.
     SDL_Renderer* r = g->renderer;
@@ -5539,8 +6546,15 @@ SDL_Texture* copyGpuEffectsResult(GpuEffects* g, int slot) {
   }
   SDL_Texture* display = nullptr;
   int w = 0, h = 0;
+#ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
+  if(const int i=g->liquidPool.activeIndex(slot);i>=0){
+    display=liquidDisplay(g,static_cast<std::size_t>(i));
+    if(!display)return nullptr;
+    w=g->liquidPool.slots[static_cast<std::size_t>(i)].w;h=g->liquidPool.slots[static_cast<std::size_t>(i)].h;
+  }
+#endif
 #ifdef _WIN32
-  if (g->device) {
+  if (!display && g->device) {
     auto it = g->d3dSlots.find(slot);
     if (it == g->d3dSlots.end() || !it->second.displayTex) return nullptr;
     display = it->second.display;
@@ -5549,7 +6563,7 @@ SDL_Texture* copyGpuEffectsResult(GpuEffects* g, int slot) {
   }
 #endif
 #if SDL_VERSION_ATLEAST(3, 4, 0)
-  if (g->gpu) {
+  if (!display && g->gpu) {
     auto it = g->sdlSlots.find(slot);
     if (it == g->sdlSlots.end() || !it->second.display) return nullptr;
     display = it->second.display;
@@ -5686,11 +6700,29 @@ bool moveGpuEffectsSlot(GpuEffects* g, int from, int to) {
 #if SDL_VERSION_ATLEAST(3, 4, 0)
   exists = exists || g->sdlSlots.count(from);
 #endif
+#ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
+  exists=exists||g->liquidPool.activeIndex(from)>=0;
+#endif
   return exists && remapGpuEffectsSlots(g, {{from, to}, {to, -1}});
 }
 
+void pruneGpuPickupHistory(GpuEffects* g,int slot,const std::vector<fx::CueEffect>* stack){
+#ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
+ if(!g)return;
+ const bool active=g->pickupAvailable&&stack&&std::any_of(stack->begin(),stack->end(),[](const fx::CueEffect& e){return e.kind==CueEffectKind::PickupTube&&!e.bypassed&&(e.amount>.0005f||e.lfo[4].on);});
+#ifdef _WIN32
+ if(g->context){if(!active){if(auto it=g->d3dSlots.find(slot);it!=g->d3dSlots.end()&&it->second.pickupSlot.reserved)releaseD3dPickup(g,it->second);}collectD3dPickup(g);}
+#endif
+#if SDL_VERSION_ATLEAST(3,4,0)
+ if(g->gpu){if(!active){if(auto it=g->sdlSlots.find(slot);it!=g->sdlSlots.end()&&it->second.pickupSlot.reserved)releaseSdlPickup(g,it->second);}collectSdlPickup(g);}
+#endif
+#else
+ (void)g;(void)slot;(void)stack;
+#endif
+}
 static void releaseGpuEffectsSlotImpl(GpuEffects* g, int slot, bool wait) {
   if (!g) return;
+  releaseGpuLiquidSource(g,slot);
   dropIsfSlot(g, slot);
   dropTrackerSlot(g, slot);
 #ifdef _WIN32
@@ -5699,6 +6731,15 @@ static void releaseGpuEffectsSlotImpl(GpuEffects* g, int slot, bool wait) {
     releaseUpscaleTimers(it->second);
     releaseNv12Views(it->second);
     for (auto& b : it->second.buf) releaseBuf(b);
+#ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
+    releaseD3dTapePhysical(g,it->second);
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
+    releaseD3dPickup(g,it->second);
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_RSMPS_GPU
+    releaseD3dRsmpsHistory(g,it->second);
+#endif
     releaseCom(it->second.staging);
     releaseCom(it->second.auxSrv);
     releaseCom(it->second.auxTex);
@@ -5712,6 +6753,9 @@ static void releaseGpuEffectsSlotImpl(GpuEffects* g, int slot, bool wait) {
     for (auto*& t : it->second.deskStaging) releaseCom(t);
     if (it->second.display) SDL_DestroyTexture(it->second.display);
     g->d3dSlots.erase(it);
+#ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
+    collectD3dPickup(g);
+#endif
   }
 #endif
 #if SDL_VERSION_ATLEAST(3, 4, 0)
@@ -5722,6 +6766,9 @@ static void releaseGpuEffectsSlotImpl(GpuEffects* g, int slot, bool wait) {
     }
     sdlReleaseSlot(g, it->second);
     g->sdlSlots.erase(it);
+#ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
+    collectSdlPickup(g,wait);
+#endif
   }
 #endif
 }
@@ -5743,6 +6790,9 @@ bool remapGpuEffectsSlots(GpuEffects* g, const std::map<int, int>& slots) {
 #if SDL_VERSION_ATLEAST(3, 4, 0)
   collect(g->sdlSlots);
 #endif
+#ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
+  for(const auto& s:g->liquidPool.slots)if(s.active)keys.insert(s.owner);
+#endif
   std::set<int> targets;
   for (int old : keys) {
     const int next = destination(slots, old);
@@ -5761,6 +6811,11 @@ bool remapGpuEffectsSlots(GpuEffects* g, const std::map<int, int>& slots) {
   for (int old : keys) {
     if (destination(slots, old) < 0) releaseGpuEffectsSlotImpl(g, old, false);
   }
+#ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
+  // Removed leases have already been retired by releaseGpuEffectsSlotImpl.
+  // Rename active identities only; no transient GPU resource or fence moves.
+  for(auto& s:g->liquidPool.slots)if(s.active)s.owner=destination(slots,s.owner);
+#endif
   remap(g->trackerTargets, slots);
   remap(g->trackerMemory, slots);
   SlotMap tileSlots;

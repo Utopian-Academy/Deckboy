@@ -3351,3 +3351,7 @@ pl	Preset
 *	0-1500 nm
 *	1-120 s
 *	400-700 nm
+
+# Analogue tape video standard identifiers are invariant protocol/industry acronyms.
+*	NTSC
+*	PAL

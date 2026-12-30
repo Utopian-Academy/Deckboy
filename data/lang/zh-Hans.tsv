@@ -7238,3 +7238,195 @@ raster	栅格
 Detail raster	细节栅格
 Native raster	原生栅格
 Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	细节栅格遵循“细节”设置；原生栅格保留原有 GPU 栅格
+
+# Experimental effects UI: GPU Kuwahara/Droste, Volumetric Fireside, static RAM bake, and visual region tracker.
+kuwahara	Kuwahara 滤镜
+infinite zoom	无限缩放
+copy scale	副本比例
+zoom speed	缩放速度
+turn per level	每层旋转
+delay per level	每层延迟
+Radius of four painterly smoothing quadrants, up to twelve pixels on the experimental GPU.	四个绘画风格平滑象限的半径，在实验性 GPU 上最多十二像素。
+Size of each nested copy.	每个嵌套副本的大小。
+Signed levels per second; centre holds the zoom.	每秒层数（有符号）；居中时停止缩放。
+Horizontal centre of each nested copy.	每个嵌套副本的水平中心。
+Vertical centre of each nested copy.	每个嵌套副本的垂直中心。
+Rotation per level; centre is no rotation.	每层旋转；居中时无旋转。
+Up to two earlier frames per level, bounded by the device memory budget.	每层最多两个更早的帧，受设备内存预算限制。
+Volumetric Fireside	体积壁炉
+Static bake (RAM)	静态预渲染 (RAM)
+static image bake requires one image cue	静态图像预渲染需要一个图像提示项
+static image bake is not supported for this cue	此提示项不支持静态图像预渲染
+static image bake failed	静态图像预渲染失败
+tracking mode	跟踪模式
+Choose a detector preset; changing it disables tracking until you arm again	选择检测器预设；更改后会禁用跟踪，直到重新启用
+visual tracker (experimental)	视觉跟踪器（实验性）
+disable visual tracking	禁用视觉跟踪
+arm for selected live cue	为所选实时提示项启用
+Session only: cut the selected live video on the focused output using detected regions. A new cue or seek requires re-arming	仅本次会话：使用检测到的区域在当前聚焦输出中遮罩所选实时视频。更换提示项或跳转播放位置后需要重新启用
+launcher configuration	启动器配置
+red markers	红色标记
+green markers	绿色标记
+blue markers	蓝色标记
+bright regions	明亮区域
+visual tracking armed; waiting for frame	视觉跟踪已准备；正在等待视频帧
+visual tracking active	视觉跟踪已激活
+visual tracking: no fresh region; picture unchanged	视觉跟踪：无最新区域；画面不变
+visual tracking unsupported here; picture unchanged	此处不支持视觉跟踪；画面不变
+visual tracking source changed; disable and re-arm	视觉跟踪源已更改；请禁用并重新启用
+visual tracking worker unavailable	视觉跟踪工作进程不可用
+visual tracking off	视觉跟踪已关闭
+visual tracking armed on another deck or output	视觉跟踪已在其他播放台或输出端启用
+
+# Experimental analog pickup tube and physical tape controls.
+pickup tube	摄像管
+tube lag	摄像管残像
+tube exposure	摄像管曝光
+beam bloom	电子束晕染
+tube temperature	摄像管温度
+How long bright charge remains after the scene moves.	场景移动后亮部电荷保留的时长。
+How easily light saturates the pickup tube's charge well.	光线使摄像管电荷势阱达到饱和的难易程度。
+Soft beam spill from overexposed parts of the picture.	过曝画面区域引起的柔和电子束扩散。
+Shifts the relative decay time of the red and blue tubes.	调整红色和蓝色摄像管的相对衰减时间。
+tape physical	磁带物理模型
+oxide loss	氧化物脱落
+head spacing	磁带与磁头间距
+timebase error	时基误差
+chroma drift	色度漂移
+tracking error	磁迹跟踪误差
+copy generations	复制代数
+Missing magnetic material causes clustered horizontal dropouts and previous-line concealment.	磁性材料缺失导致成簇的水平信号丢失，并用上一行信号遮盖。
+A gap between the tape and head reduces short-wavelength detail and adds playback noise.	磁带与磁头之间的间隙会减少短波长细节并增加播放噪声。
+Correlated timing errors bend lines, including the head-switch region near the bottom.	相关的时序误差使扫描行弯曲，包括底部附近的磁头切换区域。
+Low-bandwidth colour arrives late and its phase drifts independently from brightness.	低带宽色度信号延迟到达，其相位独立于亮度发生漂移。
+Misaligned tracks cause a moving noise band and neighbouring-line leakage.	磁迹错位造成移动噪声带和相邻扫描行的信号串扰。
+Additional analogue generations reduce detail and colour fidelity.	增加模拟复制代数会降低画面细节和色彩保真度。
+
+# Experimental session-only musical modulation.
+Musical modulation	音乐调制
+Chladni (bass glow)	Chladni（低音辉光）
+Waiting for audio	等待音频
+Experimental: uses the selected live input or focused playlist. Original Chladni only; manual oscillators take priority.	实验性：使用所选实时输入或当前聚焦的播放列表。仅限原版 Chladni；手动振荡器优先。
+
+# Experimental musical routes and visual beat morph.
+Modulation target	调制目标
+Modulation source	调制源
+Modulation depth	调制深度
+Modulation attack	调制起音
+Modulation release	调制释放
+Musical signal	音乐信号
+Focused effect value	聚焦效果值
+Chladni line glow	Chladni 线条辉光
+Vignette amount	暗角强度
+Ripple amount	涟漪强度
+Solarise amount	曝光反转强度
+Kick (low onset)	底鼓（低频起始）
+Mids	中频
+Highs	高频
+No matching effect	没有匹配效果
+Base {1}% / live {2}%	基础 {1}% / 实时 {2}%
+Experimental: applies one selected route to matching active effects. Uses live input or focused playlist; manual oscillators take priority.	实验性：将一个所选路由应用到匹配的启用效果。使用实时输入或当前聚焦的播放列表；手动振荡器优先。
+Click to cycle. Session only.	单击循环切换。仅本次会话。
+morph visual look - 4 beats	视觉外观渐变 - 4 拍
+morph visual look - 8 beats	视觉外观渐变 - 8 拍
+morph visual look - 16 beats	视觉外观渐变 - 16 拍
+cancel look morph	取消外观渐变
+look morph cancelled	外观渐变已取消
+look morph unavailable	外观渐变不可用
+look morph changes render path	外观渐变会改变渲染路径
+look morph armed	外观渐变已准备
+look morph complete	外观渐变完成
+
+# Experimental MCP look lab, projection simulator and five visual generators.
+MCP look read access	MCP 外观读取权限
+MCP draft edits	MCP 草稿编辑
+MCP synthetic preview	MCP 合成预览
+MCP save proposals	MCP 保存提案
+MCP pending look	待处理 MCP 外观
+Approve proposed look	批准建议外观
+Cancel proposed look	取消建议外观
+Undo MCP preset	撤销 MCP 预设
+MCP look requires an offline desk	MCP 外观要求控制台离线
+No MCP preset to undo	没有可撤销的 MCP 预设
+MCP undo refused: preset changed	MCP 撤销被拒绝：预设已变更
+MCP preset reverted	MCP 预设已撤销
+MCP client disconnected	MCP 客户端已断开
+MCP proposal cancelled	MCP 提案已取消
+No MCP save proposal	没有 MCP 保存提案
+MCP preset saved	MCP 预设已保存
+MCP save refused: name or show changed	MCP 保存被拒绝：名称或演出已变更
+Enable MCP look read access first	请先启用 MCP 外观读取权限
+Enable MCP draft edits first	请先启用 MCP 草稿编辑
+Projection calibration (simulator)	投影校准（模拟器）
+Arm offline simulation	准备离线模拟
+Preview next stripe	预览下一条纹
+Capture simulated scan	采集模拟扫描
+Apply to inactive output	应用到非活动输出
+Cancel calibration	取消校准
+Calibration not armed	校准尚未准备
+Simulation ready	模拟已准备
+Capturing simulated scan	正在采集模拟扫描
+Scan complete: review proposal	扫描完成：审查提案
+Calibration applied to inactive output	校准已应用到非活动输出
+Calibration cancelled	校准已取消
+Calibration rejected: output or show changed	校准被拒绝：输出或演出已变更
+Calibration requires an inactive fixed-raster window output	校准需要固定光栅的非活动窗口输出
+Calibration scan failed	校准扫描失败
+Simulated pattern only	仅模拟图案
+Undo calibration	撤销校准
+Ink Flow	墨水流动
+Liquid Light	液态光
+Filament Trails	丝状轨迹
+Endless Gates	无尽之门
+Turbulence	湍流
+Intensity	强度
+0-100%	0-100%
+0 = automatic, 1-4294967295	0 = 自动，1-4294967295
+How quickly the shapes move; 0 holds	形状的移动速度；0 停止
+Overall extent of the shapes	形状的整体范围
+Number or spacing of visible forms	可见形状的数量或间距
+How strongly the field bends and deforms	场弯曲和变形的程度
+Phase of the colours	颜色的相位
+Brightness of the generated light	生成光线的亮度
+0 uses the cue identity; other numbers repeat the same layout	0 使用提示项标识；其他数值重复相同布局
+Collapse/expand the generator controls	折叠/展开生成器控件
+
+# Experimental per-cue routes, projection scene simulator, source-look presets and tracker toast.
+Modulation scope	调制范围
+Global pilot	全局试用
+Per-cue routes	逐提示项路由
+Bind route	绑定路由
+Choose parameter...	选择参数...
+Remove route	移除路由
+Choose route...	选择路由...
+Live route	实时路由
+No routed effect	没有已路由的效果
+No eligible parameter	没有符合条件的参数
+No routes on selected cue	所选提示项没有路由
+Musical route set	音乐路由已设置
+Musical route removed	音乐路由已移除
+Musical route unavailable	音乐路由不可用
+Configure source, depth, attack and release, then bind a parameter on the selected cue. Rebind to update.	配置源、深度、起音和释放，然后绑定所选提示项上的参数。重新绑定以更新。
+Inspect next live route.	检查下一条实时路由。
+Preview warp grid	预览形变网格
+Apply simulated warp and mask	应用模拟形变和遮罩
+Preview next simulated object	预览下一个模拟物体
+Exclude simulated mask	排除模拟遮罩
+Include simulated mask	包含模拟遮罩
+Preview relative depth sweep	预览相对深度扫描
+Relative disparity: {1} projector pixels	相对视差：{1} 个投影仪像素
+Simulated object A	模拟物体 A
+Simulated object B	模拟物体 B
+Simulator only: not metric depth	仅限模拟器：非公制深度
+Simulated mask unavailable	模拟遮罩不可用
+Existing output mask preserved	现有输出遮罩已保留
+Simulated projection mask	模拟投影遮罩
+look - grade, key, source controls	外观 - 调色、抠像、源控件
+look morph source identity or topology differs	外观渐变的源标识或拓扑不同
+look morph source oscillator active	外观渐变期间源振荡器已启用
+source look unchanged - incompatible layout or oscillator	源外观保持不变 - 布局或振荡器不兼容
+QUICK: visual tracker requires local inspector control	QUICK：视觉跟踪需要本地检查器控制
+
+# Experimental source parameter modulation.
+Focused parameter value	焦点参数值
+No routed parameter	无已路由的参数

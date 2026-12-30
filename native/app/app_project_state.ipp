@@ -1543,6 +1543,9 @@
   }
 
   void triggerPanicProfile(std::optional<std::string> overrideProfile = std::nullopt) {
+#if defined(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH)
+    cancelBeatLookMorph(false);
+#endif
     panicPressedAt_ = std::max<Uint64>(1, SDL_GetTicks());
     normalizeProject(project_);
     std::string profile = overrideProfile
@@ -2394,12 +2397,24 @@
   }
 
   bool startNewShow(bool withToast = true) {
+#ifdef DECKBOY_EXPERIMENTAL_MCP_LOOK_APP
+    invalidateMcpLookShow();
+#endif
+#if defined(DECKBOY_EXPERIMENTAL_PROJECTION_CALIBRATION)
+    projectionCalibration_.cancel(deckboy::projection::Phase::Idle);
+#endif
     clearProjectRecovery();
     projectSaveFailed_ = false;
     projectSaveRetryAt_ = {};
     clearPendingNewShowConfirmation();
     resetTransientPreviewState();
     holdDeskSettings();
+#if defined(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH)
+    cancelBeatLookMorph(false);
+#endif
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+    (void)deckboy::experimental::musical::multiRouteHub().clear();
+#endif
     project_ = Project {};
     const bool fromDefaults = haveShowDefaults();
     if (fromDefaults) {
@@ -2473,6 +2488,17 @@
   }
 
   void prepareProjectOpen(const fs::path& file) {
+#ifdef DECKBOY_EXPERIMENTAL_MCP_LOOK_APP
+    invalidateMcpLookShow();
+#endif
+#if defined(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH)
+    // Clear the old show's owner before changing currentProjectFile_, rather
+    // than dirtying the newly opened show when its first update cancels.
+    cancelBeatLookMorph(false);
+#endif
+#if defined(DECKBOY_EXPERIMENTAL_PROJECTION_CALIBRATION)
+    projectionCalibration_.cancel(deckboy::projection::Phase::Idle);
+#endif
     collectBackgroundSave(true);   // the show being left finishes its own autosave
     clearProjectRecovery();
     projectDirty_ = false;
@@ -2488,7 +2514,19 @@
     if (candidate.empty() || candidate != pendingProjectRecoveryFile_) return false;
     Project recovered = loadProject(candidate);
     if (!recovered.loadedCleanly || newerProjectRecoveryFile(currentProjectFile_) != candidate) return false;
+#ifdef DECKBOY_EXPERIMENTAL_MCP_LOOK_APP
+    invalidateMcpLookShow();
+#endif
     holdDeskSettings();
+#if defined(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH)
+    cancelBeatLookMorph(false);
+#endif
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+    (void)deckboy::experimental::musical::multiRouteHub().clear();
+#endif
+#if defined(DECKBOY_EXPERIMENTAL_PROJECTION_CALIBRATION)
+    projectionCalibration_.cancel(deckboy::projection::Phase::Idle);
+#endif
     project_ = std::move(recovered);
     overlayDeskSettings();
     clearProjectRecovery();
@@ -2802,11 +2840,23 @@
   // replaced it, so the next autosave wrote the old show over the one just
   // opened, and with that show's outputs still armed by id.
   void restoreUndoStep(Project restored, const fs::path& file, bool showSwap) {
+#if defined(DECKBOY_EXPERIMENTAL_PROJECTION_CALIBRATION)
+    projectionCalibration_.cancel(deckboy::projection::Phase::Idle);
+#endif
     if (showSwap) {
+#ifdef DECKBOY_EXPERIMENTAL_MCP_LOOK_APP
+      invalidateMcpLookShow();
+#endif
       clearProjectRecovery();
       projectSaveFailed_ = false;
       projectSaveRetryAt_ = {};
       holdDeskSettings();
+#if defined(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH)
+    cancelBeatLookMorph(false);
+#endif
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+      (void)deckboy::experimental::musical::multiRouteHub().clear();
+#endif
       project_ = std::move(restored);
       overlayDeskSettings();
       currentProjectFile_ = file.empty() ? defaultProjectFile() : file;
@@ -2824,6 +2874,12 @@
     std::string keyProfile = restored.keyProfile;
     std::string keyProfiles = restored.keyProfiles;
     holdDeskSettings();
+#if defined(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH)
+    cancelBeatLookMorph(false);
+#endif
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+    (void)deckboy::experimental::musical::multiRouteHub().clear();
+#endif
     project_ = std::move(restored);
     overlayDeskSettings();   // an undo is a show edit; the desk stays as it is
     project_.keyProfile = std::move(keyProfile);
@@ -2898,7 +2954,30 @@
     playUiSound(UiSoundEffect::Navigate);
   }
 
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+  // Explicit owner-side identity retirement. No scan in PCM or draw paths.
+  bool ownsSourceMusicalRoute(const deckboy::experimental::musical::RouteKey& key) const {
+    unsigned sameId=0,matching=0;
+    for(const auto& deck:project_.decks)for(const auto& cue:deck.cues)if(cue.id==key.cueUuid){
+      ++sameId;if(deckboy::source_music::owns(deckboy::source_music::cueIdentity(cue),key))++matching;
+    }
+    return sameId==1&&matching==1;
+  }
+  void pruneChangedMusicalSources() {
+    namespace music=deckboy::experimental::musical;
+    const auto defs=music::multiRouteHub().snapshot();
+    bool hasSource=false;
+    for(unsigned i=0;i<defs->count;++i)if(deckboy::source_music::isSource(defs->entries[i].key)){hasSource=true;break;}
+    if(!hasSource)return;
+    if(!music::multiRouteHub().prune([&](const music::RouteKey& key){
+      return !deckboy::source_music::isSource(key)||ownsSourceMusicalRoute(key);
+    })) (void)music::multiRouteHub().clear(); // allocation failure: never retain stale source identity
+  }
+#endif
   void markProjectDirty() {
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+    pruneChangedMusicalSources();
+#endif
     ++projectEditSerial_;
     if (!projectDirty_) {
       projectDirty_ = true;
@@ -3011,6 +3090,9 @@
   }
 
   void clearVuMeterState(bool resetDisplay = false) {
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+    musicalRuntime_.invalidate(deckboy::experimental::musical::Feed::Playlist);
+#endif
     std::lock_guard<std::mutex> lock(vuSamplesMutex_);
     vuSamples_.clear();
     isfPlaylistSpectrum_.clear();
@@ -4140,6 +4222,8 @@
             << '|' << il.size << '|' << il.count << '|' << il.edge << '|' << il.speed << '|' << il.centreX
             << '|' << il.centreY << '|' << il.tone << '|' << il.hue1 << '|' << il.hue2 << '|'
             << serializeMoireInks(il.themeInks) << '|' << serializeGeometryLfos(il.lfo);
+      } else if (deckboy::liquid::known(type)) {
+        key << '|' << deckboy::liquid::serialize(cue.liquid) << '|' << serializeParamLfoMap(cue.paramLfo);
       } else if (type == "optical-lab") {
         const auto s = deckboy::optical::normalized(cue.opticalLab);
         key << '|' << s.mode << '|' << s.motion << '|' << s.seed << '|' << s.period
@@ -4160,7 +4244,7 @@
       } else if (type == "portal") {
         key << '|' << cue.portal.blobs << '|' << cue.portal.size << '|' << cue.portal.blend
             << '|' << cue.portal.outline << '|' << cue.portal.speed << '|' << cue.portal.hue;
-      } else if (type == "fireside") {
+      } else if (isFiresideType(type)) {
         key << '|' << cue.firesideIntensity << '|' << cue.firesideSparks << '|' << cue.firesideView;
       }
     }

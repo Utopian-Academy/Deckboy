@@ -274,6 +274,31 @@
     // Fonts, for a pattern that draws words (the Magic 8 Ball, a timer): a
     // headless dump starts nothing else, and the words simply went missing.
     TTF_Init();
+#if defined(DECKBOY_EXPERIMENTAL_VOLUMETRIC_FIRESIDE)
+    // Fixture only: explicit opt-in CPU reference, not a persisted cue or live
+    // control. Prepared and validated before any frame or warm-frame build.
+    std::unique_ptr<deckboy::experimental::fireside::Cache> volumeCache;
+    std::optional<deckboy::experimental::fireside::ScopedVolume> volumeScope;
+    if (patternId == "fireside-volume" || patternId.rfind("fireside-volume:", 0) == 0) {
+      if (gpu || !deckboy::experimental::fireside::prepareLiveVolume()) {
+        std::cerr << "Volumetric Fireside preflight unavailable for requested route\n";
+        return 2;
+      }
+    }
+    if (patternId == "fireside:volume") {
+      if (gpu) {
+        std::cerr << "gpu-source-dump: volumetric Fireside GPU route is not qualified yet\n";
+        return 2;
+      }
+      const char* path = SDL_getenv("DECKBOY_FIRESIDE_VOLUME_CACHE");
+      if (path && *path) volumeCache = deckboy::experimental::fireside::loadPrepared(fs::u8path(path), 992);
+      if (!volumeCache) {
+        std::cerr << "pattern-dump: missing or invalid prepared Fireside volume cache\n";
+        return 2;
+      }
+      volumeScope.emplace(volumeCache.get());
+    }
+#endif
     Cue cue;
     cue.kind = CueKind::Pattern;
     cue.name = "pattern-dump";
@@ -295,7 +320,24 @@
     if (variantAt != std::string::npos) {
       const std::string variant = id.substr(variantAt + 1);
       id = id.substr(0, variantAt);
-      if (id == "moire-field") {
+      if (deckboy::liquid::known(id)) {
+        std::stringstream parts(variant);std::string part;
+        while(std::getline(parts,part,',')){
+          const auto eq=part.find('=');if(eq==std::string::npos)continue;
+          const std::string key=part.substr(0,eq),value=part.substr(eq+1);
+          try {
+            std::size_t used=0;const double v=std::stod(value,&used);
+            if(used!=value.size()||!std::isfinite(v))continue;
+            if(key=="speed")cue.liquid.speed=static_cast<float>(std::clamp(v,0.0,1.0));
+            else if(key=="scale")cue.liquid.scale=static_cast<float>(std::clamp(v,0.0,1.0));
+            else if(key=="density")cue.liquid.density=static_cast<float>(std::clamp(v,0.0,1.0));
+            else if(key=="turbulence")cue.liquid.turbulence=static_cast<float>(std::clamp(v,0.0,1.0));
+            else if(key=="colour")cue.liquid.colour=static_cast<float>(std::clamp(v,0.0,1.0));
+            else if(key=="intensity")cue.liquid.intensity=static_cast<float>(std::clamp(v,0.0,1.0));
+            else if(key=="seed")cue.liquid.seed=static_cast<std::uint32_t>(std::llround(std::clamp(v,0.0,4294967295.0)));
+          } catch(const std::exception&) { /* keep valid defaults */ }
+        }
+      } else if (id == "moire-field") {
         // `moire-field:ripple,density=0.8,palette=2` -- a shape by name, and
         // any control as its stored 0-1 value, so every control can be
         // proven to move the picture without a running app.
@@ -518,6 +560,10 @@
       } else {
         cue.firesideView = firesideViewFromToken(variant);
       }
+    }
+    if (deckboy::liquid::known(id) && (!deckboy::liquid::enabled(id) || (gpu && !MediaEngine::patternMadeOnGpu(id)))) {
+      std::cerr << "pattern-dump: experimental generator is disabled or GPU pipeline unqualified\n";
+      return 2;
     }
     cue.path = isfFile.empty() ? id : deckboy::isf::cuePathFor(isfFile);
     cue.width = w;
@@ -2252,6 +2298,10 @@
   // optimise the wrong half.
   // ---------------------------------------------------------------------------
   static int runPatternBench(const std::string& patternId, int w, int h, int frames) {
+#if defined(DECKBOY_EXPERIMENTAL_VOLUMETRIC_FIRESIDE)
+    if (normalizePatternTypeId(patternId) == "fireside-volume" &&
+        !deckboy::experimental::fireside::prepareLiveVolume()) return 2;
+#endif
     Cue cue;
     cue.kind = CueKind::Pattern;
     cue.name = "pattern-bench";

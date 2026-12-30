@@ -1089,7 +1089,7 @@
   // something else did.
   void nudgeFireside(int which, double delta) {
     Cue* cue = selectedCueMutable();
-    if (!cue || normalizePatternTypeId(cue->path) != "fireside") {
+    if (!cue || !isFiresideType(normalizePatternTypeId(cue->path))) {
       return;
     }
     if (which == 0) {
@@ -1509,6 +1509,8 @@
         s.keyTolerance = cue.chromaKeyTolerance;
         s.keySoftness = cue.chromaKeySoftness;
         s.effects = serializeCueEffects(cue.effects);
+        if(cue.kind==CueKind::Pattern)
+          s.liquidLook=deckboy::liquid::preset::capture(normalizePatternTypeId(cue.path),cue.liquid,cue.id);
       }
       into.decks.push_back(s);
     }
@@ -1556,8 +1558,207 @@
     return out.empty() ? std::string("nothing") : out;
   }
 
+#if defined(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH)
+  // Explicit local dashboard action; no transport/routing/master changes, no new
+  // saved show schema. Values are committed at the last valid tick on cancel.
+  struct BeatLookTarget {
+    std::uint64_t runtimeKey = 0;
+    int deckIndex = -1;
+    std::string cueId, path;
+    deckboy::look_morph::Look from, to, last;
+    bool cpu = false;
+  };
+  deckboy::look_morph::Clock beatLookClock_;
+  std::vector<BeatLookTarget> beatLookTargets_;
+  bool beatLookChanged_ = false;
+  int beatLookTakeCount_ = 0;
+  fs::path beatLookProject_;
+  static bool liquidLookLfoActive(const Cue& c) {
+    using deckboy::params::NumericParam;
+    for(auto id:{NumericParam::LiquidSpeed,NumericParam::LiquidScale,NumericParam::LiquidDensity,
+                 NumericParam::LiquidTurbulence,NumericParam::LiquidColour,NumericParam::LiquidIntensity}) {
+      const auto it=c.paramLfo.find(static_cast<int>(id));
+      if(it!=c.paramLfo.end()&&it->second.on)return true;
+    }
+    return false;
+  }
+  static deckboy::look_morph::Look captureBeatLook(const Cue& c) {
+    deckboy::look_morph::Look x;
+    x.fit=static_cast<int>(c.scaleMode);
+    x.geometry={c.outputScaleX,c.outputScaleY,c.outputOffsetX,c.outputOffsetY,c.outputRotationDegrees,
+                c.cropLeft,c.cropRight,c.cropTop,c.cropBottom};
+    x.grade={c.brightness,c.contrast,c.saturation,c.hueShift,c.chromaKeyTolerance,c.chromaKeySoftness};
+    x.key=c.chromaKeyEnabled;
+    x.color={c.chromaKeyColor.r,c.chromaKeyColor.g,c.chromaKeyColor.b,c.chromaKeyColor.a};
+    x.geometryLfo=c.geometryLfo;
+    x.fx=c.effects;
+    if(c.kind==CueKind::Pattern&&deckboy::liquid::enabled(normalizePatternTypeId(c.path)))
+      x.liquid=deckboy::liquid::preset::capture(normalizePatternTypeId(c.path),c.liquid,c.id);
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+    deckboy::effects::clearMusicalEffectTokens(x.fx);
+#endif
+    return x;
+  }
+  static void applyBeatLook(Cue& c, const deckboy::look_morph::Look& x) {
+    c.scaleMode=static_cast<ScaleMode>(x.fit);
+    c.outputScaleX=x.geometry[0]; c.outputScaleY=x.geometry[1];
+    c.outputOffsetX=x.geometry[2]; c.outputOffsetY=x.geometry[3]; c.outputRotationDegrees=x.geometry[4];
+    c.cropLeft=x.geometry[5]; c.cropRight=x.geometry[6]; c.cropTop=x.geometry[7]; c.cropBottom=x.geometry[8];
+    c.brightness=x.grade[0]; c.contrast=x.grade[1]; c.saturation=x.grade[2]; c.hueShift=x.grade[3];
+    c.chromaKeyTolerance=x.grade[4]; c.chromaKeySoftness=x.grade[5];
+    c.chromaKeyEnabled=x.key; c.chromaKeyColor={x.color[0],x.color[1],x.color[2],x.color[3]};
+    c.geometryLfo=x.geometryLfo;
+    deckboy::look_morph::replaceEffects(c.effects,x.fx);
+    if(x.liquid) (void)deckboy::liquid::preset::apply(c.liquid,normalizePatternTypeId(c.path),c.id,*x.liquid);
+  }
+  void cancelBeatLookMorph(bool notify=true) {
+    if (beatLookTargets_.empty()) return;
+    beatLookTargets_.clear();
+    beatLookClock_.phase=deckboy::look_morph::Phase::Cancelled;
+    if(beatLookChanged_) markProjectDirty();
+    beatLookChanged_=false;
+    if(notify) triggerToast("look morph cancelled");
+  }
+  void startBeatLookMorph(const ShowPreset& p,int beats) {
+    using namespace deckboy::look_morph;
+    cancelBeatLookMorph(false);
+    const unsigned scope=p.scope & (kPresetPosition|kPresetLook|kPresetEffects);
+    if(!scope || masterDimmerTarget_<0.99 || project_.masterDimmer<0.99 ||
+       panicProfilePending_ || vjTake_.pending() || p.decks.size()>maxDecks) {
+      triggerToast("look morph unavailable"); return;
+    }
+    std::vector<BeatLookTarget> targets;
+    for(const PresetDeckState& s:p.decks) {
+      const int d=s.deckIndex;
+      if(d<0 || d>=static_cast<int>(project_.decks.size()) || !deckIsOnAir(d)) continue;
+      const Deck& deck=project_.decks[static_cast<std::size_t>(d)];
+      if(!deck.phoneName.empty() || deck.runtimeKey==0 || deckIsAuditioning(d) || deckIsPreloading(d) ||
+         std::any_of(targets.begin(),targets.end(),[&](const auto& t){return t.runtimeKey==deck.runtimeKey;})) {
+        triggerToast("look morph unavailable"); return;
+      }
+      const Cue& c=deck.cues[static_cast<std::size_t>(deck.activeIndex)];
+      BeatLookTarget t; t.runtimeKey=deck.runtimeKey; t.deckIndex=d; t.cueId=c.id; t.path=c.path;
+      t.from=t.last=captureBeatLook(c); t.to=t.from; t.cpu=cueNeedsCpuPixelPath(c);
+      if(scope & kPresetPosition) {
+        t.to.fit=s.scaleMode; t.to.geometry={s.scaleX,s.scaleY,s.offsetX,s.offsetY,s.rotation,s.cropLeft,s.cropRight,s.cropTop,s.cropBottom};
+        t.to.geometryLfo=parseGeometryLfos(s.geometryLfo);
+      }
+      if(scope & kPresetLook) {
+        t.to.grade={s.brightness,s.contrast,s.saturation,s.hueShift,s.keyTolerance,s.keySoftness};
+        t.to.key=s.keyOn; t.to.color={s.keyColor.r,s.keyColor.g,s.keyColor.b,s.keyColor.a};
+        // Older presets have no source subsection and retain current source
+        // controls. New ones must describe the same active generator/layout.
+        if(s.liquidLook) {
+          if(!t.from.liquid||!deckboy::liquid::preset::compatible(*t.from.liquid,*s.liquidLook)) {
+            triggerToast("look morph source identity or topology differs");return;
+          }
+          if(*t.from.liquid!=*s.liquidLook&&liquidLookLfoActive(c)) {
+            triggerToast("look morph source oscillator active");return;
+          }
+          t.to.liquid=s.liquidLook;
+        }
+      }
+      if(scope & kPresetEffects) t.to.fx=parseCueEffects(s.effects);
+      if(!compatible(t.from,t.to)) {triggerToast("look morph unavailable"); return;}
+      // A video can bridge NV12 to RGBA with the existing no-restart
+      // adoption API. Other sources must keep their original render path.
+      // Preflight endpoints and both sides of the discrete handover.
+      Cue trial=c;
+      for(double f:{0.0,0.25,0.499999,0.5,0.500001,0.75,1.0}) {
+        applyBeatLook(trial,interpolate(t.from,t.to,f));
+        if(cueNeedsCpuPixelPath(trial)!=t.cpu && c.kind!=CueKind::Video) {triggerToast("look morph changes render path"); return;}
+      }
+      if(!(t.from==t.to)) targets.push_back(std::move(t));
+    }
+    if(targets.empty() || !beatLookClock_.arm(double(SDL_GetTicks())/1000.0,vjBeatCount(),project_.vjTempoBpm,beats)) {
+      triggerToast("look morph unavailable"); return;
+    }
+    beatLookTargets_=std::move(targets); beatLookTakeCount_=takesMade_; beatLookProject_=currentProjectFile_;
+    triggerToast("look morph armed");
+  }
+  void serviceBeatLookMorph() {
+    using namespace deckboy::look_morph;
+    if(beatLookTargets_.empty()) return;
+    if(masterDimmerTarget_<0.99 || project_.masterDimmer<0.99 || panicProfilePending_ ||
+       vjTake_.pending() || beatLookTakeCount_!=takesMade_ || beatLookProject_!=currentProjectFile_) {cancelBeatLookMorph();return;}
+    // All-or-none preflight: owner, source, and previous value equality before
+    // touching any deck, so a manual edit or changed cue cancels the entire morph.
+    for(const auto& t:beatLookTargets_) {
+      if(t.deckIndex>=static_cast<int>(project_.decks.size()) || !deckIsOnAir(t.deckIndex) ||
+         deckIsAuditioning(t.deckIndex) || deckIsPreloading(t.deckIndex)) {cancelBeatLookMorph();return;}
+      const Deck& d=project_.decks[static_cast<std::size_t>(t.deckIndex)];
+      const Cue& c=d.cues[static_cast<std::size_t>(d.activeIndex)];
+      const bool liquidChanging=t.from.liquid&&t.to.liquid&&*t.from.liquid!=*t.to.liquid;
+      if(d.runtimeKey!=t.runtimeKey || c.id!=t.cueId || c.path!=t.path ||
+         (liquidChanging&&liquidLookLfoActive(c)) || !(captureBeatLook(c)==t.last)) {cancelBeatLookMorph();return;}
+    }
+    const double f=beatLookClock_.step(double(SDL_GetTicks())/1000.0,vjBeatCount(),project_.vjTempoBpm);
+    if(f<0) {cancelBeatLookMorph();return;}
+    if(f==0) return;
+    // Validate the exact interpolated samples on all decks before commit. No
+    // decoder restart, no source replacement and no background work.
+    std::vector<Look> samples; samples.reserve(beatLookTargets_.size());
+    std::vector<bool> cpuPaths; cpuPaths.reserve(beatLookTargets_.size());
+    for(const auto& t:beatLookTargets_) {
+      auto& d=project_.decks[static_cast<std::size_t>(t.deckIndex)];
+      auto& c=d.cues[static_cast<std::size_t>(d.activeIndex)];
+      Look x=interpolate(t.from,t.to,f);
+      // Preserve exact live effect identities through a *probe*. A topology
+      // transition deliberately clears tokens only when the transaction commits.
+      auto originalEffects=c.effects;
+      applyBeatLook(c,x);
+      const bool cpu=cueNeedsCpuPixelPath(c);
+      applyBeatLook(c,t.last);
+      c.effects=std::move(originalEffects);
+      if(cpu!=t.cpu && c.kind!=CueKind::Video) {cancelBeatLookMorph();return;}
+      samples.push_back(std::move(x)); cpuPaths.push_back(cpu);
+    }
+    // Adopt only a changed video pixel path, never fall back to a restart.
+    // If an engine declines, undo any previous snapshot adoptions in this
+    // transaction before cancelling, with project cue values still untouched.
+    for(std::size_t i=0;i<beatLookTargets_.size();++i) {
+      const auto& t=beatLookTargets_[i];
+      if(cpuPaths[i]==t.cpu) continue;
+      auto& d=project_.decks[static_cast<std::size_t>(t.deckIndex)];
+      auto& c=d.cues[static_cast<std::size_t>(d.activeIndex)];
+      MediaEngine* engine=mediaEngineForDeck(t.deckIndex);
+      auto originalEffects=c.effects;
+      applyBeatLook(c,samples[i]);
+      const bool adopted=engine && engine->adoptLookWithoutRestart(c);
+      applyBeatLook(c,t.last);
+      c.effects=std::move(originalEffects);
+      if(!adopted) {
+        for(std::size_t j=0;j<i;++j) if(cpuPaths[j]!=beatLookTargets_[j].cpu) {
+          const auto& prior=beatLookTargets_[j];
+          auto& pd=project_.decks[static_cast<std::size_t>(prior.deckIndex)];
+          if(MediaEngine* pe=mediaEngineForDeck(prior.deckIndex))
+            pe->adoptLookWithoutRestart(pd.cues[static_cast<std::size_t>(pd.activeIndex)]);
+        }
+        cancelBeatLookMorph();return;
+      }
+    }
+    for(std::size_t i=0;i<beatLookTargets_.size();++i) {
+      auto& t=beatLookTargets_[i];
+      auto& d=project_.decks[static_cast<std::size_t>(t.deckIndex)];
+      auto& c=d.cues[static_cast<std::size_t>(d.activeIndex)];
+      applyBeatLook(c,samples[i]); t.last=std::move(samples[i]); t.cpu=cpuPaths[i];
+    }
+    beatLookChanged_=true;
+    if(f>=1) {
+      beatLookTargets_.clear(); beatLookChanged_=false;
+      markProjectDirty(); triggerToast("look morph complete");
+    }
+  }
+#endif
+
   void recallPreset(const ShowPreset& preset) {
+#if defined(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH)
+    cancelBeatLookMorph(false);
+#endif
     const unsigned scope = preset.scope;
+#if defined(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH)
+    bool skippedLiquidLook=false;
+#endif
     const int savedFocus = project_.focusedDeckIndex;
     for (const PresetDeckState& s : preset.decks) {
       if (s.deckIndex < 0 || s.deckIndex >= static_cast<int>(project_.decks.size())) {
@@ -1614,8 +1815,20 @@
             cue.chromaKeyColor = s.keyColor;
             cue.chromaKeyTolerance = s.keyTolerance;
             cue.chromaKeySoftness = s.keySoftness;
+#if defined(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH)
+            // Instant recall uses the same compatible source subsection but
+            // never changes seed, generator identity or its existing clock.
+            if(s.liquidLook) {
+              const bool allowed=cue.kind==CueKind::Pattern&&deckboy::liquid::enabled(normalizePatternTypeId(cue.path))&&
+                !liquidLookLfoActive(cue)&&deckboy::liquid::preset::apply(cue.liquid,normalizePatternTypeId(cue.path),cue.id,*s.liquidLook);
+              if(!allowed)skippedLiquidLook=true;
+            }
+#endif
           }
           if (scope & kPresetEffects) {
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+            (void)deckboy::experimental::musical::multiRouteHub().eraseEffectOwner(cue.id);
+#endif
             cue.effects = parseCueEffects(s.effects);
           }
           // The decode format is chosen at take. A recalled grade or effect
@@ -1666,7 +1879,11 @@
       project_.masterVolume = std::clamp(preset.masterVolume, 0.0, 2.0);
     }
     markProjectDirty();
-    triggerToast("preset: " + preset.name + " (" + presetScopeSummary(scope) + ")");
+    triggerToast("preset: " + preset.name + " (" + presetScopeSummary(scope) + ")"
+#if defined(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH)
+      + (skippedLiquidLook ? " - " + deckboy::core::i18n::translate("source look unchanged - incompatible layout or oscillator") : std::string())
+#endif
+      );
   }
 
   // The dashboard tile that recalls a preset carries this command.

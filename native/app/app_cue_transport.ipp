@@ -62,6 +62,9 @@
     } else if (label == "BLACK" || label == "BLACKOUT") {   // old label still accepted
       // Instant and reversible: kills the picture without touching playback,
       // so the show keeps running underneath and one press brings it back.
+#if defined(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH)
+      cancelBeatLookMorph(false);
+#endif
       const bool dark = masterDimmerTarget_ < 0.5;
       masterDimmerTarget_ = dark ? 1.0 : 0.0;
       triggerToast(dark ? "blackout off" : "BLACKOUT");
@@ -366,6 +369,9 @@
   // and then stops it; a second STOP cuts. `fade` false is a stop with no fade:
   // the end of a cue that has already been faded away.
   void stopTransport(bool fade = true) {
+#if defined(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH)
+    cancelBeatLookMorph();
+#endif
     // STOP kills the pre-wait, continue, or beat-held TAKE, even for a phone.
     cancelPendingTake(project_.focusedDeckIndex);
     if (deckIsPhone(project_.focusedDeckIndex)) {
@@ -619,6 +625,9 @@
   }
 
   void clearOutput() {
+#if defined(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH)
+    cancelBeatLookMorph();
+#endif
     finishClearOutput();
     triggerToast("cleared: all decks stopped, outputs off");
     playUiSound(UiSoundEffect::Clear);
@@ -645,6 +654,9 @@
     showLog("RERACK", showLogCueRef(project_.focusedDeckIndex, focusedDeck().activeIndex));
     MediaEngine* engine = focusedMediaEngine();
     if (!engine) return;
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+    musicalRuntime_.invalidate(deckboy::experimental::musical::Feed::Playlist);
+#endif
     engine->seek(0.0);
     engine->pause();
     triggerToast("reracked - holding first frame");
@@ -2840,6 +2852,10 @@
       fxCtx.frameIndex = (tailLookAnimates(cue) && isDefaultStillDurationCueKind(cue.kind))
                            ? motionDriverFrameCounter_ : frame.index;
       fxCtx.seconds = lfoSeconds_;
+#if defined(DECKBOY_EXPERIMENTAL_PICKUP_TUBE)
+      fxCtx.pickupLive=true;fxCtx.pickupOwner=std::hash<std::string>{}(cue.id);
+      if(cue.kind==CueKind::Video)fxCtx.pickupSourceSeconds=tailEngine.position();
+#endif
       fxCtx.effectState = effectStateForDeck(tailIndexFor(ownerIndex), cue.effects.size());
       fxCtx.stateHold = false;   // the tail's one consumer
       std::vector<float>& trace = deckAudioTraceScratch(tailIndexFor(ownerIndex));
@@ -3265,7 +3281,7 @@
       // -- or on the card, when it was made there (tailGpuSource).
       tail.engine->setSourcesOnGpu(tail.gpuSource);
       animateGeneratedPicture(laneParentDeck(deckIndex), *tail.engine, cue, SDL_GetTicks(),
-                              cue->id + "@tail" + std::to_string(ownerIndex));
+                              cue->id + "@tail" + std::to_string(ownerIndex), false);
     }
     const DecodedFrame* frame = tail.engine->currentFrame();
     // Nothing to draw it into once the transition is over, or when a take
@@ -3355,6 +3371,10 @@
     fxCtx.frameIndex = (tailLookAnimates(cue) && isDefaultStillDurationCueKind(cue.kind))
                          ? motionDriverFrameCounter_ : frame.index;
     fxCtx.seconds = lfoSeconds_;
+#if defined(DECKBOY_EXPERIMENTAL_PICKUP_TUBE)
+    fxCtx.pickupLive=true;fxCtx.pickupOwner=std::hash<std::string>{}(cue.id);
+    if(cue.kind==CueKind::Video)fxCtx.pickupSourceSeconds=tail.engine->position();
+#endif
     fxCtx.effectState = effectStateForDeck(tailIndexFor(ownerIndex), cue.effects.size());
     std::vector<deckboy::effects::CueEffect> modulated;
     const deckboy::effects::LfoTakeScope onceFrom(cue.id);
@@ -3502,10 +3522,19 @@
     if (deck.selectedIndex < 0 || deck.selectedIndex >= static_cast<int>(deck.cues.size())) {
       return;
     }
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+    if (const auto* rt = runtimeForDeck(deckIndex)) {
+      musicalRuntime_.invalidate(deckboy::experimental::musical::Feed::Playlist,
+          reinterpret_cast<std::uintptr_t>(rt->slot.get()));
+    }
+#endif
     if (!auditionStarting_ && !preloadStarting_) {
       vjTake_.cancelDeck(deck.runtimeKey);
     }
     ++takesMade_;
+#if defined(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH)
+    cancelBeatLookMorph();
+#endif
     // A SEPARATOR IS NEVER TAKEN: the first real cue after it is.
     if (cueIsSeparator(deck.cues[deck.selectedIndex])) {
       const int next = adjacentCueIndexForOverlayRole(deck, deck.selectedIndex, 1, false, false);
@@ -3897,6 +3926,9 @@
   // to the next armed cue, so the next TAKE plays it. The lessons and the
   // tutorial take with jumpSelectedCue itself and leave the selection alone.
   void operatorTake() {
+#if defined(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH)
+    cancelBeatLookMorph();
+#endif
     operatorTakeAdvances_ = true;
     jumpSelectedCue();
     operatorTakeAdvances_ = false;
@@ -4215,7 +4247,13 @@
     // The effect stack is an inspector setting like any other, and it was the
     // one thing COPY silently dropped -- so copying a cue you had spent time
     // grading gave you back everything except the look.
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+    (void)deckboy::experimental::musical::multiRouteHub().eraseEffectOwner(target.id);
+#endif
     target.effects = source.effects;
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+    deckboy::effects::clearMusicalEffectTokens(target.effects);
+#endif
     target.motionDriverPath = source.motionDriverPath;
     target.motionDriverSpeed = source.motionDriverSpeed;
     target.motionDriverPaused = source.motionDriverPaused;
@@ -4265,7 +4303,13 @@
         continue;
       }
       Cue& target = deck.cues[index];
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+      (void)deckboy::experimental::musical::multiRouteHub().eraseEffectOwner(target.id);
+#endif
       target.effects = effectChainClipboard_;
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+      deckboy::effects::clearMusicalEffectTokens(target.effects);
+#endif
       // The driver travels with the chain when there is one, because a motion
       // puppet pasted without its driver is an effect that does nothing and
       // gives no reason why.
@@ -5118,6 +5162,9 @@
   // around on every beat. Taps more than two seconds apart start a new
   // measurement: that is a person starting again, not a 25bpm track.
   double tapVjTempo() {
+#if defined(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH)
+    cancelBeatLookMorph();
+#endif
     const double now = static_cast<double>(SDL_GetTicks()) / 1000.0;
     if (!vjTapTimes_.empty() && now - vjTapTimes_.back() > 2.0) {
       vjTapTimes_.clear();
@@ -5142,6 +5189,9 @@
   }
 
   void setVjTempo(double bpm) {
+#if defined(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH)
+    cancelBeatLookMorph();
+#endif
     project_.vjTempoBpm = std::clamp(bpm, 20.0, 300.0);
     vjBeatOrigin_ = static_cast<double>(SDL_GetTicks()) / 1000.0;
     // In a Link session the tempo is the session's: ask for it, and every
@@ -5154,6 +5204,9 @@
   // a lone Deckboy keeps its BPM; if peers are already playing, their tempo
   // takes over within a frame or two.
   void setVjLink(bool on) {
+#if defined(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH)
+    cancelBeatLookMorph();
+#endif
     if (on && !deckboy::LinkSession::available()) {
       triggerToast("this build has no Ableton Link");
       return;

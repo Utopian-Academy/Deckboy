@@ -7257,3 +7257,195 @@ raster	رستر
 Detail raster	رستر تابع جزئیات
 Native raster	رستر بومی
 Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	رستر تابع جزئیات از تنظیم جزئیات پیروی می‌کند؛ رستر بومی رستر پیشین پردازندهٔ گرافیکی را حفظ می‌کند
+
+# Experimental effects UI: GPU Kuwahara/Droste, Volumetric Fireside, static RAM bake, and visual region tracker.
+kuwahara	کواهارا
+infinite zoom	بزرگ‌نمایی بی‌نهایت
+copy scale	مقیاس نسخه
+zoom speed	سرعت بزرگ‌نمایی
+turn per level	چرخش در هر سطح
+delay per level	تأخیر در هر سطح
+Radius of four painterly smoothing quadrants, up to twelve pixels on the experimental GPU.	شعاع چهار ربع هموارسازی نقاشی‌گونه، تا دوازده پیکسل در GPU آزمایشی.
+Size of each nested copy.	اندازهٔ هر نسخهٔ تودرتو.
+Signed levels per second; centre holds the zoom.	سطوح در ثانیه با علامت؛ موقعیت میانی بزرگ‌نمایی را متوقف می‌کند.
+Horizontal centre of each nested copy.	مرکز افقی هر نسخهٔ تودرتو.
+Vertical centre of each nested copy.	مرکز عمودی هر نسخهٔ تودرتو.
+Rotation per level; centre is no rotation.	چرخش در هر سطح؛ در وسط چرخشی وجود ندارد.
+Up to two earlier frames per level, bounded by the device memory budget.	تا دو فریم قبلی برای هر سطح، در محدودهٔ حافظهٔ دستگاه.
+Volumetric Fireside	شومینهٔ حجمی
+Static bake (RAM)	پیش‌رندر ثابت (RAM)
+static image bake requires one image cue	پیش‌رندر تصویر ثابت به یک کیوی تصویر نیاز دارد
+static image bake is not supported for this cue	این کیو از پیش‌رندر تصویر ثابت پشتیبانی نمی‌کند
+static image bake failed	پیش‌رندر تصویر ثابت ناموفق بود
+tracking mode	حالت ردیابی
+Choose a detector preset; changing it disables tracking until you arm again	پیش‌تنظیم آشکارساز را انتخاب کنید؛ تغییر آن ردیابی را تا فعال‌سازی دوباره غیرفعال می‌کند
+visual tracker (experimental)	ردیابی بصری (آزمایشی)
+disable visual tracking	غیرفعال کردن ردیابی بصری
+arm for selected live cue	فعال کردن برای کیوی زندهٔ انتخاب‌شده
+Session only: cut the selected live video on the focused output using detected regions. A new cue or seek requires re-arming	فقط این نشست: ویدیوی زندهٔ انتخاب‌شده در خروجی دارای تمرکز را با نواحی تشخیص‌داده‌شده ماسک کنید. کیوی جدید یا پرش در پخش نیازمند فعال‌سازی دوباره است
+launcher configuration	تنظیمات راه‌انداز
+red markers	نشانگرهای قرمز
+green markers	نشانگرهای سبز
+blue markers	نشانگرهای آبی
+bright regions	نواحی روشن
+visual tracking armed; waiting for frame	ردیابی بصری آماده؛ در انتظار فریم
+visual tracking active	ردیابی بصری فعال
+visual tracking: no fresh region; picture unchanged	ردیابی بصری: ناحیهٔ تازه‌ای نیست؛ تصویر بدون تغییر
+visual tracking unsupported here; picture unchanged	ردیابی بصری اینجا پشتیبانی نمی‌شود؛ تصویر بدون تغییر
+visual tracking source changed; disable and re-arm	منبع ردیابی بصری تغییر کرد؛ غیرفعال و دوباره فعال کنید
+visual tracking worker unavailable	فرایند ردیابی بصری در دسترس نیست
+visual tracking off	ردیابی بصری خاموش
+visual tracking armed on another deck or output	ردیابی بصری در دک یا خروجی دیگری آماده است
+
+# Experimental analog pickup tube and physical tape controls.
+pickup tube	لامپ تصویربرداری دوربین
+tube lag	ماندگاری تصویر لامپ
+tube exposure	نوردهی لامپ
+beam bloom	هالهٔ پرتو
+tube temperature	دمای لامپ
+How long bright charge remains after the scene moves.	بار الکتریکی بخش‌های روشن پس از حرکت صحنه چه مدت باقی می‌ماند.
+How easily light saturates the pickup tube's charge well.	نور با چه سهولتی چاه بار لامپ تصویربرداری را اشباع می‌کند.
+Soft beam spill from overexposed parts of the picture.	پخش نرم پرتو از بخش‌های بیش‌نوردهی‌شدهٔ تصویر.
+Shifts the relative decay time of the red and blue tubes.	زمان واپاشی نسبی لامپ‌های قرمز و آبی را تغییر می‌دهد.
+tape physical	مدل فیزیکی نوار مغناطیسی
+oxide loss	از دست رفتن اکسید
+head spacing	فاصلهٔ نوار و هد
+timebase error	خطای پایهٔ زمان
+chroma drift	رانش رنگینگی
+tracking error	خطای دنبال‌کردن شیار نوار
+copy generations	نسل‌های تکثیر
+Missing magnetic material causes clustered horizontal dropouts and previous-line concealment.	نبود مادهٔ مغناطیسی باعث قطع‌های افقی گروهی سیگنال و پوشاندن آن‌ها با خط قبلی می‌شود.
+A gap between the tape and head reduces short-wavelength detail and adds playback noise.	شکاف بین نوار و هد جزئیات طول موج کوتاه را کاهش می‌دهد و نویز پخش می‌افزاید.
+Correlated timing errors bend lines, including the head-switch region near the bottom.	خطاهای زمانی هم‌بسته خطوط را خم می‌کنند، از جمله ناحیهٔ تعویض هد نزدیک پایین تصویر.
+Low-bandwidth colour arrives late and its phase drifts independently from brightness.	سیگنال رنگینگی کم‌پهنای‌باند دیر می‌رسد و فاز آن مستقل از روشنایی رانش می‌کند.
+Misaligned tracks cause a moving noise band and neighbouring-line leakage.	شیارهای ناهم‌تراز نوار نویز متحرک و نشت خطوط مجاور ایجاد می‌کنند.
+Additional analogue generations reduce detail and colour fidelity.	نسل‌های اضافی تکثیر آنالوگ جزئیات و وفاداری رنگ را کاهش می‌دهند.
+
+# Experimental session-only musical modulation.
+Musical modulation	مدولاسیون موسیقایی
+Chladni (bass glow)	کلادنی (درخشش بم)
+Waiting for audio	در انتظار صدا
+Experimental: uses the selected live input or focused playlist. Original Chladni only; manual oscillators take priority.	آزمایشی: از ورودی زندهٔ انتخاب‌شده یا فهرست پخش دارای تمرکز استفاده می‌کند. فقط کلادنی اصلی؛ نوسان‌سازهای دستی اولویت دارند.
+
+# Experimental musical routes and visual beat morph.
+Modulation target	هدف مدولاسیون
+Modulation source	منبع مدولاسیون
+Modulation depth	عمق مدولاسیون
+Modulation attack	زمان حملهٔ مدولاسیون
+Modulation release	زمان رهاسازی مدولاسیون
+Musical signal	سیگنال موسیقایی
+Focused effect value	مقدار جلوهٔ دارای تمرکز
+Chladni line glow	درخشش خط کلادنی
+Vignette amount	شدت وینیت
+Ripple amount	شدت موجک
+Solarise amount	شدت سولاریزه
+Kick (low onset)	کیک (آغاز بسامد پایین)
+Mids	میانی
+Highs	زیر
+No matching effect	جلوهٔ منطبق وجود ندارد
+Base {1}% / live {2}%	پایه {1}% / زنده {2}%
+Experimental: applies one selected route to matching active effects. Uses live input or focused playlist; manual oscillators take priority.	آزمایشی: یک مسیر انتخابی را بر جلوه‌های فعال منطبق اعمال می‌کند. از ورودی زنده یا فهرست پخش دارای تمرکز استفاده می‌کند؛ نوسان‌سازهای دستی اولویت دارند.
+Click to cycle. Session only.	برای گردش میان گزینه‌ها کلیک کنید. فقط این نشست.
+morph visual look - 4 beats	دگرگونی نمای بصری - 4 ضرب
+morph visual look - 8 beats	دگرگونی نمای بصری - 8 ضرب
+morph visual look - 16 beats	دگرگونی نمای بصری - 16 ضرب
+cancel look morph	لغو دگرگونی نما
+look morph cancelled	دگرگونی نما لغو شد
+look morph unavailable	دگرگونی نما در دسترس نیست
+look morph changes render path	دگرگونی نما مسیر رندر را تغییر می‌دهد
+look morph armed	دگرگونی نما آماده است
+look morph complete	دگرگونی نما کامل شد
+
+# Experimental MCP look lab, projection simulator and five visual generators.
+MCP look read access	دسترسی خواندن نمای MCP
+MCP draft edits	ویرایش پیش‌نویس MCP
+MCP synthetic preview	پیش‌نمایش مصنوعی MCP
+MCP save proposals	پیشنهادهای ذخیره MCP
+MCP pending look	نمای MCP در انتظار
+Approve proposed look	تأیید نمای پیشنهادی
+Cancel proposed look	لغو نمای پیشنهادی
+Undo MCP preset	واگرد پیش‌تنظیم MCP
+MCP look requires an offline desk	نمای MCP به میز خارج از پخش نیاز دارد
+No MCP preset to undo	پیش‌تنظیم MCP برای واگرد نیست
+MCP undo refused: preset changed	واگرد MCP رد شد: پیش‌تنظیم تغییر کرده
+MCP preset reverted	پیش‌تنظیم MCP بازگردانی شد
+MCP client disconnected	ارتباط کارخواه MCP قطع شد
+MCP proposal cancelled	پیشنهاد MCP لغو شد
+No MCP save proposal	پیشنهاد ذخیره MCP وجود ندارد
+MCP preset saved	پیش‌تنظیم MCP ذخیره شد
+MCP save refused: name or show changed	ذخیره MCP رد شد: نام یا نمایش تغییر کرد
+Enable MCP look read access first	ابتدا دسترسی خواندن نمای MCP را فعال کنید
+Enable MCP draft edits first	ابتدا ویرایش پیش‌نویس MCP را فعال کنید
+Projection calibration (simulator)	کالیبراسیون پروجکشن (شبیه‌ساز)
+Arm offline simulation	آماده‌سازی شبیه‌سازی خارج از پخش
+Preview next stripe	پیش‌نمایش نوار بعدی
+Capture simulated scan	ثبت پویش شبیه‌سازی‌شده
+Apply to inactive output	اعمال به خروجی غیرفعال
+Cancel calibration	لغو کالیبراسیون
+Calibration not armed	کالیبراسیون آماده نیست
+Simulation ready	شبیه‌سازی آماده است
+Capturing simulated scan	در حال ثبت پویش شبیه‌سازی‌شده
+Scan complete: review proposal	پویش کامل شد: پیشنهاد را بررسی کنید
+Calibration applied to inactive output	کالیبراسیون به خروجی غیرفعال اعمال شد
+Calibration cancelled	کالیبراسیون لغو شد
+Calibration rejected: output or show changed	کالیبراسیون رد شد: خروجی یا نمایش تغییر کرد
+Calibration requires an inactive fixed-raster window output	کالیبراسیون به خروجی پنجرهٔ غیرفعال با رستر ثابت نیاز دارد
+Calibration scan failed	پویش کالیبراسیون ناموفق بود
+Simulated pattern only	فقط الگوی شبیه‌سازی‌شده
+Undo calibration	واگرد کالیبراسیون
+Ink Flow	جریان جوهر
+Liquid Light	نور مایع
+Filament Trails	رد رشته‌ها
+Endless Gates	دروازه‌های بی‌پایان
+Turbulence	آشفتگی
+Intensity	شدت
+0-100%	0-100%
+0 = automatic, 1-4294967295	0 = خودکار، 1-4294967295
+How quickly the shapes move; 0 holds	سرعت حرکت شکل‌ها؛ صفر آن‌ها را متوقف می‌کند
+Overall extent of the shapes	گسترهٔ کلی شکل‌ها
+Number or spacing of visible forms	تعداد یا فاصلهٔ شکل‌های قابل دیدن
+How strongly the field bends and deforms	میزان خمیدگی و تغییرشکل میدان
+Phase of the colours	فاز رنگ‌ها
+Brightness of the generated light	روشنایی نور تولیدشده
+0 uses the cue identity; other numbers repeat the same layout	0 از شناسهٔ کیو استفاده می‌کند؛ اعداد دیگر همان چیدمان را تکرار می‌کنند
+Collapse/expand the generator controls	جمع/باز کردن کنترل‌های مولد
+
+# Experimental per-cue routes, projection scene simulator, source-look presets and tracker toast.
+Modulation scope	دامنهٔ مدولاسیون
+Global pilot	پایلوت سراسری
+Per-cue routes	مسیرهای هر کیو
+Bind route	اتصال مسیر
+Choose parameter...	انتخاب پارامتر...
+Remove route	حذف مسیر
+Choose route...	انتخاب مسیر...
+Live route	مسیر زنده
+No routed effect	جلوهٔ مسیریابی‌شده وجود ندارد
+No eligible parameter	پارامتر واجد شرایط وجود ندارد
+No routes on selected cue	کیوی انتخاب‌شده مسیر ندارد
+Musical route set	مسیر موسیقایی تنظیم شد
+Musical route removed	مسیر موسیقایی حذف شد
+Musical route unavailable	مسیر موسیقایی در دسترس نیست
+Configure source, depth, attack and release, then bind a parameter on the selected cue. Rebind to update.	منبع، عمق، حمله و رهاسازی را تنظیم کنید؛ سپس پارامتری از کیوی انتخاب‌شده را متصل کنید. برای به‌روزرسانی دوباره متصل کنید.
+Inspect next live route.	مسیر زندهٔ بعدی را بررسی کنید.
+Preview warp grid	پیش‌نمایش شبکهٔ تغییرشکل
+Apply simulated warp and mask	اعمال تغییرشکل و ماسک شبیه‌سازی‌شده
+Preview next simulated object	پیش‌نمایش شیء شبیه‌سازی‌شدهٔ بعدی
+Exclude simulated mask	حذف ماسک شبیه‌سازی‌شده از محاسبه
+Include simulated mask	گنجاندن ماسک شبیه‌سازی‌شده
+Preview relative depth sweep	پیش‌نمایش پویش عمق نسبی
+Relative disparity: {1} projector pixels	اختلاف منظر نسبی: {1} پیکسل پروژکتور
+Simulated object A	شیء شبیه‌سازی‌شدهٔ A
+Simulated object B	شیء شبیه‌سازی‌شدهٔ B
+Simulator only: not metric depth	فقط شبیه‌ساز: عمق متریک نیست
+Simulated mask unavailable	ماسک شبیه‌سازی‌شده در دسترس نیست
+Existing output mask preserved	ماسک خروجی موجود حفظ شد
+Simulated projection mask	ماسک پروجکشن شبیه‌سازی‌شده
+look - grade, key, source controls	نما - درجه‌بندی رنگ، کِی، کنترل‌های منبع
+look morph source identity or topology differs	هویت یا توپولوژی منبع برای دگرگونی نما متفاوت است
+look morph source oscillator active	نوسان‌ساز منبع هنگام دگرگونی نما فعال است
+source look unchanged - incompatible layout or oscillator	نمای منبع بدون تغییر - چیدمان یا نوسان‌ساز ناسازگار
+QUICK: visual tracker requires local inspector control	QUICK: ردیابی دیداری به کنترل محلی در بازرس نیاز دارد
+
+# Experimental source parameter modulation.
+Focused parameter value	مقدار پارامتر متمرکز
+No routed parameter	هیچ پارامتر مسیردهی‌شده‌ای نیست

@@ -6968,3 +6968,196 @@ raster	atvaizdavimo raiška
 Detail raster	Raiška pagal detalumą
 Native raster	Savoji raiška
 Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Raiška pagal detalumą atitinka nuostatą „Detalumas“; savoji raiška išlaiko ankstesnį GPU rastrą
+
+# Experimental effects UI: GPU Kuwahara/Droste, Volumetric Fireside, static RAM bake, and visual region tracker.
+kuwahara	Kuwahara
+infinite zoom	begalinis priartinimas
+copy scale	kopijos mastelis
+zoom speed	priartinimo greitis
+turn per level	pasukimas vienam lygiui
+delay per level	delsa vienam lygiui
+Radius of four painterly smoothing quadrants, up to twelve pixels on the experimental GPU.	Keturių tapybiško glodinimo kvadrantų spindulys, iki dvylikos pikselių eksperimentiniame GPU.
+Size of each nested copy.	Kiekvienos įdėtinės kopijos dydis.
+Signed levels per second; centre holds the zoom.	Lygiai per sekundę su ženklu; vidurinė padėtis sustabdo priartinimą.
+Horizontal centre of each nested copy.	Kiekvienos įdėtinės kopijos horizontalusis centras.
+Vertical centre of each nested copy.	Kiekvienos įdėtinės kopijos vertikalusis centras.
+Rotation per level; centre is no rotation.	Pasukimas vienam lygiui; viduryje pasukimo nėra.
+Up to two earlier frames per level, bounded by the device memory budget.	Iki dviejų ankstesnių kadrų vienam lygiui, atsižvelgiant į įrenginio atminties ribą.
+Volumetric Fireside	Tūrinis židinys
+Static bake (RAM)	Išankstinis statinis atvaizdavimas (RAM)
+static image bake requires one image cue	išankstiniam statinio vaizdo atvaizdavimui reikia vienos vaizdo užuominos
+static image bake is not supported for this cue	šiai užuominai išankstinis statinio vaizdo atvaizdavimas nepalaikomas
+static image bake failed	išankstinis statinio vaizdo atvaizdavimas nepavyko
+tracking mode	sekimo režimas
+Choose a detector preset; changing it disables tracking until you arm again	Pasirinkite detektoriaus nuostatą; ją pakeitus sekimas išjungiamas iki pakartotinio aktyvinimo
+visual tracker (experimental)	vaizdinis sekimas (eksperimentinis)
+disable visual tracking	išjungti vaizdinį sekimą
+arm for selected live cue	aktyvinti pasirinktai tiesioginei užuominai
+Session only: cut the selected live video on the focused output using detected regions. A new cue or seek requires re-arming	Tik šiai sesijai: maskuoja pasirinktą tiesioginį vaizdą aktyvioje išvestyje pagal aptiktas sritis. Naujai užuominai arba perėjimui reikia pakartotinio aktyvinimo
+launcher configuration	paleidiklio konfigūracija
+red markers	raudonos žymos
+green markers	žalios žymos
+blue markers	mėlynos žymos
+bright regions	šviesios sritys
+visual tracking armed; waiting for frame	vaizdinis sekimas parengtas; laukiama kadro
+visual tracking active	vaizdinis sekimas aktyvus
+visual tracking: no fresh region; picture unchanged	vaizdinis sekimas: nėra naujos srities; vaizdas nepakitęs
+visual tracking unsupported here; picture unchanged	vaizdinis sekimas čia nepalaikomas; vaizdas nepakitęs
+visual tracking source changed; disable and re-arm	pasikeitė vaizdinio sekimo šaltinis; išjunkite ir aktyvinkite dar kartą
+visual tracking worker unavailable	vaizdinio sekimo procesas nepasiekiamas
+visual tracking off	vaizdinis sekimas išjungtas
+visual tracking armed on another deck or output	vaizdinis sekimas parengtas kitame denyje arba išvestyje
+
+# Experimental analog pickup tube and physical tape controls.
+pickup tube	kameros vaizdo priėmimo vamzdis
+tube lag	vamzdžio inercija
+tube exposure	vamzdžio ekspozicija
+beam bloom	pluošto švytėjimas
+tube temperature	vamzdžio temperatūra
+How long bright charge remains after the scene moves.	Kiek laiko šviesių sričių krūvis išlieka scenai pajudėjus.
+How easily light saturates the pickup tube's charge well.	Kaip lengvai šviesa prisotina vaizdo priėmimo vamzdžio krūvio duobę.
+Soft beam spill from overexposed parts of the picture.	Švelnus pluošto išplitimas iš perlaikytų vaizdo sričių.
+Shifts the relative decay time of the red and blue tubes.	Keičia santykinį raudonojo ir mėlynojo vamzdžių krūvio nykimo laiką.
+tape physical	fizinė magnetinė juosta
+oxide loss	oksido praradimas
+head spacing	tarpas tarp juostos ir galvutės
+timebase error	laiko bazės klaida
+chroma drift	spalvingumo dreifas
+tracking error	takelio sekimo klaida
+copy generations	kopijų kartos
+Missing magnetic material causes clustered horizontal dropouts and previous-line concealment.	Trūkstant magnetinės medžiagos susidaro grupiniai horizontalūs signalo praradimai, maskuojami ankstesne eilute.
+A gap between the tape and head reduces short-wavelength detail and adds playback noise.	Tarpas tarp juostos ir galvutės sumažina trumpųjų bangų detales ir prideda atkūrimo triukšmą.
+Correlated timing errors bend lines, including the head-switch region near the bottom.	Susijusios laiko klaidos iškreipia eilutes, įskaitant galvučių perjungimo sritį apačioje.
+Low-bandwidth colour arrives late and its phase drifts independently from brightness.	Siauros juostos spalvingumo signalas vėluoja, jo fazė dreifuoja nepriklausomai nuo šviesumo.
+Misaligned tracks cause a moving noise band and neighbouring-line leakage.	Nesutapę takeliai sukuria judančią triukšmo juostą ir gretimų eilučių persidengimą.
+Additional analogue generations reduce detail and colour fidelity.	Papildomos analoginių kopijų kartos mažina detalumą ir spalvų tikslumą.
+video standard	vaizdo standartas
+
+# Experimental session-only musical modulation.
+Musical modulation	Muzikinė moduliacija
+Chladni (bass glow)	Chladni (bosų švytėjimas)
+Waiting for audio	Laukiama garso
+Experimental: uses the selected live input or focused playlist. Original Chladni only; manual oscillators take priority.	Eksperimentinė: naudojama pasirinkta tiesioginė įvestis arba aktyvus grojaraštis. Tik originalus Chladni; pirmenybė rankiniams osciliatoriams.
+
+# Experimental musical routes and visual beat morph.
+Modulation target	Moduliacijos tikslas
+Modulation source	Moduliacijos šaltinis
+Modulation depth	Moduliacijos gylis
+Modulation attack	Moduliacijos kilimas
+Modulation release	Moduliacijos slopimas
+Musical signal	Muzikinis signalas
+Focused effect value	Aktyvaus efekto vertė
+Chladni line glow	Chladni linijų švytėjimas
+Vignette amount	Vinjetės stiprumas
+Ripple amount	Bangavimo stiprumas
+Solarise amount	Soliarizacijos stiprumas
+Kick (low onset)	Bosinis būgnas (žemas impulsas)
+Mids	Vidutiniai dažniai
+Highs	Aukštieji dažniai
+No matching effect	Nėra atitinkančio efekto
+Base {1}% / live {2}%	Bazinė {1}% / gyva {2}%
+Experimental: applies one selected route to matching active effects. Uses live input or focused playlist; manual oscillators take priority.	Eksperimentinė: taiko vieną pasirinktą maršrutą atitinkantiems aktyviems efektams. Naudoja tiesioginę įvestį arba aktyvų grojaraštį; pirmenybė rankiniams osciliatoriams.
+Click to cycle. Session only.	Spustelėkite, kad perjungtumėte. Tik ši sesija.
+morph visual look - 4 beats	vaizdo išvaizdos perėjimas - 4 dūžiai
+morph visual look - 8 beats	vaizdo išvaizdos perėjimas - 8 dūžiai
+morph visual look - 16 beats	vaizdo išvaizdos perėjimas - 16 dūžių
+cancel look morph	atšaukti išvaizdos perėjimą
+look morph cancelled	išvaizdos perėjimas atšauktas
+look morph unavailable	išvaizdos perėjimas nepasiekiamas
+look morph changes render path	išvaizdos perėjimas keičia atvaizdavimo kelią
+look morph armed	išvaizdos perėjimas parengtas
+look morph complete	išvaizdos perėjimas baigtas
+
+# Experimental MCP look lab, projection simulator and five visual generators.
+MCP look read access	MCP išvaizdos skaitymo prieiga
+MCP draft edits	MCP juodraščio redagavimas
+MCP synthetic preview	Sintetinė MCP peržiūra
+MCP save proposals	MCP išsaugojimo pasiūlymai
+MCP pending look	Laukianti MCP išvaizda
+Approve proposed look	Patvirtinti siūlomą išvaizdą
+Cancel proposed look	Atšaukti siūlomą išvaizdą
+Undo MCP preset	Atšaukti MCP išankstinę nuostatą
+MCP look requires an offline desk	MCP išvaizdai būtinas neaktyvus pultas
+No MCP preset to undo	Nėra atšauktinos MCP nuostatos
+MCP undo refused: preset changed	MCP atšaukimas atmestas: nuostata pakeista
+MCP preset reverted	MCP nuostata atkurta
+MCP client disconnected	MCP klientas atsijungė
+MCP proposal cancelled	MCP pasiūlymas atšauktas
+No MCP save proposal	Nėra MCP išsaugojimo pasiūlymo
+MCP preset saved	MCP nuostata išsaugota
+MCP save refused: name or show changed	MCP išsaugojimas atmestas: pakeistas pavadinimas arba šou
+Enable MCP look read access first	Pirmiausia įjunkite MCP skaitymo prieigą
+Enable MCP draft edits first	Pirmiausia įjunkite MCP juodraščio redagavimą
+Projection calibration (simulator)	Projekcijos kalibravimas (simuliatorius)
+Arm offline simulation	Įjungti neprijungtą simuliaciją
+Preview next stripe	Peržiūrėti kitą juostą
+Capture simulated scan	Užfiksuoti simuliuotą skenavimą
+Apply to inactive output	Taikyti neaktyviai išvesčiai
+Cancel calibration	Atšaukti kalibravimą
+Calibration not armed	Kalibravimas neparengtas
+Simulation ready	Simuliacija parengta
+Capturing simulated scan	Fiksuojamas simuliuotas skenavimas
+Scan complete: review proposal	Skenavimas baigtas: peržiūrėkite pasiūlymą
+Calibration applied to inactive output	Kalibravimas pritaikytas neaktyviai išvesčiai
+Calibration cancelled	Kalibravimas atšauktas
+Calibration rejected: output or show changed	Kalibravimas atmestas: pasikeitė išvestis arba šou
+Calibration requires an inactive fixed-raster window output	Kalibravimui reikia neaktyvios fiksuoto rastro lango išvesties
+Calibration scan failed	Kalibravimo skenavimas nepavyko
+Simulated pattern only	Tik simuliuotas raštas
+Undo calibration	Atšaukti kalibravimą
+Ink Flow	Rašalo tėkmė
+Liquid Light	Skysta šviesa
+Filament Trails	Gijų pėdsakai
+Endless Gates	Begaliniai vartai
+Turbulence	Turbulencija
+Intensity	Intensyvumas
+0-100%	0-100%
+0 = automatic, 1-4294967295	0 = automatiškai, 1-4294967295
+How quickly the shapes move; 0 holds	Formų judėjimo greitis; 0 jas sustabdo
+Overall extent of the shapes	Bendras formų plotas
+Number or spacing of visible forms	Matomų formų skaičius arba tarpai
+How strongly the field bends and deforms	Kaip stipriai laukas linksta ir deformuojasi
+Phase of the colours	Spalvų fazė
+Brightness of the generated light	Sugeneruotos šviesos ryškumas
+0 uses the cue identity; other numbers repeat the same layout	0 naudoja užuominos tapatybę; kiti skaičiai pakartoja tą patį išdėstymą
+Collapse/expand the generator controls	Sutraukti/išskleisti generatoriaus valdiklius
+
+# Experimental per-cue routes, projection scene simulator, source-look presets and tracker toast.
+Modulation scope	Moduliacijos apimtis
+Global pilot	Bendrasis pilotas
+Per-cue routes	Užuominų maršrutai
+Bind route	Susieti maršrutą
+Choose parameter...	Pasirinkti parametrą...
+Remove route	Pašalinti maršrutą
+Choose route...	Pasirinkti maršrutą...
+Live route	Tiesioginis maršrutas
+No routed effect	Nėra nukreipto efekto
+No eligible parameter	Nėra tinkamo parametro
+No routes on selected cue	Pasirinktoje užuominoje nėra maršrutų
+Musical route set	Muzikinis maršrutas nustatytas
+Musical route removed	Muzikinis maršrutas pašalintas
+Musical route unavailable	Muzikinis maršrutas nepasiekiamas
+Configure source, depth, attack and release, then bind a parameter on the selected cue. Rebind to update.	Nustatykite šaltinį, gylį, kilimo ir slopimo laiką, tuomet susiekite pasirinktos užuominos parametrą. Susiekite iš naujo, kad atnaujintumėte.
+Inspect next live route.	Peržiūrėkite kitą tiesioginį maršrutą.
+Preview warp grid	Peržiūrėti deformacijos tinklelį
+Apply simulated warp and mask	Taikyti simuliuotą deformaciją ir maskę
+Preview next simulated object	Peržiūrėti kitą simuliuotą objektą
+Exclude simulated mask	Neįtraukti simuliuotos maskės
+Include simulated mask	Įtraukti simuliuotą maskę
+Preview relative depth sweep	Peržiūrėti santykinio gylio skenavimą
+Relative disparity: {1} projector pixels	Santykinė disparacija: {1} projektoriaus pikselių
+Simulated object A	Simuliuotas objektas A
+Simulated object B	Simuliuotas objektas B
+Simulator only: not metric depth	Tik simuliatorius: ne metrinis gylis
+Simulated mask unavailable	Simuliuota maskė nepasiekiama
+Existing output mask preserved	Išsaugota esama išvesties maskė
+Simulated projection mask	Simuliuota projekcijos maskė
+look - grade, key, source controls	išvaizda - spalvų korekcija, raktas, šaltinio valdikliai
+look morph source identity or topology differs	išvaizdos perėjimui skiriasi šaltinio tapatybė arba topologija
+look morph source oscillator active	išvaizdos perėjimo metu aktyvus šaltinio osciliatorius
+source look unchanged - incompatible layout or oscillator	šaltinio išvaizda nepakitusi - nesuderinamas išdėstymas arba osciliatorius
+QUICK: visual tracker requires local inspector control	QUICK: vaizdiniam sekimui būtinas vietinis valdymas inspektoriuje
+
+# Experimental source parameter modulation.
+Focused parameter value	Aktyvaus parametro vertė
+No routed parameter	Nėra susieto parametro

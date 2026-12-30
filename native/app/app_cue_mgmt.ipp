@@ -732,6 +732,12 @@
       if (!presetId.empty() && findPreset(presetId)) {
         tileMenu.push_back({"p.update", "capture again - what is on now"});
         tileMenu.push_back({"p.scope", "what it recalls..."});
+#if defined(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH)
+        tileMenu.push_back({"p.morph4", "morph visual look - 4 beats"});
+        tileMenu.push_back({"p.morph8", "morph visual look - 8 beats"});
+        tileMenu.push_back({"p.morph16", "morph visual look - 16 beats"});
+        tileMenu.push_back({"p.morphcancel", "cancel look morph"});
+#endif
       }
       tileMenu.push_back({"edit",   "change what it does..."});
       tileMenu.push_back({"text",   "label, command and glyph as text..."});
@@ -743,6 +749,14 @@
         if (at < 0 || at >= static_cast<int>(project_.dashboard.size())) {
           return;
         }
+
+#if defined(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH)
+        if(chosen=="p.morphcancel") {cancelBeatLookMorph(); return;}
+        if(chosen=="p.morph4" || chosen=="p.morph8" || chosen=="p.morph16") {
+          if(const ShowPreset* p=findPreset(presetId)) startBeatLookMorph(*p,chosen=="p.morph4"?4:chosen=="p.morph8"?8:16);
+          return;
+        }
+#endif
         if (chosen == "p.update") {
           if (ShowPreset* preset = findPreset(presetId)) {
             capturePresetState(*preset);
@@ -1862,6 +1876,9 @@
     }
 
     for (auto it = indices.rbegin(); it != indices.rend(); ++it) {
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+      (void)deckboy::experimental::musical::multiRouteHub().eraseOwner(deck.cues[static_cast<std::size_t>(*it)].id);
+#endif
       deck.cues.erase(deck.cues.begin() + *it);
     }
     // Standby, overlays and a waiting take, by the shared rule. The selection
@@ -2212,6 +2229,9 @@
     beginLoadingOverlay("OPENING SHOW", normalized.filename().string());
     markShowOpening(normalized);
     holdDeskSettings();
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+    (void)deckboy::experimental::musical::multiRouteHub().clear();
+#endif
     project_ = loadProject(normalized, [this](double frac) {
       // Parsing is the bulk of the wait, so give it most of the bar.
       loadingOverlayProgress(frac * 0.8);
@@ -3367,6 +3387,12 @@
       {0, 0, 0, 0},
       [this]() { addFiresideCue(); }
     });
+#if defined(DECKBOY_EXPERIMENTAL_VOLUMETRIC_FIRESIDE)
+    if (deckboy::experimental::fireside::preparedLiveVolume()) {
+      contextItems_.push_back({"  Volumetric Fireside", {0, 0, 0, 0},
+        [this]() { addFiresideCue(true); }});
+    }
+#endif
     contextItems_.push_back({
       "  Portal (deep-space blobs, for a layer)",
       {0, 0, 0, 0},
@@ -3418,6 +3444,12 @@
     });
     contextItems_.push_back({"  Optical Laboratory", {0, 0, 0, 0},
                             [this]() { addGeneratorCue("optical-lab"); }});
+    for(std::size_t i=0;i<deckboy::liquid::ids.size();++i) {
+      const std::string id(deckboy::liquid::ids[i]);
+      if (!deckboy::liquid::enabled(id)) continue;
+      contextItems_.push_back({"  " + std::string(deckboy::liquid::names[i]), {0, 0, 0, 0},
+                              [this,id]() { addGeneratorCue(id); }});
+    }
     // A build's own generators (core/private_extras.hpp).
     for (const auto& extra : deckboy::extras::generators()) {
       if (!generatorAvailable(extra)) continue;
@@ -3749,6 +3781,9 @@
       // controls. Still VALID here, so every show that already has one opens
       // exactly as it did.
       list.emplace_back("fireside",       "Fireside (a hearth that burns)");
+#if defined(DECKBOY_EXPERIMENTAL_VOLUMETRIC_FIRESIDE)
+      list.emplace_back("fireside-volume", "Volumetric Fireside");
+#endif
       list.emplace_back("portal",         "Portal (blobs of deep space)");
       list.emplace_back("draw",           "Draw (what you draw on the monitor)");
       list.emplace_back("swirl",          "Swirl (melting pixel greens)");
@@ -3758,6 +3793,9 @@
       list.emplace_back("tracker",        "Tracker (the music tracker's song)");
       list.emplace_back("lumia",          "Lumia (laser light and mirrors)");
       list.emplace_back("optical-lab",    "Optical Laboratory");
+      // Stable saved id even in builds where this experimental source is dry.
+      for(std::size_t i=0;i<deckboy::liquid::ids.size();++i)
+        list.emplace_back(std::string(deckboy::liquid::ids[i]), std::string(deckboy::liquid::names[i]));
       list.emplace_back("artnet-pixels",  "Art-Net Pixels");
       list.emplace_back("sutekh",         "Sutekh Time Tunneller (video synths, 1962 to 2026)");
       list.emplace_back("neondrift",      "Neon Drift (a flight through neon space, flat or 360)");
@@ -4644,14 +4682,19 @@
     }
   }
 
-  void addFiresideCue() {
-    addPatternCue("fireside");
+  void addFiresideCue(bool volumetric = false) {
+#if defined(DECKBOY_EXPERIMENTAL_VOLUMETRIC_FIRESIDE)
+    volumetric = volumetric && deckboy::experimental::fireside::preparedLiveVolume();
+#else
+    volumetric = false;
+#endif
+    addPatternCue(volumetric ? "fireside-volume" : "fireside");
     // Named for what it is rather than "Pattern 12": it arrives from the
     // SOURCE menu now, and a hearth in a cue list should read as a hearth.
     Deck& deck = focusedDeckMutable();
     if (!deck.cues.empty()) {
       Cue& cue = deck.cues.back();
-      cue.name = "Fireside";
+      cue.name = volumetric ? "Volumetric Fireside" : "Fireside";
       cue.color = {120, 52, 28, 255};
       markProjectDirty();
     }

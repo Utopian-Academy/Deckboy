@@ -7136,3 +7136,195 @@ raster	makaʻaha
 Detail raster	Makaʻaha kikoʻī
 Native raster	Makaʻaha kumu
 Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Hāhai ka makaʻaha kikoʻī i ka hoʻonohonoho Kikoʻī; mālama ka makaʻaha kumu i ka makaʻaha GPU kahiko
+
+# Experimental effects UI: GPU Kuwahara/Droste, Volumetric Fireside, static RAM bake, and visual region tracker.
+kuwahara	Kuwahara
+infinite zoom	hoʻokokoke pau ʻole
+copy scale	pālākiō o ke kope
+zoom speed	māmā o ka hoʻokokoke
+turn per level	hoʻohuli i kēlā me kēia pae
+delay per level	hoʻopaneʻe i kēlā me kēia pae
+Radius of four painterly smoothing quadrants, up to twelve pixels on the experimental GPU.	Ka lōʻihi mai ke kikowaena o nā māhele hoʻomalimali kiʻi pena ʻehā, a hiki i ʻumikūmālua pika ma ka GPU hoʻokolohua.
+Size of each nested copy.	Ka nui o kēlā me kēia kope i loko o kekahi kope.
+Signed levels per second; centre holds the zoom.	Nā pae me ka hōʻailona i kekona; kū ka hoʻokokoke ma waena.
+Horizontal centre of each nested copy.	Ke kikowaena papamoe o kēlā me kēia kope i loko o kekahi.
+Vertical centre of each nested copy.	Ke kikowaena kū pololei o kēlā me kēia kope i loko o kekahi.
+Rotation per level; centre is no rotation.	Ka hoʻohuli no kēlā me kēia pae; ʻaʻohe hoʻohuli ma waena.
+Up to two earlier frames per level, bounded by the device memory budget.	A hiki i ʻelua kiʻi mua no kēlā me kēia pae, i loko o ka palena hoʻomanaʻo o ka mīkini.
+Volumetric Fireside	Kapuaʻi ahi ʻekolu ana
+Static bake (RAM)	Hoʻopuka mua i ke kiʻi paʻa (RAM)
+static image bake requires one image cue	pono hoʻokahi cue kiʻi no ka hoʻopuka mua ʻana i ke kiʻi paʻa
+static image bake is not supported for this cue	ʻaʻole kākoʻo ʻia ka hoʻopuka mua ʻana i ke kiʻi paʻa no kēia cue
+static image bake failed	ua hāʻule ka hoʻopuka mua ʻana i ke kiʻi paʻa
+tracking mode	ʻano hahai kiʻi
+Choose a detector preset; changing it disables tracking until you arm again	E koho i ka hoʻonohonoho mua o ka mea ʻike; e pio ka hahai ʻana ke hoʻololi ʻia a hiki i kou hoʻā hou ʻana
+visual tracker (experimental)	hahai kiʻi (hoʻokolohua)
+disable visual tracking	hoʻopio i ka hahai kiʻi
+arm for selected live cue	hoʻomākaukau no ka cue ola i koho ʻia
+Session only: cut the selected live video on the focused output using detected regions. A new cue or seek requires re-arming	No kēia kau wale nō: e kau i ka pale ma ke wikiō ola i koho ʻia ma ka puka e nānā ʻia ana me nā wahi i ʻike ʻia. Pono e hoʻā hou no ka cue hou a i ʻole ka lele ʻana i kahi ʻē o ke wikiō
+launcher configuration	hoʻonohonoho mea hoʻolauna
+red markers	nā māka ʻulaʻula
+green markers	nā māka ʻōmaʻomaʻo
+blue markers	nā māka polū
+bright regions	nā wahi ʻōlinolino
+visual tracking armed; waiting for frame	ua mākaukau ka hahai kiʻi; ke kali nei i ke kiʻi
+visual tracking active	ke holo nei ka hahai kiʻi
+visual tracking: no fresh region; picture unchanged	hahai kiʻi: ʻaʻohe wahi hou; ʻaʻole loli ke kiʻi
+visual tracking unsupported here; picture unchanged	ʻaʻole kākoʻo ʻia ka hahai kiʻi ma ʻaneʻi; ʻaʻole loli ke kiʻi
+visual tracking source changed; disable and re-arm	ua loli ke kumu o ka hahai kiʻi; e hoʻopio a hoʻā hou
+visual tracking worker unavailable	ʻaʻole loaʻa ke kaʻina hana hahai kiʻi
+visual tracking off	pio ka hahai kiʻi
+visual tracking armed on another deck or output	ua mākaukau ka hahai kiʻi ma kekahi pā hoʻokani a puka ʻē aʻe
+
+# Experimental analog pickup tube and physical tape controls.
+pickup tube	paipu kiʻi o ka pahupaʻi
+tube lag	koena kiʻi o ka paipu
+tube exposure	ka pā ʻana o ka mālamalama i ka paipu
+beam bloom	ʻālohilohi o ke kukuna
+tube temperature	mahana o ka paipu
+How long bright charge remains after the scene moves.	Pehea ka lōʻihi e koe ai ka ukana uila o nā wahi ʻālohilohi ma hope o ka neʻe ʻana o ke kiʻi.
+How easily light saturates the pickup tube's charge well.	Pehea ka maʻalahi o ka mālamalama e hoʻopiha ai i ka waihona ukana uila o ka paipu kiʻi.
+Soft beam spill from overexposed parts of the picture.	Ka palahalaha mālie o ke kukuna mai nā wahi i pā nui loa ʻia e ka mālamalama.
+Shifts the relative decay time of the red and blue tubes.	Hoʻololi i ka manawa emi pili o nā paipu ʻulaʻula a me polū.
+tape physical	ke kāʻei mākēneki kino
+oxide loss	nalowale o ka ʻokikene metala
+head spacing	kaʻawale o ke kāʻei me ke poʻo
+timebase error	hewa kumu manawa
+chroma drift	ka neʻe o ke kala
+tracking error	hewa hahai ala kāʻei
+copy generations	nā hanauna kope
+Missing magnetic material causes clustered horizontal dropouts and previous-line concealment.	Hoʻoulu ka nele o ka mea mākēneki i nā pūʻulu nalowale hōʻailona papamoe, uhi ʻia e ka laina mua.
+A gap between the tape and head reduces short-wavelength detail and adds playback noise.	Hoʻemi ka hakahaka ma waena o ke kāʻei a me ke poʻo i nā kikoʻī nalu pōkole a hoʻonui i ka walaʻau pāʻani hou.
+Correlated timing errors bend lines, including the head-switch region near the bottom.	Hoʻopiko nā hewa manawa pili i nā laina, me ka wahi hoʻololi poʻo kokoke i lalo.
+Low-bandwidth colour arrives late and its phase drifts independently from brightness.	Hiki lohi mai ka hōʻailona kala o ka laulā alapine haʻahaʻa, a neʻe kona māhele me ke kūʻokoʻa mai ka ʻōlinolino.
+Misaligned tracks cause a moving noise band and neighbouring-line leakage.	Hoʻoulu nā ala kūlike ʻole i kahi kāʻei walaʻau neʻe a me ka lele hōʻailona o nā laina pili.
+Additional analogue generations reduce detail and colour fidelity.	Hoʻemi nā hanauna kope analoga hou i nā kikoʻī a me ka pololei waihoʻoluʻu.
+
+# Experimental session-only musical modulation.
+Musical modulation	Hoʻololi mele
+Chladni (bass glow)	Chladni (ʻālohilohi leo haʻahaʻa)
+Waiting for audio	Ke kali nei i ka leo
+Experimental: uses the selected live input or focused playlist. Original Chladni only; manual oscillators take priority.	Hoʻokolohua: hoʻohana i ke komo ola i koho ʻia a i ʻole ka papa pāʻani e nānā ʻia ana. Chladni kumu wale nō; ʻo nā mea haʻalulu lima ka mua.
+
+# Experimental musical routes and visual beat morph.
+Modulation target	Pahuhopu hoʻololi
+Modulation source	Kumu hoʻololi
+Modulation depth	Hohonu hoʻololi
+Modulation attack	Manawa piʻi hoʻololi
+Modulation release	Manawa emi hoʻololi
+Musical signal	Hōʻailona mele
+Focused effect value	Waiwai o ka hopena e nānā ʻia ana
+Chladni line glow	ʻĀlohilohi laina Chladni
+Vignette amount	Ikaika pouli lihi
+Ripple amount	Ikaika nalu
+Solarise amount	Ikaika hoʻololi kala solarise
+Kick (low onset)	Pahu kani haʻahaʻa (hoʻomaka haʻahaʻa)
+Mids	Leo waena
+Highs	Leo kiʻekiʻe
+No matching effect	ʻAʻohe hopena kūlike
+Base {1}% / live {2}%	Kumu {1}% / ola {2}%
+Experimental: applies one selected route to matching active effects. Uses live input or focused playlist; manual oscillators take priority.	Hoʻokolohua: hoʻopili i hoʻokahi ala i koho ʻia i nā hopena hana kūlike. Hoʻohana i ke komo ola a i ʻole ka papa pāʻani e nānā ʻia ana; ʻo nā mea haʻalulu lima ka mua.
+Click to cycle. Session only.	Kaomi no ke koho hou. No kēia kau wale nō.
+morph visual look - 4 beats	hoʻololi mālie i ke ʻano kiʻi - 4 kuʻi
+morph visual look - 8 beats	hoʻololi mālie i ke ʻano kiʻi - 8 kuʻi
+morph visual look - 16 beats	hoʻololi mālie i ke ʻano kiʻi - 16 kuʻi
+cancel look morph	hoʻopau i ka hoʻololi ʻano kiʻi
+look morph cancelled	ua hoʻopau ʻia ka hoʻololi ʻano kiʻi
+look morph unavailable	ʻaʻole loaʻa ka hoʻololi ʻano kiʻi
+look morph changes render path	hoʻololi ka hoʻololi ʻano kiʻi i ke ala hana kiʻi
+look morph armed	ua mākaukau ka hoʻololi ʻano kiʻi
+look morph complete	pau ka hoʻololi ʻano kiʻi
+
+# Experimental MCP look lab, projection simulator and five visual generators.
+MCP look read access	Ke komo heluhelu i ke ʻano kiʻi MCP
+MCP draft edits	Hoʻoponopono kope mua MCP
+MCP synthetic preview	Nānā mua hoʻohālike MCP
+MCP save proposals	Nā noi mālama MCP
+MCP pending look	Ke ʻano kiʻi MCP e kali nei
+Approve proposed look	ʻAe i ke ʻano kiʻi i noi ʻia
+Cancel proposed look	Hoʻopau i ke ʻano kiʻi i noi ʻia
+Undo MCP preset	Hoʻihoʻi i ka hoʻonohonoho MCP
+MCP look requires an offline desk	Pono ke ʻano kiʻi MCP i papa hana ʻaʻole hoʻolele ola
+No MCP preset to undo	ʻAʻohe hoʻonohonoho MCP e hoʻihoʻi
+MCP undo refused: preset changed	Ua hōʻole ʻia ka hoʻihoʻi MCP: ua loli ka hoʻonohonoho
+MCP preset reverted	Ua hoʻihoʻi ʻia ka hoʻonohonoho MCP
+MCP client disconnected	Ua hemo ke pilina o ka mea kūʻai MCP
+MCP proposal cancelled	Ua hoʻopau ʻia ka noi MCP
+No MCP save proposal	ʻAʻohe noi mālama MCP
+MCP preset saved	Ua mālama ʻia ka hoʻonohonoho MCP
+MCP save refused: name or show changed	Ua hōʻole ʻia ka mālama MCP: ua loli ka inoa a i ʻole ka hōʻike
+Enable MCP look read access first	E hoʻā mua i ke komo heluhelu MCP
+Enable MCP draft edits first	E hoʻā mua i ka hoʻoponopono kope mua MCP
+Projection calibration (simulator)	Hoʻoponopono ana o ka hoʻolei kiʻi (mea hoʻohālike)
+Arm offline simulation	Hoʻomākaukau i ka hoʻohālike me ka hoʻolele ʻole
+Preview next stripe	Nānā mua i ka kaha aʻe
+Capture simulated scan	Hopu i ka scan hoʻohālike
+Apply to inactive output	Hoʻopili i ka puka pio
+Cancel calibration	Hoʻopau i ka hoʻoponopono ana
+Calibration not armed	ʻAʻole mākaukau ka hoʻoponopono ana
+Simulation ready	Mākaukau ka hoʻohālike
+Capturing simulated scan	Ke hopu nei i ka scan hoʻohālike
+Scan complete: review proposal	Pau ka scan: e nānā i ka noi
+Calibration applied to inactive output	Ua hoʻopili ʻia ka hoʻoponopono ana i ka puka pio
+Calibration cancelled	Ua hoʻopau ʻia ka hoʻoponopono ana
+Calibration rejected: output or show changed	Ua hōʻole ʻia ka hoʻoponopono ana: ua loli ka puka a i ʻole ka hōʻike
+Calibration requires an inactive fixed-raster window output	Pono ka hoʻoponopono ana i ka puka pukaaniani pio me ka raster paʻa
+Calibration scan failed	Ua hāʻule ka scan hoʻoponopono ana
+Simulated pattern only	Ke kumu hoʻohālike wale nō
+Undo calibration	Hoʻihoʻi i ka hoʻoponopono ana
+Ink Flow	Kahe ʻīnika
+Liquid Light	Mālamalama wai
+Filament Trails	Nā ala milo
+Endless Gates	Nā puka pau ʻole
+Turbulence	Ka huikau kahe
+Intensity	Ikaika
+0-100%	0-100%
+0 = automatic, 1-4294967295	0 = ʻakomi, 1-4294967295
+How quickly the shapes move; 0 holds	Māmā o ka neʻe ʻana o nā ʻano; kū ma 0
+Overall extent of the shapes	Ka laulā holoʻokoʻa o nā ʻano
+Number or spacing of visible forms	Helu a i ʻole ka mamao ma waena o nā ʻano i ʻike ʻia
+How strongly the field bends and deforms	Pehea ka ikaika o ke kūlou a me ka hoʻololi o ke kahua
+Phase of the colours	Ka māhele o nā waihoʻoluʻu
+Brightness of the generated light	ʻŌlinolino o ka mālamalama i hana ʻia
+0 uses the cue identity; other numbers repeat the same layout	Hoʻohana ʻo 0 i ka ʻike cue; hana hou nā helu ʻē aʻe i ke ʻano hoʻonohonoho like
+Collapse/expand the generator controls	Pani/wehe i nā mea hoʻokele o ka mea hana
+
+# Experimental per-cue routes, projection scene simulator, source-look presets and tracker toast.
+Modulation scope	Laulā hoʻololi hōʻailona
+Global pilot	Hoʻokolohua ākea
+Per-cue routes	Nā ala no kēlā me kēia cue
+Bind route	Hoʻopaʻa i ke ala
+Choose parameter...	Koho i ka palena...
+Remove route	Wehe i ke ala
+Choose route...	Koho i ke ala...
+Live route	Ala ola
+No routed effect	ʻAʻohe hopena i hoʻopaʻa ʻia
+No eligible parameter	ʻAʻohe palena kūpono
+No routes on selected cue	ʻAʻohe ala ma ka cue i koho ʻia
+Musical route set	Ua hoʻonoho ʻia ke ala mele
+Musical route removed	Ua wehe ʻia ke ala mele
+Musical route unavailable	ʻAʻole loaʻa ke ala mele
+Configure source, depth, attack and release, then bind a parameter on the selected cue. Rebind to update.	Hoʻonohonoho i ke kumu, ka hohonu, ka piʻi ʻana a me ka hoʻokuʻu ʻana, a laila hoʻopaʻa i ka palena ma ka cue i koho ʻia. Hoʻopaʻa hou no ka hōʻano hou.
+Inspect next live route.	Nānā i ke ala ola aʻe.
+Preview warp grid	Nānā mua i ka ʻupena hoʻohuli
+Apply simulated warp and mask	Hoʻohana i ka hoʻohuli hoʻohālike a me ke pale
+Preview next simulated object	Nānā mua i ka mea hoʻohālike aʻe
+Exclude simulated mask	Kāpae i ke pale hoʻohālike
+Include simulated mask	Hoʻokomo i ke pale hoʻohālike
+Preview relative depth sweep	Nānā mua i ka neʻe hohonu pili
+Relative disparity: {1} projector pixels	ʻOkoʻa pili: {1} pika o ka mīkini hoʻolana kiʻi
+Simulated object A	Mea hoʻohālike A
+Simulated object B	Mea hoʻohālike B
+Simulator only: not metric depth	No ka hoʻohālike wale nō: ʻaʻole he ana hohonu
+Simulated mask unavailable	ʻAʻole loaʻa ke pale hoʻohālike
+Existing output mask preserved	Mālama ʻia ke pale hoʻopuka kahiko
+Simulated projection mask	Pale hoʻolana kiʻi hoʻohālike
+look - grade, key, source controls	Hiʻohiʻona - ka hoʻoponopono kala, kī, nā kaohi kumu
+look morph source identity or topology differs	ʻOkoʻa ka ʻike a i ʻole ke ʻano pilina o ke kumu hoʻololi hiʻohiʻona
+look morph source oscillator active	Ke holo nei ka oscillator kumu o ka hoʻololi hiʻohiʻona
+source look unchanged - incompatible layout or oscillator	ʻAʻole loli ke ʻano kumu - kūpono ʻole ka hoʻonohonoho a i ʻole oscillator
+QUICK: visual tracker requires local inspector control	QUICK: pono ka hoʻokele kūloko ma ka mea nānā no ka hahai ʻike maka
+
+# Experimental source parameter modulation.
+Focused parameter value	Waiwai o ka palena i kālele ʻia
+No routed parameter	ʻAʻohe palena i hoʻopaʻa ʻia

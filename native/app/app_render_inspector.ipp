@@ -2158,6 +2158,37 @@
         finishInspectorSection(section, y);
         ry = y + kInspectorSectionGap;
       }
+      if (selectedCue->kind == CueKind::Pattern &&
+          deckboy::liquid::enabled(normalizePatternTypeId(selectedCue->path))) {
+        auto section = beginInspectorSection(ry, generatorPatternName(selectedCue->path), cueSectionMoireOpen_,
+          QuickAction::CueSectionMoireToggle, "Collapse/expand the generator controls");
+        int y = section.bodyStartY;
+        if (cueSectionMoireOpen_) {
+          for (const auto& row : deckboy::params::paramRowsForCue(*selectedCue)) {
+            double value=0;
+            if(!readNumericParam(*selectedCue,row.id,value)) continue;
+            char text[40];const int id=static_cast<int>(row.id);
+            if(row.id==NumericParam::LiquidSeed) {
+              std::snprintf(text,sizeof(text),"%.0f",value);
+              y += inspDrawQuickRow(ix,y,row.key,QuickAction::NumericParamDec,text,
+                QuickAction::NumericParamInc,QuickAction::ToggleLoop,false,false,row.tip,true,QuickAction::EditNumericParam,id);
+              y += kInspectorRowStep;continue;
+            }
+            std::snprintf(text,sizeof(text),"%.0f%%",value);
+            const auto it=selectedCue->paramLfo.find(id);
+            const deckboy::effects::ParamLfo still;
+            const auto& lfo=it==selectedCue->paramLfo.end()?still:it->second;
+            const int packed=kParamLfoPackBase+id;
+            y += inspDrawQuickRow(ix,y,row.key,QuickAction::NumericParamDec,text,
+              QuickAction::NumericParamInc,QuickAction::ToggleLoop,false,false,row.tip,true,QuickAction::EditNumericParam,id,
+              QuickAction::EffectLfoToggle,lfo.on,packed,"~","Put this control on an oscillator");
+            y += kInspectorRowStep;
+            if(lfo.on)y=inspDrawLfoRowFor(ix,y,lfo,packed);
+          }
+        }
+        finishInspectorSection(section,y);
+        ry=y+kInspectorSectionGap;
+      }
       // A SHADER (ISF): the file's own inputs as rows. Shares the Moire
       // section's open flag: a cue is only ever one of them.
       if (selectedCue && isShaderCue(*selectedCue)) {
@@ -2281,7 +2312,7 @@
       // two more things that cannot do anything. FIRST, like Swirl's and Code's:
       // a generator's own controls are what define it, so they lead.
       if (selectedCue && selectedCue->kind == CueKind::Pattern &&
-          normalizePatternTypeId(selectedCue->path) == "fireside") {
+          isFiresideType(normalizePatternTypeId(selectedCue->path))) {
         int fiY = ry;
         auto fiSection = beginInspectorSection(fiY, "FIRESIDE", cueSectionFiresideOpen_,
                                                QuickAction::CueSectionFiresideToggle,

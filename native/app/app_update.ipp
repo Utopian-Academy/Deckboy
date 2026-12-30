@@ -200,6 +200,10 @@
               if (contextMenuOpen_) {
                 handleContextMenuClick(static_cast<int>(event.button.x), static_cast<int>(event.button.y));
               } else {
+#ifdef DECKBOY_EXPERIMENTAL_MCP_LOOK_APP
+                struct McpPointerScope { bool& flag; explicit McpPointerScope(bool& out, bool value):flag(out){flag=value;} ~McpPointerScope(){flag=false;} };
+                McpPointerScope mcpPointer(mcpOwnerPointerEvent_,event.button.button==SDL_BUTTON_LEFT);
+#endif
                 handleMouseDown(static_cast<int>(event.button.x), static_cast<int>(event.button.y), event.button.button);
               }
             }
@@ -394,7 +398,7 @@
   // drawnKey keys the Colour cue's last-drawn colour per engine, so a lane and
   // its playlist showing one cue each redraw on an edit.
   void animateGeneratedPicture(int deckIndex, MediaEngine& engine, const Cue* activeCue, Uint64 now,
-                               const std::string& drawnKey) {
+                               const std::string& drawnKey, bool sourceRoutes = false) {
     if (activeCue && activeCue->kind == CueKind::Pattern) {
       // Only animated patterns need continuous rebuilds -- and only while
       // the deck has a picture up. STOP darkens a deck and leaves its cue
@@ -413,7 +417,7 @@
       }
       if ((patternTypeIsAnimated(activeCue->path) || deckboy::params::paramLfosOn(*activeCue) || colourChanged) &&
           engine.hasPictureToShow()) {
-        engine.rebuildPatternFrame(*activeCue, static_cast<double>(now) / 1000.0);
+        engine.rebuildPatternFrame(*activeCue, static_cast<double>(now) / 1000.0, sourceRoutes);
       }
     }
     // Timer cues redraw every tick from the transport clock. Unlike patterns
@@ -481,6 +485,9 @@
   }
 
   void update() {
+#if defined(DECKBOY_EXPERIMENTAL_PROJECTION_CALIBRATION)
+    projectionCalibrationTick();
+#endif
     serviceAvSync();   // the A/V SYNC analyser (app_scopes.ipp): cheap when nobody is looking
     // The lava lamp draws in the desk theme's own inks.
     {
@@ -512,6 +519,9 @@
     serviceBusyCritters(1.0 / 60.0);
     refreshNormalizingIds();
     servicePendingTakes();
+#if defined(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH)
+    serviceBeatLookMorph();
+#endif
     tickTracker();
     tickLowerThirds();
     // An overlay told to go stays on screen until its out-move has run,
@@ -1080,6 +1090,22 @@
     // a controller staged since the last tick. Early-outs when NMOS is off.
     syncNmosNode();
 
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+    {
+      namespace music = deckboy::experimental::musical;
+      music::Source source;
+      if (audioInputRunning()) {
+        source = {music::Feed::Live, 1, kAudioRate};
+      } else if (auto* rt = runtimeForDeck(project_.focusedDeckIndex);
+                 rt && rt->mediaEngine && rt->mediaEngine->state() == TransportState::Playing &&
+                 music::programMusicalAdmission(deckIsOnAir(project_.focusedDeckIndex),
+                                                deckIsHeldOffOutput(project_.focusedDeckIndex))) {
+        source = {music::Feed::Playlist, reinterpret_cast<std::uintptr_t>(rt->slot.get()),
+                  static_cast<unsigned>(rt->mediaEngine->audioRate())};
+      }
+      musicalRuntime_.selectChladni(now, source);
+    }
+#endif
     // Demand is sampled once on the desk, before any audio input is pumped.
     const bool isfSpectrumWanted = deckboy::isf::spectrumHub().begin(now);
     const bool isfSpectrumWasWanted = isfSpectrumCaptureWanted_.exchange(isfSpectrumWanted, std::memory_order_relaxed);
@@ -1276,7 +1302,13 @@
 
       // Animate pattern cues: rebuild frame every tick using wall-clock time.
       const Cue* activeCue = activeCuePtr(deckIndex);
-      animateGeneratedPicture(deckIndex, *engine, activeCue, now, activeCue ? activeCue->id : std::string());
+#if defined(DECKBOY_EXPERIMENTAL_PICKUP_TUBE)
+      const auto* pickupStack=activeCue?&activeCue->effects:nullptr;
+      if(auto it=effectStateBuffers_.find(deckIndex);it!=effectStateBuffers_.end())deckboy::effects::prunePickupTubeSlots(it->second,pickupStack);
+      if(auto it=previewEffectStateBuffers_.find(deckIndex);it!=previewEffectStateBuffers_.end())deckboy::effects::prunePickupTubeSlots(it->second,pickupStack);
+#endif
+      animateGeneratedPicture(deckIndex, *engine, activeCue, now, activeCue ? activeCue->id : std::string(),
+                              deckIsOnAir(deckIndex)&&!deckIsHeldOffOutput(deckIndex));
       noteAvSyncFrame(deckIndex);   // the A/V SYNC analyser: the moment this playlist's frame goes up (made, or decoded)
       syncPipOverlayRuntimesForDeck(deckIndex, now);
       if (serviceStopFade(deckIndex, *engine)) {
@@ -1382,6 +1414,9 @@
       }
       deckboy::isf::spectrumHub().publish(pcm, source);
     }
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+    musicalRuntime_.poll(SDL_GetTicks());
+#endif
     // Auto-follow: reveal the focused deck's live cue in the playlist when it
     // changes (take / auto-advance / shuffle), only if it scrolled off-screen.
     followLiveCueIfChanged();
@@ -1528,6 +1563,18 @@
       // the output deliberately -- a preview that animates while the programme
       // freezes is worse than both of them freezing.
       const Cue* gateCue = activeCuePtr(project_.focusedDeckIndex);
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+      const bool previewMusicalAdmitted=deckboy::experimental::musical::programMusicalAdmission(
+        deckIsOnAir(project_.focusedDeckIndex),deckIsHeldOffOutput(project_.focusedDeckIndex));
+      // Even a single decoded still must return to its dry look when held
+      // off program, not wait forever for another input frame.
+      if(previewMusicalAdmitted!=controlPreviewMusicalAdmitted_){
+        controlPreviewMusicalAdmitted_=previewMusicalAdmitted;
+        controlPreviewFrameIdx_=static_cast<std::uint64_t>(-1);
+      }
+#else
+      constexpr bool previewMusicalAdmitted=false;
+#endif
       // WHETHER to re-run, and WHAT CLOCK to run against, are two questions.
       //
       // Re-running is not restricted by cue kind, because it must match the
@@ -1538,7 +1585,7 @@
       // which is exactly how scotopic came out as no change.
       const bool previewStackAnimates =
         gateCue && (deckboy::effects::cueEffectStackAnimates(gateCue->effects) ||
-                    deckboy::effects::cueEffectStackHasLfo(gateCue->effects));
+                    deckboy::effects::cueEffectStackHasLfo(gateCue->effects, previewMusicalAdmitted, gateCue->id));
       // The CLOCK is kind-restricted, and stays that way. A still has no frame
       // progression of its own to offer so the app's counter stands in; a video
       // keeps following its source frame, so a given frame of a clip always
@@ -1582,6 +1629,10 @@
             ? motionDriverFrameCounter_
             : controlPreviewLookFrame_.index;
           fxCtx.seconds = lfoSeconds_;
+#if defined(DECKBOY_EXPERIMENTAL_PICKUP_TUBE)
+          fxCtx.pickupLive=true;fxCtx.pickupOwner=std::hash<std::string>{}(previewCue->id);
+          if(previewCue->kind==CueKind::Video){const auto* rt=runtimeForDeck(project_.focusedDeckIndex);if(rt&&rt->mediaEngine)fxCtx.pickupSourceSeconds=rt->mediaEngine->position();}
+#endif
           // The driver, same as the output composite does it. Without this a
           // motion puppet was the one effect the preview still could not show
           // -- and the driver was never opened at all, so the inspector had
@@ -1621,7 +1672,7 @@
           const deckboy::effects::LfoTakeScope onceFrom(previewCue->id);
           const bool previewMoving = deckboy::effects::modulateCueEffectStack(
             previewCue->effects, lfoSeconds_, lfoBeats_, previewModulated,
-            previewAudio);
+            previewAudio, previewMusicalAdmitted, previewCue->id);
           deckboy::effects::applyCueEffectStack(
             controlPreviewLookFrame_.pixels,
             previewMoving ? previewModulated : previewCue->effects, fxCtx);

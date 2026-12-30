@@ -365,7 +365,8 @@
           const int ci = laneCueIndexNow(deck, lane);
           if (ci >= 0) {
             const Cue& cue = deck.cues[static_cast<std::size_t>(ci)];
-            animateGeneratedPicture(d, engine, &cue, now, cue.id + "@lane" + std::to_string(entry.first));
+            animateGeneratedPicture(d, engine, &cue, now, cue.id + "@lane" + std::to_string(entry.first),
+                                    !deckIsHeldOffOutput(d)&&!lane.ended&&engine.state()!=TransportState::Stopped);
           }
         }
         // ITS CUE'S END (James 2026-11-28): no loop and no hold leaves this

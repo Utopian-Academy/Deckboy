@@ -7256,3 +7256,195 @@ raster	kisvekadeka
 Detail raster	Kismira kisvekadeka
 Native raster	Koro kisvekadeka
 Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Kismira kisvekadeka dopi seta Kismira; Koro kisvekadeka guri GPU kisvekadeka muno
+
+# Experimental effects UI: GPU Kuwahara/Droste, Volumetric Fireside, static RAM bake, and visual region tracker.
+kuwahara	Kuwahara
+infinite zoom	vekaseta vatam
+copy scale	tamaseta veli
+zoom speed	zara vekaseta
+turn per level	korotira go numa
+delay per level	pena go numa
+Radius of four painterly smoothing quadrants, up to twelve pixels on the experimental GPU.	Korrana kora kuatra go vekgrajana maro, 12 kisvekku kae GPU testo.
+Size of each nested copy.	Tama veli una go veli.
+Signed levels per second; centre holds the zoom.	Numaku go sekundaku, plus/minus; korakae hali vekaseta.
+Horizontal centre of each nested copy.	Kora rano veli una go veli.
+Vertical centre of each nested copy.	Kora satrano veli una go veli.
+Rotation per level; centre is no rotation.	Korotira go numa; korakae va korotira.
+Up to two earlier frames per level, bounded by the device memory budget.	Tava veka dop go numa, kae gura janadora tamtala.
+Volumetric Fireside	Lumnarakaea trikari
+Static bake (RAM)	Vekagra hali (RAM)
+static image bake requires one image cue	vekagra hali peni una tiriveka veka
+static image bake is not supported for this cue	vekagra hali vapel pati go veka nakae
+static image bake failed	vekagra hali vapati
+tracking mode	dopa vekamira
+Choose a detector preset; changing it disables tracking until you arm again	Miro dopa mira; seto vaponi vekamira go poni novo
+visual tracker (experimental)	vekamira (testo)
+disable visual tracking	vaponi vekamira
+arm for selected live cue	poni go veka miro lumo
+Session only: cut the selected live video on the focused output using detected regions. A new cue or seek requires re-arming	Tok nakae uno: seto veka lumo miro go senadora kormira, sov kaeaku miro. Veka novo o tiri peni poni novo
+launcher configuration	dopa muna-patakora
+red markers	markaku nira
+green markers	markaku verda
+blue markers	markaku blua
+bright regions	kaeaku luma tamo
+visual tracking armed; waiting for frame	vekamira poni; peni veka
+visual tracking active	vekamira zaro
+visual tracking: no fresh region; picture unchanged	vekamira: va kaea novo; veka vaseto
+visual tracking unsupported here; picture unchanged	vekamira vapel kae nakae; veka vaseto
+visual tracking source changed; disable and re-arm	vekamira munga seto; vaponi so poni novo
+visual tracking worker unavailable	vekamira patakora vakae
+visual tracking off	vekamira vap
+visual tracking armed on another deck or output	vekamira poni kae alo deka o senadora
+
+# Experimental analog pickup tube and physical tape controls.
+pickup tube	vekagrajana tira
+tube lag	tira veka pena
+tube exposure	tira luma miro
+beam bloom	lumrana luma fella
+tube temperature	tira lumnaro
+How long bright charge remains after the scene moves.	Kae tok luma tomo hali mun vekakae tiriset.
+How easily light saturates the pickup tube's charge well.	Luma zara tami tira vekagrajana gura.
+Soft beam spill from overexposed parts of the picture.	Lumrana maro mun veka luma tamo.
+Shifts the relative decay time of the red and blue tubes.	Seto pena klua go tira nira so blua.
+tape physical	tira kara daen
+oxide loss	oxide vakae
+head spacing	kae kara-tirajana
+timebase error	tokrama dagi
+chroma drift	lumadopa seto
+tracking error	tira rana dagi
+copy generations	veli genaku
+Missing magnetic material causes clustered horizontal dropouts and previous-line concealment.	Munga magneto vakae seni veka ranaku tira; hali rana muna.
+A gap between the tape and head reduces short-wavelength detail and adds playback noise.	Kaea mun tira kara so tirajana kiso vekamaro so seni veka gra sona.
+Correlated timing errors bend lines, including the head-switch region near the bottom.	Tokrama dagiku sama korotiri ranaku; tirajana seta kae alka.
+Low-bandwidth colour arrives late and its phase drifts independently from brightness.	Lumadopa kiso zara tira pena; lumadopa seto va lumazara.
+Misaligned tracks cause a moving noise band and neighbouring-line leakage.	Tira ranaku vatiro seni gra rana tiriset so rana ran mungaku.
+Additional analogue generations reduce detail and colour fidelity.	Veli daen genaku novo kiso vekamaro so lumadopa rano.
+
+# Experimental session-only musical modulation.
+Musical modulation	sona modaseta
+Chladni (bass glow)	Chladni (sona alka luma)
+Waiting for audio	Peni sona
+Experimental: uses the selected live input or focused playlist. Original Chladni only; manual oscillators take priority.	Testo: tiri munga lumo miro o vekaku kormira. Chladni muna uno; oscilador pata muni.
+
+# Experimental musical routes and visual beat morph.
+Modulation target	modaseta dor
+Modulation source	modaseta munga
+Modulation depth	modaseta alka
+Modulation attack	modaseta muni
+Modulation release	modaseta vahali
+Musical signal	sona hola
+Focused effect value	hupa kormira numa
+Chladni line glow	Chladni rana luma
+Vignette amount	vignette numa
+Ripple amount	ripple numa
+Solarise amount	solarise numa
+Kick (low onset)	Kick (alka muni)
+Mids	Sona kora
+Highs	Sona alto
+No matching effect	Va hupa sama
+Base {1}% / live {2}%	Muna {1}% / lumo {2}%
+Experimental: applies one selected route to matching active effects. Uses live input or focused playlist; manual oscillators take priority.	Testo: tiri una rana miro go hupaku zaro sama. Tiri munga lumo o vekaku kormira; oscilador pata muni.
+Click to cycle. Session only.	Tiri go novseto. Tok nakae uno.
+morph visual look - 4 beats	veka hupa seto - 4 sona tok
+morph visual look - 8 beats	veka hupa seto - 8 sona tok
+morph visual look - 16 beats	veka hupa seto - 16 sona tok
+cancel look morph	vaito veka hupa seto
+look morph cancelled	veka hupa seto vaito
+look morph unavailable	veka hupa seto vapel
+look morph changes render path	veka hupa seto vekagra rana seto
+look morph armed	veka hupa seto poni
+look morph complete	veka hupa seto tamo
+
+# Experimental MCP look lab, projection simulator and five visual generators.
+MCP look read access	MCP veka hupa miri
+MCP draft edits	MCP pono seto
+MCP synthetic preview	MCP veka testo miri
+MCP save proposals	MCP gura pona
+MCP pending look	MCP veka hupa peno
+Approve proposed look	Poni veka hupa pona
+Cancel proposed look	Vaito veka hupa pona
+Undo MCP preset	Velatok MCP hupa
+MCP look requires an offline desk	MCP veka hupa peni deka valumo
+No MCP preset to undo	Va MCP hupa velatok
+MCP undo refused: preset changed	MCP velatok vapel: hupa seto
+MCP preset reverted	MCP hupa velatok
+MCP client disconnected	MCP jana vahali
+MCP proposal cancelled	MCP pona vaito
+No MCP save proposal	Va MCP gura pona
+MCP preset saved	MCP hupa gura
+MCP save refused: name or show changed	MCP gura vapel: hola o vekarana seto
+Enable MCP look read access first	Poni MCP veka hupa miri muna
+Enable MCP draft edits first	Poni MCP pono seto muna
+Projection calibration (simulator)	Vekasena rano seta (testojana)
+Arm offline simulation	Poni testo valumo
+Preview next stripe	Miri rana novi
+Capture simulated scan	Miri testo rana
+Apply to inactive output	Seto go senadora vap
+Cancel calibration	Vaito rano seta
+Calibration not armed	Rano seta va poni
+Simulation ready	Testo pono
+Capturing simulated scan	Testo rana miri
+Scan complete: review proposal	Rana miri tamo: miro pona
+Calibration applied to inactive output	Rano seta go senadora vap
+Calibration cancelled	Rano seta vaito
+Calibration rejected: output or show changed	Rano seta vapel: senadora o vekarana seto
+Calibration requires an inactive fixed-raster window output	Rano seta peni fena senadora vap kae kisvekku hal
+Calibration scan failed	Rano seta miri vapati
+Simulated pattern only	Vekapatra testo uno
+Undo calibration	Velatok rano seta
+Ink Flow	Graluma tira
+Liquid Light	Luma tira
+Filament Trails	Ranaku zara
+Endless Gates	Dorama vatam
+Turbulence	Tira karaso
+Intensity	Luma tamo
+0-100%	0-100%
+0 = automatic, 1-4294967295	0 = auto, 1-4294967295
+How quickly the shapes move; 0 holds	Zara vekaku tiriset; 0 hali
+Overall extent of the shapes	Tama ala vekaku
+Number or spacing of visible forms	Tala o kae sov vekaku miro
+How strongly the field bends and deforms	Vekakae korotira so seto tamo
+Phase of the colours	Lumadopa fase
+Brightness of the generated light	Lumazara luma seni
+0 uses the cue identity; other numbers repeat the same layout	0 tiri veka holnuma; numa alo veli sama dopa
+Collapse/expand the generator controls	Hali/novi vekagra doraku
+
+# Experimental per-cue routes, projection scene simulator, source-look presets and tracker toast.
+Modulation scope	Munga veka
+Global pilot	Testo tota
+Per-cue routes	Sena ka kora
+Bind route	Numa sena
+Choose parameter...	Sele param...
+Remove route	Dena sena
+Choose route...	Sele sena...
+Live route	Sena viva
+No routed effect	Ne efx numa
+No eligible parameter	Ne param vaka
+No routes on selected cue	Ne sena na kora sele
+Musical route set	Sena musi seta
+Musical route removed	Sena musi dena
+Musical route unavailable	Sena musi ne vaka
+Configure source, depth, attack and release, then bind a parameter on the selected cue. Rebind to update.	Seta origo, funa, ataka e libera, po numa param na kora sele. Numa nova por nova.
+Inspect next live route.	Mira sena viva proxima.
+Preview warp grid	Mira pre grida velatok
+Apply simulated warp and mask	Aplica velatok e maska simul
+Preview next simulated object	Mira pre hupa simul proxima
+Exclude simulated mask	Exkluda maska simul
+Include simulated mask	Inkluda maska simul
+Preview relative depth sweep	Mira pre funa relativa mova
+Relative disparity: {1} projector pixels	Dista relativa: {1} piksel projekta
+Simulated object A	Hupa simul A
+Simulated object B	Hupa simul B
+Simulator only: not metric depth	Simula sola: ne funa metrika
+Simulated mask unavailable	Maska simul ne vaka
+Existing output mask preserved	Maska exita exi guarda
+Simulated projection mask	Maska projekta simul
+look - grade, key, source controls	Veka - grada, klyu, origo kontrolo
+look morph source identity or topology differs	Veka morfa origo identi o topolo difera
+look morph source oscillator active	Veka morfa origo osila aktiva
+source look unchanged - incompatible layout or oscillator	Veka origo ne muda - layout o osila ne kompat
+QUICK: visual tracker requires local inspector control	QUICK: mira traka require kontrolo loka na inspeka
+
+# Experimental source parameter modulation.
+Focused parameter value	Valo param foka
+No routed parameter	Ne param numa

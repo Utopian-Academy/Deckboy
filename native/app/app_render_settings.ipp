@@ -1641,6 +1641,11 @@
         audioRows.push_back(sTallH);                        // monitor playlist
       }
       audioRows.push_back(sTallH);                          // live input
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+      audioRows.insert(audioRows.end(), {sRowH,sRowH,sRowH,sRowH,sRowH,sRowH,sRowH,sRowH});  // one route, controls, source status and value
+      audioRows.push_back(sRowH); // route scope
+      if(deckboy::experimental::musical::multiRouteMode())audioRows.insert(audioRows.end(),{sRowH,sRowH}); // target replaced by three rows
+#endif
       if (micLive) {
         audioRows.insert(audioRows.end(), {sRowH, sRowH, sRowH});  // gain, mono, to-recording
       }
@@ -1777,6 +1782,70 @@
         settingsBtns_.push_back({inBtn, kSettingsActionAudioInputDropdown,
                                  "Microphone or line input. Drives the video "
                                  "synth's audio reactivity."});
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+        {
+          namespace music=deckboy::experimental::musical;
+          const bool musicalOn = deckboy::effects::experimentalMusicalChladniEnabled();
+          const auto route=music::routeConfig();
+          SDL_Rect musicalBtn = settingsRow(audioX, audioW, rowY, sRowH, "Musical modulation", sGap);
+          drawPillToggle(musicalBtn, musicalOn, "ON", "OFF");
+          settingsBtns_.push_back({musicalBtn, kSettingsActionMusicalChladniSession,
+            "Experimental: applies one selected route to matching active effects. Uses live input or focused playlist; manual oscillators take priority."});
+          auto routeRow=[&](const char* label,const std::string& value,int action){
+            SDL_Rect box=settingsRow(audioX,audioW,rowY,sRowH,label,sGap);
+            drawUIValueControl(box,value);settingsBtns_.push_back({box,action,"Click to cycle. Session only."});
+          };
+          static const char* targets[]={"Chladni line glow","Vignette amount","Ripple amount","Solarise amount"};
+          static const char* sources[]={"Bass","Kick (low onset)","Mids","Highs"};
+          const bool perCue=music::multiRouteMode();
+          routeRow("Modulation scope",perCue?"Per-cue routes":"Global pilot",kSettingsActionMusicalScope);
+          if(!perCue)routeRow("Modulation target",targets[static_cast<unsigned>(route.target)],kSettingsActionMusicalTarget);
+          else { // same measured row count, this row is the explicit binding surface
+            SDL_Rect bind=settingsRow(audioX,audioW,rowY,sRowH,"Bind route",sGap);
+            drawUIDropdownValue(bind,"Choose parameter...","settings.musical_bind");
+            settingsBtns_.push_back({bind,kSettingsActionMusicalBind,"Configure source, depth, attack and release, then bind a parameter on the selected cue. Rebind to update."});
+            SDL_Rect remove=settingsRow(audioX,audioW,rowY,sRowH,"Remove route",sGap);
+            drawUIDropdownValue(remove,"Choose route...","settings.musical_unbind");
+            settingsBtns_.push_back({remove,kSettingsActionMusicalUnbind,"Choose route..."});
+            // An extra row makes the current live route independently inspectable.
+            const Cue* focused=activeCuePtr(project_.focusedDeckIndex);
+            std::array<deckboy::effects::MusicalBaseLive,music::maxMultiRoutes> readings{};
+            const unsigned count=musicalRouteReadings(focused,readings);
+            const auto it=std::find_if(readings.begin(),readings.begin()+count,[&](const auto& r){return r.effectToken==musicalInspectToken_&&r.slot==musicalInspectSlot_;});
+            const auto* current=count?(it==readings.begin()+count?&readings[0]:&*it):nullptr;
+            std::string label="No routed parameter";
+            if(current&&focused&&current->effectToken==0)label=musicalSourceRouteLabel(*focused,current->slot);
+            else if(current&&focused)for(const auto& fx:focused->effects)if(fx.musicalRouteToken==current->effectToken){
+              const char* param=current->slot==4?"amount":deckboy::effects::cueEffectParamLabelFor(fx,static_cast<int>(current->slot<4?current->slot:current->slot-1));
+              label=deckboy::core::i18n::translate(deckboy::effects::cueEffectLabel(fx.kind))+" / "+deckboy::core::i18n::translate(param?param:"amount");break;}
+            SDL_Rect inspect=settingsRow(audioX,audioW,rowY,sRowH,"Live route",sGap);
+            drawUIValueControl(inspect,label);settingsBtns_.push_back({inspect,kSettingsActionMusicalInspect,"Inspect next live route."});
+          }
+          routeRow("Modulation source",sources[static_cast<unsigned>(route.source)],kSettingsActionMusicalSource);
+          routeRow("Modulation depth",std::to_string(music::routeDepths[route.depth])+"%",kSettingsActionMusicalDepth);
+          routeRow("Modulation attack",std::to_string(music::routeAttacks[route.attack])+" ms",kSettingsActionMusicalAttack);
+          routeRow("Modulation release",std::to_string(music::routeReleases[route.release])+" ms",kSettingsActionMusicalRelease);
+          SDL_Rect status=settingsRow(audioX,audioW,rowY,sRowH,"Musical signal",sGap);
+          const bool fresh=musicalOn&&musicalRuntime_.freshSignal(SDL_GetTicks());
+          drawCenteredTextSafe(controlRenderer_,fontSmall_,status,!musicalOn?"OFF":fresh?"Active":"Waiting for audio",pal.fg);
+          SDL_Rect value=settingsRow(audioX,audioW,rowY,sRowH,perCue?"Focused parameter value":"Focused effect value",sGap);
+          // This is a non-demanding reading of the first matching focused live
+          // effect. The exact same resolver supplies preview/program pixels.
+          const Cue* focused=activeCuePtr(project_.focusedDeckIndex);
+          auto pair=focused?deckboy::effects::experimentalMusicalBaseLive(focused->effects):std::nullopt;
+          if(perCue&&focused){
+            std::array<deckboy::effects::MusicalBaseLive,music::maxMultiRoutes> readings{};
+            const unsigned n=musicalRouteReadings(focused,readings);
+            if(n){const auto it=std::find_if(readings.begin(),readings.begin()+n,[&](const auto& r){return r.effectToken==musicalInspectToken_&&r.slot==musicalInspectSlot_;});
+              const auto& r=it==readings.begin()+n?readings[0]:*it;pair=std::array<float,2>{r.base,r.live};}
+          }
+          const std::string reading=!musicalOn?deckboy::core::i18n::translate("OFF"):!pair?
+            deckboy::core::i18n::translate(perCue?"No routed parameter":"No matching effect"):
+            deckboy::core::i18n::format("Base {1}% / live {2}%",{std::to_string(static_cast<int>(std::lround((*pair)[0]*100))),
+              std::to_string(static_cast<int>(std::lround((fresh?(*pair)[1]:(*pair)[0])*100)))});
+          drawCenteredTextSafe(controlRenderer_,fontSmall_,value,reading,pal.fg,false);
+        }
+#endif
 
         if (micLive) {
           // Gain, with the value between the steps. This existed as a setting
@@ -2305,6 +2374,10 @@
       // Three rows and two status lines, in the order they are drawn.
       int remoteH = stackH({sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH, sRowH,
                             sLineH, sLineH, sLineH, sLineH});
+#ifdef DECKBOY_EXPERIMENTAL_MCP_LOOK_APP
+      if (controlTab && mcpLookUiVisible()) remoteH += (sRowH+sGap) *
+        (8+static_cast<int>(mcpLookSession_.pending()?mcpLookSession_.pending()->stack.size():0));
+#endif
       int oscH = stackH({sLineH, sRowH, sRowH, sRowH, sRowH});
       // NMC IN & OUT. Four rows and one line saying what the chosen
       // direction actually does.
@@ -2541,6 +2614,35 @@
       } else {
         drawPill(refusedBtn, false, "", "ALLOW " + controlLastRefused_, kSettingsActionTrustLastRefused);
       }
+
+#ifdef DECKBOY_EXPERIMENTAL_MCP_LOOK_APP
+      if (mcpLookUiVisible()) {
+        const auto& policy=mcpLookSession_.policy();
+        auto mcpToggle=[&](const char* key,bool on,int action){
+          SDL_Rect b=settingsRow(remoteX,remoteW,remoteY,sRowH,key,sGap);
+          drawPill(b,on,"ON","OFF",action);
+        };
+        mcpToggle("MCP look read access",policy.read,kSettingsActionMcpRead);
+        mcpToggle("MCP draft edits",policy.build,kSettingsActionMcpBuild);
+        mcpToggle("MCP synthetic preview",policy.previewImage,kSettingsActionMcpImage);
+        mcpToggle("MCP save proposals",policy.proposeSave,kSettingsActionMcpPropose);
+        const auto& proposal=mcpLookSession_.pending();
+        SDL_Rect pendingRow=settingsRow(remoteX,remoteW,remoteY,sRowH,"MCP pending look",sGap);
+        drawUIValueControl(pendingRow,proposal?proposal->name:"none");
+        if(proposal)for(const auto& fx:proposal->stack){
+          SDL_Rect effectRow=settingsRow(remoteX,remoteW,remoteY,sRowH,
+            deckboy::effects::cueEffectLabel(fx.kind),sGap);
+          drawUIValueControl(effectRow,std::to_string(static_cast<int>(std::lround(fx.amount*100)))+"%");
+        }
+        auto mcpAction=[&](const char* key,const char* label,int action){
+          SDL_Rect b=settingsRow(remoteX,remoteW,remoteY,sRowH,key,sGap);
+          drawUIValueControl(b,label);settingsBtns_.push_back({b,action,key});
+        };
+        mcpAction("Approve proposed look","SAVE",kSettingsActionMcpAccept);
+        mcpAction("Cancel proposed look","CANCEL",kSettingsActionMcpCancel);
+        mcpAction("Undo MCP preset","UNDO",kSettingsActionMcpUndo);
+      }
+#endif
 
       // SYNC: Pockets, Minis and a backup desk FOLLOW this one (SYNC_DESIGN).
       SDL_Rect leadToggle =
@@ -4189,6 +4291,58 @@
           settingsBtns_.push_back({warpBtn, kSettingsActionOutputWarpEdit, "warp_edit"});
           sy += warpH + kSectionGap;
         }
+
+#if defined(DECKBOY_EXPERIMENTAL_PROJECTION_CALIBRATION)
+        {
+          using deckboy::projection::Phase;
+          const auto phase = projectionCalibration_.phase();
+          const bool active = projectionCalibration_.active();
+          const int previewH = uiScaled(100);
+          const int height = sectionH({sRowH,previewH,sRowH,sRowH,sRowH,sRowH,sRowH,sRowH,sRowH,sRowH});
+          const SDL_Rect section{cx,sy,subContentW,height};
+          const SDL_Rect body=drawSectionFrame(section,"Projection calibration (simulator)");
+          VerticalLayout layout(body,kRowGap);
+          drawCenteredTextSafe(controlRenderer_,fontSmall_,layout.takeFixed(sRowH),
+            projectionCalibrationStatus(),pal.light);
+          drawProjectionCalibrationPreview(layout.takeFixed(previewH));
+          auto p1=layout.takeFixed(sRowH),p2=layout.takeFixed(sRowH);
+          auto p3=layout.takeFixed(sRowH),p4=layout.takeFixed(sRowH);
+          auto p5=layout.takeFixed(sRowH),p6=layout.takeFixed(sRowH);
+          auto p7=layout.takeFixed(sRowH),p8=layout.takeFixed(sRowH);
+          if (!active) {
+            drawActionBtn(p1,"Arm offline simulation",kSettingsActionProjectionCalibrationArm);
+            if (phase==Phase::Applied)
+              drawActionBtn(p2,"Undo calibration",kSettingsActionProjectionCalibrationUndo);
+          } else {
+            if (phase==Phase::Armed) {
+              drawActionBtn(p1,"Preview next stripe",kSettingsActionProjectionCalibrationPreview);
+              drawActionBtn(p2,"Capture simulated scan",kSettingsActionProjectionCalibrationCapture);
+            } else if (phase==Phase::Capturing) {
+              drawCenteredTextSafe(controlRenderer_,fontSmall_,p1,
+                std::to_string(projectionCalibration_.progress()) + "/" +
+                std::to_string(projectionCalibration_.targetProgress()),pal.light);
+            } else if (phase==Phase::Ready) {
+              drawActionBtn(p1,"Preview warp grid",kSettingsActionProjectionGridPreview);
+              drawActionBtn(p2,projectionCalibration_.includesMask()?"Apply simulated warp and mask":"Apply to inactive output",kSettingsActionProjectionCalibrationApply);
+              drawActionBtn(p5,"Preview next simulated object",kSettingsActionProjectionMaskPreview);
+              if (projectionCalibration_.maskProposal()) {
+                drawActionBtn(p6,projectionCalibration_.includesMask()?"Exclude simulated mask":"Include simulated mask",
+                  kSettingsActionProjectionMaskInclude,projectionCalibration_.includesMask());
+              }
+              drawActionBtn(p7,"Preview relative depth sweep",kSettingsActionProjectionDepthPreview);
+              if (projectionCalibration_.depthView())
+                drawCenteredTextSafe(controlRenderer_,fontSmall_,p8,
+                  deckboy::core::i18n::format("Relative disparity: {1} projector pixels", {std::to_string(projectionCalibration_.disparity())}),pal.light);
+              else if (projectionCalibration_.maskView())
+                drawCenteredTextSafe(controlRenderer_,fontSmall_,p8,
+                  projectionCalibration_.maskRegion()?"Simulated object B":"Simulated object A",pal.light);
+            }
+            drawActionBtn(p3,"Cancel calibration",kSettingsActionProjectionCalibrationCancel);
+          }
+          drawCenteredTextSafe(controlRenderer_,fontSmall_,p4,"Simulator only: not metric depth",pal.light);
+          sy+=height+kSectionGap;
+        }
+#endif
 
         // ── SLICES ───────────────────────────────────────────────────────
         //

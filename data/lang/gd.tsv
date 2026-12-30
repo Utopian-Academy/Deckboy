@@ -7234,3 +7234,195 @@ raster	rastar
 Detail raster	Rastar mion-fhios
 Native raster	Rastar dùthchasach
 Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Tha rastar mion-fhios a' leantainn suidheachadh Mion-fhios; cumaidh rastar dùthchasach seann rastar an GPU
+
+# Experimental effects UI: GPU Kuwahara/Droste, Volumetric Fireside, static RAM bake, and visual region tracker.
+kuwahara	Kuwahara
+infinite zoom	sùmadh gun chrìoch
+copy scale	sgèile an lethbhreac
+zoom speed	luaths an t-sùmaidh
+turn per level	cuairteachadh gach ìre
+delay per level	dàil gach ìre
+Radius of four painterly smoothing quadrants, up to twelve pixels on the experimental GPU.	Rèidius nan ceithir roinnean rèidheachaidh peantach, suas ri dusan piogsail air an GPU dheuchainneach.
+Size of each nested copy.	Meud gach lethbhreac neadaichte.
+Signed levels per second; centre holds the zoom.	Ìrean le soidhne gach diog; stad an t-sùmadh sa mheadhan.
+Horizontal centre of each nested copy.	Meadhan còmhnard gach lethbhreac neadaichte.
+Vertical centre of each nested copy.	Meadhan dìreach gach lethbhreac neadaichte.
+Rotation per level; centre is no rotation.	Cuairteachadh gach ìre; gun chuairteachadh sa mheadhan.
+Up to two earlier frames per level, bounded by the device memory budget.	Suas ri dà fhrèam nas tràithe gach ìre, taobh a-staigh cuimhne an uidheim.
+Volumetric Fireside	Teallach tomhas-lìonaidh
+Static bake (RAM)	Ro-riochdachadh stèidhichte (RAM)
+static image bake requires one image cue	feumaidh ro-riochdachadh dealbh stèidhichte aon cue deilbh
+static image bake is not supported for this cue	chan eil ro-riochdachadh dealbh stèidhichte ri fhaighinn airson a' cue seo
+static image bake failed	dh'fhàillig ro-riochdachadh dealbh stèidhichte
+tracking mode	modh tracadh
+Choose a detector preset; changing it disables tracking until you arm again	Tagh ro-shuidheachadh an lorgaire; cuiridh atharrachadh dheth tracadh gus an cuir thu air a-rithist e
+visual tracker (experimental)	tracadh lèirsinneach (deuchainneach)
+disable visual tracking	cuir dheth tracadh lèirsinneach
+arm for selected live cue	cuir an comas airson a' cue bheò thaghte
+Session only: cut the selected live video on the focused output using detected regions. A new cue or seek requires re-arming	An seisean seo a-mhàin: cuir masg air a' bhidio bheò thaghte san às-chur ghnìomhach leis na raointean a chaidh an lorg. Feumar a chur air a-rithist airson cue ùr no leum suidheachaidh
+launcher configuration	rèiteachadh an lòinseir
+red markers	comharran dearga
+green markers	comharran uaine
+blue markers	comharran gorma
+bright regions	raointean soilleir
+visual tracking armed; waiting for frame	tracadh lèirsinneach deiseil; a' feitheamh ri frèam
+visual tracking active	tracadh lèirsinneach gnìomhach
+visual tracking: no fresh region; picture unchanged	tracadh lèirsinneach: gun raon ùr; dealbh gun atharrachadh
+visual tracking unsupported here; picture unchanged	chan eil tracadh lèirsinneach ri fhaighinn an seo; dealbh gun atharrachadh
+visual tracking source changed; disable and re-arm	thachair atharrachadh air tùs tracadh lèirsinneach; cuir dheth agus air a-rithist
+visual tracking worker unavailable	pròiseas tracadh lèirsinneach nach eil ri fhaighinn
+visual tracking off	tracadh lèirsinneach dheth
+visual tracking armed on another deck or output	tracadh lèirsinneach deiseil air deic no às-chur eile
+
+# Experimental analog pickup tube and physical tape controls.
+pickup tube	tiùb glacaidh ìomhaigh
+tube lag	dàil an tiùba
+tube exposure	nochdadh an tiùba
+beam bloom	deàrrsadh an t-sail
+tube temperature	teòthachd an tiùba
+How long bright charge remains after the scene moves.	Dè cho fada 's a mhaireas cosgais nam pàirtean soilleir às dèidh gluasad san t-sealladh.
+How easily light saturates the pickup tube's charge well.	Dè cho furasta 's a shàthaicheas solas tobar cosgais an tiùba glacaidh.
+Soft beam spill from overexposed parts of the picture.	Sgaoileadh bog an t-sail bho phàirtean ro-nochdte den dealbh.
+Shifts the relative decay time of the red and blue tubes.	Atharraichidh e an ùine chrìonaidh choimeasach aig na tiùban dearg is gorm.
+tape physical	teip mhaighnetach fiosaigeach
+oxide loss	call ocsaid
+head spacing	beàrn eadar teip is ceann
+timebase error	mearachd bunait-ùine
+chroma drift	gluasad crominans
+tracking error	mearachd tracadh slighe na teipe
+copy generations	ginealaichean lethbhreac
+Missing magnetic material causes clustered horizontal dropouts and previous-line concealment.	Tha dìth stuth maighnetach ag adhbharachadh beàrnan còmhnard ann am buidhnean, air am falach leis an loidhne roimhe.
+A gap between the tape and head reduces short-wavelength detail and adds playback noise.	Lùghdaichidh beàrn eadar teip is ceann mion-fhiosrachadh nan tonnan goirid agus cuiridh e fuaim ath-chluich ris.
+Correlated timing errors bend lines, including the head-switch region near the bottom.	Lùbaidh mearachdan co-cheangailte ann an tìm loidhnichean, a' gabhail a-steach raon atharrachadh a' chinn faisg air a' bhonn.
+Low-bandwidth colour arrives late and its phase drifts independently from brightness.	Thig comharra dath le leud-bann ìosal fadalach, agus gluaisidh a cheum gu neo-eisimeileach bho shoilleireachd.
+Misaligned tracks cause a moving noise band and neighbouring-line leakage.	Cruthaichidh slighean mì-cho-thaobhaichte bann fuaim gluasadach agus aoidion bho loidhnichean ri taobh.
+Additional analogue generations reduce detail and colour fidelity.	Lùghdaichidh ginealaichean lethbhreac analogach a bharrachd mion-fhiosrachadh is dìlseachd dath.
+
+# Experimental session-only musical modulation.
+Musical modulation	Modulachadh ciùil
+Chladni (bass glow)	Chladni (deàrrsadh bas)
+Waiting for audio	A' feitheamh ri fuaim
+Experimental: uses the selected live input or focused playlist. Original Chladni only; manual oscillators take priority.	Deuchainneach: cleachdar an t-ion-chur beò taghte no an liosta-chluich ghnìomhach. Chladni tùsail a-mhàin; tha prìomhachas aig osgaileadairean làimhe.
+
+# Experimental musical routes and visual beat morph.
+Modulation target	Targaid modulachaidh
+Modulation source	Tùs modulachaidh
+Modulation depth	Doimhneachd modulachaidh
+Modulation attack	Ionnsaigh modulachaidh
+Modulation release	Crìonadh modulachaidh
+Musical signal	Comharra ciùil
+Focused effect value	Luach a' bhuaidh ghnìomhaich
+Chladni line glow	Deàrrsadh loidhnichean Chladni
+Vignette amount	Neart dorchachadh nan oirean
+Ripple amount	Neart nan ripilean
+Solarise amount	Neart solarachaidh
+Kick (low onset)	Druma bas (tòiseachadh ìosal)
+Mids	Triceadan meadhanach
+Highs	Triceadan àrda
+No matching effect	Gun bhuaidh cho-fhreagarrach
+Base {1}% / live {2}%	Bunait {1}% / beò {2}%
+Experimental: applies one selected route to matching active effects. Uses live input or focused playlist; manual oscillators take priority.	Deuchainneach: cuiridh e aon shlighe thaghte an sàs sna buaidhean gnìomhach co-fhreagarrach. Cleachdaidh e ion-chur beò no liosta-chluich ghnìomhach; tha prìomhachas aig osgaileadairean làimhe.
+Click to cycle. Session only.	Briog airson atharrachadh. An seisean seo a-mhàin.
+morph visual look - 4 beats	atharrachadh coltas lèirsinneach - 4 buillean
+morph visual look - 8 beats	atharrachadh coltas lèirsinneach - 8 buillean
+morph visual look - 16 beats	atharrachadh coltas lèirsinneach - 16 buillean
+cancel look morph	cuir dheth atharrachadh coltais
+look morph cancelled	atharrachadh coltais air a chur dheth
+look morph unavailable	chan eil atharrachadh coltais ri fhaighinn
+look morph changes render path	atharraichidh atharrachadh coltais slighe riochdachaidh
+look morph armed	atharrachadh coltais deiseil
+look morph complete	atharrachadh coltais crìochnaichte
+
+# Experimental MCP look lab, projection simulator and five visual generators.
+MCP look read access	Cothrom leughaidh air coltas MCP
+MCP draft edits	Deasachadh dreach MCP
+MCP synthetic preview	Ro-shealladh fuadain MCP
+MCP save proposals	Molaidhean sàbhalaidh MCP
+MCP pending look	Coltas MCP ri thighinn
+Approve proposed look	Aontaich ris a' choltas mholta
+Cancel proposed look	Cuir dheth a' choltas mholta
+Undo MCP preset	Neo-dhèan ro-shuidheachadh MCP
+MCP look requires an offline desk	Feumaidh coltas MCP deasg far an adhair
+No MCP preset to undo	Gun ro-shuidheachadh MCP ri neo-dhèanamh
+MCP undo refused: preset changed	Neo-dhèanamh MCP air a dhiùltadh: ro-shuidheachadh atharraichte
+MCP preset reverted	Ro-shuidheachadh MCP air a thoirt air ais
+MCP client disconnected	Neach-dèiligidh MCP air a dhì-cheangal
+MCP proposal cancelled	Moladh MCP air a chur dheth
+No MCP save proposal	Gun mholadh sàbhalaidh MCP
+MCP preset saved	Ro-shuidheachadh MCP air a shàbhaladh
+MCP save refused: name or show changed	Sàbhaladh MCP air a dhiùltadh: ainm no taisbeanadh atharraichte
+Enable MCP look read access first	Cuir comas leughaidh coltas MCP air an toiseach
+Enable MCP draft edits first	Cuir comas deasachadh dreach MCP air an toiseach
+Projection calibration (simulator)	Calabrachadh tilgeadh (samhlaiche)
+Arm offline simulation	Ullaich samhlachadh far an adhair
+Preview next stripe	Ro-sheall an ath stiall
+Capture simulated scan	Glac sgan samhlaichte
+Apply to inactive output	Cuir an sàs air às-chur neo-ghnìomhach
+Cancel calibration	Cuir dheth calabrachadh
+Calibration not armed	Calabrachadh nach eil deiseil
+Simulation ready	Samhlachadh deiseil
+Capturing simulated scan	A' glacadh sgan samhlaichte
+Scan complete: review proposal	Sgan crìochnaichte: sgrùd am moladh
+Calibration applied to inactive output	Calabrachadh air às-chur neo-ghnìomhach
+Calibration cancelled	Calabrachadh air a chur dheth
+Calibration rejected: output or show changed	Calabrachadh air a dhiùltadh: às-chur no taisbeanadh atharraichte
+Calibration requires an inactive fixed-raster window output	Feumaidh calabrachadh às-chur uinneige neo-ghnìomhach le raster stèidhichte
+Calibration scan failed	Dh'fhàillig sgan calabrachaidh
+Simulated pattern only	Pàtran samhlaichte a-mhàin
+Undo calibration	Neo-dhèan calabrachadh
+Ink Flow	Sruth inc
+Liquid Light	Solas leaghaidh
+Filament Trails	Slighean shnàithlean
+Endless Gates	Geataichean gun chrìoch
+Turbulence	Buaireas
+Intensity	Dianachd
+0-100%	0-100%
+0 = automatic, 1-4294967295	0 = fèin-obrachail, 1-4294967295
+How quickly the shapes move; 0 holds	Luaths gluasad nan cumaidhean; stadaidh 0 iad
+Overall extent of the shapes	Farsaingeachd iomlan nan cumaidhean
+Number or spacing of visible forms	Àireamh no beàrn nan cumaidhean faicsinneach
+How strongly the field bends and deforms	Dè cho làidir 's a lùbas is a dh'atharraicheas an raon
+Phase of the colours	Ceum nan dathan
+Brightness of the generated light	Soilleireachd an t-solais a chaidh a chruthachadh
+0 uses the cue identity; other numbers repeat the same layout	Cleachdaidh 0 dearbh-aithne a' cue; nì àireamhan eile an aon rèiteachadh a-rithist
+Collapse/expand the generator controls	Paisg/leudaich smachdan a' ghineadair
+
+# Experimental per-cue routes, projection scene simulator, source-look presets and tracker toast.
+Modulation scope	Raon a' mhodalachaidh
+Global pilot	Pìleat cruinneil
+Per-cue routes	Slighean gach cue
+Bind route	Ceangail slighe
+Choose parameter...	Tagh paramadair...
+Remove route	Thoir air falbh slighe
+Choose route...	Tagh slighe...
+Live route	Slighe bheò
+No routed effect	Gun èifeachd ceangailte
+No eligible parameter	Gun pharamadair freagarrach
+No routes on selected cue	Gun shlighe air a' chue thaghte
+Musical route set	Slighe chiùil suidhichte
+Musical route removed	Slighe chiùil air a toirt air falbh
+Musical route unavailable	Slighe chiùil nach eil ri fhaighinn
+Configure source, depth, attack and release, then bind a parameter on the selected cue. Rebind to update.	Suidhich tùs, doimhneachd, ionnsaigh is leigeil às, an uairsin ceangail paramadair air a' chue thaghte. Ceangail a-rithist airson ùrachadh.
+Inspect next live route.	Sgrùdaich an ath shlighe bheò.
+Preview warp grid	Ro-shealladh griod lùbte
+Apply simulated warp and mask	Cuir an lùbadh is masg samhlachail an sàs
+Preview next simulated object	Ro-shealladh an ath nì samhlachail
+Exclude simulated mask	Fàg a-mach am masg samhlachail
+Include simulated mask	Cuir a-steach am masg samhlachail
+Preview relative depth sweep	Ro-shealladh sguabadh doimhneachd choimeasach
+Relative disparity: {1} projector pixels	Eadar-dhealachadh coimeasach: {1} piogsail proiseactair
+Simulated object A	Nì samhlachail A
+Simulated object B	Nì samhlachail B
+Simulator only: not metric depth	Samhladair a-mhàin: chan e doimhneachd mheatrach
+Simulated mask unavailable	Masg samhlachail nach eil ri fhaighinn
+Existing output mask preserved	Masg toraidh làithreach air a ghleidheadh
+Simulated projection mask	Masg proiseictidh samhlachail
+look - grade, key, source controls	Coltas - ìreachadh, iuchair, smachdan tùis
+look morph source identity or topology differs	Dearbh-aithne no topology an tùis ag atharrachadh
+look morph source oscillator active	Oscillator tùis cruth-atharrachaidh coltais gnìomhach
+source look unchanged - incompatible layout or oscillator	Coltas an tùis gun atharrachadh - cruth no oscillator neo-fhreagarrach
+QUICK: visual tracker requires local inspector control	QUICK: feumaidh tracadh lèirsinneach smachd ionadail san sgrùdair
+
+# Experimental source parameter modulation.
+Focused parameter value	Luach a’ pharamadair san fhòcas
+No routed parameter	Gun pharamadair ceangailte

@@ -7239,3 +7239,195 @@ raster	резолюция на рендиране
 Detail raster	Резолюция според детайла
 Native raster	Нативна резолюция
 Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Резолюцията според детайла следва настройката „Детайл“; нативната резолюция запазва досегашния GPU растер
+
+# Experimental effects UI: GPU Kuwahara/Droste, Volumetric Fireside, static RAM bake, and visual region tracker.
+kuwahara	Кувахара
+infinite zoom	безкрайно увеличение
+copy scale	мащаб на копието
+zoom speed	скорост на увеличението
+turn per level	завъртане на ниво
+delay per level	закъснение на ниво
+Radius of four painterly smoothing quadrants, up to twelve pixels on the experimental GPU.	Радиус на четирите квадранта за художествено изглаждане, до дванадесет пиксела на експерименталния GPU.
+Size of each nested copy.	Размер на всяко вложено копие.
+Signed levels per second; centre holds the zoom.	Нива със знак в секунда; центърът спира увеличението.
+Horizontal centre of each nested copy.	Хоризонтален център на всяко вложено копие.
+Vertical centre of each nested copy.	Вертикален център на всяко вложено копие.
+Rotation per level; centre is no rotation.	Завъртане на ниво; в центъра няма въртене.
+Up to two earlier frames per level, bounded by the device memory budget.	До два предишни кадъра на ниво, ограничени от паметта на устройството.
+Volumetric Fireside	Обемна камина
+Static bake (RAM)	Предварително рендиране (RAM)
+static image bake requires one image cue	предварителното рендиране на статично изображение изисква един кю с изображение
+static image bake is not supported for this cue	предварителното рендиране на статично изображение не се поддържа за този кю
+static image bake failed	предварителното рендиране на статично изображение е неуспешно
+tracking mode	режим на проследяване
+Choose a detector preset; changing it disables tracking until you arm again	Изберете настройка на детектора; промяната изключва проследяването до повторно активиране
+visual tracker (experimental)	визуално проследяване (експериментално)
+disable visual tracking	изключване на визуалното проследяване
+arm for selected live cue	активиране за избрания кю на живо
+Session only: cut the selected live video on the focused output using detected regions. A new cue or seek requires re-arming	Само за сесията: маскира избраното видео на живо на активния изход чрез откритите области. Нов кю или скок в позицията изисква повторно активиране
+launcher configuration	настройки на стартовия панел
+red markers	червени маркери
+green markers	зелени маркери
+blue markers	сини маркери
+bright regions	светли области
+visual tracking armed; waiting for frame	визуалното проследяване е активирано; изчаква кадър
+visual tracking active	визуалното проследяване е активно
+visual tracking: no fresh region; picture unchanged	визуално проследяване: няма актуална област; изображението е непроменено
+visual tracking unsupported here; picture unchanged	визуалното проследяване не се поддържа тук; изображението е непроменено
+visual tracking source changed; disable and re-arm	източникът на визуално проследяване е сменен; изключете и активирайте отново
+visual tracking worker unavailable	процесът за визуално проследяване е недостъпен
+visual tracking off	визуалното проследяване е изключено
+visual tracking armed on another deck or output	визуалното проследяване е активирано на друг дек или изход
+
+# Experimental analog pickup tube and physical tape controls.
+pickup tube	телевизионна снимачна тръба
+tube lag	инерция на тръбата
+tube exposure	експозиция на тръбата
+beam bloom	ореол на лъча
+tube temperature	температура на тръбата
+How long bright charge remains after the scene moves.	Колко дълго зарядът на светлите области се запазва след движение на сцената.
+How easily light saturates the pickup tube's charge well.	Колко лесно светлината насища потенциалната яма за заряд на снимачната тръба.
+Soft beam spill from overexposed parts of the picture.	Меко разливане на лъча от преекспонираните части на изображението.
+Shifts the relative decay time of the red and blue tubes.	Променя относителното време на затихване на червената и синята тръба.
+tape physical	физически модел на магнитна лента
+oxide loss	загуба на оксид
+head spacing	междина лента-глава
+timebase error	грешка на времевата база
+chroma drift	дрейф на цветността
+tracking error	грешка при следене на пистата
+copy generations	поколения на копиране
+Missing magnetic material causes clustered horizontal dropouts and previous-line concealment.	Липсващ магнитен материал причинява групирани хоризонтални отпадания на сигнала, прикривани от предходния ред.
+A gap between the tape and head reduces short-wavelength detail and adds playback noise.	Междина между лентата и главата намалява късовълновите детайли и добавя шум при възпроизвеждане.
+Correlated timing errors bend lines, including the head-switch region near the bottom.	Корелирани грешки във времето изкривяват редовете, включително зоната за превключване на главите в долната част.
+Low-bandwidth colour arrives late and its phase drifts independently from brightness.	Теснолентовият сигнал за цветност закъснява, а фазата му се измества независимо от яркостта.
+Misaligned tracks cause a moving noise band and neighbouring-line leakage.	Разцентровани писти предизвикват движеща се шумова лента и проникване на съседни редове.
+Additional analogue generations reduce detail and colour fidelity.	Допълнителните аналогови поколения копия намаляват детайла и точността на цветовете.
+
+# Experimental session-only musical modulation.
+Musical modulation	Музикална модулация
+Chladni (bass glow)	Хладни (басов блясък)
+Waiting for audio	Изчаква аудио
+Experimental: uses the selected live input or focused playlist. Original Chladni only; manual oscillators take priority.	Експериментално: използва избрания вход на живо или активния плейлист. Само оригиналният Хладни; ръчните осцилатори имат приоритет.
+
+# Experimental musical routes and visual beat morph.
+Modulation target	Цел на модулацията
+Modulation source	Източник на модулацията
+Modulation depth	Дълбочина на модулацията
+Modulation attack	Атака на модулацията
+Modulation release	Затихване на модулацията
+Musical signal	Музикален сигнал
+Focused effect value	Стойност на активния ефект
+Chladni line glow	Блясък на линиите на Хладни
+Vignette amount	Сила на винетирането
+Ripple amount	Сила на вълничките
+Solarise amount	Сила на соларизацията
+Kick (low onset)	Каса (нискочестотен транзиент)
+Mids	Средни честоти
+Highs	Високи честоти
+No matching effect	Няма съответстващ ефект
+Base {1}% / live {2}%	База {1}% / на живо {2}%
+Experimental: applies one selected route to matching active effects. Uses live input or focused playlist; manual oscillators take priority.	Експериментално: прилага един избран маршрут към съответстващите активни ефекти. Използва вход на живо или активен плейлист; ръчните осцилатори имат приоритет.
+Click to cycle. Session only.	Щракнете за превключване. Само тази сесия.
+morph visual look - 4 beats	преливане на визуален облик - 4 удара
+morph visual look - 8 beats	преливане на визуален облик - 8 удара
+morph visual look - 16 beats	преливане на визуален облик - 16 удара
+cancel look morph	отмяна на преливането
+look morph cancelled	преливането е отменено
+look morph unavailable	преливането е недостъпно
+look morph changes render path	преливането променя пътя за рендиране
+look morph armed	преливането е подготвено
+look morph complete	преливането е завършено
+
+# Experimental MCP look lab, projection simulator and five visual generators.
+MCP look read access	Достъп за четене на MCP облик
+MCP draft edits	Редактиране на MCP чернова
+MCP synthetic preview	Синтетичен MCP преглед
+MCP save proposals	MCP предложения за запис
+MCP pending look	Чакащ MCP облик
+Approve proposed look	Одобряване на предложения облик
+Cancel proposed look	Отмяна на предложения облик
+Undo MCP preset	Отмяна на MCP пресет
+MCP look requires an offline desk	MCP обликът изисква пулт извън ефир
+No MCP preset to undo	Няма MCP пресет за отмяна
+MCP undo refused: preset changed	Отмяната на MCP е отказана: пресетът е променен
+MCP preset reverted	MCP пресетът е върнат
+MCP client disconnected	MCP клиентът е прекъснат
+MCP proposal cancelled	MCP предложението е отменено
+No MCP save proposal	Няма MCP предложение за запис
+MCP preset saved	MCP пресетът е записан
+MCP save refused: name or show changed	MCP записът е отказан: името или шоуто е променено
+Enable MCP look read access first	Първо включете MCP достъп за четене
+Enable MCP draft edits first	Първо включете редактирането на MCP чернова
+Projection calibration (simulator)	Калибриране на проекция (симулатор)
+Arm offline simulation	Подготвяне на офлайн симулация
+Preview next stripe	Преглед на следващата ивица
+Capture simulated scan	Заснемане на симулирано сканиране
+Apply to inactive output	Прилагане към неактивен изход
+Cancel calibration	Отмяна на калибрирането
+Calibration not armed	Калибрирането не е подготвено
+Simulation ready	Симулацията е готова
+Capturing simulated scan	Заснемане на симулирано сканиране
+Scan complete: review proposal	Сканирането завърши: прегледайте предложението
+Calibration applied to inactive output	Калибрирането е приложено към неактивния изход
+Calibration cancelled	Калибрирането е отменено
+Calibration rejected: output or show changed	Калибрирането е отказано: изходът или шоуто е променено
+Calibration requires an inactive fixed-raster window output	Калибрирането изисква неактивен прозоречен изход с фиксиран растер
+Calibration scan failed	Сканирането за калибриране е неуспешно
+Simulated pattern only	Само симулиран шаблон
+Undo calibration	Отмяна на калибрирането
+Ink Flow	Мастилен поток
+Liquid Light	Течна светлина
+Filament Trails	Нишковидни следи
+Endless Gates	Безкрайни порти
+Turbulence	Турбулентност
+Intensity	Интензивност
+0-100%	0-100%
+0 = automatic, 1-4294967295	0 = автоматично, 1-4294967295
+How quickly the shapes move; 0 holds	Колко бързо се движат формите; 0 ги спира
+Overall extent of the shapes	Общ обхват на формите
+Number or spacing of visible forms	Брой или разстояние между видимите форми
+How strongly the field bends and deforms	Колко силно полето се огъва и деформира
+Phase of the colours	Фаза на цветовете
+Brightness of the generated light	Яркост на генерираната светлина
+0 uses the cue identity; other numbers repeat the same layout	0 използва идентичността на кю; други числа повтарят същата подредба
+Collapse/expand the generator controls	Свиване/разгъване на контролите на генератора
+
+# Experimental per-cue routes, projection scene simulator, source-look presets and tracker toast.
+Modulation scope	Обхват на модулацията
+Global pilot	Глобален пилот
+Per-cue routes	Маршрути по кю
+Bind route	Свързване на маршрут
+Choose parameter...	Избор на параметър...
+Remove route	Премахване на маршрут
+Choose route...	Избор на маршрут...
+Live route	Маршрут на живо
+No routed effect	Няма маршрутизиран ефект
+No eligible parameter	Няма подходящ параметър
+No routes on selected cue	Няма маршрути в избраното кю
+Musical route set	Музикалният маршрут е зададен
+Musical route removed	Музикалният маршрут е премахнат
+Musical route unavailable	Музикалният маршрут е недостъпен
+Configure source, depth, attack and release, then bind a parameter on the selected cue. Rebind to update.	Настройте източник, дълбочина, атака и затихване, след което свържете параметър в избраното кю. Свържете отново за актуализация.
+Inspect next live route.	Прегледайте следващия маршрут на живо.
+Preview warp grid	Преглед на мрежата за деформация
+Apply simulated warp and mask	Прилагане на симулирани деформация и маска
+Preview next simulated object	Преглед на следващия симулиран обект
+Exclude simulated mask	Изключване на симулираната маска
+Include simulated mask	Включване на симулираната маска
+Preview relative depth sweep	Преглед на относителното сканиране по дълбочина
+Relative disparity: {1} projector pixels	Относителен диспаратитет: {1} пиксела на проектора
+Simulated object A	Симулиран обект A
+Simulated object B	Симулиран обект B
+Simulator only: not metric depth	Само симулатор: не метрична дълбочина
+Simulated mask unavailable	Симулираната маска е недостъпна
+Existing output mask preserved	Съществуващата маска на изхода е запазена
+Simulated projection mask	Симулирана проекционна маска
+look - grade, key, source controls	облик - цветова корекция, кеинг, контроли на източника
+look morph source identity or topology differs	идентичността или топологията на източника е различна за преливането
+look morph source oscillator active	осцилаторът на източника е активен при преливане
+source look unchanged - incompatible layout or oscillator	обликът на източника е непроменен - несъвместима подредба или осцилатор
+QUICK: visual tracker requires local inspector control	QUICK: визуалното проследяване изисква локално управление от инспектора
+
+# Experimental source parameter modulation.
+Focused parameter value	стойност на фокусирания параметър
+No routed parameter	няма свързан параметър

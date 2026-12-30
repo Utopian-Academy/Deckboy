@@ -78,7 +78,16 @@
 #include "core/midi_map.hpp"
 #include "core/bugswat.hpp"
 #include "core/types.hpp"
+#if defined(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH)
+#include "core/beat_look_morph.hpp"
+#endif
+#if defined(DECKBOY_EXPERIMENTAL_PROJECTION_CALIBRATION)
+#include "core/projection_calibration_session.hpp"
+#endif
 #include "core/numeric_params.hpp"
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+#include "core/musical_source_cue.hpp"
+#endif
 #include "engine/optical_lab_gpu.hpp"
 #include "engine/isf_project_assets.hpp"
 #include "engine/matte_asset.hpp"
@@ -146,10 +155,17 @@ const bool paramsShaderLookupInstalled = [] {
 #include "core/test_card.hpp"
 #include "core/system_browser.hpp"
 #include "engine/media_engine.hpp"
+#if defined(DECKBOY_EXPERIMENTAL_VOLUMETRIC_FIRESIDE)
+#include "engine/fireside_volume_cli.hpp"
+#endif
 #include "engine/isf_audio.hpp"
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+#include "engine/musical_runtime.hpp"
+#endif
 #include "engine/record_input.hpp"
 #include "core/isf_cue.hpp"
 #include "core/sha256.hpp"
+#include "core/static_render_bake.hpp"
 #include "core/seal.hpp"
 #include "extras/vat/vat.hpp"
 #include "extras/kiln/kiln.hpp"
@@ -300,6 +316,12 @@ const bool paramsShaderLookupInstalled = [] {
 
 #if defined(DECKBOY_HAS_ALSA)
 #include <alsa/asoundlib.h>
+#endif
+
+#ifdef DECKBOY_EXPERIMENTAL_MCP_LOOK_APP
+#include "core/mcp_owner_presets.hpp"
+#include "core/mcp_stdio_channel.hpp"
+#include "core/mcp_look_command.hpp"
 #endif
 
 namespace fs = dbfs;
@@ -2374,6 +2396,9 @@ static WaveformPeaks computeWaveformPeaks(const std::string& path, int numBucket
 class App {
   struct WebRemoteReply;
  public:
+#ifdef DECKBOY_EXPERIMENTAL_MCP_LOOK_APP
+  bool enableMcpLookStdio() { return mcpLookPipe_.start(); }
+#endif
   // Initialize SDL, create windows/renderers, load fonts, set up audio.
   bool init() {
     deckboy::lava::registerGenerator();
@@ -2823,13 +2848,26 @@ class App {
     }
     // While nobody is watching: what the first RECORD would otherwise build.
     prepareSpareStreamRenderer();
+#if defined(DECKBOY_EXPERIMENTAL_REGION_MASKS)
+    initializeVisualRegionMask();
+#endif
     return true;
   }
 
   void shutdown() {
-    clearShowOpeningMarker();   // a normal quit: whatever opened last did not crash us
-    // Announce deliberate shutdown before potentially slow worker joins.
+    // Disarm every connected backup before any shutdown worker can block.
     endSyncLead("the leading desk closed", true);
+#ifdef DECKBOY_EXPERIMENTAL_MCP_LOOK_APP
+    mcpLookSession_.ownerPolicy({});
+    mcpLookPipe_.stop();
+#endif
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+    musicalRuntime_.stop();
+#endif
+#if defined(DECKBOY_EXPERIMENTAL_REGION_MASKS)
+    visualRegionWorker_.reset();
+#endif
+    clearShowOpeningMarker();   // a normal quit: whatever opened last did not crash us
     mediaScanGeneration_.fetch_add(1);  // signal a running scan worker to bail
     if (mediaScanThread_.joinable()) {
       mediaScanThread_.join();
@@ -3011,6 +3049,9 @@ class App {
       drainPickers();
       auto afterPickers = std::chrono::steady_clock::now();
       update();
+#ifdef DECKBOY_EXPERIMENTAL_MCP_LOOK_APP
+      tickMcpLook();
+#endif
       tickSoak();
       auto afterUpdate = std::chrono::steady_clock::now();
       render();
@@ -4143,6 +4184,7 @@ class App {
   }
 
   // ── Startup self-test ─────────────────────────────────────────────────────
+#include "app/app_mcp_look.ipp"
 #include "app/app_smoke.ipp"
 #include "app/app_cli_reports.ipp"
 #include "app/app_cli_checks.ipp"
@@ -4204,6 +4246,7 @@ class App {
 #include "app/app_code_editor.ipp"
 #include "app/app_ui_widgets.ipp"
   // Render: settings modal dialog (all tabs)
+#include "app/app_projection_calibration.ipp"
 #include "app/app_render_settings.ipp"
 
   void handleMonitorsMouseDown(int x, int y) {
@@ -9568,6 +9611,30 @@ class App {
   static constexpr int kSettingsActionReportProblem = 753;  // next free: 754
   static constexpr int kSettingsActionAboutVersion = 799;   // the About version line
   static constexpr int kSettingsActionCrewPages = 60101;
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+  static constexpr int kSettingsActionMusicalChladniSession = 60102;
+  static constexpr int kSettingsActionProjectionCalibrationArm = 60110;
+  static constexpr int kSettingsActionProjectionCalibrationPreview = 60111;
+  static constexpr int kSettingsActionProjectionCalibrationCapture = 60112;
+  static constexpr int kSettingsActionProjectionCalibrationApply = 60113;
+  static constexpr int kSettingsActionProjectionCalibrationCancel = 60114;
+  static constexpr int kSettingsActionProjectionCalibrationUndo = 60115;
+  static constexpr int kSettingsActionProjectionMaskPreview = 60116;
+  static constexpr int kSettingsActionProjectionMaskInclude = 60117;
+  static constexpr int kSettingsActionProjectionDepthPreview = 60118;
+  static constexpr int kSettingsActionProjectionGridPreview = 60119;
+
+
+  static constexpr int kSettingsActionMusicalTarget = 60103;
+  static constexpr int kSettingsActionMusicalSource = 60104;
+  static constexpr int kSettingsActionMusicalDepth = 60105;
+  static constexpr int kSettingsActionMusicalAttack = 60106;
+  static constexpr int kSettingsActionMusicalRelease = 60107;
+  static constexpr int kSettingsActionMusicalScope = 60130;
+  static constexpr int kSettingsActionMusicalBind = 60131;
+  static constexpr int kSettingsActionMusicalUnbind = 60132;
+  static constexpr int kSettingsActionMusicalInspect = 60133;
+#endif
   static constexpr int kSettingsActionRenderFile = 60100;   // RECORDING card: RENDER TO FILE...
   // 730/731 are the encoder's -- the audit caught that collision.
   static constexpr int kSettingsActionOutputDisplayFocusBase = 32000;
@@ -9635,6 +9702,11 @@ class App {
   fs::path currentProjectFile_;
   std::string currentThemeName_;
   Project project_;
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+  deckboy::experimental::musical::Runtime musicalRuntime_;
+  std::uint64_t musicalInspectToken_=0;
+  unsigned musicalInspectSlot_=0;
+#endif
   std::vector<DeckRuntime> deckRuntimes_;
   std::vector<OutputRuntime> outputRuntimes_;
   // Async loudness-normalize results (worker threads → main tick). Keyed by
@@ -10340,6 +10412,9 @@ class App {
   int controlPreviewTexH_ = 0;
   Uint32 controlPreviewTexFormat_ = 0;
   std::uint64_t controlPreviewFrameIdx_ = static_cast<std::uint64_t>(-1);
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+  bool controlPreviewMusicalAdmitted_=false;
+#endif
   // Program-monitor tap bookkeeping: which output composite the control
   // preview currently holds (vs. a raw decoder frame), and the last tap serial
   // uploaded. Composite frames already carry the cue's geometry, so the
@@ -13684,9 +13759,15 @@ int runDeckboyMain(int argc, char** argv) {
   // Global modifiers first, and removed from the line, so they may appear
   // before or after a mode flag and its operands.
   bool allowMultiInstance = false;
+#ifdef DECKBOY_EXPERIMENTAL_MCP_LOOK_APP
+  bool mcpLookStdioArg = false;
+#endif
   std::vector<std::string> rest;
   rest.reserve(args.size());
   for (const std::string& arg : args) {
+#ifdef DECKBOY_EXPERIMENTAL_MCP_LOOK_APP
+    if (arg == "--mcp-look-stdio") { mcpLookStdioArg=true; continue; }
+#endif
     if (arg == "--no-inproc-decode") {
       // Operator break-glass: keep every decode on the ffmpeg CLI pipe path
       // for this run (robustness over Pocket performance).
@@ -13923,7 +14004,21 @@ int runDeckboyMain(int argc, char** argv) {
   }
 #endif
 
+#if defined(DECKBOY_EXPERIMENTAL_VOLUMETRIC_FIRESIDE)
+  // Before the renderer or its workers exist, prepare the small immutable
+  // six-second field once. A failed preflight disables the new picker entry
+  // and keeps the original hearth available, never delaying a take.
+  if (!deckboy::experimental::fireside::prepareLiveVolume()) {
+    std::cerr << "Volumetric Fireside preflight failed; using the original hearth\n";
+  }
+#endif
   App app;
+#ifdef DECKBOY_EXPERIMENTAL_MCP_LOOK_APP
+  if (mcpLookStdioArg && !app.enableMcpLookStdio()) {
+    std::cerr << "MCP requires inherited stdin/stdout pipes\n";
+    return 2;
+  }
+#endif
   if (!startupProjectArg.empty()) app.deskSettingsFromCommandLineShow();
   if (!app.init()) {
     app.shutdown();

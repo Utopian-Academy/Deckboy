@@ -678,6 +678,11 @@
     }
     pushUndoSnapshot();
     switch (action) {
+#if defined(DECKBOY_EXPERIMENTAL_REGION_MASK_UI)
+      // Handled before project undo/dirty processing by handleMaskQuickAction.
+      case QuickAction::VisualRegionPresetCycle:
+      case QuickAction::VisualRegionArmToggle: break;
+#endif
       case QuickAction::ToggleLoop:      toggleSelectedLoop(); break;
       case QuickAction::ToggleHold:      toggleSelectedPauseOnLastFrame(); break;
       case QuickAction::TogglePauseBegin: toggleSelectedPauseAtBeginning(); break;
