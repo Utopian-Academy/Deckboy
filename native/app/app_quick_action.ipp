@@ -661,6 +661,12 @@
       convertSelectedCueMedia();
       return;
     }
+    if (action == QuickAction::UseOriginalFile) {
+      if (const Cue* cue = selectedCuePtr()) {
+        if (const std::string why = useOriginalFile(cue->id); !why.empty()) triggerToast(why, ToastKind::Warning, kToastReadableMs);
+      }
+      return;
+    }
     pushUndoSnapshot();
     switch (action) {
       case QuickAction::ToggleLoop:      toggleSelectedLoop(); break;
@@ -738,6 +744,9 @@
       case QuickAction::SpeedInc:        adjustSelectedSpeed(dragOr(0.25f, 0.01f)); break;
       case QuickAction::DirectionPrev:   stepSelectedDirection(-1); break;
       case QuickAction::DirectionNext:   stepSelectedDirection(1); break;
+      case QuickAction::UpscalePrev:     stepUpscaleChoice(-1); break;
+      case QuickAction::UpscaleNext:     stepUpscaleChoice(1); break;
+      case QuickAction::UpscaleMake:     makeSelectedUpscale(); break;
       case QuickAction::AudioGainDec:    adjustSelectedAudioGain(-dragOr(1.0f, 0.1f)); break;
       case QuickAction::AudioGainInc:    adjustSelectedAudioGain(dragOr(1.0f, 0.1f)); break;
       case QuickAction::AudioPanDec:     adjustSelectedAudioPan(-dragOr(0.05f, 0.01f)); break;
@@ -1950,6 +1959,7 @@
       case QuickAction::PasteCueSettings:
       case QuickAction::ResetCueSettings:
       case QuickAction::ConvertCueMedia:
+      case QuickAction::UseOriginalFile:
         break;
       case QuickAction::AddPausePoint: {
         Cue* sel = selectedCueMutable();

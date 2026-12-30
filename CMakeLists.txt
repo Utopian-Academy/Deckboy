@@ -610,6 +610,7 @@ add_executable(deckboy-native
   native/core/subprocess.cpp
   native/core/media_probe.cpp
   native/core/watch_folder.cpp
+  native/core/media_encode_run.cpp
   native/core/bidi.cpp
   native/core/scopes.cpp
   native/engine/media_engine.cpp
@@ -1485,6 +1486,28 @@ if(BUILD_TESTING)
     target_compile_options(deckboy-motion-check PRIVATE -Wall -Wextra -Wshadow -Werror)
   endif()
   add_test(NAME motion COMMAND deckboy-motion-check)
+  # The AI upscale job's plan: sizes, models and refusals (core/upscale_job.hpp).
+  add_executable(deckboy-upscale-check tools/upscale_check.cpp)
+  target_include_directories(deckboy-upscale-check PRIVATE native)
+  if(MSVC)
+    target_compile_options(deckboy-upscale-check PRIVATE /W4 /WX)
+  else()
+    target_compile_options(deckboy-upscale-check PRIVATE -Wall -Wextra -Wshadow -Werror)
+  endif()
+  add_test(NAME upscale COMMAND deckboy-upscale-check)
+  # The encoder's decisions: what a clip becomes, the check on a finished copy,
+  # the reasons it gives (core/media_encode.hpp).
+  add_executable(deckboy-media-encode-check tools/media_encode_check.cpp)
+  target_include_directories(deckboy-media-encode-check PRIVATE native)
+  if(MSVC)
+    target_compile_options(deckboy-media-encode-check PRIVATE /W4 /WX)
+  else()
+    target_compile_options(deckboy-media-encode-check PRIVATE -Wall -Wextra -Wshadow -Werror)
+    # core/file_look.hpp asks the drives on threads of its own.
+    find_package(Threads REQUIRED)
+    target_link_libraries(deckboy-media-encode-check PRIVATE Threads::Threads)
+  endif()
+  add_test(NAME media_encode COMMAND deckboy-media-encode-check)
   # The theme creatures: flocks, the pointer, the cat and the mouse, in fake time.
   add_executable(deckboy-creatures-check tools/creatures_check.cpp)
   target_include_directories(deckboy-creatures-check PRIVATE native)

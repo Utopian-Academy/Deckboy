@@ -28,7 +28,8 @@
 // used to stand:
 //   app_cue_import.ipp    — Surf, slide decks, M3U, notes, watch folders,
 //                           the media browser
-//   app_media_convert.ipp — the media converter and its encoders
+//   app_media_convert.ipp — the media converter and its queue
+//   app_encoder_page.ipp  — Settings > Encoder and what stands behind it
 //
 // Part of class App — included inside the class body in main.cpp.
 // Do NOT compile this file separately.
@@ -1881,23 +1882,15 @@
       probeFutures_.push_back(std::move(pp));
     }
     if (probeQueue_.empty() && probeFutures_.empty()) {
-      if (probeBatchPoorCount_ > 0 || probeBatchUnreadableCount_ > 0) {
-        std::string say;
-        if (probeBatchPoorCount_ > 0) {
-          say = probeBatchPoorCount_ == 1
-            ? "\"" + probeBatchFirstPoor_ + "\" may play poorly"
-            : std::to_string(probeBatchPoorCount_) + " cues may play poorly";
-        }
-        if (probeBatchUnreadableCount_ > 0) {
-          say += (say.empty() ? "" : ", ") + std::to_string(probeBatchUnreadableCount_) +
+      if (probeBatchUnreadableCount_ > 0) {
+        // Whether a heavy-looking clip is slow HERE is measured afterwards
+        // (servicePlayTests), and only then said.
+        const std::string say = std::to_string(probeBatchUnreadableCount_) +
                  (probeBatchUnreadableCount_ == 1 ? " file can't be read" : " files can't be read");
-        }
         triggerToast(say + " - CONVERT in inspector", ToastKind::Warning, kToastReadableMs);
       }
       probeBatchTotal_ = 0;   // nothing outstanding; the readout goes away
-      probeBatchPoorCount_ = 0;
       probeBatchUnreadableCount_ = 0;
-      probeBatchFirstPoor_.clear();
     }
   }
 
@@ -5423,6 +5416,7 @@
 #include "app_cue_import.ipp"
 
 #include "app_media_convert.ipp"
+#include "app_encoder_page.ipp"
 
   void toggleOutputFullscreen() {
     if (project_.focusedOutputIndex >= 0 &&
@@ -6741,8 +6735,12 @@
     if (hadClip) {
       SDL_GetRenderClipRect(renderer, &previousClip);
     }
-    int clipTop = std::min(rect.y, textY);
-    int clipBottom = std::max(rect.y + rect.h, textY + textH);
+    // A font's own height is not always all of its letters: Liberation Sans'
+    // g and y hang a pixel below it, and stacked marks reach above. The clip is
+    // there for the WIDTH, so it leaves them room.
+    const int hang = std::max(2, textH / 6);
+    int clipTop = std::min(rect.y, textY - hang);
+    int clipBottom = std::max(rect.y + rect.h, textY + textH + hang);
     SDL_Rect textClip { rect.x, clipTop, rect.w, std::max(0, clipBottom - clipTop) };
     if (hadClip) {
       SDL_Rect intersect {};
@@ -6812,8 +6810,9 @@
     if (hadClip) {
       SDL_GetRenderClipRect(renderer, &previousClip);
     }
-    int clipTop = std::min(rect.y, textY);
-    int clipBottom = std::max(rect.y + rect.h, textY + textH);
+    const int hang = std::max(2, textH / 6);
+    int clipTop = std::min(rect.y, textY - hang);
+    int clipBottom = std::max(rect.y + rect.h, textY + textH + hang);
     SDL_Rect textClip { rect.x, clipTop, rect.w, std::max(0, clipBottom - clipTop) };
     if (hadClip) {
       SDL_Rect intersect {};

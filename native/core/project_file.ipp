@@ -1420,6 +1420,14 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
   for (const Cue& step : project.trackerSteps) {
     writeCueRecord(-1, step);
   }
+  // Keyed by the cue's id and not one more field at the end of its record:
+  // most cues have none, and an older Deckboy skips a line it does not know.
+  for (const Deck& deck : project.decks) {
+    for (const Cue& cue : deck.cues) {
+      if (cue.originalPath.empty()) continue;
+      output << "cue_original\t" << escapeField(cue.id) << '\t' << escapeField(cue.originalPath) << '\n';
+    }
+  }
 
 }
 
@@ -2680,6 +2688,13 @@ Project loadProject(const fs::path& projectFile,
         Deck& patDeck = ensureDeck(safeInt(fields, 1, 0));
         deckboy::sampler::decodePattern(patDeck.sampler.patterns[static_cast<std::size_t>(slot)],
                                         safeInt(fields, 3, 2), safeString(fields, 4));
+      }
+    } else if (fields[0] == "cue_original") {
+      const std::string id = safeString(fields, 1);
+      for (Deck& deck : project.decks) {
+        for (Cue& cue : deck.cues) {
+          if (!id.empty() && cue.id == id) cue.originalPath = safeString(fields, 2);
+        }
       }
     } else if (fields[0] == "deck_phone") {
       Deck& phoneDeck = ensureDeck(safeInt(fields, 1, 0));

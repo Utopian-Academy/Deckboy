@@ -457,6 +457,97 @@ running, `WATCH <deck> <folder>` to set one, `WATCH <deck> OFF` to stop.
 
 ---
 
+### The media encoder
+
+**Settings > Encoder** makes a new copy of a clip: one that plays smoothly, one
+that keeps its see-through parts, one for an editor. Start from the job, on the
+first row:
+
+| Job | What it makes |
+|-----|---------------|
+| **Play smoothly** | H.264 in an MP4, the easiest file for any computer. An HDR or ten-bit clip becomes ten-bit H.265 instead, so it stays HDR, and one with see-through parts keeps them |
+| **Keep transparency** | A clip with see-through parts, still see-through (ProRes 4444) |
+| **Jump and reverse** | Every frame a whole picture: seeks land at once, and reverse is instant |
+| **Send to an editor** | ProRes at full quality, with every sound track |
+| **Small file** | H.264, 1080p at most, to send or post |
+| **Sound only** | A 24-bit WAV of the clip's sound |
+
+**What needs it.** A clip that looks heavy (a demanding codec, or bigger than
+1920x1080) is decoded for a few seconds when nothing is playing. Only one that
+comes out under twice real time **on this computer** is listed under NEEDS IT,
+with the figure: `decodes at 1.2x here, and needs 2x`. ALL CLIPS lists the rest.
+ADD FILES takes files that are not in the show.
+
+**A copy that plays.** PLAY SMOOTHLY times its copies on this computer:
+`plays at 1.1x now, 2.3x after; 2x is smooth`. When the first one is not smooth it
+tries an easier one: ten bits become eight, then the picture gets smaller, by as
+much as is missing. The page says which it was. HDR stays HDR, and a setting you
+picked by hand is never changed. If nothing you allow is smooth, it says so.
+Nothing is timed while a deck plays: beside a running show every clip is slow.
+
+**See it first.** BEFORE and AFTER show the same moment of the clip as it is and
+as it will be, from a real trial encode of a few seconds. Click the bar to look at
+another moment; CLOSE UP shows the middle pixel for pixel. COMPARE (or a click on
+a picture) puts the two in one large picture, the original left of the line and
+the copy right of it; the line follows the pointer. Under them: what the
+clip is, what it becomes, about how big, about how long, and how much room the
+drive has. A line that starts with `!` is something the format cannot keep, said
+before you start.
+
+**Every copy is checked before a cue uses it.** It is made under a hidden name
+beside its final place, and then compared with the original: its length, how many
+frames, the frame rate, the size and shape, ten-bit, HDR and transparency where
+they should be kept, the number of sound tracks and their channels, and the
+picture and sound themselves at five moments. A copy that fails is thrown away,
+and DONE says why in plain words, for instance `it is 0:05.5 long, and the
+original is 0:12.0`. No cue ever changes to it. A copy never takes another
+file's name: two clips called `intro.mp4` make two files.
+
+**A drive that drops out** does not hold up the show or the queue. The page says
+`the drive stopped answering`, the job on it fails with that reason, and the next
+one starts. When the drive is back, press RETRY.
+
+**Then** decides what happens to a good one: the cue plays the copy, a new cue
+goes in after it, or only the file is made. A cue that is **on air** plays on and
+changes when it stops. **USE ORIGINAL**, on the DONE list, in the clip list and as
+ORIGINAL in the cue inspector, gives the cue its first file back. That way back
+is saved with the show, and the copy is kept.
+
+**The settings.** Everything starts at a sensible automatic choice.
+
+- **Format**, **Quality** (0 to 100, or a bitrate), **Size** (with this output's
+  size first) and **Frame rate**.
+- **Shape**, when the size has other proportions: whole picture without bars,
+  with black bars, filled with the edges cut, or stretched.
+- **Color**: *Keep HDR and 10-bit*, *HDR to SDR* (the same conversion Deckboy
+  shows on an SDR output), *8-bit SDR* or *Always 10-bit*.
+- **Made by**: Automatic uses the graphics card where it can encode the format
+  (NVIDIA, Intel Quick Sync, AMD, Apple, or VAAPI on Linux) and the CPU where it
+  cannot. If a card refuses a clip, the CPU makes it instead.
+- **Sound**, **Then** and **Save in**: `_converted/` beside the show unless you
+  choose a folder.
+
+**EVERY CLIP** settings are shared and stay on this computer. **ONLY THIS CLIP**
+gives the clip you are looking at its own. **PRESETS** keeps a set under a name
+of yours.
+
+**WATCH A FOLDER** converts whatever lands in a folder, with the settings as they
+are when you add it, into `_converted` inside it. Watching goes on after a
+restart, and a file whose copy is already there is not made again.
+
+**The queue** makes one clip at a time, below everything else in priority, so a
+show comes first. Each job keeps the settings it was queued with. The arrow moves one
+earlier, the two bars hold it (the triangle lets it go again), the cross takes it off.
+
+Companion: `ENCODE` (the selected cues), `ENCODEALL` (everything that needs it),
+`ENCODEGOAL play|alpha|scratch|editor|small|sound`, `ENCODESET <setting> <value>`
+(`format`, `rate`, `quality`, `kbps`, `audio`, `fps`, `size`, `shape`, `colour`,
+`depth`, `maker` or `after`), `ENCODEPRESET <name>` (delivery, proxy, match,
+datamosh, or one of yours), `ENCODEFORMAT <id>`, `ENCODEBACK` (the selected cues
+go back to their originals), `ENCODEPAUSE` and `ENCODECANCEL`. `STATUS ENCODER`
+lists each job with its progress and the seconds left, then what came of the last
+ones; `plays=` is how many times real time a copy decodes at here.
+
 ### A still of this frame
 
 Right-click a video cue and select **still of this frame**. Deckboy keeps the
@@ -656,6 +747,35 @@ instant.
 Companion: `DIRECTION [FORWARD|REVERSE|BOUNCE|STATUS]` on the selected cue.
 STATUS answers with the direction, whether the copy is `ready`, `making` or
 `missing`, its length, the trim and the copy's file.
+
+### Upscale: a sharper, bigger copy
+
+A video cue's **upscale** rows make a sharper, bigger copy of its file with
+Real-ESRGAN, an AI upscaler that runs on the graphics card. **upscale** picks
+how much bigger (`x2`, `x3` or `x4`) and for what: **general** for camera and
+film pictures, **animation** for drawn ones. **upscale copy** makes it: the row
+says `queued`, then `making 40%`, and the copy arrives as a **new cue right
+after this one**, named `(upscaled x2)`. The original cue keeps its own file.
+The copy has the original's sound, every frame at the same rate, and is never
+bigger than 3840x2160. It is made in the encoder queue, in `_converted/` beside
+the show.
+
+An upscaler makes detail up rather than finding it: the copy looks much
+sharper than the same clip scaled up the ordinary way, and fine texture in it
+is the model's guess. It can also make motion blur look crisp. It takes time:
+a two-second clip at 320x180 took about twenty seconds on an RTX 4070 laptop.
+While it works, the frames wait on the drive as pictures; a job the drive has
+no room for is refused before it starts.
+
+Deckboy does not include Real-ESRGAN. If the row says `no upscaler`, click it:
+it says where to put it. From github.com/xinntao/Real-ESRGAN, under Releases,
+take the `realesrgan-ncnn-vulkan` zip for your computer (Windows, macOS or
+Ubuntu) and put the program and its `models` folder in a folder named
+`upscaler` beside Deckboy. `DECKBOY_UPSCALER` can name another place.
+
+Companion: `UPSCALE 2|3|4 [GENERAL|ANIMATION]` on the selected cue, and
+`UPSCALE STATUS`, which says whether the upscaler was found, how many jobs
+there are and how far the running one is.
 
 ### Lock to screen
 

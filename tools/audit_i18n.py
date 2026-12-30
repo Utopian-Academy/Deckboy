@@ -64,6 +64,10 @@ DRAW_HELPERS = [
     # 2026-12-10 neither was here, and INFO -- its labels, its reasons, its
     # "Sound, playlist {1}" -- shipped in no language but English.
     "format", "addInfoLine", "screensButton",
+    # The encoder: its reasons and notes are made in core/media_encode.hpp and
+    # said by the page (deckboy::encode::phrase), its buttons go through two
+    # helpers of their own.
+    "phrase", "encoderButton", "encoderHit",
     "drawUIDropdown", "drawUIValueControl", "drawPill", "drawPillToggle",
     "drawSettingsToggle", "drawSettingsStepper", "drawSectionFrame",
     # The cue inspector draws almost every label through these. Not counting
