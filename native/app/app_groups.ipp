@@ -86,8 +86,12 @@
     if (group < 0 || deck.cues[static_cast<std::size_t>(group)].groupMode != "sequence") return -1;
     const std::vector<int> children = groupChildren(deck, group);
     auto it = std::find(children.begin(), children.end(), childIndex);
-    if (it == children.end() || ++it == children.end()) return -1;
-    return *it;
+    if (it == children.end()) return -1;
+    // A disarmed one is stepped over, as in the list.
+    while (++it != children.end()) {
+      if (deck.cues[static_cast<std::size_t>(*it)].armed) return *it;
+    }
+    return -1;
   }
 
   // How long a group runs: SEQUENCE, its children end to end; MULTI-OUT, its
@@ -375,9 +379,15 @@
       takeGroupLayers(deckIndex, groupIndex, children, autoplay, useTransition, suppressIncomingFadeIn);
       return;
     }
-    // SEQUENCE: the first child, on the playlist's own engine; the rest follow
-    // as each ends (app_update.ipp, sequenceNextChild).
-    selectOnlyCue(deck, children.front());
+    // SEQUENCE: the first child that is armed, on the playlist's own engine;
+    // the rest follow as each ends (app_update.ipp, sequenceNextChild).
+    const auto first = std::find_if(children.begin(), children.end(),
+                                    [&deck](int i) { return deck.cues[static_cast<std::size_t>(i)].armed; });
+    if (first == children.end()) {
+      triggerToast("disarmed: " + deck.cues[static_cast<std::size_t>(groupIndex)].name);
+      return;
+    }
+    selectOnlyCue(deck, *first);
     takeSelected(autoplay, useTransition, suppressIncomingFadeIn, true);
     markSequenceChildOnAir(deckIndex);
     selectOnlyCue(deck, groupIndex);
@@ -695,6 +705,10 @@
     const bool autoFollow = group.continueMode == CueContinueMode::AutoFollow;
     const bool advance = cueAdvancesWhenFinished(group) || autoFollow;
     if (!advance) return;
+    if (cueGoesToTargetAtEnd(group) && !gotoTargetIndex(deck, group)) {
+      warnGotoHasNoCue(deckIndex, groupIndex, group);
+      return;
+    }
     const int nextIndex = resolveAutoAdvanceIndex(deck, group, true);
     if (nextIndex < 0) return;
     selectOnlyCue(deck, nextIndex);

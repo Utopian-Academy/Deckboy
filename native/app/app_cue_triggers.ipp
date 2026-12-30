@@ -679,7 +679,7 @@
         stopTransport();
         return;
       }
-      stopTransport();
+      stopTransport(!packet->seconds);   // told where to stand: there, now, with no fade
       if (packet->seconds) {
         if (MediaEngine* engine = focusedMediaEngine()) {
           engine->seek(*packet->seconds, false);

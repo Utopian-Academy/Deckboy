@@ -1248,6 +1248,17 @@ hold last	pidä viimeinen
 end action	lopputoiminto
 cue id	cue-tunnus
 goto target	hyppykohde
+goto	siirry
+end: goto. Now set its goto target	loppu: siirry. Aseta nyt hyppykohde
+goto target: {1}. To go there at the end, set end action to goto	hyppykohde: {1}. Jotta sinne siirrytään lopussa, aseta lopputoiminnoksi "siirry"
+goto: no cue "{1}", so the playlist stopped here	siirry: cueta "{1}" ei ole, joten soittolista pysähtyi tähän
+goto: no target set, so the playlist stopped here	siirry: kohdetta ei ole asetettu, joten soittolista pysähtyi tähän
+{1}: not at the end	{1}: ei lopussa
+{1}: no such cue	{1}: ei sellaista cueta
+click to choose a cue	valitse cue napsauttamalla
+Cue to go to: its number, id or name (blank = none)	Mihin cueen: numero, id tai nimi (tyhjä = ei mihinkään)
+ENDACTION: expected INHERIT, STOP, LOOP, HOLD, NEXT or GOTO	ENDACTION: odotettiin INHERIT, STOP, LOOP, HOLD, NEXT tai GOTO
+ENDACTION: this kind of cue has no end action	ENDACTION: tällaisella cuella ei ole lopputoimintoa
 set	aseta
 send	lähetä
 run	suorita
@@ -1513,6 +1524,15 @@ first available	ensimmäinen vapaa
 Fit/Fill/Stretch/Unscaled	Sovita/Täytä/Venytä/Skaalaamaton
 Fixed repeat count — 0 = infinite	Kiinteä toistomäärä: 0 = loputon
 Fixed repeat count — 0 = loop forever	Kiinteä toistomäärä: 0 = ilman loppua
+fading out	häivytetään ulos
+{1} is disarmed	{1} on aseistamaton
+{1} starts in {2} s	{1} alkaa {2} s kuluttua
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: tällä cuella ei ole toistoja
+skip to start	alkuun
+skip back 10s	10 s taakse
+skip forward 10s	10 s eteen
+Settings > Control: Listen on ALL INTERFACES,	Asetukset > Ohjaus: Kuuntele KAIKKI LIITÄNNÄT,
+once	kerran
 FIXED!	KORJATTU!
 flag	lippu
 FORGET MY DEFAULTS	UNOHDA OLETUKSENI

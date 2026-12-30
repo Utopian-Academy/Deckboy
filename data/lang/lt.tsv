@@ -1037,6 +1037,17 @@ dot colour	taško spalva
 dye advect	dažų advekcija
 edge width	krašto plotis
 end action	veiksmas pabaigoje
+goto	eiti į
+end: goto. Now set its goto target	pabaiga: eiti į. Dabar nustatykite perėjimo tikslą
+goto target: {1}. To go there at the end, set end action to goto	perėjimo tikslas: {1}. Kad pabaigoje būtų pereita ten, veiksmą pabaigoje nustatykite į „eiti į“
+goto: no cue "{1}", so the playlist stopped here	eiti į: nėra ženklo „{1}“, todėl grojaraštis sustojo čia
+goto: no target set, so the playlist stopped here	eiti į: tikslas nenustatytas, todėl grojaraštis sustojo čia
+{1}: not at the end	{1}: ne pabaigoje
+{1}: no such cue	{1}: tokio ženklo nėra
+click to choose a cue	spustelėkite ir pasirinkite ženklą
+Cue to go to: its number, id or name (blank = none)	Į kurį ženklą eiti: numeris, id arba pavadinimas (tuščia = nėra)
+ENDACTION: expected INHERIT, STOP, LOOP, HOLD, NEXT or GOTO	ENDACTION: tikėtasi INHERIT, STOP, LOOP, HOLD, NEXT arba GOTO
+ENDACTION: this kind of cue has no end action	ENDACTION: šios rūšies ženklas neturi veiksmo pabaigoje
 ferrofluid	ferofluidas
 find: none	paieška: nėra
 fires cues	paleidžia ženklus
@@ -1565,6 +1576,15 @@ liquid, bottom	skystis, apačia
 lock to screen	fiksuoti prie ekrano
 lower text set	apatinis tekstas nustatytas
 mic fading out	mikrofonas nutildomas
+fading out	nutildoma
+{1} is disarmed	{1} išjungtas
+{1} starts in {2} s	{1} prasidės po {2} s
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: šis signalas neturi pakartojimų
+skip to start	į pradžią
+skip back 10s	atgal 10 s
+skip forward 10s	peršokti 10 s pirmyn
+Settings > Control: Listen on ALL INTERFACES,	Nustatymai > Valdymas: Klausytis per VISAS SĄSAJAS,
+once	vieną kartą
 midi cue added	MIDI įrašas pridėtas
 no audio track	nėra garso takelio
 none (instant)	nėra (iškart)

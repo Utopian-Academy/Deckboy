@@ -1630,6 +1630,15 @@ channels on your interfaces, by name	seanailean air na h-eadar-aghaidhean agad, 
 nothing set - this cue sends nothing	chan eil dad suidhichte - chan eil an cue seo a' cur dad
 over budget - video will drop frames	thar a' bhuidseit - leigidh am bhidio às frèaman
 Fixed repeat count — 0 = loop forever	Àireamh ath-dhèanaimh — 0 = lùb gu bràth
+fading out	a' fadadh a-mach
+{1} is disarmed	Tha {1} dì-armaichte
+{1} starts in {2} s	Tòisichidh {1} an ceann {2} s
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: chan eil ath-chluichean aig a' chue seo
+skip to start	leum gun toiseach
+skip back 10s	leum air ais 10s
+skip forward 10s	leum air adhart 10s
+Settings > Control: Listen on ALL INTERFACES,	Roghainnean > Smachd: Èist air NA H-UILE EADAR-AGHAIDH,
+once	aon turas
 Keep counting past zero, or stop dead	Cùm a' cunntas seachad air neoni, no stad marbh
 LISTENS: the figure follows the sound	ÈISTIDH: leanaidh am figear an fhuaim
 Move the height on its own oscillator	Gluais an àirde air an oscillator aige fhèin
@@ -2014,6 +2023,17 @@ Toggle loop	Toglaich lùb
 Video Synth	Synth bhidio
 audio meter	meatair fuaime
 goto target	targaid goto
+goto	rach gu
+end: goto. Now set its goto target	crìoch: rach gu. Suidhich an targaid goto a-nis
+goto target: {1}. To go there at the end, set end action to goto	targaid goto: {1}. Gus a dhol ann aig an deireadh, cuir an gnìomh deireannach gu "rach gu"
+goto: no cue "{1}", so the playlist stopped here	rach gu: chan eil cue "{1}" ann, is stad an liosta an-seo
+goto: no target set, so the playlist stopped here	rach gu: cha deach targaid a shuidheachadh, is stad an liosta an-seo
+{1}: not at the end	{1}: chan ann aig an deireadh
+{1}: no such cue	{1}: chan eil a leithid de cue ann
+click to choose a cue	briog gus cue a thaghadh
+Cue to go to: its number, id or name (blank = none)	An cue gus a dhol ann: àireamh, id no ainm (bàn = gin)
+ENDACTION: expected INHERIT, STOP, LOOP, HOLD, NEXT or GOTO	ENDACTION: bha dùil ri INHERIT, STOP, LOOP, HOLD, NEXT no GOTO
+ENDACTION: this kind of cue has no end action	ENDACTION: chan eil gnìomh deireannach aig an t-seòrsa cue seo
 on the desk	air an deasg
 tile height	àirde leac
 (no monitor)	(gun sgrùdair)

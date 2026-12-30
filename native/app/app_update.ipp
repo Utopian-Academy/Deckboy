@@ -1227,7 +1227,9 @@
       animateGeneratedPicture(deckIndex, *engine, activeCue, now, activeCue ? activeCue->id : std::string());
       noteAvSyncFrame(deckIndex);   // the A/V SYNC analyser: the moment this playlist's frame goes up (made, or decoded)
       syncPipOverlayRuntimesForDeck(deckIndex, now);
-      if (engine->reachedEnd()) {
+      if (serviceStopFade(deckIndex, *engine)) {
+        // STOP is fading it out: its end action does not play.
+      } else if (engine->reachedEnd()) {
         Deck& deck = project_.decks[deckIndex];
         bool keepEndedFrameVisible = false;
         if (deck.activeIndex >= 0 && !deck.cues.empty()) {
@@ -1253,12 +1255,22 @@
             }
           }
           const bool autoFollow = rule->continueMode == CueContinueMode::AutoFollow;
-          bool shouldAdvance = cueAdvancesWhenFinished(*rule) || autoFollow;
+          bool shouldAdvance = cueAdvancesWhenFinished(*rule) || autoFollow ||
+                               (rule == &endedCue && cueAdvancesWhenLoopEnds(endedCue));
           if (nextChild >= 0) shouldAdvance = true;
+
+          // End action GOTO whose cue cannot be found: hold here and say so.
+          const bool gotoMissed = nextChild < 0 && cueGoesToTargetAtEnd(*rule) && !gotoTargetIndex(deck, *rule);
+          if (gotoMissed) {
+            keepEndedFrameVisible = true;
+            warnGotoHasNoCue(deckIndex, deck.activeIndex, *rule);
+          }
 
           // Goto target / shuffle / adjacent + missing-media walk — shared
           // with the manual SKIP action (resolveAutoAdvanceIndex).
-          int nextIndex = nextChild >= 0 ? nextChild : resolveAutoAdvanceIndex(deck, *rule, shouldAdvance);
+          int nextIndex = nextChild >= 0 ? nextChild
+                        : gotoMissed     ? -1
+                                         : resolveAutoAdvanceIndex(deck, *rule, shouldAdvance);
 
           // A sequence's next child is taken without moving the operator's
           // selection, which TAKE already put after the group.

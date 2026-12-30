@@ -1237,6 +1237,17 @@ hold last	son kareyi tut
 end action	bitiş eylemi
 cue id	cue kimliği
 goto target	atlama hedefi
+goto	şuna git
+end: goto. Now set its goto target	bitiş: şuna git. Şimdi atlama hedefini ayarla
+goto target: {1}. To go there at the end, set end action to goto	atlama hedefi: {1}. Sonunda oraya gitmek için bitiş eylemini "şuna git" yap
+goto: no cue "{1}", so the playlist stopped here	şuna git: "{1}" adlı cue yok, bu yüzden liste burada durdu
+goto: no target set, so the playlist stopped here	şuna git: hedef ayarlanmadı, bu yüzden liste burada durdu
+{1}: not at the end	{1}: sonda değil
+{1}: no such cue	{1}: böyle bir cue yok
+click to choose a cue	cue seçmek için tıkla
+Cue to go to: its number, id or name (blank = none)	Gidilecek cue: numarası, id'si veya adı (boş = yok)
+ENDACTION: expected INHERIT, STOP, LOOP, HOLD, NEXT or GOTO	ENDACTION: INHERIT, STOP, LOOP, HOLD, NEXT veya GOTO bekleniyordu
+ENDACTION: this kind of cue has no end action	ENDACTION: bu tür cue'nun bitiş eylemi yok
 set	ayarla
 send	gönder
 run	çalıştır
@@ -1502,6 +1513,15 @@ first available	ilk boş olan
 Fit/Fill/Stretch/Unscaled	Sığdır/Doldur/Uzat/Ölçeksiz
 Fixed repeat count — 0 = infinite	Sabit tekrar sayısı: 0 = sonsuz
 Fixed repeat count — 0 = loop forever	Sabit tekrar sayısı: 0 = sonsuza dek
+fading out	kararıyor
+{1} is disarmed	{1} silahsız
+{1} starts in {2} s	{1}, {2} sn sonra başlıyor
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: bu cue'da tekrar yok
+skip to start	başa
+skip back 10s	10 sn geri
+skip forward 10s	10 sn ileri
+Settings > Control: Listen on ALL INTERFACES,	Ayarlar > Denetim: Şurada dinle TÜM ARAYÜZLER,
+once	bir kez
 FIXED!	DÜZELDİ!
 flag	bayrak
 FORGET MY DEFAULTS	VARSAYILANLARIMI UNUT

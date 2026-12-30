@@ -564,6 +564,10 @@ People whose reports made Deckboy better. Thank you.
   and logs showed where.
 - [alexbritodev](https://github.com/Utopian-Academy/Deckboy/discussions/15): asked the
   questions (only on the switch? output or preview?) that narrowed it down.
+- [visualcrespo-coder](https://github.com/Utopian-Academy/Deckboy/discussions/63): looked for Goto
+  under End Action, where the manual said it was. The app had no such choice.
+- [mrx-arafat](https://github.com/Utopian-Academy/Deckboy/discussions/63): answered with where
+  the goto target was, and that it needs auto next.
 
 ---
 

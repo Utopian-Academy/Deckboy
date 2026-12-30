@@ -1468,6 +1468,15 @@ over budget - video will drop frames	ji budceyê zêdetir - vîdyo dê wêneyan 
 Add slot sources in the cue inspector	Çavkaniyên slotê di kontrolkerê cue de zêde bike
 Ask GitHub; never installs on its own	Ji GitHub bipirse; qet bi xwe saz nake
 Fixed repeat count — 0 = loop forever	Hejmara dubarekirinê — 0 = her tim lûp
+fading out	hêdî derdikeve
+{1} is disarmed	{1} bêçek e
+{1} starts in {2} s	{1} di {2} s de dest pê dike
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: dubarekirina vê cueyê tune ye
+skip to start	biçe destpêkê
+skip back 10s	10s paş
+skip forward 10s	10s pêş
+Settings > Control: Listen on ALL INTERFACES,	Mîheng > Kontrol: Guhdarî li ser HEMÛ NAVRÛ,
+once	carek
 Keep counting past zero, or stop dead	Li dû sifirê bijmêre, an bi tevahî raweste
 LISTENS: the figure follows the sound	GUHDARÎ: şikil li pey deng diçe
 Move the height on its own oscillator	Bilindahiyê li ser osîlatora xwe bilivîne
@@ -1902,6 +1911,17 @@ Toggle loop	Lûpê veke/bigire
 Video Synth	Synth a vîdyoyê
 audio meter	pîvana deng
 goto target	armanca goto
+goto	biçe
+end: goto. Now set its goto target	dawî: biçe. Niha armanca goto diyar bike
+goto target: {1}. To go there at the end, set end action to goto	armanca goto: {1}. Ji bo ku di dawiyê de biçe wir, çalakiya dawiyê bike "biçe"
+goto: no cue "{1}", so the playlist stopped here	biçe: cue "{1}" tune ye, loma lîste li vir sekinî
+goto: no target set, so the playlist stopped here	biçe: armanc nehatiye diyarkirin, loma lîste li vir sekinî
+{1}: not at the end	{1}: ne di dawiyê de
+{1}: no such cue	{1}: cue ya wisa tune
+click to choose a cue	ji bo hilbijartina cue bitikîne
+Cue to go to: its number, id or name (blank = none)	Biçe kîjan cue: hejmar, id an nav (vala = tune)
+ENDACTION: expected INHERIT, STOP, LOOP, HOLD, NEXT or GOTO	ENDACTION: INHERIT, STOP, LOOP, HOLD, NEXT an GOTO dihat payîn
+ENDACTION: this kind of cue has no end action	ENDACTION: çalakiya dawiyê ya vî cureyê cue tune ye
 on the desk	li ser maseyê
 tile height	bilindahiya kaşiyê
 (no monitor)	(çavdêr tune)

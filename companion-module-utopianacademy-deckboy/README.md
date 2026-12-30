@@ -45,11 +45,11 @@ Then point the developer modules path at the folder that *contains* this one.
 | Field | Default | Notes |
 |-------|---------|-------|
 | Deckboy IP address | `127.0.0.1` | The machine running Deckboy |
-| Port | `5510` | Must match Settings → Network → Companion port |
+| Port | `5510` | Must match Settings → Control → Companion / OSC port |
 | Status poll interval | `250 ms` | Lower = smoother countdowns |
 
-> **Deckboy listens on localhost only until you turn on Settings → Network →
-> REMOTE.** With it off, only a Companion instance on the same machine can
+> **Deckboy listens on localhost only until you set Settings → Control →
+> Listen on to ALL INTERFACES.** Until then only a Companion instance on the same machine can
 > connect — a remote Companion will sit at "connection refused". The module says
 > so in its error status rather than leaving you guessing.
 >

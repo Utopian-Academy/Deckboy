@@ -1238,6 +1238,17 @@ hold last	держать последний
 end action	в конце
 cue id	ID cue
 goto target	цель перехода
+goto	перейти к
+end: goto. Now set its goto target	в конце: перейти к. Теперь задайте цель перехода
+goto target: {1}. To go there at the end, set end action to goto	цель перехода: {1}. Чтобы перейти туда в конце, выберите «перейти к» в строке «в конце»
+goto: no cue "{1}", so the playlist stopped here	перейти к: нет cue "{1}", поэтому плейлист остановился здесь
+goto: no target set, so the playlist stopped here	перейти к: цель не задана, поэтому плейлист остановился здесь
+{1}: not at the end	{1}: не в конце
+{1}: no such cue	{1}: такого cue нет
+click to choose a cue	нажмите, чтобы выбрать cue
+Cue to go to: its number, id or name (blank = none)	К какому cue перейти: номер, id или имя (пусто = нет)
+ENDACTION: expected INHERIT, STOP, LOOP, HOLD, NEXT or GOTO	ENDACTION: ожидалось INHERIT, STOP, LOOP, HOLD, NEXT или GOTO
+ENDACTION: this kind of cue has no end action	ENDACTION: у этого вида cue нет действия в конце
 set	задать
 send	отправить
 run	выполнить
@@ -1506,6 +1517,15 @@ first available	первый свободный
 Fit/Fill/Stretch/Unscaled	Вписать/Заполнить/Растянуть/Без масштаба
 Fixed repeat count — 0 = infinite	Фиксированные повторы: 0 = бесконечно
 Fixed repeat count — 0 = loop forever	Фиксированные повторы: 0 = без конца
+fading out	затухает
+{1} is disarmed	{1}: разоружён
+{1} starts in {2} s	{1}: старт через {2} с
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: у этого cue нет повторов
+skip to start	в начало
+skip back 10s	назад на 10 с
+skip forward 10s	вперёд на 10 с
+Settings > Control: Listen on ALL INTERFACES,	Настройки > Управление: Слушать на ВСЕ ИНТЕРФЕЙСЫ,
+once	один раз
 FIXED!	ИСПРАВЛЕНО!
 flag	флаг
 FORGET MY DEFAULTS	ЗАБЫТЬ МОИ НАСТРОЙКИ

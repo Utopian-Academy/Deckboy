@@ -1642,6 +1642,15 @@ channels on your interfaces, by name	canalnan riba bo interfaznan, pa nomber
 nothing set - this cue sends nothing	nada pone - e cue aki no ta manda nada
 over budget - video will drop frames	riba presupuesto - video lo laga imagen cai
 Fixed repeat count — 0 = loop forever	Cantidad di repeticion — 0 = loop pa semper
+fading out	ta sali poco poco
+{1} is disarmed	{1} ta desarma
+{1} starts in {2} s	{1} ta cuminsa den {2} s
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: e cue aki no tin repeticion
+skip to start	bai na cuminsamento
+skip back 10s	bai atras 10s
+skip forward 10s	bai dilanti 10s
+Settings > Control: Listen on ALL INTERFACES,	Configuracion > Control: Scucha riba TUR INTERFASE,
+once	un biaha
 Keep counting past zero, or stop dead	Sigui conta pasa cero, of para mesora
 LISTENS: the figure follows the sound	TA SCUCHA: e figura ta sigui e zonido
 Move the height on its own oscillator	Move altura riba su mes oscilador
@@ -2015,6 +2024,17 @@ Toggle loop	Cambia loop
 Video Synth	Synth di video
 audio meter	meter di zonido
 goto target	meta di goto
+goto	bai na
+end: goto. Now set its goto target	final: bai na. Awor pone e meta di goto
+goto target: {1}. To go there at the end, set end action to goto	meta di goto: {1}. Pa bai ey na final, pone e accion final riba "bai na"
+goto: no cue "{1}", so the playlist stopped here	bai na: no tin cue "{1}", pesey e playlist a para aki
+goto: no target set, so the playlist stopped here	bai na: no tin meta poni, pesey e playlist a para aki
+{1}: not at the end	{1}: no na final
+{1}: no such cue	{1}: no tin e cue ey
+click to choose a cue	click pa scoge un cue
+Cue to go to: its number, id or name (blank = none)	Cue pa bai: su number, id of nomber (bashi = ningun)
+ENDACTION: expected INHERIT, STOP, LOOP, HOLD, NEXT or GOTO	ENDACTION: ta spera INHERIT, STOP, LOOP, HOLD, NEXT of GOTO
+ENDACTION: this kind of cue has no end action	ENDACTION: e tipo di cue aki no tin accion final
 on the desk	riba e mesa
 tile height	altura di tegel
 (no monitor)	(sin monitor)

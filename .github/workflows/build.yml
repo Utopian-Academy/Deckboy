@@ -539,6 +539,18 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_selection_follow.py --exe ./build/Deckboy
 
+      # End action goto plays the cue it names and never another; auto next
+      # with a target plays as it always did (discussion #63).
+      - name: End action goto
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_goto_end.py --exe ./build/Deckboy
+
+      # Disarmed cues, loops that end, repeats, STOP's fade, and tips that
+      # name a key: what the manual says is what happens.
+      - name: The running order
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_running_order.py --exe ./build/Deckboy
+
       # Removing an output beside a recording, STOP mid-dissolve, and what
       # an insert leaves selected (edges audit F14-F16).
       - name: Outputs, selection and STOP at the edges
@@ -2137,6 +2149,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { Fail-Check "undo and the live show failed" }
           python tools/check_selection_follow.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { Fail-Check "selection follow failed" }
+          python tools/check_goto_end.py --exe build\Release\Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { Fail-Check "end action goto failed" }
+          python tools/check_running_order.py --exe build\Release\Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { Fail-Check "the running order failed" }
           python tools/check_output_edges.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { Fail-Check "output edges failed" }
           python tools/check_alpha_clip.py --exe build\Release\Deckboy.exe

@@ -4624,6 +4624,18 @@
     return -1;
   }
 
+  // The first ARMED cue from `cueIndex` on, that one included. A disarmed cue
+  // is stepped over by everything that moves by itself or steps the list, the
+  // way the standby and TAKE SELECTS NEXT step over it: taken, it does nothing
+  // at all, so a playlist that landed on one stopped there. -1 for none.
+  int armedCueIndexFrom(const Deck& deck, int cueIndex, int direction, bool wrap) const {
+    for (std::size_t hops = 0; cueIndex >= 0 && hops <= deck.cues.size(); ++hops) {
+      if (deck.cues[static_cast<std::size_t>(cueIndex)].armed) return cueIndex;
+      cueIndex = adjacentCueIndexForOverlayRole(deck, cueIndex, direction, false, wrap);
+    }
+    return -1;
+  }
+
   int nextCueIndexForDeck(int deckIndex) const {
     if (deckIndex < 0 || deckIndex >= static_cast<int>(project_.decks.size())) {
       return -1;
@@ -4647,7 +4659,8 @@
     // From the last cue taken on any output (runningOrderIndex: a lane's).
     if (const int from = runningOrderIndex(deck);
         from >= 0 && from < cueCount && !cueIsOverlayOnly(deck.cues[static_cast<std::size_t>(from)])) {
-      int nextPlayable = adjacentCueIndexForOverlayRole(deck, from, 1, false, deck.playlistLoop);
+      const int nextPlayable = armedCueIndexFrom(
+        deck, adjacentCueIndexForOverlayRole(deck, from, 1, false, deck.playlistLoop), 1, deck.playlistLoop);
       if (nextPlayable >= 0) {
         return nextPlayable;
       }

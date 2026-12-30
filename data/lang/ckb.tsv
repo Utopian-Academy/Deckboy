@@ -1473,6 +1473,15 @@ over budget - video will drop frames	زیاتر لە بودجە - ڤیدیۆ و�
 Add slot sources in the cue inspector	سەرچاوەکانی slot لە پشکنەری cue زیاد بکە
 Ask GitHub; never installs on its own	لە GitHub بپرسە؛ هەرگیز خۆی دانامەزرێنێت
 Fixed repeat count — 0 = loop forever	ژمارەی دووبارەکردنەوە — 0 = لووپی هەتاهەتایی
+fading out	کاڵ دەبێتەوە
+{1} is disarmed	{1} بێچەکە
+{1} starts in {2} s	{1} لە {2} چرکەدا دەست پێدەکات
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: ئەم cue ـە دووبارەبوونەوەی نییە
+skip to start	بڕۆ بۆ سەرەتا
+skip back 10s	10s گەڕانەوە
+skip forward 10s	10s بەرەو پێش
+Settings > Control: Listen on ALL INTERFACES,	ڕێکخستنەکان > کۆنترۆڵ: گوێگرتن لەسەر هەموو ڕووکارەکان،
+once	یەک جار
 Keep counting past zero, or stop dead	دوای سفر بەردەوام بژمێرە، یان بە تەواوی بوەستە
 LISTENS: the figure follows the sound	گوێدەگرێت: شێوەکە بەدوای دەنگدا دەڕوات
 Move the height on its own oscillator	بەرزی بخە سەر ئۆسیلەیتەری خۆی
@@ -1909,6 +1918,17 @@ Toggle loop	لووپ بکەرەوە/دابخە
 Video Synth	synth ی ڤیدیۆ
 audio meter	پێوەری دەنگ
 goto target	ئامانجی goto
+goto	بڕۆ بۆ
+end: goto. Now set its goto target	کۆتایی: بڕۆ بۆ. ئێستا ئامانجی goto دیاری بکە
+goto target: {1}. To go there at the end, set end action to goto	ئامانجی goto: {1}. بۆ چوون بۆی لە کۆتاییدا، کرداری کۆتایی بکە بە «بڕۆ بۆ»
+goto: no cue "{1}", so the playlist stopped here	بڕۆ بۆ: هیچ cue ـێکی "{1}" نییە، بۆیە لیستەکە لێرە وەستا
+goto: no target set, so the playlist stopped here	بڕۆ بۆ: هیچ ئامانجێک دیاری نەکراوە، بۆیە لیستەکە لێرە وەستا
+{1}: not at the end	{1}: نەک لە کۆتاییدا
+{1}: no such cue	{1}: cue ـی وا نییە
+click to choose a cue	کرتە بکە بۆ هەڵبژاردنی cue
+Cue to go to: its number, id or name (blank = none)	بچێت بۆ کام cue: ژمارە، id یان ناوی (بەتاڵ = هیچ)
+ENDACTION: expected INHERIT, STOP, LOOP, HOLD, NEXT or GOTO	ENDACTION: چاوەڕوانی INHERIT، STOP، LOOP، HOLD، NEXT یان GOTO دەکرا
+ENDACTION: this kind of cue has no end action	ENDACTION: ئەم جۆرە cue ـیە کرداری کۆتایی نییە
 on the desk	لەسەر مێز
 tile height	بەرزی تایل
 (no monitor)	(چاودێر نییە)

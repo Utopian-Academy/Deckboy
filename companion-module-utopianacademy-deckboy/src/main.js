@@ -74,12 +74,12 @@ class DeckboyInstance extends InstanceBase {
 				label: 'Deckboy',
 				value:
 					'Enter the address of the machine running Deckboy. The port must match ' +
-					'Settings → Network → Companion port (5510 by default).<br><br>' +
-					'<b>Deckboy listens on localhost only until you turn on ' +
-					'Settings → Network → REMOTE.</b> Leave it off and only Companion running ' +
+					'Settings → Control → Companion / OSC port (5510 by default).<br><br>' +
+					'<b>Deckboy listens on localhost only until you set ' +
+					'Settings → Control → Listen on to ALL INTERFACES.</b> Until then only Companion running ' +
 					'on the same machine can connect.<br><br>' +
 					'From another machine, Deckboy also has to trust this one: add its address ' +
-					'under Settings → Network → Trusted controllers (or press ALLOW beside ' +
+					'under Settings → Control → Trusted controllers (or press ALLOW beside ' +
 					'Last refused). If Deckboy has a Companion passphrase, enter it below.',
 			},
 			{
@@ -95,7 +95,7 @@ class DeckboyInstance extends InstanceBase {
 				type: 'secret-text',
 				id: 'passphrase',
 				label: 'Passphrase (only if one is set in Deckboy)',
-				tooltip: 'Settings → Network → Companion passphrase. Leave empty if Deckboy has none.',
+				tooltip: 'Settings → Control → Companion passphrase. Leave empty if Deckboy has none.',
 				width: 8,
 				default: '',
 			},
@@ -147,7 +147,7 @@ class DeckboyInstance extends InstanceBase {
 			// leaving the operator with a bare ECONNREFUSED.
 			const hint =
 				this.config.host !== '127.0.0.1' && this.config.host !== 'localhost'
-					? ' — check Settings → Network → REMOTE is ON in Deckboy, and that the port is open in the firewall'
+					? ' — check that Settings → Control → Listen on is ALL INTERFACES in Deckboy, and that the port is open in the firewall'
 					: ''
 			this.updateStatus(InstanceStatus.ConnectionFailure, `${err.message}${hint}`)
 			// Once per distinct failure, not once per two-second retry.

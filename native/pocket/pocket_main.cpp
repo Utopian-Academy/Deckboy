@@ -709,6 +709,7 @@ EndMode endModeOf(const Cue& c) {
   switch (resolvedCueEndAction(c)) {
     case CueEndAction::Loop: return EndMode::Loop;
     case CueEndAction::AutoNext: return EndMode::Next;
+    case CueEndAction::Goto: return EndMode::Next;   // to the cue it names: followEnd
     case CueEndAction::Stop: return EndMode::Stop;
     default: return EndMode::Hold;
   }
@@ -1341,6 +1342,7 @@ class Pocket {
     }
     const Uint64 t1 = SDL_GetPerformanceCounter();
     followEnd();
+    serviceWaiting();
     takePipActions();
     pollHealth();
     serviceThemeHue();
@@ -2957,7 +2959,7 @@ class Pocket {
       if (c.id.rfind("pocket-", 0) == 0) nextId_ = std::max(nextId_, std::atoi(c.id.c_str() + 7));
     }
     if (!keepPicture) engine_->clear();
-    active_ = -1;
+    active_ = -1; cancelWaiting();
     queueIds_.clear();
     listEnded_ = false;
     endHandled_ = false;
@@ -2967,6 +2969,7 @@ class Pocket {
     selected_ = 0;
     const int sel = show_.decks[static_cast<std::size_t>(showDeck_)].selectedIndex;
     if (sel >= 0 && sel < static_cast<int>(cues_.size())) selected_ = sel;
+    if (const int first = playableFrom(selected_); first >= 0) selected_ = first;   // not on a disarmed cue
     if (shuffle_) refillShuffle(-1);
   }
 
@@ -3998,8 +4001,7 @@ class Pocket {
                                                              playlistName(st.playlist), std::to_string(songRepeat_ + 1), std::to_string(st.repeats)})
                 : deckboy::core::i18n::format("Song {1}/{2}: {3}", {std::to_string(songAt_ + 1), std::to_string(show_.song.size()), playlistName(st.playlist)});
     noticeUntil_ = SDL_GetTicks() + 2500;
-    take(0);
-    advanceFrom(0);
+    if (const int first = playableFrom(0); first >= 0) takeInOrder(first);
   }
 
   void playSong() {
@@ -4212,7 +4214,7 @@ class Pocket {
 
   void samplerStop() {
     engine_->clear();
-    active_ = -1;
+    active_ = -1; cancelWaiting();
     loopPad_ = -1;
     returnTo_ = -1;
     samplerActive_ = false;
@@ -4549,7 +4551,8 @@ class Pocket {
     if (active_ < 0 || endHandled_) return;
     if (samplerActive_ || patPlaying_) return;   // the sampler says what comes next
     const Cue& c = cues_[static_cast<std::size_t>(active_)];
-    if (endModeOf(c) != EndMode::Next || !engine_->reachedEnd()) return;
+    const bool follows = c.continueMode == CueContinueMode::AutoFollow;   // a desk show's continue, from end
+    if ((endModeOf(c) != EndMode::Next && !follows && !cueAdvancesWhenLoopEnds(c)) || !engine_->reachedEnd()) return;
     endHandled_ = true;
     if (endAfter_) {
       endAfter_ = false;
@@ -4557,12 +4560,126 @@ class Pocket {
       noticeUntil_ = SDL_GetTicks() + 2500;
       return;
     }
+    // A desk show's end action GOTO: the cue it names and no other, as on the
+    // desk. When the show has no such cue the picture holds, and says why.
+    if (cueGoesToTargetAtEnd(c)) {
+      const std::optional<int> to = cueIndexForToken(cues_, c.gotoTarget);
+      if (!to) {
+        const std::string target = deckboy::core::utils::trim(c.gotoTarget);
+        notice_ = target.empty() ? std::string("goto: no target set, so the playlist stopped here")
+          : deckboy::core::i18n::format("goto: no cue \"{1}\", so the playlist stopped here", {target});
+        noticeUntil_ = SDL_GetTicks() + 4000;
+        return;
+      }
+      const int found = playableFrom(*to);
+      if (found >= 0) goOnTo(found, follows ? c.postWaitSeconds : 0.0);
+      return;
+    }
     if (listEnded_ && selected_ == active_) {   // the end of the list: the song goes on, or hold here
       songAdvance();
       return;
     }
-    take(selected_);
-    advanceFrom(active_);
+    const int next = playableFrom(selected_);
+    if (next >= 0) goOnTo(next, follows ? c.postWaitSeconds : 0.0);
+  }
+
+  // -- A desk show's running order: disarmed cues, waits and continue --
+  //
+  // The desk's rules (MANUAL 9a), read from the same fields. A disarmed cue
+  // stays in the list, does nothing and is stepped over; so is a heading. A
+  // PRE-WAIT holds a cue back after GO; a CONTINUE takes the next one by
+  // itself, a POST-WAIT after this one starts or ends. Pocket makes no such
+  // cue itself, so its own lists play as they did.
+
+  bool playsInOrder(int i) const {
+    if (i < 0 || i >= static_cast<int>(cues_.size())) return false;
+    const Cue& c = cues_[static_cast<std::size_t>(i)];
+    return c.armed && !cueIsSeparator(c);
+  }
+
+  // The first cue that plays from `i` on, that one included; -1 for none.
+  int playableFrom(int i) const {
+    const int n = static_cast<int>(cues_.size());
+    for (int k = 0; k < n && i >= 0; ++k, ++i) {
+      if (i >= n) {
+        if (!loopList_ || songPlaying_) return -1;
+        i = 0;
+      }
+      if (playsInOrder(i)) return i;
+    }
+    return -1;
+  }
+
+  // One take waiting for its time, as on the desk: a new GO, BACK or stop
+  // takes its place.
+  struct WaitingTake {
+    std::string id;          // empty: nothing waits
+    Uint64 dueMs = 0;
+    bool preWait = false;    // its own pre-wait: it is due, so do not wait again
+  };
+  WaitingTake waiting_;
+
+  void cancelWaiting() { waiting_ = {}; }
+
+  void waitFor(int i, double seconds, bool preWait) {
+    const Cue& c = cues_[static_cast<std::size_t>(i)];
+    waiting_ = {c.id, SDL_GetTicks() + static_cast<Uint64>(std::max(0.0, seconds) * 1000.0), preWait};
+    if (seconds < 0.05) return;
+    char s[16];
+    std::snprintf(s, sizeof(s), "%.1f", seconds);
+    notice_ = deckboy::core::i18n::format("{1} starts in {2} s", {c.name, s});
+    noticeUntil_ = waiting_.dueMs;
+  }
+
+  // The cue `i`, next in the running order, after `seconds`.
+  void goOnTo(int i, double seconds) {
+    if (seconds > 0.0) { waitFor(i, seconds, false); return; }
+    takeInOrder(i);
+  }
+
+  // A take from the list, GO's or the order's own.
+  void takeInOrder(int i) {
+    cancelWaiting();
+    if (i < 0 || i >= static_cast<int>(cues_.size())) return;
+    const Cue& c = cues_[static_cast<std::size_t>(i)];
+    if (!playsInOrder(i)) {
+      notice_ = deckboy::core::i18n::format("{1} is disarmed", {c.name});
+      noticeUntil_ = SDL_GetTicks() + 2500;
+      return;
+    }
+    if (c.preWaitSeconds > 0.0) {
+      waitFor(i, c.preWaitSeconds, true);
+      advanceFrom(i);
+      return;
+    }
+    startInOrder(i);
+  }
+
+  void startInOrder(int i) {
+    cancelWaiting();
+    const Cue c = cues_[static_cast<std::size_t>(i)];
+    // A memo, a WAIT, a MIDI cue: what is on air stays, as on the desk. (What
+    // such a cue does is the desk's: Pocket has no MIDI, DMX or fades.)
+    if (!cueKindNeverOnAir(c.kind)) take(i);
+    advanceFrom(i);
+    if (c.continueMode != CueContinueMode::AutoContinue || endAfter_) return;
+    int next = listEnded_ ? -1 : selected_;
+    if (!deckboy::core::utils::trim(c.gotoTarget).empty()) {
+      if (const std::optional<int> to = cueIndexForToken(cues_, c.gotoTarget)) next = playableFrom(*to);
+    }
+    if (next >= 0 && next != i) waitFor(next, c.postWaitSeconds, false);
+  }
+
+  void serviceWaiting() {
+    if (waiting_.id.empty()) return;
+    // The desk, a pad or a pattern has the picture now.
+    if (follow_ != Follow::Off || samplerActive_ || patPlaying_) { cancelWaiting(); return; }
+    if (SDL_GetTicks() < waiting_.dueMs) return;
+    const int i = indexOfCue(waiting_.id);
+    const bool served = waiting_.preWait;
+    cancelWaiting();
+    if (i < 0) return;   // deleted while it waited
+    if (served) startInOrder(i); else takeInOrder(i);
   }
 
   // The swiped row: DELETE grows in from the right under the finger, and
@@ -5131,7 +5248,7 @@ class Pocket {
     y += u;
     text_.draw(pixelSmall_, "ON THE DESK", kDark, {lx, y, lw, 3.5f * u});
     y += 4.2f * u;
-    line("Settings > Network: Listen on ALL INTERFACES,", kDeep);
+    line("Settings > Control: Listen on ALL INTERFACES,", kDeep);
     line("Lead other machines: LEADING.", kDeep);
     line("Last refused: ALLOW this phone.", kDeep);
     line("Put the same media on both.", kDeep);
@@ -6534,7 +6651,7 @@ class Pocket {
       case Pill::FullScreen: phoneFull_ = true; ghostUntil_ = SDL_GetTicks() + 3500; break;
       case Pill::Identify: identifyUntil_ = SDL_GetTicks() + 4000; break;
       // James 12-06: "clear what is going out" -- the desk's CLEAR: whatever is on air stops
-      case Pill::Clear: engine_->clear(); active_ = -1; buzz("black"); break;
+      case Pill::Clear: engine_->clear(); active_ = -1; cancelWaiting(); buzz("black"); break;
       default: break;
     }
   }
@@ -8602,7 +8719,7 @@ class Pocket {
     if (i < 0 || i >= static_cast<int>(cues_.size())) return;
     if (i == active_) {
       engine_->clear();
-      active_ = -1;
+      active_ = -1; cancelWaiting();
     } else if (active_ > i) {
       --active_;
     }
@@ -8754,7 +8871,7 @@ class Pocket {
     const int was = u.activeId.empty() ? -1 : indexOfCue(u.activeId);
     if (was < 0) {
       engine_->clear();
-      active_ = -1;
+      active_ = -1; cancelWaiting();
       updatePixelHook();
     } else {
       tbarRestoring_ = true;
@@ -9023,16 +9140,22 @@ class Pocket {
       buzz("end");
       return;
     }
-    take(selected_);
-    advanceFrom(active_);
+    // GO steps over a disarmed cue, as it does on the desk.
+    const int next = playableFrom(selected_);
+    takeInOrder(next >= 0 ? next : selected_);
   }
 
   void back() {
     if (followLocked()) return;
     if (cues_.empty()) return;
-    const int to = active_ > 0 ? active_ - 1 : 0;
+    int to = active_ > 0 ? active_ - 1 : 0;
+    while (to > 0 && !playsInOrder(to)) --to;   // back over a disarmed cue too
+    if (!playsInOrder(to)) to = active_ >= 0 ? active_ : playableFrom(0);
+    if (to < 0) return;
+    cancelWaiting();
     take(to);
-    select(to + 1);
+    const int next = playableFrom(to + 1);
+    select(next >= 0 ? next : to + 1);
   }
 
   void take(int i) {
@@ -9165,7 +9288,7 @@ class Pocket {
   void refillShuffle(int except) {
     shuffleBag_.clear();
     for (std::size_t k = 0; k < cues_.size(); ++k) {
-      if (static_cast<int>(k) != except) shuffleBag_.push_back(cues_[k].id);
+      if (static_cast<int>(k) != except && playsInOrder(static_cast<int>(k))) shuffleBag_.push_back(cues_[k].id);
     }
   }
 
@@ -9188,13 +9311,10 @@ class Pocket {
         const std::size_t k = static_cast<std::size_t>(SDL_rand(static_cast<Sint32>(shuffleBag_.size())));
         const int pick = indexOfCue(shuffleBag_[k]);
         shuffleBag_.erase(shuffleBag_.begin() + static_cast<std::ptrdiff_t>(k));
-        if (pick >= 0) { selected_ = pick; return; }
+        if (playsInOrder(pick)) { selected_ = pick; return; }
       }
-    } else if (took + 1 < n) {
-      selected_ = took + 1;
-      return;
-    } else if (loopList_ && n > 0 && !songPlaying_) {
-      selected_ = 0;
+    } else if (const int next = playableFrom(took + 1); next >= 0) {
+      selected_ = next;
       return;
     }
     selected_ = std::clamp(took, 0, std::max(0, n - 1));

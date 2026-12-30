@@ -1231,6 +1231,17 @@ hold last	giữ khung cuối
 end action	hành động cuối
 cue id	ID cue
 goto target	đích nhảy
+goto	nhảy đến
+end: goto. Now set its goto target	cuối: nhảy đến. Giờ hãy đặt đích nhảy
+goto target: {1}. To go there at the end, set end action to goto	đích nhảy: {1}. Để đến đó khi kết thúc, đặt hành động cuối thành "nhảy đến"
+goto: no cue "{1}", so the playlist stopped here	nhảy đến: không có cue "{1}", nên danh sách dừng ở đây
+goto: no target set, so the playlist stopped here	nhảy đến: chưa đặt đích, nên danh sách dừng ở đây
+{1}: not at the end	{1}: không phải lúc kết thúc
+{1}: no such cue	{1}: không có cue này
+click to choose a cue	nhấp để chọn cue
+Cue to go to: its number, id or name (blank = none)	Cue cần đến: số, id hoặc tên (trống = không có)
+ENDACTION: expected INHERIT, STOP, LOOP, HOLD, NEXT or GOTO	ENDACTION: cần INHERIT, STOP, LOOP, HOLD, NEXT hoặc GOTO
+ENDACTION: this kind of cue has no end action	ENDACTION: loại cue này không có hành động cuối
 set	đặt
 send	gửi
 run	chạy
@@ -1496,6 +1507,15 @@ first available	cái rảnh đầu tiên
 Fit/Fill/Stretch/Unscaled	Vừa/Lấp/Kéo giãn/Không tỉ lệ
 Fixed repeat count — 0 = infinite	Số lần lặp cố định: 0 = vô hạn
 Fixed repeat count — 0 = loop forever	Số lần lặp cố định: 0 = lặp mãi
+fading out	đang mờ dần
+{1} is disarmed	{1} đã bị vô hiệu
+{1} starts in {2} s	{1} bắt đầu sau {2} giây
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: cue này không có lặp lại
+skip to start	về đầu
+skip back 10s	lùi 10 giây
+skip forward 10s	tới 10 giây
+Settings > Control: Listen on ALL INTERFACES,	Cài đặt > Điều khiển: Nghe trên MỌI GIAO DIỆN MẠNG,
+once	một lần
 FIXED!	ĐÃ SỬA!
 flag	cờ
 FORGET MY DEFAULTS	QUÊN MẶC ĐỊNH CỦA TÔI

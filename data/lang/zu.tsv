@@ -1650,6 +1650,15 @@ channels on your interfaces, by name	iziteshi kuma-interface akho, ngegama
 nothing set - this cue sends nothing	akukho okusethiwe - le cue ayithumeli lutho
 over budget - video will drop frames	ngaphezu kwesabelomali - ividiyo izokwehlisa izithombe
 Fixed repeat count — 0 = loop forever	Inani lokuphinda — 0 = i-loop njalo
+fading out	iyafiphala
+{1} is disarmed	{1} ayilungisiwe
+{1} starts in {2} s	{1} iqala emizuzwaneni engu-{2}
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: le cue ayinakho ukuphinda
+skip to start	yeqela ekuqaleni
+skip back 10s	buyela emuva 10s
+skip forward 10s	eqela phambili 10s
+Settings > Control: Listen on ALL INTERFACES,	Izilungiselelo > Ukulawula: Lalela ku ZONKE IZIXHUMANISI,
+once	kanye
 Keep counting past zero, or stop dead	Qhubeka ubala ngale kuka-zero, noma ume
 LISTENS: the figure follows the sound	IYALALELA: isimo silandela umsindo
 Move the height on its own oscillator	Hambisa ubude ku-oscillator yawo
@@ -2037,6 +2046,17 @@ Toggle loop	Vula/vala i-loop
 Video Synth	I-synth yevidiyo
 audio meter	imitha yomsindo
 goto target	okuhlosiwe kwe-goto
+goto	iya ku
+end: goto. Now set its goto target	isiphetho: iya ku. Manje setha okuhlosiwe kwe-goto
+goto target: {1}. To go there at the end, set end action to goto	okuhlosiwe kwe-goto: {1}. Ukuze iye khona ekugcineni, setha isenzo sokugcina ku-"iya ku"
+goto: no cue "{1}", so the playlist stopped here	iya ku: ayikho i-cue "{1}", ngakho uhlu lume lapha
+goto: no target set, so the playlist stopped here	iya ku: akukho okuhlosiwe okusethiwe, ngakho uhlu lume lapha
+{1}: not at the end	{1}: hhayi ekugcineni
+{1}: no such cue	{1}: ayikho i-cue enjalo
+click to choose a cue	chofoza ukuze ukhethe i-cue
+Cue to go to: its number, id or name (blank = none)	I-cue ozoya kuyo: inombolo, id noma igama (akunalutho = ayikho)
+ENDACTION: expected INHERIT, STOP, LOOP, HOLD, NEXT or GOTO	ENDACTION: bekulindeleke INHERIT, STOP, LOOP, HOLD, NEXT noma GOTO
+ENDACTION: this kind of cue has no end action	ENDACTION: lolu hlobo lwe-cue alunaso isenzo sokugcina
 on the desk	edeskini
 tile height	ubude bethayela
 (no monitor)	(ayikho isiqaphi)

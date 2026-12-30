@@ -1324,15 +1324,34 @@
     markProjectDirty();
   }
 
+  // The target is where the cue goes at its end when the end action is goto or
+  // auto next. On any other end action it steers only SKIP and a continue, and
+  // a cue that holds (every new one, by default) then never went anywhere with
+  // no word why (discussion #63). So setting one says what else it needs.
   void setSelectedGotoTarget(const std::string& token) {
     std::string trimmed = trim(token);
+    bool playedAtEnd = true;
+    bool found = true;
+    const Deck& deck = focusedDeck();
     if (!forEachFocusedSelectedCueMutable([&](Cue& each, int) {
       each.gotoTarget = trimmed;
+      if (cueKindHasEndAction(each.kind) && !cueAdvancesWhenFinished(each)) playedAtEnd = false;
+      if (!trimmed.empty() && !gotoTargetIndex(deck, each)) found = false;
     })) {
       return;
     }
-    triggerToast(trimmed.empty() ? "goto target: cleared" : ("goto target: " + trimmed));
     markProjectDirty();
+    if (trimmed.empty()) {
+      triggerToast("goto target: cleared");
+    } else if (!found) {
+      triggerToast(deckboy::core::i18n::format("{1}: no such cue", {trimmed}),
+                   ToastKind::Warning, kToastReadableMs);
+    } else if (!playedAtEnd) {
+      triggerToast(deckboy::core::i18n::format("goto target: {1}. To go there at the end, set end action to goto", {trimmed}),
+                   ToastKind::Warning, kToastReadableMs);
+    } else {
+      triggerToast("goto target: " + trimmed);
+    }
   }
 
   void adjustSelectedFade(bool fadeIn, double deltaSeconds) {
@@ -1535,10 +1554,16 @@
     int sample = 0;
     bool changed = false;
     forEachFocusedSelectedCueMutable([&](Cue& cue, int) {
-      if (cue.kind != CueKind::Video && cue.kind != CueKind::Audio) {
+      if (!cueKindHasEndAction(cue.kind)) {
         return;
       }
-      cue.loopCount = std::max(0, cue.loopCount + delta);
+      if (cueLoopsAtEnd(cue)) {
+        setCueRepeats(cue, cue.loopCount + delta);
+      } else if (delta > 0) {
+        setCueRepeats(cue, 2);   // it plays once with no loop: one more is twice
+      } else {
+        return;
+      }
       if (!changed) {
         sample = cue.loopCount;
       }

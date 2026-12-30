@@ -10,25 +10,36 @@
 // at the place these functions used to stand. Do NOT compile it separately.
 // ============================================================================
 
+  // What the end action is now. GOTO WITH NO TARGET ASKS FOR ONE, here and on
+  // the goto target row right under it.
+  void toastEndAction(const Cue& cue) {
+    if (cue.endAction == CueEndAction::Goto && trim(cue.gotoTarget).empty()) {
+      triggerToast("end: goto. Now set its goto target", ToastKind::Warning, kToastReadableMs);
+      return;
+    }
+    triggerToast("end: " + cueEndActionLabel(cue.endAction));
+  }
+
   void cycleSelectedEndAction() {
     Cue* cue = firstFocusedSelectedCueMutable([&](const Cue& each) {
-      return each.kind == CueKind::Video || each.kind == CueKind::Audio;
+      return cueKindHasEndAction(each.kind);
     });
     if (!cue) {
       return;
     }
     CueEndAction next = cue->endAction;
-    // Cycle: Inherit → Stop → Loop → PauseOnLast → AutoNext → Inherit
+    // Cycle: Inherit → Stop → Loop → PauseOnLast → AutoNext → Goto → Inherit
     switch (next) {
       case CueEndAction::Inherit:     next = CueEndAction::Stop;       break;
       case CueEndAction::Stop:        next = CueEndAction::Loop;       break;
       case CueEndAction::Loop:        next = CueEndAction::PauseOnLast; break;
       case CueEndAction::PauseOnLast: next = CueEndAction::AutoNext;   break;
-      case CueEndAction::AutoNext:    next = CueEndAction::Inherit;    break;
+      case CueEndAction::AutoNext:    next = CueEndAction::Goto;       break;
+      case CueEndAction::Goto:        next = CueEndAction::Inherit;    break;
     }
     bool changed = false;
     forEachFocusedSelectedCueMutable([&](Cue& each, int) {
-      if (each.kind != CueKind::Video && each.kind != CueKind::Audio) {
+      if (!cueKindHasEndAction(each.kind)) {
         return;
       }
       setCueEndActionKeepingSwitches(each, next);
@@ -37,21 +48,21 @@
     if (!changed) {
       return;
     }
-    triggerToast("end: " + cueEndActionLabel(next));
+    toastEndAction(*cue);
     playUiSound(UiSoundEffect::Toggle);
     markProjectDirty();
   }
 
   void setSelectedEndAction(CueEndAction action) {
     Cue* cue = firstFocusedSelectedCueMutable([&](const Cue& each) {
-      return each.kind == CueKind::Video || each.kind == CueKind::Audio;
+      return cueKindHasEndAction(each.kind);
     });
     if (!cue || cue->endAction == action) {
       return;
     }
     bool changed = false;
     forEachFocusedSelectedCueMutable([&](Cue& each, int) {
-      if (each.kind != CueKind::Video && each.kind != CueKind::Audio) {
+      if (!cueKindHasEndAction(each.kind)) {
         return;
       }
       setCueEndActionKeepingSwitches(each, action);
@@ -60,7 +71,7 @@
     if (!changed) {
       return;
     }
-    triggerToast("end: " + cueEndActionLabel(action));
+    toastEndAction(*cue);
     playUiSound(UiSoundEffect::Toggle);
     markProjectDirty();
   }

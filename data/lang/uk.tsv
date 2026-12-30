@@ -1238,6 +1238,17 @@ hold last	тримати останній
 end action	кінцева дія
 cue id	ID cue
 goto target	ціль переходу
+goto	перейти до
+end: goto. Now set its goto target	кінець: перейти до. Тепер задайте ціль переходу
+goto target: {1}. To go there at the end, set end action to goto	ціль переходу: {1}. Щоб перейти туди в кінці, оберіть «перейти до» як кінцеву дію
+goto: no cue "{1}", so the playlist stopped here	перейти до: немає cue "{1}", тому плейлист зупинився тут
+goto: no target set, so the playlist stopped here	перейти до: ціль не задано, тому плейлист зупинився тут
+{1}: not at the end	{1}: не в кінці
+{1}: no such cue	{1}: такого cue немає
+click to choose a cue	натисніть, щоб вибрати cue
+Cue to go to: its number, id or name (blank = none)	До якого cue перейти: номер, id або назва (порожньо = немає)
+ENDACTION: expected INHERIT, STOP, LOOP, HOLD, NEXT or GOTO	ENDACTION: очікувалося INHERIT, STOP, LOOP, HOLD, NEXT або GOTO
+ENDACTION: this kind of cue has no end action	ENDACTION: цей вид cue не має кінцевої дії
 set	задати
 send	надіслати
 run	виконати
@@ -1506,6 +1517,15 @@ first available	перший вільний
 Fit/Fill/Stretch/Unscaled	Вмістити/Заповнити/Розтягти/Без масштабу
 Fixed repeat count — 0 = infinite	Фіксована кількість повторів: 0 = нескінченно
 Fixed repeat count — 0 = loop forever	Фіксована кількість повторів: 0 = без кінця
+fading out	згасає
+{1} is disarmed	{1}: роззброєно
+{1} starts in {2} s	{1}: старт через {2} с
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: цей cue не має повторів
+skip to start	на початок
+skip back 10s	10 с назад
+skip forward 10s	10 с уперед
+Settings > Control: Listen on ALL INTERFACES,	Налаштування > Керування: Слухати на ВСІ ІНТЕРФЕЙСИ,
+once	один раз
 FIXED!	ВИПРАВЛЕНО!
 flag	прапор
 FORGET MY DEFAULTS	ЗАБУТИ МОЇ ТИПОВІ

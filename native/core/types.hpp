@@ -1445,8 +1445,14 @@ struct TimerSettings {
 
 // What happens when a cue reaches its end. "Inherit" defers to the deck-level default.
 // Used by MediaEngine to decide post-playback behavior and by the cue list UI to
-// show the end-action badge icon. Serialized as integer index.
-enum class CueEndAction { Inherit, Stop, Loop, PauseOnLast, AutoNext };
+// show the end-action badge icon. Serialized by name (cueEndActionToken).
+//
+// Goto plays the cue named by Cue::gotoTarget, and never any other: with no
+// target, or one no cue answers to, the picture holds and the desk says why.
+// AutoNext follows a goto target too when there is one, and otherwise plays
+// the next cue; that is how a target worked before Goto was a choice
+// (discussion #63), so shows made then play as they did.
+enum class CueEndAction { Inherit, Stop, Loop, PauseOnLast, AutoNext, Goto };
 
 // Whether the next cue goes by itself, and from when. See Cue::continueMode.
 //
@@ -1925,7 +1931,7 @@ struct Cue {
   // transparency reaches the output -- a saved drawing is one.
   bool sourceHasAlpha = false;
   std::string audioCodec;                  // ffprobe audio codec name (e.g. "aac")
-  std::string gotoTarget;                  // cue ID to jump to on AutoNext end action
+  std::string gotoTarget;                  // cue to play next: end action Goto or AutoNext, SKIP, a continue
   // FIRESIDE, as a source rather than a test card. How hard it burns and how
   // much it throws off -- the two things anybody actually wants to change
   // about a fire behind a panel.

@@ -1242,6 +1242,17 @@ hold last	manter último
 end action	ação final
 cue id	ID do cue
 goto target	destino do salto
+goto	ir para
+end: goto. Now set its goto target	fim: ir para. Agora defina o destino do salto
+goto target: {1}. To go there at the end, set end action to goto	destino do salto: {1}. Para ir até lá no fim, defina a ação final como "ir para"
+goto: no cue "{1}", so the playlist stopped here	ir para: não há cue "{1}", então a playlist parou aqui
+goto: no target set, so the playlist stopped here	ir para: nenhum destino definido, então a playlist parou aqui
+{1}: not at the end	{1}: não no fim
+{1}: no such cue	{1}: esse cue não existe
+click to choose a cue	clique para escolher um cue
+Cue to go to: its number, id or name (blank = none)	Cue de destino: número, id ou nome (vazio = nenhum)
+ENDACTION: expected INHERIT, STOP, LOOP, HOLD, NEXT or GOTO	ENDACTION: esperado INHERIT, STOP, LOOP, HOLD, NEXT ou GOTO
+ENDACTION: this kind of cue has no end action	ENDACTION: este tipo de cue não tem ação final
 set	definir
 send	enviar
 run	executar
@@ -1505,6 +1516,15 @@ first available	o primeiro livre
 Fit/Fill/Stretch/Unscaled	Ajustar/Preencher/Esticar/Sem escala
 Fixed repeat count — 0 = infinite	Repetições fixas: 0 = infinito
 Fixed repeat count — 0 = loop forever	Repetições fixas: 0 = sem fim
+fading out	em fade de saída
+{1} is disarmed	{1} está desarmado
+{1} starts in {2} s	{1} começa em {2} s
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: este cue não tem repetições
+skip to start	ir ao início
+skip back 10s	voltar 10 s
+skip forward 10s	avançar 10 s
+Settings > Control: Listen on ALL INTERFACES,	Ajustes > Controle: Escutar em TODAS AS INTERFACES,
+once	uma vez
 FIXED!	CONSERTADO!
 flag	bandeira
 FORGET MY DEFAULTS	ESQUECER MEUS PADRÕES
