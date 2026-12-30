@@ -7066,6 +7066,9 @@ That is not NDI's library ({1}).	यह NDI की लाइब्रेरी �
 NDI could not make the sender	NDI सेंडर नहीं बना सका
 NDI ON PROGRAM	NDI ऑन एयर
 line width	रेखा चौड़ाई
+||||||| merged common ancestors
+||||||||| 4f02ccee
+=========
 =======
 line width	रेखा चौड़ाई
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	एक आभासी रास्टर जिसमें स्वतंत्र क्षैतिज और ऊर्ध्वाधर विक्षेपण, घुमाव, स्कैनिंग, चमक और दो रंग हैं। क्षेत्र को स्थिर रखने के लिए गति शून्य पर सेट करें।

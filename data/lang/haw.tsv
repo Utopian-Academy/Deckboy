@@ -6956,6 +6956,9 @@ That is not NDI's library ({1}).	ʻAʻole kēia ka waihona o NDI ({1}).
 NDI could not make the sender	ʻAʻole hiki iā NDI ke hana i ka mea hoʻouna
 NDI ON PROGRAM	NDI MA KA LEWA
 line width	ākea laina
+||||||| merged common ancestors
+||||||||| 4f02ccee
+=========
 =======
 line width	ākea laina
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	He raster kamepiula me ka hoʻoneʻe kūʻokoʻa ma ka ʻaoʻao a ma ke kū, ka wili, ka nānā laina, ka ʻōlinolino a me ʻelua waihoʻoluʻu. Hoʻonoho i ka māmā i 0 e paʻa ai ke kahua.

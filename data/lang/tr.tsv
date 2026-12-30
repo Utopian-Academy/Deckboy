@@ -7051,6 +7051,9 @@ That is not NDI's library ({1}).	Bu NDI'ın kitaplığı değil ({1}).
 NDI could not make the sender	NDI göndericiyi oluşturamadı
 NDI ON PROGRAM	NDI YAYINDA
 line width	çizgi genişliği
+||||||| merged common ancestors
+||||||||| 4f02ccee
+=========
 =======
 line width	çizgi genişliği
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Yatay ve dikey sapmaları bağımsız, bükülme, tarama, parlama ve iki renk içeren sanal bir raster. Alanı sabitlemek için hızı sıfıra ayarla.

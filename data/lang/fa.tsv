@@ -7077,6 +7077,9 @@ That is not NDI's library ({1}).	این کتابخانهٔ NDI نیست ({1}).
 NDI could not make the sender	NDI نتوانست فرستنده را بسازد
 NDI ON PROGRAM	NDI روی آنتن
 line width	عرض خط
+||||||| merged common ancestors
+||||||||| 4f02ccee
+=========
 =======
 line width	عرض خط
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	یک رستر مجازی با انحراف افقی و عمودی مستقل، پیچش، پویش، درخشش و دو رنگ. برای ثابت نگه داشتن میدان، سرعت را روی صفر بگذارید.

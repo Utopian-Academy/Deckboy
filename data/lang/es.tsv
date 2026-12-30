@@ -7014,6 +7014,9 @@ That is not NDI's library ({1}).	Esa no es la biblioteca de NDI ({1}).
 NDI could not make the sender	NDI no pudo crear el emisor
 NDI ON PROGRAM	NDI AL AIRE
 line width	ancho de línea
+||||||| merged common ancestors
+||||||||| 4f02ccee
+=========
 =======
 line width	ancho de línea
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Un ráster virtual con deflexión horizontal y vertical independientes, torsión, barrido, resplandor y dos colores. Pon la velocidad a cero para congelar el campo.

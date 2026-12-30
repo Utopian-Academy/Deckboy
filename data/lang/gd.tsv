@@ -7054,6 +7054,9 @@ That is not NDI's library ({1}).	Chan e leabharlann NDI a tha seo ({1}).
 NDI could not make the sender	Cha b' urrainn do NDI an cuiridh a dhèanamh
 NDI ON PROGRAM	NDI AIR AN ADHAR
 line width	leud loidhne
+||||||| merged common ancestors
+||||||||| 4f02ccee
+=========
 =======
 line width	leud loidhne
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Raster mas-fhìor le claonadh còmhnard is dìreach neo-eisimeileach, toinneamh, sganadh, deàrrsadh agus dà dhath. Suidhich an luaths gu neoni gus an raon a chumail.

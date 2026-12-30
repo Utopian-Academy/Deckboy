@@ -7074,6 +7074,9 @@ That is not NDI's library ({1}).	هذه ليست مكتبة NDI ({1}).
 NDI could not make the sender	تعذّر على NDI إنشاء المرسِل
 NDI ON PROGRAM	NDI على الهواء
 line width	عرض الخط
+||||||| merged common ancestors
+||||||||| 4f02ccee
+=========
 =======
 line width	عرض الخط
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	شبكة مسح افتراضية بانحراف أفقي وعمودي مستقلين والتواء ومسح وتوهج ولونين. اضبط السرعة على صفر لتثبيت المجال.

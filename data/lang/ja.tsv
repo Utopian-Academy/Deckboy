@@ -7065,6 +7065,9 @@ That is not NDI's library ({1}).	これは NDI のライブラリではありま
 NDI could not make the sender	NDI が送信側を作れませんでした
 NDI ON PROGRAM	NDI オンエア
 line width	線の幅
+||||||| merged common ancestors
+||||||||| 4f02ccee
+=========
 =======
 line width	線の幅
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	水平・垂直の偏向を個別に設定できる仮想ラスターで、ねじれ、走査、発光、2色に対応します。速度を0にすると場が固定されます。
