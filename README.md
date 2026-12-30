@@ -46,6 +46,48 @@ by musicians on film.
 
 <sub>Recorded from Deckboy itself. [Tap the picture to watch it with sound](https://utopian-academy.github.io/Deckboy/images/readme/tracker/deckboy-collage.mp4). Players on film, from Wikimedia Commons: concert marimba, Evert Van Eynde ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)); Ecuadorian marimba, KijadaStudio (CC BY 3.0); bombarde and tabor, Soinuenea Fundazioa ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)); ophicleide, St Cecilia's Hall (CC BY 3.0); tabla, tabladrumsonline (CC BY 3.0); metronome, Daniel Eriksson (CC BY 4.0); typewriter, Sounds of Changes (CC BY 3.0); log xylophone, RelanceK; taiko, OtharLuin; and a pool break (all three [CC0](https://creativecommons.org/publicdomain/zero/1.0/)). Cut to single notes and hits and sequenced for Deckboy; no endorsement implied. [Full credits](data/demos/collage-clean/CREDITS.txt).</sub>
 
+### What's new in 0.99.438
+
+[Release notes and downloads](https://github.com/Utopian-Academy/Deckboy/releases/tag/v0.99.438)
+
+The biggest Deckboy yet. **The music tracker plays people** (above), with a mixer, VST3
+instruments and a clip editor. **A deck can be a turntable**, picture and sound together. **The
+media encoder starts from the job**, and checks every copy against its original. **A sound can
+stand in the room** and move across it.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/readme/release-438/mixer.jpg" width="420" alt="The music tracker's mixer: a fader, a meter and the picture of its player for every channel"><br><b>The tracker's mixer.</b> A fader, pan, sends, effects and VST3 plugins on every channel, for sound and for picture.</td>
+<td width="50%"><img src="docs/images/readme/release-438/turntables.jpg" width="420" alt="Eight records on turntable decks: black, red, marbled, splattered, split, smoky, Dr. Pixel in pixel art and one with the clip playing on it"><br><b>Turntables.</b> Hold the record, pull it back, let it go. The clip and its sound follow your hand.</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/readme/release-438/encoder.jpg" width="420" alt="The new media encoder page: pick what the copy is for, and compare it with the original in one picture"><br><b>The encoder, rebuilt.</b> Pick what the copy is for and compare the two. Every copy is checked before a cue uses it.</td>
+<td width="50%"><img src="docs/images/readme/release-438/room.jpg" width="420" alt="A cue's sound placed in a room seen from above, between four speakers"><br><b>Sound in the room.</b> Place a cue between your speakers and move it, by hand, by remote or over ADM-OSC.</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/readme/release-438/neon-drift.jpg" width="420" alt="Neon Drift in six looks, with its own objects and with yours"><br><b>Neon Drift.</b> A flight through an endless neon space, with your own colours, pictures, logo and 3D models.</td>
+<td width="50%"><img src="docs/images/readme/release-438/scores.jpg" width="420" alt="A live score, LIONS 21 - 14 BEARS, in a lower third"><br><b>Live scores.</b> A scoreboard's feed drives the words in lower thirds and text cues.</td>
+</tr>
+</table>
+
+- **DJ decks.** Each track's tempo is found from its sound and synced to the VJ tempo. The crossfader
+  works on sound too, and every deck has bass, mid and treble, each with a KILL.
+- **Sharper pictures.** Clips and stills shown bigger or smaller than they are now scale smoothly
+  (**hard pixels** brings the old look back for pixel art). **Live upscale** uses an NVIDIA RTX or Intel
+  graphics card on Windows, and **AI upscale** makes a bigger copy of a clip with Real-ESRGAN.
+- **HDR.** An HDR output keeps the highlights of every HDR clip, on macOS and Linux too, and a phone's
+  portrait HDR video plays the right way up, in the right colours.
+- **Pocket as a backup.** A phone carries the show, plays along dark and silent, and takes over if the
+  desk stops. Pocket also sends over NDI, with NDI's own library added by you.
+- **Up to 24 channels** from one file. **HTTPS** for the Web Monitor and the phone remote. A **routing
+  map**. **Goto** as an end action. Syphon in on macOS. Shaders from Shadertoy, and two new ones.
+- **Your own face.** The companion on the desk takes your eyes, mouth, colour and lines.
+- **Steadier.** A network drive that drops out no longer freezes the desk, plugins open without holding
+  up the show, and Undo leaves the faders where they are.
+
+Tried so far only with simulated signals: a control record on a real turntable, and a real
+scoreboard. If you have either, [tell us how it went](https://github.com/Utopian-Academy/Deckboy/discussions).
+
 ### What's new in 0.99.437
 
 [Release notes and downloads](https://github.com/Utopian-Academy/Deckboy/releases/tag/v0.99.437)
@@ -315,7 +357,7 @@ colours. You can scale the whole interface, resize the panels and fold the
 inspector's sections away. Deckboy Mini plays a list from the terminal, with no
 desk at all.
 
-**[deckboy website](https://utopian-academy.github.io/Deckboy/)** — what it does, and where to download it. · **[How it compares](https://utopian-academy.github.io/Deckboy/compare.html)** to Mitti, PlaybackPro, QLab, Millumin, vMix, SimplePlay, PlayDeck, ProVideoPlayer, Resolume and Inkue. · **[Manual](https://utopian-academy.github.io/Deckboy/manual.html)** — all of it, 33 chapters. · **[FAQ](https://utopian-academy.github.io/Deckboy/faq.html)** · **[Where latency hides](https://utopian-academy.github.io/Deckboy/latency.html)** — the four stages of a live chain, in frames and milliseconds
+**[deckboy website](https://utopian-academy.github.io/Deckboy/)** — what it does, and where to download it. · **[How it compares](https://utopian-academy.github.io/Deckboy/compare.html)** to Mitti, PlaybackPro, QLab, Millumin, vMix, SimplePlay, PlayDeck, ProVideoPlayer, Resolume and Inkue. · **[Manual](https://utopian-academy.github.io/Deckboy/manual.html)** — all of it, 35 chapters. · **[FAQ](https://utopian-academy.github.io/Deckboy/faq.html)** · **[Where latency hides](https://utopian-academy.github.io/Deckboy/latency.html)** — the four stages of a live chain, in frames and milliseconds
 
 ---
 
@@ -592,80 +634,32 @@ People whose reports made Deckboy better. Thank you.
 
 ## Roadmap
 
-**Audio, next:**
+**Picture:**
 
-- Multichannel audio files, up to 24 channels each, every channel routable
-- Object audio: place a cue in your speaker layout and move it across the room
+- HDR the rest of the way: HDR over SDI shown on a real DeckLink card (it is
+  built, not yet tested on one), HDR in over SDI, and HDR over NDI (which needs
+  NDI's separately licensed Advanced SDK)
+- The 24-hour lip sync test, passed on Windows, run on macOS and Linux too
 
-**DJ:**
+**Turntables and scoreboards:**
 
-- Drop audio files straight into decks and mix them like a DJ: the tempo
-  (BPM) of each track found and matched, decks synced to each other and to
-  the video, and panning, mixing and EQ on every deck
-
-**Show control:**
-
-- A routing map: tap a deck's "to Out 1" tag to see where every deck, layer
-  and output goes
-- Live scoreboard data as a source: the clock, scores and fouls read off a
-  venue's scoreboard by [OSO (Open Scoreboard OCR)](https://github.com/openscoreboardocr/OSO-Open-Scoreboard-OCR)
-  and its XML/JSON feed, driving text and lower thirds on the outputs
-
-**Make the face your own:**
-
-- Give Deckboy's little companion your personal touch. Customize its appearance,
-  choose how it behaves and what it talks about, and write your own lines for it
-  to say. Start with the familiar face and change as much or as little as you
-  like. Face settings stay separate from playback, routing and outputs.
+- A control record on a real turntable, and a real venue's scoreboard: both are
+  built, and tried so far with simulated signals
 
 **Learning:**
 
-- A page on the site where Dr. Pixel and Prof. Video teach the history of
-  video: the technology, the science, the magic tricks it plays on the eye,
-  and the goofy bits, from spinning discs and scan lines to today
-- Growing into a library of useful video knowledge: cable types and their
-  connectors, the standards and the codes on the spec sheet, EDID, and what
-  each one actually is and does
-
-**Picture:**
-
-- Lip sync held within a few milliseconds across a whole day of playback, on
-  every platform
-- HDR the rest of the way: HDR over SDI shown on a real DeckLink card (it is
-  built, not yet tested on one), HDR in over SDI, HDR over NDI (which needs
-  NDI's separately licensed Advanced SDK), and HDR input on macOS and Linux
-- Local AI upscaling: an upscale job that turns a clip into a sharper, bigger
-  file, and real-time upscaling on the GPU where the hardware offers it
-- Screens at different refresh rates on Windows: each output shown at its own
-  screen's rate, not the desktop's (today a 59.94 Hz screen beside a 60 Hz main
-  screen drops or repeats a frame about every 15 seconds)
-
-**Scopes:**
-
-- Each scopes screen picks its own source and panel (they share one setting now)
-
-**Deckboy Mini:**
-
-- A media browser in the terminal: browse folders, filter by typing and add clips
-  without leaving the keyboard, shared with the desk's own browser
+- The site's Video School, grown into a library of useful video knowledge: cable
+  types and their connectors, the standards and the codes on the spec sheet,
+  EDID, and what each one actually is and does
 
 **Deckboy Pocket:**
 
 - Pocket on iPhone and iPad (Android is out now), playing to a screen over
   USB-C HDMI or AirPlay
-- Pocket sending its picture over NDI
-- A backup machine that fits in your pocket: carry the show, take over if the
-  main computer stops
-
-**Web Monitor and network:**
-
-- A Web Monitor at full resolution and the right shape
-- Encrypted connections (HTTPS) for the Web Monitor and the phone remote
 
 **Platform:**
 
 - Hardware-paced ST 2110 output for narrow-model compliance
-- Syphon *input* on macOS as a cue source (Spout already works both ways on Windows)
 
 ---
 
@@ -675,7 +669,7 @@ Deckboy is free software under the **GNU General Public License v3.0 or later**.
 
 Copyright © 2026 Deckboy Contributors. The full text is in [LICENSE](LICENSE).
 
-Shader support builds on two libraries fetched at build time, both compatible with the GPL-3.0: [glslang](https://github.com/KhronosGroup/glslang) (Khronos Group; BSD-3-Clause with Apache-2.0 and other permissive parts, see its LICENSE.txt) and [SPIRV-Cross](https://github.com/KhronosGroup/SPIRV-Cross) (Khronos Group; Apache-2.0). Their notices ship in their own source trees; Deckboy's builds link them statically.
+Shader support builds on two libraries fetched at build time, both compatible with the GPL-3.0: [glslang](https://github.com/KhronosGroup/glslang) (Khronos Group; BSD-3-Clause with Apache-2.0 and other permissive parts, see its LICENSE.txt) and [SPIRV-Cross](https://github.com/KhronosGroup/SPIRV-Cross) (Khronos Group; Apache-2.0). Deckboy's builds link them statically. HTTPS uses [Mbed TLS](https://github.com/Mbed-TLS/mbedtls) (Apache-2.0 or GPL-2.0-or-later). All three notices are in [data/licenses](data/licenses) and in every download.
 
 Bundled components keep their own licences — ffmpeg ships with its LGPL/GPL
 notice beside the binary, and the NDI and DeckLink SDKs are loaded at runtime

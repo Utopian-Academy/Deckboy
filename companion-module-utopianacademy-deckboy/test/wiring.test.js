@@ -836,7 +836,7 @@ test('Sutekh and Swirl send nothing for a value Deckboy would refuse', async () 
 	assert.deepEqual(inst.sent, [], 'a refused value is not sent')
 })
 
-// ── The version after 0.99.437: DJ decks, turntables, scores, the mixer ────
+// ── Deckboy 0.99.438: DJ decks, turntables, scores, the mixer ────
 
 async function press(id, options, state = {}) {
 	const self = stubInstance()

@@ -913,7 +913,7 @@ Skipping within a cue has no key: use the `<<` and `>>` buttons under the
 monitor (10 seconds back or on), `|<` for the start, and `-30`, `-20` and `-10`
 for the end.
 
-**STOP fades a cue that has a fade out** (*after v0.99.437*): its picture and its
+**STOP fades a cue that has a fade out** (*new in v0.99.438*): its picture and its
 sound go down over the cue's fade out, then the playlist stops and goes dark. A
 second STOP cuts at once, and PLAY during the fade brings the cue back. A cue
 with no fade out stops at once, as before. **CLEAR** and **PANIC** do not wait
@@ -944,7 +944,7 @@ Each cue's **end action** decides what happens when it finishes:
 - **Loop** — repeat, for ever or as many times as **repeats** says (below).
 - **Hold** — freeze on the last frame.
 - **Auto-Next** — advance to the next playable cue.
-- **Goto** — play the cue you name (*after v0.99.437*).
+- **Goto** — play the cue you name (*new in v0.99.438*).
 
 Click the inspector's **end action** row (or press **X**) to go round them. A
 new cue reads **inherit**, which follows its loop and hold switches: with
@@ -4551,9 +4551,9 @@ inspector says "made by Deckboy" in place of a pattern picker.
   **deckboy_dream_machine**, **deckboy_circuit_bend**, **deckboy_beam_lab**
   and **deckboy_scan_relief**.
 
-  **deckboy_beam_lab** draws a figure with one bent beam of light, after the
-  oscilloscope and raster art of the 1970s: bend it across and up, twist it,
-  and let it slip slowly either way. With **speed** at 0 it holds still.
+  **deckboy_beam_lab** draws glowing scan lines bent by three coils, after the
+  raster art of the 1970s: push them across and up, twist them, and let them
+  slip slowly either way. With **speed** at 0 it holds still.
   **deckboy_scan_relief** draws glowing lines over a moving landscape, in the
   manner of the Rutt/Etra scan processor.
 
@@ -6165,7 +6165,7 @@ playlist of its own that the desk runs (see *Following a desk* in chapter 22).
 **BACKUP** makes it the desk's backup instead: it carries the whole show,
 stays dark and silent in step, and takes over if the desk stops.
 
-**A desk show on Pocket** keeps the desk's running order (*after v0.99.437*; §9a).
+**A desk show on Pocket** keeps the desk's running order (*new in v0.99.438*; §9a).
 A disarmed cue and a separator are stepped over, a pre-wait holds a cue back
 after GO, and a continue takes the next cue after its post-wait. A memo or a
 WAIT leaves the picture as it is. Cues that send MIDI, DMX, timecode or network

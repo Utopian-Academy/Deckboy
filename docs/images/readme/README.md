@@ -73,3 +73,12 @@ retains its original credits. These captures are not a replacement trailer.
 Every clip is credited in `data/demos/collage-clean/CREDITS.txt` and
 `data/demos/collage-colour/CREDITS.txt`; the site and README carry the CC BY
 credits beside the video.
+
+## 0.99.438 (`release-438/`)
+
+Stills from Deckboy itself, taken on the build that became 0.99.438 and made
+smaller for the page: the tracker's mixer, the clip editor, the encoder page,
+the turntables' records, the room, Neon Drift, a live score, DJ EQ, the face,
+and two shaders (Beam Lab, Scan Relief). The encoder still shows Tears of
+Steel, © Blender Foundation, CC BY 3.0; the players are the Collage's, credited
+as above. The scoreboard is a simulated feed.

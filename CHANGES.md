@@ -1,6 +1,6 @@
 # CHANGES - Incremental Updates (March-October 2026)
 
-## Unreleased
+## 2026-12-30 - v0.99.438 (the tracker plays people; DJ decks and turntables; the encoder rebuilt; sound placed in the room; Neon Drift; live scores)
 
 ### Tracker
 - New: **RENDER shows how far it is**, in percent on its button and in the `MUSIC` answer. A long song at full size takes minutes, and the button only lit up.
@@ -89,7 +89,7 @@
 ### Shaders
 - New: **code from Shadertoy plays as a cue.** Save the Image tab of a shader as a `.frag` or `.glsl` file and load it like any other shader. The picture, the time, the frame count and the date work; its channels, the mouse and extra passes do not yet, and Deckboy names what is missing.
 - New: **a shader can bring its own pictures**: up to four PNG or JPEG stills named in its header (`IMPORTED`), kept in the shader's own folder, each up to 2048 pixels a side.
-- New shader: **Beam Lab**, a figure drawn by one bent beam of light, after the oscilloscope and raster art of the 1970s: bend, twist, lines, glow, two colours, and a slow slip that runs either way. Speed 0 holds it still.
+- New shader: **Beam Lab**, glowing scan lines bent by three coils, after the raster art of the 1970s: offset, twist, number of lines, glow, two colours, and a slow slip that runs either way. Speed 0 holds it still.
 - New shader: **Scan Relief**, glowing lines that climb over a moving landscape, in the manner of the Rutt/Etra scan processor: depth, number of lines, their width, speed and colours.
 - Fixed: a shader's own clock belongs to its cue. The desk's small copy, a second output or another deck no longer moves its frame count on, and a cue taken again starts from its first frame.
 - Fixed: a shader file loaded again while it is still being read shows the newest version on every deck, and a long evening of edits no longer fills the graphics card's memory with old versions.

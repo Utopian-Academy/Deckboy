@@ -171,7 +171,7 @@ export function buildFeedbacks(self) {
 		vj_mode_on: {
 			type: 'boolean',
 			name: 'VJ mode is on',
-			description: 'Needs the Deckboy version after 0.99.437.',
+			description: 'Needs Deckboy 0.99.438 or later.',
 			defaultStyle: { bgcolor: GREEN, color: WHITE },
 			options: [],
 			callback: () => isOn(self.state.global?.vj),
@@ -180,7 +180,7 @@ export function buildFeedbacks(self) {
 		vj_sound_is: {
 			type: 'boolean',
 			name: 'VJ crossfader’s sound is',
-			description: 'Needs the Deckboy version after 0.99.437.',
+			description: 'Needs Deckboy 0.99.438 or later.',
 			defaultStyle: { bgcolor: GREEN, color: WHITE },
 			options: [
 				{
@@ -202,7 +202,7 @@ export function buildFeedbacks(self) {
 		deck_eq_killed: {
 			type: 'boolean',
 			name: 'DJ: an EQ band is killed',
-			description: 'Needs the Deckboy version after 0.99.437.',
+			description: 'Needs Deckboy 0.99.438 or later.',
 			defaultStyle: { bgcolor: RED, color: WHITE },
 			options: [
 				deckOption,
@@ -225,7 +225,7 @@ export function buildFeedbacks(self) {
 		turntable_is: {
 			type: 'boolean',
 			name: 'Turntable state',
-			description: 'Needs the Deckboy version after 0.99.437.',
+			description: 'Needs Deckboy 0.99.438 or later.',
 			defaultStyle: { bgcolor: AMBER, color: BLACK },
 			options: [
 				deckOption,
@@ -253,7 +253,7 @@ export function buildFeedbacks(self) {
 		tracker_playing: {
 			type: 'boolean',
 			name: 'Music tracker is playing',
-			description: 'Needs the Deckboy version after 0.99.437.',
+			description: 'Needs Deckboy 0.99.438 or later.',
 			defaultStyle: { bgcolor: GREEN, color: WHITE },
 			options: [
 				{

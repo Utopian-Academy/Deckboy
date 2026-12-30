@@ -128,7 +128,7 @@ function buildAll() {
 		],
 	}
 
-	// ── DJ decks and turntables (the Deckboy version after 0.99.437) ──
+	// ── DJ decks and turntables (Deckboy 0.99.438 or later) ──
 	for (const [deck, side] of [
 		[1, 'A'],
 		[2, 'B'],

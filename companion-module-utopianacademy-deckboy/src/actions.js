@@ -2037,7 +2037,7 @@ export function buildActions(self) {
 		sutekh_machine_lfo: {
 			name: "Sutekh Time Tunneller: one machine's control LFO",
 			description:
-				"For the selected Sutekh cue: hand one control of one machine to an oscillator. The control by its name in the desk's MACHINE section. Needs the Deckboy version after 0.99.437.",
+				"For the selected Sutekh cue: hand one control of one machine to an oscillator. The control by its name in the desk's MACHINE section. Needs Deckboy 0.99.438 or later.",
 			options: [
 				{
 					type: 'dropdown',
@@ -2158,7 +2158,7 @@ export function buildActions(self) {
 		swirl_mode: {
 			name: 'Swirl: mode',
 			description:
-				'For the selected Swirl cue. Strata has cut-out layers in 3D, flown through. Paint is thick marbled colour that twists into the eye. Echo is a trail of torn rings falling into the eye. Strata and Paint need Deckboy 0.99.436 or later, Echo the version after 0.99.437.',
+				'For the selected Swirl cue. Strata has cut-out layers in 3D, flown through. Paint is thick marbled colour that twists into the eye. Echo is a trail of torn rings falling into the eye. Strata and Paint need Deckboy 0.99.436 or later, Echo Deckboy 0.99.438.',
 			options: [
 				{
 					type: 'dropdown',
@@ -2757,11 +2757,11 @@ export function buildActions(self) {
 			},
 		},
 
-		// ── DJ decks, turntables, scores (the version after 0.99.437) ────────
+		// ── DJ decks, turntables, scores (Deckboy 0.99.438) ────────
 		deck_eq: {
 			name: 'DJ: a playlist’s EQ band',
 			description:
-				'Bass, mid or treble of one playlist. Kill on / off takes a band out and, pressed again, brings it back to 0 dB. Needs the Deckboy version after 0.99.437.',
+				'Bass, mid or treble of one playlist. Kill on / off takes a band out and, pressed again, brings it back to 0 dB. Needs Deckboy 0.99.438 or later.',
 			options: [
 				deckOption,
 				{
@@ -2808,12 +2808,12 @@ export function buildActions(self) {
 		deck_eq_flat: simple(
 			'DJ: a playlist’s EQ flat',
 			'DECKEQ FLAT',
-			'Every band back to 0 dB, kills included. Needs the Deckboy version after 0.99.437.',
+			'Every band back to 0 dB, kills included. Needs Deckboy 0.99.438 or later.',
 		),
 		tempo: {
 			name: 'DJ: a track’s tempo and sync',
 			description:
-				"For the selected clip or sound: find its BPM, correct it, or sync its speed (pitch kept) to the VJ tempo. Needs the Deckboy version after 0.99.437.",
+				"For the selected clip or sound: find its BPM, correct it, or sync its speed (pitch kept) to the VJ tempo. Needs Deckboy 0.99.438 or later.",
 			options: [
 				deckOption,
 				{
@@ -2844,7 +2844,7 @@ export function buildActions(self) {
 		vj_sound: {
 			name: 'VJ crossfader: what it does to the sound',
 			description:
-				'Off leaves both decks at full. Smooth fades one into the other at an even loudness. Cut keeps both up until the ends. Needs the Deckboy version after 0.99.437.',
+				'Off leaves both decks at full. Smooth fades one into the other at an even loudness. Cut keeps both up until the ends. Needs Deckboy 0.99.438 or later.',
 			options: [
 				{
 					type: 'dropdown',
@@ -2864,7 +2864,7 @@ export function buildActions(self) {
 		turntable: {
 			name: 'Turntable: a deck as a record',
 			description:
-				'Hold and Let go want one button: Hold on its press, Let go on its release. The control record is for decks A and B, set up on the desk under NEEDLE. Needs the Deckboy version after 0.99.437.',
+				'Hold and Let go want one button: Hold on its press, Let go on its release. The control record is for decks A and B, set up on the desk under NEEDLE. Needs Deckboy 0.99.438 or later.',
 			options: [
 				deckOption,
 				{
@@ -2888,7 +2888,7 @@ export function buildActions(self) {
 		},
 		turntable_nudge: {
 			name: 'Turntable: nudge',
-			description: 'Push the record on or hold it back a little, as a finger on its edge does. Needs the Deckboy version after 0.99.437.',
+			description: 'Push the record on or hold it back a little, as a finger on its edge does. Needs Deckboy 0.99.438 or later.',
 			options: [
 				deckOption,
 				{ type: 'number', label: 'Turns (minus is back)', id: 'turns', default: 0.02, min: -1, max: 1, step: 0.01 },
@@ -2900,7 +2900,7 @@ export function buildActions(self) {
 		},
 		turntable_look: {
 			name: 'Turntable: the record’s look',
-			description: 'One of the ready-made pressings. Needs the Deckboy version after 0.99.437.',
+			description: 'One of the ready-made pressings. Needs Deckboy 0.99.438 or later.',
 			options: [
 				deckOption,
 				{
@@ -2917,7 +2917,7 @@ export function buildActions(self) {
 		score_set: {
 			name: 'Scores: set a field by hand',
 			description:
-				'What {{Home Score}} and the like say in lower thirds and text cues, over what the scoreboard sends. Needs the Deckboy version after 0.99.437.',
+				'What {{Home Score}} and the like say in lower thirds and text cues, over what the scoreboard sends. Needs Deckboy 0.99.438 or later.',
 			options: [
 				{ type: 'textinput', label: 'Field, e.g. Home Score', id: 'field', default: 'Home Score', useVariables: true },
 				{ type: 'textinput', label: 'Value', id: 'value', default: '0', useVariables: true },
@@ -2930,14 +2930,14 @@ export function buildActions(self) {
 		},
 		score_clear: {
 			name: 'Scores: back to the scoreboard',
-			description: 'Forgets every field set by hand. Needs the Deckboy version after 0.99.437.',
+			description: 'Forgets every field set by hand. Needs Deckboy 0.99.438 or later.',
 			options: [],
 			callback: () => send('SCOREFEED CLEAR'),
 		},
 		upscale: {
 			name: 'AI upscale the selected clip',
 			description:
-				'A sharper, bigger copy, made in the encoder queue; it arrives as a new cue after the clip. Needs Real-ESRGAN on the Deckboy computer and the Deckboy version after 0.99.437.',
+				'A sharper, bigger copy, made in the encoder queue; it arrives as a new cue after the clip. Needs Real-ESRGAN on the Deckboy computer and Deckboy 0.99.438 or later.',
 			options: [
 				deckOption,
 				{
@@ -2994,7 +2994,7 @@ export function buildActions(self) {
 		},
 		encode_goal: {
 			name: 'Encoder: what the copies are for',
-			description: 'The first row of the Encoder page. Needs the Deckboy version after 0.99.437.',
+			description: 'The first row of the Encoder page. Needs Deckboy 0.99.438 or later.',
 			options: [
 				{
 					type: 'dropdown',
@@ -3016,7 +3016,7 @@ export function buildActions(self) {
 		},
 		encode_preset: {
 			name: 'Encoder: use a preset',
-			description: 'One of your own from the Encoder page (the Deckboy version after 0.99.437), or delivery, proxy, match or datamosh.',
+			description: 'One of your own from the Encoder page (Deckboy 0.99.438 or later), or delivery, proxy, match or datamosh.',
 			options: [{ type: 'textinput', label: 'Preset name', id: 'name', default: 'delivery', useVariables: true }],
 			callback: ({ options }) => {
 				const name = required(options.name, 'Preset name')
@@ -3025,7 +3025,7 @@ export function buildActions(self) {
 		},
 		encode_queue: {
 			name: 'Encoder: the queue',
-			description: 'Cancel needs the Deckboy version after 0.99.437.',
+			description: 'Cancel needs Deckboy 0.99.438 or later.',
 			options: [
 				{
 					type: 'dropdown',
@@ -3044,14 +3044,14 @@ export function buildActions(self) {
 		encode_back: {
 			name: 'Encoder: back to the original file',
 			description:
-				'The selected cues play the files they had before the encoder. Not while they are on air. Needs the Deckboy version after 0.99.437.',
+				'The selected cues play the files they had before the encoder. Not while they are on air. Needs Deckboy 0.99.438 or later.',
 			options: [deckOption],
 			callback: ({ options }) => withDeck(options, 'ENCODEBACK'),
 		},
 		room_place: {
 			name: 'Room: move a sound there',
 			description:
-				'Places the sound on a deck in the room its named outputs make, at once or gliding there. Needs the Deckboy version after 0.99.437.',
+				'Places the sound on a deck in the room its named outputs make, at once or gliding there. Needs Deckboy 0.99.438 or later.',
 			options: [
 				deckOption,
 				{ type: 'number', label: 'Left to right (-100 to 100)', id: 'x', default: 0, min: -100, max: 100 },
@@ -3068,7 +3068,7 @@ export function buildActions(self) {
 		},
 		room_spread: {
 			name: 'Room: how wide a sound is',
-			description: '0 is a point, 100 fills a side of the room. Needs the Deckboy version after 0.99.437.',
+			description: '0 is a point, 100 fills a side of the room. Needs Deckboy 0.99.438 or later.',
 			options: [
 				deckOption,
 				{ type: 'number', label: 'Spread (0 to 100)', id: 'spread', default: 0, min: 0, max: 100 },
@@ -3080,7 +3080,7 @@ export function buildActions(self) {
 		},
 		room_state: {
 			name: 'Room: on, off, or stop a glide',
-			description: 'Off sends the sound to its deck’s own outputs again. Needs the Deckboy version after 0.99.437.',
+			description: 'Off sends the sound to its deck’s own outputs again. Needs Deckboy 0.99.438 or later.',
 			options: [
 				deckOption,
 				{
@@ -3101,7 +3101,7 @@ export function buildActions(self) {
 		live_upscale: {
 			name: 'Live upscale the selected clip',
 			description:
-				'The graphics card sharpens the clip as it plays, where an output draws it bigger than its own size. Windows with an NVIDIA RTX or Intel Xe card. Needs the Deckboy version after 0.99.437.',
+				'The graphics card sharpens the clip as it plays, where an output draws it bigger than its own size. Windows with an NVIDIA RTX or Intel Xe card. Needs Deckboy 0.99.438 or later.',
 			options: [
 				deckOption,
 				{
@@ -3122,7 +3122,7 @@ export function buildActions(self) {
 		},
 		routing_map: {
 			name: 'Routing map',
-			description: 'Where every playlist and output goes, over the desk’s monitor. Needs the Deckboy version after 0.99.437.',
+			description: 'Where every playlist and output goes, over the desk’s monitor. Needs Deckboy 0.99.438 or later.',
 			options: [
 				{
 					type: 'dropdown',
@@ -3142,7 +3142,7 @@ export function buildActions(self) {
 		output_scopes: {
 			name: 'Scopes screen: its panel',
 			description:
-				'For the focused output while it shows SCOPES: one panel filling it, or the same as the desk. Needs the Deckboy version after 0.99.437.',
+				'For the focused output while it shows SCOPES: one panel filling it, or the same as the desk. Needs Deckboy 0.99.438 or later.',
 			options: [
 				{
 					type: 'dropdown',
@@ -3166,7 +3166,7 @@ export function buildActions(self) {
 		end_action: {
 			name: 'End action of the selected cue',
 			description:
-				'What the cue does at its end. Goto takes the cue below: its number, id or part of its name. Goto needs the Deckboy version after 0.99.437.',
+				'What the cue does at its end. Goto takes the cue below: its number, id or part of its name. Goto needs Deckboy 0.99.438 or later.',
 			options: [
 				deckOption,
 				{
@@ -3195,7 +3195,7 @@ export function buildActions(self) {
 		},
 		face: {
 			name: 'The little companion',
-			description: 'What the desk’s face does. Quiet stops it talking during a show. Needs the Deckboy version after 0.99.437.',
+			description: 'What the desk’s face does. Quiet stops it talking during a show. Needs Deckboy 0.99.438 or later.',
 			options: [
 				{
 					type: 'dropdown',

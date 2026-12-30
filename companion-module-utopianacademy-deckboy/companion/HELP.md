@@ -46,7 +46,7 @@ another computer, do that and add the computer under **Trusted controllers**, on
 Deck actions take a **Deck** number. `0` means whichever deck has focus; a button that names its
 deck always acts on that deck, and leaves focus where it was.
 
-New in 1.3.0, for the Deckboy version after 0.99.437:
+New in 1.3.0, for Deckboy 0.99.438:
 
 - **DJ:** kill a playlist's bass, mid or treble and bring it back with the same button, set a band's
   level, or put the EQ flat. Find a track's tempo, halve, double or set it, and sync it to the VJ
@@ -92,7 +92,7 @@ New for Deckboy 0.99.428:
 - **A/V Sync:** add the A/V Sync test card (a white frame and a 1 kHz burst once a second, then an L and an R ident tone); show or hide the A/V SYNC analyser, which shows how far the focused playlist's sound is from its picture (+ is sound late); measure again, or keep measuring with the screen shut. Needs Deckboy 0.99.434 or later.
 - **Output: no screen (feeds only):** an output with no window on any display, only feeding NDI, Spout, DeckLink or ST 2110, at its own size and rate (or put it on a screen again). Needs Deckboy 0.99.435 or later.
 - **Sutekh Time Tunneller:** add a cue: a video synthesiser that travels through 29 machines of video synthesis, 1962 to 2026, and never cuts between two. For the selected Sutekh cue: go to a machine, or set where a journey starts and ends (picked by name); set Travel, Linger, Glide, Speed, Scale, Colour, Feedback, Listens or Brightness (0 to 100); there and back on or off; detail coarse, normal or fine; or give Machine or a slider an LFO. Needs Deckboy 0.99.436 or later. Set one machine's own control (0 to 100, 50 as built, by its name in the desk's MACHINE section), or reset a machine or all of them: Deckboy 0.99.437 or later.
-- **Swirl:** the mode of the selected Swirl cue (Swirl, **Strata** and **Paint**, which need Deckboy 0.99.436 or later, or the new **Echo**, which needs the version after 0.99.437), its palette, or any of its numbers (speed, twist, pixels, colour, zoom, flow, centre, bands). A value outside a control's range is not sent; the log says why.
+- **Swirl:** the mode of the selected Swirl cue (Swirl, **Strata** and **Paint**, which need Deckboy 0.99.436 or later, or the new **Echo**, which needs Deckboy 0.99.438 or later), its palette, or any of its numbers (speed, twist, pixels, colour, zoom, flow, centre, bands). A value outside a control's range is not sent; the log says why.
 - **Wiggle:** the selected picture bobs and tilts. **Rotation: spin** turns it round and round with its oscillator.
 - **Pro Player:** play, pause, go to IN or OUT, step, set the speed (0.0001x to 10x) or seek, on the Pro Player layout's PREVIEW or PROGRAM player; set the preview's IN and OUT.
 - **LFO settings** include the amount (for Pulse, Spring, Stairs, Stutter and Clock) and spin (for angles).
@@ -129,7 +129,7 @@ Deckboy does not report Link, Direction, Pad or Shader state in its status line 
 | Music tracker is playing       | Green while the song or a pattern plays                  |
 | Deckboy unreachable            | Shows the connection is down                             |
 
-The VJ, DJ, turntable and tracker ones need the Deckboy version after 0.99.437; on an older one
+The VJ, DJ, turntable and tracker ones need Deckboy 0.99.438 or later; on an older one
 they stay dark.
 
 ### Variables
