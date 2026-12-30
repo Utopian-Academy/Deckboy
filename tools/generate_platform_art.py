@@ -10,7 +10,8 @@ Packaging uses the checked-in files, so no build needs an image library.
 
 What it draws from, and changes nothing in:
   art/windows/icons/deckboy_app_master.png   the painted cartridge
-  docs/images/zine/cover.png, back.png       Dr. Pixel, Deckboy and Prof. Video
+  docs/images/zine/cover.png, back.png       Dr. Pixel, Deckboy and Prof. Video, who
+                                             gets his moustache here (MOUSTACHE)
   data/PressStart2P.ttf                      the lettering
 
 Sizes: art/PLATFORM_ART.md.
@@ -267,10 +268,44 @@ def tracker(img, x, y, rows, size, first=0, strength=1.0):
     img.alpha_composite(over_art)
 
 
-def friends(name, height=None, width=None):
+# Prof. Video's moustache, which the zine's drawings leave out: full, dark, and
+# turned down a little at the ends. One mark is one of the drawing's own pixels,
+# two of the file's: # hair, + hair in the light, - skin over the old smile's
+# corners. Drawn at under half size it would blur into the smile, so there he
+# has the second one: heavier, with no light in it and less of the teeth.
+# He faces the same way in both drawings; only the place differs.
+MOUSTACHE = ("--.....####.####...----",
+             "---..####++###++####---",
+             "--.####++#######++####.",
+             ".######################",
+             "#####..............####",
+             "###.................###",
+             ".#...................#.")
+MOUSTACHE_SMALL = ("--....######.######----",
+                   "---.################---",
+                   "--.##################..",
+                   ".######################",
+                   "#######################",
+                   "#####.............#####",
+                   ".###...............###.")
+HAIR = {"#": (40, 16, 24), "+": (150, 66, 36), "-": (253, 208, 115)}
+HIS_LIP = {"cover.png": (394, 134), "back.png": (362, 158)}
+
+
+def zine(name, scale=1.0):
     art = Image.open(ROOT / "docs/images/zine" / name).convert("RGBA")
-    art = art.crop(art.getchannel("A").point(lambda a: 255 * (a > 40)).getbbox())
-    k = height / art.height if height else width / art.width
+    left, top = HIS_LIP[name]
+    for r, row in enumerate(MOUSTACHE_SMALL if scale < .5 else MOUSTACHE):
+        for c, mark in enumerate(row):
+            if mark in HAIR:
+                rect(art, HAIR[mark], left + c * 2, top + r * 2, 2, 2)
+    return art
+
+
+def friends(name, height=None, width=None):
+    left, top, right, low = zine(name).getchannel("A").point(lambda a: 255 * (a > 40)).getbbox()
+    k = height / (low - top) if height else width / (right - left)
+    art = zine(name, k).crop((left, top, right, low))
     return art.resize((round(art.width * k), round(art.height * k)), LANCZOS)
 
 
@@ -446,7 +481,9 @@ def installers():
     for w, h in ((596, 432), (796, 576), (994, 720), (1193, 864), (1272, 922), (1471, 1066), (1630, 1148)):
         save(scene(w, h), f"art/windows/installer/scene-{w}.png")
     big = save(dmg().convert("RGB"), "art/macos/dmg-background@2x.png")
-    save(big.resize(DMG_SIZE, Image.Resampling.BOX), "art/macos/dmg-background.png")
+    plain = big.resize(DMG_SIZE, Image.Resampling.BOX)
+    plain.paste(banner(DMG_SIZE[0], 168, 1).convert("RGB"), (0, 0))   # drawn for this size, not halved
+    save(plain, "art/macos/dmg-background.png")
     for n in (16, 32, 64, 128, 256, 512, 1024):   # the disk itself is the cartridge
         save(small(16) if n == 16 else cartridge(n, .05), f"art/macos/icons/disk-{n}.png")
 
