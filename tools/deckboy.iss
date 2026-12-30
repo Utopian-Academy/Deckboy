@@ -53,6 +53,9 @@ WizardBackColor=#f9fbf3
 WizardBackColorDynamicDark=#141c14
 WizardImageFile=..\art\windows\installer\wizard-*.png
 WizardImageFileDynamicDark=..\art\windows\installer\wizard-*.png
+; The room around the small picture is clear, so what is behind it shows.
+WizardSmallImageBackColor=#f9fbf3
+WizardSmallImageBackColorDynamicDark=#141c14
 WizardSmallImageFile=..\art\windows\installer\small-*.png
 WizardSmallImageFileDynamicDark=..\art\windows\installer\small-*.png
 ChangesAssociations=yes

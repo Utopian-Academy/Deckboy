@@ -4,6 +4,7 @@ on:
   push:
     branches: [claude/installer-pictures]
 permissions:
+  actions: read
   contents: write   # pictures go to scratch branches; artifacts can't be read from where they are looked at
 concurrency:
   group: installer-pictures
@@ -45,7 +46,7 @@ jobs:
           if ($LASTEXITCODE) { exit 1 }
           $s = (Get-Item dist\*-setup.exe).FullName
           Remove-Item -Recurse -Force "$env:LOCALAPPDATA\Programs\Deckboy" -ErrorAction SilentlyContinue
-          foreach ($run in @(@("light",100),@("dark",150))) {
+          foreach ($run in @(@("dark",100),@("light",150))) {
             python shots\set_dpi.py $run[1]
             python shots\win_shots.py $s "out\after-$($run[0])-$($run[1])" $run[0] /CURRENTUSER "/LOG=out\after-$($run[0])-$($run[1]).log"
             python shots\win_uninst.py "out\after-uninstall-$($run[0])-$($run[1])" $run[0] "$env:LOCALAPPDATA\Programs\Deckboy\unins000.exe"
@@ -80,3 +81,31 @@ jobs:
           mkdir ../o && cp -r out/* ../o/ && cd ../o && git init -q -b x && git add -A
           git -c user.name=pictures -c user.email=noreply@anthropic.com commit -qm "Installer pictures"
           git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" "HEAD:refs/heads/claude/installer-pictures-${{ matrix.os }}"
+  full:
+    # The release copy's real files in the new installer, through the installer check.
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "art\ndata/icons\ntools\nVERSION\nshots", sparse-checkout-cone-mode: false }
+      - if: hashFiles('shots/full') != ''
+        uses: actions/download-artifact@v4
+        with: { name: deckboy-windows-packages, path: package, run-id: 52803117668, github-token: "${{ github.token }}" }
+      - if: hashFiles('shots/full') != ''
+        shell: pwsh
+        run: |
+          $v = (Get-Content VERSION -Raw).Trim()
+          Get-ChildItem package -Recurse | Select-Object Name, Length
+          $zip = Get-ChildItem package -Recurse -Filter "Deckboy-$v-windows-x64.zip" | Select-Object -First 1
+          New-Item -Force -ItemType Directory dist\staging | Out-Null
+          & "C:\Program Files\7-Zip\7z.exe" x $zip.FullName -odist\staging -y | Select-Object -Last 3
+          Get-ChildItem dist\staging
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /Q "/DDeckboyVersion=$v" tools\deckboy.iss
+          if ($LASTEXITCODE) { exit 1 }
+          Get-ChildItem dist\*.exe | Select-Object Name, Length
+          gh release download --repo $env:GITHUB_REPOSITORY --pattern "Deckboy-*-windows-x64-setup.exe" --dir last
+          git fetch -q --depth 1 origin claude/installer-check
+          git show FETCH_HEAD:tools/check_windows_installer.py | Out-File -Encoding utf8 tools\check_windows_installer.py
+          python tools\check_windows_installer.py --new (Get-Item dist\*-setup.exe).FullName --old (Get-Item last\*.exe).FullName --logs installer-logs
+          if ($LASTEXITCODE) { Get-ChildItem installer-logs | ForEach-Object { Get-Content $_.FullName -Tail 40 }; exit 1 }
