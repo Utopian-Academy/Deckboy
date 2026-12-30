@@ -481,7 +481,9 @@ def installers():
     for w, h in ((596, 432), (796, 576), (994, 720), (1193, 864), (1272, 922), (1471, 1066), (1630, 1148)):
         save(scene(w, h), f"art/windows/installer/scene-{w}.png")
     big = save(dmg().convert("RGB"), "art/macos/dmg-background@2x.png")
-    save(big.resize(DMG_SIZE, Image.Resampling.BOX), "art/macos/dmg-background.png")
+    plain = big.resize(DMG_SIZE, Image.Resampling.BOX)
+    plain.paste(banner(DMG_SIZE[0], 168, 1).convert("RGB"), (0, 0))   # drawn for this size, not halved
+    save(plain, "art/macos/dmg-background.png")
     for n in (16, 32, 64, 128, 256, 512, 1024):   # the disk itself is the cartridge
         save(small(16) if n == 16 else cartridge(n, .05), f"art/macos/icons/disk-{n}.png")
 
