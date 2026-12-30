@@ -7176,3 +7176,131 @@ RUN THE SHOW ONLY	AD SEDDUN ASKAN KAN
 RUN AND EDIT	AD SEDDUN, AD BEDDLEN
 Phones, panels and other machines can run the show, not change it	Tiliɣriwin, tifelwiyin d yimacinen nniḍen zemren ad seddun askan, maca ur t-ttbeddilen ara
 Phones, panels and other machines can run and change the show	Tiliɣriwin, tifelwiyin d yimacinen nniḍen zemren ad seddun askan u ad t-beddlen
+Calibration requires an inactive fixed-raster window output	Aṣeggem yesra asfaylu n tuffɣa yensan s tiddi yettwaḥerzen
+Calibration rejected: output or show changed	Aṣeggem yettwagi: tuffɣa neɣ asihar yettubeddel
+Simulated mask unavailable	taɣmist n umedya ulac-itt
+Existing output mask preserved	taɣmist n tuffɣa yellan tettwaḥrez
+look morph cancelled	abeddel n tmuɣli yettwasefsex
+look morph unavailable	abeddel n tmuɣli ulac-it
+look morph source identity or topology differs	aɣbalu n tmuɣli yemgarad
+look morph source oscillator active	amsenkez n uɣbalu n tmuɣli yermed
+look morph changes render path	abeddel n tmuɣli yettbeddil abrid n usuneɣ
+look morph armed	abeddel n tmuɣli yeheggi
+look morph complete	abeddel n tmuɣli yemmed
+source look unchanged - incompatible layout or oscillator	aɣbalu ur yettubeddel ara - talɣa neɣ amsenkez ur msaḍan ara
+Musical modulation	Abeddel s uẓawan
+Bind route	Qqen abrid
+Remove route	Kkes abrid
+Live route	Abrid s tidet
+Musical signal	Tamacayt n uẓawan
+Waiting for audio	Yettraju ameslaw
+Focused parameter value	Azal n uɣewwaṛ yettwafernen
+Focused effect value	Azal n usemdu yettwafernen
+No routed parameter	Ulac aɣewwaṛ yettwaqqnen
+No matching effect	Ulac asemdu imsaḍan
+Base {1}% / live {2}%	Adda {1}% / s tidet {2}%
+MCP pending look	Tamuɣli MCP yettrajun
+Projection calibration (simulator)	Aṣeggem n usenɣes (d amedya)
+Arm offline simulation	Heggi amedya berra n uẓeṭṭa
+Undo calibration	Sefsex aṣeggem
+Preview next stripe	Taskant n uzarig i d-iteddun
+Capture simulated scan	Ṭṭef aẓeḍḍi n umedya
+Preview warp grid	Taskant n uferrug n warp
+Apply simulated warp and mask	Snes warp d taɣmist n umedya
+Apply to inactive output	Snes ɣef tuffɣa yensan
+Preview next simulated object	Taskant n tɣawsa n umedya i d-iteddun
+Exclude simulated mask	Kkes taɣmist n umedya
+Include simulated mask	Rnu taɣmist n umedya
+Preview relative depth sweep	Taskant n tikli deg telqayt
+Relative disparity: {1} projector pixels	Amgarad: {1} n ipiksilen n usenɣas
+Simulated object B	Taɣawsa n umedya B
+Simulated object A	Taɣawsa n umedya A
+Cancel calibration	Sefsex aṣeggem-agi
+Simulator only: not metric depth	D amedya kan: mačči d talqayt s lmitra
+launcher configuration	tawila n usenker
+red markers	ticraḍ tizeggaɣin
+green markers	ticraḍ tizegzawin
+blue markers	ticraḍ timidadiyin
+bright regions	timnaḍin yefsusen
+visual tracking armed on another deck or output	aḍfar s yiẓri yeheggi ɣef deck neɣ tuffɣa nniḍen
+visual tracking armed; waiting for frame	aḍfar s yiẓri yeheggi; yettraju tugna
+visual tracking active	aḍfar s yiẓri yermed
+visual tracking: no fresh region; picture unchanged	aḍfar s yiẓri: ulac tamnaḍt tamaynut; tugna ur tettubeddel ara
+visual tracking unsupported here; picture unchanged	aḍfar s yiẓri ur yettwasefrak ara dagi; tugna ur tettubeddel ara
+visual tracking source changed; disable and re-arm	aɣbalu n uḍfar s yiẓri yettubeddel; sens-it syen heggi-t tikkelt nniḍen
+visual tracking worker unavailable	axeddam n uḍfar s yiẓri ulac-it
+visual tracking off	aḍfar s yiẓri yensa
+QUICK: visual tracker requires local inspector control	QUICK: ameḍfar s yiẓri yesra asefrek seg uselkim-agi
+Musical route unavailable	Abrid n uẓawan ulac-it
+No eligible parameter	Ulac aɣewwaṛ yezmren
+No routes on selected cue	Ulac iberdan ɣef cue yettwafernen
+Musical route set	Abrid n uẓawan yettwasbadu
+Musical route removed	Abrid n uẓawan yettwakkes
+tracking mode	askar n uḍfar
+Choose a detector preset; changing it disables tracking until you arm again	Fren tarrayt n uḍfar; abeddel-is ad yessens aḍfar alamma theggaḍ-t tikkelt nniḍen
+visual tracker (experimental)	ameḍfar s yiẓri (d arim)
+disable visual tracking	sens aḍfar s yiẓri
+arm for selected live cue	heggi i cue yettwafernen s tidet
+Session only: cut the selected live video on the focused output using detected regions. A new cue or seek requires re-arming	I tɣimit-agi kan: gzem tavidyut s tidet yettwafernen ɣef tuffɣa yettwafernen s temnaḍin yettwafen. Cue amaynut neɣ seek yesra aheggi tikkelt nniḍen
+MCP look requires an offline desk	Tamuɣli MCP tesra ṭṭabla berra n uẓeṭṭa
+No MCP preset to undo	Ulac asbadu uzwir MCP i usefsex
+MCP undo refused: preset changed	Asefsex MCP yettwagi: asbadu uzwir yettubeddel
+MCP preset reverted	Asbadu uzwir MCP yuɣal-d
+MCP client disconnected	Amsaɣ MCP yeffeɣ
+MCP proposal cancelled	Asumer MCP yettwasefsex
+No MCP save proposal	Ulac asumer n usekles MCP
+MCP preset saved	Asbadu uzwir MCP yettwasekles
+MCP save refused: name or show changed	Asekles MCP yettwagi: isem neɣ asihar yettubeddel
+Enable MCP look read access first	Rmed qbel tiɣri n tmuɣli MCP
+Enable MCP draft edits first	Rmed qbel aẓreg n urewway MCP
+morph visual look - 4 beats	beddel tamuɣli - 4 n beats
+morph visual look - 8 beats	beddel tamuɣli - 8 n beats
+morph visual look - 16 beats	beddel tamuɣli - 16 n beats
+cancel look morph	sefsex abeddel n tmuɣli
+Volumetric Fireside	Kanun s telqayt
+look - grade, key, source controls	tamuɣli - initen, key, isefrak n uɣbalu
+tape physical	tasfift tameẓlayt
+kuwahara	tuzzya n kuwahara
+infinite zoom	asimɣur war tilist
+pickup tube	tubu n tkamirat
+tube lag	azray n utubu
+tube exposure	tafat n utubu
+beam bloom	afsar n uferrug
+tube temperature	azɣal n utubu
+oxide loss	asṛuḥu n useɣẓen
+head spacing	amkan gar tesfift d uqerru
+timebase error	tuccḍa n wakud
+chroma drift	aberrez n yini
+tracking error	tuccḍa n uḍfar n tesfift
+copy generations	tasutwin n unɣel
+copy scale	tiddi n unɣel
+zoom speed	arured n usimɣur
+turn per level	tuzzya i yal aswir
+delay per level	azray i yal aswir
+How long bright charge remains after the scene moves.	Acḥal i d-yettɣimi lcaṛj yefsusen mi yembeddel usayes.
+How easily light saturates the pickup tube's charge well.	Amek i tettaččar tafat atubu n tkamirat s sshala.
+Soft beam spill from overexposed parts of the picture.	Tafat leqqaqen i d-yettffeɣen seg yimuḍan yefsusen aṭas n tugna.
+Shifts the relative decay time of the red and blue tubes.	Yesmuti akud n usenqes n itubuten izeggaɣen d imidadiyen.
+Missing magnetic material causes clustered horizontal dropouts and previous-line concealment.	Lexṣaṣ n useɣẓen ɣef tesfift yettak izirigen yettwakksen d izirigen i d-yettuɣalen.
+A gap between the tape and head reduces short-wavelength detail and adds playback noise.	Amkan gar tesfift d uqerru yessenqas talqayt tamecṭuḥt yerna yettarra-d aseɣru.
+Correlated timing errors bend lines, including the head-switch region near the bottom.	Tuccḍiwin n wakud sseknawen izirigen, ula d wid yellan ɣer wadda n tugna.
+Low-bandwidth colour arrives late and its phase drifts independently from brightness.	Ini yettaweḍ-d s uzray yerna yettḥerrik weḥd-s, war tafat.
+Misaligned tracks cause a moving noise band and neighbouring-line leakage.	Iberdan ur nsebbek ara ttaken-d aferrug n useɣru yettḥerriken d yizirigen i d-ixelḍen.
+Additional analogue generations reduce detail and colour fidelity.	Tasutwin nniḍen n unɣel ssenqasent talqayt d ṣṣeḥ n yini.
+Radius of four painterly smoothing quadrants, up to twelve pixels on the experimental GPU.	Azgen n uqdiam n ukkuẓ n yiḥricen n usilẓeɣ, alamma d mraw d sin n ipiksilen ɣef GPU n urim.
+Size of each nested copy.	Tiddi n yal anɣel deg wayeḍ.
+Horizontal centre of each nested copy.	Alemmas aglawan n yal anɣel deg wayeḍ.
+Vertical centre of each nested copy.	Alemmas ubdid n yal anɣel deg wayeḍ.
+Up to two earlier frames per level, bounded by the device memory budget.	Alamma d snat n tugniwin yezrin i yal aswir, s wakken i tettaǧǧa tkatut n yibenk.
+static image bake is not supported for this cue	aheggi n tugna ur nettḥerrik ara ur yettwasefrak ara i cue-agi
+static image bake failed	aheggi n tugna ur nettḥerrik ara yecceḍ
+static image bake requires one image cue	aheggi n tugna ur nettḥerrik ara yesra yiwen n cue n tugna
+Turbulence	Ahuddu
+Intensity	Lǧehd
+How quickly the shapes move; 0 holds	Acḥal n uzerbel s ttḥerriken talɣiwin; 0 yeṭṭef-itent
+Overall extent of the shapes	Tiddi akk n talɣiwin
+Number or spacing of visible forms	Amḍan neɣ amkan gar talɣiwin i d-yettbanen
+How strongly the field bends and deforms	Acḥal i yettkennu d wacḥal i yettbeddil wurti
+Phase of the colours	Amkan n yiniten deg tuzzya
+Brightness of the generated light	Tafat n tafat i d-yettwarnan
+0 uses the cue identity; other numbers repeat the same layout	0 yesseqdac asulay n cue; uṭṭunen nniḍen ttarran-d yiwet n talɣa

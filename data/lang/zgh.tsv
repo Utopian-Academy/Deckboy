@@ -7178,3 +7178,131 @@ RUN THE SHOW ONLY	ⴰⴷ ⵙⵙⵉⴷⴷⵓⵏⵜ ⴰⵙⵙⴽⴰⵏ ⵖⴰⵙ
 RUN AND EDIT	ⴰⴷ ⵙⵙⵉⴷⴷⵓⵏⵜ ⴷ ⴰⴷ ⵙⵏⴼⵍⵏⵜ
 Phones, panels and other machines can run the show, not change it	ⵜⵉⵍⵉⴼⵓⵏⵏ, ⵜⵉⴼⵍⵡⵉⵢⵉⵏ ⴷ ⵜⵎⴰⵛⵉⵏⵉⵏ ⵢⴰⴹⵏ ⵥⴹⴰⵔⵏⵜ ⴰⴷ ⵙⵙⵉⴷⴷⵓⵏⵜ ⴰⵙⵙⴽⴰⵏ, ⵓⵔ ⴰⵔ ⵜ ⵙⵏⴼⴰⵍⵏⵜ
 Phones, panels and other machines can run and change the show	ⵜⵉⵍⵉⴼⵓⵏⵏ, ⵜⵉⴼⵍⵡⵉⵢⵉⵏ ⴷ ⵜⵎⴰⵛⵉⵏⵉⵏ ⵢⴰⴹⵏ ⵥⴹⴰⵔⵏⵜ ⴰⴷ ⵙⵙⵉⴷⴷⵓⵏⵜ ⴰⵙⵙⴽⴰⵏ ⴷ ⴰⴷ ⵜ ⵙⵏⴼⵍⵏⵜ
+Calibration requires an inactive fixed-raster window output	ⴰⵙⵖⵓⴷ ⴰⵔ ⵉⵙⵙⵓⵜⵓⵔ ⴰⵙⴰⵜⵎ ⵏ ⵜⵓⴼⴼⵖⴰ ⵉⵅⵙⵉⵏ ⵙ ⵜⵉⴷⴷⵉ ⵉⵣⴳⴰⵏ
+Calibration rejected: output or show changed	ⵉⵜⵜⵓⴳⵉ ⵓⵙⵖⵓⴷ: ⵜⵓⴼⴼⵖⴰ ⵏⵖⴷ ⴰⵎⵣⵔⴰⵢ ⵉⵏⴼⵍ
+Simulated mask unavailable	ⵜⴰⴳⵍⵎⵓⵙⵜ ⵏ ⵓⵎⴷⵢⴰ ⵓⵍⴰⵛ ⵜⵜ
+Existing output mask preserved	ⵜⴰⴳⵍⵎⵓⵙⵜ ⵏ ⵜⵓⴼⴼⵖⴰ ⵉⵍⵍⴰⵏ ⵜⵇⵇⵉⵎ
+look morph cancelled	ⴰⵙⵏⴼⵍ ⵏ ⵓⵎⵎⴰⵍ ⵉⵜⵜⵓⵙⴼⵙⵅ
+look morph unavailable	ⴰⵙⵏⴼⵍ ⵏ ⵓⵎⵎⴰⵍ ⵓⵍⴰⵛ ⵜ
+look morph source identity or topology differs	ⴰⵖⴱⴰⵍⵓ ⵏ ⵓⵎⵎⴰⵍ ⵉⵎⵣⴰⵔⴰⵢ
+look morph source oscillator active	ⴰⵎⵙⵏⴳⵉ ⵏ ⵓⵖⴱⴰⵍⵓ ⵏ ⵓⵎⵎⴰⵍ ⵓⵔⵎⵉⴷ
+look morph changes render path	ⴰⵙⵏⴼⵍ ⵏ ⵓⵎⵎⴰⵍ ⴰⵔ ⵉⵙⵏⴼⴰⵍ ⴰⴱⵔⵉⴷ ⵏ ⵓⵙⵓⵏⵖ
+look morph armed	ⴰⵙⵏⴼⵍ ⵏ ⵓⵎⵎⴰⵍ ⵢⵓⵊⴰⴷ
+look morph complete	ⴰⵙⵏⴼⵍ ⵏ ⵓⵎⵎⴰⵍ ⵉⵙⵎⴷ
+source look unchanged - incompatible layout or oscillator	ⴰⵖⴱⴰⵍⵓ ⵓⵔ ⵉⵏⴼⵍ - ⵜⴰⵍⵖⴰ ⵏⵖⴷ ⴰⵎⵙⵏⴳⵉ ⵓⵔ ⵎⵙⴰⵙⴰⵏ
+Musical modulation	ⴰⵙⵏⴼⵍ ⵙ ⵓⵥⴰⵡⴰⵏ
+Bind route	ⵇⵇⵏ ⴰⴱⵔⵉⴷ
+Remove route	ⴽⴽⵙ ⴰⴱⵔⵉⴷ
+Live route	ⴰⴱⵔⵉⴷ ⵙ ⵜⵓⴷⵔⵜ
+Musical signal	ⵜⴰⵎⴰⵜⴰⵔⵜ ⵏ ⵓⵥⴰⵡⴰⵏ
+Waiting for audio	ⴰⵔ ⵉⵜⵜⵇⵍ ⵉⵎⵙⵍⵉ
+Focused parameter value	ⴰⵣⴰⵍ ⵏ ⵓⵙⵖⵡⴰⵏ ⵉⵜⵜⵓⵙⵜⴰⵢⵏ
+Focused effect value	ⴰⵣⴰⵍ ⵏ ⵓⵙⵏⴼⵍ ⵉⵜⵜⵓⵙⵜⴰⵢⵏ
+No routed parameter	ⵡⴰⵍⵓ ⴰⵙⵖⵡⴰⵏ ⵉⵜⵜⵓⵇⵇⵏⵏ
+No matching effect	ⵡⴰⵍⵓ ⴰⵙⵏⴼⵍ ⵉⵎⵙⴰⵙⴰⵏ
+Base {1}% / live {2}%	ⴰⴷⴷⴰ {1}% / ⵙ ⵜⵓⴷⵔⵜ {2}%
+MCP pending look	ⴰⵎⵎⴰⵍ MCP ⵉⵜⵜⵇⵍⵏ
+Projection calibration (simulator)	ⴰⵙⵖⵓⴷ ⵏ ⵓⵙⵏⵖⵙ (ⴰⵎⴷⵢⴰ)
+Arm offline simulation	ⵙⵙⵓⵊⴷ ⴰⵎⴷⵢⴰ ⴱⵕⵕⴰ ⵏ ⵓⵥⵟⵟⴰ
+Undo calibration	ⵙⴼⵙⵅ ⴰⵙⵖⵓⴷ
+Preview next stripe	ⴰⵣⵡⴰⵔ ⵏ ⵓⵣⵉⵔⵉⴳ ⴷ ⵉⴷⴷⴰⵏ
+Capture simulated scan	ⴰⵎⵥ ⴰⵙⵎⴰⵍ ⵏ ⵓⵎⴷⵢⴰ
+Preview warp grid	ⴰⵣⵡⴰⵔ ⵏ ⵓⴼⵔⵔⵓⴳ ⵏ ⵡⴰⵔⵒ
+Apply simulated warp and mask	ⵙⵏⵙ ⵡⴰⵔⵒ ⴷ ⵜⴳⵍⵎⵓⵙⵜ ⵏ ⵓⵎⴷⵢⴰ
+Apply to inactive output	ⵙⵏⵙ ⵅⴼ ⵜⵓⴼⴼⵖⴰ ⵉⵅⵙⵉⵏ
+Preview next simulated object	ⴰⵣⵡⴰⵔ ⵏ ⵜⵖⴰⵡⵙⴰ ⵏ ⵓⵎⴷⵢⴰ ⴷ ⵉⴷⴷⴰⵏ
+Exclude simulated mask	ⴽⴽⵙ ⵜⴰⴳⵍⵎⵓⵙⵜ ⵏ ⵓⵎⴷⵢⴰ
+Include simulated mask	ⵔⵏⵓ ⵜⴰⴳⵍⵎⵓⵙⵜ ⵏ ⵓⵎⴷⵢⴰ
+Preview relative depth sweep	ⴰⵣⵡⴰⵔ ⵏ ⵜⵉⴽⵍⵉ ⵖ ⵜⴰⵍⵇⴰⵢⵜ
+Relative disparity: {1} projector pixels	ⴰⵎⵣⴰⵔⴰⵢ: {1} ⵏ ⵉⴱⵉⴽⵙⵉⵍⵏ ⵏ ⵓⵙⵏⵖⴰⵙ
+Simulated object B	ⵜⴰⵖⴰⵡⵙⴰ ⵏ ⵓⵎⴷⵢⴰ B
+Simulated object A	ⵜⴰⵖⴰⵡⵙⴰ ⵏ ⵓⵎⴷⵢⴰ A
+Cancel calibration	ⵙⴼⵙⵅ ⴰⵙⵖⵓⴷ ⴰⴷ
+Simulator only: not metric depth	ⴰⵎⴷⵢⴰ ⴽⴰ: ⵓⵔ ⴷ ⵜⴰⵍⵇⴰⵢⵜ ⵙ ⵍⵎⵉⵜⵔⵓ
+launcher configuration	ⵜⴰⵡⵉⵍⴰ ⵏ ⵓⵙⵏⴽⵔ
+red markers	ⵜⵉⵎⴰⵜⴰⵔⵉⵏ ⵜⵉⵣⴳⴳⴰⵖⵉⵏ
+green markers	ⵜⵉⵎⴰⵜⴰⵔⵉⵏ ⵜⵉⵣⴳⵣⴰⵡⵉⵏ
+blue markers	ⵜⵉⵎⴰⵜⴰⵔⵉⵏ ⵜⵉⵏⵉⵍⵉⵏ
+bright regions	ⵜⵉⵎⵏⴰⴹⵉⵏ ⵉⵙⵎⵔⴰⵔⵏ
+visual tracking armed on another deck or output	ⴰⴹⴼⴼⴰⵔ ⵙ ⵓⵥⵕⵉ ⵢⵓⵊⴰⴷ ⵅⴼ deck ⵏⵖⴷ ⵜⵓⴼⴼⵖⴰ ⵢⴰⴹⵏ
+visual tracking armed; waiting for frame	ⴰⴹⴼⴼⴰⵔ ⵙ ⵓⵥⵕⵉ ⵢⵓⵊⴰⴷ; ⴰⵔ ⵉⵜⵜⵇⵍ ⵜⴰⵡⵍⴰⴼⵜ
+visual tracking active	ⴰⴹⴼⴼⴰⵔ ⵙ ⵓⵥⵕⵉ ⵓⵔⵎⵉⴷ
+visual tracking: no fresh region; picture unchanged	ⴰⴹⴼⴼⴰⵔ ⵙ ⵓⵥⵕⵉ: ⵡⴰⵍⵓ ⵜⴰⵎⵏⴰⴹⵜ ⵜⴰⵎⴰⵢⵏⵓⵜ; ⵜⴰⵡⵍⴰⴼⵜ ⵓⵔ ⵜⵏⴼⵍ
+visual tracking unsupported here; picture unchanged	ⴰⴹⴼⴼⴰⵔ ⵙ ⵓⵥⵕⵉ ⵓⵔ ⵉⵜⵜⵓⵙⵏⴱⴱⴰⴹ ⵖⵉⴷ; ⵜⴰⵡⵍⴰⴼⵜ ⵓⵔ ⵜⵏⴼⵍ
+visual tracking source changed; disable and re-arm	ⴰⵖⴱⴰⵍⵓ ⵏ ⵓⴹⴼⴼⴰⵔ ⵙ ⵓⵥⵕⵉ ⵉⵏⴼⵍ; ⵙⵙⵅⵙⵉ ⵜ ⴷ ⵙⵙⵓⵊⴷ ⵜ ⴷⴰⵖ
+visual tracking worker unavailable	ⴰⵎⵙⵡⵓⵔⵉ ⵏ ⵓⴹⴼⴼⴰⵔ ⵙ ⵓⵥⵕⵉ ⵓⵍⴰⵛ ⵜ
+visual tracking off	ⴰⴹⴼⴼⴰⵔ ⵙ ⵓⵥⵕⵉ ⵉⵅⵙⴰ
+QUICK: visual tracker requires local inspector control	QUICK: ⴰⵎⴹⴼⴰⵔ ⵙ ⵓⵥⵕⵉ ⴰⵔ ⵉⵙⵙⵓⵜⵓⵔ ⴰⵙⵏⴱⴱⴰⴹ ⵙⴳ ⵓⵎⵙⵙⵓⴷⵙ ⴰⴷ
+Musical route unavailable	ⴰⴱⵔⵉⴷ ⵏ ⵓⵥⴰⵡⴰⵏ ⵓⵍⴰⵛ ⵜ
+No eligible parameter	ⵡⴰⵍⵓ ⴰⵙⵖⵡⴰⵏ ⵉⵖⵉⵏ
+No routes on selected cue	ⵡⴰⵍⵓ ⵉⴱⵔⴷⴰⵏ ⵅⴼ cue ⵉⵜⵜⵓⵙⵜⴰⵢⵏ
+Musical route set	ⴰⴱⵔⵉⴷ ⵏ ⵓⵥⴰⵡⴰⵏ ⵉⵜⵜⵓⵙⵖⵡⵉ
+Musical route removed	ⴰⴱⵔⵉⴷ ⵏ ⵓⵥⴰⵡⴰⵏ ⵉⵜⵜⵓⴽⴽⵙ
+tracking mode	ⴰⵙⴽⴰⵔ ⵏ ⵓⴹⴼⴼⴰⵔ
+Choose a detector preset; changing it disables tracking until you arm again	ⵙⵜⵉ ⵜⴰⵖⴰⵔⴰⵙⵜ ⵏ ⵓⴹⴼⴼⴰⵔ; ⴰⵙⵏⴼⵍ ⵏⵏⵙ ⴰⴷ ⵉⵙⵙⵅⵙⵉ ⴰⴹⴼⴼⴰⵔ ⴰⵔ ⵜ ⵜⵙⵙⵓⵊⴷⴷ ⴷⴰⵖ
+visual tracker (experimental)	ⴰⵎⴹⴼⴰⵔ ⵙ ⵓⵥⵕⵉ (ⴰⵔⵎⵉ)
+disable visual tracking	ⵙⵙⵅⵙⵉ ⴰⴹⴼⴼⴰⵔ ⵙ ⵓⵥⵕⵉ
+arm for selected live cue	ⵙⵙⵓⵊⴷ ⵉ cue ⵉⵜⵜⵓⵙⵜⴰⵢⵏ ⵙ ⵜⵓⴷⵔⵜ
+Session only: cut the selected live video on the focused output using detected regions. A new cue or seek requires re-arming	ⵉ ⵜⵖⵉⵎⵉⵜ ⴰⴷ ⴽⴰ: ⴱⴱⵉ ⴰⴼⵉⴷⵢⵓ ⵙ ⵜⵓⴷⵔⵜ ⵉⵜⵜⵓⵙⵜⴰⵢⵏ ⵅⴼ ⵜⵓⴼⴼⵖⴰ ⵉⵜⵜⵓⵙⵜⴰⵢⵏ ⵙ ⵜⵎⵏⴰⴹⵉⵏ ⵉⵜⵜⵓⴼⴰⵏ. cue ⴰⵎⴰⵢⵏⵓ ⵏⵖⴷ seek ⴰⵔ ⵉⵙⵙⵓⵜⵓⵔ ⴰⵙⵙⵓⵊⴷ ⴷⴰⵖ
+MCP look requires an offline desk	ⴰⵎⵎⴰⵍ MCP ⴰⵔ ⵉⵙⵙⵓⵜⵓⵔ ⵜⴰⵟⴰⴱⵓⵍⵜ ⴱⵕⵕⴰ ⵏ ⵓⵥⵟⵟⴰ
+No MCP preset to undo	ⵡⴰⵍⵓ ⴰⵙⵖⵡⴰⵏ MCP ⵉ ⵓⵙⴼⵙⵅ
+MCP undo refused: preset changed	ⴰⵙⴼⵙⵅ MCP ⵉⵜⵜⵓⴳⵉ: ⴰⵙⵖⵡⴰⵏ ⵉⵏⴼⵍ
+MCP preset reverted	ⴰⵙⵖⵡⴰⵏ MCP ⵢⵓⵔⵔⵉ ⴷ
+MCP client disconnected	ⴰⵎⵙⵙⵖ MCP ⵉⴼⴼⵖ
+MCP proposal cancelled	ⴰⵙⵓⵎⵔ MCP ⵉⵜⵜⵓⵙⴼⵙⵅ
+No MCP save proposal	ⵡⴰⵍⵓ ⴰⵙⵓⵎⵔ ⵏ ⵓⵃⴹⴹⵓ MCP
+MCP preset saved	ⴰⵙⵖⵡⴰⵏ MCP ⵉⵜⵜⵓⵃⴹⴰ
+MCP save refused: name or show changed	ⴰⵃⴹⴹⵓ MCP ⵉⵜⵜⵓⴳⵉ: ⵉⵙⵎ ⵏⵖⴷ ⴰⵎⵣⵔⴰⵢ ⵉⵏⴼⵍ
+Enable MCP look read access first	ⵙⵔⵎⴷ ⴷⴰⵜ ⵜⵉⵖⵔⵉ ⵏ ⵓⵎⵎⴰⵍ MCP
+Enable MCP draft edits first	ⵙⵔⵎⴷ ⴷⴰⵜ ⴰⵙⵏⴼⵍ ⵏ ⵓⵔⵡⴰⵢ MCP
+morph visual look - 4 beats	ⵙⵏⴼⵍ ⴰⵎⵎⴰⵍ - 4 ⵏ beats
+morph visual look - 8 beats	ⵙⵏⴼⵍ ⴰⵎⵎⴰⵍ - 8 ⵏ beats
+morph visual look - 16 beats	ⵙⵏⴼⵍ ⴰⵎⵎⴰⵍ - 16 ⵏ beats
+cancel look morph	ⵙⴼⵙⵅ ⴰⵙⵏⴼⵍ ⵏ ⵓⵎⵎⴰⵍ
+Volumetric Fireside	ⵜⴰⴽⴰⵜ ⵙ ⵜⴰⵍⵇⴰⵢⵜ
+look - grade, key, source controls	ⴰⵎⵎⴰⵍ - ⵉⵏⵉⵜⵏ, key, ⵉⵙⵏⴱⴱⴰⴹⵏ ⵏ ⵓⵖⴱⴰⵍⵓ
+tape physical	ⵜⴰⵙⴼⵉⴼⵜ ⵜⴰⵎⵥⵍⴰⵢⵜ
+kuwahara	ⴰⵙⵏⴼⵍ ⵏ ⴽⵓⵡⴰⵀⴰⵔⴰ
+infinite zoom	ⴰⵙⵉⵎⵖⵓⵔ ⵡⴰⵔ ⵜⵉⵍⵉⵙⵜ
+pickup tube	ⵜⵓⴱⵓ ⵏ ⵜⴽⴰⵎⵉⵔⴰⵜ
+tube lag	ⴰⵎⴰⵟⵟⵍ ⵏ ⵜⵓⴱⵓ
+tube exposure	ⵜⴰⴼⴰⵡⵜ ⵏ ⵜⵓⴱⵓ
+beam bloom	ⴰⴼⵙⴰⵔ ⵏ ⵓⵣⵏⵣⴰⵔ
+tube temperature	ⴰⵣⵖⴰⵍ ⵏ ⵜⵓⴱⵓ
+oxide loss	ⴰⵙⵔⵓⵃ ⵏ ⵓⵎⴰⴳⵏⵉⵜⵉⴽ
+head spacing	ⴰⵎⴽⴰⵏ ⵏⴳⵔ ⵜⴰⵙⴼⵉⴼⵜ ⴷ ⵉⵅⴼ
+timebase error	ⵜⴰⵣⴳⵍⵜ ⵏ ⵡⴰⴽⵓⴷ
+chroma drift	ⴰⵎⵓⵜⵜⵉ ⵏ ⵉⵏⵉ
+tracking error	ⵜⴰⵣⴳⵍⵜ ⵏ ⵓⴹⴼⴼⴰⵔ ⵏ ⵜⵙⴼⵉⴼⵜ
+copy generations	ⵜⴰⵙⵓⵜⵉⵡⵉⵏ ⵏ ⵓⵏⵖⵍ
+copy scale	ⵜⵉⴷⴷⵉ ⵏ ⵓⵏⵖⵍ
+zoom speed	ⴰⵣⵣⴰⵍ ⵏ ⵓⵙⵉⵎⵖⵓⵔ
+turn per level	ⵜⵓⵣⵣⵢⴰ ⵉ ⴽⵓ ⴰⵙⵡⵉⵔ
+delay per level	ⴰⵎⴰⵟⵟⵍ ⵉ ⴽⵓ ⴰⵙⵡⵉⵔ
+How long bright charge remains after the scene moves.	ⵎⵏⵛⴽ ⴰⴷ ⵉⵜⵜⵖⵉⵎⴰ ⵓⵙⵎⵔⵉⵔ ⵍⵍⵉⵖ ⵉⵎⵎⵓⵜⵜⵉ ⵓⵙⴰⵢⵙ.
+How easily light saturates the pickup tube's charge well.	ⵎⴰⵏⵉⴽ ⴰⵙ ⵜⵜⴰⵎⵎⵓⵔ ⵜⵓⴱⵓ ⵏ ⵜⴽⴰⵎⵉⵔⴰⵜ ⵙ ⵜⴼⴰⵡⵜ.
+Soft beam spill from overexposed parts of the picture.	ⵜⴰⴼⴰⵡⵜ ⵉⵜⵜⴼⴼⵖⵏ ⵙⴳ ⵉⴳⵣⵣⵓⵎⵏ ⵉⵙⵎⵔⴰⵔⵏ ⴱⴰⵀⵔⴰ ⵏ ⵜⴰⵡⵍⴰⴼⵜ.
+Shifts the relative decay time of the red and blue tubes.	ⴰⵔ ⵉⵙⵎⵓⵜⵜⵓⵢ ⴰⴽⵓⴷ ⵏ ⵜⵓⴱⵓ ⵜⴰⵣⴳⴳⴰⵖⵜ ⴷ ⵜⵏⵉⵍⵉⵜ.
+Missing magnetic material causes clustered horizontal dropouts and previous-line concealment.	ⴰⵅⵙⵙⴰ ⵏ ⵓⵎⴰⴳⵏⵉⵜⵉⴽ ⵅⴼ ⵜⵙⴼⵉⴼⵜ ⴰⵔ ⵉⵜⵜⴽⴽⵙ ⵉⵣⵉⵔⵉⴳⵏ ⴷ ⵉⵔⴰⵔ ⵡⵉⵍⵍⵉ ⵣⵔⵉⵏⵉⵏ.
+A gap between the tape and head reduces short-wavelength detail and adds playback noise.	ⴰⵎⴽⴰⵏ ⵏⴳⵔ ⵜⴰⵙⴼⵉⴼⵜ ⴷ ⵉⵅⴼ ⴰⵔ ⵉⵙⵙⵏⵇⵙ ⵜⴰⵍⵇⴰⵢⵜ ⵜⴰⵎⵥⵥⴰⵏⵜ ⴷ ⵉⵔⵏⵏⵓ ⴰⵙⵖⵔⵓ.
+Correlated timing errors bend lines, including the head-switch region near the bottom.	ⵜⵉⵣⴳⴰⵍ ⵏ ⵡⴰⴽⵓⴷ ⴰⵔ ⵙⵙⴽⵏⴰⵏⵜ ⵉⵣⵉⵔⵉⴳⵏ, ⵓⵍⴰ ⵡⵉⵏ ⵓⴷⴷⴰⵢ ⵏ ⵜⴰⵡⵍⴰⴼⵜ.
+Low-bandwidth colour arrives late and its phase drifts independently from brightness.	ⵉⵏⵉ ⴰⵔ ⴷ ⵉⵜⵜⴰⵡⴹ ⵙ ⵓⵎⴰⵟⵟⵍ ⴷ ⵉⵜⵜⵎⵓⵜⵜⵓⵢ ⵡⴰⵃⴷⵓⵜ, ⵡⴰⵔ ⵜⴰⴼⴰⵡⵜ.
+Misaligned tracks cause a moving noise band and neighbouring-line leakage.	ⵉⴱⵔⴷⴰⵏ ⵓⵔ ⵉⵎⵙⴰⵙⴰⵏ ⴰⵔ ⴰⴽⴽⴰⵏ ⴰⵃⵣⵣⴰⵎ ⵏ ⵓⵙⵖⵔⵓ ⵉⵜⵜⵎⵓⵙⵙⵓⵏ ⴷ ⵉⵣⵉⵔⵉⴳⵏ ⵉⵎⵔⵡⴰⵢⵏ.
+Additional analogue generations reduce detail and colour fidelity.	ⵜⴰⵙⵓⵜⵉⵡⵉⵏ ⵢⴰⴹⵏ ⵏ ⵓⵏⵖⵍ ⴰⵔ ⵙⵙⵏⵇⵙⵏⵜ ⵜⴰⵍⵇⴰⵢⵜ ⴷ ⵜⵉⴷⵜ ⵏ ⵉⵏⵉ.
+Radius of four painterly smoothing quadrants, up to twelve pixels on the experimental GPU.	ⴰⵣⴳⵏ ⵏ ⵓⵇⴷⵉⴰⵎ ⵏ ⴽⴽⵓⵥ ⵏ ⵉⴳⵣⵣⵓⵎⵏ ⵏ ⵓⵙⵍⴳⴳⵖ, ⴰⵔ ⵎⵔⴰⵡ ⴷ ⵙⵉⵏ ⵏ ⵉⴱⵉⴽⵙⵉⵍⵏ ⵅⴼ GPU ⵏ ⵓⵔⵎⵉ.
+Size of each nested copy.	ⵜⵉⴷⴷⵉ ⵏ ⴽⵓ ⴰⵏⵖⵍ ⵖ ⵡⴰⵢⵢⴰⴹ.
+Horizontal centre of each nested copy.	ⴰⵎⵎⴰⵙ ⴰⴳⵍⴰⵡⴰⵏ ⵏ ⴽⵓ ⴰⵏⵖⵍ ⵖ ⵡⴰⵢⵢⴰⴹ.
+Vertical centre of each nested copy.	ⴰⵎⵎⴰⵙ ⵓⴱⴷⵉⴷ ⵏ ⴽⵓ ⴰⵏⵖⵍ ⵖ ⵡⴰⵢⵢⴰⴹ.
+Up to two earlier frames per level, bounded by the device memory budget.	ⴰⵔ ⵙⵏⴰⵜ ⵏ ⵜⵡⵍⴰⴼⵉⵏ ⵣⵔⵉⵏⵉⵏ ⵉ ⴽⵓ ⴰⵙⵡⵉⵔ, ⵙ ⵎⴰⴷ ⵜⵓⴷⵊⴰ ⵜⴽⴰⵜⵓⵜ ⵏ ⵉⴱⵏⴽ.
+static image bake is not supported for this cue	ⴰⵙⵙⵓⵊⴷ ⵏ ⵜⴰⵡⵍⴰⴼⵜ ⵉⴱⴷⴷⵏ ⵓⵔ ⵉⵜⵜⵓⵙⵏⴱⴱⴰⴹ ⵉ cue ⴰⴷ
+static image bake failed	ⴰⵙⵙⵓⵊⴷ ⵏ ⵜⴰⵡⵍⴰⴼⵜ ⵉⴱⴷⴷⵏ ⵉⵣⴳⵍ
+static image bake requires one image cue	ⴰⵙⵙⵓⵊⴷ ⵏ ⵜⴰⵡⵍⴰⴼⵜ ⵉⴱⴷⴷⵏ ⴰⵔ ⵉⵙⵙⵓⵜⵓⵔ ⵢⴰⵏ cue ⵏ ⵜⴰⵡⵍⴰⴼⵜ
+Turbulence	ⴰⵃⵓⴷⴷⵓ
+Intensity	ⵜⴰⴷⵓⵙⵉ
+How quickly the shapes move; 0 holds	ⵎⵏⵛⴽ ⵏ ⵓⵣⵣⴰⵍ ⴰⵙ ⵜⵜⵎⵓⵙⵙⵓⵏⵜ ⵜⴰⵍⵖⵉⵡⵉⵏ; 0 ⴰⵔ ⵜⵏⵜ ⵉⵜⵜⴰⵎⵥ
+Overall extent of the shapes	ⵜⵉⴷⴷⵉ ⴰⴽⴽⵯ ⵏ ⵜⴰⵍⵖⵉⵡⵉⵏ
+Number or spacing of visible forms	ⵓⵟⵟⵓⵏ ⵏⵖⴷ ⴰⵎⴽⴰⵏ ⵏⴳⵔ ⵜⴰⵍⵖⵉⵡⵉⵏ ⴷ ⵉⵜⵜⴱⴰⵏⵏ
+How strongly the field bends and deforms	ⵎⵏⵛⴽ ⴰⴷ ⵉⵜⵜⴽⵏⵓ ⴷ ⵎⵏⵛⴽ ⴰⴷ ⵉⵜⵜⵏⴼⴰⵍ ⵉⴳⵔ
+Phase of the colours	ⴰⵎⴽⴰⵏ ⵏ ⵉⵏⵉⵜⵏ ⵖ ⵜⵓⵣⵣⵢⴰ
+Brightness of the generated light	ⵜⵉⵣⵎⵔⵜ ⵏ ⵜⴼⴰⵡⵜ ⵉⵜⵜⵓⵙⴽⴰⵔⵏ
+0 uses the cue identity; other numbers repeat the same layout	0 ⴰⵔ ⵉⵙⵙⵎⵔⵙ ⴰⵙⵎⴰⴳ ⵏ cue; ⵓⵟⵟⵓⵏⵏ ⵢⴰⴹⵏ ⴰⵔ ⵜⵜⴰⵍⵙⵏ ⵢⴰⵜ ⵜⴰⵍⵖⴰ
