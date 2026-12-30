@@ -46,7 +46,8 @@ Pict naive(const Pict& src,int w,int h,int r,double amt){
   double c[3]={0,0,0},sum=0;
   for(auto& v:q)if(v.a&&v.v<=minv+1.){double wt=std::max(0.,1.-(v.v-minv));sum+=wt;for(int k=0;k<3;k++)c[k]+=wt*v.c[k]/v.a;}
   if(sum>0)for(int k=0;k<3;k++)p[at+k]=static_cast<std::uint8_t>(std::clamp(std::lround(src[at+k]+amt*(c[k]/sum-src[at+k])),0L,255L));
- }return p;
+ }
+ return p;
 }
 static int maxdiff(const Pict& a,const Pict& b){int m=0;for(std::size_t i=0;i<a.size();++i)m=std::max(m,std::abs(int(a[i])-int(b[i])));return m;}
 #endif

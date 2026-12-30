@@ -195,30 +195,35 @@ option(DECKBOY_INPROC_DECODE "Decode media in-process via libav (GPU zero-copy)"
 # A release build sets this: a missing libav is then a failed build, not a
 # warning nobody reads and a download without GPU decode or SRT sound.
 option(DECKBOY_REQUIRE_INPROC_DECODE "Fail the configure if libav is not found" OFF)
+# Diver's experiments. Each is built in, and none does anything to a show until
+# somebody picks it: a generator to add, an effect to add, a row that starts off.
+# Turn one OFF here to build without it; a show that uses it still opens.
+option(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH "Tiles menu: morph to a saved look over 4, 8 or 16 beats" ON)
+option(DECKBOY_EXPERIMENTAL_REGION_MASKS "Region masks: the detector and matte behind the visual tracker" ON)
+option(DECKBOY_EXPERIMENTAL_MUSICAL_BUS "Settings > Audio: the sound moves effect and generator controls" ON)
+option(DECKBOY_EXPERIMENTAL_REGION_MASK_UI "Mask section: the visual tracker's rows (needs REGION_MASKS)" ON)
+option(DECKBOY_EXPERIMENTAL_VOLUMETRIC_FIRESIDE "Generator: Volumetric Fireside" ON)
+option(DECKBOY_EXPERIMENTAL_LIQUID_LIGHT "Generator: Liquid Light" ON)
+option(DECKBOY_EXPERIMENTAL_LIQUID_GENERATORS "Generators: Ink Flow, Filament Trails, Endless Gates and Turbulence" ON)
+option(DECKBOY_EXPERIMENTAL_FILAMENT_GPU "Filament Trails on the graphics card (needs LIQUID_GPU)" ON)
+option(DECKBOY_EXPERIMENTAL_LIQUID_GPU "The liquid generators on the graphics card (needs LIQUID_GENERATORS)" ON)
+option(DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL "Effect: tape physical" ON)
+option(DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU "Tape physical on the graphics card (needs TAPE_PHYSICAL)" ON)
+option(DECKBOY_EXPERIMENTAL_PROJECTION_CALIBRATION "Settings > Video: projection calibration on a simulated wall" ON)
+option(DECKBOY_EXPERIMENTAL_RSMPS_STYLIZE_TESTS "Tests only: kuwahara and infinite zoom against their reference" ON)
+option(DECKBOY_EXPERIMENTAL_STATIC_RENDER_BAKE "RENDER: draw a still image's effects once and reuse them" ON)
+option(DECKBOY_EXPERIMENTAL_PICKUP_TUBE "Effect: pickup tube" ON)
+option(DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU "Pickup tube on the graphics card (needs PICKUP_TUBE)" ON)
+option(DECKBOY_EXPERIMENTAL_PICKUP_GPU_TESTS "Tests only: the pickup tube's history on the graphics card" ON)
+option(DECKBOY_EXPERIMENTAL_RSMPS_GPU "Effects: kuwahara and infinite zoom" ON)
+option(DECKBOY_EXPERIMENTAL_SHOT_BAKE_CACHE_TESTS "Tests only: the bake cache's life cycle" ON)
+option(DECKBOY_EXPERIMENTAL_MCP_LOOK_APP "--mcp-look-stdio: a local assistant may read and propose effect looks" ON)
+
 # Symbols for an MSVC Release build: the same optimised code, a .pdb beside the
 # exe. CI turns it on so a test that hangs prints every thread's stack through
 # cdb (tools/deckboy_harness.py). Never packaged: package_windows.ps1 copies
 # the exe and the DLLs only.
-option(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH "Private local beat-synchronous visual preset morph" OFF)
-option(DECKBOY_EXPERIMENTAL_REGION_MASKS "Build private region-mask and matte reference" OFF)
-option(DECKBOY_EXPERIMENTAL_MUSICAL_BUS "Build private opt-in musical modulation bus (no UI)" OFF)
-option(DECKBOY_EXPERIMENTAL_REGION_MASK_UI "Expose private visual region mask UI (translation and app acceptance required)" OFF)
 option(DECKBOY_RELEASE_PDB "Write a .pdb for MSVC Release builds" OFF)
-option(DECKBOY_EXPERIMENTAL_VOLUMETRIC_FIRESIDE "Private optional prepared-cache Volumetric Fireside" OFF)
-option(DECKBOY_EXPERIMENTAL_LIQUID_LIGHT "Private bounded Liquid Light CPU source pilot" OFF)
-option(DECKBOY_EXPERIMENTAL_LIQUID_GENERATORS "Private bounded five-generator source family" OFF)
-option(DECKBOY_EXPERIMENTAL_FILAMENT_GPU "Private separate bounded filament rasterizer" OFF)
-option(DECKBOY_EXPERIMENTAL_LIQUID_GPU "Private separate procedural source GPU backend" OFF)
-option(DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL "Build private independent advanced tape CPU model" OFF)
-option(DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU "Enable optional independent Tape Physical GPU family" OFF)
-option(DECKBOY_EXPERIMENTAL_PROJECTION_CALIBRATION "Build offline projection calibration simulator wizard" OFF)
-option(DECKBOY_EXPERIMENTAL_RSMPS_STYLIZE_TESTS "Build private RSMPS CPU/GPU oracle tests only (no runtime)" OFF)
-option(DECKBOY_EXPERIMENTAL_STATIC_RENDER_BAKE "Private opt-in offline static render bake UI" OFF)
-option(DECKBOY_EXPERIMENTAL_PICKUP_TUBE "Enable private physical pickup tube CPU effect" OFF)
-option(DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU "Enable private native GPU pickup tube family" OFF)
-option(DECKBOY_EXPERIMENTAL_PICKUP_GPU_TESTS "Build private pickup GPU history/pack tests only" OFF)
-option(DECKBOY_EXPERIMENTAL_RSMPS_GPU "Enable optional Kuwahara and Infinite Zoom native GPU effects" OFF)
-option(DECKBOY_EXPERIMENTAL_SHOT_BAKE_CACHE_TESTS "Build private shot/effect-group bake cache lifecycle test only" OFF)
 if(MSVC AND DECKBOY_RELEASE_PDB)
   add_compile_options("$<$<CONFIG:Release>:/Zi>" "$<$<CONFIG:Release>:/FS>")
   add_link_options("$<$<CONFIG:Release>:/DEBUG>" "$<$<CONFIG:Release>:/OPT:REF>" "$<$<CONFIG:Release>:/OPT:ICF>")
@@ -620,7 +625,6 @@ if(ENABLE_WEBVIEW AND NOT APPLE AND NOT WIN32)
   message(FATAL_ERROR "ENABLE_WEBVIEW is only supported on macOS and Windows")
 endif()
 
-option(DECKBOY_EXPERIMENTAL_MCP_LOOK_APP "Enable private local stdio MCP look bridge" OFF)
 add_executable(deckboy-native
   native/main.cpp
   native/core/show_file.cpp
