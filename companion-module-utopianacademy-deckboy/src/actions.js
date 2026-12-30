@@ -2543,6 +2543,102 @@ export function buildActions(self) {
 			options: [{ type: 'number', label: 'Rings', id: 'count', default: 1, min: 1, max: 8 }],
 			callback: ({ options }) => send(`RIPPLE DROP ${Math.min(8, Math.max(1, Number(options.count) || 1))}`),
 		},
+		// The music tracker's song and its mixer.
+		tracker_song: {
+			name: 'Music tracker: play / stop',
+			description: "The tracker's song, or the pattern being edited, on the desk or on the playlist that carries it.",
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Do',
+					id: 'what',
+					default: 'play',
+					choices: [
+						{ id: 'play', label: 'Play the song' },
+						{ id: 'pattern', label: 'Loop the pattern' },
+						{ id: 'stop', label: 'Stop' },
+					],
+				},
+			],
+			callback: ({ options }) =>
+				send(options.what === 'stop' ? 'MUSIC STOP' : options.what === 'pattern' ? 'MUSIC PLAY PATTERN' : 'MUSIC PLAY'),
+		},
+		tracker_channel: {
+			name: 'Music tracker: mute / solo a channel',
+			options: [
+				{ type: 'number', label: 'Channel', id: 'channel', default: 1, min: 1, max: 10, asInteger: true },
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Do',
+					id: 'what',
+					default: 'toggle',
+					choices: [
+						{ id: 'toggle', label: 'Mute on / off' },
+						{ id: 'on', label: 'Mute' },
+						{ id: 'off', label: 'Unmute' },
+						{ id: 'solo', label: 'Solo; again: all' },
+					],
+				},
+			],
+			callback: ({ options }) => {
+				const channel = Math.min(10, Math.max(1, Math.round(Number(options.channel) || 1)))
+				if (options.what === 'solo') send(`MUSIC SOLO ${channel}`)
+				else if (options.what === 'on' || options.what === 'off') send(`MUSIC MUTE ${channel} ${options.what.toUpperCase()}`)
+				else send(`MUSIC MUTE ${channel}`)
+			},
+		},
+		tracker_level: {
+			name: 'Music tracker: a fader',
+			description: "In the tracker's mixer: a channel (1-10), a send (S1-S4) or MASTER. -60 is off, 0 as recorded.",
+			options: [
+				{ type: 'textinput', label: 'Channel, send or MASTER', id: 'strip', default: '1', useVariables: true },
+				{ type: 'number', label: 'dB', id: 'db', default: 0, min: -60, max: 12, step: 0.5 },
+			],
+			callback: async ({ options }) => {
+				const strip = String(options.strip ?? '').trim().toUpperCase()
+				const db = Math.min(12, Math.max(-60, Number(options.db) || 0))
+				if (/^([1-9]|10|S[1-4]|MASTER)$/.test(strip)) send(`MUSIC GAIN ${strip} ${db}`)
+			},
+		},
+		tracker_effect: {
+			name: 'Music tracker: an effect on / off',
+			description: "One effect in a chain of the tracker's mixer, by its place in it. Off keeps its settings.",
+			options: [
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'Chain',
+					id: 'chain',
+					default: 'fx',
+					choices: [
+						{ id: 'fx', label: 'Sound' },
+						{ id: 'pic', label: 'Picture' },
+					],
+				},
+				{ type: 'textinput', label: 'Channel, or for sound a send or MASTER', id: 'strip', default: '1', useVariables: true },
+				{ type: 'number', label: 'Effect', id: 'effect', default: 1, min: 1, max: 8, asInteger: true },
+				{
+					type: 'dropdown',
+					disableAutoExpression: true,
+					label: 'It is',
+					id: 'on',
+					default: 'on',
+					choices: [
+						{ id: 'on', label: 'On' },
+						{ id: 'off', label: 'Off' },
+					],
+				},
+			],
+			callback: async ({ options }) => {
+				const picture = options.chain === 'pic'
+				const strip = String(options.strip ?? '').trim().toUpperCase()
+				const effect = Math.min(8, Math.max(1, Math.round(Number(options.effect) || 1)))
+				if (!(picture ? /^([1-9]|10)$/ : /^([1-9]|10|S[1-4]|MASTER)$/).test(strip)) return
+				send(`MUSIC ${picture ? 'PIC' : 'FX'} ${strip} ${effect} BYPASS ${options.on === 'off' ? 'ON' : 'OFF'}`)
+			},
+		},
 		// Deckboy 0.99.432: each output its own transition, the monitor's
 		// output, group cues, the spoken countdown, crew pages and INFO.
 		output_transition: {
