@@ -303,9 +303,19 @@ int main(int argc, char** argv) {
       SDL_Delay(1);
       if (deck.takePicture(got)) f = std::move(*got);
     }
+    // The hand is still now. Its picture comes from another thread, which a busy
+    // machine may leave waiting (GitHub's did, once): half a second at most, how
+    // long it took is printed, and the picture has to be the exact one and stay.
+    const int want = static_cast<int>(std::floor((0.5 + deck.platter().position()) * kFps + 1e-6));
+    int late = 0;
+    while (late < 500 && (f.pixels.empty() || numberOf(f) != want)) {
+      SDL_Delay(1);
+      ++late;
+      if (deck.takePicture(got)) f = std::move(*got);
+    }
+    if (late > 0) std::printf("     at %.3f the picture took %d ms more\n", to, late);
     SDL_Delay(30);
     if (deck.takePicture(got)) f = std::move(*got);
-    const int want = static_cast<int>(std::floor((0.5 + deck.platter().position()) * kFps + 1e-6));
     if (f.pixels.empty() || numberOf(f) != want) {
       std::printf("     at %.3f wanted %d, got %d\n", to, want, f.pixels.empty() ? -1 : numberOf(f));
       ++wrong;

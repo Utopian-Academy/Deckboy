@@ -1,4 +1,5 @@
-cmake_minimum_required(VERSION 3.20)
+# glslang asks for 3.22.1 too, and it is what the Android SDK brings.
+cmake_minimum_required(VERSION 3.22.1)
 
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/VERSION" DECKBOY_VERSION_RAW)
 string(STRIP "${DECKBOY_VERSION_RAW}" DECKBOY_VERSION_STRING)
@@ -1453,12 +1454,17 @@ if(DECKBOY_HTTPS)
   set(USE_STATIC_MBEDTLS_LIBRARY ON CACHE BOOL "" FORCE)
   set(DISABLE_PACKAGE_CONFIG_AND_INSTALL ON CACHE BOOL "" FORCE)
   set(MBEDTLS_USER_CONFIG_FILE "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mbedtls_deckboy_config.h" CACHE FILEPATH "" FORCE)
+  # CMake before 3.24 doesn't know this word and takes it as part of the hash.
+  set(_deckboy_archive_times "")
+  if(CMAKE_VERSION VERSION_GREATER_EQUAL "3.24")
+    set(_deckboy_archive_times DOWNLOAD_EXTRACT_TIMESTAMP ON)
+  endif()
   # tools/flatpak's manifest carries this at the same release, because a
   # Flatpak build has no network. Change both places together.
   FetchContent_Declare(mbedtls
     URL https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-3.6.5/mbedtls-3.6.5.tar.bz2
     URL_HASH SHA256=4a11f1777bb95bf4ad96721cac945a26e04bf19f57d905f241fe77ebeddf46d8
-    DOWNLOAD_EXTRACT_TIMESTAMP ON)
+    ${_deckboy_archive_times})
   FetchContent_MakeAvailable(mbedtls)
   foreach(_tls_target mbedtls mbedx509 mbedcrypto everest p256m)
     if(TARGET ${_tls_target})
