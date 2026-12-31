@@ -18,6 +18,7 @@
 //
 // tools/check_gpu_effects.py compares the two on the same pictures.
 #include <cstdint>
+#include <filesystem>
 #include <string>
 #include <vector>
 
@@ -357,6 +358,12 @@ void prepareGpuShaderCueCode(const deckboy::isf::Shader& shader);
 // True while code this stack draws with is still compiling: it is missing for
 // the moment, not refused by the card.
 bool gpuEffectsCodePending(const std::vector<deckboy::effects::CueEffect>& stack);
+// The same for its HDR version (runGpuEffectsHdr): a moment's wait, not a card
+// that can't.
+bool gpuEffectsHdrPending(const std::vector<deckboy::effects::CueEffect>& stack);
+// Where compiled shaders are kept between starts (Direct3D 11). Before
+// warmGpuEffectsShaders. Not called: every start compiles its own.
+void keepGpuShaderCode(const std::filesystem::path& folder);
 // False while this renderer's background compilation is unfinished. The
 // live desk can keep its CPU path and retry without waiting on the compiler.
 bool gpuEffectsShadersReady(SDL_Renderer* renderer);

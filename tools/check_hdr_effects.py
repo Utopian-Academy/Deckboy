@@ -11,7 +11,8 @@ to .f32, scRGB: 1.0 = 80 nits):
   - with no effect, with a blur, and with the blur taken off again, every patch
     is at its own luminance within 3% and the ramp keeps its shades
   - the blur is really there: the edge between two patches is soft
-  - the log says the effects ran in half floats, and never in 8 bits
+  - the log says the effects ran in half floats, and never in 8 bits, not even
+    while their shaders were still being made
   - on an SDR output the same clip and blur end at SDR white and keep the order
     of the highlights
 
@@ -206,8 +207,11 @@ def main():
         got = [float(v[1]) for v in patches(img)]
         expect(all(b >= a for a, b in zip(got, got[1:])) and got[3] > 120 and got[7] >= 250 and got[4] < got[7],
                f"on an SDR output the ladder keeps its order and ends at white ({[round(v) for v in got]})")
-        tail = said().split("half floats -> the HDR output")[-1]
-        expect("8 BITS" not in tail, "nothing fell back to 8 bits after that")
+        # Not while the shaders were still being made either: the output kept its
+        # last picture then (holdForHdrShaders).
+        expect("8 BITS" not in said(), "nothing was ever drawn in 8 bits")
+        kept = list((work / "state/shader-cache").glob("*.cso"))
+        expect(len(kept) >= 21, f"the shaders are kept for the next start ({len(kept)})")
     except Exception as wrong:  # a check that could not be made is a failure
         expect(False, f"could not finish: {wrong}")
     finally:

@@ -37,6 +37,8 @@
 #include <string>
 #include <vector>
 #include <deque>
+#include <filesystem>
+#include <fstream>
 
 #include "../core/sdl_compat.hpp"
 #include "../core/music_engine.hpp"
@@ -1272,16 +1274,86 @@ struct CompileTimer {
   std::chrono::steady_clock::time_point from;
 };
 
+// COMPILED ONCE A COMPUTER, NOT ONCE A START. The compiler's answer is kept in a
+// file named by everything it depends on: the text, the entry, the flags and
+// the compiler itself. A start then reads them in a few ms, where the HDR
+// effects alone took 20 s on a slow machine. A file that is not whole is
+// compiled again.
+struct KeptCode {
+  std::filesystem::path folder;   // empty: nothing is kept (a command line check)
+  std::uint64_t compiler = 0;
+};
+KeptCode& gKept = *new KeptCode();
+std::uint64_t mixed(std::uint64_t h, const void* data, std::size_t size) {
+  const auto* p = static_cast<const unsigned char*>(data);
+  for (std::size_t i = 0; i < size; ++i) h = (h ^ p[i]) * 1099511628211ull;
+  return h;
+}
+struct KeptHead {
+  char magic[8] = {'D', 'B', 'C', 'O', 'D', 'E', '0', '1'};
+  std::uint64_t key = 0, sum = 0, size = 0;
+};
+struct KeptFile {
+  KeptFile(const char* text, std::size_t size, const char* entry, UINT flags) {
+    if (gKept.folder.empty()) return;
+    key = mixed(mixed(mixed(gKept.compiler, text, size), entry, std::strlen(entry) + 1), &flags, sizeof flags);
+    char name[32];
+    std::snprintf(name, sizeof name, "%016llx.cso", static_cast<unsigned long long>(key));
+    path = gKept.folder / name;
+  }
+  std::vector<char> read() const {
+    std::vector<char> code;
+    if (path.empty()) return code;
+    std::ifstream in(path, std::ios::binary);
+    KeptHead head, want;
+    if (!in.read(reinterpret_cast<char*>(&head), sizeof head) || std::memcmp(head.magic, want.magic, 8) != 0 ||
+        head.key != key || head.size == 0 || head.size > (32u << 20)) return code;
+    code.resize(static_cast<std::size_t>(head.size));
+    if (!in.read(code.data(), static_cast<std::streamsize>(code.size())) ||
+        mixed(key, code.data(), code.size()) != head.sum) code.clear();
+    in.close();
+    std::error_code ec;   // used: the sweep keeps it another while
+    if (!code.empty()) std::filesystem::last_write_time(path, std::filesystem::file_time_type::clock::now(), ec);
+    return code;
+  }
+  void write(const std::vector<char>& code) const {
+    if (path.empty() || code.empty()) return;
+    KeptHead head;
+    head.key = key;
+    head.size = code.size();
+    head.sum = mixed(key, code.data(), code.size());
+    std::filesystem::path making = path;
+    making += "." + std::to_string(GetCurrentThreadId());
+    std::error_code ec;
+    {
+      std::ofstream out(making, std::ios::binary | std::ios::trunc);
+      out.write(reinterpret_cast<const char*>(&head), sizeof head);
+      out.write(code.data(), static_cast<std::streamsize>(code.size()));
+      if (!out.flush()) {
+        out.close();
+        std::filesystem::remove(making, ec);
+        return;
+      }
+    }
+    std::filesystem::rename(making, path, ec);
+    if (ec) std::filesystem::remove(making, ec);
+  }
+  std::uint64_t key = 0;
+  std::filesystem::path path;
+};
+
 std::vector<char> d3d11CompileEntry(const char* entry) {
   const CompileTimer timer(entry);
-  std::vector<char> out;
+  constexpr UINT kOptimise = 1u << 15;   // D3DCOMPILE_OPTIMIZATION_LEVEL3
+  const KeptFile kept(kEffectsHlsl, sizeof(kEffectsHlsl) - 1, entry, kOptimise);
+  std::vector<char> out = kept.read();
+  if (!out.empty()) return out;
   static HMODULE compiler = LoadLibraryW(L"d3dcompiler_47.dll");
   if (!compiler) return out;
   auto compile = reinterpret_cast<D3DCompileFn>(GetProcAddress(compiler, "D3DCompile"));
   if (!compile) return out;
   ID3DBlob* code = nullptr;
   ID3DBlob* errors = nullptr;
-  constexpr UINT kOptimise = 1u << 15;   // D3DCOMPILE_OPTIMIZATION_LEVEL3
   // Every entry but the Tunneller's without the Tunneller's code (see the
   // note at DECKBOY_CORE_ONLY in gpu_effects.hlsl). D3D_SHADER_MACRO's layout.
   struct Macro { const char* name; const char* definition; };
@@ -1302,6 +1374,7 @@ std::vector<char> d3d11CompileEntry(const char* entry) {
   const char* bytes = static_cast<const char*>(code->GetBufferPointer());
   out.assign(bytes, bytes + code->GetBufferSize());
   code->Release();
+  kept.write(out);
   return out;
 }
 
@@ -1309,7 +1382,10 @@ std::vector<char> d3d11CompileEntry(const char* entry) {
 // failure, with the compiler's words in `error`.
 std::vector<char> d3d11CompileText(const std::string& hlsl, const char* entry, std::string& error) {
   const CompileTimer timer(entry);
-  std::vector<char> out;
+  constexpr UINT kOptimise = 1u << 15;   // D3DCOMPILE_OPTIMIZATION_LEVEL3
+  const KeptFile kept(hlsl.data(), hlsl.size(), entry, kOptimise);
+  std::vector<char> out = kept.read();
+  if (!out.empty()) return out;
   static HMODULE compiler = LoadLibraryW(L"d3dcompiler_47.dll");
   if (!compiler) {
     error = "d3dcompiler_47.dll is missing";
@@ -1319,7 +1395,7 @@ std::vector<char> d3d11CompileText(const std::string& hlsl, const char* entry, s
   if (!compile) return out;
   ID3DBlob* code = nullptr;
   ID3DBlob* errors = nullptr;
-  const HRESULT hr = compile(hlsl.data(), hlsl.size(), "isf", nullptr, nullptr, entry, "cs_5_0", 1u << 15, 0, &code,
+  const HRESULT hr = compile(hlsl.data(), hlsl.size(), "isf", nullptr, nullptr, entry, "cs_5_0", kOptimise, 0, &code,
                              &errors);
   if (FAILED(hr) || !code) {
     if (errors) error = static_cast<const char*>(errors->GetBufferPointer());
@@ -1331,6 +1407,7 @@ std::vector<char> d3d11CompileText(const std::string& hlsl, const char* entry, s
   out.assign(static_cast<const char*>(code->GetBufferPointer()),
              static_cast<const char*>(code->GetBufferPointer()) + code->GetBufferSize());
   code->Release();
+  kept.write(out);
   return out;
 }
 
@@ -1405,12 +1482,25 @@ void compileDeep(std::vector<std::vector<char>>& code, const char* text, const c
   code.push_back(d3d11CompileText(text, entry, error));
   if (code.back().empty()) std::cerr << "gpu-effects: the HDR version of " << entry << " did not compile: " << error << std::endl;
 }
+// The same for many of one text, half the processor at a time.
+void compileDeepAll(std::vector<std::vector<char>>& code, const char* text, const std::vector<const char*>& entries) {
+  std::vector<std::vector<std::vector<char>>> made(entries.size());
+  std::atomic<std::size_t> next {0};
+  const auto work = [&] {
+    SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL);
+    for (std::size_t i; (i = next.fetch_add(1)) < entries.size();) compileDeep(made[i], text, entries[i]);
+  };
+  std::vector<std::thread> crew;
+  const unsigned hands = std::clamp(std::thread::hardware_concurrency() / 2, 1u, 6u);
+  for (unsigned i = 0; i < hands; ++i) crew.emplace_back(work);
+  for (std::thread& t : crew) t.join();
+  for (auto& one : made) code.push_back(std::move(one.front()));
+}
 FamilyCode& deepCode() {
   static FamilyCode& family = *new FamilyCode("effects for HDR", [](std::vector<std::vector<char>>& code) {
-    compileDeep(code, deep::kCoreHlsl, "inMain");
-    compileDeep(code, deep::kCoreHlsl, "outMain");
-    compileDeep(code, deep::kCoreHlsl, "gradeMain");
-    for (const auto& e : kDeepEntries) compileDeep(code, deep::kCoreHlsl, e.name);
+    std::vector<const char*> entries {"inMain", "outMain", "gradeMain"};
+    for (const auto& e : kDeepEntries) entries.push_back(e.name);
+    compileDeepAll(code, deep::kCoreHlsl, entries);
   });
   return family;
 }
@@ -2487,11 +2577,29 @@ bool attachD3dDeep(GpuEffects* g, const std::vector<fx::CueEffect>& stack, std::
     UINT support = 0;
     constexpr UINT required = D3D11_FORMAT_SUPPORT_SHADER_LOAD | D3D11_FORMAT_SUPPORT_TYPED_UNORDERED_ACCESS_VIEW;
     const auto& code = deepCode().code;
-    bool ok = SUCCEEDED(g->device->CheckFormatSupport(DXGI_FORMAT_R16G16B16A16_FLOAT, &support)) &&
-              (support & required) == required && static_cast<int>(code.size()) == kDeepEntryCount + 3 &&
-              make(code[0], g->deepIn) && make(code[1], g->deepOut) && make(code[2], g->deepGrade);
+    const HRESULT formatHr = g->device->CheckFormatSupport(DXGI_FORMAT_R16G16B16A16_FLOAT, &support);
+    bool ok = SUCCEEDED(formatHr) && (support & required) == required &&
+              static_cast<int>(code.size()) == kDeepEntryCount + 3;
+    if (!ok) {
+      std::fprintf(stderr, "gpu-effects: HDR format/entry check failed: hr=%08lX support=%08X required=%08X entries=%zu\n",
+                   static_cast<unsigned long>(formatHr), support, required, code.size());
+    }
+    const auto makeNamed = [&](std::size_t index, const char* name, ID3D11ComputeShader*& into) {
+      if (code[index].empty()) {
+        std::fprintf(stderr, "gpu-effects: HDR %s has no bytecode\n", name);
+        return false;
+      }
+      const HRESULT hr = g->device->CreateComputeShader(code[index].data(), code[index].size(), nullptr, &into);
+      if (FAILED(hr)) {
+        std::fprintf(stderr, "gpu-effects: HDR %s CreateComputeShader failed: hr=%08lX\n",
+                     name, static_cast<unsigned long>(hr));
+      }
+      return SUCCEEDED(hr);
+    };
+    if (ok) ok = makeNamed(0, "inMain", g->deepIn) && makeNamed(1, "outMain", g->deepOut) &&
+                 makeNamed(2, "gradeMain", g->deepGrade);
     for (int i = 0; ok && i < kDeepEntryCount; ++i) {
-      ok = make(code[static_cast<std::size_t>(i) + 3], g->deepShaders[kDeepEntries[i].entry]);
+      ok = makeNamed(static_cast<std::size_t>(i) + 3, kDeepEntries[i].name, g->deepShaders[kDeepEntries[i].entry]);
     }
     g->deepReady = ok;
   }
@@ -2708,6 +2816,16 @@ SDL_Texture* d3d11Run(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, in
   SDL_FlushRenderer(g->renderer);
   timing::D3D11Ring::Scope timingScope(g->passTiming,
     {timing::PassKind::Effects, slotIndex, w, h}, measurePass);
+  // A neutral HDR pass is an identity, not an encode/decode operation.
+  // Preserve the source's exact half-float bits, including near-black
+  // subnormals which compute shaders may flush. Never bypass a tone map,
+  // active grade, or effect. Copy into the owned display texture so callers
+  // retain the usual slot lifetime rather than borrowing the input.
+  if (deep && hdrOnCard && !toSdr && plan.empty() && (!look || !look->active())) {
+    g->context->CopyResource(slot.displayTex, hdrOnCard);
+    timingScope.complete();
+    return display;
+  }
   g->context->CSSetConstantBuffers(0, 1, &g->constants);
   if (nv12 && nv12Params) {
     if (slot.nv12 != nv12) {
@@ -7681,6 +7799,42 @@ void prepareGpuShaderCueCode(const isf::Shader& shader) {
   if (!cpuForced() && shader.ok() && !shader.hlsl.empty()) isfBytecode(shader);
 #else
   (void) shader;
+#endif
+}
+
+void keepGpuShaderCode([[maybe_unused]] const std::filesystem::path& folder) {
+#ifdef _WIN32
+  std::error_code ec;
+  std::filesystem::create_directories(folder, ec);
+  if (ec) return;
+  wchar_t file[MAX_PATH] = {};
+  const HMODULE compiler = LoadLibraryW(L"d3dcompiler_47.dll");
+  if (!compiler || GetModuleFileNameW(compiler, file, MAX_PATH) == 0) return;
+  const auto size = std::filesystem::file_size(file, ec);
+  const auto made = std::filesystem::last_write_time(file, ec).time_since_epoch().count();
+  if (ec) return;
+  gKept.compiler = mixed(mixed(14695981039346656037ull, &size, sizeof size), &made, sizeof made);
+  // What no start has read for two months goes.
+  const auto old = std::filesystem::file_time_type::clock::now() - std::chrono::hours(24 * 60);
+  for (std::filesystem::directory_iterator it(folder, ec), end; !ec && it != end; it.increment(ec)) {
+    std::error_code each;
+    if (it->is_regular_file(each) && it->last_write_time(each) < old && !each) std::filesystem::remove(it->path(), each);
+  }
+  gKept.folder = folder;
+#endif
+}
+
+bool gpuEffectsHdrPending([[maybe_unused]] const std::vector<fx::CueEffect>& stack) {
+#ifdef _WIN32
+  if (cpuForced() || !gCompileInBackground.load(std::memory_order_relaxed)) return false;
+  if (!deepCode().ready()) return true;
+  const unsigned wanted = familiesFor(stack, true);
+  if ((wanted & kFamilyRsmps) && !deepRsmpsCode().ready()) return true;
+  if ((wanted & kFamilyTapePhysical) && !deepTapePhysicalCode().ready()) return true;
+  if ((wanted & kFamilyPickup) && !deepPickupCode().ready()) return true;
+  return gpuEffectsCodePending(stack);
+#else
+  return false;
 #endif
 }
 

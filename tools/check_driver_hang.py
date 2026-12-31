@@ -147,6 +147,19 @@ def plays_on(db, seconds=2.0):
     return state == after == "Playing" and last - first > seconds * 0.7, (state, first, after, last, cue)
 
 
+def goes_on(db, within=5.0):
+    """How long the clip stood still from now, and whether it plays on after.
+
+    It is read again from the last whole picture before its place, up to eight
+    seconds of clip back: a build machine without a card takes a few seconds."""
+    asked = time.monotonic()
+    _, first, _ = deck(db)
+    moved = until(lambda: deck(db)[1] - first > 0.2, within, 0.05)
+    still = time.monotonic() - asked
+    ok, seen = plays_on(db)
+    return moved and ok, still, seen
+
+
 def rss_mb(pid):
     if WINDOWS:
         import ctypes
@@ -327,14 +340,17 @@ if not only or "4" in only:
         before = db.snapshot(work / "desk-before.bmp")
         db.send("PLAY")
         report("reset once", until(lambda: show_log(db).count("drawing again") >= 1, 40), show_log(db)[-400:])
-        ok, seen = plays_on(db)
-        report("the clip goes on", ok, seen)
+        ok, still, seen = goes_on(db)
+        report("the clip goes on", ok, (f"still for {still:.1f} s", seen))
         report("reset again", until(lambda: show_log(db).count("drawing again") >= 2, 40), show_log(db)[-400:])
-        ok, seen = plays_on(db)
-        report("...and on", ok, seen)
+        ok, again, seen = goes_on(db)
+        report("...and on", ok, (f"still for {again:.1f} s", seen))
+        print(f"  the clip stood still for {still:.1f} and {again:.1f} s")
         db.send("SEEK 5")
         db.send("PAUSE")
-        time.sleep(4.0)
+        # The desk says "The graphics card was reset." for six and a half
+        # seconds, over its picture: longer than that.
+        time.sleep(8.0)
         after = db.snapshot(work / "desk-after.bmp")
         differs = compare(before, after)
         report("the desk is the same picture as before", differs < 0.02, f"{differs:.3f} differs")

@@ -209,7 +209,7 @@ if (Test-Path $DataSrc) {
                              "mini-paired-phones.txt", "mini-phone-control.txt", "mini-forget-phones-seen", "deckboy-forget-phones",
                              "tutorial-practice.deckboy", "tutorial-progress.txt",
                              "lessons.txt", "midi_map.tsv", "lesson-road", "lesson-road-bundle",
-                             "bugswat-highscore.txt", "bugswat-practice.deckboy", "sealed", "cache",
+                             "bugswat-highscore.txt", "bugswat-practice.deckboy", "sealed", "cache", "shader-cache",
                              "desk-id", "desk-settings.deckboy", "spoken-countdown.txt", "control_records.tsv", "encoder-settings.deckboy")) {
         $StaleState = Join-Path (Join-Path $StageDir "data") $StaleName
         if (Test-Path $StaleState) {

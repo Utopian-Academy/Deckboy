@@ -1529,7 +1529,9 @@
                                 : "this card's effects are not ready, or can't take them");
       return nullptr;
     }
-    const std::string key = cuePreviewCacheKey(cue);
+    // Never reuse an SDR result for a half-float pass (or vice versa)
+    // when the output mode changes while the source frame is paused.
+    const std::string key = (hdr ? (runtime.hdr ? "hdr:" : "tonemap:") : "sdr:") + cuePreviewCacheKey(cue);
     const bool animates = deckboy::effects::cueEffectStackAnimates(cue.effects) || moving;
     auto& ran = runtime.layerGpuFxRan[deckIndex];
     if (auto cached = runtime.layerGpuFxTextures.find(deckIndex);
@@ -1551,18 +1553,25 @@
     const auto began = std::chrono::steady_clock::now();
     const int fxW = std::max(2, (frame.width & ~1) / shrink), fxH = std::max(2, (frame.height & ~1) / shrink);
     SDL_Texture* done = nullptr;
+    bool heldForShaders = false, inHdr = false;
     if (hdr) {
       // AN HDR CLIP'S EFFECTS KEEP IT HDR (gpu_effects_deep.hpp): its picture in
       // linear light and half floats, never in 8 bits. What can't, says so.
       std::string why = "no half-float picture on this card";
       const deckboy::gpu::HdrLook look = hdrLookOf(cue);
+      static const std::vector<deckboy::effects::CueEffect> none;
       if (SDL_Texture* light = pictureForEffects(runtime, deckIndex, nv12, fxW, fxH, true)) {
-        static const std::vector<deckboy::effects::CueEffect> none;
         done = deckboy::gpu::runGpuEffectsHdr(runtime.gpuEffects, deckIndex, light, fxW, fxH, !runtime.hdr,
                                               stackHere ? stack : none, ctx, look, &why);
       }
+      inHdr = done != nullptr;
       noteHdrEffects(runtime, deckIndex, cue, frame, done ? "half floats" : "", why);
-      if (!done && cueHasPixelEffects(cue)) {
+      // While their shaders are still being made nothing is drawn in their
+      // place and nothing is kept, so the next draw tries again (Diver,
+      // 2026-12-31: a still clip kept its 8-bit picture for good). Where they
+      // can't be had at all, the look goes on in SDR and it is said.
+      heldForShaders = !done && runtime.hdr && deckboy::gpu::gpuEffectsHdrPending(stackHere ? stack : none);
+      if (!done && (heldForShaders || cueHasPixelEffects(cue))) {
         noteEffectChainCost(deckIndex, 0.0);
         runtime.layerGpuFxTextures.erase(deckIndex);
         return nullptr;
@@ -1586,7 +1595,8 @@
       return nullptr;
     }
     runtime.layerGpuFxTextures[deckIndex] = done;
-    ran = {frame.index, key};
+    // An SDR picture standing in for an HDR one is never the frame's last word.
+    ran = {frame.index, hdr && !inHdr ? "stand-in:" + key : key};
     runtime.layerLookFrames.erase(deckIndex);
     auto& look = runtime.layerGpuLooks[deckIndex];
     look.key = key;
@@ -1615,19 +1625,20 @@
   // it changes: `kept` empty is the 8-bit way, which must never pass in silence.
   void noteHdrEffects(OutputRuntime& runtime, int deckIndex, const Cue& cue, const DecodedFrame& frame,
                       const std::string& kept, const std::string& why) {
+    const bool waiting = kept.empty() && runtime.hdr && why.find("still being made") != std::string::npos;
     const char* from = !frame.isGpu() ? "linear light from memory"
                        : frame.format == FramePixelFormat::RGB10 ? "HDR10 made on the card, 10 bits"
                                                                  : "HDR10 from the decoder, 10 bits";
     std::string line = std::string(from) + " -> " +
                        (!kept.empty() ? kept + " -> " + (runtime.hdr ? "the HDR output" : "SDR for this output, once")
-                                      : "SDR, 8 BITS, because " + why);
+                                      : (waiting ? "waits, because " : "SDR, 8 BITS, because ") + why);
     std::string& told = runtime.hdrEffectsTold[deckIndex];
     if (told == cue.id + line) return;
     told = cue.id + line;
     const int output = static_cast<int>(&runtime - outputRuntimes_.data()) + 1;
     std::cerr << "effects on HDR: output " << output << ", " << cue.name << ": " << line << std::endl;
     // Shaders still being made put it right by themselves a moment later.
-    if (kept.empty() && runtime.hdr && why.find("still being made") == std::string::npos) {
+    if (kept.empty() && runtime.hdr && !waiting) {
       showLog("HDR EFFECTS", cue.name + ": in SDR, because " + why);
     }
   }
@@ -2156,7 +2167,9 @@
           outputRuntime->layerPixelBufferFrameIndices[sourceDeckIndex] =
             sourceFrame->index;
         }
-        if (wrapped) {
+        // The wrap is the picture with no look: a cue with one takes the way
+        // below, which gives it its look (Diver).
+        if (wrapped && !(deckboy::effects::cueEffectStackActive(sourceCue->effects) || cueHasPixelEffects(*sourceCue))) {
           float pbOpacity = layerOpacity(sourceDeckIndex);
           const float pbFade = static_cast<float>(sourceRuntime->mediaEngine->currentVisualFadeGain());
           SDL_BlendMode pbBlend = SDL_BLENDMODE_BLEND;
@@ -2178,7 +2191,10 @@
       }
       // LIVE UPSCALE: drawn bigger than its own size, through the card's own
       // upscaler, straight from the decoder's slice (Cue::liveUpscale).
-      if (sourceCue->liveUpscale && pictureOn(*outputRuntime, *sourceFrame) &&
+      if (sourceCue->liveUpscale &&
+          !(outputRuntime->hdr &&
+            (deckboy::effects::cueEffectStackActive(sourceCue->effects) || cueHasPixelEffects(*sourceCue))) &&
+          pictureOn(*outputRuntime, *sourceFrame) &&
           drawLiveUpscaled(*outputRuntime, sourceDeckIndex, *sourceCue, *sourceFrame, target, layerWarp,
                            stackOutputIndex, stackIndex,
                            static_cast<float>(sourceRuntime->mediaEngine->currentVisualFadeGain()),
@@ -2215,6 +2231,13 @@
                SDL_COLORSPACETRANSFER(frameColorspace(*sourceFrame)) == SDL_TRANSFER_CHARACTERISTICS_PQ)) {
             zeroCopyDraw = runLayerEffectsFromNv12(*outputRuntime, sourceDeckIndex, *sourceCue, *sourceFrame,
                                                    gpuTexture, target, layerWarp);
+          }
+          if (!zeroCopyDraw && outputRuntime->hdr &&
+              SDL_COLORSPACETRANSFER(frameColorspace(*sourceFrame)) == SDL_TRANSFER_CHARACTERISTICS_PQ &&
+              deckboy::gpu::gpuEffectsHdrPending(sourceCue->effects)) {
+            // Its shaders are still being made. Nothing was kept for this
+            // frame; the next draw tries again (Diver).
+            return;
           }
           if (uiProfileEnabled_) {
             // The zero-copy layer's share: the GPU copy of the decoded slice,
@@ -2377,13 +2400,25 @@
           return;
         }
       }
+      // Still being made: the next draw tries again (Diver). Falling through
+      // would keep the SDR copy in its place.
+      if (deckboy::gpu::gpuEffectsHdrPending(sourceCue->effects)) return;
     }
     if (outputRuntime->hdr && sourceFrame->hdrLinear && !cueHasPixelEffects(*sourceCue) &&
-        !deckboy::effects::cueEffectStackActive(sourceCue->effects) && !cueAudioChainNeedsPicture(*sourceCue) &&
-        drawLayerHdrLinear(*outputRuntime, sourceDeckIndex, *sourceCue, *sourceFrame, target, layerWarp,
-                           stackOutputIndex, stackIndex,
-                           static_cast<float>(sourceRuntime->mediaEngine->currentVisualFadeGain()))) {
-      return;
+        !deckboy::effects::cueEffectStackActive(sourceCue->effects) && !cueAudioChainNeedsPicture(*sourceCue)) {
+      if (drawLayerHdrLinear(*outputRuntime, sourceDeckIndex, *sourceCue, *sourceFrame, target, layerWarp,
+                             stackOutputIndex, stackIndex,
+                             static_cast<float>(sourceRuntime->mediaEngine->currentVisualFadeGain()))) {
+        return;
+      }
+      noteHdrEffects(*outputRuntime, sourceDeckIndex, *sourceCue, *sourceFrame, "", "there is no half-float picture on this card");
+    }
+    // An HDR picture that came without its linear light: said, never silent.
+    if (outputRuntime->hdr && !sourceFrame->hdrLinear &&
+        (SDL_COLORSPACETRANSFER(frameColorspace(*sourceFrame)) == SDL_TRANSFER_CHARACTERISTICS_PQ ||
+         SDL_COLORSPACETRANSFER(frameColorspace(*sourceFrame)) == SDL_TRANSFER_CHARACTERISTICS_HLG) &&
+        (deckboy::effects::cueEffectStackActive(sourceCue->effects) || cueHasPixelEffects(*sourceCue))) {
+      noteHdrEffects(*outputRuntime, sourceDeckIndex, *sourceCue, *sourceFrame, "", "its frames came without their linear light");
     }
     // AN NV12 PICTURE WITH EFFECTS. The decode stays NV12 when the effects can
     // run on the GPU (MediaEngine::setEffectsOnGpu); when they cannot run on
@@ -3869,6 +3904,35 @@
   // monitorOnly: the output is switched off and its composite is drawn only
   // for the desk's monitor -- small, never presented to a screen, never sent
   // anywhere (see the render loop in app_update.ipp).
+  bool holdForHdrShaders(int outputIndex, OutputRuntime& runtime, const std::string& viewType, int compositionOutputIndex) {
+    if (!runtime.hdr || viewType == "prompter" || viewType == "multiview" ||
+        viewType == "scopes" || viewType == "presenter") {
+      return false;
+    }
+    for (const auto& entry : outputSourceEntries(compositionOutputIndex)) {
+      if (deckIsHeldOffOutput(entry.second)) continue;
+      const MediaEngine* engine = mediaEngineForDeck(entry.second);
+      const Cue* cue = engine ? engine->activeCue() : nullptr;
+      const DecodedFrame* frame = cue ? engine->currentFrame() : nullptr;
+      if (!frame || !(deckboy::effects::cueEffectStackActive(cue->effects) || cueHasPixelEffects(*cue))) continue;
+      const SDL_TransferCharacteristics transfer = SDL_COLORSPACETRANSFER(frameColorspace(*frame));
+      if (!frame->hdrLinear && transfer != SDL_TRANSFER_CHARACTERISTICS_PQ && transfer != SDL_TRANSFER_CHARACTERISTICS_HLG) continue;
+      if (!deckboy::gpu::gpuEffectsHdrPending(cue->effects)) continue;
+      if (runtime.hdrHeldSince == 0) {
+        runtime.hdrHeldSince = SDL_GetTicks();
+        std::cerr << "effects on HDR: output " << (outputIndex + 1) << " keeps its last picture until the shaders of "
+                  << cue->name << " are made" << std::endl;
+      }
+      return true;
+    }
+    if (runtime.hdrHeldSince != 0) {
+      std::cerr << "effects on HDR: output " << (outputIndex + 1) << " goes on after "
+                << (SDL_GetTicks() - runtime.hdrHeldSince) << " ms" << std::endl;
+      runtime.hdrHeldSince = 0;
+    }
+    return false;
+  }
+
   void renderOutputWindow(int outputIndex, bool monitorOnly = false) {
     if (outputIndex < 0 || outputIndex >= static_cast<int>(project_.outputs.size())) {
       return;
@@ -3958,6 +4022,10 @@
         return;
       }
     }
+    // THE PICTURE BEFORE STAYS UP while the shaders of an HDR clip's look are
+    // still being made (the first seconds of the first start of a new version):
+    // drawn without its look, in 8 bits or not at all are all worse.
+    if (holdForHdrShaders(outputIndex, *runtime, viewType, compositionOutputIndex)) return;
     if (!runtime->compositorTexture
         || runtime->compositorWidth != targetCompositorW
         || runtime->compositorHeight != targetCompositorH) {

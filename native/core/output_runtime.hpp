@@ -438,6 +438,7 @@ struct OutputRuntime {
   // An HDR10 clip with effects, turned to SDR on the card at the size its
   // effects run at (runLayerEffectsFromNv12).
   std::map<int, SDL_Texture*> layerSdrTextures;
+  Uint64 hdrHeldSince = 0;                      // since when it keeps its last picture for an HDR look's shaders
   std::map<int, std::string> hdrEffectsTold;   // what each deck's HDR effects were last said to work in
   std::map<int, HdrPicture> layerHdrBuffers;
   // LIVE UPSCALE TOO SLOW HERE (drawLiveUpscaled): per playlist, the take this

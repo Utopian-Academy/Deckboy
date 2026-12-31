@@ -2546,6 +2546,7 @@ class App {
       deckboy::gpu::warmGpuScopesShaders();
       deckboy::gpu::warmGpuReadbackShaders();
     }).detach();
+    deckboy::gpu::keepGpuShaderCode(Paths::stateDir() / "shader-cache");
     std::thread([] { deckboy::gpu::warmGpuEffectsShaders(); }).detach();
     // From here on no frame waits for a shader compiler (prepareShowShaders).
     deckboy::gpu::setGpuShadersCompileInBackground(true);
