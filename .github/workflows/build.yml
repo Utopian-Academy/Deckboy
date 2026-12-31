@@ -745,7 +745,9 @@ jobs:
 
       - name: NDI metadata triggers, as text and as XML, on their own switch
         if: matrix.features == 'all'
-        run: xvfb-run -a python3 tools/check_ndi_event.py --exe ./build/Deckboy
+        run: |
+          xvfb-run -a python3 tools/check_ndi_event.py --exe ./build/Deckboy
+          xvfb-run -a python3 tools/check_outside_commands.py --exe ./build/Deckboy
 
       # THE TRACKER'S MUSIC MODE: clips and a sound as instruments, the song
       # played on the desk, carried on air by a playlist's Tracker source

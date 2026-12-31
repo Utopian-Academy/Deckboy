@@ -3006,6 +3006,7 @@
     double dueAtSeconds = 0.0;   // nowSeconds() when the next step may run
     bool waitingForGo = false;   // held at a WAIT GO until pressed again
     bool operatorPeer = false;  // retain origin across WAIT and later frames
+    bool networkPeer = false;   // the same, for the verbs only this computer may use
   };
 
   static std::vector<std::string> splitSequenceSteps(const std::string& text) {
@@ -3045,6 +3046,7 @@
       if (running.owner != owner) continue;
       if (running.waitingForGo) {
         running.operatorPeer = running.operatorPeer || remoteCallerIsNetwork_ || remoteOperatorPeer_;
+        running.networkPeer = running.networkPeer || remoteCallerIsNetwork_;
         running.waitingForGo = false;
         running.dueAtSeconds = nowSeconds();
         reply = "GO";
@@ -3078,6 +3080,7 @@
     SequenceRun run;
     run.owner = owner;
     run.operatorPeer = remoteCallerIsNetwork_ || remoteOperatorPeer_;
+    run.networkPeer = remoteCallerIsNetwork_;
     run.steps = std::move(steps);
     run.dueAtSeconds = nowSeconds();
     reply = std::to_string(run.steps.size()) + " steps";
@@ -3119,8 +3122,11 @@
         sequenceOwnerHint_ = -1;
         const std::size_t before = sequenceRuns_.size();
         const bool priorPeer = remoteOperatorPeer_;
+        const bool priorNetwork = remoteCallerIsNetwork_;
         remoteOperatorPeer_ = priorPeer || run.operatorPeer;
+        remoteCallerIsNetwork_ = priorNetwork || run.networkPeer;
         handleRemoteCommand(step);
+        remoteCallerIsNetwork_ = priorNetwork;
         remoteOperatorPeer_ = priorPeer;
         sequenceOwnerHint_ = keepOwner;
         if (sequenceRuns_.size() != before) break;   // the step changed the list

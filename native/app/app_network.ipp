@@ -831,6 +831,26 @@
     vmixSendLine(client, "ER Unknown command: " + verb);
   }
 
+  // A WEB PAGE IS NOT A PANEL. Any page open in a browser on this computer (or
+  // on a trusted one) can ask for /api?Function=FadeToBlack, in an <img>, and
+  // it arrives as this computer. A browser says so with Origin, Sec-Fetch-Site
+  // or a Referer; panels send none of them.
+  static bool vmixFromWebPage(const std::string& request) {
+    std::istringstream lines(request);
+    std::string line;
+    std::getline(lines, line);
+    while (std::getline(lines, line)) {
+      const std::size_t colon = line.find(':');
+      if (colon == std::string::npos) continue;
+      const std::string key = toLower(trim(line.substr(0, colon)));
+      const std::string value = toLower(trim(line.substr(colon + 1)));
+      if (key == "origin" || key == "referer") return true;
+      // "none" is an address typed by the person at the browser.
+      if (key == "sec-fetch-site" && value != "none") return true;
+    }
+    return false;
+  }
+
   void vmixHandleHttpClient(SocketHandle client, bool operatorPeer) {
     std::string request;
     std::array<char, 2048> buffer {};
@@ -876,6 +896,10 @@
     if (lowered != "/api" && lowered != "/api/") {
       sendHttpResponse(client, "404 Not Found", "text/plain; charset=utf-8",
                        "Deckboy answers the vMix API at /api\n");
+      return;
+    }
+    if (vmixFromWebPage(request)) {
+      sendHttpResponse(client, "403 Forbidden", "text/plain; charset=utf-8", "Not from a web page\n");
       return;
     }
     const std::map<std::string, std::string> args = vmixParseQuery(query);
@@ -1016,6 +1040,12 @@
           if (nl == std::string::npos) break;
           const std::string line = pending.substr(at, nl - at);
           at = nl + 1;
+          // A web page posting here: its body would be commands (see
+          // looksLikeHttpRequestLine).
+          if (looksLikeHttpRequestLine(line)) {
+            disconnect = true;
+            break;
+          }
           vmixHandleTcpCommand(client, line, disconnect, operatorPeers.count(client) == 0 || operatorPeers.at(client));
           if (vmixSendFailed_.count(client)) disconnect = true;
           if (disconnect) break;
@@ -1531,6 +1561,10 @@
     return false;
   }
 
+  // Plain lines over UDP while a passphrase is set: logged and listed, with no
+  // toast, because the sender is trusted already and TRUST is not the answer.
+  static constexpr const char* kUdpWantsPassphrase = "UDP-NEEDS-AUTH-OVER-TCP";
+
   // Main thread, every tick: keep the rules current and say who was turned away.
   void reportRefusedControllers() {
     refreshControlTrust();
@@ -1553,13 +1587,16 @@
         entry.from = address;
         entry.message = "connection on " + port;
         entry.outcome = 'R';
-        entry.what = address + " is not a trusted controller (TRUST " + address + ")";
+        entry.what = port == kUdpWantsPassphrase
+          ? std::string("AUTH")
+          : address + " is not a trusted controller (TRUST " + address + ")";
         recordInputMonitor(std::move(entry));
       }
       Uint64& told = controlRefusedToldMs_[address + " " + port];
       if (told != 0 && now - told < 30000) continue;  // once in 30 s, not per packet
       told = now;
       showLog("CONTROL-REFUSED", address + " on " + port);
+      if (port == kUdpWantsPassphrase) continue;
       triggerToast("refused " + port + " control from " + address +
                      " - trust it in Settings > Control (TRUST " + address + ")",
                    ToastKind::Warning, kToastReadableMs);
@@ -1593,6 +1630,19 @@
     return s == "SHARE" || s == "PIN" || s == "CONTROL" || s == "HTTPS";
   }
 
+  // The settings that say who may control or watch this computer, and where it
+  // records. `change` false asks which may not even be read: the passphrases.
+  static bool settingGuardsAccess(const std::string& key, bool change) {
+    if (key == "companion_passphrase" || key == "web_monitor_pin") return true;
+    static const std::set<std::string> kGuarded {
+      "allow_remote_network", "trusted_controllers", "web_remote_enabled", "web_remote_level", "crew_pages",
+      "web_monitor_enabled", "web_monitor_port", "web_monitor_share", "web_https", "web_https_port",
+      "osc_query_enabled", "vmix_api_enabled", "nmos_enabled", "hyperdeck_enabled",
+      "integration_atem_trigger", "integration_ndi_trigger", "integration_nmc_sync", "integration_dmx_artnet",
+      "recording_dir", "browse_folder"};
+    return change && kGuarded.count(key) != 0;
+  }
+
   // Verbs another machine may never use: they write files at a path it names,
   // fake the operator's own mouse, or change who is trusted.
   static bool remoteVerbIsLocalOnly(const std::string& text, int depth = 0) {
@@ -1606,6 +1656,26 @@
       // Pairing a phone or raising what phones may do widens access.
       "PHONE", "CREW", "INCIDENT"};
     if (kLocalOnly.count(verb)) return true;
+    // SET reaches every setting by its file name, the trusted list and the
+    // passphrases among them, and GET reads them back: TRUST, COMPANIONPASS
+    // and WEBMONITOR PIN by another road.
+    if ((verb == "SET" || verb == "GET") && parts.size() > 1 && settingGuardsAccess(toLower(parts[1]), verb == "SET"))
+      return true;
+    // A sequence runs its steps later: each is judged as if it were sent now.
+    if (verb == "SEQ") {
+      for (const std::string& step : splitSequenceSteps(joinParts(parts, 1))) {
+        if (remoteVerbIsLocalOnly(step, depth + 1)) return true;
+      }
+    }
+    // More that read or write a file or folder the caller names.
+    if (verb == "WATCH" && parts.size() > 2 && toUpper(parts[2]) != "OFF") return true;
+    if (verb == "BROWSE" && parts.size() > 1) return true;
+    if (parts.size() > 2) {
+      const std::string sub = toUpper(parts[1]);
+      if (verb == "MUSIC" && (sub == "IMPORT" || sub == "RENDER" || (sub == "INST" && toUpper(parts[2]) == "ADD"))) return true;
+      if ((verb == "SHORTCUTS" || verb == "KEYS") && (sub == "EXPORT" || sub == "IMPORT")) return true;
+      if ((verb == "CUEPICTURE" || verb == "SCOREFEED") && sub == "FILE") return true;
+    }
     if (verb == "SHOWLOCK" && parts.size() > 1 &&
         !(parts.size() == 2 && toUpper(parts[1]) == "STATUS")) return true;
     if (verb == "ARTNET" && parts.size() > 1 && toUpper(parts[1]) == "PIXELS" &&
@@ -6149,8 +6219,9 @@ html,body{width:100%;height:100%;overflow:hidden}
       send(clientFd, greeting, static_cast<int>(strlen(greeting)), kSocketSendFlags);
       // Handle client
       std::string buf;
+      bool webPage = false;
       constexpr size_t kHyperDeckMaxBuf = 65536;  // 64KB max pending data per client
-      while (hyperDeckRunning_.load()) {
+      while (hyperDeckRunning_.load() && !webPage) {
         char tmp[256];
         int n = recv(clientFd, tmp, static_cast<int>(sizeof(tmp) - 1), 0);
         if (n <= 0) break;
@@ -6168,6 +6239,12 @@ html,body{width:100%;height:100%;overflow:hidden}
           // Trim trailing \r if any
           while (!line.empty() && (line.back() == '\r' || line.back() == '\n')) line.pop_back();
           if (line.empty()) continue;
+          // A web page posting here: its body would be commands (see
+          // looksLikeHttpRequestLine). On by default, so any page could.
+          if (looksLikeHttpRequestLine(line)) {
+            webPage = true;
+            break;
+          }
 
           std::string resp = hyperDeckHandleCommand(line, !peerIsLoopback(clientAddr));
           if (!resp.empty()) {
@@ -6497,7 +6574,17 @@ bool looksLikeHttpRequestLine(const std::string& line) {
           } else if (payload.find('\0') != std::string::npos) {
             continue;
           } else {
-            enqueueRemoteCommandBatch(payload, '\n', udpFromPeer, socketAddressToString(sender));
+            // Plain lines are Companion's, and a datagram cannot say the
+            // passphrase (nor prove its sender): with one set, they are TCP's.
+            bool wantsPassphrase = false;
+            if (udpFromPeer) {
+              std::lock_guard<std::mutex> lock(controlTrustMutex_);
+              wantsPassphrase = !controlPassphrase_.empty();
+              if (wantsPassphrase && controlRefused_.size() < 64)
+                controlRefused_.push_back({socketAddressToString(sender), kUdpWantsPassphrase});
+            }
+            if (!wantsPassphrase)
+              enqueueRemoteCommandBatch(payload, '\n', udpFromPeer, socketAddressToString(sender));
           }
         }
       }
