@@ -11,9 +11,11 @@
 #if DECKBOY_INPROC_DECODE
 
 #include "engine/libav_decoder.hpp"
+#include "engine/card_picture.hpp"
 #include "engine/first_picture.hpp"
 #include "engine/guarded_file.hpp"
 #include "engine/hap_decoder.hpp"
+#include "engine/shared_picture.hpp"
 #include "engine/stage_timings.hpp"
 
 #include "core/constants.hpp"
@@ -26,12 +28,14 @@
 #include <atomic>
 #include <chrono>
 #include <cmath>
+#include <condition_variable>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <deque>
 #include <future>
 #include <mutex>
+#include <thread>
 #include <utility>
 #include <vector>
 
@@ -289,33 +293,186 @@ AVHWDeviceType preferredHwDeviceType() {
 #endif
 }
 
-// ONE DEVICE FOR THE PROCESS, made once and never destroyed. Every decoder
-// that cannot borrow the output's own device takes a reference to this one.
-// Making a device per decoder put a device creation on the main thread at
-// every loop and every TAKE, and its teardown on a driver thread holding the
-// driver's process-wide lock: measured on an NVIDIA laptop with the output on
-// SDL_GPU, each loop of a clip stalled the programme 80-110 ms (five or six
-// frames). The D3D11 output never showed it only because it lends its own
-// device to the decoder.
-// ffmpeg's D3D11VA, VAAPI and VideoToolbox device contexts all serve several
-// decoders at once (D3D11VA turns on the device's multithread protection).
-// Returns a new reference, or null when the machine has no such device --
-// asked once, so a machine without one is not asked again at every cue.
-AVBufferRef* sharedHwDevice() {
-  static std::mutex lock;
-  static AVBufferRef* device = nullptr;
-  static bool asked = false;
-  std::lock_guard<std::mutex> hold(lock);
-  if (!asked) {
-    asked = true;
+// A DECODER HAS A DEVICE TO ITSELF, and keeps it for the next one.
+//
+// A driver call that never returns holds its device's lock for ever. While the
+// decoders borrowed the output's device, that stopped the output's next draw,
+// and with one device for all of them it stopped every other clip. On its own
+// it stops one decoder, which is set aside (VideoPipeline::Worker).
+//
+// Making a device costs: a creation on the main thread at every loop and TAKE,
+// and its teardown holding the driver's process-wide lock, stalled the
+// programme 80-110 ms on an NVIDIA laptop. So they are made on a worker's
+// thread, never destroyed while they are good, and used again; two are made
+// before the first clip (prepareDecodeDevices). Past kMostDevices the least
+// busy one is shared: ffmpeg's D3D11VA, VAAPI and VideoToolbox contexts all
+// serve several decoders at once.
+struct DecodeDevice {
+  AVBufferRef* hw = nullptr;
+  std::uint64_t adapter = 0;     // which card (Windows); 0 = the system's first
+  // Guarded by the pool's mutex:
+  int users = 0;
+  int stuck = 0;                 // decoders set aside while they hold it
+  bool lost = false;             // Windows reset the card: never used again
+  ~DecodeDevice() { if (hw) av_buffer_unref(&hw); }
+  bool removed() const {
+#ifdef _WIN32
+    if (!hw) return false;
+    const auto* ctx = reinterpret_cast<const AVHWDeviceContext*>(hw->data);
+    if (ctx->type != AV_HWDEVICE_TYPE_D3D11VA) return false;
+    ID3D11Device* device = reinterpret_cast<const AVD3D11VADeviceContext*>(ctx->hwctx)->device;
+    return device && device->GetDeviceRemovedReason() != S_OK;
+#else
+    return false;
+#endif
+  }
+};
+
+#ifdef _WIN32
+// The card an output draws on, so its decoder is on the same one: pictures
+// are shared between two devices of one card only.
+IDXGIAdapter* adapterOf(void* d3dDevice, std::uint64_t* luid) {
+  if (!d3dDevice) return nullptr;
+  IDXGIDevice* dxgi = nullptr;
+  if (FAILED(reinterpret_cast<ID3D11Device*>(d3dDevice)->QueryInterface(__uuidof(IDXGIDevice),
+                                                                        reinterpret_cast<void**>(&dxgi))) || !dxgi) {
+    return nullptr;
+  }
+  IDXGIAdapter* adapter = nullptr;
+  if (FAILED(dxgi->GetAdapter(&adapter))) adapter = nullptr;
+  dxgi->Release();
+  DXGI_ADAPTER_DESC desc {};
+  if (adapter && luid && SUCCEEDED(adapter->GetDesc(&desc))) {
+    *luid = (static_cast<std::uint64_t>(static_cast<std::uint32_t>(desc.AdapterLuid.HighPart)) << 32) |
+            desc.AdapterLuid.LowPart;
+  }
+  return adapter;
+}
+
+// DECKBOY_TEST_DECODE_BRIDGE=1: pictures decoded on the processor travel the
+// card's road too (SharedPictures), so a machine without a decoder can test it.
+bool bridgeForTest() {
+  static const bool on = [] {
+    const char* v = std::getenv("DECKBOY_TEST_DECODE_BRIDGE");
+    return v && *v && *v != '0';
+  }();
+  return on;
+}
+#endif
+
+class DecodeDevices {
+ public:
+  static constexpr int kMostDevices = 4;
+
+  // Never on the main thread: it may make one, inside the driver.
+  std::shared_ptr<DecodeDevice> take(void* outputDevice) {
+    std::uint64_t card = 0;
+#ifdef _WIN32
+    if (IDXGIAdapter* adapter = adapterOf(outputDevice, &card)) adapter->Release();
+#endif
+    {
+      std::lock_guard<std::mutex> hold(mutex_);
+      if (std::shared_ptr<DecodeDevice> idle = pick(card, true)) return idle;
+      if (none(card)) return {};
+    }
+    std::shared_ptr<DecodeDevice> made = make(outputDevice, card);   // the driver's own time, with nobody waiting
+    std::lock_guard<std::mutex> hold(mutex_);
+    if (made) {
+      made->users = 1;
+      all_.push_back(made);
+      answered_.push_back(card);
+      return made;
+    }
+    // Asked once: a machine without a decoder is not asked again at every cue.
+    // One that has had a device before is, because its card may be resetting.
+    if (std::find(answered_.begin(), answered_.end(), card) == answered_.end()) refused_.push_back(card);
+    return pick(card, false);
+  }
+
+  void giveBack(const std::shared_ptr<DecodeDevice>& device) {
+    if (!device) return;
+    const bool lost = device->removed();
+    std::lock_guard<std::mutex> hold(mutex_);
+    --device->users;
+    device->lost = device->lost || lost;
+    if (device->lost && device->users <= 0) forget(device);
+  }
+
+  // A decoder on it did not come back (or did, after all).
+  void setAside(const std::shared_ptr<DecodeDevice>& device, bool aside) {
+    if (!device) return;
+    std::lock_guard<std::mutex> hold(mutex_);
+    device->stuck += aside ? 1 : -1;
+  }
+
+  void prepare(void* outputDevice, int count) {
+    std::vector<std::shared_ptr<DecodeDevice>> made;
+    for (int i = 0; i < count; ++i) {
+      if (std::shared_ptr<DecodeDevice> one = take(outputDevice)) made.push_back(std::move(one));
+    }
+    for (const auto& one : made) giveBack(one);
+  }
+
+ private:
+  bool none(std::uint64_t card) const { return std::find(refused_.begin(), refused_.end(), card) != refused_.end(); }
+
+  void forget(const std::shared_ptr<DecodeDevice>& device) {
+    all_.erase(std::remove(all_.begin(), all_.end(), device), all_.end());
+  }
+
+  std::shared_ptr<DecodeDevice> pick(std::uint64_t card, bool mayMakeAnother) {
+    std::shared_ptr<DecodeDevice> best;
+    int good = 0;
+    for (const auto& one : all_) {
+      if (one->adapter != card || one->stuck > 0) continue;
+      if (!one->lost && one->users == 0 && one->removed()) one->lost = true;
+      if (one->lost) continue;
+      ++good;
+      if (!best || one->users < best->users) best = one;
+    }
+    if (best && best->users > 0 && mayMakeAnother && good < kMostDevices) return {};
+    if (best) ++best->users;
+    return best;
+  }
+
+  static std::shared_ptr<DecodeDevice> make(void* outputDevice, std::uint64_t card) {
+    auto device = std::make_shared<DecodeDevice>();
+    device->adapter = card;
+#ifdef _WIN32
+    if (outputDevice) {
+      IDXGIAdapter* adapter = adapterOf(outputDevice, nullptr);
+      ID3D11Device* d3d = nullptr;
+      HRESULT hr = D3D11CreateDevice(adapter, adapter ? D3D_DRIVER_TYPE_UNKNOWN : D3D_DRIVER_TYPE_HARDWARE, nullptr,
+                                     D3D11_CREATE_DEVICE_VIDEO_SUPPORT, nullptr, 0, D3D11_SDK_VERSION, &d3d,
+                                     nullptr, nullptr);
+      if (FAILED(hr) && bridgeForTest()) {   // the software device decodes nothing, and has no such flag
+        hr = D3D11CreateDevice(adapter, adapter ? D3D_DRIVER_TYPE_UNKNOWN : D3D_DRIVER_TYPE_WARP, nullptr, 0, nullptr,
+                               0, D3D11_SDK_VERSION, &d3d, nullptr, nullptr);
+      }
+      if (adapter) adapter->Release();
+      if (SUCCEEDED(hr) && d3d) device->hw = adoptD3D11Device(d3d);
+      if (d3d) d3d->Release();
+      return device->hw ? device : nullptr;
+    }
+#else
+    (void) outputDevice;
+#endif
     // This call is what ASKS the machine. VAAPI wants a DRM render node and
     // fails without one; VideoToolbox wants nothing and fails only on a Mac
     // that cannot; a failure here is a fallback to software, not a broken cue.
-    if (av_hwdevice_ctx_create(&device, preferredHwDeviceType(), nullptr, nullptr, 0) < 0) {
-      device = nullptr;
-    }
+    if (av_hwdevice_ctx_create(&device->hw, preferredHwDeviceType(), nullptr, nullptr, 0) < 0) return nullptr;
+    return device;
   }
-  return device ? av_buffer_ref(device) : nullptr;
+
+  std::mutex mutex_;
+  std::vector<std::shared_ptr<DecodeDevice>> all_;
+  std::vector<std::uint64_t> answered_, refused_;
+};
+
+// Never destroyed: a decoder set aside may still hold a device at the end.
+DecodeDevices& decodeDevices() {
+  static DecodeDevices* const pool = new DecodeDevices;
+  return *pool;
 }
 
 // The format a frame arrives in from that decoder: an opaque handle to a
@@ -475,6 +632,259 @@ struct SharedAvFrameDeleter {
   }
 };
 
+#ifdef _WIN32
+// PICTURES TWO DEVICES SHARE. The decoder's own device copies each picture into
+// one of these, on the card, and the output's device reads it: neither ever
+// takes the other's lock, and nothing crosses to the processor. A keyed mutex
+// puts the copy before the read, and the read before the next copy into the
+// same picture, on the card's own clock.
+//
+// Made, filled and released by the decoder's worker alone. Whoever shows a
+// picture holds a lease (DecodedFrame::gpuFrameRef) and only says when it is
+// done with it, which no driver can hold up.
+class SharedPictures : public std::enable_shared_from_this<SharedPictures> {
+ public:
+  struct Picture {
+    ID3D11Texture2D* decoderSide = nullptr;
+    IDXGIKeyedMutex* decoderKey = nullptr;
+    ID3D11Texture2D* outputSide = nullptr;   // the same memory, on the output's device
+    ID3D11UnorderedAccessView* made = nullptr;   // for one the card makes (card_picture.hpp)
+    HANDLE handle = nullptr;                 // its name to any other device of this card
+    struct Opened { ID3D11Device* device; ID3D11Texture2D* texture; std::chrono::steady_clock::time_point used; };
+    std::vector<Opened> opened;              // where else it has been looked at: a second output, one opened since
+    bool leased = false;
+  };
+  struct Lease {
+    std::shared_ptr<SharedPictures> home;
+    Picture* picture = nullptr;
+    ~Lease() { if (home) home->giveBack(picture); }
+  };
+
+  SharedPictures(std::shared_ptr<DecodeDevice> decoder, void* output, const D3D11_TEXTURE2D_DESC& of)
+      : decoder_(std::move(decoder)), output_(reinterpret_cast<ID3D11Device*>(output)) {
+    output_->AddRef();
+    desc_ = {};
+    desc_.Width = of.Width;
+    desc_.Height = of.Height;
+    desc_.MipLevels = 1;
+    desc_.ArraySize = 1;
+    desc_.Format = of.Format;
+    desc_.SampleDesc.Count = 1;
+    desc_.Usage = D3D11_USAGE_DEFAULT;
+    // A render target too: Direct3D 11's video processor reads nothing else
+    // (gpu_effects.cpp, videoProcess).
+    desc_.BindFlags = D3D11_BIND_SHADER_RESOURCE | (planar() ? D3D11_BIND_RENDER_TARGET : D3D11_BIND_UNORDERED_ACCESS);
+    desc_.MiscFlags = D3D11_RESOURCE_MISC_SHARED_KEYEDMUTEX;
+  }
+  ~SharedPictures() {
+    for (const auto& one : pictures_) release(*one);
+    if (staging_) staging_->Release();
+    output_->Release();
+  }
+
+  bool fits(const D3D11_TEXTURE2D_DESC& of) const {
+    return of.Width == desc_.Width && of.Height == desc_.Height && of.Format == desc_.Format;
+  }
+
+  // One nobody is showing. Waits for one when all are out, as a decoder waits
+  // for a surface; null when stopped, or when the card will not make one.
+  std::shared_ptr<Lease> take(const std::atomic<bool>& stop) {
+    std::unique_lock<std::mutex> hold(mutex_);
+    while (!stop.load()) {
+      Picture* free = nullptr;
+      for (const auto& one : pictures_) {
+        if (!one->leased) { free = one.get(); break; }
+      }
+      if (!free && pictures_.size() < kMost) {
+        hold.unlock();
+        std::unique_ptr<Picture> made = make();
+        hold.lock();
+        if (!made) return {};
+        pictures_.push_back(std::move(made));
+        free = pictures_.back().get();
+      }
+      if (free) {
+        free->leased = true;
+        forgetClosed(*free);
+        auto lease = std::make_shared<Lease>();
+        lease->home = shared_from_this();
+        lease->picture = free;
+        return lease;
+      }
+      back_.wait_for(hold, std::chrono::milliseconds(20));
+    }
+    return {};
+  }
+
+  // The decoder's worker: `draw` puts the picture in, on the decoder's device.
+  template <class Draw>
+  bool fill(Lease& lease, const std::atomic<bool>& stop, Draw&& draw) {
+    Picture& p = *lease.picture;
+    HRESULT got = static_cast<HRESULT>(WAIT_TIMEOUT);
+    while (got == static_cast<HRESULT>(WAIT_TIMEOUT)) {
+      if (stop.load()) return false;
+      got = p.decoderKey->AcquireSync(0, 50);
+    }
+    if (got != S_OK) return false;
+    auto* ctx = reinterpret_cast<AVD3D11VADeviceContext*>(reinterpret_cast<AVHWDeviceContext*>(decoder_->hw->data)->hwctx);
+    ctx->lock(ctx->lock_ctx);
+    draw(ctx->device_context, p);
+    ctx->unlock(ctx->lock_ctx);
+    const bool ok = p.decoderKey->ReleaseSync(0) == S_OK;
+    ctx->lock(ctx->lock_ctx);
+    ctx->device_context->Flush();   // to the card now, not with this device's next picture
+    ctx->unlock(ctx->lock_ctx);
+    return ok;
+  }
+
+  // The picture as another device of the same card sees it: every output draws
+  // the clip straight from the card, not only the one it was started for. A
+  // second output, or one opened while the clip played, brought every frame
+  // back to the processor (19 a second at 4K) or had a second decoder opened.
+  ID3D11Texture2D* on(Lease& lease, ID3D11Device* device) {
+    if (device == output_) return lease.picture->outputSide;
+    std::lock_guard<std::mutex> hold(openedMutex_);
+    const auto now = std::chrono::steady_clock::now();
+    Picture& p = *lease.picture;
+    for (auto& one : p.opened) {
+      if (one.device == device) { one.used = now; return one.texture; }
+    }
+    if (refused_ == device) return nullptr;
+    ID3D11Texture2D* texture = nullptr;
+    if (FAILED(device->OpenSharedResource(p.handle, __uuidof(ID3D11Texture2D), reinterpret_cast<void**>(&texture))) || !texture) {
+      refused_ = device;   // on another card
+      return nullptr;
+    }
+    device->AddRef();
+    p.opened.push_back({device, texture, now});
+    return texture;
+  }
+
+  // Until every lease is back: then this may go, and with it the last calls
+  // into the driver, on the worker's thread and nobody else's.
+  void waitForAll() {
+    std::unique_lock<std::mutex> hold(mutex_);
+    back_.wait(hold, [&] {
+      return std::none_of(pictures_.begin(), pictures_.end(), [](const auto& one) { return one->leased; });
+    });
+  }
+
+  // A picture into memory, through the output's device: for the desk's
+  // preview, the scopes and outputs on another device. `take2` gets the rows.
+  template <class Take>
+  bool read(const Lease& lease, Take&& take2) {
+    std::lock_guard<std::mutex> hold(staging2_);
+    if (!staging_) {
+      D3D11_TEXTURE2D_DESC d = desc_;
+      d.Usage = D3D11_USAGE_STAGING;
+      d.BindFlags = 0;
+      d.MiscFlags = 0;
+      d.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
+      if (FAILED(output_->CreateTexture2D(&d, nullptr, &staging_))) staging_ = nullptr;
+      if (!staging_) return false;
+    }
+    ID3D11DeviceContext* ctx = nullptr;
+    output_->GetImmediateContext(&ctx);
+    if (!ctx) return false;
+    bool ok = false;
+    {
+      SharedPictureRead key(lease.picture->outputSide);
+      if (key) {
+        ctx->CopyResource(staging_, lease.picture->outputSide);
+        ok = true;
+      }
+    }
+    D3D11_MAPPED_SUBRESOURCE map {};
+    if (ok) ok = SUCCEEDED(ctx->Map(staging_, 0, D3D11_MAP_READ, 0, &map));
+    if (ok) {
+      const auto* luma = static_cast<const std::uint8_t*>(map.pData);
+      take2(luma, luma + static_cast<std::size_t>(map.RowPitch) * desc_.Height, static_cast<int>(map.RowPitch));
+      ctx->Unmap(staging_, 0);
+    }
+    ctx->Release();
+    return ok;
+  }
+
+ private:
+  // The queue, the pictures on screen and held for a transition, and the
+  // desk's own: more than a pipeline ever has out at once.
+  static constexpr std::size_t kMost = kMaxVideoFrames + 18;
+
+  bool planar() const { return desc_.Format == DXGI_FORMAT_NV12 || desc_.Format == DXGI_FORMAT_P010; }
+
+  std::unique_ptr<Picture> make() {
+    auto* ctx = reinterpret_cast<AVD3D11VADeviceContext*>(reinterpret_cast<AVHWDeviceContext*>(decoder_->hw->data)->hwctx);
+    auto p = std::make_unique<Picture>();
+    IDXGIResource* shared = nullptr;
+    HANDLE handle = nullptr;
+    const bool ok =
+      SUCCEEDED(ctx->device->CreateTexture2D(&desc_, nullptr, &p->decoderSide)) && p->decoderSide &&
+      SUCCEEDED(p->decoderSide->QueryInterface(__uuidof(IDXGIKeyedMutex), reinterpret_cast<void**>(&p->decoderKey))) &&
+      SUCCEEDED(p->decoderSide->QueryInterface(__uuidof(IDXGIResource), reinterpret_cast<void**>(&shared))) &&
+      SUCCEEDED(shared->GetSharedHandle(&handle)) && handle && (p->handle = handle) &&
+      SUCCEEDED(output_->OpenSharedResource(handle, __uuidof(ID3D11Texture2D), reinterpret_cast<void**>(&p->outputSide))) &&
+      p->outputSide &&
+      (planar() || SUCCEEDED(ctx->device->CreateUnorderedAccessView(p->decoderSide, nullptr, &p->made)));
+    if (shared) shared->Release();
+    if (!ok) {
+      release(*p);
+      return nullptr;
+    }
+    return p;
+  }
+  // An output that has not looked for three seconds was closed.
+  void forgetClosed(Picture& p) {
+    std::lock_guard<std::mutex> hold(openedMutex_);
+    const auto now = std::chrono::steady_clock::now();
+    for (auto it = p.opened.begin(); it != p.opened.end();) {
+      if (now - it->used < std::chrono::seconds(3)) { ++it; continue; }
+      it->texture->Release();
+      it->device->Release();
+      it = p.opened.erase(it);
+    }
+  }
+  static void release(Picture& p) {
+    for (auto& one : p.opened) {
+      one.texture->Release();
+      one.device->Release();
+    }
+    if (p.outputSide) p.outputSide->Release();
+    if (p.made) p.made->Release();
+    if (p.decoderKey) p.decoderKey->Release();
+    if (p.decoderSide) p.decoderSide->Release();
+    p = Picture {};
+  }
+  void giveBack(Picture* picture) {
+    {
+      std::lock_guard<std::mutex> hold(mutex_);
+      picture->leased = false;
+    }
+    back_.notify_all();
+  }
+
+  std::shared_ptr<DecodeDevice> decoder_;
+  ID3D11Device* output_;
+  D3D11_TEXTURE2D_DESC desc_;
+  std::mutex mutex_;
+  std::condition_variable back_;
+  std::vector<std::unique_ptr<Picture>> pictures_;
+  std::mutex openedMutex_;
+  ID3D11Device* refused_ = nullptr;   // only compared
+  std::mutex staging2_;
+  ID3D11Texture2D* staging_ = nullptr;
+};
+
+// Cards that would not share a picture between two devices, said once. Their
+// decoders borrow the output's device, as every one did before.
+std::atomic<bool>& cardWillNotShare() {
+  static std::atomic<bool> refused {[] {
+    const char* v = std::getenv("DECKBOY_DECODE_BORROW");   // the A/B for the copy's cost
+    return v && *v && *v != '0';
+  }()};
+  return refused;
+}
+#endif
+
 } // namespace
 
 // ============================================================================
@@ -482,7 +892,21 @@ struct SharedAvFrameDeleter {
 // ============================================================================
 
 struct VideoPipeline::Impl {
+  // WHERE THIS CLIP'S TIME GOES, this frame and the worst of each: reading the
+  // file, the decoder itself, and handing its picture over (converted, or
+  // copied where the output's device sees it, waiting for a free one included).
+  struct Costs {
+    std::atomic<std::uint32_t> readUs {0}, decodeUs {0}, handUs {0}, waitUs {0};
+    std::atomic<std::uint64_t> readSum {0}, decodeSum {0}, handSum {0}, frames {0};
+    void begin() { readUs = 0; decodeUs = 0; handUs = 0; waitUs = 0; }
+  } costs;
+  static std::uint32_t since(std::chrono::steady_clock::time_point from) {
+    return static_cast<std::uint32_t>(std::chrono::duration_cast<std::chrono::microseconds>(
+      std::chrono::steady_clock::now() - from).count());
+  }
+
   VideoOpenParams params;
+  std::shared_ptr<void> outputDevice;   // params.d3dDevice, for as long as this may use it
   std::atomic<bool> interrupt {false};
   // Datamosh. `seenFirstKey` is load-bearing: a decoder needs one real
   // keyframe after open or seek or it never produces a picture at all, so the
@@ -503,6 +927,18 @@ struct VideoPipeline::Impl {
   AVFormatContext* fmtCtx = nullptr;
   AVCodecContext* codecCtx = nullptr;
   AVBufferRef* hwDevice = nullptr;
+  std::shared_ptr<DecodeDevice> ownDevice;   // the pool's, while this decoder runs on it
+#ifdef _WIN32
+  std::shared_ptr<SharedPictures> pictures;  // zero-copy frames, on the output's device too
+  deckboy::cardpicture::Maker maker;         // pictures the card makes (card_picture.hpp)
+  bool cardWontMake = false;
+  std::shared_ptr<const DecodedFrame> smallNow;   // the desk's picture of the clip
+  double smallAt = 0.0;
+  std::uint64_t smallSerial = 0;
+#endif
+  bool shares = false;          // frames go through `pictures`; else they are the decoder's own surfaces
+  bool wontShare = false;       // the card refused: open() starts again on the output's device
+  bool cardLost = false;        // Windows reset the card under this decoder
   SwsContext* swsCtx = nullptr;
   int quarterTurns = 0;                  // a rotated file (Android): clockwise quarter turns
   std::vector<std::uint8_t> turnScratch;
@@ -547,6 +983,17 @@ struct VideoPipeline::Impl {
     return reinterpret_cast<Impl*>(opaque)->interrupt.load() ? 1 : 0;
   }
 
+#ifdef _WIN32
+  std::vector<std::shared_ptr<SharedPictures>> spent;
+#endif
+  // The worker's last act: its pictures, once nobody shows them any more.
+  void waitForPictures() {
+#ifdef _WIN32
+    for (const auto& one : spent) one->waitForAll();
+    spent.clear();
+#endif
+  }
+
   void closeAll() {
     if (swsCtx) { sws_freeContext(swsCtx); swsCtx = nullptr; }
     if (hdrSwsCtx) { sws_freeContext(hdrSwsCtx); hdrSwsCtx = nullptr; }
@@ -558,7 +1005,18 @@ struct VideoPipeline::Impl {
     if (codecCtx) { avcodec_free_context(&codecCtx); }
     if (fmtCtx) { avformat_close_input(&fmtCtx); }
     guard.reset();
+#ifdef _WIN32
+    maker.release();   // before the device it is on
+    cardWontMake = false;
+#endif
     if (hwDevice) { av_buffer_unref(&hwDevice); }
+    if (ownDevice) { decodeDevices().giveBack(ownDevice); ownDevice.reset(); }
+#ifdef _WIN32
+    if (pictures) { spent.push_back(std::move(pictures)); }   // someone may still be showing them
+    pictures.reset();
+    smallNow.reset();
+#endif
+    shares = false;
     streamIndex = -1;
     zeroCopy = false;
     hwDecode = false;
@@ -592,6 +1050,9 @@ struct VideoPipeline::Impl {
     consecutiveErrors = 0;
     seenFirstKey = false;
     dropBeforeSeconds = seconds > 0.001 ? seconds : -1.0;
+#ifdef _WIN32
+    if (seconds != params.rewindSeconds) smallNow.reset();   // the desk's with the first one after a jump
+#endif
     return true;
   }
 
@@ -708,6 +1169,15 @@ struct VideoPipeline::Impl {
       }
     }
     AVStream* stream = fmtCtx->streams[streamIndex];
+#ifdef _WIN32
+    if (params.hdrGradeOnCard) {
+      const auto trc = stream->codecpar->color_trc;
+      const bool stays = trc == AVCOL_TRC_SMPTE2084 ||
+                         (trc == AVCOL_TRC_ARIB_STD_B67 && deckboy::cardpicture::trusted() && !cardWillNotShare().load());
+      params.format = stays ? FramePixelFormat::NV12 : FramePixelFormat::RGBA32;
+      if (!stays) params.d3dDevice = nullptr;   // as a graded SDR clip always was
+    }
+#endif
     if (streamHasRotation(stream)) {
 #if defined(__ANDROID__)
       // A phone's own portrait clips are stored sideways with a rotation
@@ -832,24 +1302,35 @@ struct VideoPipeline::Impl {
     bool useHw = tryHw && codecSupportsHw(codec) && !datamosh.load();
     if (useHw) {
 #ifdef _WIN32
-      // ZERO-COPY needs the decoder and the renderer on ONE device, which only
-      // Windows can arrange today: the frame stays a D3D11 surface and the
-      // compositor wraps it as a texture. Elsewhere the frame is downloaded --
-      // which still moves the expensive half, the decode itself, off the CPU.
+      // ZERO-COPY: the frame stays on the card. The decoder has a device of its
+      // own and each frame is copied, on the card, into a picture the output's
+      // device can read (SharedPictures). It used to decode on the output's own
+      // device, so a decoder the driver never let go of stopped the output too,
+      // and the two waited for each other's lock on every frame. Elsewhere the
+      // frame is downloaded -- which still moves the expensive half, the decode
+      // itself, off the CPU.
       //
       // NOT FOR A PICTURE THAT COMES OFF THE CARD ANYWAY: an HLG clip and a
       // turned one are converted on the processor. On the output's own device
       // every one of those copies, and the opening of the decoder, held the
       // lock the output draws under, so the output waited for the clip.
-      const bool leavesTheCard = quarterTurns != 0 || stream->codecpar->color_trc == AVCOL_TRC_ARIB_STD_B67;
-      if (params.d3dDevice && params.format == FramePixelFormat::NV12 && !leavesTheCard) {
+      // ...unless the card makes them itself (card_picture.hpp), which takes a
+      // device of the decoder's own.
+      const bool leavesTheCard = (quarterTurns != 0 || stream->codecpar->color_trc == AVCOL_TRC_ARIB_STD_B67) &&
+                                 (cardWillNotShare().load() || !deckboy::cardpicture::trusted());
+      const bool stays = params.d3dDevice && params.format == FramePixelFormat::NV12 && !leavesTheCard;
+      if (stays && cardWillNotShare().load()) {
         hwDevice = adoptD3D11Device(params.d3dDevice);
         zeroCopy = hwDevice != nullptr;
       }
 #endif
       if (!hwDevice) {
-        hwDevice = sharedHwDevice();
-#if defined(__APPLE__)
+        ownDevice = decodeDevices().take(params.d3dDevice);
+        hwDevice = ownDevice ? av_buffer_ref(ownDevice->hw) : nullptr;
+#if defined(_WIN32)
+        shares = stays && hwDevice != nullptr;
+        zeroCopy = shares;
+#elif defined(__APPLE__)
         // macOS CAN zero-copy without a shared device: a VideoToolbox frame is
         // an IOSurface-backed CVPixelBuffer and any Metal device can wrap it.
         // The NV12 condition is the same one Windows applies -- the RGBA path
@@ -866,7 +1347,8 @@ struct VideoPipeline::Impl {
       codecCtx->hw_device_ctx = av_buffer_ref(hwDevice);
       // Surfaces the decoder pool must cover beyond its own reorder needs:
       // MediaEngine's frame queue plus in-flight display/copy frames.
-      codecCtx->extra_hw_frames = kMaxVideoFrames + 6;
+      // Shared frames leave the pool as soon as they are copied.
+      codecCtx->extra_hw_frames = shares ? 4 : kMaxVideoFrames + 6;
       codecCtx->opaque = this;  // flags "hw requested" for pickDecodeFormat
     } else {
       zeroCopy = false;
@@ -910,6 +1392,9 @@ struct VideoPipeline::Impl {
       if (alphaLost) {
         return false;   // the hardware dropped the alpha: open() retries in software
       }
+      if (wontShare) {
+        return false;   // open() retries on the output's own device
+      }
       if (produced > 0) {
         havePending = true;
         return true;
@@ -927,7 +1412,9 @@ struct VideoPipeline::Impl {
     if (finished) {
       return -1;
     }
+    const auto askedAt = std::chrono::steady_clock::now();
     int recv = avcodec_receive_frame(codecCtx, frame);
+    { const std::uint32_t us = since(askedAt); costs.decodeUs += us; costs.decodeSum += us; }
     if (recv == 0) {
       consecutiveErrors = 0;
       const auto convertStarted = std::chrono::steady_clock::now();
@@ -936,6 +1423,8 @@ struct VideoPipeline::Impl {
       stageTimings().convertNs += static_cast<std::uint64_t>(
         std::chrono::duration_cast<std::chrono::nanoseconds>(
           std::chrono::steady_clock::now() - convertStarted).count());
+      { const std::uint32_t us = since(convertStarted); costs.handUs += us; costs.handSum += us; }
+      if (converted) ++costs.frames;
       av_frame_unref(frame);
       return converted ? 1 : 0;  // dropped pre-seek frames keep pumping
     }
@@ -960,7 +1449,9 @@ struct VideoPipeline::Impl {
         finished = true;
         return -1;
       }
+      const auto readAt = std::chrono::steady_clock::now();
       int readErr = av_read_frame(fmtCtx, packet);
+      { const std::uint32_t us = since(readAt); costs.readUs += us; costs.readSum += us; }
       if (readErr == AVERROR_EOF) {
         avcodec_send_packet(codecCtx, nullptr);
         drainSent = true;
@@ -990,7 +1481,9 @@ struct VideoPipeline::Impl {
         }
         seenFirstKey = true;
       }
+      const auto sentAt = std::chrono::steady_clock::now();
       int sendErr = avcodec_send_packet(codecCtx, packet);
+      { const std::uint32_t us = since(sentAt); costs.decodeUs += us; costs.decodeSum += us; }
       av_packet_unref(packet);
       if (sendErr < 0 && sendErr != AVERROR(EAGAIN)) {
         if (++consecutiveErrors > kMaxConsecutiveErrors) {
@@ -1198,7 +1691,175 @@ struct VideoPipeline::Impl {
     return true;
   }
 
+#ifdef _WIN32
+  // A frame for the output, in a picture both devices see (SharedPictures).
+  template <class Draw>
+  bool share(DecodedFrame& out, const D3D11_TEXTURE2D_DESC& of, FramePixelFormat format, double seconds, Draw&& draw) {
+    if (pictures && !pictures->fits(of)) spent.push_back(std::move(pictures));   // the clip changed size
+    if (!pictures) pictures = std::make_shared<SharedPictures>(ownDevice, params.d3dDevice, of);
+    const auto waited = std::chrono::steady_clock::now();
+    std::shared_ptr<SharedPictures::Lease> lease = pictures->take(interrupt);
+    costs.waitUs += since(waited);
+    if (!lease || !pictures->fill(*lease, interrupt, draw)) {
+      if (interrupt.load()) return false;
+      if (ownDevice->removed()) {
+        cardLost = finished = true;
+      } else {
+        wontShare = true;
+      }
+      return false;
+    }
+    out = DecodedFrame{};
+    const bool planes = format == FramePixelFormat::NV12 || format == FramePixelFormat::P010;
+    out.width = planes ? frame->width & ~1 : static_cast<int>(of.Width);
+    out.height = planes ? frame->height & ~1 : static_cast<int>(of.Height);
+    out.format = format;
+    out.presentationSeconds = seconds;
+    out.colorspace = planes ? sourceColorspace() : format == FramePixelFormat::RGB10 ? SDL_COLORSPACE_HDR10 : SDL_COLORSPACE_SRGB;
+    out.gpuTexture = lease->picture->outputSide;
+    out.gpuFrameRef = std::move(lease);
+    out.gpuShared = true;
+    out.gpuDevice = params.d3dDevice;
+    out.gpuKind = DecodedFrame::GpuKind::D3D11Texture;
+    return out.width > 0 && out.height > 0;
+  }
+#endif
+
+#ifdef _WIN32
+  // ── MADE ON THE CARD (engine/card_picture.hpp) ───────────────────────────
+
+  deckboy::cardpicture::Constants cardConstants(bool tenBit, int outW, int outH) const {
+    deckboy::cardpicture::Constants c;
+    c.outWidth = static_cast<std::uint32_t>(outW);
+    c.outHeight = static_cast<std::uint32_t>(outH);
+    c.srcWidth = static_cast<std::uint32_t>(frame->width & ~1);
+    c.srcHeight = static_cast<std::uint32_t>(frame->height & ~1);
+    c.turns = static_cast<std::uint32_t>(quarterTurns);
+    using T = deckboy::cardpicture::Transfer;
+    c.transfer = static_cast<std::uint32_t>(frame->color_trc == AVCOL_TRC_SMPTE2084 ? T::Pq
+                                            : frame->color_trc == AVCOL_TRC_ARIB_STD_B67 ? T::Hlg : T::Sdr);
+    const bool hdr = c.transfer != 0;
+    // As convertHdrFrame reads the same tags; an SDR picture's as its colourspace says.
+    c.bt2020 = !hdr || frame->color_primaries == AVCOL_PRI_BT2020 || frame->color_primaries == AVCOL_PRI_UNSPECIFIED;
+    const int matrix = hdr ? static_cast<int>(frame->colorspace) : sourceYcbcrMatrix();
+    if (matrix == AVCOL_SPC_BT709) { c.kr = 0.2126f; c.kb = 0.0722f; }
+    else if (hdr || matrix == AVCOL_SPC_BT2020_NCL) { c.kr = 0.2627f; c.kb = 0.0593f; }
+    else { c.kr = 0.299f; c.kb = 0.114f; }
+    deckboy::cardpicture::signalRange(c, tenBit, frame->color_range == AVCOL_RANGE_JPEG);
+    return c;
+  }
+
+  // An HLG clip, or one on its side: ready to draw, upright, without leaving
+  // the card. False: this card will not (or not yet be trusted to), and the
+  // processor does it.
+  bool madeOnCard(DecodedFrame& out, double seconds) {
+    auto* framesCtx = reinterpret_cast<AVHWFramesContext*>(frame->hw_frames_ctx->data);
+    const bool ten = framesCtx->sw_format == AV_PIX_FMT_P010;
+    if (!ten && framesCtx->sw_format != AV_PIX_FMT_NV12) return false;
+    auto* decoded = reinterpret_cast<ID3D11Texture2D*>(frame->data[0]);
+    const UINT slice = static_cast<UINT>(reinterpret_cast<intptr_t>(frame->data[1]));
+    const bool sideways = quarterTurns % 2 == 1;
+    const int w = (sideways ? frame->height : frame->width) & ~1, h = (sideways ? frame->width : frame->height) & ~1;
+    return makeOnCard(out, seconds, w, h, ten, [&](ID3D11Device* device, ID3D11DeviceContext* ctx) {
+      return maker.take(device, ctx, decoded, slice);
+    });
+  }
+
+  template <class Take>
+  bool makeOnCard(DecodedFrame& out, double seconds, int w, int h, bool ten, Take&& take) {
+    auto* ctx = reinterpret_cast<AVD3D11VADeviceContext*>(reinterpret_cast<AVHWDeviceContext*>(ownDevice->hw->data)->hwctx);
+    ctx->lock(ctx->lock_ctx);
+    const bool taken = take(ctx->device, ctx->device_context);
+    ctx->unlock(ctx->lock_ctx);
+    if (!taken) {
+      if (!cardWontMake) std::fprintf(stderr, "decoder: this card will not make the clip's pictures; the processor does\n");
+      cardWontMake = true;
+      return false;
+    }
+    const auto constants = cardConstants(ten, w, h);
+    const bool hdr = constants.transfer != 0;
+    D3D11_TEXTURE2D_DESC of {};
+    of.Width = static_cast<UINT>(w);
+    of.Height = static_cast<UINT>(h);
+    of.Format = hdr ? DXGI_FORMAT_R10G10B10A2_UNORM : DXGI_FORMAT_R8G8B8A8_UNORM;
+    return share(out, of, hdr ? FramePixelFormat::RGB10 : FramePixelFormat::RGBA32, seconds,
+                 [&](ID3D11DeviceContext* c, SharedPictures::Picture& to) {
+                   maker.make(c, to.made, constants);
+                   smallPicture(c, nullptr, 0, seconds, ten);
+                 }) && withSmall(out);
+  }
+
+  // THE DESK'S OWN PICTURE of this clip, fifteen a second, 480 across: brought
+  // back by this worker, so the desk never waits for the card (a 4K picture
+  // came off it on the main loop for every frame while the multiview was up).
+  void smallPicture(ID3D11DeviceContext* ctx, ID3D11Texture2D* decoded, UINT slice, double seconds, bool tenBit) {
+    auto* device = reinterpret_cast<AVD3D11VADeviceContext*>(reinterpret_cast<AVHWDeviceContext*>(ownDevice->hw->data)->hwctx)->device;
+    std::vector<std::uint8_t> pixels;
+    int w = 0, h = 0;
+    const bool first = !smallNow;
+    if (maker.smallBack(ctx, false, pixels, w, h)) setSmall(std::move(pixels), w, h);
+    if (!deckboy::cardpicture::trusted() || cardWontMake || (!first && std::abs(seconds - smallAt) < 0.066)) return;
+    if (decoded) {
+      D3D11_TEXTURE2D_DESC of {};
+      decoded->GetDesc(&of);
+      tenBit = of.Format == DXGI_FORMAT_P010;
+      if (!maker.take(device, ctx, decoded, slice)) { cardWontMake = true; return; }
+    }
+    const bool sideways = quarterTurns % 2 == 1;
+    const int fullW = sideways ? frame->height : frame->width, fullH = sideways ? frame->width : frame->height;
+    if (fullW <= 0 || fullH <= 0) return;
+    const double scale = std::min(1.0, 480.0 / std::max(fullW, fullH));
+    if (!maker.small(device, ctx, cardConstants(tenBit, std::max(2, static_cast<int>(fullW * scale) & ~1),
+                                                std::max(2, static_cast<int>(fullH * scale) & ~1)))) return;
+    smallAt = seconds;
+    // The first of a clip, or after a seek: with its frame, whatever it takes.
+    if (first && maker.smallBack(ctx, true, pixels, w, h)) setSmall(std::move(pixels), w, h);
+  }
+  void setSmall(std::vector<std::uint8_t>&& pixels, int w, int h) {
+    auto made = std::make_shared<DecodedFrame>();
+    made->width = w;
+    made->height = h;
+    made->format = FramePixelFormat::RGBA32;
+    made->colorspace = SDL_COLORSPACE_SRGB;
+    made->pixels = std::move(pixels);
+    made->index = ++smallSerial;
+    smallNow = std::move(made);
+  }
+  bool withSmall(DecodedFrame& out) const {
+    out.deskPicture = smallNow;
+    return true;
+  }
+#endif
+
   bool convertFrame(DecodedFrame& out) {
+    const bool ok = convertPicture(out);
+#ifdef _WIN32
+    if (ok && bridgeForTest() && params.d3dDevice && !params.softwareOnly && !datamosh.load() && !out.isGpu() &&
+        out.format == FramePixelFormat::NV12) {
+      if (!ownDevice) ownDevice = decodeDevices().take(params.d3dDevice);
+      if (!ownDevice) return true;
+      D3D11_TEXTURE2D_DESC of {};
+      of.Width = static_cast<UINT>(out.width);
+      of.Height = static_cast<UINT>(out.height);
+      of.Format = DXGI_FORMAT_NV12;
+      DecodedFrame shared;
+      if (!share(shared, of, out.format, out.presentationSeconds, [&](ID3D11DeviceContext* ctx, SharedPictures::Picture& to) {
+            ctx->UpdateSubresource(to.decoderSide, 0, nullptr, out.pixels.data(), of.Width, 0);
+          })) {
+        std::fprintf(stderr, "test: the shared picture could not be made\n");
+        return false;
+      }
+      shared.width = out.width;
+      shared.height = out.height;
+      shared.colorspace = out.colorspace;
+      out = std::move(shared);
+      zeroCopy = true;
+    }
+#endif
+    return ok;
+  }
+
+  bool convertPicture(DecodedFrame& out) {
     if (dropBeforeSeconds >= 0.0) {
       if (frame->best_effort_timestamp != AV_NOPTS_VALUE) {
         const double pts = streamTimeSeconds(frame->best_effort_timestamp, timeBase) - mediaTimeOrigin(fmtCtx);
@@ -1257,11 +1918,27 @@ struct VideoPipeline::Impl {
     // the extra depth by converting down to 8-bit NV12 on the way through.
     //
     // Anything that is neither still falls through to the CPU transfer below.
+    if (shares && !cardWontMake && ownDevice && frame->format == AV_PIX_FMT_D3D11 && frame->hw_frames_ctx &&
+        (quarterTurns != 0 || (hdrSource && !sdlHandlesHdr))) {
+      if (madeOnCard(out, ptsSeconds)) return true;
+      if (interrupt.load() || wontShare || cardLost) return false;
+    }
     if ((!hdrSource || sdlHandlesHdr) && quarterTurns == 0 && frame->format == AV_PIX_FMT_D3D11 && zeroCopy && frame->hw_frames_ctx) {
       auto* framesCtx = reinterpret_cast<AVHWFramesContext*>(frame->hw_frames_ctx->data);
       const bool wrappable = framesCtx &&
                              (framesCtx->sw_format == AV_PIX_FMT_NV12 ||
                               framesCtx->sw_format == AV_PIX_FMT_P010);
+      if (wrappable && shares) {
+        auto* decoded = reinterpret_cast<ID3D11Texture2D*>(frame->data[0]);
+        const UINT slice = static_cast<UINT>(reinterpret_cast<intptr_t>(frame->data[1]));
+        D3D11_TEXTURE2D_DESC of {};
+        decoded->GetDesc(&of);
+        return share(out, of, framesCtx->sw_format == AV_PIX_FMT_P010 ? FramePixelFormat::P010 : FramePixelFormat::NV12,
+                     ptsSeconds, [&](ID3D11DeviceContext* ctx, SharedPictures::Picture& to) {
+                       ctx->CopySubresourceRegion(to.decoderSide, 0, 0, 0, 0, decoded, slice, nullptr);
+                       smallPicture(ctx, decoded, slice, ptsSeconds, false);
+                     }) && withSmall(out);
+      }
       if (wrappable) {
         AVFrame* ref = av_frame_clone(frame);
         if (!ref) {
@@ -1552,40 +2229,299 @@ struct VideoPipeline::Impl {
   }
 };
 
-VideoPipeline::VideoPipeline() : impl_(std::make_unique<Impl>()) {}
+// THE DECODER'S OWN THREAD.
+//
+// A driver cannot be told to let go. So everything it might hold on to -- the
+// decoder, its device, its pictures, the file -- lives here, on a thread that
+// belongs to no playlist, and VideoPipeline only asks it for things and waits.
+// The wait ends when the answer is there OR when somebody says stop, so a
+// TAKE, STOP, seek or quit never waits for the driver.
+//
+// A worker that does not come back is SET ASIDE: it keeps all it owns, alive
+// and untouched, because the driver may still be writing there. If the call
+// returns after all, the worker closes the decoder, hands its device back and
+// goes. Past kMostStuck of them, clips decode in software (driverGaveUp).
+struct VideoPipeline::Worker : std::enable_shared_from_this<VideoPipeline::Worker> {
+  enum class Op { None, Open, Next, Rewind, Seek, At };
+
+  Impl impl;
+  std::mutex mutex;
+  std::condition_variable forWorker, forCaller;
+  Op op = Op::None;           // asked, or being done
+  std::chrono::steady_clock::time_point askedAt {};
+  bool result = false;
+  double seconds = 0.0;
+  DecodedFrame frame;
+  bool started = false;
+  bool closing = false;
+  bool closed = false;        // the decoder and its file are gone
+  bool aside = false;
+  std::uint64_t handed = 0;   // frames given since open (the test wedge counts them)
+  std::shared_ptr<DecodeDevice> deviceNow;   // for whoever sets it aside
+  std::atomic<bool> zeroCopy {false}, hwDecode {false}, lost {false};
+
+  static constexpr int kMostStuck = 4;
+  struct Aside {
+    std::shared_ptr<Worker> worker;
+    std::chrono::steady_clock::time_point since;
+    bool told = false;
+  };
+  struct Everyone {
+    std::mutex mutex;
+    std::condition_variable gone;
+    int running = 0;                 // worker threads not yet over
+    std::vector<Aside> aside;
+  };
+  // Never destroyed: a stuck worker outlives main().
+  static Everyone& everyone() {
+    static Everyone* const all = new Everyone;
+    return *all;
+  }
+
+  // Decoders the driver has not let go of for two seconds. One that only had
+  // a long frame to finish is not one of them.
+  static int stuck() {
+    Everyone& all = everyone();
+    std::lock_guard<std::mutex> hold(all.mutex);
+    int count = 0;
+    const auto now = std::chrono::steady_clock::now();
+    for (Aside& one : all.aside) {
+      if (now - one.since < std::chrono::seconds(2)) continue;
+      ++count;
+      if (!one.told) {
+        one.told = true;
+        std::fprintf(stderr, "decoder: a call into the graphics driver has not come back; it was set aside with its "
+                     "device, and the clip goes on without it\n");
+      }
+    }
+    return count;
+  }
+
+  void start() {
+    if (started) return;
+    started = true;
+    {
+      Everyone& all = everyone();
+      std::lock_guard<std::mutex> hold(all.mutex);
+      ++all.running;
+    }
+    std::thread([self = shared_from_this()]() mutable {
+      deckboyReleaseSdlStateAtThreadExit();
+      self->run();
+      self.reset();   // its last member goes here, on this thread
+      Everyone& all = everyone();
+      std::lock_guard<std::mutex> hold(all.mutex);
+      --all.running;
+      all.gone.notify_all();
+    }).detach();
+  }
+
+  // Ask, and wait for the answer or for a stop. False when stopped: what was
+  // asked may still be going on in there, and nobody reads it any more.
+  bool ask(Op what, double at = 0.0) {
+    std::unique_lock<std::mutex> hold(mutex);
+    if (!started || closing || impl.interrupt.load() || op != Op::None) return false;
+    op = what;
+    askedAt = std::chrono::steady_clock::now();
+    seconds = at;
+    forWorker.notify_one();
+    forCaller.wait(hold, [&] { return op == Op::None || impl.interrupt.load(); });
+    return op == Op::None && result;
+  }
+
+  void stop() {
+    impl.interrupt.store(true);
+    { std::lock_guard<std::mutex> hold(mutex); }   // whoever waits is waiting by now
+    forCaller.notify_all();
+  }
+
+  // The decoder closed, or a quarter of a second gone: long enough for any
+  // healthy one (a Pi has only one hardware decoder, and the next clip needs
+  // it free), short enough for a show.
+  void close() {
+    impl.interrupt.store(true);
+    std::unique_lock<std::mutex> hold(mutex);
+    if (!started || closing) return;
+    closing = true;
+    forWorker.notify_one();
+    // One that has been in the same call for longer than that already is not
+    // about to come out of it: a TAKE off a hung clip waits for nothing.
+    const bool longGone = op != Op::None && std::chrono::steady_clock::now() - askedAt > std::chrono::milliseconds(400);
+    if (forCaller.wait_for(hold, std::chrono::milliseconds(longGone ? 5 : 250), [&] { return closed; })) return;
+    aside = true;
+    decodeDevices().setAside(deviceNow, true);
+    Everyone& all = everyone();
+    std::lock_guard<std::mutex> list(all.mutex);
+    all.aside.push_back({shared_from_this(), std::chrono::steady_clock::now()});
+  }
+
+  void run() {
+    std::unique_lock<std::mutex> hold(mutex);
+    while (true) {
+      forWorker.wait(hold, [&] { return op != Op::None || closing; });
+      if (op == Op::None) break;
+      const Op what = op;
+      const double at = seconds;
+      hold.unlock();
+      DecodedFrame made;
+      const bool ok = perform(what, at, made);
+      hold.lock();
+      frame = std::move(made);
+      result = ok;
+      lost.store(impl.cardLost);
+      op = Op::None;
+      forCaller.notify_all();
+      if (closing) break;
+    }
+    frame = DecodedFrame{};
+    hold.unlock();
+    impl.closeAll();
+    hold.lock();
+    closed = true;
+    forCaller.notify_all();
+    const bool wasAside = aside;
+    const std::shared_ptr<DecodeDevice> device = std::move(deviceNow);
+    hold.unlock();
+    if (wasAside) {
+      decodeDevices().setAside(device, false);
+      Everyone& all = everyone();
+      std::lock_guard<std::mutex> list(all.mutex);
+      for (auto it = all.aside.begin(); it != all.aside.end(); ++it) {
+        if (it->worker.get() != this) continue;
+        if (it->told) std::fprintf(stderr, "decoder: the graphics driver let go after all; that decoder is closed\n");
+        all.aside.erase(it);
+        break;
+      }
+    }
+    impl.waitForPictures();
+  }
+
+  bool perform(Op what, double at, DecodedFrame& out) {
+    switch (what) {
+      case Op::Open: {
+        const bool ok = open();
+        zeroCopy.store(impl.zeroCopy);
+        hwDecode.store(impl.hwDecode);
+        return ok;
+      }
+      case Op::Next:
+        impl.costs.begin();
+        wedgeForTest();
+        if (!next(out)) return false;
+        ++handed;
+        return true;
+      case Op::Rewind: return impl.rewind();
+      case Op::Seek: return impl.seekTo(at);
+      case Op::At: return impl.frameAt(at, out);
+      case Op::None: break;
+    }
+    return false;
+  }
+
+  bool open() {
+    const bool hardware = !impl.params.softwareOnly && stuck() < kMostStuck;
+    const auto attempt = [&](bool hw) {
+      const bool ok = impl.openInternal(hw);
+      std::lock_guard<std::mutex> hold(mutex);
+      deviceNow = impl.ownDevice;
+      return ok;
+    };
+    if (hardware && attempt(true)) return true;
+#ifdef _WIN32
+    if (impl.wontShare && !impl.interrupt.load()) {
+      impl.wontShare = false;
+      if (!cardWillNotShare().exchange(true)) {
+        std::fprintf(stderr, "decoder: this graphics card will not share a picture between two devices; "
+                     "clips decode on the output's own\n");
+      }
+      if (attempt(true)) return true;
+    }
+#endif
+    if (impl.interrupt.load()) return false;
+    return attempt(false);   // hw failed — retry pure software
+  }
+
+  bool next(DecodedFrame& out);
+
+  // DECKBOY_TEST_DECODE_WEDGE="frame:times:deaf": from that frame of a decode
+  // on, a call that ignores stop, as a driver's does, for the first so many
+  // decodes that get there; "lock" also takes the device's lock with it, and
+  // "=seconds" lets go after that long. (Without a third part it is the
+  // engine's own wedge, which does stop: decoderWedgedForTest.) A software
+  // decode never goes into the driver, so it never sticks.
+  void wedgeForTest() {
+    struct Spec { std::uint64_t frame = 0; std::atomic<int> left {0}; bool lock = false; double seconds = 1.0e9; };
+    static Spec* const spec = [] {
+      auto* s = new Spec;
+      const char* text = std::getenv("DECKBOY_TEST_DECODE_WEDGE");
+      const char* first = text ? std::strchr(text, ':') : nullptr;
+      const char* second = first ? std::strchr(first + 1, ':') : nullptr;
+      if (!second) return s;
+      s->frame = std::strtoull(text, nullptr, 10);
+      s->left.store(std::atoi(first + 1));
+      s->lock = std::strncmp(second + 1, "lock", 4) == 0;
+      if (const char* eq = std::strchr(second, '=')) s->seconds = std::max(0, std::atoi(eq + 1));
+      return s;
+    }();
+    if (spec->left.load() <= 0 || handed < spec->frame || impl.params.softwareOnly || stuck() >= kMostStuck ||
+        spec->left.fetch_sub(1) <= 0) {
+      return;
+    }
+    std::fprintf(stderr, "test: a decoder is stuck from here on%s\n", spec->lock ? ", with its device's lock" : "");
+#ifdef _WIN32
+    ID3D10Multithread* held = nullptr;
+    if (spec->lock) {
+      ID3D11Device* device = impl.hwDevice
+        ? reinterpret_cast<AVD3D11VADeviceContext*>(reinterpret_cast<AVHWDeviceContext*>(impl.hwDevice->data)->hwctx)->device
+        : nullptr;
+      if (device) device->QueryInterface(__uuidof(ID3D10Multithread), reinterpret_cast<void**>(&held));
+      if (held) held->Enter();
+    }
+#endif
+    const auto until = std::chrono::steady_clock::now() + std::chrono::duration<double>(spec->seconds);
+    while (std::chrono::steady_clock::now() < until) std::this_thread::sleep_for(std::chrono::milliseconds(20));
+#ifdef _WIN32
+    if (held) {
+      held->Leave();
+      held->Release();
+    }
+#endif
+  }
+};
+
+VideoPipeline::VideoPipeline() : worker_(std::make_shared<Worker>()) {}
 VideoPipeline::~VideoPipeline() { close(); }
 
 bool VideoPipeline::open(const VideoOpenParams& params) {
   // The opening worker may not have started when the desk cancels it. Do
   // not start any file or hardware work once this pipeline is stopped.
-  if (impl_->interrupt.load()) return false;
-  impl_->params = params;
+  if (worker_->impl.interrupt.load()) return false;
+  worker_->impl.params = params;
   // Must be set before openInternal: it decides hardware vs software decode.
-  impl_->datamosh.store(params.datamosh);
-  if (!params.softwareOnly && impl_->openInternal(true)) {
-    return true;
-  }
-  if (impl_->interrupt.load()) {
-    return false;
-  }
-  return impl_->openInternal(false);  // hw failed — retry pure software
+  worker_->impl.datamosh.store(params.datamosh);
+#ifdef _WIN32
+  outputDevice_ = holdDecodeDevice(params.d3dDevice);   // as long as pictures may be made on it
+  worker_->impl.outputDevice = outputDevice_;
+#endif
+  worker_->start();
+  return worker_->ask(Worker::Op::Open);
 }
 
-bool VideoPipeline::nextFrame(DecodedFrame& out) {
-  if (impl_->havePending) {
-    out = std::move(impl_->pendingFrame);
-    impl_->pendingFrame = DecodedFrame{};
-    impl_->havePending = false;
+bool VideoPipeline::Worker::next(DecodedFrame& out) {
+  if (impl.havePending) {
+    out = std::move(impl.pendingFrame);
+    impl.pendingFrame = DecodedFrame{};
+    impl.havePending = false;
     return true;
   }
-  if (impl_->hapMode) {
+  if (impl.hapMode) {
     // No decoder to pump: one packet in, one frame out.
-    return !impl_->finished && impl_->readHapFrame(out);
+    return !impl.finished && impl.readHapFrame(out);
   }
   const auto started = std::chrono::steady_clock::now();
-  auto& ahead = impl_->ahead;
-  while (!impl_->interrupt.load()) {
-    if (ahead.size() >= 2 || (impl_->finished && !ahead.empty())) {
+  auto& ahead = impl.ahead;
+  while (!impl.interrupt.load()) {
+    if (ahead.size() >= 2 || (impl.finished && !ahead.empty())) {
       out = ahead.front().get();
       ahead.pop_front();
       StageTimings& t = stageTimings();
@@ -1594,11 +2530,11 @@ bool VideoPipeline::nextFrame(DecodedFrame& out) {
       t.decoded += 1;
       return true;
     }
-    impl_->mayRunAhead = true;
-    impl_->ranAhead = false;
-    int produced = impl_->pumpOnce(out);
-    impl_->mayRunAhead = false;
-    if (impl_->ranAhead) continue;
+    impl.mayRunAhead = true;
+    impl.ranAhead = false;
+    int produced = impl.pumpOnce(out);
+    impl.mayRunAhead = false;
+    if (impl.ranAhead) continue;
     if (produced > 0 && !ahead.empty()) {   // converted at once, but others are before it
       std::promise<DecodedFrame> ready;
       ready.set_value(std::move(out));
@@ -1613,33 +2549,114 @@ bool VideoPipeline::nextFrame(DecodedFrame& out) {
       return true;
     }
     if (produced < 0 && ahead.empty()) {
+      // A card that Windows reset gives errors until the file runs out: that
+      // is not the end of the clip.
+      if (impl.ownDevice && impl.ownDevice->removed()) impl.cardLost = true;
       return false;
     }
   }
   return false;
 }
 
-bool VideoPipeline::zeroCopyActive() const { return impl_->zeroCopy; }
+bool VideoPipeline::nextFrame(DecodedFrame& out) {
+  if (!worker_->ask(Worker::Op::Next)) return false;
+  out = std::move(worker_->frame);
+  worker_->frame = DecodedFrame{};
+  return true;
+}
+
+FramePixelFormat VideoPipeline::format() const { return worker_->impl.params.format; }
+
+bool VideoPipeline::reaches(void* d3dDevice) const {
+#ifdef _WIN32
+  std::shared_ptr<DecodeDevice> device;
+  {
+    std::lock_guard<std::mutex> hold(worker_->mutex);
+    device = worker_->deviceNow;
+  }
+  if (!d3dDevice || !device || !device->hw || !worker_->zeroCopy.load()) return false;
+  const auto cardOf = [](ID3D11Device* one) {
+    std::uint64_t luid = 0;
+    if (IDXGIAdapter* adapter = adapterOf(one, &luid)) adapter->Release();
+    return luid;
+  };
+  const auto* ctx = reinterpret_cast<const AVHWDeviceContext*>(device->hw->data);
+  return ctx->type == AV_HWDEVICE_TYPE_D3D11VA &&
+         cardOf(reinterpret_cast<const AVD3D11VADeviceContext*>(ctx->hwctx)->device) ==
+           cardOf(reinterpret_cast<ID3D11Device*>(d3dDevice));
+#else
+  (void) d3dDevice;
+  return false;
+#endif
+}
+
+std::string VideoPipeline::frameCosts() const {
+  const auto& c = worker_->impl.costs;
+  char said[160];
+  std::snprintf(said, sizeof(said), "reading %.1f, decoding %.1f, handing it over %.1f (%.1f of that waiting for a free picture)",
+                c.readUs.load() / 1000.0, c.decodeUs.load() / 1000.0, c.handUs.load() / 1000.0, c.waitUs.load() / 1000.0);
+  return said;
+}
+
+std::string VideoPipeline::averageCosts() const {
+  const auto& c = worker_->impl.costs;
+  const double n = std::max<double>(1.0, static_cast<double>(c.frames.load())) * 1000.0;
+  char said[160];
+  std::snprintf(said, sizeof(said), "%llu pictures, on average reading %.2f ms, decoding %.2f, handing over %.2f",
+                static_cast<unsigned long long>(c.frames.load()), static_cast<double>(c.readSum.load()) / n,
+                static_cast<double>(c.decodeSum.load()) / n, static_cast<double>(c.handSum.load()) / n);
+  return said;
+}
+
+bool VideoPipeline::zeroCopyActive() const { return worker_->zeroCopy.load(); }
+bool VideoPipeline::cardLost() const { return worker_->lost.load(); }
 
 const char* VideoPipeline::hardwareDecodeName() const {
-  return impl_->hwDecode ? hwDeviceName() : "software";
+  return worker_->hwDecode.load() ? hwDeviceName() : "software";
 }
 
 void* VideoPipeline::device() const {
-  return impl_->zeroCopy ? impl_->params.d3dDevice : nullptr;
+  return worker_->zeroCopy.load() ? outputDevice_.get() : nullptr;
 }
 
-bool VideoPipeline::rewind() { return impl_->rewind(); }
-bool VideoPipeline::seekTo(double seconds) { return impl_->seekTo(seconds); }
+bool VideoPipeline::rewind() { return worker_->ask(Worker::Op::Rewind); }
+bool VideoPipeline::seekTo(double seconds) { return worker_->ask(Worker::Op::Seek, seconds); }
 
-bool VideoPipeline::frameAt(double seconds, DecodedFrame& out) { return impl_->frameAt(seconds, out); }
+bool VideoPipeline::frameAt(double seconds, DecodedFrame& out) {
+  if (!worker_->ask(Worker::Op::At, seconds)) return false;
+  out = std::move(worker_->frame);
+  worker_->frame = DecodedFrame{};
+  return true;
+}
 
-void VideoPipeline::requestStop() { impl_->interrupt.store(true); }
+void VideoPipeline::requestStop() { worker_->stop(); }
 
-void VideoPipeline::setDatamosh(bool enabled) { impl_->datamosh.store(enabled); }
-void VideoPipeline::setHdrLinear(bool enabled) { impl_->hdrLinear.store(enabled); }
+void VideoPipeline::setDatamosh(bool enabled) { worker_->impl.datamosh.store(enabled); }
+void VideoPipeline::setHdrLinear(bool enabled) { worker_->impl.hdrLinear.store(enabled); }
 
-void VideoPipeline::close() { impl_->closeAll(); }
+void VideoPipeline::close() { worker_->close(); }
+
+bool decodersBorrow() {
+#ifdef _WIN32
+  return cardWillNotShare().load();
+#else
+  return false;
+#endif
+}
+int stuckDecoders() { return VideoPipeline::Worker::stuck(); }
+int mostStuckDecoders() { return VideoPipeline::Worker::kMostStuck; }
+
+void prepareDecodeDevices(void* outputDevice) {
+  std::shared_ptr<void> held = holdDecodeDevice(outputDevice);
+  if (preferredHwDeviceType() == AV_HWDEVICE_TYPE_NONE) return;
+  std::thread([held]() { decodeDevices().prepare(held.get(), 2); }).detach();
+}
+
+bool finishDecoders(int milliseconds) {
+  auto& all = VideoPipeline::Worker::everyone();
+  std::unique_lock<std::mutex> hold(all.mutex);
+  return all.gone.wait_for(hold, std::chrono::milliseconds(milliseconds), [&] { return all.running == 0; });
+}
 
 // ============================================================================
 // AudioPipeline
@@ -2323,8 +3340,8 @@ bool AudioPipeline::open(const AudioOpenParams& params) {
   return true;
 }
 
-void VideoPipeline::setHalfRate(bool enabled) { impl_->halfRate.store(enabled, std::memory_order_relaxed); }
-bool VideoPipeline::convertsHdr() const { return impl_->convertsHdr.load(std::memory_order_relaxed); }
+void VideoPipeline::setHalfRate(bool enabled) { worker_->impl.halfRate.store(enabled, std::memory_order_relaxed); }
+bool VideoPipeline::convertsHdr() const { return worker_->impl.convertsHdr.load(std::memory_order_relaxed); }
 
 int AudioPipeline::read(std::int16_t* out, int maxSamples) {
   if (maxSamples <= 0) {
@@ -2404,9 +3421,7 @@ SDL_Texture* createWrappedVideoTexture(SDL_Renderer* renderer, int w, int h,
   // The wrap has to be created in the SAME layout as the decoded surface, or
   // CopySubresourceRegion is copying between mismatched DXGI formats and the
   // picture comes out wrong rather than failing loudly.
-  const Uint32 sdlFormat = format == FramePixelFormat::P010
-                             ? SDL_PIXELFORMAT_P010
-                             : SDL_PIXELFORMAT_NV12;
+  const Uint32 sdlFormat = sdlPixelFormat(format);
   // Let SDL create and own the texture (its normal NV12/P010 path, with the
   // SRVs and shaders it manages), then pull out the backing ID3D11Texture2D so
   // the compositor can GPU-copy decoded slices into it. STATIC access maps to
@@ -2432,6 +3447,18 @@ SDL_Texture* createWrappedVideoTexture(SDL_Renderer* renderer, int w, int h,
   return nullptr;
 #endif
 }
+
+} // namespace deckboy::libav
+namespace deckboy::cardpicture {
+std::atomic<bool>& trustedFlag() {
+  static std::atomic<bool> flag {[] {
+    const char* v = std::getenv("DECKBOY_CARD_PICTURES");
+    return v && *v == '1';
+  }()};
+  return flag;
+}
+} // namespace deckboy::cardpicture
+namespace deckboy::libav {
 
 std::shared_ptr<void> holdDecodeDevice(void* d3dDevice) {
 #ifdef _WIN32
@@ -2493,12 +3520,26 @@ SDL_Texture* wrapPixelBufferTexture(SDL_Renderer* renderer,
 #endif
 }
 
-bool copyGpuFrameToTexture(const DecodedFrame& frame, void* dstTexture2D) {
+void* gpuPictureOn(const DecodedFrame& frame, void* d3dDevice) {
 #ifdef _WIN32
-  if (!frame.isGpu() || !frame.gpuDevice || !dstTexture2D) {
+  if (!d3dDevice || !frame.gpuTexture || frame.gpuKind != DecodedFrame::GpuKind::D3D11Texture) return nullptr;
+  if (frame.gpuDevice == d3dDevice) return frame.gpuTexture;
+  if (!frame.gpuShared) return nullptr;
+  auto* lease = static_cast<SharedPictures::Lease*>(frame.gpuFrameRef.get());
+  return lease ? lease->home->on(*lease, reinterpret_cast<ID3D11Device*>(d3dDevice)) : nullptr;
+#else
+  (void) frame; (void) d3dDevice;
+  return nullptr;
+#endif
+}
+
+bool copyGpuFrameToTexture(const DecodedFrame& frame, void* dstTexture2D, void* d3dDevice) {
+#ifdef _WIN32
+  auto* picture = reinterpret_cast<ID3D11Texture2D*>(gpuPictureOn(frame, d3dDevice));
+  if (!picture || !dstTexture2D) {
     return false;
   }
-  auto* device = reinterpret_cast<ID3D11Device*>(frame.gpuDevice);
+  auto* device = reinterpret_cast<ID3D11Device*>(d3dDevice);
   ID3D11DeviceContext* context = nullptr;
   device->GetImmediateContext(&context);
   if (!context) {
@@ -2508,22 +3549,132 @@ bool copyGpuFrameToTexture(const DecodedFrame& frame, void* dstTexture2D) {
   box.right = static_cast<UINT>(frame.width & ~1);
   box.bottom = static_cast<UINT>(frame.height & ~1);
   box.back = 1;
+  const SharedPictureRead key(picture);
+  if (!key) {
+    context->Release();
+    return false;
+  }
   context->CopySubresourceRegion(
     reinterpret_cast<ID3D11Texture2D*>(dstTexture2D), 0, 0, 0, 0,
-    reinterpret_cast<ID3D11Texture2D*>(frame.gpuTexture),
+    picture,
     static_cast<UINT>(frame.gpuSubresource), &box);
   context->Release();
   return true;
 #else
-  (void) frame; (void) dstTexture2D;
+  (void) frame; (void) dstTexture2D; (void) d3dDevice;
   return false;
 #endif
+}
+
+// Rows of a card's NV12 or P010 picture into a packed 8-bit NV12 frame.
+static void packNv12(const DecodedFrame& frame, DecodedFrame& out, bool p010, int w, int h,
+                     const std::uint8_t* luma, int lumaStride, const std::uint8_t* chroma, int chromaStride) {
+  w &= ~1;
+  h &= ~1;
+  std::vector<std::uint8_t> pixels = std::move(out.pixels);   // the same memory again, frame after frame
+  out = DecodedFrame{};
+  out.colorspace = frameColorspace(frame);
+  out.presentationSeconds = frame.presentationSeconds;
+  out.width = w;
+  out.height = h;
+  out.index = frame.index;
+  out.format = FramePixelFormat::NV12;
+  out.pixels = std::move(pixels);
+  out.pixels.resize(frameBufferSize(FramePixelFormat::NV12, w, h));
+  std::uint8_t* to = out.pixels.data();
+  const auto rows = [&](const std::uint8_t* from, int stride, int count) {
+    for (int y = 0; y < count; ++y, from += stride, to += w) {
+      if (!p010) {
+        std::memcpy(to, from, static_cast<std::size_t>(w));
+        continue;
+      }
+      // P010 carries 16-bit samples with the meaningful bits at the TOP, so the
+      // high byte of each sample IS the 8-bit value. Taking it costs one pass
+      // and no swscale context. These CPU consumers (a secondary output on
+      // another device, the preview fallback) are 8-bit paths regardless; the
+      // full depth is preserved on the zero-copy path this is the fallback for.
+      const auto* samples = reinterpret_cast<const std::uint16_t*>(from);
+      for (int x = 0; x < w; ++x) to[x] = static_cast<std::uint8_t>(samples[x] >> 8);
+    }
+  };
+  rows(luma, lumaStride, h);
+  rows(chroma, chromaStride, h / 2);
+}
+
+// A picture the card made (card_picture.hpp) into 8-bit SDR RGBA: as it is, or
+// from HDR10 the way core/hdr_to_sdr.hpp does it.
+static void unpackRgb(const DecodedFrame& frame, DecodedFrame& out, const std::uint8_t* from, int stride) {
+  std::vector<std::uint8_t> pixels = std::move(out.pixels);
+  out = DecodedFrame{};
+  out.width = frame.width;
+  out.height = frame.height;
+  out.index = frame.index;
+  out.presentationSeconds = frame.presentationSeconds;
+  out.format = FramePixelFormat::RGBA32;
+  out.colorspace = SDL_COLORSPACE_SRGB;
+  out.pixels = std::move(pixels);
+  out.pixels.resize(static_cast<std::size_t>(frame.width) * frame.height * 4);
+  if (frame.format == FramePixelFormat::RGBA32) {
+    for (int y = 0; y < frame.height; ++y) {
+      std::memcpy(out.pixels.data() + static_cast<std::size_t>(y) * frame.width * 4, from + static_cast<std::size_t>(y) * stride,
+                  static_cast<std::size_t>(frame.width) * 4);
+    }
+    return;
+  }
+  // PQ code to light in units of reference white; the converter's own steps
+  // after that. Only a fallback comes here: the desk has its small picture.
+  static const std::vector<float> light = [] {
+    std::vector<float> t(1024);
+    for (int i = 0; i < 1024; ++i) t[static_cast<std::size_t>(i)] =
+      static_cast<float>(deckboy::core::hdr::pqToNits(i / 1023.0) / deckboy::core::hdr::kReferenceWhiteNits);
+    return t;
+  }();
+  static const std::vector<std::uint8_t> encode = [] {
+    std::vector<std::uint8_t> t(4096);
+    for (int i = 0; i < 4096; ++i) {   // by the square root, so the dark end has steps enough
+      const double v = i / 4095.0;
+      t[static_cast<std::size_t>(i)] = static_cast<std::uint8_t>(std::lround(255.0 * std::pow(v * v, 1.0 / 2.4)));
+    }
+    return t;
+  }();
+  const auto code = [](float v) { return encode[static_cast<std::size_t>(std::sqrt(std::clamp(v, 0.0f, 1.0f)) * 4095.0f + 0.5f)]; };
+  for (int y = 0; y < frame.height; ++y) {
+    const auto* in = reinterpret_cast<const std::uint32_t*>(from + static_cast<std::size_t>(y) * stride);
+    std::uint8_t* to = out.pixels.data() + static_cast<std::size_t>(y) * frame.width * 4;
+    for (int x = 0; x < frame.width; ++x, to += 4) {
+      const float r = light[in[x] & 1023], g = light[(in[x] >> 10) & 1023], b = light[(in[x] >> 20) & 1023];
+      float r7 = std::max(0.0f, 1.6605f * r - 0.5876f * g - 0.0728f * b);
+      float g7 = std::max(0.0f, -0.1246f * r + 1.1329f * g - 0.0083f * b);
+      float b7 = std::max(0.0f, -0.0182f * r - 0.1006f * g + 1.1187f * b);
+      const float most = std::max({r7, g7, b7});
+      if (most > static_cast<float>(deckboy::core::hdr::kKnee)) {
+        const float k = static_cast<float>(deckboy::core::hdr::rolloff(most) / most);
+        r7 *= k; g7 *= k; b7 *= k;
+      }
+      to[0] = code(r7);
+      to[1] = code(g7);
+      to[2] = code(b7);
+      to[3] = 255;
+    }
+  }
 }
 
 bool downloadGpuFrameNV12(const DecodedFrame& frame, DecodedFrame& out) {
   if (!frame.isGpu() || !frame.gpuFrameRef) {
     return false;
   }
+#ifdef _WIN32
+  if (frame.gpuShared) {
+    const auto lease = std::static_pointer_cast<SharedPictures::Lease>(frame.gpuFrameRef);
+    return lease->home->read(*lease, [&](const std::uint8_t* luma, const std::uint8_t* chroma, int stride) {
+      if (frame.format == FramePixelFormat::RGB10 || frame.format == FramePixelFormat::RGBA32) {
+        unpackRgb(frame, out, luma, stride);
+        return;
+      }
+      packNv12(frame, out, frame.format == FramePixelFormat::P010, frame.width, frame.height, luma, stride, chroma, stride);
+    });
+  }
+#endif
   auto* src = reinterpret_cast<AVFrame*>(frame.gpuFrameRef.get());
   AVFrame* cpu = av_frame_alloc();
   if (!cpu) {
@@ -2531,72 +3682,9 @@ bool downloadGpuFrameNV12(const DecodedFrame& frame, DecodedFrame& out) {
   }
   const bool transferred = av_hwframe_transfer_data(cpu, src, 0) >= 0;
   const bool isP010 = transferred && cpu->format == AV_PIX_FMT_P010;
-  bool ok = transferred && (cpu->format == AV_PIX_FMT_NV12 || isP010);
+  const bool ok = transferred && (cpu->format == AV_PIX_FMT_NV12 || isP010);
   if (ok) {
-    out = DecodedFrame{};
-    out.colorspace = frameColorspace(frame);
-    out.presentationSeconds = frame.presentationSeconds;
-  }
-  if (ok && isP010) {
-    // P010 carries 16-bit samples with the meaningful bits at the TOP, so the
-    // high byte of each sample IS the 8-bit value. Taking it costs one pass
-    // and no swscale context. These CPU consumers (a secondary output on
-    // another device, the preview fallback) are 8-bit paths regardless; the
-    // full depth is preserved on the zero-copy path this is the fallback for.
-    int w = cpu->width & ~1;
-    int h = cpu->height & ~1;
-    out.width = w;
-    out.height = h;
-    out.index = frame.index;
-    out.format = FramePixelFormat::NV12;
-    out.gpuFrameRef.reset();
-    out.gpuTexture = nullptr;
-    out.gpuSubresource = 0;
-    out.gpuDevice = nullptr;
-    out.pixels.resize(frameBufferSize(FramePixelFormat::NV12, w, h));
-    std::uint8_t* dstY = out.pixels.data();
-    std::uint8_t* dstUV = dstY + static_cast<std::size_t>(w) * h;
-    for (int y = 0; y < h; ++y) {
-      const auto* srcRow = reinterpret_cast<const std::uint16_t*>(
-        cpu->data[0] + static_cast<std::size_t>(y) * cpu->linesize[0]);
-      std::uint8_t* dstRow = dstY + static_cast<std::size_t>(y) * w;
-      for (int x = 0; x < w; ++x) {
-        dstRow[x] = static_cast<std::uint8_t>(srcRow[x] >> 8);
-      }
-    }
-    for (int y = 0; y < h / 2; ++y) {
-      const auto* srcRow = reinterpret_cast<const std::uint16_t*>(
-        cpu->data[1] + static_cast<std::size_t>(y) * cpu->linesize[1]);
-      std::uint8_t* dstRow = dstUV + static_cast<std::size_t>(y) * w;
-      for (int x = 0; x < w; ++x) {
-        dstRow[x] = static_cast<std::uint8_t>(srcRow[x] >> 8);
-      }
-    }
-    av_frame_free(&cpu);
-    return true;
-  }
-  if (ok) {
-    int w = cpu->width & ~1;
-    int h = cpu->height & ~1;
-    out.width = w;
-    out.height = h;
-    out.index = frame.index;
-    out.format = FramePixelFormat::NV12;
-    out.gpuFrameRef.reset();
-    out.gpuTexture = nullptr;
-    out.gpuSubresource = 0;
-    out.gpuDevice = nullptr;
-    out.pixels.resize(frameBufferSize(FramePixelFormat::NV12, w, h));
-    std::uint8_t* dstY = out.pixels.data();
-    std::uint8_t* dstUV = dstY + static_cast<std::size_t>(w) * h;
-    for (int y = 0; y < h; ++y) {
-      std::memcpy(dstY + static_cast<std::size_t>(y) * w,
-                  cpu->data[0] + static_cast<std::size_t>(y) * cpu->linesize[0], w);
-    }
-    for (int y = 0; y < h / 2; ++y) {
-      std::memcpy(dstUV + static_cast<std::size_t>(y) * w,
-                  cpu->data[1] + static_cast<std::size_t>(y) * cpu->linesize[1], w);
-    }
+    packNv12(frame, out, isP010, cpu->width, cpu->height, cpu->data[0], cpu->linesize[0], cpu->data[1], cpu->linesize[1]);
   }
   av_frame_free(&cpu);
   return ok;

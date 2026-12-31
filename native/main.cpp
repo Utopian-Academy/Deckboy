@@ -91,6 +91,9 @@
 #include "engine/optical_lab_gpu.hpp"
 #include "engine/isf_project_assets.hpp"
 #include "engine/matte_asset.hpp"
+#include "engine/card_picture.hpp"
+#include "engine/card_picture_check.hpp"
+#include "engine/hdr_effects_check.hpp"
 #include "engine/isf_bundle_assets.hpp"
 #include "core/matte_cue_identity.hpp"
 
@@ -127,6 +130,7 @@ const bool paramsShaderLookupInstalled = [] {
 #include "core/palette.hpp"
 #include "core/expression_parser.hpp"
 #include "core/single_instance_guard.hpp"
+#include "platform/draw_watch.hpp"
 #ifdef DECKBOY_PIXELLANDIA_SESSION_GATE
 #include "pixellandia/session_gate.hpp"
 #endif
@@ -2699,10 +2703,16 @@ class App {
     // encoder of a RECORD, and a five second take came out half a second long
     // (GitHub's Windows machines, 2026-12-31). Hence here, with the desk's
     // device made and known, and not at the start.
+    std::string adapter;
     if (deckboy::platform::deviceOnGraphicsCard(SDL_GetPointerProperty(
-          SDL_GetRendererProperties(controlRenderer_), SDL_PROP_RENDERER_D3D11_DEVICE_POINTER, nullptr))) {
+          SDL_GetRendererProperties(controlRenderer_), SDL_PROP_RENDERER_D3D11_DEVICE_POINTER, nullptr), &adapter)) {
       SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_ABOVE_NORMAL);
     }
+    checkCardPictures(adapter);
+    const int rank = GetThreadPriority(GetCurrentThread());
+    renderDiagnosticLog("graphics: " + adapter + "; the drawing thread's rank " +
+                        (rank == THREAD_PRIORITY_ABOVE_NORMAL ? std::string("above normal")
+                         : rank == THREAD_PRIORITY_NORMAL ? std::string("normal") : std::to_string(rank)));
 #endif
     // UNCONDITIONAL, unlike uiProfileLog below -- this is the fact issue #6
     // needed and never had: which backend a machine that shows the bug
@@ -2935,6 +2945,10 @@ class App {
     // Every take still being finished in the background is finished now,
     // before the encoders or the process go away.
     joinStreamFinalizers();
+    // From here on nothing takes long but a driver that hangs in what it is
+    // asked to give back: then the watcher ends Deckboy where it stands.
+    quitting_.store(true);
+    drawWatch_.mark("the windows being closed");
 #if defined(DECKBOY_HAS_NDI_SDK)
     ndiApi_.shutdown();
 #endif
@@ -3040,6 +3054,8 @@ class App {
       asioOutput_->close();
       asioOutput_.reset();
     }
+    drawWatch_.clear();
+    drawWatch_.stop();
     // Last thing before the subsystem goes away: anything torn down after this
     // (a MediaEngine still owned by an App member, destroyed by ~App) must not
     // call into SDL. A field crash on macOS was exactly that — ~MediaEngine ->
@@ -3059,6 +3075,8 @@ class App {
         if (saveProjectBeforeQuit()) break;
         gShouldQuit.store(false);
       }
+      startDrawWatch();   // once; from the first turn of the loop
+      drawWatch_.beat();
       auto frameStart = std::chrono::steady_clock::now();
       auto ms = [](const auto& duration) {
         return std::chrono::duration<double, std::milli>(duration).count();
@@ -3078,7 +3096,14 @@ class App {
       tickSoak();
       auto afterUpdate = std::chrono::steady_clock::now();
       loopUpdateNs_ += SDL_GetTicksNS() - loopT1;
-      render();
+      keepResumeText();
+      if (serviceCardReset()) {
+        deckboyDelay(5);   // no card to draw with: the clips and their sound go on
+      } else {
+        restoreDeskTextures();
+        render();
+        drawWatch_.clear();
+      }
       tickUiDump();
       tickContrastCheck();
       auto afterRender = std::chrono::steady_clock::now();
@@ -4431,6 +4456,7 @@ class App {
 #include "app/app_render_file.ipp"
 #include "app/app_slices.ipp"
 #include "app/app_screens.ipp"
+#include "app/app_card_watch.ipp"
 #include "app/app_stage.ipp"
 #include "app/app_bugswat.ipp"
 #include "app/app_lessons.ipp"
@@ -8469,6 +8495,8 @@ class App {
   // 12) multiplied by the operator's UI scale. Windows historically renders
   // ~2pt larger than the layout expects because of how its DPI baseline
   // differs, so we apply a small platform nudge before the scale.
+  std::string loadedFaces_;   // the faces, sizes and language loadFonts last opened
+
   bool loadFonts(double scale) {
     if (!std::isfinite(scale) || scale <= 0.0) {
       scale = 1.0;
@@ -8558,6 +8586,12 @@ class App {
       }
       return font;
     };
+    // THE SAME FACES AT THE SAME SIZES are open already: a new show asked for
+    // them again, and opening them and every label they had drawn was a fifth
+    // of a second with an output on.
+    const std::string wantedFaces = sans + '\n' + mono + '\n' + pixel + '\n' + std::to_string(k) + ' ' +
+                                    std::to_string(pixelScale) + '\n' + deckboy::core::i18n::activeCode();
+    if (fontLarge_ && fontBase_ && fontSmall_ && fontMono_ && loadedFaces_ == wantedFaces) return true;
     std::array<TTF_Font*, 7> nextFonts {
       open(sans, pt(32)), open(sans, pt(21)), open(sans, pt(17)),
       open(mono, pt(18)), open(pixel, ppt(24)), open(pixel, ppt(12)),
@@ -8583,6 +8617,7 @@ class App {
       return false;
     }
     releaseFonts();  // also invalidates textures and measurements of the old faces
+    loadedFaces_ = wantedFaces;
     fontLarge_      = nextFonts[0];
     fontBase_       = nextFonts[1];
     fontSmall_      = nextFonts[2];
@@ -10457,6 +10492,7 @@ class App {
     int h = 0;
     Uint32 fmt = 0;
     std::uint64_t frameIdx = 0;
+    Uint64 broughtMs = 0;   // when a whole frame last came off the card for it
   };
   std::vector<DeckPreviewTex> deckPreviewTex_;
   int deckPreviewCursor_ = 0;
@@ -11021,6 +11057,11 @@ class App {
     // signal available: dismissDependencyPrompt is shared by every prompt and
     // could not tell which one it was shutting.
     std::function<void()> onDismiss;
+    // A question before something is lost: its CLOSE is CANCEL, the answer to
+    // Enter, Escape and a click beside it, and the first moment's clicks do
+    // nothing, so a double click on the button that asked cannot answer it.
+    bool asks = false;
+    Uint64 askedMs = 0;
     SDL_Rect ctaRect {};
     SDL_Rect closeRect {};
     SDL_Rect dialogRect {};   // where it was last drawn (STATUS prompt_rect=)
@@ -12927,6 +12968,7 @@ constexpr CliFlagHelp kCliModeHelp[] = {
      "apply one effect to one picture, no window"},
   {"--transition-dump <style> <out.ppm> <in.ppm> <dst.ppm> [p] [secs]",
      "one frame of one transition, composited, no window"},
+    {"--effect-cost [WxH] [effect[:settings] ...]", "what each effect costs this computer's graphics card a frame, in SDR and in HDR"},
     {"--effect-bench <token[:amt[:a[:b]]]> [WxH] [frames]",
      "time one effect per frame at a raster"},
     {"--tracker-picture-bench <effect[,effect...]> [channels] [WxH] [frames]",
@@ -12954,9 +12996,9 @@ constexpr CliFlagHelp kCliOptionHelp[] = {
 constexpr const char* kCliModeFlags[] = {
   "--version", "--self-check", "--encode-capacity-check", "--smoke", "--matte-bundle-check", "--autosave-check", "--sync-pop-test",
   "--pattern-bench", "--pattern-dump", "--code-dump", "--code-check",
-  "--effect-dump", "--gpu-effect-dump", "--effect-bench", "--tracker-picture-bench", "--image-check", "--transition-dump", "--gpu-transition-dump", "--gpu-source-dump",
+  "--effect-dump", "--gpu-effect-dump", "--effect-bench", "--effect-cost", "--hdr-effects-check", "--tracker-picture-bench", "--image-check", "--transition-dump", "--gpu-transition-dump", "--gpu-source-dump",
   "--lower-third-bench",
-  "--decode-bench", "--ltc-generate", "--synth-render", "--audio-fx-check", "--mtc-check", "--colour-check",
+  "--decode-bench", "--card-check", "--ltc-generate", "--synth-render", "--audio-fx-check", "--mtc-check", "--colour-check",
   "--hap-probe", "--asio-probe", "--asio-tone", "--sheet-probe", "--timer-dump",
   "--motion-probe", "--pdf-probe", "--pdf-render", "--pptx-notes", "--atem-probe",
   "--devices", "--plugins", "--plugin-chain-check", "--check-update", "--font-check", "--live-upscale-check",
@@ -13512,6 +13554,18 @@ int runDeckboyCliMode(const std::string& mode, const std::vector<std::string>& o
     }
     return App::runEffectBench(ops[0], bw, bh, bframes);
   }
+  // What each effect costs this computer's card, in 8 bits and in HDR.
+  if (mode == "--effect-cost") {
+    int cw = 3840, ch = 2160;
+    std::vector<std::string> specs;
+    for (const std::string& op : ops) {
+      if (!parseCliRaster(op, cw, ch)) specs.push_back(op);
+    }
+    if (cw < 64 || ch < 64 || cw > 7680 || ch > 4320) return missing("[64x64..7680x4320] [effect[:settings] ...]");
+    return deckboy::hdreffects::runCost(cw, ch, specs);
+  }
+  // Every effect's HDR version against its 8-bit one, on this computer's card.
+  if (mode == "--hdr-effects-check") return deckboy::hdreffects::runCheck(ops);
   if (mode == "--tracker-picture-bench") {
     if (ops.empty()) return missing("<effect[,effect...]> [channels] [WxH] [frames]");
     int bw = 1080, bh = 1920, channels = 10, frames = 60, seen = 0;
@@ -13713,6 +13767,13 @@ int runDeckboyCliMode(const std::string& mode, const std::vector<std::string>& o
     return usable ? 0 : 1;
   }
 
+#if DECKBOY_INPROC_DECODE
+  if (mode == "--card-check") {
+    return deckboy::cardpicture::runCheck(std::find(ops.begin(), ops.end(), "software") != ops.end(),
+                                          std::find(ops.begin(), ops.end(), "views") != ops.end());
+  }
+#endif
+
   if (mode == "--decode-bench") {
     if (ops.empty()) return missing("<file> [seconds] [cli|download]");
     double benchSeconds = 10.0;
@@ -13839,6 +13900,7 @@ int runDeckboyMain(int argc, char** argv) {
   // Global modifiers first, and removed from the line, so they may appear
   // before or after a mode flag and its operands.
   bool allowMultiInstance = false;
+  long long resumeAfterPid = 0;
 #ifdef DECKBOY_EXPERIMENTAL_MCP_LOOK_APP
   bool mcpLookStdioArg = false;
 #endif
@@ -13872,6 +13934,17 @@ int runDeckboyMain(int argc, char** argv) {
     }
     if (arg == "--allow-multi-instance") {
       allowMultiInstance = true;
+      App::allowMultiInstanceArg() = true;
+      continue;
+    }
+    // Deckboy's own: how it starts itself again when a drawing call into the
+    // graphics driver never came back (app_card_watch.ipp).
+    if (resumeAfterPid < 0) {
+      resumeAfterPid = std::max(0LL, std::atoll(arg.c_str()));
+      continue;
+    }
+    if (arg == "--resume-after-hang") {
+      resumeAfterPid = -1;   // its number comes next
       continue;
     }
     rest.push_back(arg);
@@ -14067,6 +14140,27 @@ int runDeckboyMain(int argc, char** argv) {
       importPathsArg.push_back(arg);
     }
   }
+  // STARTED AGAIN BY A DECKBOY WHOSE DRAWING HUNG: that one ends itself, and
+  // its screens, sound and ports are free once it is gone. One that is stuck
+  // too deep to go is not waited for for ever.
+  std::vector<std::string> resumeLines;
+  if (resumeAfterPid > 0) {
+    if (!deckboy::platform::waitForProcess(resumeAfterPid, 8000)) {
+      std::cerr << "the Deckboy that hung (" << resumeAfterPid << ") has not ended; going on beside it\n";
+    }
+    resumeLines = App::readResumeFile(resumeAfterPid);
+    const fs::path show = App::resumedShow(resumeLines);
+    if (!show.empty()) startupProjectArg = show;
+    // The third time in half an hour the card is not to be trusted with it.
+    if (App::resumedTimes(resumeLines) >= App::kMostRestarts) {
+#ifdef _WIN32
+      _putenv_s("DECKBOY_RENDERER", "software");
+#else
+      setenv("DECKBOY_RENDERER", "software", 1);
+#endif
+      std::cerr << "started again " << App::resumedTimes(resumeLines) << " times: drawing without the graphics card\n";
+    }
+  }
 #ifndef _WIN32
   SingleInstanceGuard instanceGuard;
   if (!allowMultiInstance) {
@@ -14108,6 +14202,7 @@ int runDeckboyMain(int argc, char** argv) {
   if (!startupProjectArg.empty()) {
     app.openProjectFromCommandLine(startupProjectArg);
   }
+  if (!resumeLines.empty()) app.resumeAfterHang(std::move(resumeLines));
   for (const std::string& importPath : importPathsArg) {
     app.debugImportPath(importPath);
   }
@@ -14148,7 +14243,17 @@ int runDeckboyMain(int argc, char** argv) {
   const bool contrastFailed = contrastCheckArg && app.contrastCheckFailed();
   const bool soakFailed = app.soakFailed();
   app.shutdown();
-  return contrastFailed || soakFailed ? 1 : 0;
+  const int code = contrastFailed || soakFailed ? 1 : 0;
+#if DECKBOY_INPROC_DECODE
+  // A decoder still inside a driver call that never came back: everything is
+  // saved and closed, and waiting for it here would leave Deckboy in the task
+  // list for good.
+  if (!deckboy::libav::finishDecoders(1500)) {
+    std::cerr << "a decoder never came back from the graphics driver; ending without it" << std::endl;
+    deckboy::platform::endNow(code);
+  }
+#endif
+  return code;
 }
 
 int main(int argc, char** argv) {

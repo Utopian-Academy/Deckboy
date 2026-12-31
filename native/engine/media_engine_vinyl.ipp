@@ -260,7 +260,7 @@ void MediaEngine::updateVinyl() {
   if (scratch_->takePicture(picture)) {
     displayFrame_ = std::move(*picture);
     displayFrame_->index = kVinylFrameBase + ++vinylFrames_;
-    if (liveRgbaBridge_.load()) bridgeFrameToRgba(*displayFrame_);
+    if (liveRgbaBridge_.load()) bridgeLook(*displayFrame_);
     releaseHeldFrameIfTransitionDone();
     if (shouldMeasureMediaFps()) recordMediaFrameAdvance(displayFrame_->index);
     publishPictureStats(*displayFrame_);

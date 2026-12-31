@@ -87,6 +87,33 @@ SDL_Texture* runGpuEffectsDecoded(GpuEffects* g, int slot, void* texture2D, int 
                                   int shrink, unsigned colorspace,
                                   const std::vector<deckboy::effects::CueEffect>& stack,
                                   const deckboy::effects::CueEffectContext& ctx);
+// The same, from an RGBA picture this renderer has just drawn (`picture`, a
+// render target of its own, already at the size the effects run at): an HDR10
+// clip, whose colour SDL turns to SDR on the card. Direct3D 11 only; null
+// elsewhere.
+SDL_Texture* runGpuEffectsDrawn(GpuEffects* g, int slot, SDL_Texture* picture, int w, int h,
+                                const std::vector<deckboy::effects::CueEffect>& stack,
+                                const deckboy::effects::CueEffectContext& ctx);
+// A cue's own colour controls and key, for an HDR picture (runGpuEffectsHdr).
+struct HdrLook {
+  float brightness = 1.0f, contrast = 1.0f, saturation = 1.0f, hueShift = 0.0f;
+  bool key = false;
+  float keyColour[3] = {0.0f, 0.0f, 0.0f}, keyTolerance = 0.0f, keySoftness = 0.0f;
+  bool active() const {
+    return key || brightness != 1.0f || contrast != 1.0f || saturation != 1.0f || hueShift != 0.0f;
+  }
+};
+// The same, for an HDR picture and without making it SDR: `picture` is linear
+// light in half floats (BT.709 primaries, 1.0 = SDR white, highlights above it,
+// wide colours below 0), a render target of this renderer's, w x h. The effects
+// run on half floats all the way (gpu_effects_deep.hpp) and the result is a
+// half-float texture in the same units. `toSdr`: for an SDR output, the
+// highlights are rolled off first, once, as core/hdr_to_sdr.hpp does it.
+// Null with the reason when it can't: the caller SAYS SO and runs them in SDR.
+SDL_Texture* runGpuEffectsHdr(GpuEffects* g, int slot, SDL_Texture* picture, int w, int h, bool toSdr,
+                              const std::vector<deckboy::effects::CueEffect>& stack,
+                              const deckboy::effects::CueEffectContext& ctx, const HdrLook& look = {},
+                              std::string* whyNot = nullptr);
 // Whether runGpuEffectsNv12 can run on this one.
 bool gpuEffectsTakeNv12(const GpuEffects* g);
 

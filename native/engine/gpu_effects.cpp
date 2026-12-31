@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Deckboy Contributors
+#include "engine/shared_picture.hpp"
 #include "gpu_effects.hpp"
 #ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
 #include "liquid_gpu_runtime.hpp"
@@ -42,6 +43,7 @@
 
 #ifdef _WIN32
 #include <d3d11_3.h>
+#include "gpu_effects_deep.hpp"
 #endif
 
 namespace deckboy::gpu {
@@ -295,6 +297,72 @@ void rampLut(const fx::CueEffect& e, const fx::CueEffectContext& ctx, std::uint8
 bool isRampLutKind(CueEffectKind k) {
   return k == CueEffectKind::Invert || k == CueEffectKind::Posterise || k == CueEffectKind::Solarise ||
          k == CueEffectKind::Levels || k == CueEffectKind::Curves || k == CueEffectKind::Strobe;
+}
+
+// AN HDR PICTURE'S TABLE EFFECTS (gpu_effects_deep.hpp): 256 entries would put
+// its 1024 steps back into 256, so the kernel works out the effect's own
+// formula at every value. These are its numbers, core/cue_effects.hpp's.
+enum DeepKind : std::uint32_t { K_DEEP_INVERT = 21, K_DEEP_POSTERISE, K_DEEP_SOLARISE, K_DEEP_LEVELS, K_DEEP_CURVES,
+                                K_DEEP_STROBE, K_DEEP_SCANLINES };
+void deepRamp(Params& p, const fx::CueEffect& e, const fx::CueEffectContext& ctx) {
+  const double amt = p.amt, pA = p.pA, pB = p.pB, pC = p.pC, pD = p.pD;
+  switch (e.kind) {
+    case CueEffectKind::Invert:
+      p.kind = K_DEEP_INVERT;
+      p.f0 = static_cast<float>(pA * 255.0);
+      break;
+    case CueEffectKind::Posterise: {
+      p.kind = K_DEEP_POSTERISE;
+      const int levels = std::max(2, static_cast<int>(std::lround(2 + (1.0 - amt) * 30)));
+      float* steps[3] = {&p.f0, &p.f1, &p.f2};
+      for (int c = 0; c < 3; ++c) {
+        const int own = std::max(2, levels - static_cast<int>(std::lround(pB * c * (levels - 2) * 0.5)));
+        *steps[c] = static_cast<float>(255.0 / (own - 1));
+      }
+      p.f3 = static_cast<float>(std::pow(2.0, (pA - 0.5) * 2.0));
+      break;
+    }
+    case CueEffectKind::Solarise:
+      p.kind = K_DEEP_SOLARISE;
+      p.f0 = static_cast<float>(255.0 * std::clamp(pA, 0.05, 0.95));
+      p.f1 = static_cast<float>(pB * 96.0);
+      break;
+    case CueEffectKind::Levels: {
+      p.kind = K_DEEP_LEVELS;
+      const double inBlack = pB * 128.0, inWhite = 255.0 - pC * 128.0;
+      p.f0 = static_cast<float>(inBlack);
+      p.f1 = static_cast<float>(std::max(1.0, inWhite - inBlack));
+      p.f2 = static_cast<float>(std::pow(3.0, (0.5 - pA) * 2.0));
+      p.f3 = static_cast<float>(pD * 128.0);
+      break;
+    }
+    case CueEffectKind::Curves:
+      p.kind = K_DEEP_CURVES;
+      p.f0 = static_cast<float>((pA - 0.5) * 2.0);
+      p.i0 = pB < 0.125 ? -1 : pB < 0.375 ? 0 : pB < 0.625 ? 1 : 2;
+      break;
+    case CueEffectKind::Strobe: {
+      p.kind = K_DEEP_STROBE;
+      const double rate = 0.5 * std::pow(20.0, pA);
+      const double t = ctx.seconds >= 0.0 ? ctx.seconds : static_cast<double>(ctx.frameIndex) / 30.0;
+      const double phase = t * rate - std::floor(t * rate);
+      p.i0 = phase >= 0.2 + pC * 0.6 ? 0 : 1;
+      p.f0 = static_cast<float>(((e.colour >> 16) & 0xFF) * (1.0 - pB));
+      p.f1 = static_cast<float>(((e.colour >> 8) & 0xFF) * (1.0 - pB));
+      p.f2 = static_cast<float>((e.colour & 0xFF) * (1.0 - pB));
+      break;
+    }
+    case CueEffectKind::Scanlines:
+      p.kind = K_DEEP_SCANLINES;   // i0 is set
+      p.f0 = static_cast<float>(1.0 - amt * (0.7 + pB * 0.3));
+      break;
+    case CueEffectKind::LumaKey:   // keeps its kind; its table's two cuts and their softness
+      p.f0 = static_cast<float>(pA * 0.5);
+      p.f1 = static_cast<float>(1.0 - pC * 0.5);
+      p.f2 = static_cast<float>(0.01 + pB * 0.25);
+      break;
+    default: break;
+  }
 }
 
 Pass point(const Params& p, int w, int h, int aux = CUR) {
@@ -1148,6 +1216,7 @@ struct SlotBase {
   std::uint32_t keptFrame = 0;
   std::uint64_t moshOwner = 0;
   bool moshPrimed = false;
+  bool displayHalf = false;   // display holds linear light in half floats, not RGBA8
 };
 
 #ifdef _WIN32
@@ -1315,6 +1384,57 @@ struct FamilyCode {
   std::atomic<bool> done {false};
 };
 
+// THE KERNELS FOR AN HDR PICTURE (gpu_effects_deep.hpp). The first is every
+// effect's but the experiments'; it is compiled at launch, after the outputs'
+// own (warmGpuEffectsShaders). An experiment's is compiled with its SDR one.
+struct DeepEntry { int entry; const char* name; };
+constexpr DeepEntry kDeepEntries[] = {
+  {E_POINT, "pointMain"}, {E_DOWN, "downMain"}, {E_BOX, "boxMain"}, {E_STREAK, "streakMain"}, {E_TILE, "tileMain"},
+  {E_STEREO, "stereoMain"}, {E_TAPE, "tapeMain"}, {E_BEND, "bendMain"},
+  {E_MELT_INIT, "meltInitMain"}, {E_MELT_STEP, "meltStepMain"}, {E_MELT_SHOW, "meltShowMain"},
+  {E_MRIP_INIT, "mripInitMain"}, {E_MRIP_STEP, "mripStepMain"}, {E_MRIP_SHOW, "mripShowMain"},
+  {E_MOSH_INIT, "flowMoshInitMain"}, {E_MOSH_STEP, "flowMoshStepMain"}, {E_MOSH_SHOW, "flowMoshShowMain"},
+  {E_MOSH_EXPERIMENT, "flowMoshExperimentStepMain"}};
+constexpr int kDeepEntryCount = static_cast<int>(sizeof(kDeepEntries) / sizeof(kDeepEntries[0]));
+void compileDeep(std::vector<std::vector<char>>& code, const char* text, const char* entry) {
+  std::string error;
+  code.push_back(d3d11CompileText(text, entry, error));
+  if (code.back().empty()) std::cerr << "gpu-effects: the HDR version of " << entry << " did not compile: " << error << std::endl;
+}
+FamilyCode& deepCode() {
+  static FamilyCode& family = *new FamilyCode("effects for HDR", [](std::vector<std::vector<char>>& code) {
+    compileDeep(code, deep::kCoreHlsl, "inMain");
+    compileDeep(code, deep::kCoreHlsl, "outMain");
+    compileDeep(code, deep::kCoreHlsl, "gradeMain");
+    for (const auto& e : kDeepEntries) compileDeep(code, deep::kCoreHlsl, e.name);
+  });
+  return family;
+}
+FamilyCode& deepRsmpsCode() {
+  static FamilyCode& family = *new FamilyCode("kuwahara and droste for HDR", [](std::vector<std::vector<char>>& code) {
+    for (const char* e : {"rsmpsKuwaharaMain", "rsmpsAlphaReduceMain", "rsmpsDrosteMain", "rsmpsDrosteMixMain"}) {
+      compileDeep(code, deep::kRsmpsHlsl, e);
+    }
+  });
+  return family;
+}
+FamilyCode& deepTapePhysicalCode() {
+  static FamilyCode& family = *new FamilyCode("tape physical for HDR", [](std::vector<std::vector<char>>& code) {
+    for (const char* e : {"tapePhysicalDownMain", "tapePhysicalModelMain", "tapePhysicalMixMain"}) {
+      compileDeep(code, deep::kTapePhysicalHlsl, e);
+    }
+  });
+  return family;
+}
+FamilyCode& deepPickupCode() {
+  static FamilyCode& family = *new FamilyCode("pickup tube for HDR", [](std::vector<std::vector<char>>& code) {
+    const std::string text = deep::kPickupHlsl;
+    compileDeep(code, text.c_str(), "pickupUpdateMain");
+    compileDeep(code, text.c_str(), "pickupCorrectionMain");
+    compileDeep(code, ("#define PICKUP_COMPOSITE\n" + text).c_str(), "pickupCompositeMain");
+  });
+  return family;
+}
 // Flow Mosh's: in the shared source, so its bytecode is kept with the core's.
 FamilyCode& moshCode() {
   static FamilyCode& family = *new FamilyCode("Flow Mosh", [](std::vector<std::vector<char>>&) {
@@ -1461,6 +1581,7 @@ struct D3DBuf {
   ID3D11ShaderResourceView* srv = nullptr;
   ID3D11UnorderedAccessView* uav = nullptr;
   int w = 0, h = 0;
+  DXGI_FORMAT format = DXGI_FORMAT_UNKNOWN;
 };
 
 struct D3DSlot : SlotBase {
@@ -1554,15 +1675,15 @@ void releaseBuf(D3DBuf& b) {
   b.w = b.h = 0;
 }
 
-bool makeBuf(ID3D11Device* device, D3DBuf& b, int w, int h) {
-  if (b.tex && b.w == w && b.h == h) return true;
+bool makeBuf(ID3D11Device* device, D3DBuf& b, int w, int h, DXGI_FORMAT format = DXGI_FORMAT_R8G8B8A8_UNORM) {
+  if (b.tex && b.w == w && b.h == h && b.format == format) return true;
   releaseBuf(b);
   D3D11_TEXTURE2D_DESC desc {};
   desc.Width = static_cast<UINT>(w);
   desc.Height = static_cast<UINT>(h);
   desc.MipLevels = 1;
   desc.ArraySize = 1;
-  desc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+  desc.Format = format;
   desc.SampleDesc.Count = 1;
   desc.Usage = D3D11_USAGE_DEFAULT;
   desc.BindFlags = D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_UNORDERED_ACCESS;
@@ -1574,6 +1695,7 @@ bool makeBuf(ID3D11Device* device, D3DBuf& b, int w, int h) {
   }
   b.w = w;
   b.h = h;
+  b.format = format;
   return true;
 }
 }  // namespace
@@ -1634,6 +1756,19 @@ struct GpuEffects {
   ID3D11Device* device = nullptr;
   ID3D11DeviceContext* context = nullptr;
   ID3D11ComputeShader* shaders[E_COUNT] = {};
+  // The same for an HDR picture (gpu_effects_deep.hpp), given to the device
+  // when one first asks. `deepNow`: the run in hand is one.
+  ID3D11ComputeShader* deepShaders[E_COUNT] = {};
+  ID3D11ComputeShader* deepIn = nullptr;
+  ID3D11ComputeShader* deepOut = nullptr;
+  ID3D11ComputeShader* deepGrade = nullptr;
+  ID3D11ComputeShader* deepRsmps[4] = {};
+  ID3D11ComputeShader* deepTapePhysical[3] = {};
+  ID3D11ComputeShader* deepPickup[3] = {};
+  bool deepTried = false, deepReady = false, deepRsmpsTried = false, deepRsmpsReady = false;
+  bool deepTapeTried = false, deepTapeReady = false, deepPickupTried = false, deepPickupReady = false;
+  bool deepNow = false;
+  std::string deepTold;   // the last reason an HDR picture's effects ran in SDR
 #ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
   ID3D11ComputeShader* tapePhysicalShaders[kTapePhysicalEntries]={};
   ID3D11SamplerState* tapePhysicalSampler=nullptr;
@@ -1984,10 +2119,31 @@ static void dropTrackerSlot(GpuEffects* g, int slot) {
 
 namespace {
 // The display texture SDL owns and draws: made by SDL, so its state is SDL's.
-SDL_Texture* ensureDisplay(GpuEffects* g, SlotBase& slot, int w, int h) {
-  if (slot.display && slot.w == w && slot.h == h) return slot.display;
+// `half`: in linear light and half floats, 1.0 = SDR white, never tone mapped
+// by SDL (headroom 1): what an HDR output's compositor is made of.
+SDL_Texture* halfFloatTexture(SDL_Renderer* renderer, int w, int h) {
+  const SDL_PropertiesID props = SDL_CreateProperties();
+  SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_FORMAT_NUMBER, SDL_PIXELFORMAT_RGBA64_FLOAT);
+  SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_ACCESS_NUMBER, SDL_TEXTUREACCESS_STATIC);
+  SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_WIDTH_NUMBER, w);
+  SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_HEIGHT_NUMBER, h);
+  SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_COLORSPACE_NUMBER, SDL_COLORSPACE_SRGB_LINEAR);
+  SDL_SetFloatProperty(props, SDL_PROP_TEXTURE_CREATE_SDR_WHITE_POINT_FLOAT, 1.0f);
+  SDL_SetFloatProperty(props, SDL_PROP_TEXTURE_CREATE_HDR_HEADROOM_FLOAT, 1.0f);
+  SDL_Texture* made = SDL_CreateTextureWithProperties(renderer, props);
+  SDL_DestroyProperties(props);
+  if (made) {
+    SDL_SetTextureBlendMode(made, SDL_BLENDMODE_BLEND);
+    SDL_SetTextureScaleMode(made, SDL_SCALEMODE_LINEAR);
+  }
+  return made;
+}
+SDL_Texture* ensureDisplay(GpuEffects* g, SlotBase& slot, int w, int h, bool half = false) {
+  if (slot.display && slot.w == w && slot.h == h && slot.displayHalf == half) return slot.display;
   if (slot.display) SDL_DestroyTexture(slot.display);
-  slot.display = deckboyCreateTexture(g->renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STATIC, w, h);
+  slot.display = half ? halfFloatTexture(g->renderer, w, h)
+                      : deckboyCreateTexture(g->renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STATIC, w, h);
+  slot.displayHalf = half;
   slot.w = slot.display ? w : 0;
   slot.h = slot.display ? h : 0;
   return slot.display;
@@ -2006,7 +2162,8 @@ void bufSize(int buf, int w, int h, int& bw, int& bh) {
 }
 
 std::vector<Pass> makePlan(const std::vector<fx::CueEffect>& stack, int w, int h, const fx::CueEffectContext& ctx,
-                           bool& ok, bool experimentAvailable = false, bool rsmpsAvailable = false, bool tapePhysicalAvailable = false, bool pickupAvailable=false) {
+                           bool& ok, bool experimentAvailable = false, bool rsmpsAvailable = false, bool tapePhysicalAvailable = false, bool pickupAvailable=false,
+                           bool deep = false) {
   std::vector<Pass> plan;
   ok = true;
 #ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
@@ -2031,11 +2188,37 @@ std::vector<Pass> makePlan(const std::vector<fx::CueEffect>& stack, int w, int h
       ok = false;
       break;
     }
+    if (deep) {
+      for (std::size_t k = before; k < plan.size(); ++k) {
+        if (plan[k].entry == E_POINT && (plan[k].params.kind == K_LUT || plan[k].params.kind == K_LUMA_KEY)) {
+          deepRamp(plan[k].params, stack[i], ctx);
+        }
+      }
+    }
 #ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
     if(plan.size()>before&&plan.back().pickup.owner){plan.back().pickup.owner^=0x9e3779b97f4a7c15ull*static_cast<std::uint64_t>(i+1);if(!plan.back().pickup.owner)plan.back().pickup.owner=1;}
 #endif
   }
   return plan;
+}
+
+// A cue's own colour controls and key, as gradeMain (gpu_effects_deep.hpp) reads them.
+[[maybe_unused]] void gradeParams(const HdrLook& look, Params& params) {
+  const float turn = std::clamp(look.hueShift, -180.0f, 180.0f) * 0.017453292519943295f;
+  params.i0 = std::fabs(look.hueShift) > 0.001f ? 1 : 0;
+  params.f0 = std::clamp(look.brightness, 0.0f, 2.0f);
+  params.f1 = std::clamp(look.contrast, 0.0f, 2.0f);
+  params.f2 = std::clamp(look.saturation, 0.0f, 2.0f);
+  params.f3 = std::cos(turn);
+  params.f4 = std::sin(turn);
+  const float tolerance = std::clamp(look.keyTolerance, 0.0f, 441.0f);
+  const float softness = std::clamp(look.keySoftness, 0.0f, 200.0f);
+  params.i1 = look.key ? 1 : 0;
+  params.f5 = look.keyColour[0];
+  params.f6 = look.keyColour[1];
+  params.f7 = look.keyColour[2];
+  params.f8 = std::max(0.0f, tolerance - softness);
+  params.f9 = std::max(0.0001f, tolerance + softness - params.f8);
 }
 
 // The picture moves from CUR to ALT with every pass that writes ALT; the
@@ -2073,16 +2256,18 @@ void createD3dRsmps(GpuEffects* g){
   std::cerr<<"gpu-rsmps: D3D11 "<<(ok?"ready":"unavailable; effects stay dry")<<'\n';
 }
 bool executeD3dRsmps(GpuEffects* g,D3DSlot& slot,int w,int h,int cur,int alt,const rg::RuntimeRequest& r){
-  if(!g->rsmpsAvailable)return false;
+  if(!g->rsmpsAvailable||(g->deepNow&&!g->deepRsmpsReady))return false;
+  ID3D11ComputeShader* const* shaders=g->deepNow?g->deepRsmps:g->rsmpsShaders;
+  const DXGI_FORMAT format=g->deepNow?DXGI_FORMAT_R16G16B16A16_FLOAT:DXGI_FORMAT_R8G8B8A8_UNORM;
   if(r.mode==rg::RuntimeRequest::Mode::Droste){
     const auto other=g->rsmpsHistoryBytes-std::min(g->rsmpsHistoryBytes,slot.rsmpsReserved);
     const auto want=rg::reservation(w,h,rg::RuntimeHistoryBudget-std::min(other,rg::RuntimeHistoryBudget),r.droste.delay);
     const std::size_t bytes=static_cast<std::size_t>(w)*h*4;
-    if(want!=slot.rsmpsReserved||(want&&(slot.rsmpsHistory[0].w!=w||slot.rsmpsHistory[0].h!=h))){
+    if(want!=slot.rsmpsReserved||(want&&(slot.rsmpsHistory[0].w!=w||slot.rsmpsHistory[0].h!=h||slot.rsmpsHistory[0].format!=format))){
       releaseD3dRsmpsHistory(g,slot);
       if(want){
         const int cap=static_cast<int>(want/bytes);
-        bool ok=true;for(int i=0;i<cap;++i)if(!makeBuf(g->device,slot.rsmpsHistory[i],w,h)){ok=false;break;}
+        bool ok=true;for(int i=0;i<cap;++i)if(!makeBuf(g->device,slot.rsmpsHistory[i],w,h,format)){ok=false;break;}
         if(ok){slot.rsmpsReserved=want;g->rsmpsHistoryBytes+=want;}
         else releaseD3dRsmpsHistory(g,slot);
       }
@@ -2109,14 +2294,14 @@ bool executeD3dRsmps(GpuEffects* g,D3DSlot& slot,int w,int h,int cur,int alt,con
   for(const auto& pass:plan.passes){
     const int index=static_cast<int>(pass.stage),count=rg::samplerCount(pass.stage);
     auto* src=resource(pass.source);auto* aux=resource(pass.aux);auto* dst=resource(pass.destination);
-    if(index<0||index>=kRsmpsEntries||!g->rsmpsShaders[index]||!src||!src->srv||!dst||!dst->uav||src==dst||(count==2&&(!aux||!aux->srv||aux==dst))){slot.rsmpsCursor={};return false;}
+    if(index<0||index>=kRsmpsEntries||!shaders[index]||!src||!src->srv||!dst||!dst->uav||src==dst||(count==2&&(!aux||!aux->srv||aux==dst))){slot.rsmpsCursor={};return false;}
     D3D11_MAPPED_SUBRESOURCE mapped{};
     if(FAILED(g->context->Map(g->constants,0,D3D11_MAP_WRITE_DISCARD,0,&mapped))){slot.rsmpsCursor={};return false;}
     std::memcpy(mapped.pData,&pass.params,sizeof(Params));g->context->Unmap(g->constants,0);
     ID3D11ShaderResourceView* views[2]={src->srv,aux?aux->srv:nullptr};
     ID3D11SamplerState* samplers[2]={g->rsmpsSampler,g->rsmpsSampler};
     ID3D11UnorderedAccessView* target=dst->uav;
-    g->context->CSSetShader(g->rsmpsShaders[index],nullptr,0);
+    g->context->CSSetShader(shaders[index],nullptr,0);
     g->context->CSSetShaderResources(0,static_cast<UINT>(count),views);
     g->context->CSSetSamplers(0,static_cast<UINT>(count),samplers);
     g->context->CSSetUnorderedAccessViews(0,1,&target,nullptr);
@@ -2149,12 +2334,15 @@ void createD3dTapePhysical(GpuEffects* g){
   g->tapePhysicalAvailable=ok;
 }
 bool executeD3dTapePhysical(GpuEffects* g,D3DSlot& slot,int w,int h,int cur,int alt,const tg::Request& r){
+  if(g->deepNow&&!g->deepTapeReady)return false;
+  ID3D11ComputeShader* const* shaders=g->deepNow?g->deepTapePhysical:g->tapePhysicalShaders;
+  const DXGI_FORMAT format=g->deepNow?DXGI_FORMAT_R16G16B16A16_FLOAT:DXGI_FORMAT_R8G8B8A8_UNORM;
   const auto plan=tg::makePlan(w,h,r,g->tapePhysicalAvailable);if(!plan.admitted)return false;
-  if(!slot.tapePhysicalReserved||slot.tapePhysicalScratch[0].w!=plan.work.w||slot.tapePhysicalScratch[0].h!=plan.work.h){
+  if(!slot.tapePhysicalReserved||slot.tapePhysicalScratch[0].w!=plan.work.w||slot.tapePhysicalScratch[0].h!=plan.work.h||slot.tapePhysicalScratch[0].format!=format){
     if(!tg::canReserve(g->tapePhysicalBytes,slot.tapePhysicalReserved,plan.bytes))return false;
     releaseD3dTapePhysical(g,slot);
-    if(!makeBuf(g->device,slot.tapePhysicalScratch[0],plan.work.w,plan.work.h)||
-       !makeBuf(g->device,slot.tapePhysicalScratch[1],plan.work.w,plan.work.h)){
+    if(!makeBuf(g->device,slot.tapePhysicalScratch[0],plan.work.w,plan.work.h,format)||
+       !makeBuf(g->device,slot.tapePhysicalScratch[1],plan.work.w,plan.work.h,format)){
       releaseD3dTapePhysical(g,slot);return false;
     }
     slot.tapePhysicalReserved=plan.bytes;g->tapePhysicalBytes+=plan.bytes;
@@ -2168,14 +2356,14 @@ bool executeD3dTapePhysical(GpuEffects* g,D3DSlot& slot,int w,int h,int cur,int 
   for(unsigned i=0;i<plan.count;++i){
     const auto& pass=plan.passes[i];const int index=static_cast<int>(pass.stage),count=tg::samplerCount(pass.stage);
     auto* src=resource(pass.source);auto* aux=resource(pass.aux);auto* dst=resource(pass.destination);
-    if(index<0||index>=kTapePhysicalEntries||!g->tapePhysicalShaders[index]||!src||!src->srv||
+    if(index<0||index>=kTapePhysicalEntries||!shaders[index]||!src||!src->srv||
        !dst||!dst->uav||src==dst||(count==2&&(!aux||!aux->srv||aux==dst)))return false;
     D3D11_MAPPED_SUBRESOURCE mapped{};
     if(FAILED(g->context->Map(g->constants,0,D3D11_MAP_WRITE_DISCARD,0,&mapped)))return false;
     std::memcpy(mapped.pData,&pass.params,sizeof(Params));g->context->Unmap(g->constants,0);
     ID3D11ShaderResourceView* views[2]={src->srv,aux?aux->srv:nullptr};
     ID3D11SamplerState* samplers[2]={g->tapePhysicalSampler,g->tapePhysicalSampler};ID3D11UnorderedAccessView* target=dst->uav;
-    g->context->CSSetShader(g->tapePhysicalShaders[index],nullptr,0);
+    g->context->CSSetShader(shaders[index],nullptr,0);
     g->context->CSSetShaderResources(0,static_cast<UINT>(count),views);
     g->context->CSSetSamplers(0,static_cast<UINT>(count),samplers);
     g->context->CSSetUnorderedAccessViews(0,1,&target,nullptr);
@@ -2194,7 +2382,7 @@ struct D3dPickupBackend {
  GpuEffects* g;
  D3DBuf* allocate(pg::Extent e,pg::TextureFormat format){if(format!=pg::TextureFormat::Rgba16Float)return nullptr;auto* b=new(std::nothrow) D3DBuf{};if(!b)return nullptr;D3D11_TEXTURE2D_DESC d{};d.Width=e.w;d.Height=e.h;d.MipLevels=1;d.ArraySize=1;d.Format=DXGI_FORMAT_R16G16B16A16_FLOAT;d.SampleDesc.Count=1;d.Usage=D3D11_USAGE_DEFAULT;d.BindFlags=D3D11_BIND_SHADER_RESOURCE|D3D11_BIND_UNORDERED_ACCESS;if(FAILED(g->device->CreateTexture2D(&d,nullptr,&b->tex))||FAILED(g->device->CreateShaderResourceView(b->tex,nullptr,&b->srv))||FAILED(g->device->CreateUnorderedAccessView(b->tex,nullptr,&b->uav))){releaseBuf(*b);delete b;return nullptr;}b->w=static_cast<int>(e.w);b->h=static_cast<int>(e.h);return b;}
  bool retire(D3DBuf* b,std::size_t bytes){ID3D11Query* query=nullptr;D3D11_QUERY_DESC d{D3D11_QUERY_EVENT,0};if(g->device&&g->context&&SUCCEEDED(g->device->CreateQuery(&d,&query)))g->context->End(query);g->pickupD3dRetired.push_back({b,query,bytes});return false;}
- bool encode(pg::Stage stage,D3DBuf* src,D3DBuf* aux,D3DBuf* dst,pg::Extent extent,const pg::Uniforms& u){const int i=static_cast<int>(stage);if(i<0||i>=kPickupEntries||!g->pickupShaders[i]||!src->srv||!aux->srv||!dst->uav)return false;D3D11_MAPPED_SUBRESOURCE mapped{};if(FAILED(g->context->Map(g->constants,0,D3D11_MAP_WRITE_DISCARD,0,&mapped)))return false;std::memcpy(mapped.pData,&u,sizeof u);g->context->Unmap(g->constants,0);ID3D11ShaderResourceView* views[2]={src->srv,aux->srv};ID3D11SamplerState* samplers[2]={g->pickupSampler,g->pickupSampler};ID3D11UnorderedAccessView* target=dst->uav;g->context->CSSetShader(g->pickupShaders[i],nullptr,0);g->context->CSSetConstantBuffers(0,1,&g->constants);g->context->CSSetShaderResources(0,2,views);g->context->CSSetSamplers(0,2,samplers);g->context->CSSetUnorderedAccessViews(0,1,&target,nullptr);g->context->Dispatch((extent.w+7)/8,(extent.h+7)/8,1);ID3D11ShaderResourceView* none[2]={};ID3D11SamplerState* noSampler[2]={};ID3D11UnorderedAccessView* noTarget=nullptr;g->context->CSSetUnorderedAccessViews(0,1,&noTarget,nullptr);g->context->CSSetShaderResources(0,2,none);g->context->CSSetSamplers(0,2,noSampler);return true;}
+ bool encode(pg::Stage stage,D3DBuf* src,D3DBuf* aux,D3DBuf* dst,pg::Extent extent,const pg::Uniforms& u){const int i=static_cast<int>(stage);if(i<0||i>=kPickupEntries||(g->deepNow&&!g->deepPickupReady))return false;ID3D11ComputeShader* const shader=g->deepNow?g->deepPickup[i]:g->pickupShaders[i];if(!shader||!src->srv||!aux->srv||!dst->uav)return false;D3D11_MAPPED_SUBRESOURCE mapped{};if(FAILED(g->context->Map(g->constants,0,D3D11_MAP_WRITE_DISCARD,0,&mapped)))return false;std::memcpy(mapped.pData,&u,sizeof u);g->context->Unmap(g->constants,0);ID3D11ShaderResourceView* views[2]={src->srv,aux->srv};ID3D11SamplerState* samplers[2]={g->pickupSampler,g->pickupSampler};ID3D11UnorderedAccessView* target=dst->uav;g->context->CSSetShader(shader,nullptr,0);g->context->CSSetConstantBuffers(0,1,&g->constants);g->context->CSSetShaderResources(0,2,views);g->context->CSSetSamplers(0,2,samplers);g->context->CSSetUnorderedAccessViews(0,1,&target,nullptr);g->context->Dispatch((extent.w+7)/8,(extent.h+7)/8,1);ID3D11ShaderResourceView* none[2]={};ID3D11SamplerState* noSampler[2]={};ID3D11UnorderedAccessView* noTarget=nullptr;g->context->CSSetUnorderedAccessViews(0,1,&noTarget,nullptr);g->context->CSSetShaderResources(0,2,none);g->context->CSSetSamplers(0,2,noSampler);return true;}
 };
 void createD3dPickup(GpuEffects* g){UINT support=0;constexpr UINT required=D3D11_FORMAT_SUPPORT_SHADER_SAMPLE|D3D11_FORMAT_SUPPORT_TYPED_UNORDERED_ACCESS_VIEW;if(FAILED(g->device->CheckFormatSupport(DXGI_FORMAT_R16G16B16A16_FLOAT,&support))||(support&required)!=required)return;const auto& code=pickupCode().code;bool ok=true;for(int i=0;i<kPickupEntries;++i)if(code[i].empty()||FAILED(g->device->CreateComputeShader(code[i].data(),code[i].size(),nullptr,&g->pickupShaders[i]))){ok=false;break;}if(ok){D3D11_SAMPLER_DESC d{};d.Filter=D3D11_FILTER_MIN_MAG_MIP_LINEAR;d.AddressU=d.AddressV=d.AddressW=D3D11_TEXTURE_ADDRESS_CLAMP;d.ComparisonFunc=D3D11_COMPARISON_NEVER;d.MaxLOD=D3D11_FLOAT32_MAX;ok=SUCCEEDED(g->device->CreateSamplerState(&d,&g->pickupSampler));}if(!ok){for(auto*& sh:g->pickupShaders)releaseCom(sh);releaseCom(g->pickupSampler);}g->pickupAvailable=ok;}
 void releaseD3dPickup(GpuEffects* g,D3DSlot& slot){D3dPickupBackend b{g};pg::retire(slot.pickupSlot,g->pickupBudget,b);}
@@ -2279,6 +2467,55 @@ void attachD3dFamilies(GpuEffects* g, unsigned wanted) {
 #endif
 #endif
 }
+// Gives this device the kernels an HDR picture's stack needs, once they are
+// compiled. False with the reason: the caller then says so and runs them in SDR.
+bool attachD3dDeep(GpuEffects* g, const std::vector<fx::CueEffect>& stack, std::string& why) {
+  if (!g || !g->device) return false;
+  const auto make = [&](const std::vector<char>& code, ID3D11ComputeShader*& into) {
+    return !code.empty() && SUCCEEDED(g->device->CreateComputeShader(code.data(), code.size(), nullptr, &into));
+  };
+  if (!g->deepTried) {
+    if (!deepCode().ready()) {
+      why = "their high-precision shaders are still being made";
+      return false;
+    }
+    g->deepTried = true;
+    UINT support = 0;
+    constexpr UINT required = D3D11_FORMAT_SUPPORT_SHADER_LOAD | D3D11_FORMAT_SUPPORT_TYPED_UNORDERED_ACCESS_VIEW;
+    const auto& code = deepCode().code;
+    bool ok = SUCCEEDED(g->device->CheckFormatSupport(DXGI_FORMAT_R16G16B16A16_FLOAT, &support)) &&
+              (support & required) == required && static_cast<int>(code.size()) == kDeepEntryCount + 3 &&
+              make(code[0], g->deepIn) && make(code[1], g->deepOut) && make(code[2], g->deepGrade);
+    for (int i = 0; ok && i < kDeepEntryCount; ++i) {
+      ok = make(code[static_cast<std::size_t>(i) + 3], g->deepShaders[kDeepEntries[i].entry]);
+    }
+    g->deepReady = ok;
+  }
+  if (!g->deepReady) {
+    why = "this card can't build their high-precision shaders";
+    return false;
+  }
+  const unsigned wanted = familiesFor(stack, true);
+  const auto family = [&](FamilyCode& code, ID3D11ComputeShader** into, int count, bool& tried, bool& ready) {
+    if (!tried) {
+      if (!code.ready()) {
+        why = "an experiment's high-precision shaders are still being made";
+        return false;
+      }
+      tried = true;
+      ready = static_cast<int>(code.code.size()) == count;
+      for (int i = 0; ready && i < count; ++i) ready = make(code.code[static_cast<std::size_t>(i)], into[i]);
+    }
+    if (!ready) why = "this card can't build an experiment's high-precision shaders";
+    return ready;
+  };
+  return !((wanted & kFamilyRsmps) && !family(deepRsmpsCode(), g->deepRsmps, 4, g->deepRsmpsTried, g->deepRsmpsReady)) &&
+         !((wanted & kFamilyTapePhysical) &&
+           !family(deepTapePhysicalCode(), g->deepTapePhysical, 3, g->deepTapeTried, g->deepTapeReady)) &&
+         !((wanted & kFamilyPickup) &&
+           !family(deepPickupCode(), g->deepPickup, 3, g->deepPickupTried, g->deepPickupReady));
+}
+
 bool d3d11Create(GpuEffects* g) {
   g->device = static_cast<ID3D11Device*>(
     SDL_GetPointerProperty(SDL_GetRendererProperties(g->renderer), SDL_PROP_RENDERER_D3D11_DEVICE_POINTER, nullptr));
@@ -2403,6 +2640,13 @@ void d3d11Destroy(GpuEffects* g) {
   releaseCom(g->d3dIsfSampler);
   releaseCom(g->constants);
   for (auto*& s : g->shaders) releaseCom(s);
+  for (auto*& s : g->deepShaders) releaseCom(s);
+  for (auto*& s : g->deepRsmps) releaseCom(s);
+  for (auto*& s : g->deepTapePhysical) releaseCom(s);
+  for (auto*& s : g->deepPickup) releaseCom(s);
+  releaseCom(g->deepIn);
+  releaseCom(g->deepOut);
+  releaseCom(g->deepGrade);
 #ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
   for(auto*& sh:g->tapePhysicalShaders)releaseCom(sh);
   releaseCom(g->tapePhysicalSampler);g->tapePhysicalAvailable=false;
@@ -2422,8 +2666,15 @@ void d3d11Destroy(GpuEffects* g) {
 SDL_Texture* d3d11Run(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, int w, int h,
                       const std::vector<Pass>& plan, ID3D11Texture2D* nv12 = nullptr,
                       const Params* nv12Params = nullptr, ID3D11Texture2D* rgbaOnCard = nullptr,
-                      bool measurePass = true) {
+                      bool measurePass = true, ID3D11Texture2D* hdrOnCard = nullptr, bool toSdr = false,
+                      const HdrLook* look = nullptr) {
   D3DSlot& slot = g->d3dSlots[slotIndex];
+  // An HDR picture (linear light in half floats): the same plan, with the
+  // kernels and the buffers that keep it.
+  const bool deep = hdrOnCard != nullptr;
+  const DXGI_FORMAT format = deep ? DXGI_FORMAT_R16G16B16A16_FLOAT : DXGI_FORMAT_R8G8B8A8_UNORM;
+  g->deepNow = deep;
+  struct Over { GpuEffects* g; ~Over() { g->deepNow = false; } } over {g};
 #ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
   collectD3dPickup(g);D3dPickupTxn pickupTxn{g,slot};if(slot.pickupSlot.reserved&&!std::any_of(plan.begin(),plan.end(),[](const Pass& p){return p.pickup.owner!=0;}))releaseD3dPickup(g,slot);
 #endif
@@ -2440,11 +2691,11 @@ SDL_Texture* d3d11Run(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, in
     if ((b == K0 || b == K1) && !wantKept) continue;
     int bw = 0, bh = 0;
     bufSize(b, w, h, bw, bh);
-    const bool remade = !slot.buf[b].tex || slot.buf[b].w != bw || slot.buf[b].h != bh;
-    if (!makeBuf(g->device, slot.buf[b], bw, bh)) return nullptr;
+    const bool remade = !slot.buf[b].tex || slot.buf[b].w != bw || slot.buf[b].h != bh || slot.buf[b].format != format;
+    if (!makeBuf(g->device, slot.buf[b], bw, bh, format)) return nullptr;
     if (remade && (b == K0 || b == K1)) slot.keptValid = false;
   }
-  SDL_Texture* display = ensureDisplay(g, slot, w, h);
+  SDL_Texture* display = ensureDisplay(g, slot, w, h, deep);
   if (!display) return nullptr;
   slot.displayTex = static_cast<ID3D11Texture2D*>(
     SDL_GetPointerProperty(SDL_GetTextureProperties(display), SDL_PROP_TEXTURE_D3D11_TEXTURE_POINTER, nullptr));
@@ -2521,6 +2772,10 @@ SDL_Texture* d3d11Run(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, in
     ID3D11UnorderedAccessView* noOut = nullptr;
     g->context->CSSetUnorderedAccessViews(0, 1, &noOut, nullptr);
     g->context->CSSetShaderResources(0, 2, noViews);
+  } else if (hdrOnCard) {
+    // Copied, not read where it is: SDL may still have it bound as the target
+    // it drew to, and Direct3D then hands a shader nothing in its place.
+    g->context->CopyResource(slot.buf[ALT].tex, hdrOnCard);
   } else if (rgbaOnCard) {
     g->context->CopyResource(slot.buf[CUR].tex, rgbaOnCard);   // same size, same format
   } else {
@@ -2555,9 +2810,10 @@ SDL_Texture* d3d11Run(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, in
     g->context->UpdateSubresource(slot.tableTex, 0, nullptr, pass.table->data(), static_cast<UINT>(pass.tableW * 16), 0);
     break;
   }
+  ID3D11ComputeShader* const* shaders = deep ? g->deepShaders : g->shaders;
   auto dispatch = [&](Entry entry, const Params& params, int src, int aux, int dst, int gx, int gy,
                       bool withTable = false) -> bool {
-    if (!g->shaders[entry]) return false;
+    if (!shaders[entry]) return false;
     D3D11_MAPPED_SUBRESOURCE mapped {};
     if (FAILED(g->context->Map(g->constants, 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped))) return false;
     std::memcpy(mapped.pData, &params, sizeof(Params));
@@ -2566,7 +2822,7 @@ SDL_Texture* d3d11Run(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, in
     ID3D11ShaderResourceView* views[3] = {slot.buf[src].srv, slot.buf[aux].srv, withTable ? slot.tableSrv : nullptr};
     const UINT viewCount = withTable ? 3 : 2;
     ID3D11UnorderedAccessView* out = slot.buf[dst].uav;
-    g->context->CSSetShader(g->shaders[entry], nullptr, 0);
+    g->context->CSSetShader(shaders[entry], nullptr, 0);
     g->context->CSSetShaderResources(0, viewCount, views);
     g->context->CSSetUnorderedAccessViews(0, 1, &out, nullptr);
     g->context->Dispatch(static_cast<UINT>(gx), static_cast<UINT>(gy), 1);
@@ -2576,6 +2832,36 @@ SDL_Texture* d3d11Run(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, in
     g->context->CSSetShaderResources(0, viewCount, noViews);
     return true;
   };
+  // An HDR picture in and out: linear light to the effects' scale, and back.
+  auto carry = [&](ID3D11ComputeShader* shader, ID3D11ShaderResourceView* from, int into, int mode,
+                   const HdrLook* graded = nullptr) -> bool {
+    Params params;
+    params.width = params.srcW = static_cast<std::uint32_t>(w);
+    params.height = params.srcH = static_cast<std::uint32_t>(h);
+    params.i0 = mode;
+    if (graded) {
+      gradeParams(*graded, params);
+    }
+    D3D11_MAPPED_SUBRESOURCE mapped {};
+    if (!shader || FAILED(g->context->Map(g->constants, 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped))) return false;
+    std::memcpy(mapped.pData, &params, sizeof(Params));
+    g->context->Unmap(g->constants, 0);
+    ID3D11UnorderedAccessView* out = slot.buf[into].uav;
+    g->context->CSSetShader(shader, nullptr, 0);
+    g->context->CSSetShaderResources(0, 1, &from);
+    g->context->CSSetUnorderedAccessViews(0, 1, &out, nullptr);
+    g->context->Dispatch(static_cast<UINT>((w + 7) / 8), static_cast<UINT>((h + 7) / 8), 1);
+    ID3D11ShaderResourceView* noView = nullptr;
+    ID3D11UnorderedAccessView* noOut = nullptr;
+    g->context->CSSetUnorderedAccessViews(0, 1, &noOut, nullptr);
+    g->context->CSSetShaderResources(0, 1, &noView);
+    return true;
+  };
+  if (deep && !carry(g->deepIn, slot.buf[ALT].srv, CUR, toSdr ? 1 : 0)) return nullptr;
+  if (deep && look && look->active()) {
+    if (!carry(g->deepGrade, slot.buf[physical(CUR, swapped)].srv, physical(ALT, swapped), 0, look)) return nullptr;
+    swapped = !swapped;
+  }
   for (const Pass& pass : plan) {
     const int gx = pass.groupsX > 0 ? pass.groupsX : (pass.w + 7) / 8;
     const int gy = pass.groupsY > 0 ? pass.groupsY : (pass.h + 7) / 8;
@@ -2641,6 +2927,10 @@ SDL_Texture* d3d11Run(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, in
                          pass.table != nullptr)) return nullptr;
     if (pass.dst == ALT) swapped = !swapped;
   }
+  if (deep) {
+    if (!carry(g->deepOut, slot.buf[physical(CUR, swapped)].srv, physical(ALT, swapped), 0)) return nullptr;
+    swapped = !swapped;
+  }
   g->context->CSSetShader(nullptr, nullptr, 0);
   slot.result = physical(CUR, swapped);
   g->context->CopyResource(slot.displayTex, slot.buf[slot.result].tex);
@@ -2649,6 +2939,39 @@ SDL_Texture* d3d11Run(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, in
 #endif
   timingScope.complete();
   return display;
+}
+
+// Linear light in half floats, as an SDR picture's bytes: for what only takes
+// those (a transition's pixels). Past SDR white is white.
+std::uint8_t halfToSdrByte(std::uint16_t half, bool alpha) {
+  static const std::vector<std::uint8_t> tables = [] {
+    std::vector<std::uint8_t> made(2 * 65536);
+    for (int i = 0; i < 65536; ++i) {
+      const int e = (i >> 10) & 31, m = i & 1023;
+      double v = e == 0 ? std::ldexp(m, -24) : e == 31 ? 65504.0 : std::ldexp(1024 + m, e - 25);
+      if (i & 0x8000) v = 0.0;
+      v = std::min(v, 1.0);
+      made[static_cast<std::size_t>(i)] =
+        static_cast<std::uint8_t>(std::lround((v <= 0.0031308 ? v * 12.92 : 1.055 * std::pow(v, 1.0 / 2.4) - 0.055) * 255.0));
+      made[static_cast<std::size_t>(i) + 65536] = static_cast<std::uint8_t>(std::lround(v * 255.0));
+    }
+    return made;
+  }();
+  return tables[half + (alpha ? 65536u : 0u)];
+}
+// A mapped picture's rows into tight RGBA bytes.
+void rowsToRgba(const D3D11_MAPPED_SUBRESOURCE& mapped, DXGI_FORMAT format, int w, int h, std::vector<std::uint8_t>& rgba) {
+  rgba.resize(static_cast<std::size_t>(w) * h * 4);
+  for (int y = 0; y < h; ++y) {
+    const std::uint8_t* from = static_cast<const std::uint8_t*>(mapped.pData) + static_cast<std::size_t>(y) * mapped.RowPitch;
+    std::uint8_t* to = rgba.data() + static_cast<std::size_t>(y) * w * 4;
+    if (format == DXGI_FORMAT_R16G16B16A16_FLOAT || format == DXGI_FORMAT_R16G16B16A16_TYPELESS) {
+      const auto* halves = reinterpret_cast<const std::uint16_t*>(from);
+      for (int i = 0; i < w * 4; ++i) to[i] = halfToSdrByte(halves[i], (i & 3) == 3);
+    } else {
+      std::memcpy(to, from, static_cast<std::size_t>(w) * 4);
+    }
+  }
 }
 
 bool d3d11Read(GpuEffects* g, int slotIndex, std::vector<std::uint8_t>& rgba, int& w, int& h) {
@@ -2665,7 +2988,7 @@ bool d3d11Read(GpuEffects* g, int slotIndex, std::vector<std::uint8_t>& rgba, in
   if (slot.staging) {
     D3D11_TEXTURE2D_DESC have {};
     slot.staging->GetDesc(&have);
-    if (have.Width != desc.Width || have.Height != desc.Height) releaseCom(slot.staging);
+    if (have.Width != desc.Width || have.Height != desc.Height || have.Format != desc.Format) releaseCom(slot.staging);
   }
   if (!slot.staging) {
     desc.Usage = D3D11_USAGE_STAGING;
@@ -2676,12 +2999,7 @@ bool d3d11Read(GpuEffects* g, int slotIndex, std::vector<std::uint8_t>& rgba, in
   g->context->CopyResource(slot.staging, slot.buf[slot.result].tex);
   D3D11_MAPPED_SUBRESOURCE mapped {};
   if (FAILED(g->context->Map(slot.staging, 0, D3D11_MAP_READ, 0, &mapped))) return false;
-  rgba.resize(static_cast<std::size_t>(w) * h * 4);
-  for (int y = 0; y < h; ++y) {
-    std::memcpy(rgba.data() + static_cast<std::size_t>(y) * w * 4,
-                static_cast<const std::uint8_t*>(mapped.pData) + static_cast<std::size_t>(y) * mapped.RowPitch,
-                static_cast<std::size_t>(w) * 4);
-  }
+  rowsToRgba(mapped, desc.Format, w, h, rgba);
   g->context->Unmap(slot.staging, 0);
   return true;
 }
@@ -3662,6 +3980,73 @@ SDL_Texture* runGpuEffectsNv12(GpuEffects* g, int slot, SDL_Texture* nv12, int s
 #endif
 }
 
+SDL_Texture* runGpuEffectsDrawn(GpuEffects* g, int slot, SDL_Texture* picture, int w, int h,
+                                const std::vector<fx::CueEffect>& stack, const fx::CueEffectContext& ctx) {
+  if (!gpuEffectsTakeNv12(g) || !picture || w < 2 || h < 2) return nullptr;
+  releaseGpuLiquidSource(g,slot);
+  dropTrackerSlot(g, slot);
+  dropIsfSlot(g, slot);
+#ifdef _WIN32
+  auto* texture = static_cast<ID3D11Texture2D*>(
+    SDL_GetPointerProperty(SDL_GetTextureProperties(picture), SDL_PROP_TEXTURE_D3D11_TEXTURE_POINTER, nullptr));
+  if (!texture) return nullptr;
+  D3D11_TEXTURE2D_DESC desc {};
+  texture->GetDesc(&desc);
+  // CopyResource takes it only at this size and in this family of formats.
+  if (desc.Width != static_cast<UINT>(w) || desc.Height != static_cast<UINT>(h) ||
+      (desc.Format != DXGI_FORMAT_R8G8B8A8_UNORM && desc.Format != DXGI_FORMAT_R8G8B8A8_UNORM_SRGB)) return nullptr;
+  bool ok = false;
+  fx::CueEffectContext sized = ctx;
+  sized.width = w;
+  sized.height = h;
+  if (!familiesOnDevice(g, stack)) return nullptr;
+  const std::vector<Pass> plan = makePlan(stack, w, h, sized, ok, g->moshExperimentAvailable, g->rsmpsAvailable, g->tapePhysicalAvailable,g->pickupAvailable);
+  if (!ok) return nullptr;
+  return d3d11Run(g, slot, nullptr, w, h, plan, nullptr, nullptr, texture);
+#else
+  (void) slot; (void) stack; (void) ctx;
+  return nullptr;
+#endif
+}
+
+SDL_Texture* runGpuEffectsHdr(GpuEffects* g, int slot, SDL_Texture* picture, int w, int h, bool toSdr,
+                              const std::vector<fx::CueEffect>& stack, const fx::CueEffectContext& ctx,
+                              const HdrLook& look, std::string* whyNot) {
+  std::string why;
+  SDL_Texture* made = nullptr;
+#ifdef _WIN32
+  auto* texture = picture && gpuEffectsTakeNv12(g)
+                    ? static_cast<ID3D11Texture2D*>(SDL_GetPointerProperty(
+                        SDL_GetTextureProperties(picture), SDL_PROP_TEXTURE_D3D11_TEXTURE_POINTER, nullptr))
+                    : nullptr;
+  D3D11_TEXTURE2D_DESC desc {};
+  if (texture) texture->GetDesc(&desc);
+  if (!texture || w < 2 || h < 2 || desc.Width != static_cast<UINT>(w) || desc.Height != static_cast<UINT>(h) ||
+      desc.Format != DXGI_FORMAT_R16G16B16A16_FLOAT) {
+    why = "there is no high-precision picture to work on";
+  } else if (!familiesOnDevice(g, stack)) {
+    why = "Flow Mosh is still being made ready";
+  } else if (attachD3dDeep(g, stack, why)) {
+    releaseGpuLiquidSource(g, slot);
+    dropTrackerSlot(g, slot);
+    dropIsfSlot(g, slot);
+    bool ok = false;
+    fx::CueEffectContext sized = ctx;
+    sized.width = w;
+    sized.height = h;
+    const std::vector<Pass> plan = makePlan(stack, w, h, sized, ok, g->moshExperimentAvailable, g->rsmpsAvailable,
+                                            g->tapePhysicalAvailable, g->pickupAvailable, true);
+    if (ok) made = d3d11Run(g, slot, nullptr, w, h, plan, nullptr, nullptr, nullptr, true, texture, toSdr, &look);
+    if (!made) why = ok ? "a pass of theirs would not run on this card" : "the card can't take these effects together";
+  }
+#else
+  (void) g; (void) slot; (void) picture; (void) w; (void) h; (void) toSdr; (void) stack; (void) ctx; (void) look;
+  why = "only Direct3D 11 has their high-precision shaders";
+#endif
+  if (whyNot) *whyNot = why;
+  return made;
+}
+
 // The decoder's frame (NV12 or 10-bit P010) through the VIDEO PROCESSOR: the
 // fixed-function block players use to show it, which reads the decode surface
 // in place -- an input view on the array slice, no copy -- and converts it to
@@ -3867,7 +4252,8 @@ bool videoProcessOn(ID3D11Device* device, ID3D11DeviceContext* context, D3DSlot&
 
 bool videoProcess(GpuEffects* g, D3DSlot& slot, ID3D11Texture2D* source, int subresource, DXGI_FORMAT format,
                   int cw, int ch, int w, int h, unsigned colorspace, int superRes = 0) {
-  return videoProcessOn(g->device, g->context, slot, source, subresource, format, cw, ch, w, h, colorspace, superRes);
+  const SharedPictureRead key(source);   // the decoder's picture, when it is shared with its device
+  return key && videoProcessOn(g->device, g->context, slot, source, subresource, format, cw, ch, w, h, colorspace, superRes);
 }
 }  // namespace
 #endif
@@ -6932,7 +7318,10 @@ SDL_Texture* copyGpuEffectsResult(GpuEffects* g, int slot) {
   }
 #endif
   if (!display || w <= 0 || h <= 0) return nullptr;
-  SDL_Texture* copy = deckboyCreateTexture(g->renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STATIC, w, h);
+  const bool half = SDL_GetNumberProperty(SDL_GetTextureProperties(display), SDL_PROP_TEXTURE_FORMAT_NUMBER, 0) ==
+                    SDL_PIXELFORMAT_RGBA64_FLOAT;
+  SDL_Texture* copy = half ? halfFloatTexture(g->renderer, w, h)
+                           : deckboyCreateTexture(g->renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STATIC, w, h);
   if (!copy) return nullptr;
   bool ok = false;
 #ifdef _WIN32
@@ -6998,12 +7387,7 @@ bool readGpuEffectsTexture(GpuEffects* g, SDL_Texture* texture, std::vector<std:
     D3D11_MAPPED_SUBRESOURCE mapped {};
     bool ok = SUCCEEDED(g->context->Map(staging, 0, D3D11_MAP_READ, 0, &mapped));
     if (ok) {
-      rgba.resize(static_cast<std::size_t>(w) * h * 4);
-      for (int y = 0; y < h; ++y) {
-        std::memcpy(rgba.data() + static_cast<std::size_t>(y) * w * 4,
-                    static_cast<const std::uint8_t*>(mapped.pData) + static_cast<std::size_t>(y) * mapped.RowPitch,
-                    static_cast<std::size_t>(w) * 4);
-      }
+      rowsToRgba(mapped, desc.Format, w, h, rgba);
       g->context->Unmap(staging, 0);
     }
     staging->Release();
@@ -7202,6 +7586,7 @@ void warmGpuEffectsShaders() {
   // first seconds and a dissolve taken then stalled (check_output_edges).
   for (int e = 0; e < kSutekhFirst; ++e) d3d11Bytecode(kEntryNames[e]);
   gCodeWarmComplete.store(true, std::memory_order_release);
+  deepCode().ready();   // on a thread of its own, at low priority
   if (const auto optical = deckboy::optical::readyGpuShader()) warmOpticalDx11(*optical);
 #endif
 }
@@ -7260,13 +7645,13 @@ void prepareGpuEffectsCode(const std::vector<fx::CueEffect>& stack) {
   const unsigned wanted = familiesFor(stack, false);
   if (wanted & kFamilyMosh) moshCode().ready();
 #ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
-  if (wanted & kFamilyTapePhysical) tapePhysicalCode().ready();
+  if (wanted & kFamilyTapePhysical) (void) tapePhysicalCode().ready(), (void) deepTapePhysicalCode().ready();
 #endif
 #ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
-  if (wanted & kFamilyPickup) pickupCode().ready();
+  if (wanted & kFamilyPickup) (void) pickupCode().ready(), (void) deepPickupCode().ready();
 #endif
 #ifdef DECKBOY_EXPERIMENTAL_RSMPS_GPU
-  if (wanted & kFamilyRsmps) rsmpsCode().ready();
+  if (wanted & kFamilyRsmps) (void) rsmpsCode().ready(), (void) deepRsmpsCode().ready();
 #endif
 #else
   (void) stack;

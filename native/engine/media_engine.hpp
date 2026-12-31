@@ -1005,15 +1005,26 @@ class MediaEngine {
   // before. Later: too close to the end or to another change; ask again.
   enum class Handover { Started, Later, Refused, NotNeeded };
   Handover handOverVideoDecode();
+  // The clip's pictures can be drawn from that device as they are.
+  bool decodeReaches(void* d3dDevice) const {
+    std::lock_guard<std::mutex> hold(videoPipelineMutex_);
+    return videoPipeline_ && videoPipeline_->reaches(d3dDevice);
+  }
   bool videoHandoverActive() const { return handover_ != nullptr; }
   unsigned videoHandovers() const { return handoversDone_; }   // since the app started
 #endif
   // A CLIP WHOSE DECODER STOPPED ANSWERING (consumeDecodeStall), started again
-  // where the clip should be by now. The first try decodes on a device of its
-  // own, the second in software: a card or a driver that lost the decoder must
+  // where the clip should be by now. The first try decodes on another device,
+  // the second in software: a card or a driver that lost the decoder must
   // not take the show with it. False once both are used up. A take begins
   // afresh, and so does a clip that has played ten seconds since.
-  bool recoverDecode();
+  bool recoverDecode(bool cardWasReset = false);
+  // Windows reset the graphics card under the decoder: no picture comes, the
+  // last one stays up, and the clip waits for recoverDecode(true).
+  bool decoderCardLost() const { return decodeCardLost_.load(); }
+  // Another renderer in place of the one this engine draws with, once the old
+  // one's textures are let go: after a card reset (App::serviceCardReset).
+  void useRenderer(SDL_Renderer* renderer);
   // It did not come back: the cue is over, as if it had reached its end, so the
   // playlist's own end handling goes on to the next one.
   void endCueAfterStall();
@@ -2529,7 +2540,11 @@ private:
   // A 60 fps HDR clip shown at half its rate, because it was behind or because
   // no output shows more (update()).
   std::atomic<bool> hdrHalfRate_ {false};
-  bool hdrFellBehind_ = false;            // the first of those, kept until the next take
+  bool hdrFellBehind_ = false;            // the first of those, until there is time for them again
+  std::atomic<std::uint64_t> decodeIdleUs_ {0};   // the decode thread's wait for room in the queue
+  std::uint64_t idleSeenUs_ = 0;
+  std::chrono::steady_clock::time_point idleSince_ {}, climbedAt_ {};
+  double climbAfter_ = 2.0;               // longer each time the whole rate did not hold
   double shownRateHz_ = 0.0;              // setShownRate
   std::atomic<bool> hdrOnPipe_ {false};   // the clip is converted on the ffmpeg pipe
   double hdrBehindFor_ = 0.0;
@@ -2621,6 +2636,9 @@ private:
   bool liveSourceNoEnd_ = false;             // SRT/NDI: the cue never reaches an end
   std::atomic<bool> liveRgbaBridge_ {false};
   static void bridgeFrameToRgba(DecodedFrame& frame);
+  void bridgeLook(DecodedFrame& frame) const;
+  bool gradeOnCardForHdr(const Cue& cue) const;
+  std::atomic<bool> hdrGradeOnCard_ {false};   // for the decode thread; see bridgeLook
   void* activeDecodeDevice_ = nullptr;       // device zero-copy frames live on (null = CPU)
   std::atomic<Uint64> lastFramePushMs_ {0};  // decode watchdog: last frame produced
   bool decodeStallLatched_ = false;          // watchdog tripped (consumed by transport)
@@ -2630,6 +2648,8 @@ private:
   // looked dead (Lil-King-II, 2026-12-30).
   Uint64 decodeWatchFromMs_ = 0;
   Uint64 lastUpdateMs_ = 0;
+  std::atomic<bool> decodeCardLost_ {false};   // decoderCardLost()
+  int cardResets_ = 0;                       // recoverDecode(true), since the take
   int decodeRecoveries_ = 0;                 // recoverDecode, since the take or the last good spell
   Uint64 decodeRecoveredMs_ = 0;
   bool heldForRestart_ = false;              // heldFrame_ is this cue's own picture, across a decoder restart

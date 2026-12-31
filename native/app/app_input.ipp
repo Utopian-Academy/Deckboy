@@ -126,8 +126,9 @@
     if (showStartupDialog_) {
       bool hasSavedFile = startupProjectAvailable();
       if (pointInRect(x, y, startupNewBtn_)) {
-        startNewShow(false);
         showStartupDialog_ = false;
+        if (showIsLive()) newShowFromDesk();   // started from a remote, behind this window
+        else startNewShow(false);
       } else if (pointInRect(x, y, startupLoadBtn_) && hasSavedFile) {
         // Open previous show file already loaded from startup path.
         showStartupDialog_ = false;
@@ -161,8 +162,8 @@
         const std::vector<fs::path> recents = startupRecentShows();
         for (std::size_t i = 0; i < startupRecentBtns_.size(); ++i) {
           if (pointInRect(x, y, startupRecentBtns_[i]) && i < recents.size()) {
-            openProjectFromPath(recents[i]);
             showStartupDialog_ = false;
+            openShowFromDesk(recents[i]);
             break;
           }
         }
@@ -182,6 +183,7 @@
       return;
     }
     if (depPrompt_.active) {
+      if (depPrompt_.asks && SDL_GetTicks() - depPrompt_.askedMs < 500) return;
       // Recovery changes which copy the next autosave may replace. Require a
       // button (or Enter/Escape), not an incidental click on the backdrop.
       if (projectRecoveryPromptShown_ &&
@@ -768,7 +770,7 @@
       return;
     }
     if (pointInRect(x, y, fileNewBtnRect_)) {
-      requestNewShow(true);
+      newShowFromDesk();
       return;
     }
     if (pointInRect(x, y, fileOpenBtnRect_)) {
@@ -2049,6 +2051,11 @@
     bool ctrl = deckboyShortcutHeld(mod);
     bool shift = (mod & SDL_KMOD_SHIFT) != 0;
 
+    if (depPrompt_.active && depPrompt_.asks &&
+        (key == SDLK_ESCAPE || key == SDLK_RETURN || key == SDLK_KP_ENTER)) {
+      if (!keyRepeat) dismissDependencyPrompt();   // CANCEL; every other key still runs the show
+      return;
+    }
     if (projectRecoveryPromptShown_) {
       if (!keyRepeat && key == SDLK_ESCAPE) {
         dismissDependencyPrompt();
@@ -2166,8 +2173,9 @@
     if (showStartupDialog_) {
       bool hasSavedFile = startupProjectAvailable();
       if (key == SDLK_N) {
-        startNewShow(false);
         showStartupDialog_ = false;
+        if (showIsLive()) newShowFromDesk();   // started from a remote, behind this window
+        else startNewShow(false);
       } else if (key == SDLK_O) {
         openProjectFromPicker();
         showStartupDialog_ = false;
@@ -2189,8 +2197,8 @@
         const int wanted = static_cast<int>(key - SDLK_1);
         const std::vector<fs::path> recents = startupRecentShows();
         if (wanted < static_cast<int>(recents.size())) {
-          openProjectFromPath(recents[wanted]);
           showStartupDialog_ = false;
+          openShowFromDesk(recents[wanted]);
         }
       } else if (key == SDLK_ESCAPE) {
         showStartupDialog_ = false;
@@ -2416,7 +2424,7 @@
       return;
     }
     if (ctrl && key == SDLK_N) {
-      requestNewShow(true);
+      newShowFromDesk();
       return;
     }
     if (ctrl && !shift && key == SDLK_A) {

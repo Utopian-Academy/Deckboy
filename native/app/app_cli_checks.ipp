@@ -2576,7 +2576,7 @@
             gpuBridgeH = frame->height;
           }
           if (gpuBridgeTex2D) {
-            deckboy::libav::copyGpuFrameToTexture(*frame, gpuBridgeTex2D);
+            deckboy::libav::copyGpuFrameToTexture(*frame, gpuBridgeTex2D, frame->gpuDevice);
           }
         }
 #endif

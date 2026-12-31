@@ -1,61 +1,32 @@
-name: Deckboy CI
-permissions:
-  contents: read
-  actions: read
+name: Build
+on:
+  workflow_dispatch:
 jobs:
-  short-takes:
-    strategy:
-      fail-fast: false
-      matrix:
-        copy:
-        - 1
-        - 2
-        - 3
-        - 4
+  hdr-effects:
     runs-on: windows-2022
     timeout-minutes: 40
     steps:
-    - uses: actions/checkout@v4
-    - uses: actions/download-artifact@v4
-      with:
-        name: deckboy-windows-packages
-        path: pkg
-        run-id: 52925886429
-        github-token: ${{ github.token }}
-    - uses: actions/setup-python@v5
-      with:
-        python-version: '3.12'
-    - shell: pwsh
-      env:
-        PYTHONIOENCODING: utf-8
-      run: '(Get-CimInstance Win32_Processor).Name
-
-        choco install ffmpeg-full -y --no-progress | Select-Object -Last 1
-
-        pip install pillow numpy psutil | Select-Object -Last 1
-
-        Get-ChildItem pkg -Recurse | Select-Object Name, Length
-
-        Expand-Archive (Get-ChildItem pkg -Recurse -Filter ''Deckboy-*x64.zip'' | Where-Object Name -notmatch ''Mini'' | Select-Object -First 1).FullName app
-
-        $exe = (Get-ChildItem app -Recurse -Filter Deckboy.exe | Select-Object -First 1).FullName
-
-        $real = Get-ChildItem ''C:\ProgramData\chocolatey\lib\ffmpeg-full'' -Recurse -Filter ffmpeg.exe | Select-Object -First 1
-
-        $env:PATH = "$($real.DirectoryName);$env:PATH"
-
-        $env:DECKBOY_FFMPEG = $real.FullName
-
-        $env:DECKBOY_FFPROBE = Join-Path $real.DirectoryName ''ffprobe.exe''
-
-        $env:DECKBOY_OUTPUT_RENDERER = ''software''
-
-        $env:DECKBOY_EGRESS_READBACK = ''sync''
-
-        python diag_uhd.py $exe
-
-        foreach ($i in 1..2) { python old_check.py --exe $exe --only 1 --keep "k$i"; Get-ChildItem "k$i" -Recurse -Filter app.log | ForEach-Object { "##### $($_.FullName)"; Get-Content $_.FullName | Select-String -NotMatch ''av step|av break'' | Select-Object -First 60 }; Get-ChildItem "k$i" -Recurse -Filter deckboy-show.log | ForEach-Object { "##### $($_.FullName)"; Get-Content $_.FullName } }
-
-        '
-'on':
-  workflow_dispatch: null
+      - uses: actions/checkout@v4
+      - name: SDL
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download release-3.4.18 --repo libsdl-org/SDL --pattern 'SDL3-devel-*-VC.zip'
+          Expand-Archive SDL3-devel-*-VC.zip -DestinationPath sdl
+          Get-ChildItem sdl
+      - name: Build and run
+        shell: cmd
+        run: |
+          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          for /d %%d in (sdl\SDL3-*) do set S=%%d
+          cl /nologo /std:c++20 /EHsc /O2 /MP /bigobj /utf-8 /Zc:__cplusplus /DNOMINMAX /DWIN32_LEAN_AND_MEAN /D_CRT_SECURE_NO_WARNINGS /DDECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH=1 /DDECKBOY_EXPERIMENTAL_FILAMENT_GPU=1 /DDECKBOY_EXPERIMENTAL_LIQUID_GENERATORS=1 /DDECKBOY_EXPERIMENTAL_LIQUID_GPU=1 /DDECKBOY_EXPERIMENTAL_LIQUID_LIGHT=1 /DDECKBOY_EXPERIMENTAL_MCP_LOOK_APP=1 /DDECKBOY_EXPERIMENTAL_MUSICAL_BUS=1 /DDECKBOY_EXPERIMENTAL_PICKUP_TUBE=1 /DDECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU=1 /DDECKBOY_EXPERIMENTAL_PROJECTION_CALIBRATION=1 /DDECKBOY_EXPERIMENTAL_REGION_MASKS=1 /DDECKBOY_EXPERIMENTAL_REGION_MASK_UI=1 /DDECKBOY_EXPERIMENTAL_RSMPS=1 /DDECKBOY_EXPERIMENTAL_RSMPS_CPU_FILE=1 /DDECKBOY_EXPERIMENTAL_RSMPS_GPU=1 /DDECKBOY_EXPERIMENTAL_STATIC_RENDER_BAKE=1 /DDECKBOY_EXPERIMENTAL_TAPE_PHYSICAL=1 /DDECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU=1 /DDECKBOY_EXPERIMENTAL_VOLUMETRIC_FIRESIDE=1  /Inative /I%S%\include diag_main.cpp native\engine\hdr_effects_check.cpp native\engine\card_picture_check.cpp native\engine\gpu_effects.cpp native\engine\isf.cpp native\core\utils.cpp /Fe:check.exe /link /LIBPATH:%S%\lib\x64 SDL3.lib d3d11.lib dxgi.lib d3dcompiler.lib advapi32.lib user32.lib shell32.lib ole32.lib ws2_32.lib || exit /b 1
+          copy %S%\lib\x64\SDL3.dll .
+          check.exe card
+          echo card %errorlevel%
+          check.exe views
+          echo views %errorlevel%
+          check.exe check
+          echo check %errorlevel%
+          check.exe cost
+          echo cost %errorlevel%

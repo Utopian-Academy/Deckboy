@@ -821,8 +821,10 @@ std::uint32_t lifeHash(int a, int b, int salt) {
 }
 float lifeRand(int a, int b, int salt) { return static_cast<float>(lifeHash(a, b, salt) & 0xFFFF) / 65535.0f; }
 
+std::vector<std::pair<SDL_Renderer*, SDL_Texture*>> gGlowTextures;   // dropped with the chrome's (forgetChromeRenderer)
+
 SDL_Texture* glowTexture(SDL_Renderer* renderer) {
-  static std::vector<std::pair<SDL_Renderer*, SDL_Texture*>> made;
+  auto& made = gGlowTextures;
   for (const auto& m : made) if (m.first == renderer) return m.second;
   const int n = 48;
   std::vector<std::uint32_t> px(static_cast<std::size_t>(n) * n);
@@ -1348,6 +1350,14 @@ void Primitives::fillChromeSlice(SDL_Renderer* renderer, const SDL_Rect& parent,
 
 void Primitives::forgetChromeRenderer(SDL_Renderer* renderer) {
   forgetKitTextures(renderer);
+  for (auto it = gGlowTextures.begin(); it != gGlowTextures.end();) {
+    if (it->first == renderer) {
+      if (it->second) SDL_DestroyTexture(it->second);
+      it = gGlowTextures.erase(it);
+    } else {
+      ++it;
+    }
+  }
   for (auto it = gChromeTextures.begin(); it != gChromeTextures.end();) {
     if (it->first.renderer == renderer) {
       if (it->second) SDL_DestroyTexture(it->second);

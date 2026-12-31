@@ -407,6 +407,14 @@
     return raster + " @ " + rate;
   }
 
+  // How many frames wait for this output's encoder now; 0 with none running.
+  std::size_t encoderFramesBehind(int outputIndex) const {
+    const OutputRuntime* runtime = runtimeForOutput(outputIndex);
+    if (!runtime || !runtime->streamWriter) return 0;
+    std::lock_guard<std::mutex> lock(runtime->streamWriter->mutex);
+    return runtime->streamWriter->queue.size();
+  }
+
   // What the stream is DOING, in one line: rate, throughput, uptime, losses.
   //
   // Deliberately the measured numbers rather than the configured ones. A panel
@@ -1756,14 +1764,23 @@
     auto writer = runtime.streamWriter;
     runtime.streamWriter.reset();
     if (writer) {
+      std::uint64_t sent = 0, lost = 0;
+      std::size_t most = 0;
       {
         std::lock_guard<std::mutex> audioLock(writer->audioMutex);
         std::lock_guard<std::mutex> lock(writer->mutex);
+        sent = writer->packetsWritten;
+        lost = writer->packetsDropped;
+        most = writer->mostQueued;
         writer->stop = true;
         writer->queue.clear();
       }
       writer->cv.notify_all();
       writer->audioCv.notify_all();
+      // How the encoder kept up, for a log read afterwards: "it was behind"
+      // was a guess on every short recording until now.
+      std::cerr << "encoder: stopped after " << sent << " frames, at most " << most << " behind"
+                << (lost ? ", " + std::to_string(lost) + " lost" : std::string()) << std::endl;
     }
 #ifdef _WIN32
     // THE AUDIO PIPE'S SERVER END. Once its connector thread is started that
@@ -4449,6 +4466,7 @@
           writer->queue.push_back(std::move(packet));
         }
         writer->packetsQueued += 1;
+        writer->mostQueued = std::max(writer->mostQueued, writer->queue.size());
         ++accepted;
       }
     }

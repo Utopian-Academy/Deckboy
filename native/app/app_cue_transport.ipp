@@ -3470,12 +3470,20 @@
   // frame handed to the transition (cpuFrameForTransition finds it by index).
   bool tailGpuLook(int ownerIndex, MediaEngine& deckEngine, DeckRuntime::OutgoingTail& tail, const Cue& cue,
                    const DecodedFrame& frame, std::uint64_t index) {
-    if (!tailLookFrame(ownerIndex, *tail.engine, cue, frame, tail.look, false)) return false;
+    // AN HDR CLIP'S LOOK GOES ON IN HDR while it leaves (runGpuEffectsHdr), from
+    // the decoder's own picture: in SDR its highlights would drop at the take.
+    const bool hdr = frame.isGpu() ? SDL_COLORSPACETRANSFER(frameColorspace(frame)) == SDL_TRANSFER_CHARACTERISTICS_PQ
+                                   : frame.hdrLinear != nullptr;
+    if (!hdr && !tailLookFrame(ownerIndex, *tail.engine, cue, frame, tail.look, false)) return false;
     const auto& graded = tail.look;
     deckboy::effects::CueEffectContext fxCtx;
-    fxCtx.width = graded.width;
-    fxCtx.height = graded.height;
-    fxCtx.pixelScale = graded.logicalWidth > 0 ? static_cast<double>(graded.width) / graded.logicalWidth : 1.0;
+    int hdrShrink = 1;
+    if (auto it = layerFxShrink_.find(ownerIndex); hdr && it != layerFxShrink_.end()) hdrShrink = std::clamp(it->second, 1, 8);
+    const int hdrW = std::max(2, (frame.width & ~1) / hdrShrink), hdrH = std::max(2, (frame.height & ~1) / hdrShrink);
+    fxCtx.width = hdr ? hdrW : graded.width;
+    fxCtx.height = hdr ? hdrH : graded.height;
+    fxCtx.pixelScale = hdr ? 1.0 / hdrShrink
+                       : graded.logicalWidth > 0 ? static_cast<double>(graded.width) / graded.logicalWidth : 1.0;
     fxCtx.frameIndex = (tailLookAnimates(cue) && isDefaultStillDurationCueKind(cue.kind))
                          ? motionDriverFrameCounter_ : frame.index;
     fxCtx.seconds = lfoSeconds_;
@@ -3493,7 +3501,15 @@
       OutputRuntime* output = runtimeForOutput(o);
       if (!output || !output->gpuEffects) continue;
       fxCtx.stateHold = !first;   // stepped once a frame, as two outputs of one deck are
-      if (!deckboy::gpu::runGpuEffects(output->gpuEffects, tailIndexFor(ownerIndex), graded.pixels.data(),
+      if (hdr) {
+        const int slot = tailIndexFor(ownerIndex);
+        SDL_Texture* from = frame.isGpu() ? cardTextureOf(*output, slot, frame) : hdrLinearTexture(*output, slot, cue, frame);
+        SDL_Texture* light = from ? pictureForEffects(*output, slot, from, hdrW, hdrH, true) : nullptr;
+        if (!light || !deckboy::gpu::runGpuEffectsHdr(output->gpuEffects, slot, light, hdrW, hdrH, !output->hdr, stack,
+                                                      fxCtx, hdrLookOf(cue))) {
+          continue;
+        }
+      } else if (!deckboy::gpu::runGpuEffects(output->gpuEffects, tailIndexFor(ownerIndex), graded.pixels.data(),
                                        graded.width, graded.height, stack, fxCtx)) {
         continue;
       }
@@ -3612,6 +3628,7 @@
         if (releaseOutputGpu) for (const int o : tail.gpuOutputs) {
           if (OutputRuntime* output = runtimeForOutput(o); output && output->gpuEffects) {
             deckboy::gpu::releaseGpuEffectsSlot(output->gpuEffects, tailIndexFor(owner));
+            dropCardTexturesOf(*output, tailIndexFor(owner));
           }
         }
       }
@@ -3646,7 +3663,7 @@
       ~TakeTimer() {
         const auto ms = [](Uint64 a, Uint64 b) { return b > a ? static_cast<double>(b - a) / 1.0e6 : 0.0; };
         const Uint64 end = SDL_GetTicksNS();
-        if (ms(start, end) < 60.0) return;
+        if (ms(start, end) < 20.0) return;   // more than a frame of any show
         SDL_Log("a take held the outputs for %.0f ms (before the clip %.0f, closing the last one %.0f, starting this one %.0f, after it %.0f)",
                 ms(start, end), loadFrom ? ms(start, loadFrom) : ms(start, end), closing,
                 ms(loadFrom, loadTo) - closing, loadTo ? ms(loadTo, end) : 0.0);

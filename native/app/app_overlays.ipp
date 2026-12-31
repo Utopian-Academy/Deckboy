@@ -331,6 +331,56 @@
     depPrompt_.active = true;
   }
 
+  // BEFORE A SHOW IS REPLACED FROM THE DESK. True: go ahead now, nothing is on.
+  // False: it has asked, and `go` runs if the answer is yes.
+  //
+  // NEW used to want a second press within 2.5 seconds, and a double click is
+  // two presses: one accidental double click took a playing show off its
+  // output (Big Tex on Lil-King-II, 2026-12-31). OPEN had the same guard.
+  // The remote's NEWSHOW keeps it: a script means what it sends twice.
+  bool askToReplaceShow(const std::string& what, const std::string& yes, std::function<void()> go, bool unsavedToo = false) {
+    const bool live = showIsLive();
+    if (!live && !unsavedToo) return true;
+    if (projectRecoveryPromptShown_) return false;
+    std::string on;
+    int outputs = 0;
+    for (const auto& output : project_.outputs) outputs += output.enabled ? 1 : 0;
+    if (outputs > 0) on = outputs == 1 ? "An output is on" : std::to_string(outputs) + " outputs are on";
+    if (anythingPlaying()) on += on.empty() ? "A cue is playing" : ", and a cue is playing";
+    showDependencyPrompt(what,
+                         live ? on + ". This stops it, and every output goes dark.\n\nCtrl+Z brings the show back, with its outputs off."
+                              : "This show has never been saved.\n\nCtrl+Z brings it back until Deckboy closes, and a copy stays under "
+                                "the recent shows.",
+                         "", yes);
+    depPrompt_.closeLabel = "CANCEL";
+    depPrompt_.asks = true;
+    depPrompt_.askedMs = SDL_GetTicks();
+    depPrompt_.onCta = std::move(go);
+    playUiSound(UiSoundEffect::Toggle);
+    return false;
+  }
+
+  // NEW, from the desk: the button and Ctrl+N.
+  void newShowFromDesk() {
+    const bool unsaved = projectDirty_ || (projectIsInScratchFile() && projectHasCues());
+    const auto go = [this] {
+      pushUndoSnapshotForShowReplace();
+      startNewShow(true);
+    };
+    if (askToReplaceShow("Start a new show?", "NEW SHOW", go, unsaved)) go();
+  }
+
+  // Any show opened from the desk: OPEN, a recent one, an example, a file
+  // dropped on the window.
+  void openShowFromDesk(const fs::path& file, std::function<void()> after = {}) {
+    const auto go = [this, file, after] {
+      pushUndoSnapshotForShowReplace();
+      openProjectFromPath(file);
+      if (after) after();
+    };
+    if (askToReplaceShow("Open " + file.stem().string() + "?", "OPEN IT", go)) go();
+  }
+
   void dismissDependencyPrompt() {
     if (depPrompt_.onDismiss) {
       depPrompt_.onDismiss();
@@ -556,11 +606,16 @@
       ? SDL_Rect {}
       : SDL_Rect {dialog.x + pad, y, dialog.w - pad * 2 - closeW - uiScaled(12), buttonH};
     if (!depPrompt_.ctaLabel.empty()) {
-      Primitives::drawFramedPanel(controlRenderer_, depPrompt_.ctaRect, pal.dark, pal.deep, pal.mid);
-      drawCenteredText(controlRenderer_, fontBase_, depPrompt_.ctaLabel.c_str(), pal.light, depPrompt_.ctaRect);
+      Primitives::drawFramedPanel(controlRenderer_, depPrompt_.ctaRect, depPrompt_.asks ? pal.mid : pal.dark, pal.deep,
+                                  depPrompt_.asks ? pal.light : pal.mid);
+      drawCenteredText(controlRenderer_, fontBase_, depPrompt_.ctaLabel.c_str(), depPrompt_.asks ? pal.deep : pal.light,
+                       depPrompt_.ctaRect);
     }
-    Primitives::drawFramedPanel(controlRenderer_, depPrompt_.closeRect, pal.mid, pal.deep, pal.light);
-    drawCenteredText(controlRenderer_, fontBase_, depPrompt_.closeLabel.c_str(), pal.deep, depPrompt_.closeRect);
+    // The button Enter presses is the dark one: CANCEL, when something is asked.
+    Primitives::drawFramedPanel(controlRenderer_, depPrompt_.closeRect, depPrompt_.asks ? pal.dark : pal.mid, pal.deep,
+                                depPrompt_.asks ? pal.mid : pal.light);
+    drawCenteredText(controlRenderer_, fontBase_, depPrompt_.closeLabel.c_str(), depPrompt_.asks ? pal.light : pal.deep,
+                     depPrompt_.closeRect);
   }
 
   // THE EXAMPLE SHOWS, from the first screen (James, 2026-10-21). They ship in
@@ -598,8 +653,11 @@
         return;
       }
     }
-    openProjectFromPath(target / kFirstExampleShow);
     showStartupDialog_ = false;
+    openShowFromDesk(target / kFirstExampleShow, [this, inDocuments] { sayExampleShowsOpen(inDocuments); });
+  }
+
+  void sayExampleShowsOpen(bool inDocuments) {
     triggerToast(inDocuments ? "example shows: Documents > Deckboy Examples. Start with 01, read the notes"
                              : "example shows: in Deckboy's settings folder. Start with 01, read the notes",
                  ToastKind::Help, kToastReadableMs);

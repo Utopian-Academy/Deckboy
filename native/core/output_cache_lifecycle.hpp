@@ -71,6 +71,7 @@ template<class Runtime,class DestroyTexture,class DestroyBacking>
 void remapOutput(Runtime& r,const SlotMap& slots,DestroyTexture texture,DestroyBacking backing){
   remap(r.layerBridgeTextures,slots,texture);
   remap(r.layerHdrTextures,slots,texture);
+  remap(r.layerSdrTextures,slots,texture);
   remap(r.heldGpuLookTextures,slots,texture);
   remap(r.transitionGpuWraps,slots,[&](auto& v){texture(v.texture);backing(v.texture2D);});
   // GPU FX textures are borrowed from the backend; never destroy here.

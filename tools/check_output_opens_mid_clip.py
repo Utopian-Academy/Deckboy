@@ -145,13 +145,21 @@ def run(name, clips, *lines, env=None, extra=(), take=True):
     return Runtime(args.exe, root, file, env=env, extra=(*imports, *extra))
 
 
+def clips_in(db, count):
+    """Every clip in the list: the last one can be picked only then."""
+    end = time.monotonic() + 60
+    while True:
+        try:
+            return db.send(f"SELECT {count}")
+        except RuntimeError:
+            if time.monotonic() > end:
+                raise
+        time.sleep(0.2)
+
+
 def begin(db, count):
     """Every clip read, then the first one on air."""
-    end = time.monotonic() + 30
-    while time.monotonic() < end:
-        if db.send("STATUS CUES").count("\n") + 1 >= count and "width=0" not in db.send("STATUS"):
-            break
-        time.sleep(0.2)
+    clips_in(db, count)
     time.sleep(1.0)
     db.send("SELECT 1")
     db.send("TAKE")
@@ -165,6 +173,7 @@ LIMIT_MS = 2500
 if not only or "1" in only:
     print("check: an output opens, moves and closes over a 4K 10-bit clip")
     with run("one", [uhd, small2]) as db:
+        clips_in(db, 2)   # or a pattern added first is cue 1
         for pattern in ("lumia", "neondrift", "optical-lab"):
             try:
                 db.send("PATTERN " + pattern)

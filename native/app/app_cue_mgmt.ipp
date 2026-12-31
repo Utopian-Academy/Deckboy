@@ -2068,9 +2068,7 @@
           triggerToast("Show file not found", ToastKind::Warning, kToastReadableMs);
           return;
         }
-        if (!confirmLiveKey(SDLK_O, "OPEN replaces the live show - open the file again to confirm")) return;
-        pushUndoSnapshotForShowReplace();
-        openProjectFromPath(dropped);
+        openShowFromDesk(dropped);
         return;
       }
     }
@@ -2353,13 +2351,14 @@
   }
 
   // OPEN HAD NONE OF NEW'S GUARDS: one press and a file pick replaced a live
-  // show and disarmed every output, with nothing to undo. Now, while live, the
-  // first press says so and the second opens the picker; and the show being
-  // replaced goes on the undo stack, outputs disarmed, the way NEW's does.
+  // show and disarmed every output, with nothing to undo. Now it asks first
+  // while anything is on (askToReplaceShow), and the show being replaced goes
+  // on the undo stack, outputs disarmed, the way NEW's does.
   void openProjectFromPicker() {
-    if (!confirmLiveKey(SDLK_O, "OPEN replaces the live show and outputs go dark - press OPEN again")) {
-      return;
-    }
+    if (askToReplaceShow("Open another show?", "CHOOSE A SHOW", [this] { pickProjectToOpen(); })) pickProjectToOpen();
+  }
+
+  void pickProjectToOpen() {
     showOpenFileDialog(deckboyProjectFilters(), /*allowMany=*/false,
                        [this](std::vector<std::string> files) {
                          if (!files.empty()) {

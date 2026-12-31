@@ -347,6 +347,10 @@
             }
           }
           break;
+        case SDL_EVENT_RENDER_DEVICE_RESET:
+        case SDL_EVENT_RENDER_DEVICE_LOST:
+          noteCardLost(event.type == SDL_EVENT_RENDER_DEVICE_RESET ? "SDL made a new device" : "SDL could not make a new device");
+          break;
         case SDL_EVENT_AUDIO_DEVICE_ADDED:
         case SDL_EVENT_AUDIO_DEVICE_REMOVED:
           // A deck pinned to a named interface loses its audio for good when
@@ -485,6 +489,7 @@
   }
 
   void update() {
+    loopSteps_.begin();
 #if defined(DECKBOY_EXPERIMENTAL_PROJECTION_CALIBRATION)
     projectionCalibrationTick();
 #endif
@@ -497,6 +502,7 @@
       deckboy::lava::setInks(packed(pal.deep), packed(pal.mid), packed(pal.light));
     }
     serviceSequences();
+    loopSteps_.done("sequences");
     // THE LFO CLOCK FIRST, before anything this frame draws with it. It was
     // sampled half-way down, after the generators had been rebuilt, so a
     // Moire oscillator ran a frame behind an effect oscillator set to match
@@ -509,21 +515,32 @@
     serviceThemeHue();
     serviceSyncLead();
     serviceDeskFollow();
+    loopSteps_.done("desk size");
     serviceTestCardExport();
     serviceMicMeters(SDL_GetTicks());
     serviceHdrAuto(SDL_GetTicks());
+    loopSteps_.done("HDR");
     serviceTailnetWatch(SDL_GetTicks());
+    loopSteps_.done("network watch");
     serviceMediaToolsCheck();
+    loopSteps_.done("tools");
+    serviceResume();
+    serviceScreensForShow();
+    loopSteps_.done("screens");
     syncWebMonitorDirectory();
+    loopSteps_.done("web monitor");
     serviceAutoScroll(1.0 / 60.0);
     serviceBusyCritters(1.0 / 60.0);
     refreshNormalizingIds();
     servicePendingTakes();
+    loopSteps_.done("waiting takes");
 #if defined(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH)
     serviceBeatLookMorph();
 #endif
     tickTracker();
+    loopSteps_.done("tracker");
     tickLowerThirds();
+    loopSteps_.done("lower thirds");
     // An overlay told to go stays on screen until its out-move has run,
     // and this is what finally takes it off. Beside the pending takes
     // for the same reason: something the show asked for earlier that
@@ -536,15 +553,19 @@
     // interfaces changed is reopened on the new ones.
     servicePatchRouting();
     serviceObjectGlides();
+    loopSteps_.done("fades");
     // TCP network cues answer from their own thread; this is where their
     // answers become toasts.
     drainNetworkResults();
+    loopSteps_.done("network results");
     // A watched folder's scan runs on a worker; this is where its findings
     // become cues. Beside the network results for exactly that reason.
     serviceWatchFolders();
+    loopSteps_.done("watch folders");
     // The media browser's next folder, parked by the dropdown callback so the
     // click that chose it is finished before the new list opens.
     serviceMediaBrowser();
+    loopSteps_.done("media browser");
     // The pointer gets out of the way of the picture after a few still
     // seconds, and comes straight back on any movement.
     servicePointerIdle();
@@ -554,8 +575,10 @@
     // position -- so it scrubs, pauses and loops like everything else.
     serviceMidiFileCues();
     serviceSealedCheck();
+    loopSteps_.done("show check");
     serviceCarolineSong();
     syncDeckPreviewTextures();
+    loopSteps_.done("monitor picture");
     if (engineCueSyncPending_) {
       engineCueSyncPending_ = false;
       syncEngineCueSnapshots();
@@ -583,10 +606,12 @@
     }
     offerProjectRecovery();
     flushDirtyProject();
+    loopSteps_.done("autosave");
     // Advance every timer cue clock. Done once per tick for ALL timers, not
     // only the live one: a timer prepared on another deck keeps counting so it
     // is correct the moment it is taken.
     processScheduledStarts();
+    loopSteps_.done("scheduled starts");
     advanceTimerRuntimes(SDL_GetTicks());
     // Once a second is plenty: this only matters after a cue is deleted.
     if ((SDL_GetTicks() / 1000) != lastTimerPruneSec_) {
@@ -596,14 +621,17 @@
     // The hands on the turntables, and what each has on (app_turntable.ipp).
     serviceTurntables();
     serviceControlRecords();
+    loopSteps_.done("turntables");
     // The MIDI map first: a knob's frame of values becomes one command here.
     serviceMidiMap();
     processRemoteCommands();
+    loopSteps_.done("commands");
     padWatchdog();
     refreshNmcSyncState();
     refreshNdiTriggerBridgeState();
     refreshLtcCaptureState();
     pumpMidiInput();
+    loopSteps_.done("MIDI");
     serviceShowOpeningMarker();
     Uint64 now = SDL_GetTicks();
     // Poll async cue probe futures
@@ -719,9 +747,11 @@
     // ends so a long import keeps moving without waiting on the next one.
     pumpProbeQueue();
     pumpNormalizeQueue();
+    loopSteps_.done("media checks");
 
     // Plugins that have opened, or are taking their time (PluginOpener).
     servicePluginOpener();
+    loopSteps_.done("plugins");
     // Poll async media conversion jobs
     for (auto it = conversionJobs_.begin(); it != conversionJobs_.end(); ) {
       if (it->state != ConversionState::Running) {
@@ -822,6 +852,7 @@
     // A slot may have just freed up - pull the next queued job in - and the
     // encoder's other work: cues waiting to change file, trials, watch folders.
     serviceEncoder();
+    loopSteps_.done("encoder");
     // DIRECTION COPIES for the cue being looked at and the one on air: once
     // a cue's direction and trim have held still for 1.5 s with no copy that
     // fits, queue one. A trim being dragged makes one copy where it stops, and
@@ -878,6 +909,7 @@
     }
     // Fold in async media-presence scan results (boot / project open).
     pollMediaPresenceScan();
+    loopSteps_.done("media presence");
     // Trigger waveform analysis for selected/active cue. Only file-backed
     // kinds: live sources (camera/window/NDI/SRT) have no finite waveform to
     // analyze — ffmpeg either hangs or fails on their pseudo-paths — and
@@ -917,6 +949,7 @@
     lastUpdateTickMs_ = now;
 
     serviceAudioUnderruns(now);
+    loopSteps_.done("sound watch");
     // Debounced response to the SDL audio-device-event burst.
     if (audioDeviceRecheckAtMs_ != 0 && now >= audioDeviceRecheckAtMs_) {
       audioDeviceRecheckAtMs_ = 0;
@@ -938,6 +971,7 @@
       }
     }
     serviceUpdateInstall();
+    loopSteps_.done("updates");
 
     // Backstop poll, for the same reason the display topology has one below:
     // a driver that never emits the events leaves the deck silent forever, and
@@ -950,12 +984,14 @@
     // The same for a control surface that comes back. Slower, because MIDI
     // refuses an absent port outright rather than sitting on a wrong one, so
     // nothing is misrouted while we wait -- there is just no surface yet.
+    loopSteps_.done("sound devices");
     if (now - lastMidiDevicePollMs_ >= 4000) {
       lastMidiDevicePollMs_ = now;
       reconcileMidiInput();
     }
 
     // Debounced response to the SDL display-event burst.
+    loopSteps_.done("MIDI devices");
     if (displayTopologyRecheckAtMs_ != 0 && now >= displayTopologyRecheckAtMs_) {
       displayTopologyRecheckAtMs_ = 0;
       std::vector<std::string> entries = currentDisplaySignatureEntries();
@@ -976,6 +1012,7 @@
     }
 
     tickPendingOutputDisplayTransitions(now);
+    loopSteps_.done("displays");
 
     if (now - lastOutputRecoveryPollMs_ >= 1000) {
       lastOutputRecoveryPollMs_ = now;
@@ -986,6 +1023,7 @@
 
     ensureTimecodeFollowerStateSize();
     ensureDeckOpacityTargetsSize();
+    loopSteps_.done("output recovery");
 
     // Animate master video dimmer toward target.
     if (std::abs(project_.masterDimmer - masterDimmerTarget_) > 0.001) {
@@ -1066,6 +1104,7 @@
 #if DECKBOY_INPROC_DECODE
     // Output topology changed since last tick — re-point zero-copy decode.
     reconcileDecodeDevices();
+    loopSteps_.done("decoders");
 #endif
     // Apply any finished loudness-normalize analyses.
     drainNormalizeResults();
@@ -1074,10 +1113,14 @@
     serviceLiveCaptions();
     serviceSpokenCountdown();
     serviceMusicTracker();   // the tracker's music mode: nothing unless it is in use
+    loopSteps_.done("music");
     serviceTempoDetection();   // a track's tempo, found on a worker (app_dj_tempo.ipp)
     serviceDeskSettings();
+    loopSteps_.done("desk settings");
     serviceLanes();   // per-cue output: each lane's engine and tail (app_lanes.ipp)
+    loopSteps_.done("lanes");
     serviceRowSnapshots();   // a live source's row picture (app_thumbnails.ipp)
+    loopSteps_.done("row pictures");
     // A full-screen output stays over the macOS menu bar whatever has focus;
     // SDL lowers it on every focus change, so it is put back every tick.
     for (auto& runtime : outputRuntimes_) {
@@ -1094,6 +1137,7 @@
     // Keep the NMOS node in step with the project and drain any IS-05 patches
     // a controller staged since the last tick. Early-outs when NMOS is off.
     syncNmosNode();
+    loopSteps_.done("NMOS");
 
 #if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
     {
@@ -1120,6 +1164,7 @@
       isfLiveSpectrum_.clear();
     }
     prepareShowShaders(now);   // what the show's cues need compiled, ahead of their TAKE
+    loopSteps_.done("shaders");
     syncOutputTransitionFloors();   // each output's own transition: how long the outgoing picture stays
     for (int deckIndex = 0; deckIndex < static_cast<int>(project_.decks.size()); ++deckIndex) {
       // Advance browser cue Xvfb startup state machine.
@@ -1149,7 +1194,9 @@
       }
       engine->setSourcesOnGpu(sourcesOnGpu);
       const Uint64 engineT0 = uiProfileEnabled_ ? SDL_GetTicksNS() : 0;
+      loopSteps_.done("before the clips");
       engine->update();
+      loopSteps_.done("the clip");
       // A playlist's engine that held the frame up, named, under DECKBOY_UI_PROFILE.
       if (uiProfileEnabled_) {
         const double ms = static_cast<double>(SDL_GetTicksNS() - engineT0) / 1e6;
@@ -1402,12 +1449,15 @@
     // Auto-follow: reveal the focused deck's live cue in the playlist when it
     // changes (take / auto-advance / shuffle), only if it scrolled off-screen.
     followLiveCueIfChanged();
+    loopSteps_.done("live cue");
     tickNmcSyncOutput();
     serviceProPreview();
+    loopSteps_.done("preview");
     ++motionDriverFrameCounter_;
     serviceVjLink();
     serviceVjQuantisedTake();
     serviceScoreFeed();
+    loopSteps_.done("scores");
     // A and B preview textures, from each deck's own decoded frame.
     //
     // This is the only picture of an individual deck the control window can
@@ -1441,7 +1491,9 @@
       }
     }
     applyPendingInspectorScroll();
+    loopSteps_.done("VJ");
     updateStatusSnapshot();
+    loopSteps_.done("status");
     // Update control window preview texture from focused engine's current frame.
     {
       const MediaEngine* eng = focusedMediaEngine();
@@ -1718,6 +1770,7 @@
         pendingTimelineStripReadyTiles_ = 0;
       }
     }
+    loopSteps_.done("end of update");
   }
 
   // ── ONE PLAYLIST'S PICTURE PER TICK ───────────────────────────────────
@@ -1788,6 +1841,23 @@
     }
 #if DECKBOY_INPROC_DECODE
     if (frame->isGpu()) {
+      DeckPreviewTex& have = deckPreviewTex_[deckIndex];
+      // The small picture the clip's own decoder made for the desk: nothing to
+      // wait for. (Paused, the frame on screen itself, below.)
+      if (frame->deskPicture && engine->state() == TransportState::Playing) {
+        if (have.tex && have.frameIdx == frame->deskPicture->index) return;
+        if (syncFrameTexture(controlRenderer_, have.tex, have.w, have.h, have.fmt, *frame->deskPicture)) {
+          have.frameIdx = frame->deskPicture->index;
+          SDL_SetTextureScaleMode(have.tex, SDL_SCALEMODE_LINEAR);
+        }
+        return;
+      }
+      // The whole picture off the card, which the main loop waits for: when it
+      // is a new one, and no more than five times a second while it plays.
+      const Uint64 now = SDL_GetTicks();
+      if (have.tex && (have.frameIdx == frame->index ||
+                       (engine->state() == TransportState::Playing && now - have.broughtMs < 200))) return;
+      have.broughtMs = now;
       // The download scratch is SHARED across decks on purpose: only one deck
       // is converted per tick, so one buffer is all that is ever in flight.
       if (!deckboy::libav::downloadGpuFrameNV12(*frame, controlPreviewGpuScratch_)) {
@@ -2013,9 +2083,15 @@
     }
     if (drawControl) {
       const Uint64 deskT0 = SDL_GetTicksNS();
+      drawWatch_.mark("the desk");
+      loopSteps_.begin();
       renderControlWindow();
+      loopSteps_.done("the desk");
+      drawWatch_.mark("the Monitors window");
       renderMonitorsWindow();
       renderScreensWindow();
+      loopSteps_.done("the Monitors window");
+      drawWatch_.clear();
       loopDeskNs_ += SDL_GetTicksNS() - deskT0;
     }
 
@@ -2045,6 +2121,7 @@
         // window — this is the path STOP RECORDING takes.
         stopEgressForDisabledOutput(outputIndex);
         clearDisabledOutputWindow(outputIndex);
+        if (OutputRuntime* off = runtimeForOutput(outputIndex)) outputNotShowing(*off);
         if (OutputRuntime* off = runtimeForOutput(outputIndex); off && off->fillsScreen) serviceOutputOnTop(outputIndex, *off);
         if (outputIndex == monitorOnly) {
           renderOutputWindow(outputIndex, /*monitorOnly=*/true);
@@ -2079,7 +2156,10 @@
         anyOutputWaiting = true;
         continue;
       }
+      drawWatch_.mark("an output");
+      drawWedgeForTest();
       renderOutputWindow(outputIndex);
+      drawWatch_.clear();
     }
     waitForReadyOutputs(anyOutputWaiting);
 

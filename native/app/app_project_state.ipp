@@ -650,6 +650,7 @@
                                  ? runtimeForOutput(outputIndex)->presentsMissed : 0)
              << " switch_missed=" << (runtimeForOutput(outputIndex)
                                         ? runtimeForOutput(outputIndex)->presentsInSwitch : 0)
+             << " encoder_behind=" << encoderFramesBehind(outputIndex)
              << " optical_queue_guard=" << (runtimeForOutput(outputIndex) && runtimeForOutput(outputIndex)->opticalQueueBounded ? "on" : "off")
              << " optical_submitted=" << (runtimeForOutput(outputIndex) ? runtimeForOutput(outputIndex)->opticalGpuSubmitted : 0)
              << " optical_dropped=" << (runtimeForOutput(outputIndex) ? runtimeForOutput(outputIndex)->opticalGpuDropped : 0)
@@ -2140,11 +2141,37 @@
   // CONTENT -- no output toggle anywhere pushes a snapshot -- so restoring
   // enabled outputs would put arming back in the project with no window or
   // stream behind it. Ctrl+Z gives every cue back; the operator re-arms.
+  // A show that was never saved lives in the scratch file, which the next one
+  // writes over: undo had the only copy, and only until Deckboy closed. It is
+  // kept beside it, under the recent shows. Written on a thread of its own.
+  void keepUnsavedShow(const Project& show) {
+    if (!projectIsInScratchFile() || !projectHasCues()) return;
+    char stamp[32] = "";
+    const std::time_t now = std::time(nullptr);
+    if (const std::tm* local = std::localtime(&now)) std::strftime(stamp, sizeof(stamp), "%Y-%m-%d %H.%M.%S", local);
+    const fs::path file = Paths::stateDir() / (std::string("Unsaved show ") + stamp + ".deckboy");
+    noteRecentProject(file);
+    unsavedKept_ = std::async(std::launch::async, [copy = std::make_shared<Project>(show), file] {
+      saveProject(file, *copy);
+      // The last ten are plenty.
+      std::vector<fs::path> kept;
+      std::error_code ec;
+      for (const auto& entry : fs::directory_iterator(file.parent_path(), ec)) {
+        const std::string name = entry.path().filename().string();
+        if (name.rfind("Unsaved show ", 0) == 0 && entry.path().extension() == ".deckboy") kept.push_back(entry.path());
+      }
+      std::sort(kept.begin(), kept.end());   // named by their moment
+      for (std::size_t i = 0; i + 10 < kept.size(); ++i) fs::remove(kept[i], ec);
+    });
+  }
+  std::future<void> unsavedKept_;
+
   void pushUndoSnapshotForShowReplace() {
     Project snapshot = project_;
     for (auto& output : snapshot.outputs) {
       output.enabled = false;
     }
+    keepUnsavedShow(snapshot);
     undoStack_.push_back(UndoStep {std::move(snapshot), currentProjectFile_, true, projectEditSerial_});
     if (static_cast<int>(undoStack_.size()) > kMaxUndoLevels) {
       undoStack_.erase(undoStack_.begin());
@@ -2402,7 +2429,26 @@
                                   "this show is unchanged"));
   }
 
+  // WHERE THE TIME WENT, when putting a show away or up held the desk: it held
+  // Lil-King-II for 1.7 seconds and nothing said in what.
+  struct ShowSteps {
+    std::string what, line;
+    Uint64 began = SDL_GetTicksNS(), last = began;
+    explicit ShowSteps(std::string name) : what(std::move(name)) {}
+    void done(const char* step) {
+      const Uint64 now = SDL_GetTicksNS();
+      const int ms = static_cast<int>((now - last) / 1000000);
+      if (ms > 0) line += (line.empty() ? "" : ", ") + std::string(step) + " " + std::to_string(ms);
+      last = now;
+    }
+    ~ShowSteps() {
+      const int ms = static_cast<int>((SDL_GetTicksNS() - began) / 1000000);
+      if (ms >= 200) std::cerr << what << " held the desk for " << ms << " ms (" << line << ")" << std::endl;
+    }
+  };
+
   bool startNewShow(bool withToast = true) {
+    ShowSteps steps("new show");
 #ifdef DECKBOY_EXPERIMENTAL_MCP_LOOK_APP
     invalidateMcpLookShow();
 #endif
@@ -2422,6 +2468,7 @@
     (void)deckboy::experimental::musical::multiRouteHub().clear();
 #endif
     project_ = Project {};
+    steps.done("the old show");
     const bool fromDefaults = haveShowDefaults();
     if (fromDefaults) {
       project_ = loadProject(showDefaultsFile());
@@ -2436,13 +2483,16 @@
     overlayDeskSettings();
     if (project_.theme.empty()) project_.theme = "gameboy";
     loadTheme(project_.theme);
+    steps.done("theme");
     normalizeProject(project_);
     // Language before fonts (see settleIncomingShow). A factory show needs
     // this as much as one from the defaults: without it NEW kept the previous
     // show's language and scale while the show itself said otherwise.
     applyProjectLanguage();
     applyUiScale();
+    steps.done("fonts");
     disarmAllOutputsForStartup();
+    steps.done("outputs off");
     for (auto& deck : project_.decks) {
       deck.activeIndex = -1;
     }
@@ -2456,11 +2506,14 @@
       std::cerr << "Deck runtime creation failed: " << SDL_GetError() << '\n';
       return false;
     }
+    steps.done("playlists");
     if (!rebuildOutputRuntimes()) {
       std::cerr << "Output runtime creation failed: " << SDL_GetError() << '\n';
       return false;
     }
+    steps.done("outputs");
     applyProjectNetworkSettings();
+    steps.done("network");
     projectDirty_ = false;
     if (withToast) {
       triggerToast(fromDefaults ? "new show, from my defaults" : "new show");
