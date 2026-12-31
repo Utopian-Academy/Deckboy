@@ -1807,6 +1807,24 @@ A sequence cannot start another sequence. Companion's `DASH <n>` runs a
 sequence tile exactly as a press does, and `SEQ` on its own lists what is
 running; `SEQ STOP` stops every sequence.
 
+### Presets, and morphing to one
+
+A **preset** is a moment of the show you can call back: which cues are on, where
+the pictures sit, their colour, their effects, the levels, the routing and the
+master. On the dashboard press **+ add a button** and choose **preset - a new
+preset from what is on now**. Press the tile to go back to it. Right-click it for
+**what it recalls...**, to leave out the parts you don't want touched, and
+**capture again** to store what is on now in the same tile. Remote: `PRESET SAVE
+<name>`, `PRESET RECALL <name>`, `PRESET LIST`, `PRESET SCOPE`.
+
+*New in v0.99.438, experimental.* **morph visual look** on the same menu gets
+there gradually, over **4**, **8** or **16 beats** of the show's tempo, instead of
+at once. It moves position, colour, effects and a liquid generator's rows on the
+cues that are on air, and changes no cue, level or routing. Both looks need the
+same effects in the same order; where they don't match, nothing moves and the
+desk says so. A TAKE, a change by hand or **cancel look morph** stops it where it
+is.
+
 ### TAKE ALL
 
 With more than one playlist, the bottom bar's TRANSPORT group gains **TAKE
@@ -2692,7 +2710,7 @@ the card can't take one of these, the picture goes out without it and the
 EFFECTS section says which one. Tape physical still works then up to 1080p.
 **RENDER** draws the first four at any size; it refuses a cue with flow mosh, by name.
 
-There are **52** of them; the basics (levels, curves, colour and the nine
+There are **66** of them; the basics (levels, curves, colour and the nine
 from colour replace to strobe) come first in the list. Timed one at a time at 1080p on a laptop processor,
 the heaviest measured — wavefront — takes about three-quarters of a 60fps frame,
 and most take under half. `--effect-bench <token> [WxH]` reports what any of
@@ -3469,10 +3487,11 @@ this computer.
 #### The visual tracker (experimental)
 
 *New in v0.99.438.* The MASK section can also cut a live clip around what is
-in it. Choose **tracking mode**: **bright regions**, or **red**, **green** or
-**blue markers** (a ball, a tape cross, a glove). Then press **arm for selected
-live cue**. From then on only what it finds is shown, and the mask follows it.
-When it finds nothing, the whole picture stays.
+in it. At its end, choose **tracking mode**: **bright regions**, or **red**,
+**green** or **blue markers** (a ball, a tape cross, a glove). Then press
+**tracker: arm for selected live cue**. From then on only what it finds is shown,
+and the mask follows it, about a frame behind. When it finds nothing, the whole
+picture stays.
 
 It works on a clip that fills the output with nothing else on it: no effect, no
 mask, no crop, rotation or warp. Where it can't work the row says so and the
@@ -3680,7 +3699,7 @@ from where the corner pin alone would put that point.
 
 ### Projection calibration, on a simulated wall (experimental)
 
-*New in v0.99.438.* **Settings > Video > Outputs** has a practice run of a
+*New in v0.99.438.* **Settings > Video Outputs > Geometry** ends with a practice run of a
 projector scan: striped patterns, a pretend camera that reads them, and the warp
 that comes out. **It uses no camera and shows nothing on an output.** It is there
 to learn the steps and to try a warp grid.
@@ -4290,7 +4309,7 @@ a control. It is off at first and off again at the next start.
 - **Modulation source**: the bass, the kick, the mids or the highs of the live
   input or of the playlist in focus. **Depth**, **attack** and **release** say
   how far it goes, how fast it gets there and how slowly it lets go.
-- **Modulation scope > Global pilot** moves one kind of effect on every cue that
+- **Modulation scope > Same for every cue** moves one kind of effect on every cue that
   has it: chladni's glow, or the amount of vignette, ripple or solarise.
 - **Modulation scope > Per-cue routes** ties it to one control of the selected
   cue: **Bind route** lists its effects and, for the five liquid generators, their
@@ -5880,14 +5899,24 @@ Deckboy.exe --check-update          # ask whether a newer release exists
 
 ### An assistant on this computer (experimental)
 
-*New in v0.99.438.* `--mcp-look-stdio` lets a program that starts Deckboy, such as
-an AI assistant that speaks MCP, suggest an effect look over a private pipe. It opens
-no network port, and without that flag none of this exists. **Settings > Control**
-then has four switches, all off: reading, drafting, seeing a test picture, and
-proposing a save. It can use eight simple effects on a test picture. It can't see or
-touch your cues, files, inputs or outputs. A look is saved only when you press
-**SAVE**, as a new effect preset, and **UNDO** takes it away. Everything it may do
-stops the moment an output goes live.
+*New in v0.99.438.* An AI assistant on this computer that speaks MCP can suggest
+an effect look. Add this as a local (stdio) MCP server in the assistant's own
+settings; it needs Python 3, and the file is in Deckboy's `data/assistant` folder:
+
+    python3 deckboy_look_mcp.py --read --build --preview-image --save-proposal
+
+If it says Deckboy was not found, add `--app-host` and the path of Deckboy's
+program file. The assistant then starts Deckboy itself (with `--mcp-look-stdio`)
+and talks to it over a private pipe. It opens no network port, and a Deckboy you
+start yourself has none of this.
+
+**Settings > Control** in that Deckboy has four switches, all off: reading,
+drafting, seeing a test picture, and proposing a save. Only a click on this
+computer turns one on. The assistant can use eight simple effects on a test
+picture. It can't see or touch your cues, files, inputs or outputs. What it
+proposes is listed with its amounts, and is saved only when you press **SAVE**, as
+a new effect chain; **UNDO** takes it away. Everything it may do stops the moment
+an output goes live.
 
 `--devices` is the one to run first when somebody reports no sound, the wrong
 controller or a soft picture. It separates a Deckboy fault from a machine that

@@ -245,10 +245,10 @@ Each of these does nothing until you pick it, and an old show looks as it did. T
 - New effects: **tape physical**, a worn tape down to its head switch; **pickup tube**, a 1960s tube camera with its trails; **kuwahara**, the picture as a painting; and **infinite zoom**, the picture inside itself.
 - New: **the sound can move a control.** Settings > Audio > Musical modulation sends the bass, kick, mids or highs to an effect, or to a liquid generator's rows.
 - New: **morph to a saved look over 4, 8 or 16 beats**, from a look's button on the dashboard.
-- New: **a mask that follows something bright, or a red, green or blue marker,** in a live clip.
-- New: a practice run of projector calibration in Settings > Video, on a simulated wall. It uses no camera.
+- New: **a mask that follows something bright, or a red, green or blue marker,** in a live clip (**tracker**, at the end of MASK).
+- New: a practice run of projector calibration at the end of Settings > Video Outputs > Geometry, on a simulated wall. It uses no camera.
 - New: RENDER can work out a still image's simple effects once and reuse them.
-- New: `--mcp-look-stdio` lets an assistant on this computer suggest an effect look. It can't touch the show, and you save or refuse what it suggests.
+- New: an AI assistant on this computer that speaks MCP can suggest an effect look, through the small program in `data/assistant`. It can't touch the show, and you save or refuse what it suggests.
 - Changed: an effect that only the graphics card can draw says so in the inspector when it is left out, and RENDER refuses a cue with flow mosh instead of leaving the effect out.
 
 ### Audio

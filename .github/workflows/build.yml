@@ -554,6 +554,11 @@ jobs:
         timeout-minutes: 8
         run: DECKBOY_OUTPUT_RENDERER=gpu SDL_GPU_DRIVER=vulkan xvfb-run -a python3 tools/check_flow_mosh_app.py --exe ./build/Deckboy --work "$RUNNER_TEMP/flow-mosh"
 
+      - name: The experiments draw, and wait to be picked
+        if: matrix.features == 'all'
+        timeout-minutes: 10
+        run: DECKBOY_OUTPUT_RENDERER=gpu SDL_GPU_DRIVER=vulkan xvfb-run -a python3 tools/check_experiments.py --exe ./build/Deckboy
+
       - name: Playlists removed and moved keep their own pictures
         if: matrix.features == 'all'
         timeout-minutes: 8
