@@ -10,6 +10,7 @@ The biggest Deckboy yet.
 - **A sound can stand in the room.** Place a cue between your speakers and move it.
 - **DJ decks.** Tempo and sync, a crossfader for sound, and bass, mid and treble with a KILL each.
 - **Also new:** Neon Drift, live scores, live and AI upscaling, HDR fixes, up to 24 channels from one file, HTTPS, a routing map, Goto as an end action, Syphon in on macOS, and Pocket as a backup.
+- **Experiments to play with.** Six new moving pictures, four new effects, sound that moves a control, a look that morphs on the beat, and a mask that follows a marker. Each waits until you pick it.
 
 **Check your old shows once:** pictures now scale smoothly. If a cue needs its hard pixels, set its scaling row to hard pixels.
 
