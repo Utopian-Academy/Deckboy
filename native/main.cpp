@@ -2451,11 +2451,6 @@ class App {
     // absolute paths; the bare-name fallbacks still search the restricted set.
     SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32 | LOAD_LIBRARY_SEARCH_APPLICATION_DIR);
 
-    // The thread that draws the outputs goes before the ones that work ahead:
-    // a clip converted on every core must not make a frame that is due wait
-    // its turn. It sleeps most of each frame, so nothing starves.
-    SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_ABOVE_NORMAL);
-
     // (SDL3 is per-monitor-v2 DPI aware on Windows by default; the SDL2
     // SDL_HINT_WINDOWS_DPI_AWARENESS hint is gone.)
     // (SDL_HINT_VIDEO_MINIMIZE_ON_FOCUS_LOSS is set above, for every
@@ -2695,6 +2690,20 @@ class App {
         monitorsWindow_ = nullptr;
       }
     }
+#ifdef _WIN32
+    // The thread that draws the outputs goes before the ones that work ahead:
+    // a clip converted on every core must not make a frame that is due wait
+    // its turn. With a graphics card it sleeps most of each frame, so nothing
+    // starves. WITHOUT ONE IT MUST NOT: Windows then draws on the processor
+    // with threads that take this one's priority, all of them went before the
+    // encoder of a RECORD, and a five second take came out half a second long
+    // (GitHub's Windows machines, 2026-12-31). Hence here, with the desk's
+    // device made and known, and not at the start.
+    if (deckboy::platform::deviceOnGraphicsCard(SDL_GetPointerProperty(
+          SDL_GetRendererProperties(controlRenderer_), SDL_PROP_RENDERER_D3D11_DEVICE_POINTER, nullptr))) {
+      SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_ABOVE_NORMAL);
+    }
+#endif
     // UNCONDITIONAL, unlike uiProfileLog below -- this is the fact issue #6
     // needed and never had: which backend a machine that shows the bug
     // actually landed on. A packaged .app launched from Finder or the Dock

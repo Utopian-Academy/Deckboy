@@ -147,4 +147,8 @@ void markFullscreenWindow(void* hwnd, bool on);
 // SDL_PROP_RENDERER_D3D11_DEVICE_POINTER). False where there is none.
 bool setDeviceFrameLatency(void* d3d11Device, unsigned frames);
 
+// True when a Direct3D 11 device draws on a graphics card. False for WARP,
+// Windows' own renderer on the processor, and where there is no such device.
+bool deviceOnGraphicsCard(void* d3d11Device);
+
 }  // namespace deckboy::platform

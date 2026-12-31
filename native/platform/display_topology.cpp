@@ -628,6 +628,24 @@ void markFullscreenWindow(void* hwndPointer, bool on) {
   }
 }
 
+bool deviceOnGraphicsCard(void* d3d11Device) {
+  if (!d3d11Device) return false;
+  IDXGIDevice* dxgiDevice = nullptr;
+  if (FAILED(static_cast<ID3D11Device*>(d3d11Device)->QueryInterface(
+        __uuidof(IDXGIDevice), reinterpret_cast<void**>(&dxgiDevice))) || !dxgiDevice) {
+    return false;
+  }
+  IDXGIAdapter* adapter = nullptr;
+  const HRESULT found = dxgiDevice->GetAdapter(&adapter);
+  dxgiDevice->Release();
+  if (FAILED(found) || !adapter) return false;
+  DXGI_ADAPTER_DESC desc {};
+  const HRESULT described = adapter->GetDesc(&desc);
+  adapter->Release();
+  // Microsoft's own: the Basic Render Driver.
+  return SUCCEEDED(described) && !(desc.VendorId == 0x1414 && desc.DeviceId == 0x8c);
+}
+
 bool setDeviceFrameLatency(void* d3d11Device, unsigned frames) {
   if (!d3d11Device) {
     return false;
@@ -657,6 +675,10 @@ void raiseOutputWindow(void*) {}
 void markFullscreenWindow(void*, bool) {}
 
 bool setDeviceFrameLatency(void*, unsigned) {
+  return false;
+}
+
+bool deviceOnGraphicsCard(void*) {
   return false;
 }
 
