@@ -137,7 +137,12 @@ def run(name, clips, *lines, env=None, extra=(), take=True):
     imports = []
     for clip in clips:
         imports += ["--import", str(clip)]
-    return Runtime(args.exe, root, file, env=env or {}, extra=(*imports, *extra))
+    env = dict(env or {})
+    if os.name == "nt":
+        # Direct3D 11 is where the show stood still. The CI step around this
+        # leaves its outputs on the software renderer, which has no shaders.
+        env.update(DECKBOY_OUTPUT_RENDERER=None, DECKBOY_EGRESS_READBACK=None)
+    return Runtime(args.exe, root, file, env=env, extra=(*imports, *extra))
 
 
 def begin(db, count):
@@ -285,12 +290,14 @@ if not only or "6" in only:
             report(f"{effect}: the clip plays on, the desk answers", playing and slowest < 1.5, (playing, f"{slowest:.1f} s"))
             db.commands("OUTPUT OFF", "FX CLEAR")
         if os.name == "nt":
+            report("the output's effects run on Direct3D 11", "gpu-effects: on direct3d11" in log(db), log(db)[:900])
             # Compiled by a worker, then given to the card: they do arrive.
             db.commands("FX ADD kuwahara", "FX AMOUNT 1 1", "OUTPUT ON")
             end = time.monotonic() + 120
             while "gpu-rsmps: D3D11 ready" not in log(db) and time.monotonic() < end:
                 time.sleep(0.5)
-            report("the effect's code reached the card", "gpu-rsmps: D3D11 ready" in log(db), log(db)[-500:])
+            report("the effect's code reached the card", "gpu-rsmps: D3D11 ready" in log(db),
+                   [l for l in log(db).splitlines() if "gpu-" in l][:12])
         report("no pass of the main loop stood still", longest(db) < 1500, f"{longest(db)} ms")
         report("no shader was compiled on the main loop", not on_main(db), on_main(db)[:3])
         print("\n".join("  " + l for l in log(db).splitlines() if l.startswith("gpu-effects: ") and " ms" in l))
