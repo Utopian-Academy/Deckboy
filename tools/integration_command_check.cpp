@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// What an ATEM or NDI trigger may run (core/integration_command.hpp).
+// What an ATEM or NDI trigger may run (core/integration_command.hpp), and what
+// counts as a web request on a control port (core/http_request_line.hpp).
+#include "core/http_request_line.hpp"
 #include "core/integration_command.hpp"
 
 #include <cstdio>
@@ -26,6 +28,15 @@ int main() {
                          "TAKE 1\rTRUST 1.2.3.4", "DECK 1 MIDIMAP ADD X"}) {
     expect(no, false);
   }
+  // A web page's first line, for the control ports of Mini and Pocket.
+  const auto page = [&](const std::string& line, bool http) {
+    ++checks;
+    if (deckboy::core::isHttpRequestLine(line) == http) return;
+    ++failures;
+    std::printf("FAIL: \"%s\" should %sbe a web request\n", line.c_str(), http ? "" : "not ");
+  };
+  for (const char* yes : {"GET / HTTP/1.1", "POST / HTTP/1.1", "options * http/1.0", "PUT /x HTTP/2"}) page(yes, true);
+  for (const char* no : {"", "PING", "STATUS", "GO", "GET theme", "PATCH 1", "TAKE 2", "RENAME 1 GET HTTP/1.1"}) page(no, false);
   std::printf("integration command: %d checks, %d failures\n", checks, failures);
   return failures ? 1 : 0;
 }

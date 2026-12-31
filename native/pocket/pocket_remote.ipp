@@ -141,6 +141,7 @@
           std::string line = c.buffer.substr(0, eol);
           c.buffer.erase(0, eol + 1);
           if (!line.empty() && line.back() == '\r') line.pop_back();
+          if (deckboy::core::isHttpRequestLine(line)) { alive = false; break; }   // a web page, not a controller
           std::string answer;
           const bool isAuth = line.size() >= 4 && (line.compare(0, 4, "AUTH") == 0 || line.compare(0, 4, "auth") == 0) &&
                               (line.size() == 4 || line[4] == ' ');

@@ -17,6 +17,7 @@
 // Companion module and any script written for Deckboy drive Mini as deck 1.
 // ============================================================================
 
+#include "core/http_request_line.hpp"
 #include "core/sdl_compat.hpp"
 #include "platform/window_icon.hpp"
 #include "platform/mac_vblank.hpp"
@@ -3012,6 +3013,7 @@ class Mini {
           std::string line = c.buffer.substr(0, eol);
           c.buffer.erase(0, eol + 1);
           if (!line.empty() && line.back() == '\r') line.pop_back();
+          if (deckboy::core::isHttpRequestLine(line)) { alive = false; break; }   // a web page, not a controller
           reply(c.socket, handle(line));
         }
         if (c.buffer.size() > 65536) alive = false;

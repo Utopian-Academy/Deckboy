@@ -26,6 +26,7 @@
 #include "core/atomic_file.hpp"
 #include "core/av_sync_analyser.hpp"
 #include "core/follow_sync.hpp"
+#include "core/http_request_line.hpp"
 #include "core/magic_8_ball.hpp"
 #include "core/sampler.hpp"
 #include "platform/link_session.hpp"

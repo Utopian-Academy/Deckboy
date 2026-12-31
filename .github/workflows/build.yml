@@ -1551,6 +1551,7 @@ jobs:
           python3 tools/check_mini_empty_add.py --exe build/deckboy-mini --mini-lib /opt/ffmpeg-mini/lib --tries 10
           # Phone control on the Pi's own build: pairing, the gate, the card.
           python3 tools/check_mini_phone.py --exe build/deckboy-mini --headless --mini-lib /opt/ffmpeg-mini/lib
+          LD_LIBRARY_PATH=/opt/ffmpeg-mini/lib python3 tools/check_mini_web_page.py --exe build/deckboy-mini
 
       - name: Upload Deckboy Mini (ARM64)
         if: always()
@@ -2445,6 +2446,7 @@ jobs:
           $env:TEMP = $env:RUNNER_TEMP
           $env:TMP = $env:RUNNER_TEMP
           python tools/check_mini_phone.py --exe build/Release/deckboy-mini.exe
+          python tools/check_mini_web_page.py --exe build/Release/deckboy-mini.exe
           if ($LASTEXITCODE -ne 0) { throw "Mini phone control failed" }
 
       # EVERY CHECK RUNS, AND EACH FAILURE IS NAMED. This step used to stop at
