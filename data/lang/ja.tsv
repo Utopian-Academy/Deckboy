@@ -7436,3 +7436,4 @@ The graphics card was reset. The show goes on.	グラフィックスカードが
 The graphics card is gone. Drawing without it.	グラフィックスカードが使えません。カードなしで描画します。
 The graphics driver hung. Deckboy started again and went on with the show.	グラフィックスドライバーが応答しなくなりました。Deckboyは再起動してショーを続けました。
 The graphics driver keeps hanging. Clips play without the graphics card now.	グラフィックスドライバーが何度も止まります。クリップはグラフィックスカードなしで再生します。
+not from a show: change it in Settings	ショーからは変更できません。設定で変更してください

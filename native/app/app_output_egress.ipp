@@ -91,6 +91,70 @@
     return recordingBytesOnDisk() >= cap;
   }
 
+  // What a disk has left, asked by a worker: a network drive can take seconds
+  // to answer. DECKBOY_TEST_DISK_FREE_GB stands in for it, for the checks.
+  static std::optional<std::uintmax_t> diskFreeBytes(const fs::path& folder) {
+    if (const char* fake = std::getenv("DECKBOY_TEST_DISK_FREE_GB"); fake && *fake) {
+      return static_cast<std::uintmax_t>(std::max(0.0, deckboy::core::utils::finiteAtofD(fake)) * 1e9);
+    }
+    std::error_code ec;
+    const auto space = fs::space(folder, ec);
+    if (ec) return std::nullopt;
+    return space.available;
+  }
+
+  // A RECORDING THAT RUNS THE DISK OUT is stopped just before it does, the way
+  // the operator would stop it, so the file is closed whole. Left alone, the
+  // encoder failed on its last write and Deckboy started a new, empty take
+  // every second and a half after it. Said once well ahead: under ten minutes
+  // at the rate this take is growing, or under 2 GB.
+  void watchRecordingDisk(Uint64 nowMs) {
+    if (recordDisk_.take != recordingStartedMs_) {
+      recordDisk_.take = recordingStartedMs_;
+      recordDisk_.warned = false;
+      recordDisk_.askedMs = 0;
+      recordDisk_.bytes = 0;
+    }
+    if (recordDisk_.answer.valid()) {
+      if (recordDisk_.answer.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return;
+      const RecordDisk::Reading now = recordDisk_.answer.get();
+      if (now.take != recordDisk_.take || !now.free) return;
+      // Bytes a second since the last look. A new segment starts from nothing.
+      const double seconds = static_cast<double>(now.atMs - recordDisk_.bytesAtMs) / 1000.0;
+      const double rate = recordDisk_.bytes > 0 && now.bytes > recordDisk_.bytes && seconds > 0.5
+        ? static_cast<double>(now.bytes - recordDisk_.bytes) / seconds : 0.0;
+      recordDisk_.bytes = now.bytes;
+      recordDisk_.bytesAtMs = now.atMs;
+      const double left = static_cast<double>(*now.free);
+      char text[32];
+      std::snprintf(text, sizeof(text), "%.1f GB", left / 1e9);
+      if (left < std::max(200.0e6, rate * 12.0)) {
+        std::cerr << "record-disk: stopped with " << text << " left" << std::endl;
+        toggleRecording();
+        showLog("RECORD DISK", std::string("stopped, ") + text + " left");
+        triggerToastTranslated(deckboy::core::i18n::translate("RECORDING STOPPED") + " - " +
+                                 deckboy::core::i18n::translate("the disk is full"), ToastKind::Warning, kToastReadableMs);
+        return;
+      }
+      if (!recordDisk_.warned && (left < 2.0e9 || left < rate * 600.0)) {
+        recordDisk_.warned = true;
+        std::cerr << "record-disk: " << text << " left" << std::endl;
+        showLog("RECORD DISK", std::string(text) + " left");
+        triggerToastTranslated(deckboy::core::i18n::translate("little room for recordings") + " - " + text,
+                               ToastKind::Warning, kToastReadableMs);
+      }
+      return;
+    }
+    if (lastRecordingPath_.empty() || (recordDisk_.askedMs != 0 && nowMs - recordDisk_.askedMs < 5000)) return;
+    recordDisk_.askedMs = nowMs;
+    recordDisk_.answer = std::async(std::launch::async,
+      [path = fs::path(lastRecordingPath_), nowMs, take = recordDisk_.take]() -> RecordDisk::Reading {
+        std::error_code ec;
+        const auto bytes = fs::file_size(path, ec);
+        return {take, nowMs, ec ? 0 : bytes, diskFreeBytes(path.parent_path())};
+      });
+  }
+
   // Rewrite a finished recording from fragmented into an ordinary MP4/MOV.
   //
   // Fragmented is what makes a killed or crashed encoder still leave a playable
@@ -116,6 +180,12 @@
       if (ec || originalSize == 0) return;
       const auto originalTime = fs::last_write_time(src, ec);
       if (ec) return;
+      // The rewrite is a second copy until it is done: without room for both,
+      // the take stays as it is, which plays, and the disk isn't filled for it.
+      if (const auto room = diskFreeBytes(src.parent_path()); room && *room < originalSize + 500000000u) {
+        SDL_Log("record: no room to rewrite %s; kept as it was recorded", path.c_str());
+        return;
+      }
       // Each rewrite has its own temporary sibling. A second take or a
       // previous failed rename must not reuse a still-running rewrite's file.
       static std::atomic<std::uint64_t> remuxSerial {0};
@@ -4083,6 +4153,7 @@
       stopOutputStreamRuntime(*runtime, /*rollingSegment=*/true);
       return;
     }
+    if (toFileSink) watchRecordingDisk(SDL_GetTicks());
     // Captured this tick, or the same picture the pacer is repeating?
     const bool frameIsFresh =
       runtime->lastStreamCaptureSentAtMs != frame->capturedAtMs;

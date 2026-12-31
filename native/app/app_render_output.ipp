@@ -1653,22 +1653,25 @@
   }
   // What an outgoing cue's HDR look kept on this output's card, let go with it.
   void dropCardTexturesOf(OutputRuntime& runtime, int slot) {
-    for (auto* kept : {&runtime.layerSdrTextures, &runtime.layerHdrTextures, &runtime.layerGpuTextures}) {
-      if (auto it = kept->find(slot); it != kept->end()) {
+    const auto drop = [slot](std::map<int, SDL_Texture*>& kept) {
+      if (auto it = kept.find(slot); it != kept.end()) {
         if (it->second) SDL_DestroyTexture(it->second);
-        kept->erase(it);
+        kept.erase(it);
       }
-    }
+    };
+    drop(runtime.layerSdrTextures);
+    drop(runtime.layerHdrTextures);
     runtime.layerHdrBuffers.erase(slot);
 #if DECKBOY_INPROC_DECODE
+    drop(runtime.layerGpuTextures);
     if (auto it = runtime.layerGpuTexture2Ds.find(slot); it != runtime.layerGpuTexture2Ds.end()) {
       deckboy::libav::releaseD3D11Texture(it->second);
       runtime.layerGpuTexture2Ds.erase(it);
     }
-#endif
     runtime.layerGpuTextureSizes.erase(slot);
     runtime.layerGpuTextureFormats.erase(slot);
     runtime.layerGpuFrameIndices.erase(slot);
+#endif
   }
 
   // `hdr` drawn at w x h into a picture of this output's renderer for its

@@ -7429,3 +7429,4 @@ The graphics card was reset. The show goes on.	图形卡已重置。演出继续
 The graphics card is gone. Drawing without it.	图形卡已丢失。正在不用它绘制。
 The graphics driver hung. Deckboy started again and went on with the show.	图形驱动程序卡死。Deckboy 已重新启动并继续演出。
 The graphics driver keeps hanging. Clips play without the graphics card now.	图形驱动程序反复卡死。片段现在不用图形卡播放。
+not from a show: change it in Settings	演出文件不能更改此项：请在设置中更改

@@ -1329,6 +1329,7 @@ jobs:
             --standard 640x360@25 --seconds 8
           # A graphics-card encoder that refuses the take: it goes on, on the CPU.
           xvfb-run -a python3 tools/check_record_encoder_fallback.py --exe ./build/Deckboy
+          xvfb-run -a python3 tools/check_recording_disk.py --exe ./build/Deckboy
           DECKBOY_OUTPUT_RENDERER=software DECKBOY_EGRESS_READBACK=sync \
             xvfb-run -a python3 tools/check_transitions.py --exe ./build/Deckboy --playout
 
@@ -2448,8 +2449,9 @@ jobs:
           $env:TEMP = $env:RUNNER_TEMP
           $env:TMP = $env:RUNNER_TEMP
           python tools/check_mini_phone.py --exe build/Release/deckboy-mini.exe
-          python tools/check_mini_web_page.py --exe build/Release/deckboy-mini.exe
           if ($LASTEXITCODE -ne 0) { throw "Mini phone control failed" }
+          python tools/check_mini_web_page.py --exe build/Release/deckboy-mini.exe
+          if ($LASTEXITCODE -ne 0) { throw "Mini's control port ran a web page's command" }
 
       # EVERY CHECK RUNS, AND EACH FAILURE IS NAMED. This step used to stop at
       # the first check that failed, so the run's page showed one step name for
@@ -2486,6 +2488,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { Fail-Check "programme capture failed" }
           python tools/check_record_encoder_fallback.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { Fail-Check "a refused graphics-card encoder lost the take" }
+          python tools/check_recording_disk.py --exe build\Release\Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { Fail-Check "a recording ran the disk out" }
           $env:DECKBOY_OUTPUT_RENDERER = 'software'
           $env:DECKBOY_EGRESS_READBACK = 'sync'
           python tools/check_transitions.py --exe build\Release\Deckboy.exe --playout

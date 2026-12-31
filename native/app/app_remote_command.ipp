@@ -255,7 +255,7 @@
       return;
     }
     if (showCommandDepth_ > 0 && showVerbNeedsTheDesk(rawCommand)) {
-      failRemoteCommand("a show may not do that: use Settings, or send it from this computer");
+      failRemoteCommand("not from a show: change it in Settings");
       const auto words = splitWhitespace(rawCommand);
       showLog("CONTROL-REFUSED", "access command stored in the show: " + (words.empty() ? std::string() : toUpper(words[0])));
       return;

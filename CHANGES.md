@@ -222,6 +222,7 @@ The biggest Deckboy yet.
 - Fixed: FIND, FINDNEXT and FINDTAKE go by the list as it is now. After an edit they could take a different cue; with no match, FINDTAKE answers with an error.
 - Fixed: a watched folder stays with its own playlist when another one is removed, and a clip you undid does not come back.
 - Fixed: recordings of broadcast streams (`.ts`) obey their in point, loop and jumps in picture and sound alike.
+- New: **a recording says when the disk is running out, and stops in time.** It warns once with ten minutes of room left at the rate it is growing, or under 2 GB, and stops just before the disk is full, so the file is closed whole. Before, the encoder failed on its last write and Deckboy started a new, empty take every second and a half. The rewrite after a take is skipped when there is no room for a second copy.
 - Fixed: choosing a clip's first sound track plays the first track, also when the file marks another language as its default; and a clip with several tracks shows the channels and sample rate of the one that plays.
 - Fixed: STOP pressed at the moment a clip opens always stops it.
 - Fixed: a network drive that has gone silent holds up nothing but itself: clips on other drives still open.
@@ -244,7 +245,8 @@ The biggest Deckboy yet.
 - Fixed: **a TAKE held for the beat takes the cue you asked for**, even when you look at another one, move the playlist or delete it in the meantime. STOP cancels it.
 
 ### Lighting desks and show control
-- Changed: **ATEM and NDI triggers, and trusted controllers, run a tighter list of commands.** A trigger runs transport and playlist commands only, with or without `DECK n` in front. The settings for who may control the desk, the passphrases, and commands that read or write a file they name (a watch folder's too) stay with this computer. With a Companion passphrase set, plain lines over UDP from other machines are refused. The vMix and HyperDeck ports answer panels, not web pages.
+- Changed: **ATEM and NDI triggers, and trusted controllers, run a tighter list of commands.** A trigger runs transport and playlist commands only, with or without `DECK n` in front. The settings for who may control the desk, the passphrases, and commands that read or write a file they name (a watch folder's too) stay with this computer. With a Companion passphrase set, plain lines over UDP from other machines are refused. The vMix and HyperDeck ports answer panels, not web pages. So do they for a show: a script cue, dashboard button or MIDI row can't change who controls the computer or fake a click.
+- Fixed: **Deckboy quits with a HyperDeck controller connected.** A switcher that stayed connected and said nothing kept it from closing.
 - New: a DMX cue's **CHECK** looks at where it would send, without sending, and says when the address can't work.
 - Fixed (Linux): MIDI Show Control and MIDI Machine Control are read by the same code as on Windows and macOS: cue numbers with a point keep it, only commands for this device number count, and a locate uses its own frame rate.
 
@@ -273,6 +275,7 @@ Each of these does nothing until you pick it, and an old show looks as it did. T
 - Changed: an effect that only the graphics card can draw says so in the inspector when it is left out, and RENDER refuses a cue with flow mosh instead of leaving the effect out.
 
 ### Audio
+- Changed: **plugins open from this computer's plugin folders only**: the ones the picker lists, `DECKBOY_VST3_PATH` included. A plugin kept anywhere else counts as not installed until its folder is in that list.
 - New: **up to 24 channels from one file.** A multichannel track kept whole, or a file's mono tracks played as one source, can now bring in up to 24 channels (it was eight), each routable on its own row of the cue's matrix: a 24-track recording, a 22.2 or 7.1.4 mix. Remote: `MATRIX SET <source 1-24> <dest> <0-100>`.
 - Fixed: **the matrix's cells show their level** in the default colours. A full cell was filled with the same colour as an empty one, so a routed crosspoint looked unrouted.
 - New: `deckboy --encode-capacity-check record h264 1920x1080 60 12000` makes two short test encodes and says how fast this computer does them. It is a test of the encoder alone, not of a whole show.
@@ -296,6 +299,7 @@ Each of these does nothing until you pick it, and an old show looks as it did. T
 - Fixed: **animated patterns move in Mini.** Swirl, Neon Drift and the other moving patterns showed one still picture for the length of each take. They are now drawn on their own thread, as in Pocket, so a pattern a slow machine cannot keep up with changes less often and the remote and the keys stay live.
 
 ### Installers
+- Changed: Deckboy for Mac plays with FFmpeg 8.1.4, and encryption uses Mbed TLS 3.6.6. A downloaded update is checked against the digest GitHub publishes for it, besides its size.
 - New: **the installers share one look**: Dr. Pixel, Deckboy and Prof. Video on a dot-matrix screen, on Windows, Mac and Linux.
 - Fixed: Prof. Video has his moustache in every picture. The site and the Pocket zine showed him without it.
 - New: Windows setup follows the system's dark setting, and shows the three of them while it downloads and installs. That part of the window was empty.

@@ -2518,7 +2518,7 @@ bool VideoPipeline::Worker::next(DecodedFrame& out) {
     // No decoder to pump: one packet in, one frame out.
     return !impl.finished && impl.readHapFrame(out);
   }
-  const auto started = std::chrono::steady_clock::now();
+  const auto asked = std::chrono::steady_clock::now();
   auto& ahead = impl.ahead;
   while (!impl.interrupt.load()) {
     if (ahead.size() >= 2 || (impl.finished && !ahead.empty())) {
@@ -2526,7 +2526,7 @@ bool VideoPipeline::Worker::next(DecodedFrame& out) {
       ahead.pop_front();
       StageTimings& t = stageTimings();
       t.decodeNs += static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
-        std::chrono::steady_clock::now() - started).count());
+        std::chrono::steady_clock::now() - asked).count());
       t.decoded += 1;
       return true;
     }
@@ -2544,7 +2544,7 @@ bool VideoPipeline::Worker::next(DecodedFrame& out) {
     if (produced > 0) {
       StageTimings& t = stageTimings();
       t.decodeNs += static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
-        std::chrono::steady_clock::now() - started).count());
+        std::chrono::steady_clock::now() - asked).count());
       t.decoded += 1;
       return true;
     }

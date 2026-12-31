@@ -9543,6 +9543,20 @@ class App {
   std::future<std::pair<std::uintmax_t, bool>> hapCost_;   // the bytes it takes, and whether there is room
   mutable std::string lastRecordingPath_;
   Uint64 recordingStartedMs_ = 0;
+  struct RecordDisk {   // watchRecordingDisk
+    struct Reading {
+      Uint64 take = 0;
+      Uint64 atMs = 0;
+      std::uintmax_t bytes = 0;
+      std::optional<std::uintmax_t> free;
+    };
+    Uint64 take = 0;
+    Uint64 askedMs = 0;
+    std::uintmax_t bytes = 0;
+    Uint64 bytesAtMs = 0;
+    bool warned = false;
+    std::future<Reading> answer;
+  } recordDisk_;
   static constexpr int kSettingsActionAudioInputDropdown = 778;
   static constexpr int kSettingsActionAudioInputToProgram = 779;
   static constexpr int kSettingsActionAudioInputGainDec = 780;
