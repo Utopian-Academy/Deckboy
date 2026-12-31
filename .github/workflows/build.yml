@@ -1,79 +1,44 @@
 name: Deckboy CI
-'on':
-  workflow_dispatch: null
+on:
+  workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
-  windows-build:
-    name: Windows Build (MSVC)
-    runs-on: windows-2022
+  short-takes:
     strategy:
+      fail-fast: false
       matrix:
-        include:
-        - features: all
-          cmake_args: -DENABLE_MIDI=ON -DENABLE_SPOUT=ON -DENABLE_WEBVIEW=ON -DDECKBOY_REQUIRE_INPROC_DECODE=ON -DDECKBOY_RELEASE_PDB=ON
+        copy: [1]
+    runs-on: windows-2022
+    timeout-minutes: 40
     steps:
-    - uses: actions/checkout@v4
-    - name: Install vcpkg
-      id: vcpkg-setup
-      run: 'foreach ($try in 1..4) { git clone --depth 1 https://github.com/microsoft/vcpkg.git; if ($LASTEXITCODE -eq 0) { break }; if ($try -eq 4) { throw "git clone failed 4 times" }; Start-Sleep -Seconds
-        (15 * $try) }
-
-        .\vcpkg\bootstrap-vcpkg.bat
-
-        git -C vcpkg rev-parse HEAD | ForEach-Object { "revision=$_" >> $env:GITHUB_OUTPUT }
-
-        '
-    - name: Cache vcpkg binaries
-      id: vcpkg-cache
-      uses: actions/cache/restore@v4
-      with:
-        path: ~/AppData/Local/vcpkg/archives
-        key: vcpkg-${{ runner.os }}-${{ matrix.features }}-${{ steps.vcpkg-setup.outputs.revision }}-sdl3-webview2-ffmpeg
-        restore-keys: 'vcpkg-${{ runner.os }}-${{ matrix.features }}-
-
-          vcpkg-${{ runner.os }}-
-
-          '
-    - name: Install dependencies
-      run: .\vcpkg\vcpkg install sdl3:x64-windows sdl3-ttf[harfbuzz]:x64-windows
-    - name: Build libltc
-      shell: pwsh
-      run: pwsh tools/build_libltc_windows.ps1 -OutDir build/Release
-    - name: Install feature dependencies
-      if: matrix.features == 'all'
-      run: .\vcpkg\vcpkg install rtmidi:x64-windows spout2:x64-windows webview2-sdk:x64-windows "ffmpeg[avcodec,avformat,avfilter,swscale,swresample]:x64-windows"
-    - name: Configure
-      shell: bash
-      run: "cmake -S . -B build \\\n  -DCMAKE_TOOLCHAIN_FILE=\"${{ github.workspace }}/vcpkg/scripts/buildsystems/vcpkg.cmake\" \\\n  ${{ matrix.cmake_args }}\n"
-    - name: Build
-      shell: bash
-      run: 'set -o pipefail
-
-        cmake --build build --config Release 2>&1 | tee build.log
-
-        '
-    - name: the check
-      shell: pwsh
-      env:
-        PYTHONIOENCODING: utf-8
-      run: 'choco install ffmpeg-full -y --no-progress | Select-Object -Last 1
-
-        $real = Get-ChildItem ''C:\ProgramData\chocolatey\lib\ffmpeg-full'' -Recurse -Filter ffmpeg.exe | Select-Object -First 1
-
-        $env:PATH = "$($real.DirectoryName);$env:PATH"
-
-        $env:DECKBOY_FFMPEG = $real.FullName
-
-        $env:DECKBOY_FFPROBE = Join-Path $real.DirectoryName ''ffprobe.exe''
-
-
-        $env:DECKBOY_OUTPUT_RENDERER = ''software''
-
-        $env:DECKBOY_EGRESS_READBACK = ''sync''
-
-        python tools/check_output_opens_mid_clip.py --exe build/Release/Deckboy.exe --keep keep
-
-        Get-ChildItem keep -Recurse -Filter app.log | ForEach-Object { "##### $($_.FullName)"; Get-Content $_.FullName | Select-String -NotMatch ''av step'' | Select-Object -First 60 }
-
-        '
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: deckboy-windows-packages
+          path: pkg
+          run-id: 52883999670
+          github-token: ${{ github.token }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - shell: pwsh
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
+          (Get-CimInstance Win32_Processor).Name
+          choco install ffmpeg-full -y --no-progress | Select-Object -Last 1
+          pip install pillow numpy psutil | Select-Object -Last 1
+          Get-ChildItem pkg -Recurse | Select-Object Name, Length
+          Expand-Archive (Get-ChildItem pkg -Recurse -Filter 'Deckboy-*x64.zip' | Where-Object Name -notmatch 'Mini' | Select-Object -First 1).FullName app
+          $exe = (Get-ChildItem app -Recurse -Filter Deckboy.exe | Select-Object -First 1).FullName
+          $real = Get-ChildItem 'C:\ProgramData\chocolatey\lib\ffmpeg-full' -Recurse -Filter ffmpeg.exe | Select-Object -First 1
+          $env:PATH = "$($real.DirectoryName);$env:PATH"
+          $env:DECKBOY_FFMPEG = $real.FullName
+          $env:DECKBOY_FFPROBE = Join-Path $real.DirectoryName 'ffprobe.exe'
+          $env:DECKBOY_OUTPUT_RENDERER = 'software'
+          $env:DECKBOY_EGRESS_READBACK = 'sync'
+          python diag_uhd.py $exe
+          python tools/check_output_opens_mid_clip.py --exe $exe --only 6 --keep six
+          Get-Content six\six\app.log | Select-String -NotMatch 'av step' | Select-Object -First 60
