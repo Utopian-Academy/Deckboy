@@ -1643,6 +1643,27 @@
     return change && kGuarded.count(key) != 0;
   }
 
+  // WHAT A COMMAND STORED IN A SHOW MAY NOT DO. Opening somebody else's show
+  // never changes who may control this computer (those settings stay with the
+  // desk), and playing it must not either. The verbs that fake a click or a
+  // key are here too: they reach the same settings through the window. DECK
+  // and SEQ come back through the dispatcher, so their inner commands are
+  // judged there.
+  static bool showVerbNeedsTheDesk(const std::string& text) {
+    const auto parts = splitWhitespace(text);
+    if (parts.empty()) return false;
+    const std::string verb = toUpper(parts[0]);
+    static const std::set<std::string> kDeskOnly {
+      "TRUST", "COMPANIONPASS", "PHONE", "CREW",
+      "CLICK", "HOVER", "PRESS", "KEY", "TYPE", "SCROLL", "SCROLLBAR", "DROPTEST"};
+    if (kDeskOnly.count(verb)) return parts.size() > 1;
+    if (verb == "SHOWLOCK") return parts.size() > 1 && toUpper(parts[1]) == "OFF";   // a show may lock, not unlock
+    if ((verb == "SET" || verb == "GET") && parts.size() > 1)
+      return settingGuardsAccess(toLower(parts[1]), verb == "SET");
+    if (verb == "WEBMONITOR" && parts.size() > 1) return webMonitorSubWidensAccess(parts[1]);
+    return false;
+  }
+
   // Verbs another machine may never use: they write files at a path it names,
   // fake the operator's own mouse, or change who is trusted.
   static bool remoteVerbIsLocalOnly(const std::string& text, int depth = 0) {

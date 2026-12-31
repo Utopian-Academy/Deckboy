@@ -21,6 +21,7 @@
 // ============================================================================
 
 #include "platform/audio_plugin.hpp"
+#include "platform/audio_plugin_paths.hpp"
 
 #include <algorithm>
 #include <atomic>
@@ -531,15 +532,19 @@ std::unique_ptr<AudioPluginInstance> openAudioPlugin(const std::string& id,
   const std::string reference = id.substr(colon + 1);
   std::unique_ptr<AudioPluginInstance> (*opener)(const std::string&, double, int) =
     nullptr;
+  std::vector<fs::path> roots;
   if (format == "vst3") {
     opener = &openVst3Plugin;
+    roots = vst3SearchPaths();
   }
 #if defined(DECKBOY_HAS_VST2)
   if (format == "vst2") {
     opener = &openVst2Plugin;
+    roots = vst2SearchPaths();
   }
 #endif
-  if (!opener) {
+  // The id comes from a show, and a show can come from anybody.
+  if (!opener || !pluginPathAllowed(reference, roots)) {
     return nullptr;
   }
   std::unique_ptr<AudioPluginInstance> instance;

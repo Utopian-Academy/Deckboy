@@ -431,7 +431,7 @@
     const bool savedOperatorPeer = remoteOperatorPeer_;
     remoteOperatorPeer_ = savedOperatorPeer || fromPeer || deferredPeer;
     remoteCommandDetail_.clear();
-    handleRemoteCommand(command);
+    handleShowCommand(command);
     remoteCallerIsNetwork_ = savedNetwork;
     remoteOperatorPeer_ = savedOperatorPeer;
     if (aim.deck >= 0) {

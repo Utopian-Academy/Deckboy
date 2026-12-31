@@ -212,6 +212,19 @@
     }
   }
 
+  // A COMMAND THE SHOW BROUGHT WITH IT: a script cue's line, a dashboard
+  // button, a MIDI row. The show may be somebody else's, so it runs like the
+  // operator's own command except for the verbs that decide who may control
+  // this computer (showVerbNeedsTheDesk). Those stay in the operator's hands.
+  void handleShowCommand(const std::string& command) {
+    struct Depth {
+      int& depth;
+      explicit Depth(int& d) : depth(d) { ++depth; }
+      ~Depth() { --depth; }
+    } fromShow(showCommandDepth_);
+    handleRemoteCommand(command);
+  }
+
   void dispatchRemoteCommand(const std::string& rawCommand) {
     // Cleared only by falling off the end of this function (see the note
     // there); processRemoteCommands reads it to answer the caller OK or ERR.
@@ -239,6 +252,12 @@
       const auto words = splitWhitespace(rawCommand);
       showLog("CONTROL-REFUSED", "local-only verb from another machine: " +
                                  (words.empty() ? std::string() : toUpper(words[0])));
+      return;
+    }
+    if (showCommandDepth_ > 0 && showVerbNeedsTheDesk(rawCommand)) {
+      failRemoteCommand("a show may not do that: use Settings, or send it from this computer");
+      const auto words = splitWhitespace(rawCommand);
+      showLog("CONTROL-REFUSED", "access command stored in the show: " + (words.empty() ? std::string() : toUpper(words[0])));
       return;
     }
     const bool operatorPeer = remoteCallerIsNetwork_ || remoteOperatorPeer_;
@@ -12697,7 +12716,7 @@
           return;
         }
         sequenceOwnerHint_ = at;          // a SEQ on this tile belongs to it
-        handleRemoteCommand(slot.command);
+        handleShowCommand(slot.command);
         sequenceOwnerHint_ = -1;
         if (!remoteCommandRecognized_) {
           failRemoteCommand("DASH: unknown command in slot " + std::to_string(at + 1));

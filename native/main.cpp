@@ -9983,6 +9983,7 @@ class App {
   // that cue can be another script -- which is useful, and which is also how a
   // show hangs forever. See runScriptCue.
   int scriptDepth_ = 0;
+  int showCommandDepth_ = 0;   // above 0 while a command stored in the show runs
   // SUPER DECKBOY. The second deck was the thing "Super Deckboy" meant; it
   // shipped, so the app becomes it. evolveAt is the moment the transformation
   // started, and drives a short one-shot animation; 0 means none is playing.
