@@ -6264,6 +6264,13 @@ html,body{width:100%;height:100%;overflow:hidden}
       bool webPage = false;
       constexpr size_t kHyperDeckMaxBuf = 65536;  // 64KB max pending data per client
       while (hyperDeckRunning_.load() && !webPage) {
+        // Looked at in turns, not waited on: a switcher that stays connected
+        // and says nothing held this thread in recv, and quitting with it.
+        fd_set clientFds;
+        FD_ZERO(&clientFds);
+        watchFd(clientFd, &clientFds);
+        timeval clientTv {0, 100000};
+        if (select(selectNfds(clientFd), &clientFds, nullptr, nullptr, &clientTv) <= 0) continue;
         char tmp[256];
         int n = recv(clientFd, tmp, static_cast<int>(sizeof(tmp) - 1), 0);
         if (n <= 0) break;
