@@ -43,6 +43,10 @@
 
 #ifdef _WIN32
 #include <d3d11_3.h>
+// Windows' own headers call a char "small", and pictures here have small ones.
+#ifdef small
+#undef small
+#endif
 #include "gpu_effects_deep.hpp"
 #endif
 

@@ -11,6 +11,10 @@
 #ifdef _WIN32
 #include <d3d11.h>
 #include <dxgi.h>
+// Windows' own headers call a char "small", and pictures here have small ones.
+#ifdef small
+#undef small
+#endif
 
 namespace deckboy {
 

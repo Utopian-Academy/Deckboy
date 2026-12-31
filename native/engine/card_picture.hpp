@@ -165,6 +165,10 @@ void main(uint3 id : SV_DispatchThreadID) {
 #ifdef _WIN32
 
 #include <d3d11_3.h>
+// Windows' own headers call a char "small", and pictures here have small ones.
+#ifdef small
+#undef small
+#endif
 
 #include <cstring>
 #include <string>
