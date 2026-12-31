@@ -34,7 +34,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from example_show_runtime import Runtime
+sys.path.insert(0, "tools"); from example_show_runtime import Runtime
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--exe", required=True)
