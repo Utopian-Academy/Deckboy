@@ -18,6 +18,10 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# A job that needs more asks for it itself.
+permissions:
+  contents: read
+
 jobs:
   version-check:
     name: Version Guard
@@ -25,7 +29,7 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
 
       - id: version
         shell: bash
@@ -66,8 +70,8 @@ jobs:
     name: Source Checks + Companion Module
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4
         with:
           # 26, the runtime the module's manifest declares (node26, per
           # Bitfocus's template v2.1). @companion-module/base 2.x accepts
@@ -131,7 +135,7 @@ jobs:
       # Attached to the release below. Without this the plugins exist only for
       # someone who clones and builds, which is not how an operator gets one.
       - name: Upload plugin packages
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         with:
           name: Deckboy-plugins
           path: |
@@ -309,7 +313,7 @@ jobs:
           - features: all
             cmake_args: "-DENABLE_MIDI=ON -DDECKBOY_BUILD_POCKET=ON"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
 
       # espeak-ng: the spoken countdown's system voices on Linux. Without it
       # CTest system_voice and check_spoken_countdown pass with nothing tested.
@@ -826,7 +830,7 @@ jobs:
       - name: Upload the music mode's pictures and clips
         if: always() && matrix.features == 'all'
         continue-on-error: true
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         with:
           name: tracker-music-mode-evidence
           path: build/tracker-music/
@@ -1335,12 +1339,12 @@ jobs:
 
       - name: Upload artifact
         if: matrix.features == 'none'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         with:
           name: Deckboy-linux-${{ needs.version-check.outputs.version }}
           path: build/Deckboy
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4
         if: matrix.features == 'all'
         with:
           node-version: '22'
@@ -1361,7 +1365,7 @@ jobs:
       # CI keeps no screen, so these files are the only way to see why.
       - name: Upload Web Monitor evidence
         if: failure() && matrix.features == 'all'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         with:
           name: web-monitor-evidence-${{ runner.os }}
           path: |
@@ -1467,7 +1471,7 @@ jobs:
 
       - name: Upload Linux packages
         if: matrix.features == 'all'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         with:
           name: deckboy-linux-packages
           path: |
@@ -1483,7 +1487,7 @@ jobs:
     name: Deckboy Mini (Linux ARM64, Raspberry Pi)
     runs-on: ubuntu-22.04-arm
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
 
       - name: Install base dependencies
         run: |
@@ -1558,7 +1562,7 @@ jobs:
 
       - name: Upload Deckboy Mini (ARM64)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         with:
           name: deckboy-mini-linux-arm64
           path: dist/Deckboy-Mini-*.tar.gz
@@ -1577,7 +1581,7 @@ jobs:
           - features: all
             cmake_args: "-DENABLE_MIDI=ON"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
 
       - name: Install dependencies
         run: brew install cmake pkg-config sdl3 sdl3_ttf ffmpeg libltc
@@ -1669,7 +1673,7 @@ jobs:
 
       # The settings menus, photographed on a real Mac.
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4
         if: matrix.features == 'all'
         with:
           node-version: '22'
@@ -1739,7 +1743,7 @@ jobs:
       # CI keeps no screen, so these files are the only way to see why.
       - name: Upload Web Monitor evidence
         if: failure() && matrix.features == 'all'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         with:
           name: web-monitor-evidence-${{ runner.os }}
           path: |
@@ -1790,7 +1794,7 @@ jobs:
       - name: Upload settings screenshots
         if: matrix.features == 'all'
         continue-on-error: true
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         with:
           name: deckboy-macos-ui-shots
           path: ui-shots/
@@ -1815,7 +1819,7 @@ jobs:
         # late October); 15 and 26 remain.
         os: [macos-15, macos-26]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
 
       - name: Install dependencies
         run: brew install cmake pkg-config sdl3 sdl3_ttf ffmpeg libltc
@@ -1873,7 +1877,7 @@ jobs:
       - name: Upload evidence
         if: always()
         continue-on-error: true
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         with:
           name: deckboy-${{ matrix.os }}-evidence
           path: evidence/
@@ -1883,13 +1887,13 @@ jobs:
     name: macOS layered icon
     runs-on: macos-26
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
       - name: Compile icon with Xcode 26 or newer
         run: |
           xcodebuild -version
           bash tools/build_macos_icons.sh build/macos-icons --modern-only
           test -s build/macos-icons/Assets.car
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         with:
           name: deckboy-macos-icons
           path: build/macos-icons/Assets.car
@@ -1942,9 +1946,9 @@ jobs:
             captions_floor: "12.0"
     runs-on: ${{ matrix.image }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
         with:
           name: deckboy-macos-icons
           path: build/macos-icons
@@ -1977,7 +1981,7 @@ jobs:
 
       - name: Cached libraries for the claimed macOS
         id: deps-cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830  # v4
         with:
           path: ~/deckboy-deps
           key: macos-deps-${{ matrix.image }}-${{ matrix.floor }}-${{ hashFiles('tools/macos_build_deps.sh') }}
@@ -1993,7 +1997,7 @@ jobs:
       # 6 (arm64) to 23 (Intel) minutes and the next run started it again.
       - name: Save the libraries
         if: steps.deps-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830  # v4
         with:
           path: ~/deckboy-deps
           key: macos-deps-${{ matrix.image }}-${{ matrix.floor }}-${{ hashFiles('tools/macos_build_deps.sh') }}
@@ -2215,7 +2219,7 @@ jobs:
           echo "dmg mounts, contains Deckboy.app + Applications shortcut"
           hdiutil detach "$MNT" -quiet
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         with:
           name: deckboy-macos-portable-${{ matrix.image }}
           path: |
@@ -2238,7 +2242,7 @@ jobs:
           - features: all
             cmake_args: "-DENABLE_MIDI=ON -DENABLE_SPOUT=ON -DENABLE_WEBVIEW=ON -DDECKBOY_REQUIRE_INPROC_DECODE=ON -DDECKBOY_RELEASE_PDB=ON"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
 
       # No explicit -G: the runner image's newest Visual Studio is whatever
       # CMake defaults to. Pinning "Visual Studio 17 2022" is what broke these
@@ -2256,7 +2260,7 @@ jobs:
 
       - name: Cache vcpkg binaries
         id: vcpkg-cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830  # v4
         with:
           path: ~/AppData/Local/vcpkg/archives
           key: vcpkg-${{ runner.os }}-${{ matrix.features }}-${{ steps.vcpkg-setup.outputs.revision }}-sdl3buffers-webview2-ffmpeg
@@ -2310,7 +2314,7 @@ jobs:
       # does not make the next build compile every dependency again.
       - name: Save completed vcpkg packages
         if: steps.vcpkg-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830  # v4
         with:
           path: ~/AppData/Local/vcpkg/archives
           key: ${{ steps.vcpkg-cache.outputs.cache-primary-key }}
@@ -2713,7 +2717,7 @@ jobs:
           if ($failedChecks.Count -gt 0) {
             throw ("{0} Windows app check(s) failed: {1}" -f $failedChecks.Count, ($failedChecks -join '; '))
           }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4
         if: matrix.features == 'all'
         with:
           node-version: '22'
@@ -2729,7 +2733,7 @@ jobs:
       # else (check_programme_colour, 2026-11) can be read, not guessed at.
       - name: Upload the failed programme checks' logs
         if: failure() && matrix.features == 'all'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         with:
           name: programme-check-logs-windows
           path: |
@@ -2767,7 +2771,7 @@ jobs:
       # CI keeps no screen, so these files are the only way to see why.
       - name: Upload Web Monitor evidence
         if: failure() && matrix.features == 'all'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         with:
           name: web-monitor-evidence-${{ runner.os }}
           path: |
@@ -2970,7 +2974,7 @@ jobs:
 
       - name: Upload Windows packages
         if: matrix.features == 'all'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         with:
           name: deckboy-windows-packages
           path: |
@@ -3011,9 +3015,9 @@ jobs:
       contents: write
       actions: write   # to start discord.yml (see "Post to Discord")
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
         with:
           path: artifacts
 
