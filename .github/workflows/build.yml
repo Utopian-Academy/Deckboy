@@ -327,7 +327,7 @@ jobs:
             libasound2-dev libpulse-dev libudev-dev libdrm-dev libgbm-dev \
             libxss-dev libxfixes-dev libxinerama-dev libxtst-dev \
             libdbus-1-dev libibus-1.0-dev libgles2-mesa-dev libdecor-0-dev xvfb \
-            poppler-utils espeak-ng python3-pil
+            poppler-utils espeak-ng python3-pil python3-numpy
 
       # 22.04 defaults to gcc-11, which is short of C++20. gcc-12 is in the
       # distro's own archive, so the C++ runtime stays the one 22.04 ships --
@@ -586,6 +586,14 @@ jobs:
       # Unicode version its tables were generated from: about 860,000 cases,
       # every one of which must pass. Fetched rather than kept in the repo --
       # they are 15 MB of text that only this step reads.
+      # Back to a machine without one, for everything after this: a stream output
+      # would draw itself on it, on the processor, at 1080p.
+      - name: The software Vulkan is put away again
+        if: matrix.features == 'all'
+        run: |
+          echo "VK_DRIVER_FILES=/dev/null" >> "$GITHUB_ENV"
+          echo "VK_ICD_FILENAMES=/dev/null" >> "$GITHUB_ENV"
+
       - name: Unicode bidi conformance
         run: |
           set -e

@@ -376,7 +376,9 @@ def main():
         stuck.settimeout(0.2)
         asked = 0
         try:
-            for _ in range(4000):
+            # More than any system will hold for it (Linux keeps up to 4 MB, and
+            # 4000 answers were just under that: then nothing was ever stuck).
+            for _ in range(16000):
                 stuck.sendall(b"XML\r\n")
                 asked += 1
         except OSError:

@@ -380,13 +380,19 @@
   // programme a frame.
   std::string outputPresentGeometryStatus(int outputIndex) const {
     const OutputRuntime* rt = runtimeForOutput(outputIndex);
-    if (!rt || !rt->outputWindow || !rt->outputRenderer) {
+    if (!rt || !rt->outputRenderer) {
       return " window_px=0x0 render_px=0x0 fullscreen=0" + outputPresentClockStatus(rt);
     }
+    // An output with no screen may have no window either: it still has a raster.
     int ww = 0, wh = 0, rw = 0, rh = 0;
-    SDL_GetWindowSizeInPixels(rt->outputWindow, &ww, &wh);
-    SDL_GetCurrentRenderOutputSize(rt->outputRenderer, &rw, &rh);
-    const bool fs = (SDL_GetWindowFlags(rt->outputWindow) & SDL_WINDOW_FULLSCREEN) != 0;
+    if (rt->outputWindow) SDL_GetWindowSizeInPixels(rt->outputWindow, &ww, &wh);
+    if (SDL_GetRenderWindow(rt->outputRenderer)) {
+      SDL_GetCurrentRenderOutputSize(rt->outputRenderer, &rw, &rh);
+    } else {
+      rw = rt->compositorWidth;
+      rh = rt->compositorHeight;
+    }
+    const bool fs = rt->outputWindow && (SDL_GetWindowFlags(rt->outputWindow) & SDL_WINDOW_FULLSCREEN) != 0;
     return " window_px=" + std::to_string(ww) + "x" + std::to_string(wh) +
            " render_px=" + std::to_string(rw) + "x" + std::to_string(rh) +
            " fullscreen=" + (fs ? "1" : "0") + outputPresentClockStatus(rt);
