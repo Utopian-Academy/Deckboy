@@ -1,4 +1,4 @@
-# Deckboy local MCP look prototype (private, default OFF)
+# Deckboy local MCP look prototype (every switch starts OFF)
 This is an isolated, bounded native-effect look lab. It is **not** a generic
 remote control adapter or an integrated Deckboy show controller. A real MCP
 stdio client can inspect a scratch look, append safe native effects, request
@@ -27,7 +27,7 @@ python3 tools/check_mcp_look.py tools/mcp_look_host
 g++ -std=c++20 -O2 -pthread tools/mcp_look_session_check.cpp -o /tmp/mcp_look_check
 /tmp/mcp_look_check
 ```
-Default invocation of tools/deckboy_mcp_look.py advertises no tools. A
+Default invocation of data/assistant/deckboy_look_mcp.py advertises no tools. A
 local user can deliberately launch with --read for inspect-only,
 --build for bounded scratch editing, --preview-image for a synthetic
 native test-pattern PNG, --save-proposal for a RAM-only save proposal

@@ -3,7 +3,7 @@
 import base64,json,subprocess,sys
 from pathlib import Path
 root=Path(__file__).resolve().parent
-script=root/"deckboy_mcp_look.py"
+script=root.parent/"data"/"assistant"/"deckboy_look_mcp.py"
 host=Path(sys.argv[1]).resolve()
 checks=0
 def ck(value,message):
@@ -17,11 +17,11 @@ class Client:
   self.id+=1;self.proc.stdin.write(json.dumps({"jsonrpc":"2.0","id":self.id,"method":method,"params":params})+"\n");self.proc.stdin.flush()
   return json.loads(self.proc.stdout.readline())
  def names(self):return {i["name"] for i in self.send("tools/list")["result"]["tools"]}
- def call(self,tool,**args):return self.send("tools/call",{"name":"deckboy."+tool,"arguments":args})["result"]
+ def call(self,tool,**args):return self.send("tools/call",{"name":"deckboy_"+tool,"arguments":args})["result"]
  def state(self):return json.loads(self.call("inspect_look")["content"][0]["text"])
  def close(self):self.proc.stdin.close();ck(self.proc.wait(timeout=5)==0,"host exit")
 c=Client();ck(c.names()==set(),"default off");ck(c.call("inspect_look")["isError"],"disabled direct call");ck("error" in c.send("resources/list"),"no resources");c.close()
-c=Client("--read");ck(c.names()=={"deckboy.inspect_look"},"read-only initial");r=c.state()["revision"];ck(c.call("append_effect",revision=r,effect="glow",amount=.3)["isError"],"build off");ck(c.call("preview_test_pattern",revision=r)["isError"],"preview off");ck(c.call("propose_save_look",revision=r,name="look")["isError"],"save off");c.close()
+c=Client("--read");ck(c.names()=={"deckboy_inspect_look"},"read-only initial");r=c.state()["revision"];ck(c.call("append_effect",revision=r,effect="glow",amount=.3)["isError"],"build off");ck(c.call("preview_test_pattern",revision=r)["isError"],"preview off");ck(c.call("propose_save_look",revision=r,name="look")["isError"],"save off");c.close()
 c=Client("--read","--build","--preview-image","--save-proposal")
 r=c.state()["revision"];ck(len(c.names())==5,"opt-in tools")
 for bad in ("../../a","glow\nTAKE","strobe","FX ADD glow","feedback","camera"):

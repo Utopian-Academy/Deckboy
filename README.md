@@ -672,7 +672,7 @@ Deckboy is free software under the **GNU General Public License v3.0 or later**.
 
 Copyright © 2026 Deckboy Contributors. The full text is in [LICENSE](LICENSE).
 
-Shader support builds on two libraries fetched at build time, both compatible with the GPL-3.0: [glslang](https://github.com/KhronosGroup/glslang) (Khronos Group; BSD-3-Clause with Apache-2.0 and other permissive parts, see its LICENSE.txt) and [SPIRV-Cross](https://github.com/KhronosGroup/SPIRV-Cross) (Khronos Group; Apache-2.0). Deckboy's builds link them statically. HTTPS uses [Mbed TLS](https://github.com/Mbed-TLS/mbedtls) (Apache-2.0 or GPL-2.0-or-later). All three notices are in [data/licenses](data/licenses) and in every download.
+Shader support builds on two libraries fetched at build time, both compatible with the GPL-3.0: [glslang](https://github.com/KhronosGroup/glslang) (Khronos Group; BSD-3-Clause with Apache-2.0 and other permissive parts, see its LICENSE.txt) and [SPIRV-Cross](https://github.com/KhronosGroup/SPIRV-Cross) (Khronos Group; Apache-2.0). Deckboy's builds link them statically. HTTPS uses [Mbed TLS](https://github.com/Mbed-TLS/mbedtls) (Apache-2.0 or GPL-2.0-or-later). The kuwahara and infinite zoom effects come from RSMPS (MIT). All four notices are in [data/licenses](data/licenses) and in every download.
 
 Bundled components keep their own licences — ffmpeg ships with its LGPL/GPL
 notice beside the binary, and the NDI and DeckLink SDKs are loaded at runtime

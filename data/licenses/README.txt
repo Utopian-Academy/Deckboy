@@ -6,3 +6,5 @@ Deckboy itself is GPL-3.0-or-later (the LICENSE file beside the program).
   glslang.txt       glslang (Khronos Group and others): compiles shader cues.
   spirv-cross.txt   SPIRV-Cross (Khronos Group and others): shader cues.
                     Apache-2.0.
+  rsmps.txt         RSMPS (RSMPS contributors): the kuwahara and infinite zoom
+                    effects. MIT.

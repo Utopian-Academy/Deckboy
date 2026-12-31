@@ -58,9 +58,14 @@ def main():
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "mandelbrot=s=640x360:r=30:end_scale=0.3",
                         "-vf", "trim=end_frame=1,loop=-1:1,setpts=N/30/TB", "-t", "30", "-c:v", "libx264",
                         "-pix_fmt", "yuv420p", str(still)], check=True)
+        # A lit ball that crosses a dark picture, for the camera tube's trail.
+        ball = work / "ball.mp4"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i",
+                        "color=c=black:s=640x360:r=30:d=6,geq=lum='16+219*lt(hypot(X-60-90*T,Y-180),30)':cb=128:cr=128",
+                        "-c:v", "libx264", "-pix_fmt", "yuv420p", str(ball)], check=True)
         show = work / "show.deckboy"
         show.write_text("title\texperiments\nupdate_check\t0\nui_sounds\t0\n", encoding="utf-8")
-        with Runtime(args.exe, work / "run", show, extra=("--import", str(still))) as db:
+        with Runtime(args.exe, work / "run", show, extra=("--import", str(still), "--import", str(ball))) as db:
             db.commands("VIDEO 640x360", "OUTPUT ON", "SELECT 1", "LOOP ON", "TAKE")
             time.sleep(2)
 
@@ -77,12 +82,50 @@ def main():
                 db.commands("SELECT 1", "FX CLEAR", f"FX ADD {effect}", "FX AMOUNT 1 1")
                 time.sleep(1.2)
                 on = look(effect)
-                note(f"{effect} changes the picture", apart(on, plain) > 1.5, f"{apart(on, plain):.2f}")
+                # The tube shows little on a still: its trail is looked at below.
+                if effect != "pickup_tube":
+                    note(f"{effect} changes the picture", apart(on, plain) > 1.5, f"{apart(on, plain):.2f}")
                 note(f"...and it is still a picture", spread(on) > 12, f"{spread(on):.1f}")
                 db.commands("FX CLEAR")
                 time.sleep(1.0)
                 off = look(effect + "-off")
                 note(f"...and taken off, the clip is as it was", apart(off, plain) < 1.0, f"{apart(off, plain):.2f}")
+
+            def lit(picture):
+                return sum(1 for x in picture[::3] if x > 24)
+
+            db.commands("SELECT 2", "LOOP ON", "TAKE")
+            time.sleep(2)
+            bare = lit(look("ball"))
+            db.commands("FX ADD pickup_tube", "FX AMOUNT 1 1")
+            time.sleep(1.5)
+            trail = lit(look("ball-tube"))
+            note("pickup_tube leaves a trail behind a moving light", trail > bare * 1.5, f"{bare} then {trail} lit")
+
+            # A rendered file is drawn on the processor, from the same effects.
+            # The tube's trail builds up, so its file is judged by its last frame.
+            def rendered(cue, effects):
+                name = "render-%d%s" % (cue, "".join("-" + e for e in effects))
+                db.commands(f"SELECT {cue}", "FX CLEAR", *(f"FX ADD {e}" for e in effects), "TRIMOUT 0.8")
+                out = work / (name + ".mp4")
+                db.send(f"RENDER START CUE 1080P 25 H264 {out}")
+                until = time.monotonic() + 60
+                while "running" in db.send("RENDER STATUS") and time.monotonic() < until:
+                    time.sleep(0.2)
+                png = keep / (name + ".png")
+                subprocess.run(["ffmpeg", "-v", "error", "-y", "-sseof", "-0.05", "-i", str(out), "-update", "1", str(png)])
+                return small(png) if png.exists() else b""
+
+            bare_file = rendered(1, [])
+            for e in EFFECTS:
+                if e == "pickup_tube":
+                    bare, trail = lit(rendered(2, [])), lit(rendered(2, [e]))
+                    note(f"RENDER draws {e}, with its trail", trail > bare * 1.5 > 0, f"{bare} then {trail} lit")
+                else:
+                    got = rendered(1, [e])
+                    note(f"RENDER draws {e}", len(got) == len(bare_file) > 0 and apart(got, bare_file) > 1.5,
+                         f"{len(got)} bytes, {apart(got, bare_file) if got else 0:.2f} apart")
+            db.commands("FX CLEAR")
 
             for gen in GENERATORS:
                 db.commands(f"PATTERN ADD {gen}", "SELECT LAST", "TAKE")

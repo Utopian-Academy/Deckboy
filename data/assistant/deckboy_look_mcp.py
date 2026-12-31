@@ -1,8 +1,16 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Default-off local MCP stdio adapter for the independent native look host.
-No network listener, no remote command proxy, no app/camera/filesystem capture.
-Save is a RAM-only proposal; actual App local-owner acceptance is intentionally not wired.
+"""Lets an assistant on this computer that speaks MCP suggest an effect look to Deckboy.
+
+It starts Deckboy itself and talks to it over a private pipe. It opens no
+network port, takes no file path from the assistant and can't reach the show:
+it works on an empty draft and a test picture, and every ability is a switch,
+off until you turn it on in Settings > Control. A look is saved only when you
+press SAVE there.
+
+    python3 deckboy_look_mcp.py --read --build --preview-image --save-proposal
+
+--app-host names Deckboy when this file isn't in Deckboy's own data folder.
 """
 import argparse,base64,json,math,re,struct,subprocess,sys,time,zlib
 from pathlib import Path
@@ -30,20 +38,24 @@ REV={"type":"integer","minimum":0,"maximum":2**53-1}
 def main():
  p=argparse.ArgumentParser(description=__doc__)
  for a in ("read","build","preview-image","save-proposal"):p.add_argument("--"+a,action="store_true")
- p.add_argument("--host",type=Path,default=Path(__file__).with_name("mcp_look_host"))
- p.add_argument("--app-host",type=Path,help="Explicit local Deckboy executable; starts private GUI stdio mode, never kills the desk on disconnect")
+ p.add_argument("--host",type=Path,help=argparse.SUPPRESS)  # the checks' stand-in for the app
+ p.add_argument("--app-host",type=Path,help="Deckboy's program file, when it isn't found from here. The desk stays open when the assistant goes")
  args=p.parse_args()
+ if not args.host and not args.app_host:
+  here=Path(__file__).resolve().parents
+  args.app_host=next((c for c in (here[2]/"Deckboy.exe",here[2]/"Deckboy",here[2].parent/"MacOS"/"Deckboy") if c.is_file()),None)
+  if args.read and not args.app_host:p.error("Deckboy was not found; name it with --app-host")
  if not args.read and (args.build or args.preview_image or args.save_proposal):p.error("read switch required")
  if args.save_proposal and not args.build:p.error("build switch required")
  tools={}
  def add(name,desc,props,req=()):
   tools[name]={"name":name,"description":desc,"inputSchema":schema(props,req)}
- if args.read:add("deckboy.inspect_look","Inspect only this synthetic scratch-look session: revision, count and pending proposal. No show or path data.",{})
+ if args.read:add("deckboy_inspect_look","Inspect only this synthetic scratch-look session: revision, count and pending proposal. No show or path data.",{})
  if args.build:
-  add("deckboy.begin_look","Start an empty RAM-only draft, not a live or saved project.",{"revision":REV},("revision",))
-  add("deckboy.append_effect","Append a native stateless effect to this isolated draft (maximum eight, amount <= 0.8).",{"revision":REV,"effect":{"type":"string","enum":EFFECTS},"amount":{"type":"number","minimum":0,"maximum":0.8}},("revision","effect","amount"))
- if args.preview_image:add("deckboy.preview_test_pattern","A single PNG of a synthetic test pattern through the native effect stack. No device, camera, file, live output or screen capture.",{"revision":REV},("revision",))
- if args.save_proposal:add("deckboy.propose_save_look","Stage a RAM-only, create-only preset proposal for a future local owner confirmation. Does not write a file or change the project.",{"revision":REV,"name":{"type":"string","pattern":"^[a-zA-Z0-9_-]{1,40}$"}},("revision","name"))
+  add("deckboy_begin_look","Start an empty RAM-only draft, not a live or saved project.",{"revision":REV},("revision",))
+  add("deckboy_append_effect","Append a native stateless effect to this isolated draft (maximum eight, amount <= 0.8).",{"revision":REV,"effect":{"type":"string","enum":EFFECTS},"amount":{"type":"number","minimum":0,"maximum":0.8}},("revision","effect","amount"))
+ if args.preview_image:add("deckboy_preview_test_pattern","A single PNG of a synthetic test pattern through the native effect stack. No device, camera, file, live output or screen capture.",{"revision":REV},("revision",))
+ if args.save_proposal:add("deckboy_propose_save_look","Stage a RAM-only, create-only preset proposal for a future local owner confirmation. Does not write a file or change the project.",{"revision":REV,"name":{"type":"string","pattern":"^[a-zA-Z0-9_-]{1,40}$"}},("revision","name"))
  host=None
  if args.read:
   flags=["--read"]+["--"+k for k,v in (("build",args.build),("preview-image",args.preview_image),("save-proposal",args.save_proposal)) if v]
@@ -64,21 +76,21 @@ def main():
   if set(v)!=set(want):return result("invalid tool arguments",True)
   r=v.get("revision",0)
   if type(r) is not int or not 0<=r<=2**53-1:return result("invalid revision",True)
-  if name=="deckboy.inspect_look": line="inspect"
-  elif name=="deckboy.begin_look":line=f"begin {r}"
-  elif name=="deckboy.append_effect":
+  if name=="deckboy_inspect_look": line="inspect"
+  elif name=="deckboy_begin_look":line=f"begin {r}"
+  elif name=="deckboy_append_effect":
    e,a=v["effect"],v["amount"]
    if not isinstance(e,str) or e not in EFFECTS or type(a) not in (int,float) or not math.isfinite(a) or not 0<=a<=.8:return result("invalid effect or amount",True)
    line=f"append {r} {e} {a:.8f}"
-  elif name=="deckboy.preview_test_pattern":line=f"preview {r}"
-  elif name=="deckboy.propose_save_look":
+  elif name=="deckboy_preview_test_pattern":line=f"preview {r}"
+  elif name=="deckboy_propose_save_look":
    n=v["name"]
    if not isinstance(n,str) or not re.fullmatch(r"[a-zA-Z0-9_-]{1,40}",n):return result("invalid proposal name",True)
    line=f"propose {r} {n}"
   else:return result("tool disabled",True)
   reply=native(line)
   if reply.startswith("ERR "):return result(reply[4:],True)
-  if reply.startswith("IMAGE ") and name=="deckboy.preview_test_pattern":
+  if reply.startswith("IMAGE ") and name=="deckboy_preview_test_pattern":
    raw=bytes.fromhex(reply[6:]);return {"content":[{"type":"image","data":base64.b64encode(png(raw)).decode(),"mimeType":"image/png"}],"isError":False}
   if reply.startswith("OK "):
    _,rev,count,pending=reply.split()
@@ -100,7 +112,7 @@ def main():
      continue
     if type(req_id) not in (int,str) or (isinstance(req_id,str) and len(req_id)>128):raise ValueError("invalid id")
     if m=="initialize":
-     initialized=True;r={"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":False}},"serverInfo":{"name":"deckboy-local-look-prototype","version":"0.1"}}
+     initialized=True;r={"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":False}},"serverInfo":{"name":"deckboy-look","version":"1.0"}}
     elif not initialized:raise ValueError("initialize first")
     elif m=="ping":r={}
     elif m=="tools/list":r={"tools":list(tools.values())}

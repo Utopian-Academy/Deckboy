@@ -53,7 +53,7 @@ def main():
                SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy", DECKBOY_RENDERER="software",
                DECKBOY_HIDE_WINDOWS="1")
     log = (work / "app.log").open("w", encoding="utf-8")
-    proc = subprocess.Popen([args.exe, "--allow-multi-instance", str(show)], cwd=work, env=env,
+    proc = subprocess.Popen([str(Path(args.exe).resolve()), "--allow-multi-instance", str(show)], cwd=work, env=env,
                             stdout=log, stderr=log,
                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
 
