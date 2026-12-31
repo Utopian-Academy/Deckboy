@@ -1,7 +1,7 @@
 #define DECKBOY_EXPERIMENTAL_PROJECTION_CALIBRATION 1
 #include "core/projection_calibration_session.hpp"
 #include "core/masks.hpp"
-#include <filesystem>
+#include "core/fs.hpp"   // dbfs: the Intel Mac build runs on 10.13, before std::filesystem
 #include <cstdlib>
 #include <iostream>
 struct SDL_Rect {int x,y,w,h;};
@@ -49,7 +49,7 @@ struct App {
  bool settingsOpen_=true,recording=false,remoteCallerIsNetwork_=false;int remoteDispatchDepth_=0;int settingsTab_=3,settingsVideoSubTab_=1;
  Project project_;
  std::vector<OutputRuntime> outputRuntimes_;
- std::filesystem::path currentProjectFile_="show";
+ dbfs::path currentProjectFile_="show";
  uint64_t projectEditSerial_=0;
  unsigned undoCount=0,dirtyCount=0;
  std::string lastToast;

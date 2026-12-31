@@ -1,12 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "core/loop_seam_commit.hpp"
 #include <atomic>
-#include <barrier>
 #include <cstdlib>
 #include <iostream>
 #include <thread>
 using namespace deckboy::core::loop_seam;
 static void require(bool ok,const char* what){if(!ok){std::cerr<<what<<'\n';std::exit(1);}}
+// Three threads let go at once. std::barrier would do, but the Intel Mac build
+// runs on 10.13 and Apple only has it from 11.
+struct StartLine {
+  explicit StartLine(int n):left(n) {}
+  void arrive_and_wait() {left.fetch_sub(1);while(left.load()>0) std::this_thread::yield();}
+  std::atomic<int> left;
+};
 int main(){
   CommitFence fence;
   require(fence.armExit(0)==0&&fence.armed(),"uncommitted exit is this pass");
@@ -41,7 +47,7 @@ int main(){
   // A decoder may be parked between checking the loop flag and seeking. Race
   // the reservation against the operator request, without relying on sleeps.
   for(int i=0;i<200;++i){
-    fence.reset();std::barrier ready(3); std::atomic<bool> video{false},audio{false};
+    fence.reset();StartLine ready(3); std::atomic<bool> video{false},audio{false};
     std::thread v([&]{ready.arrive_and_wait();video=fence.claim(Stream::Video,1);});
     std::thread a([&]{ready.arrive_and_wait();audio=fence.claim(Stream::Audio,1);});
     ready.arrive_and_wait();const auto last=fence.armExit(0);v.join();a.join();

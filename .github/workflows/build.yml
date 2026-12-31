@@ -582,10 +582,6 @@ jobs:
         timeout-minutes: 8
         run: DECKBOY_OUTPUT_RENDERER=gpu SDL_GPU_DRIVER=vulkan xvfb-run -a python3 tools/check_isf_project_read.py --exe ./build/Deckboy --work "$RUNNER_TEMP/isf-project"
 
-      # The bidi algorithm against Unicode's own conformance files, for the
-      # Unicode version its tables were generated from: about 860,000 cases,
-      # every one of which must pass. Fetched rather than kept in the repo --
-      # they are 15 MB of text that only this step reads.
       # Back to a machine without one, for everything after this: a stream output
       # would draw itself on it, on the processor, at 1080p.
       - name: The software Vulkan is put away again
@@ -594,6 +590,10 @@ jobs:
           echo "VK_DRIVER_FILES=/dev/null" >> "$GITHUB_ENV"
           echo "VK_ICD_FILENAMES=/dev/null" >> "$GITHUB_ENV"
 
+      # The bidi algorithm against Unicode's own conformance files, for the
+      # Unicode version its tables were generated from: about 860,000 cases,
+      # every one of which must pass. Fetched rather than kept in the repo --
+      # they are 15 MB of text that only this step reads.
       - name: Unicode bidi conformance
         run: |
           set -e
