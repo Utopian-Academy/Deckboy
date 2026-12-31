@@ -1,5 +1,5 @@
 name: Deckboy CI
-true:
+'on':
   workflow_dispatch: null
 permissions:
   contents: read
