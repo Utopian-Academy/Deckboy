@@ -750,6 +750,7 @@ jobs:
           xvfb-run -a python3 tools/check_outside_commands.py --exe ./build/Deckboy
           xvfb-run -a python3 tools/check_stranger_show.py --exe ./build/Deckboy
           xvfb-run -a python3 tools/check_hyperdeck_quit.py --exe ./build/Deckboy
+          python3 tools/check_slide_claim.py --exe ./build/Deckboy
 
       # THE TRACKER'S MUSIC MODE: clips and a sound as instruments, the song
       # played on the desk, carried on air by a playlist's Tracker source
