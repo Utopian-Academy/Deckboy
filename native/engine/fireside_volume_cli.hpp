@@ -6,6 +6,8 @@
 #include <memory>
 #include <atomic>
 #include <mutex>
+#include <cstdio>
+#include <thread>
 namespace deckboy::experimental::fireside {
 // Prepared once by the application before App::init; no solver or file IO on a
 // render/decode thread. Atomic publication permits any existing frame worker to
@@ -25,6 +27,21 @@ inline bool prepareLiveVolume() noexcept {
  } catch (...) { return false; }
  return liveVolume.load(std::memory_order_acquire)!=nullptr;
 }
+// Makes it off to one side at the start of the app.
+class BackgroundVolume {
+ std::thread worker_;
+public:
+ BackgroundVolume() {
+  try {
+   worker_=std::thread([]{
+    if(!prepareLiveVolume())std::fputs("Volumetric Fireside could not be prepared; the original hearth is used\n",stderr);
+   });
+  } catch(...) {}   // no thread: whoever needs it first makes it
+ }
+ ~BackgroundVolume(){if(worker_.joinable())worker_.join();}
+ BackgroundVolume(const BackgroundVolume&)=delete;
+ BackgroundVolume& operator=(const BackgroundVolume&)=delete;
+};
 inline const Cache* preparedLiveVolume() noexcept {
  return liveVolume.load(std::memory_order_acquire);
 }

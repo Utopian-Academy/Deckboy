@@ -3388,7 +3388,7 @@
       [this]() { addFiresideCue(); }
     });
 #if defined(DECKBOY_EXPERIMENTAL_VOLUMETRIC_FIRESIDE)
-    if (deckboy::experimental::fireside::preparedLiveVolume()) {
+    if (deckboy::experimental::fireside::prepareLiveVolume()) {
       contextItems_.push_back({"  Volumetric Fireside", {0, 0, 0, 0},
         [this]() { addFiresideCue(true); }});
     }
@@ -4684,7 +4684,7 @@
 
   void addFiresideCue(bool volumetric = false) {
 #if defined(DECKBOY_EXPERIMENTAL_VOLUMETRIC_FIRESIDE)
-    volumetric = volumetric && deckboy::experimental::fireside::preparedLiveVolume();
+    volumetric = volumetric && deckboy::experimental::fireside::prepareLiveVolume();
 #else
     volumetric = false;
 #endif

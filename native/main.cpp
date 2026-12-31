@@ -14015,12 +14015,9 @@ int runDeckboyMain(int argc, char** argv) {
 #endif
 
 #if defined(DECKBOY_EXPERIMENTAL_VOLUMETRIC_FIRESIDE)
-  // Before the renderer or its workers exist, prepare the small immutable
-  // six-second field once. A failed preflight disables the new picker entry
-  // and keeps the original hearth available, never delaying a take.
-  if (!deckboy::experimental::fireside::prepareLiveVolume()) {
-    std::cerr << "Volumetric Fireside preflight failed; using the original hearth\n";
-  }
+  // Its flames are worked out once, which takes most of a second. Off to one
+  // side, so no start waits for it; the first thing that needs it does.
+  deckboy::experimental::fireside::BackgroundVolume firesideVolume;
 #endif
   App app;
 #ifdef DECKBOY_EXPERIMENTAL_MCP_LOOK_APP

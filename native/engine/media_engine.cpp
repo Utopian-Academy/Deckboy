@@ -15134,9 +15134,10 @@ void MediaEngine::buildPatternFrameInto(DecodedFrame& frame, const Cue& cue, dou
     // Always animated: a still fire is a photograph of a fire.
 #if defined(DECKBOY_EXPERIMENTAL_VOLUMETRIC_FIRESIDE)
     // Actual source path (including worker/record/export), not diagnostic-only.
-    // The cache is prepared before App::init and never computed on a take.
+    // The cache is made in the background when the app starts.
     std::optional<deckboy::experimental::fireside::ScopedVolume> liveScope;
     if (basePatternType == "fireside-volume") {
+      (void)deckboy::experimental::fireside::prepareLiveVolume();   // ready, or waits for the one making it
       liveScope.emplace(deckboy::experimental::fireside::preparedLiveVolume());
     }
 #endif
