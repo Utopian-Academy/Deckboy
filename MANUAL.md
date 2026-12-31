@@ -1820,9 +1820,10 @@ preset from what is on now**. Press the tile to go back to it. Right-click it fo
 *New in v0.99.438, experimental.* **morph visual look** on the same menu gets
 there gradually, over **4**, **8** or **16 beats** of the show's tempo, instead of
 at once. It moves position, colour, effects and a liquid generator's rows on the
-cues that are on air, and changes no cue, level or routing. Both looks need the
-same effects in the same order; where they don't match, nothing moves and the
-desk says so. A TAKE, a change by hand or **cancel look morph** stops it where it
+cues that are on air, and changes no cue, level or routing. Simple effects can
+come and go on the way. An effect that remembers earlier frames has to be in both
+looks, and a strobe, a datamosh or a running oscillator among the effects has to
+be the same in both; where it isn't, nothing moves and the desk says so. A TAKE, a change by hand or **cancel look morph** stops it where it
 is.
 
 ### TAKE ALL
