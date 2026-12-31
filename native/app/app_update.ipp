@@ -626,6 +626,11 @@
                 cue.width = probed->width;
                 cue.height = probed->height;
                 cue.fps = probed->fps;
+                // A trim given while the file was being read lands on a frame now.
+                if (cue.duration > 0.0 && cueSupportsTrimPoints(probed->kind)) {
+                  cue.inPointSeconds = snapToCueFrame(cue, cue.inPointSeconds);
+                  if (cue.outPointSeconds > 0.0) cue.outPointSeconds = snapToCueFrame(cue, cue.outPointSeconds);
+                }
                 cue.formatName = probed->formatName;
                 cue.videoCodec = probed->videoCodec;
                 cue.sourceHasAlpha = probed->sourceHasAlpha;

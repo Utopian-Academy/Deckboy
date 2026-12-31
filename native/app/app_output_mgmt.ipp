@@ -772,6 +772,7 @@
     }
     if (runtime.outputRenderer) {
       releaseEgressGpuOn(runtime.outputRenderer);
+      deckboy::gpu::forgetRenderer(runtime.outputRenderer);
       SDL_DestroyRenderer(runtime.outputRenderer);
       runtime.outputRenderer = nullptr;
     }
@@ -1156,6 +1157,7 @@
       runtime.layerGpuFxRan.clear();
       runtime.gpuTransitionSlots.clear(); runtime.matteSlots.clear();   // their slots went with the GPU effects
       releaseEgressGpuOn(runtime.outputRenderer);   // recordings reading this one's composite
+      deckboy::gpu::forgetRenderer(runtime.outputRenderer);
       SDL_DestroyRenderer(runtime.outputRenderer);
       runtime.outputRenderer = nullptr;
     }

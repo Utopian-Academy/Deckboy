@@ -43,7 +43,8 @@ void destroyStagingReadback(void* handle);
 // Call right after SDL_RenderPresent on a renderer that has readbacks. On
 // SDL's GPU renderer a frame reaches the GPU only at the present, so the
 // download stagingReadbackFrame asked for is issued here; elsewhere it does
-// nothing.
+// nothing. A renderer with no window on a screen is also held here to three
+// frames in flight, since SDL holds only the ones that reach a swapchain.
 void readbacksAfterPresent(SDL_Renderer* renderer);
 
 bool stagingReadbackFrame(void* handle, SDL_Texture* source,
@@ -69,6 +70,11 @@ bool gpuUploadNV(SDL_Renderer* renderer, SDL_Texture* texture,
                  int width, int height, int bytesPerSample);
 bool gpuUploadRGBA(SDL_Renderer* renderer, SDL_Texture* texture,
                    const std::uint8_t* pixels, int pitch, int width, int height);
+
+// Lets go of everything above that is kept on a renderer's device (upload
+// buffers, the frames a screenless one is held to). Call it just before
+// SDL_DestroyRenderer: none of it may outlive the device.
+void forgetRenderer(SDL_Renderer* renderer);
 
 // AN HDR OUTPUT'S PICTURE AS P010, MADE ON THE GPU. A compute shader reads the
 // float (scRGB, half-float) compositor and writes 10-bit BT.2020 NCL Y'CbCr,

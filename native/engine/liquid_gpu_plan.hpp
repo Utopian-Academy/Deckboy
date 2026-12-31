@@ -47,7 +47,7 @@ inline bool makeFilaments(Settings s,double time,SegmentPlan& out,bool integrate
  auto point=[&](int i,double at){
   const float a=hash(m.p.seed+std::uint32_t(i)*17u)*2*pi,b=hash(m.p.seed+std::uint32_t(i)*17u+1u)*2*pi;
   const float r=(.19f+.72f*hash(m.p.seed+std::uint32_t(i)*17u+2u))*(.75f+.5f*m.p.scale);
-  const float z=at*(.42f+.13f*std::sin(a));
+  const float z=float(at*(.42f+.13f*std::sin(a)));
   return std::array<float,2>{.5f+(.49f*r)*std::sin(z+a)+.09f*std::sin(2.3f*z+b),.5f+(.49f*r)*std::cos(z*1.08f+b)+.08f*std::cos(2.1f*z+a)};
  };
  for(int i=0;i<count;++i){const RGB c=spectral(float(i)/float(count)+.05f*m.t,m.hue);

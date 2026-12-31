@@ -534,6 +534,14 @@ jobs:
         timeout-minutes: 8
         run: xvfb-run -a python3 tools/check_devamp_seam.py --exe ./build/Deckboy --work-dir "$RUNNER_TEMP/devamp-seam"
 
+      # The runner has no graphics card and no Vulkan driver, so without this the
+      # checks below fell back to another renderer, or had none to test.
+      - name: Vulkan in software, for the graphics card checks
+        if: matrix.features == 'all'
+        run: |
+          sudo apt-get install -y mesa-vulkan-drivers libvulkan1 vulkan-tools
+          xvfb-run -a vulkaninfo --summary | grep -i "deviceName\|driverInfo\|apiVersion"
+
       - name: A clip ends on the frame before its out point
         if: matrix.features == 'all'
         timeout-minutes: 8

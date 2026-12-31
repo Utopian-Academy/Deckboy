@@ -4440,6 +4440,22 @@
         expect(!loadedDeck.timecodeJamSyncEnabled && std::abs(loadedDeck.timecodeFreewheelSeconds - 2.5) < 0.01,
                "timecode follower options persisted");
         expect(std::abs(loadedCue.inPointSeconds - 2.0) < 0.01 && std::abs(loadedCue.outPointSeconds - 8.0) < 0.01, "trim persisted");
+        {
+          // A trim given while the clip's file is still being read (no length
+          // yet) is kept, and fitted once the length is known.
+          Cue reading;
+          reading.kind = CueKind::Video;
+          reading.outPointSeconds = 4.0;
+          normalizeCueTiming(reading);
+          const double kept = reading.outPointSeconds;
+          reading.duration = 8.0;
+          normalizeCueTiming(reading);
+          const double fitted = reading.outPointSeconds;
+          reading.duration = 3.0;
+          normalizeCueTiming(reading);
+          expect(kept == 4.0 && fitted == 4.0 && reading.outPointSeconds == 3.0,
+                 "a trim given before a clip's length is known is kept");
+        }
         expect(std::abs(loadedCue.triggerTimecodeSeconds - 13.0) < 0.01, "cue tc mark persisted");
         expect(std::abs(loadedCue.cueTransitionSeconds - 1.25) < 0.01, "cue transition persisted");
         expect(loadedCue.cueTransitionStyle == "crossfade", "cue transition style persisted");

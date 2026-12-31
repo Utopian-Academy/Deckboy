@@ -1485,6 +1485,10 @@ struct GpuEffects {
   SDL_GPUSampler* pickupSdlSampler=nullptr;
   struct PickupSdlRetired {SDL_GPUTexture* texture=nullptr;std::shared_ptr<SDL_GPUFence> fence;std::size_t bytes=0;};
   std::vector<PickupSdlRetired> pickupSdlRetired;
+  // Fences nobody here needs any more. SDL hands a released fence straight to
+  // its next submission, so one whose own command is still running must be kept
+  // until SDL has taken that command back (reclaimSignaledGpuFence).
+  std::vector<SDL_GPUFence*> pickupLooseFences;
 #endif
 #ifdef DECKBOY_EXPERIMENTAL_RSMPS_GPU
   SDL_GPUComputePipeline* rsmpsPipelines[kRsmpsEntries]={};
@@ -2557,7 +2561,15 @@ bool executeSdlTapePhysical(GpuEffects* g,GpuEffects::SdlSlot& slot,SDL_GPUComma
 }
 #endif
 #ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
-void collectSdlPickup(GpuEffects* g,bool destroying=false){for(auto it=g->pickupSdlRetired.begin();it!=g->pickupSdlRetired.end();){if(!destroying&&(!it->fence||!SDL_QueryGPUFence(g->gpu,it->fence.get()))){++it;continue;}if(it->texture)SDL_ReleaseGPUTexture(g->gpu,it->texture);(void)g->pickupBudget.collect(it->bytes);it=g->pickupSdlRetired.erase(it);}}
+bool reclaimSignaledGpuFence(GpuEffects* g, SDL_GPUFence* fence);
+void collectSdlPickupFences(GpuEffects* g,bool destroying){
+  auto& loose=g->pickupLooseFences;
+  for(auto it=loose.begin();it!=loose.end();){
+    if(!destroying&&!reclaimSignaledGpuFence(g,*it)){++it;continue;}
+    SDL_ReleaseGPUFence(g->gpu,*it);it=loose.erase(it);
+  }
+}
+void collectSdlPickup(GpuEffects* g,bool destroying=false){for(auto it=g->pickupSdlRetired.begin();it!=g->pickupSdlRetired.end();){if(!destroying&&(!it->fence||!SDL_QueryGPUFence(g->gpu,it->fence.get()))){++it;continue;}if(it->texture)SDL_ReleaseGPUTexture(g->gpu,it->texture);(void)g->pickupBudget.collect(it->bytes);it=g->pickupSdlRetired.erase(it);}collectSdlPickupFences(g,destroying);}
 struct SdlPickupBackend {GpuEffects* g;GpuEffects::SdlSlot& slot;SDL_GPUCommandBuffer* cmd;
  SDL_GPUTexture* allocate(pg::Extent e,pg::TextureFormat f){if(f!=pg::TextureFormat::Rgba16Float)return nullptr;SDL_GPUTextureCreateInfo it{};it.type=SDL_GPU_TEXTURETYPE_2D;it.format=SDL_GPU_TEXTUREFORMAT_R16G16B16A16_FLOAT;it.usage=SDL_GPU_TEXTUREUSAGE_SAMPLER|SDL_GPU_TEXTUREUSAGE_COMPUTE_STORAGE_WRITE;it.width=e.w;it.height=e.h;it.layer_count_or_depth=1;it.num_levels=1;return SDL_CreateGPUTexture(g->gpu,&it);}
  bool retire(SDL_GPUTexture* t,std::size_t bytes){g->pickupSdlRetired.push_back({t,slot.pickupLastFence,bytes});return false;}
@@ -2565,7 +2577,7 @@ struct SdlPickupBackend {GpuEffects* g;GpuEffects::SdlSlot& slot;SDL_GPUCommandB
 };
 void createSdlPickup(GpuEffects* g,SDL_GPUShaderFormat formats){const auto usage=SDL_GPU_TEXTUREUSAGE_SAMPLER|SDL_GPU_TEXTUREUSAGE_COMPUTE_STORAGE_WRITE;if(!SDL_GPUTextureSupportsFormat(g->gpu,SDL_GPU_TEXTUREFORMAT_R16G16B16A16_FLOAT,SDL_GPU_TEXTURETYPE_2D,usage)||!SDL_GPUTextureSupportsFormat(g->gpu,SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM,SDL_GPU_TEXTURETYPE_2D,usage))return;bool ok=true;for(int i=0;i<kPickupEntries;++i){const auto& blob=kPickupBlobs[i];SDL_GPUComputePipelineCreateInfo info{};info.entrypoint=blob.entry;if(formats&SDL_GPU_SHADERFORMAT_MSL){info.format=SDL_GPU_SHADERFORMAT_MSL;info.code=reinterpret_cast<const Uint8*>(kPickupMsl);info.code_size=sizeof(kPickupMsl)-1;}else if(formats&SDL_GPU_SHADERFORMAT_SPIRV){info.format=SDL_GPU_SHADERFORMAT_SPIRV;info.code=blob.spirv;info.code_size=blob.spirvSize;}else if(formats&SDL_GPU_SHADERFORMAT_DXIL){info.format=SDL_GPU_SHADERFORMAT_DXIL;info.code=blob.dxil;info.code_size=blob.dxilSize;}else{ok=false;break;}info.num_samplers=2;info.num_readwrite_storage_textures=1;info.num_uniform_buffers=1;info.threadcount_x=info.threadcount_y=8;info.threadcount_z=1;g->pickupPipelines[i]=SDL_CreateGPUComputePipeline(g->gpu,&info);if(!g->pickupPipelines[i]){ok=false;break;}}if(ok){SDL_GPUSamplerCreateInfo info{};info.min_filter=info.mag_filter=SDL_GPU_FILTER_LINEAR;info.mipmap_mode=SDL_GPU_SAMPLERMIPMAPMODE_NEAREST;info.address_mode_u=info.address_mode_v=info.address_mode_w=SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE;g->pickupSdlSampler=SDL_CreateGPUSampler(g->gpu,&info);ok=g->pickupSdlSampler!=nullptr;}if(!ok){for(auto*& q:g->pickupPipelines){if(q)SDL_ReleaseGPUComputePipeline(g->gpu,q);q=nullptr;}if(g->pickupSdlSampler)SDL_ReleaseGPUSampler(g->gpu,g->pickupSdlSampler);g->pickupSdlSampler=nullptr;}g->pickupAvailable=ok;}
 void releaseSdlPickup(GpuEffects* g,GpuEffects::SdlSlot& slot){SdlPickupBackend b{g,slot,nullptr};pg::retire(slot.pickupSlot,g->pickupBudget,b);slot.pickupLastFence.reset();}
-struct SdlPickupTxn {GpuEffects* g;GpuEffects::SdlSlot& slot;SdlPickupBackend backend{g,slot,nullptr};~SdlPickupTxn(){if(slot.pickupSlot.pending)(void)pg::finish(slot.pickupSlot,g->pickupBudget,backend,false);}bool encode(SDL_GPUCommandBuffer* cmd,int cur,int alt,pg::Request r){backend.cmd=cmd;r.generation=reinterpret_cast<std::uintptr_t>(g->gpu);return pg::encode(slot.pickupSlot,g->pickupBudget,backend,r,{g->pickupAvailable,g->pickupAvailable,g->pickupAvailable},slot.buf[cur],slot.buf[alt]);}bool submit(SDL_GPUCommandBuffer* cmd){if(!slot.pickupSlot.pending)return SDL_SubmitGPUCommandBuffer(cmd);SDL_GPUFence* fence=SDL_SubmitGPUCommandBufferAndAcquireFence(cmd);if(!fence){slot.pickupLastFence.reset();return pg::finish(slot.pickupSlot,g->pickupBudget,backend,false);}SDL_GPUDevice* device=g->gpu;slot.pickupLastFence=std::shared_ptr<SDL_GPUFence>(fence,[device](SDL_GPUFence* p){SDL_ReleaseGPUFence(device,p);});return pg::finish(slot.pickupSlot,g->pickupBudget,backend,true);}};
+struct SdlPickupTxn {GpuEffects* g;GpuEffects::SdlSlot& slot;SdlPickupBackend backend{g,slot,nullptr};~SdlPickupTxn(){if(slot.pickupSlot.pending)(void)pg::finish(slot.pickupSlot,g->pickupBudget,backend,false);}bool encode(SDL_GPUCommandBuffer* cmd,int cur,int alt,pg::Request r){backend.cmd=cmd;r.generation=reinterpret_cast<std::uintptr_t>(g->gpu);return pg::encode(slot.pickupSlot,g->pickupBudget,backend,r,{g->pickupAvailable,g->pickupAvailable,g->pickupAvailable},slot.buf[cur],slot.buf[alt]);}bool submit(SDL_GPUCommandBuffer* cmd){if(!slot.pickupSlot.pending)return SDL_SubmitGPUCommandBuffer(cmd);SDL_GPUFence* fence=SDL_SubmitGPUCommandBufferAndAcquireFence(cmd);if(!fence){slot.pickupLastFence.reset();return pg::finish(slot.pickupSlot,g->pickupBudget,backend,false);}slot.pickupLastFence=std::shared_ptr<SDL_GPUFence>(fence,[owner=g](SDL_GPUFence* p){owner->pickupLooseFences.push_back(p);});return pg::finish(slot.pickupSlot,g->pickupBudget,backend,true);}};
 #endif
 #ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
 void createSdlLiquid(GpuEffects* g,SDL_GPUShaderFormat formats){

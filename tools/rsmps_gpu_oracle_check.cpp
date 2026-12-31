@@ -86,7 +86,7 @@ static F sampled(const Image& o,float x,float y){
  auto get=[&](int u,int v){return pm(o.pix.data()+4*(static_cast<std::size_t>(v)*o.w+u));};
  return lerp(lerp(get(a,b),get(c,b),x-a),lerp(get(a,d),get(c,d),x-a),y-b);
 }
-static void straight(Byte* dst,F a){if(byte(255.f*std::clamp(a[3],0.f,1.f))==0){std::fill(dst,dst+4,0);return;}for(int i=0;i<3;++i)dst[i]=byte(255.f*std::clamp(a[i]/a[3],0.f,1.f));dst[3]=byte(255.f*std::clamp(a[3],0.f,1.f));}
+static void straight(Byte* dst,F a){if(byte(255.f*std::clamp(a[3],0.f,1.f))==0){std::fill(dst,dst+4,Byte(0));return;}for(int i=0;i<3;++i)dst[i]=byte(255.f*std::clamp(a[i]/a[3],0.f,1.f));dst[3]=byte(255.f*std::clamp(a[3],0.f,1.f));}
 static int key(gp::Ref r){return 16*static_cast<int>(r.resource)+r.slot+1;}
 static Image simulate(const gp::Plan& plan,const Image& input,const std::vector<Image>& history={}){
  std::map<int,Image> res;res.emplace(key({gp::Resource::Current}),input);

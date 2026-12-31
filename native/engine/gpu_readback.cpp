@@ -3,7 +3,9 @@
 #include <algorithm>
 #include <cstdlib>
 #include <cstring>
+#include <deque>
 #include <iostream>
+#include <map>
 #include <vector>
 
 #ifdef _WIN32
@@ -257,6 +259,9 @@ bool gpuDownloadReadbackFrame(void* handle, SDL_Texture* source,
       ok = false;
     }
   }
+  // Signalled, so this waits for nothing: it lets SDL take the finished command
+  // back before its fence goes to another one.
+  SDL_WaitForGPUFences(rb->device, true, &rb->fence[oldest], 1);
   SDL_ReleaseGPUFence(rb->device, rb->fence[oldest]);
   rb->fence[oldest] = nullptr;
   if (ok && sourceAtNs) *sourceAtNs = rb->timestamp[oldest];
@@ -309,7 +314,9 @@ void issuePendingDownload(GpuDownloadReadback* rb) {
   SDL_DownloadFromGPUTexture(pass, &region, &dst);
   SDL_EndGPUCopyPass(pass);
   if (rb->fence[rb->cursor]) {
-    // Signalled (checked above), so this only releases our reference.
+    // Signalled (checked above), so this waits for nothing: SDL takes the
+    // finished command back, and only then may its fence be used again.
+    SDL_WaitForGPUFences(rb->device, true, &rb->fence[rb->cursor], 1);
     SDL_ReleaseGPUFence(rb->device, rb->fence[rb->cursor]);
     rb->fence[rb->cursor] = nullptr;
   }
@@ -532,6 +539,62 @@ bool stagingReadbackFrame(void* handle, SDL_Texture* source,
   return gpuDownloadReadbackFrame(h->gpu, source, out, outBytes, width, height, submittedAtNs, sourceAtNs);
 }
 
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+namespace {
+// HOW FAR A SCREENLESS RENDERER MAY RUN AHEAD OF ITS GPU. SDL holds a window's
+// presents to two frames in flight, but a hidden window, or a renderer with no
+// window at all, never gets a swapchain image, so nothing there waits: with an
+// effect heavier than the GPU can draw at the frame rate, the frames pile up
+// (90 commands deep in 20 s, measured on a software Vulkan) until memory runs
+// out, and the picture falls further behind the whole time. So each of its
+// frames is marked with a fence, and the fourth waits for the first.
+constexpr std::size_t kScreenlessFramesInFlight = 3;
+struct ScreenlessFrames {
+  SDL_GPUDevice* device = nullptr;
+  std::deque<SDL_GPUFence*> fences;
+};
+// By renderer; all on the render thread.
+std::map<SDL_Renderer*, ScreenlessFrames>& screenlessFrames() {
+  static std::map<SDL_Renderer*, ScreenlessFrames> frames;
+  return frames;
+}
+
+void releaseScreenlessFrames(SDL_Renderer* renderer) {
+  auto& all = screenlessFrames();
+  const auto it = all.find(renderer);
+  if (it == all.end()) return;
+  for (SDL_GPUFence* fence : it->second.fences) {
+    SDL_WaitForGPUFences(it->second.device, true, &fence, 1);
+    SDL_ReleaseGPUFence(it->second.device, fence);
+  }
+  all.erase(it);
+}
+
+void holdScreenlessFrame(SDL_Renderer* renderer) {
+  SDL_Window* window = SDL_GetRenderWindow(renderer);
+  if (window && !(SDL_GetWindowFlags(window) & (SDL_WINDOW_HIDDEN | SDL_WINDOW_MINIMIZED))) {
+    releaseScreenlessFrames(renderer);   // on a screen: SDL holds it to its own two
+    return;
+  }
+  auto* device = static_cast<SDL_GPUDevice*>(
+    SDL_GetPointerProperty(SDL_GetRendererProperties(renderer), SDL_PROP_RENDERER_GPU_DEVICE_POINTER, nullptr));
+  if (!device) return;
+  ScreenlessFrames& frames = screenlessFrames()[renderer];
+  frames.device = device;
+  // An empty command: one queue, so its fence comes after everything the frame sent.
+  if (SDL_GPUCommandBuffer* mark = SDL_AcquireGPUCommandBuffer(device)) {
+    if (SDL_GPUFence* fence = SDL_SubmitGPUCommandBufferAndAcquireFence(mark)) frames.fences.push_back(fence);
+  }
+  while (!frames.fences.empty() &&
+         (frames.fences.size() > kScreenlessFramesInFlight || SDL_QueryGPUFence(device, frames.fences.front()))) {
+    SDL_WaitForGPUFences(device, true, &frames.fences.front(), 1);   // also lets SDL take the command back
+    SDL_ReleaseGPUFence(device, frames.fences.front());
+    frames.fences.pop_front();
+  }
+}
+}  // namespace
+#endif
+
 void readbacksAfterPresent(SDL_Renderer* renderer) {
 #if SDL_VERSION_ATLEAST(3, 4, 0)
   for (GpuDownloadReadback* rb : liveGpuReadbacks()) {
@@ -539,6 +602,7 @@ void readbacksAfterPresent(SDL_Renderer* renderer) {
       issuePendingDownload(rb);
     }
   }
+  if (renderer) holdScreenlessFrame(renderer);
 #else
   (void) renderer;
 #endif
@@ -580,7 +644,7 @@ UploadSlot* uploadSlotFor(SDL_GPUDevice* device, SDL_GPUTexture* plane, Uint32 s
     // clip of another size or format): its buffer goes back before a new one.
     slots.erase(std::remove_if(slots.begin(), slots.end(), [&](auto& entry) {
       if (now - entry.second.lastUsed < 600) return false;
-      SDL_ReleaseGPUTransferBuffer(entry.second.device, entry.second.buffer);
+      if (entry.second.buffer) SDL_ReleaseGPUTransferBuffer(entry.second.device, entry.second.buffer);
       return true;
     }), slots.end());
     slots.push_back({plane, UploadSlot {device}});
@@ -653,6 +717,24 @@ bool submitUpload(SDL_Renderer* renderer, Record&& record) {
 
 }  // namespace
 #endif
+
+void forgetRenderer(SDL_Renderer* renderer) {
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+  SDL_GPUDevice* device = renderer ? rendererGpuDevice(renderer) : nullptr;
+  if (!device) return;
+  releaseScreenlessFrames(renderer);
+  // The upload buffers are the device's: kept past it, the next clip's clean-up
+  // of old ones would hand them to a device that is gone.
+  auto& slots = uploadSlots();
+  slots.erase(std::remove_if(slots.begin(), slots.end(), [&](auto& entry) {
+    if (entry.second.device != device) return false;
+    if (entry.second.buffer) SDL_ReleaseGPUTransferBuffer(device, entry.second.buffer);
+    return true;
+  }), slots.end());
+#else
+  (void) renderer;
+#endif
+}
 
 bool gpuUploadNV(SDL_Renderer* renderer, SDL_Texture* texture,
                  const std::uint8_t* y, int yPitch, const std::uint8_t* uv, int uvPitch,

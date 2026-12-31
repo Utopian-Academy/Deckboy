@@ -135,6 +135,21 @@ def main():
                 two = look(gen + "-later")
                 note(f"{gen} draws a picture", spread(one) > 6, f"{spread(one):.1f}")
                 note(f"...that moves", apart(one, two) > 0.3, f"{apart(one, two):.2f}")
+            # Picked, changed and taken off at full HD, over and over, on a
+            # picture no screen shows: the GPU may be far slower than the
+            # picture, and what it still owes must not pile up.
+            db.commands("VIDEO 1920x1080", "SELECT 1", "TAKE")
+            died = ""
+            for turn in range(3):
+                for effect in ("tape_physical", "pickup_tube", "vignette", "kuwahara", "droste"):
+                    if died:
+                        break
+                    try:
+                        db.commands("SELECT 1", "FX CLEAR", f"FX ADD {effect}", "FX AMOUNT 1 1")
+                        time.sleep(1.0)
+                    except Exception as error:   # the app went away
+                        died = f"turn {turn + 1}, {effect}: {type(error).__name__}"
+            note("fifteen changes of effect at full HD, and it is still running", not died, died)
             log = (work / "run" / "app.log")
             text = log.read_text(errors="replace") if log.exists() else ""
             note("nothing fell back to a black card", "generator is disabled" not in text)

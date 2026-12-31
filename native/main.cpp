@@ -2993,7 +2993,7 @@ class App {
       // Cached labels belong to the renderer that made them — same rule as the
       // PIP overlay textures above, and the same crash if it is skipped.
       purgeTextTextureCache(monitorsRenderer_);
-      Primitives::forgetChromeRenderer(monitorsRenderer_); SDL_DestroyRenderer(monitorsRenderer_);
+      Primitives::forgetChromeRenderer(monitorsRenderer_); deckboy::gpu::forgetRenderer(monitorsRenderer_); SDL_DestroyRenderer(monitorsRenderer_);
       monitorsRenderer_ = nullptr;
     }
     closeDisplayIdentify();
@@ -3010,7 +3010,7 @@ class App {
       purgeTextTextureCache(controlRenderer_);
       destroyTurntables();
       releasePreviewTransitionRuntime();
-      Primitives::forgetChromeRenderer(controlRenderer_); SDL_DestroyRenderer(controlRenderer_);
+      Primitives::forgetChromeRenderer(controlRenderer_); deckboy::gpu::forgetRenderer(controlRenderer_); SDL_DestroyRenderer(controlRenderer_);
       controlRenderer_ = nullptr;
     }
     if (controlWindow_) {
@@ -3943,7 +3943,7 @@ class App {
           SDL_DestroyTexture(scanlineOverlay_);
           scanlineOverlay_ = nullptr;
         }
-        Primitives::forgetChromeRenderer(controlRenderer_); SDL_DestroyRenderer(controlRenderer_);
+        Primitives::forgetChromeRenderer(controlRenderer_); deckboy::gpu::forgetRenderer(controlRenderer_); SDL_DestroyRenderer(controlRenderer_);
         controlRenderer_ = SDL_CreateRenderer(controlWindow_, next);
         if (!controlRenderer_) {
           renderDiagnosticLog(std::string("text fallback: ") + next + " would not open (" + SDL_GetError() + ")");

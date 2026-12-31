@@ -5807,6 +5807,13 @@
         return;
       }
       double duration = std::max(0.0, cue.duration);
+      if (duration <= 0.0) {   // its file is still being read: see normalizeCueTiming
+        cue.inPointSeconds = std::max(0.0, seconds);
+        if (cue.outPointSeconds <= cue.inPointSeconds) cue.outPointSeconds = 0.0;
+        if (!changed) sampleNext = cue.inPointSeconds;
+        changed = true;
+        return;
+      }
       double next = snapToCueFrame(cue, seconds);
       double out = cue.outPointSeconds > 0.0 ? cue.outPointSeconds : duration;
       out = std::clamp(snapToCueFrame(cue, out), next, duration);
@@ -5838,7 +5845,8 @@
         return;
       }
       double duration = std::max(0.0, cue.duration);
-      double next = std::clamp(snapToCueFrame(cue, seconds), cue.inPointSeconds, duration);
+      double next = duration > 0.0 ? std::clamp(snapToCueFrame(cue, seconds), cue.inPointSeconds, duration)
+                                   : std::max(cue.inPointSeconds, seconds);   // still being read
       cue.outPointSeconds = next;
       if (!changed) {
         sampleNext = next;

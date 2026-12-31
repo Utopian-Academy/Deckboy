@@ -62,7 +62,7 @@ struct Moment {
     const int gateCount=6+int(p.density*6);
     for(int i=0;i<gateCount;++i) {
       const float phase=fract((float(i)+t*1.7)/gateCount),z=.19f+phase*2.6f;
-      const float size=.30f/z,rot=.26f*std::sin(float(i)*.55f+t*.21f+hash(p.seed)*.4f)+.12f*p.turbulence;
+      const float size=.30f/z,rot=float(.26f*std::sin(float(i)*.55f+t*.21f+hash(p.seed)*.4f)+.12f*p.turbulence);
       gate[std::size_t(i)]={std::cos(rot),std::sin(rot),size*1.25f,size*.78f,.11f*size,z,smooth(0,.07f,phase)*(1.f-smooth(.84f,1.f,phase)),spectral(.12f*float(i)+.2f*phase,hue)};
     }
   }
@@ -75,7 +75,7 @@ struct Moment {
       const auto& b=blob[std::size_t(i)];float dx=x-b.x*.83f,dy=y-b.y*.84f;
       const float r=std::sqrt(dx*dx+dy*dy)+1e-5f;
       const float a=std::atan2(dy,dx), spikes=7.f+float(i%4)*2;
-      const float ridge=.70f+.30f*std::cos(a*spikes+b.phase+t*.45f+p.turbulence*std::sin(r*8.f+t*.31f));
+      const float ridge=float(.70f+.30f*std::cos(a*spikes+b.phase+t*.45f+p.turbulence*std::sin(r*8.f+t*.31f)));
       const float rad=b.r*(1.10f+.25f*p.scale);
       const float envelope=1.f-smooth(rad*.63f,rad*1.52f,r);
       const float z=std::max(0.f,ridge),Ros=z*z*z*z;
@@ -98,15 +98,15 @@ struct Moment {
     for(int k=0;k<3;++k){
       const float f=(2.0f+1.5f*k)*(.75f+.5f*p.density);
       float ox=u,oy=v;
-      u=ox+sway/(k+1)*std::sin(oy*f+t*(.35f+.1f*k)+1.1f*k);
-      v=oy+sway/(k+1)*std::cos(ox*(f*.84f)-t*.27f+2.3f*k);
+      u=float(ox+sway/(k+1)*std::sin(oy*f+t*(.35f+.1f*k)+1.1f*k));
+      v=float(oy+sway/(k+1)*std::cos(ox*(f*.84f)-t*.27f+2.3f*k));
     }
-    const float cloud=.46f*std::sin(u*3.6f+v*1.2f+t*.23f)+.34f*std::cos(v*4.4f-u*.9f)+.20f*std::sin(u*9.1f+v*4.2f-t*.13f);
+    const float cloud=float(.46f*std::sin(u*3.6f+v*1.2f+t*.23f)+.34f*std::cos(v*4.4f-u*.9f)+.20f*std::sin(u*9.1f+v*4.2f-t*.13f));
     const float f=cloud+.22f*std::sin(u*14.4f-v*10.8f);
     const float core=smooth(-.21f,.42f,f), edge=std::exp(-std::abs(f-.08f)*18.f);
     RGB paper={.83f,.79f,.70f};
     RGB C1=lerp({.06f,.055f,.15f},spectral(.65f,hue),.40f);RGB C2=lerp({.34f,.08f,.14f},spectral(.16f,hue),.35f);
-    const float dye=smooth(-.8f,.5f,std::sin(v*2.1f+u*.8f+t*.22f));
+    const float dye=smooth(-.8f,.5f,float(std::sin(v*2.1f+u*.8f+t*.22f)));
     const float grain=.012f*std::sin((x*137.1f+y*233.7f)+std::sin(x*121.3f-y*182.2f));
     return lerp(paper,lerp(C1,C2,dye),core*.96f)*(.9f+.10f*p.intensity)+RGB{grain,grain,grain}+RGB{.13f,.08f,.03f}*edge*.48f;
   }
@@ -115,8 +115,8 @@ struct Moment {
     // rounded specular rims and separate larger pools. No generic kaleidoscope.
     float field=0,second=0;int winner=0,runner=0;
     const int count=6+int(p.density*5);
-    const float wx=x+.17f*p.turbulence*std::sin(y*5.f+t*.32f);
-    const float wy=y+.13f*p.turbulence*std::cos(x*4.f-t*.27f);
+    const float wx=float(x+.17f*p.turbulence*std::sin(y*5.f+t*.32f));
+    const float wy=float(y+.13f*p.turbulence*std::cos(x*4.f-t*.27f));
     for(int i=0;i<count;++i){
       const auto& b=blob[std::size_t(i)];
       const float dx=wx-b.x,dy=wy-b.y;
@@ -131,7 +131,7 @@ struct Moment {
       const auto& b=blob[std::size_t(id)];const float dx=wx-b.x,dy=wy-b.y;
       const float rad=(dx*dx+dy*dy)/(b.r*b.r*1.7f);
       const float h=std::sqrt(std::max(0.f,1.f-std::min(1.f,rad)));
-      const float thickness=1.9f*h+.13f*std::sin(dx*11.f+dy*6.f+b.phase+t*.31f)+.13f*std::sin(t*.28f+b.phase);
+      const float thickness=float(1.9f*h+.13f*std::sin(dx*11.f+dy*6.f+b.phase+t*.31f)+.13f*std::sin(t*.28f+b.phase));
       const RGB film=spectral(thickness*.62f+hash(p.seed+std::uint32_t(id)*11u)*.73f,hue);
       // Scattered colour is a saturated but warm translucent pigment, not RGB prisms.
       const float spec=std::exp(-((dx+b.r*.42f)*(dx+b.r*.42f)+(dy+b.r*.52f)*(dy+b.r*.52f))/(b.r*b.r*.095f+.0001f));
@@ -139,7 +139,7 @@ struct Moment {
     };
     const float blend=smooth(.55f,1.f,second/std::max(field,.00001f))*.50f;
     RGB base=lerp(lens(winner),lens(runner),blend);
-    const float pool=.5f+.5f*std::sin(2.7f*wx+3.2f*wy+t*.22f);
+    const float pool=float(.5f+.5f*std::sin(2.7f*wx+3.2f*wy+t*.22f));
     RGB bg=lerp({.055f,.027f,.14f},{.33f,.07f,.26f},pool);
     RGB color=lerp(bg,base,fill*.92f)+spectral(.32f*blended+.18f,hue)*rim*.57f;
     return color*(.78f+.31f*p.intensity);
@@ -149,7 +149,7 @@ struct Moment {
     // A 3D-flight illusion with near/far fade and 12 moving, independently
     // parameterised rectangular light apertures. No feedback or state ever.
     RGB color={.012f,.011f,.038f};
-    float cx=.11f*std::sin(t*.28f),cy=.085f*std::cos(t*.24f);
+    float cx=float(.11f*std::sin(t*.28f)),cy=float(.085f*std::cos(t*.24f));
     x-=cx;y-=cy;
     for(const auto& g:gate){
       if(g.presence<=0.f)continue;
@@ -182,11 +182,11 @@ inline void filament(const Moment& m,int w,int h,std::vector<std::uint8_t>& out)
     const float a=hash(m.p.seed+std::uint32_t(i)*17u)*2*pi;
     const float b=hash(m.p.seed+std::uint32_t(i)*17u+1u)*2*pi;
     const float r=(.19f+.72f*hash(m.p.seed+std::uint32_t(i)*17u+2u))*(.75f+.5f*m.p.scale);
-    const float z=time*(.42f+.13f*std::sin(a));
+    const float z=float(time*(.42f+.13f*std::sin(a)));
     return std::array<float,2>{.5f+(.49f*r)*std::sin(z+a)+.09f*std::sin(2.3f*z+b),.5f+(.49f*r)*std::cos(z*1.08f+b)+.08f*std::cos(2.1f*z+a)};
   };
   for(int i=0;i<count;++i) {
-    const RGB c=spectral(float(i)/float(count)+.05f*m.t,m.hue);
+    const RGB c=spectral(float(float(i)/float(count)+.05f*m.t),m.hue);
     for(int j=steps-1;j>=0;--j){
       const float lag=float(j)*(.040f+.025f*m.p.turbulence);
       auto a=point(i,m.t-lag),b=point(i,m.t-lag-.04f);

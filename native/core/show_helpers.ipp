@@ -1020,9 +1020,16 @@ void normalizeCueTiming(Cue& cue) {
   // opened up an audio cue's in-point was written, reported set, and zeroed
   // again before anything could read it. A show file carrying a trim on an
   // audio cue had it erased at load, too.
-  if (!cueSupportsTrimPoints(cue.kind) || cue.duration <= 0.0) {
+  if (!cueSupportsTrimPoints(cue.kind)) {
     cue.inPointSeconds = 0.0;
     cue.outPointSeconds = 0.0;
+    return;
+  }
+  // A clip just imported has no length until its file has been read, a moment
+  // later. A trim asked for in that moment is kept as asked and fitted to the
+  // length when it is known; it used to be erased here, and the clip played whole.
+  if (cue.duration <= 0.0) {
+    if (cue.outPointSeconds <= cue.inPointSeconds) cue.outPointSeconds = 0.0;
     return;
   }
 
