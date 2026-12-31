@@ -1562,7 +1562,7 @@ bool VideoPipeline::open(const VideoOpenParams& params) {
   impl_->params = params;
   // Must be set before openInternal: it decides hardware vs software decode.
   impl_->datamosh.store(params.datamosh);
-  if (impl_->openInternal(true)) {
+  if (!params.softwareOnly && impl_->openInternal(true)) {
     return true;
   }
   if (impl_->interrupt.load()) {
@@ -2430,6 +2430,17 @@ SDL_Texture* createWrappedVideoTexture(SDL_Renderer* renderer, int w, int h,
 #else
   (void) renderer; (void) w; (void) h; (void) format; (void) outTexture2D; (void) colorspace;
   return nullptr;
+#endif
+}
+
+std::shared_ptr<void> holdDecodeDevice(void* d3dDevice) {
+#ifdef _WIN32
+  if (!d3dDevice) return {};
+  reinterpret_cast<ID3D11Device*>(d3dDevice)->AddRef();
+  return std::shared_ptr<void>(d3dDevice, [](void* held) { reinterpret_cast<ID3D11Device*>(held)->Release(); });
+#else
+  (void) d3dDevice;
+  return {};
 #endif
 }
 

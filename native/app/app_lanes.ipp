@@ -360,6 +360,7 @@
         engine.setShownRate(shownOutputRateHz());
         engine.setSourcesOnGpu(deckSourcesCanStayOnGpu(laneIndex));
         engine.update();
+        if (engine.consumeDecodeStall()) handleDecodeStall(laneIndex, engine);
         // Its pattern, timer or synth moves as the playlist's own does.
         if (d < static_cast<int>(project_.decks.size()) && !lane.leaving) {
           const Deck& deck = project_.decks[static_cast<std::size_t>(d)];

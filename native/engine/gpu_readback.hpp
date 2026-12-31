@@ -88,6 +88,8 @@ void forgetRenderer(SDL_Renderer* renderer);
 // chroma422: chroma at FULL height (4:2:2, each sample the mean of a
 // horizontal pair) -- P216's layout, what ST 2110-20 and SDI carry -- instead
 // of 4:2:0. `out` is then twice the luma plane's size.
+// Compile its shader now, on any thread (the app does at launch, on a worker).
+void warmGpuReadbackShaders();
 void* createHdrP010Readback(SDL_Renderer* renderer, int width, int height, bool chroma422 = false);
 void destroyHdrP010Readback(void* handle);
 bool hdrP010ReadbackFrame(void* handle, SDL_Texture* source, float whiteNits, bool hlg,

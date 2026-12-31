@@ -41,6 +41,7 @@
 
 namespace deckboy::gpu {
 struct GpuEffects;
+struct GpuEffectsBuild;
 struct SourcePlan;
 }
 #include <vector>
@@ -500,6 +501,7 @@ struct OutputRuntime {
   // not one they run on, and then the CPU path runs, as it always did.
   deckboy::gpu::GpuEffects* gpuEffects = nullptr;
   bool gpuEffectsTried = false;
+  deckboy::gpu::GpuEffectsBuild* gpuEffectsBuild = nullptr;   // being made on a worker (startGpuEffects)
   // What a deck's effects left on the GPU, drawn again while its frame has
   // not changed. Present only while the GPU path is the one in use.
   std::map<int, SDL_Texture*> layerGpuFxTextures;
@@ -803,6 +805,7 @@ struct OutputRuntime {
   std::uint64_t presentsCounted = 0;
   std::uint64_t presentHitches = 0;
   std::uint64_t presentsMissed = 0;
+  bool spareFrameReady = false;   // a second frame waits behind the one on the screen (recordOutputFramePresented)
   // THE SCREEN ITSELF GOES DARK while it changes mode (VIDEO HZ puts a 60 Hz
   // screen at 30), for a second or two that no player can fill. The frames of
   // that gap are counted here (STATUS switch_missed=) and not as missed ones.

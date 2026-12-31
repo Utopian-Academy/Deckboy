@@ -1119,6 +1119,7 @@
       isfPlaylistSpectrum_.clear();
       isfLiveSpectrum_.clear();
     }
+    prepareShowShaders(now);   // what the show's cues need compiled, ahead of their TAKE
     syncOutputTransitionFloors();   // each output's own transition: how long the outgoing picture stays
     for (int deckIndex = 0; deckIndex < static_cast<int>(project_.decks.size()); ++deckIndex) {
       // Advance browser cue Xvfb startup state machine.
@@ -1227,34 +1228,9 @@
         showLog("AUDIO", msg);
       }
       if (engine->consumeDecodeStall()) {
-        // Into the show log as well as a toast: on an unattended channel the
-        // toast is gone long before anyone sees the deck sitting stopped.
-        {
-          const Cue* stalled = activeCuePtr(deckIndex);
-          char at[32];
-          std::snprintf(at, sizeof(at), "%.1fs", engine->position());
-          showLog("DECODE-STALL", "deck" + std::to_string(deckIndex + 1) + " \"" +
-                  (stalled ? stalled->name : std::string()) + "\" at " + at +
-                  " decoder=" + engine->activeDecodeName());
-        }
-        engine->stop(true);
-        ++decodeStallTotal_;
-        // Evidence the machine is struggling to decode, which is the honest
-        // trigger for suggesting HAP.
-        hapStallSeen_ = true;
-        bool mediaLost = false;
-        {
-          Deck& deck = project_.decks[deckIndex];
-          if (deck.activeIndex >= 0 && deck.activeIndex < static_cast<int>(deck.cues.size())) {
-            mediaLost = !cueMediaAvailableForTake(deck.cues[deck.activeIndex]);
-          }
-        }
-        noteIncident(deckboy::incident::Kind::DecodeStall, deckIndex + 1,
-                     project_.decks[deckIndex].activeIndex + 1, mediaLost ? 1 : 0);
-        triggerToast(mediaLost
-          ? "MEDIA LOST — deck " + deckDefaultName(deckIndex) + " reracked (RELINK when restored)"
-          : "DECODE STALLED — deck " + deckDefaultName(deckIndex) + " reracked");
+        handleDecodeStall(deckIndex, *engine);
       }
+      if (!stalledLoops_.empty()) retryStalledLoop(deckIndex, *engine, now);
 
       // A still image that produced no frame — unsupported format (e.g. HEIC on
       // an ffmpeg without HEIF support) or a corrupt file. Without this the cue

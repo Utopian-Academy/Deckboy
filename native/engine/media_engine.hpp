@@ -985,6 +985,36 @@ class MediaEngine {
   // watchdog trips (playing, no EOF, no frame produced for several seconds):
   // the transport handler should rerack the deck and toast the operator.
   bool inprocDecodeActive() const { return inprocDecodeActive_; }
+#if DECKBOY_INPROC_DECODE
+  // A cue whose decoders are still being opened by their worker.
+  bool decodeOpening() const { return inprocOpen_ != nullptr; }
+  // MOVE A PLAYING CLIP'S DECODER TO ANOTHER DEVICE WITHOUT STOPPING IT.
+  //
+  // An output that opens, or is rebuilt on another screen, brings a new
+  // graphics device, and a clip already playing wants to decode on it. Closing
+  // its decoder and opening another held the picture and cut the sound for as
+  // long as the open took: a third of a second on a fast machine, seconds on
+  // a laptop with a 4K HDR clip. Now the second decoder is opened by a worker,
+  // a second ahead of the clip, while the first plays on; the decode thread
+  // goes over to it at exactly the frame it starts with. Sound is not touched.
+  //
+  // Refused: nothing to move this way (paused, a hand on the platter, a look
+  // that needs its pixels on the CPU) -- the caller restarts the decode as
+  // before. Later: too close to the end or to another change; ask again.
+  enum class Handover { Started, Later, Refused, NotNeeded };
+  Handover handOverVideoDecode();
+  bool videoHandoverActive() const { return handover_ != nullptr; }
+  unsigned videoHandovers() const { return handoversDone_; }   // since the app started
+#endif
+  // A CLIP WHOSE DECODER STOPPED ANSWERING (consumeDecodeStall), started again
+  // where the clip should be by now. The first try decodes on a device of its
+  // own, the second in software: a card or a driver that lost the decoder must
+  // not take the show with it. False once both are used up. A take begins
+  // afresh, and so does a clip that has played ten seconds since.
+  bool recoverDecode();
+  // It did not come back: the cue is over, as if it had reached its end, so the
+  // playlist's own end handling goes on to the next one.
+  void endCueAfterStall();
   // Why the last cue ended, as the engine saw it at that moment (position,
   // length, end of file, frames queued, the decode path): for a log line.
   const std::string& lastEndDetail() const { return lastEndDetail_; }
@@ -2528,9 +2558,47 @@ private:
     bool videoOk = false;
     bool audioOk = false;
     std::atomic<bool> done {false};
+    std::shared_ptr<void> device;   // the output's, held until the open is over
     std::thread thread;
   };
   std::unique_ptr<PendingInprocOpen> inprocOpen_;
+  // Opens nobody wants any more. Stopping one trips its interrupt, but a driver
+  // creating a decoder cannot be interrupted, and joining it here stood the
+  // whole app still for the rest of the open. They finish by themselves and are
+  // put away afterwards (reapRetiredOpens).
+  struct RetiredOpen {
+    std::shared_ptr<void> keep;
+    std::thread* thread = nullptr;
+    const std::atomic<bool>* done = nullptr;
+  };
+  std::vector<RetiredOpen> retiredOpens_;
+  void reapRetiredOpens(bool wait);
+  // The open parameters of the decode that is running (handOverVideoDecode).
+  deckboy::libav::VideoOpenParams activeVideoParams_;
+  // The second decoder of handOverVideoDecode. Shared with the decode thread,
+  // which takes `video` over; the pointer itself is guarded by
+  // videoPipelineMutex_, and so is a swap of videoPipeline_.
+  struct VideoHandover {
+    enum State { Opening, Ready, Failed, Taken };
+    deckboy::libav::VideoOpenParams params;
+    std::unique_ptr<deckboy::libav::VideoPipeline> video;   // the new one; after the swap, the old
+    DecodedFrame first;                       // the frame it starts with
+    std::atomic<int> state {Opening};
+    std::atomic<double> playedTo {-1.0};      // the last frame time the old one gave
+    double leadSeconds = 0.15;                // how far past that the new one must be
+    std::atomic<std::uint64_t> firstIndex {0};   // the clip's frame it began at, and the one before it
+    std::atomic<std::uint64_t> lastIndex {0};
+    std::atomic<bool> threadDone {false};
+    std::shared_ptr<void> device;
+    std::chrono::steady_clock::time_point asked;
+    std::thread thread;
+  };
+  std::shared_ptr<VideoHandover> handover_;
+  std::shared_ptr<VideoHandover> handoverForDecode();
+  void serviceVideoHandover();
+  void dropVideoHandover();
+  mutable std::mutex videoPipelineMutex_;
+  unsigned handoversDone_ = 0;
   // Set while the fallback runs: the open failed, so this one decode goes
   // through the ffmpeg pipe instead.
   bool forceCliDecodeOnce_ = false;
@@ -2553,6 +2621,15 @@ private:
   void* activeDecodeDevice_ = nullptr;       // device zero-copy frames live on (null = CPU)
   std::atomic<Uint64> lastFramePushMs_ {0};  // decode watchdog: last frame produced
   bool decodeStallLatched_ = false;          // watchdog tripped (consumed by transport)
+  // The watchdog's own clock. It counts only time this engine was being run:
+  // a main loop held up for five seconds plays out the queue in one step when
+  // it comes back, and the decoder, which had been waiting for room all along,
+  // looked dead (Lil-King-II, 2026-12-30).
+  Uint64 decodeWatchFromMs_ = 0;
+  Uint64 lastUpdateMs_ = 0;
+  int decodeRecoveries_ = 0;                 // recoverDecode, since the take or the last good spell
+  Uint64 decodeRecoveredMs_ = 0;
+  bool heldForRestart_ = false;              // heldFrame_ is this cue's own picture, across a decoder restart
   double stallWatchPosition_ = -1.0;   // the sound made so far, last seen growing (a file that ends early)
   Uint64 stallWatchMovedMs_ = 0;
   std::mutex audioStartFailureMutex_;

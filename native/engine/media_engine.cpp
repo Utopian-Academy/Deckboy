@@ -174,6 +174,9 @@ bool MediaEngine::sdlTornDown() {
 // Destructor ensures all decode threads are joined and subprocesses killed.
 MediaEngine::~MediaEngine() {
   stopAll();
+#if DECKBOY_INPROC_DECODE
+  reapRetiredOpens(true);
+#endif
   // No gap counting into a freed engine: SDL waits for a callback in flight
   // before this returns. (Every owner detaches first; this is the backstop.)
   if (audioStream_ && !sdlTornDown()) {
@@ -337,6 +340,8 @@ void MediaEngine::loadCue(const Cue* cue, bool autoplay, double transitionSecond
   playbackSpeed_ = cue ? std::clamp(cue->playbackSpeed, 0.25, 4.0) : 1.0;
   // Hand the outgoing picture to the holder rather than dropping it; see
   // heldFrame_. This is what stops the black frame between two cues.
+  heldForRestart_ = false;
+  decodeRecoveries_ = 0;   // a take begins afresh
   if (displayFrame_.has_value()) {
     heldFrame_ = std::move(displayFrame_);
     heldFrameSince_ = std::chrono::steady_clock::now();
@@ -722,6 +727,7 @@ void MediaEngine::setHdrLinearWanted(bool on) {
   if (hdrLinearWanted_.load() == on) return;
   hdrLinearWanted_.store(on);
 #if DECKBOY_INPROC_DECODE
+  std::lock_guard<std::mutex> hold(videoPipelineMutex_);
   if (videoPipeline_) videoPipeline_->setHdrLinear(on);
 #endif
 }
@@ -935,6 +941,9 @@ void MediaEngine::refreshActiveCueRuntime(const Cue* updatedCue) {
     heldFrame_ = std::move(displayFrame_);
     heldFrameSince_ = std::chrono::steady_clock::now();
     tbarHeld_ = false;   // a new held picture lets go of the T-bar
+    // The cue's own picture: it stays for as long as the new decoder takes,
+    // where the outgoing picture of a take gives up after a second.
+    heldForRestart_ = true;
   }
 
   stopDecoderThreads();
@@ -1487,6 +1496,7 @@ void MediaEngine::finalizeReachedEnd(bool keepVisibleFrame) {
 void MediaEngine::update() {
 #if DECKBOY_INPROC_DECODE
   serviceInprocOpen();
+  serviceVideoHandover();
 #endif
   // A live source taken on air: the outgoing picture's clock waits for it
   // (see loadCue). Its first frame or its card ends the wait; six seconds is
@@ -2148,6 +2158,7 @@ void MediaEngine::update() {
   if (const bool half = hdrFellBehind_ || halfRateIsAllAnyoneSees(); half != hdrHalfRate_.load()) {
     hdrHalfRate_.store(half);
 #if DECKBOY_INPROC_DECODE
+    std::lock_guard<std::mutex> hold(videoPipelineMutex_);
     if (videoPipeline_) videoPipeline_->setHalfRate(half);
 #endif
   }
@@ -2164,6 +2175,7 @@ void MediaEngine::update() {
     hdrBehindFor_ = std::max(0.0, hdrBehindFor_ + (behind ? step : -0.25 * step));
     bool converts = hdrOnPipe_.load();
 #if DECKBOY_INPROC_DECODE
+    std::lock_guard<std::mutex> hold(videoPipelineMutex_);
     converts = converts || (videoPipeline_ && videoPipeline_->convertsHdr());
 #endif
     if (hdrBehindFor_ > 0.5 && converts) {
@@ -2244,10 +2256,30 @@ void MediaEngine::update() {
   // must rerack the deck (transport polls consumeDecodeStall()), not hang it.
   if (inprocDecodeActive_ && decodersRunning_ && state_ == TransportState::Playing &&
       !decoderEof_.load() && activeCue_ && activeCue_->kind == CueKind::Video) {
-    Uint64 lastPush = lastFramePushMs_.load();
-    if (lastPush != 0 && SDL_GetTicks() - lastPush > 4000 && queuedFrames() == 0) {
-      decodeStallLatched_ = true;
+    const Uint64 now = SDL_GetTicks();
+#if DECKBOY_INPROC_DECODE
+    // Still being opened: a share that wakes slowly or a card's first 4K
+    // decoder can take longer than this. Half a minute is another matter.
+    const bool opening = inprocOpen_ != nullptr && now - lastFramePushMs_.load() < 30000;
+#else
+    const bool opening = false;
+#endif
+    // Watched from the moment the queue is seen empty, in passes that follow
+    // each other: nobody took a frame while the main loop was held up, so a
+    // decoder waiting for room had none to give either.
+    if (queuedFrames() > 0 || opening || lastUpdateMs_ == 0 || now - lastUpdateMs_ > 500) {
+      decodeWatchFromMs_ = now;
     }
+    const Uint64 lastPush = lastFramePushMs_.load();
+    if (lastPush != 0 && now - std::max(lastPush, decodeWatchFromMs_) > 4000 && now > std::max(lastPush, decodeWatchFromMs_)) {
+      decodeStallLatched_ = true;
+      decodeWatchFromMs_ = now;   // once, not every tick
+    }
+    if (decodeRecoveries_ > 0 && queuedFrames() > 0 && now - decodeRecoveredMs_ > 10000) {
+      decodeRecoveries_ = 0;      // it has played on since
+    }
+  } else {
+    decodeWatchFromMs_ = SDL_GetTicks();
   }
   // A FILE THAT ENDS EARLY (12-17 audit): cut short under the deck -- a drive
   // pulled, a share dropped, a file still copying -- the decoder reaches its
@@ -2262,7 +2294,7 @@ void MediaEngine::update() {
   {
     const Uint64 now = SDL_GetTicks();
     const double soundMade = static_cast<double>(audioFramesQueued_.load(std::memory_order_relaxed));
-    if (soundMade != stallWatchPosition_ || state_ != TransportState::Playing) {
+    if (soundMade != stallWatchPosition_ || state_ != TransportState::Playing || now - lastUpdateMs_ > 500) {
       stallWatchPosition_ = soundMade;
       stallWatchMovedMs_ = now;
     }
@@ -2272,6 +2304,7 @@ void MediaEngine::update() {
       decodeStallLatched_ = true;
       stallWatchMovedMs_ = now;   // once, not every tick
     }
+    lastUpdateMs_ = now;
   }
 
   // A live source never reaches an end: a dropped feed is the stall
@@ -2285,6 +2318,27 @@ void MediaEngine::update() {
       queuedFrames() == 0 && currentPosition_ >= duration_ - 0.02) {
     handlePlaybackEnd();
   }
+}
+
+bool MediaEngine::recoverDecode() {
+  if (!activeCue_ || activeCue_->kind != CueKind::Video || decodeRecoveries_ >= 2) return false;
+  ++decodeRecoveries_;
+  decodeRecoveredMs_ = SDL_GetTicks();
+  const TransportState was = state_;
+  refreshActiveCueRuntime();
+  state_ = was;
+  return true;
+}
+
+void MediaEngine::endCueAfterStall() {
+  if (!activeCue_) return;
+  stopDecoderThreads();
+  clearAudio();
+  state_ = TransportState::Stopped;
+  clearVisualOnReachedEnd_ = true;
+  playedToEnd_ = false;
+  if (audioStream_) setOutputPaused(true);
+  reachedEnd_ = true;
 }
 
 // Check and consume the decode-stall watchdog latch. Returns true once per
@@ -2449,7 +2503,7 @@ const DecodedFrame* MediaEngine::currentFrame() const {
     // Long enough for the transition that was asked for, and a second on top
     // for the incoming cue to decode. A cue that never decodes at all must not
     // leave the previous picture up looking like it worked.
-    const double limit = 1.0 + outgoingSeconds_;
+    const double limit = heldForRestart_ ? 30.0 : 1.0 + outgoingSeconds_;
     if (tbarHeld_ || heldElapsed() <= limit) {
       return &(*heldFrame_);
     }
@@ -6832,6 +6886,7 @@ void MediaEngine::beginLiveOutgoing(const MediaEngine& outgoing, double seconds,
   // tail instead: the picture, when the blend started, how long and in what
   // style, the outgoing cue's own geometry, and how faded it already was.
   heldFrame_ = *picture;
+  heldForRestart_ = false;
   heldFrameSince_ = std::chrono::steady_clock::now();
   tbarHeld_ = false;   // a new held picture lets go of the T-bar
   outgoingSeconds_ = std::clamp(seconds, 0.0, 10.0);
@@ -6850,6 +6905,7 @@ void MediaEngine::beginFrozenOutgoing(DecodedFrame picture, double seconds,
     return;
   }
   heldFrame_ = std::move(picture);
+  heldForRestart_ = false;
   heldFrameSince_ = std::chrono::steady_clock::now();
   tbarHeld_ = false;   // a new held picture lets go of the T-bar
   outgoingSeconds_ = std::clamp(seconds, 0.0, 10.0);
@@ -8828,8 +8884,12 @@ void MediaEngine::stopDecoderThreads() {
   // In-process equivalent of the pipe kill: trip the AVIO interrupt callback
   // so a decode thread blocked inside av_read_frame (dead network share)
   // returns promptly and the joins below can't hang.
-  if (videoPipeline_) {
-    videoPipeline_->requestStop();
+  {
+    std::lock_guard<std::mutex> hold(videoPipelineMutex_);
+    if (videoPipeline_) videoPipeline_->requestStop();
+    // Not taken from here on; if the decode thread is taking it now, the one it
+    // takes is stopped too.
+    if (handover_ && handover_->video) handover_->video->requestStop();
   }
   if (audioPipeline_) {
     audioPipeline_->requestStop();
@@ -8855,6 +8915,7 @@ void MediaEngine::stopDecoderThreads() {
   audioProcess_.stop();
 
 #if DECKBOY_INPROC_DECODE
+  dropVideoHandover();
   videoPipeline_.reset();  // threads are joined — safe to tear down
   audioPipeline_.reset();
 #endif
@@ -10961,6 +11022,9 @@ bool MediaEngine::startInprocDecoders(const Cue& cue, const std::string& mediaPa
       pending->videoParams.drmPrime = zeroCopyImportCapable_ == 1;
     }
 #endif
+    if (decodeRecoveries_ > 0) pending->videoParams.d3dDevice = nullptr;   // recoverDecode
+    if (decodeRecoveries_ > 1) pending->videoParams.softwareOnly = true;
+    pending->device = deckboy::libav::holdDecodeDevice(pending->videoParams.d3dDevice);
     pending->video = std::make_unique<deckboy::libav::VideoPipeline>();
   }
   if (audioStream_ != nullptr && cue.hasAudio && cue.audioEnabled) {
@@ -11017,8 +11081,156 @@ void MediaEngine::cancelInprocOpen() {
   if (!inprocOpen_) return;
   if (inprocOpen_->video) inprocOpen_->video->requestStop();
   if (inprocOpen_->audio) inprocOpen_->audio->requestStop();
-  if (inprocOpen_->thread.joinable()) inprocOpen_->thread.join();
-  inprocOpen_.reset();
+  std::shared_ptr<PendingInprocOpen> job = std::move(inprocOpen_);
+  RetiredOpen retired {job, &job->thread, &job->done};
+  retiredOpens_.push_back(std::move(retired));
+  reapRetiredOpens(false);
+}
+
+void MediaEngine::reapRetiredOpens(bool wait) {
+  for (auto it = retiredOpens_.begin(); it != retiredOpens_.end();) {
+    if (!wait && !it->done->load()) {
+      ++it;
+      continue;
+    }
+    if (it->thread->joinable()) it->thread->join();
+    it = retiredOpens_.erase(it);
+  }
+}
+
+// DECKBOY_TEST_DECODE_WEDGE="frame:times": the decoder answers no more from that
+// frame of a clip on, for the first so many decodes that reach it. The watchdog
+// and what follows it can be seen on any machine then
+// (tools/check_output_opens_mid_clip.py).
+static bool decoderWedgedForTest(std::uint64_t frame) {
+  static const char* const spec = std::getenv("DECKBOY_TEST_DECODE_WEDGE");
+  if (!spec) return false;
+  static const std::uint64_t from = std::strtoull(spec, nullptr, 10);
+  static std::atomic<int> left {[] {
+    const char* const colon = std::strchr(spec, ':');
+    return colon ? std::atoi(colon + 1) : 1;
+  }()};
+  return frame >= from && left.load() > 0 && left.fetch_sub(1) > 0;
+}
+
+std::shared_ptr<MediaEngine::VideoHandover> MediaEngine::handoverForDecode() {
+  std::lock_guard<std::mutex> hold(videoPipelineMutex_);
+  return handover_;
+}
+
+MediaEngine::Handover MediaEngine::handOverVideoDecode() {
+  if (inprocOpen_) return Handover::Later;
+  if (!inprocDecodeActive_ || !activeCue_ || activeCue_->kind != CueKind::Video || !videoPipeline_) {
+    return Handover::Refused;
+  }
+  // A look that needs its pixels on the CPU, or the moshed copy, decodes the
+  // same way whatever the outputs are.
+  if (activeVideoParams_.format != FramePixelFormat::NV12 || activeVideoParams_.datamosh || activeDecodeDatamosh_ ||
+      activeVideoParams_.softwareOnly || liveRgbaBridge_.load()) {
+    return Handover::NotNeeded;
+  }
+  if (state_ != TransportState::Playing || vinylEngaged_ || liveSourceNoEnd_) return Handover::Refused;
+  if (decoderEof_.load()) return Handover::Later;
+  if (handover_) dropVideoHandover();   // the outputs changed again under it
+
+  // A second ahead of the picture is time to open the file and the card's
+  // decoder and fill it; a slower open catches up by itself (below).
+  const double ahead = 1.0 * std::max(1.0, playbackRate());
+  if (duration_ > 0.0 && currentPosition_ + ahead + 0.5 >= duration_) return Handover::Later;
+  auto job = std::make_shared<VideoHandover>();
+  job->asked = std::chrono::steady_clock::now();
+  job->params = activeVideoParams_;
+  job->params.startSeconds = cueInPointSeconds_ + currentPosition_ + ahead;
+  job->params.d3dDevice = decodeDeviceProvider_ ? decodeDeviceProvider_() : nullptr;
+  job->device = deckboy::libav::holdDecodeDevice(job->params.d3dDevice);
+  // Six frames are queued behind the picture: the new decoder starts past
+  // them, and past what the old one gives while the last of this is decided.
+  job->leadSeconds = std::clamp(8.0 / std::max(1.0, frameRate_), 0.05, 0.5);
+  job->video = std::make_unique<deckboy::libav::VideoPipeline>();
+  VideoHandover* const h = job.get();
+  h->thread = std::thread([h]() {
+    deckboyReleaseSdlStateAtThreadExit();
+    if (const char* delay = std::getenv("DECKBOY_TEST_INPROC_OPEN_DELAY_MS")) {
+      const long ms = std::clamp(std::strtol(delay, nullptr, 10), 0L, 5000L);
+      std::this_thread::sleep_for(std::chrono::milliseconds(ms));
+    }
+    bool ready = h->video->open(h->params);
+    // Up to the clip, wherever it has got to by now. Only frames with a time of
+    // their own can be matched; a file without them keeps the decoder it has.
+    while (ready) {
+      DecodedFrame frame;
+      if (!h->video->nextFrame(frame) || frame.presentationSeconds < 0.0) {
+        ready = false;
+        break;
+      }
+      const double playedTo = h->playedTo.load();
+      if (playedTo < 0.0 || frame.presentationSeconds > playedTo + h->leadSeconds ||
+          frame.presentationSeconds < playedTo - 5.0) {   // the clip went round meanwhile
+        h->first = std::move(frame);
+        break;
+      }
+    }
+    int opening = VideoHandover::Opening;
+    h->state.compare_exchange_strong(opening, ready ? VideoHandover::Ready : VideoHandover::Failed);
+    h->threadDone.store(true);
+  });
+  std::lock_guard<std::mutex> hold(videoPipelineMutex_);
+  handover_ = std::move(job);
+  return Handover::Started;
+}
+
+void MediaEngine::dropVideoHandover() {
+  std::shared_ptr<VideoHandover> job;
+  {
+    std::lock_guard<std::mutex> hold(videoPipelineMutex_);
+    job = std::move(handover_);
+    handover_.reset();
+  }
+  if (!job) return;
+  if (job->state.load() != VideoHandover::Taken) {
+    job->state.store(VideoHandover::Failed);
+    if (job->video) job->video->requestStop();
+  } else {
+    // The decoder it replaced: closed by a worker too, not in a frame.
+    if (job->thread.joinable()) job->thread.join();   // over since before the swap
+    job->threadDone.store(false);
+    VideoHandover* const h = job.get();
+    h->thread = std::thread([h]() {
+      h->video.reset();
+      h->threadDone.store(true);
+    });
+  }
+  retiredOpens_.push_back({job, &job->thread, &job->threadDone});
+}
+
+void MediaEngine::serviceVideoHandover() {
+  reapRetiredOpens(false);
+  if (!handover_) return;
+  const int state = handover_->state.load();
+  const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - handover_->asked).count();
+  if (state == VideoHandover::Taken) {
+    {
+      std::lock_guard<std::mutex> hold(videoPipelineMutex_);
+      activeVideoParams_ = handover_->params;
+      activeDecodeDevice_ = videoPipeline_->device();
+      activeDecodeName_ = videoPipeline_->hardwareDecodeName();
+      activeDecodeZeroCopy_ = videoPipeline_->zeroCopyActive();
+    }
+    // Whether it can keep up is asked again: the frames may no longer need
+    // converting at all.
+    hdrFellBehind_ = false;
+    hdrBehindFor_ = 0.0;
+    ++handoversDone_;
+    std::fprintf(stderr, "decoder moved to the output's device while it played: %s%s, %.0f ms, frame %llu after %llu\n",
+                 activeDecodeName_, activeDecodeZeroCopy_ ? " (no copy)" : "", seconds * 1000.0,
+                 static_cast<unsigned long long>(handover_->firstIndex.load()),
+                 static_cast<unsigned long long>(handover_->lastIndex.load()));
+    dropVideoHandover();
+  } else if (state == VideoHandover::Failed || seconds > 30.0) {
+    std::fprintf(stderr, "decoder not moved to the output's device: %s; the clip plays on as it was\n",
+                 state == VideoHandover::Failed ? "the second one did not open" : "it never caught up");
+    dropVideoHandover();
+  }
 }
 
 void MediaEngine::serviceInprocOpen() {
@@ -11046,6 +11258,7 @@ void MediaEngine::serviceInprocOpen() {
   if (job->audio && (!job->audioOk || audioStream_ == nullptr)) {
     job->audio.reset();   // finishInprocDecoders says why
   }
+  activeVideoParams_ = job->videoParams;
   finishInprocDecoders(job->cue, job->mediaPath, job->videoStartIndex, job->cueStartSeconds,
                        job->decodeW, job->decodeH, job->decodeFormat, job->speed,
                        std::move(job->video), std::move(job->audio));
@@ -11063,6 +11276,7 @@ bool MediaEngine::finishInprocDecoders(const Cue& cue, const std::string& mediaP
   (void)decodeFormat;
   const bool wantVideo = cue.kind != CueKind::Audio;
   if (wantVideo) {
+    std::lock_guard<std::mutex> hold(videoPipelineMutex_);
     videoPipeline_ = std::move(openedVideo);
     videoPipeline_->setHdrLinear(hdrLinearWanted_.load());
     videoPipeline_->setHalfRate(hdrHalfRate_.load());
@@ -11119,6 +11333,37 @@ bool MediaEngine::finishInprocDecoders(const Cue& cue, const std::string& mediaP
       std::uint64_t passOrigin = startIndex;
       // The first frame's timestamp is the ORIGIN, not zero. See below.
       double firstPresentation = -1.0;
+      // THE HAND-OVER (handOverVideoDecode): the time of the last frame given,
+      // and the usual step to the next. At the frame the second decoder starts
+      // with, that one goes on instead, in the same pass and on the same
+      // clock, so nothing after this line can tell.
+      double lastPresentation = -1.0;
+      double step = frameRate_ > 0.0 ? 1.0 / frameRate_ : 0.04;
+      const auto takeOver = [&](DecodedFrame& frame) {
+        const auto h = handoverForDecode();
+        if (!h || lastPresentation < 0.0 || firstPresentation < 0.0) return false;
+        if (h->state.load() != VideoHandover::Ready) return false;
+        const double from = h->first.presentationSeconds;
+        if (from > lastPresentation + 1.5 * step) return false;   // not there yet
+        if (from < lastPresentation - 2.0) return false;          // the clip went round: it comes by again
+        DecodedFrame next = std::move(h->first);
+        while (next.presentationSeconds <= lastPresentation + 0.25 * step) {
+          if (!h->video->nextFrame(next) || next.presentationSeconds < 0.0) {
+            h->state.store(VideoHandover::Failed);
+            return false;
+          }
+        }
+        {
+          std::lock_guard<std::mutex> hold(videoPipelineMutex_);
+          // Said to be taken once its frame has its number, below.
+          if (decoderStop_.load() || h->state.load() != VideoHandover::Ready) return false;
+          std::swap(videoPipeline_, h->video);
+          videoPipeline_->setHdrLinear(hdrLinearWanted_.load());
+          videoPipeline_->setHalfRate(false);
+        }
+        frame = std::move(next);
+        return true;
+      };
       const auto goRound = [&]() {
         if (!loopAtPassEnd_.load() ||
             !loopSeamCommit_.claim(deckboy::core::loop_seam::Stream::Video, videoPassesStarted_.load()+1)) return false;
@@ -11144,8 +11389,14 @@ bool MediaEngine::finishInprocDecoders(const Cue& cue, const std::string& mediaP
         if (decoderStop_.load()) {
           break;
         }
+        if (decoderWedgedForTest(frameIndex)) {
+          while (!decoderStop_.load()) deckboyDelay(10);
+          break;
+        }
         DecodedFrame frame;
-        const bool got = videoPipeline_->nextFrame(frame);
+        const bool taken = takeOver(frame);
+        const std::uint64_t before = frameIndex;   // the one that is due
+        const bool got = taken || videoPipeline_->nextFrame(frame);
         if (!got) {
           // THE END OF THE FILE, on a cue that goes round: back to the
           // in-point on the same pipeline and carry on, while the engine
@@ -11209,6 +11460,13 @@ bool MediaEngine::finishInprocDecoders(const Cue& cue, const std::string& mediaP
         } else {
           frame.index = frameIndex++;
         }
+        if (taken) {
+          if (const auto h = handoverForDecode()) {
+            h->lastIndex.store(before == 0 ? 0 : before - 1);
+            h->firstIndex.store(frame.index);
+            h->state.store(VideoHandover::Taken);
+          }
+        }
         // PAST THE OUT-POINT on a cue that goes round: this frame belongs to
         // the next pass, which starts from the in-point instead.
         if ((loopAtPassEnd_.load() || loopSeamCommit_.armed()) && loopPassFrames_ > 0 &&
@@ -11220,6 +11478,12 @@ bool MediaEngine::finishInprocDecoders(const Cue& cue, const std::string& mediaP
           firstPresentation = -1.0;
           videoPassesStarted_.fetch_add(1);
           continue;
+        }
+        if (frame.presentationSeconds >= 0.0) {
+          const double moved = frame.presentationSeconds - lastPresentation;
+          if (lastPresentation >= 0.0 && moved > 0.0005 && moved < 0.5) step = moved;
+          lastPresentation = frame.presentationSeconds;
+          if (const auto h = handoverForDecode()) h->playedTo.store(lastPresentation);
         }
         if (liveRgbaBridge_.load()) {
           bridgeFrameToRgba(frame);   // see adoptLookWithoutRestart

@@ -388,6 +388,7 @@
     // operator stopped the show is the same fault as a pending take that
     // fires after it -- see cancelPendingTake at entry.
     cancelFadesForDeck(project_.focusedDeckIndex);
+    stalledLoops_.erase(project_.focusedDeckIndex);   // and a stalled loop is no longer tried again
     // And the audition, if this was the deck being auditioned. Stopping is how
     // an operator finishes looking at something; leaving the deck held off the
     // outputs after it would silently black their screen for the next cue.
@@ -719,6 +720,114 @@
   // the toolbar RELINK count in BOTH directions: a re-mounted drive clears the
   // badge on the next take, a vanished one raises it without waiting for a
   // project reload. Non-file cues (patterns, browsers, streams) always pass.
+  // A CLIP WHOSE DECODER STOPPED (MediaEngine's watchdog, app_update.ipp).
+  //
+  // It used to be stopped there and left, with a line in the log, and a channel
+  // nobody was watching went dark until somebody came (Lil-King-II, 2026-12-30:
+  // two ten-minute runs, both dark after ten seconds). In order now:
+  //   1. the clip starts again where it should be by now, twice at most, and
+  //      by a different road each time (MediaEngine::recoverDecode)
+  //   2. it is over: the playlist goes on to its next cue, if this cue does that
+  //   3. a cue that loops is taken again from its start, every five seconds,
+  //      for as long as nobody takes anything else (retryStalledLoop)
+  //   4. the playlist stops, as before, and says so.
+  // A lane (per-cue output) has no next cue of its own: 1, then 4.
+  void handleDecodeStall(int deckIndex, MediaEngine& engine) {
+    const int parent = laneParentDeck(deckIndex);
+    if (parent < 0 || parent >= static_cast<int>(project_.decks.size())) {
+      engine.stop(true);
+      return;
+    }
+    const bool lane = parent != deckIndex;
+    Deck& deck = project_.decks[static_cast<std::size_t>(parent)];
+    const Cue* playing = engine.activeCue();
+    const std::string name = playing ? playing->name : std::string();
+    const std::string id = playing ? playing->id : std::string();
+    int index = lane ? -1 : deck.activeIndex;
+    for (int i = 0; index < 0 && i < static_cast<int>(deck.cues.size()); ++i) {
+      if (deck.cues[static_cast<std::size_t>(i)].id == id) index = i;
+    }
+    ++decodeStallTotal_;
+    hapStallSeen_ = true;   // the machine is struggling to decode: the honest trigger for suggesting HAP
+    const bool known = index >= 0 && index < static_cast<int>(deck.cues.size());
+    const bool mediaLost = known && !cueMediaAvailableForTake(deck.cues[static_cast<std::size_t>(index)]);
+    char at[32];
+    std::snprintf(at, sizeof(at), "%.1fs", engine.position());
+    const std::string what = "deck" + std::to_string(parent + 1) + " \"" + name + "\" at " + at +
+                             " decoder=" + engine.activeDecodeName();
+    noteIncident(deckboy::incident::Kind::DecodeStall, parent + 1, index + 1, mediaLost ? 1 : 0);
+    if (!mediaLost && engine.recoverDecode()) {
+      ++decodeStallsRecovered_;
+      showLog("DECODE-STALL", what + ": started again there");
+      triggerToast("DECODE STALLED: deck " + deckDefaultName(parent) + " started its clip again", ToastKind::Warning);
+      return;
+    }
+    const bool goesOn = known && !lane && [&] {
+      const Cue& cue = deck.cues[static_cast<std::size_t>(index)];
+      return sequenceNextChild(deck, index) >= 0 || cueAdvancesWhenFinished(cue) ||
+             cue.continueMode == CueContinueMode::AutoFollow;
+    }();
+    if (goesOn) {
+      ++decodeStallsPassed_;
+      showLog("DECODE-STALL", what + (mediaLost ? ": its file is gone, going on" : ": going on to the next cue"));
+      engine.endCueAfterStall();
+      triggerToast((mediaLost ? "MEDIA LOST: deck " : "DECODE STALLED: deck ") + deckDefaultName(parent) +
+                     " went on to its next cue", ToastKind::Warning);
+      return;
+    }
+    const bool loops = known && !lane && resolvedCueEndAction(deck.cues[static_cast<std::size_t>(index)]) == CueEndAction::Loop;
+    showLog("DECODE-STALL", what + (mediaLost ? ": its file is gone" : "") + (loops ? ", trying again" : ", stopped"));
+    engine.stop(true);
+    if (loops) {
+      stalledLoops_[parent] = {id, SDL_GetTicks() + 5000};
+      triggerToast((mediaLost ? "MEDIA LOST: deck " : "DECODE STALLED: deck ") + deckDefaultName(parent) +
+                     " tries its loop again every five seconds", ToastKind::Warning);
+      return;
+    }
+    triggerToast(mediaLost
+      ? "MEDIA LOST — deck " + deckDefaultName(parent) + " reracked (RELINK when restored)"
+      : "DECODE STALLED — deck " + deckDefaultName(parent) + " reracked");
+  }
+
+  struct StalledLoop {
+    std::string cueId;
+    Uint64 nextMs = 0;
+  };
+  std::map<int, StalledLoop> stalledLoops_;   // by playlist
+  int decodeStallsRecovered_ = 0;
+  int decodeStallsPassed_ = 0;
+
+  // Step 3 above. Anything the operator does with the playlist ends it: another
+  // cue on air, this one taken by hand, a STOP, PANIC.
+  void retryStalledLoop(int deckIndex, MediaEngine& engine, Uint64 now) {
+    const auto it = stalledLoops_.find(deckIndex);
+    if (it == stalledLoops_.end()) return;
+    Deck& deck = project_.decks[static_cast<std::size_t>(deckIndex)];
+    if (deck.activeIndex < 0 || deck.activeIndex >= static_cast<int>(deck.cues.size()) ||
+        deck.cues[static_cast<std::size_t>(deck.activeIndex)].id != it->second.cueId ||
+        engine.state() == TransportState::Playing) {
+      stalledLoops_.erase(it);
+      return;
+    }
+    if (now < it->second.nextMs) return;
+    it->second.nextMs = now + 5000;
+    Cue& cue = deck.cues[static_cast<std::size_t>(deck.activeIndex)];
+    if (!cueMediaAvailableForTake(cue)) return;
+    showLog("DECODE-STALL", "deck" + std::to_string(deckIndex + 1) + " \"" + cue.name + "\": taking the loop again");
+    const std::string id = it->second.cueId;
+    const int focus = project_.focusedDeckIndex;
+    const int selected = deck.selectedIndex;
+    const std::vector<int> selection = deck.selectedIndices;
+    project_.focusedDeckIndex = deckIndex;
+    deck.selectedIndex = deck.activeIndex;
+    takeSelected(true, true, false, false);
+    if (selected >= 0 && selected < static_cast<int>(deck.cues.size())) {
+      deck.selectedIndex = selected;
+      deck.selectedIndices = selection;
+    }
+    project_.focusedDeckIndex = focus;
+  }
+
   bool cueMediaAvailableForTake(Cue& cue) {
     if (!cueUsesFilesystemMedia(cue)) {
       return true;
@@ -948,6 +1057,7 @@
 
   void cancelAllPendingTakes() {
     vjTake_.clear();
+    stalledLoops_.clear();
     for (auto& p : deckPendingTakes_) {
       p = PendingTake {};
     }

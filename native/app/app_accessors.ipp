@@ -716,14 +716,30 @@
           runtime->pacedCount = 0;
         } else {
           runtime->presentHitches += 1;
-          runtime->presentsMissed += static_cast<std::uint64_t>(missed);
-          runtime->lastMissNs = nowNs;
           runtime->worstPresentGapMs = std::max(runtime->worstPresentGapMs, gapMs);
-          noteOutputFramesMissed(outputIndex, *runtime, static_cast<int>(missed), nowNs);
+          // A LATE PASS IS NOT ALWAYS A LOST FRAME. An output Windows composes
+          // has two frames queued (applyOutputFrameLatency), and the second is
+          // there for exactly this: the screen showed it on time while this
+          // pass was late. Counted as missed, a laptop that lost nothing said
+          // it lost one or two a minute with nothing playing (Lil-King-II,
+          // 2026-12-30). `hitches` still counts every late pass.
+          long lost = missed;
+          if (outputHasSpareFrame(*runtime) && runtime->spareFrameReady) {
+            lost -= 1;
+            runtime->spareFrameReady = false;
+          }
+          if (lost > 0) {
+            runtime->presentsMissed += static_cast<std::uint64_t>(lost);
+            runtime->lastMissNs = nowNs;
+            noteOutputFramesMissed(outputIndex, *runtime, static_cast<int>(lost), nowNs);
+          }
         }
         // Judged by the new rate from the next frame on.
         if (switching) runtime->presentTargetHz = outputPresentTargetHz(outputIndex, *runtime);
       } else {
+        // The queue has room, so this present came straight back: the spare
+        // frame is there again.
+        if (gapMs < frameMs * 0.6) runtime->spareFrameReady = true;
         runtime->worstPresentGapMs = std::max(runtime->worstPresentGapMs, gapMs);
         runtime->pacedSumMs += gapMs;
         runtime->pacedCount += 1;
@@ -755,6 +771,17 @@
       runtime->fpsFrameCount = 0;
       runtime->fpsSampleStartedAtMs = now;
     }
+  }
+
+  // Whether this output's presents have a second frame queued behind the one
+  // on the screen: composed by Windows, with the two frames it was given.
+  static bool outputHasSpareFrame(const OutputRuntime& runtime) {
+#ifdef _WIN32
+    return runtime.outputWindow && runtime.presentPath.dxgiMode == 0 && outputFramesQueued() >= 2;
+#else
+    (void) runtime;
+    return false;
+#endif
   }
 
   // The rate an output's presents are judged by: its screen's refresh, which
@@ -988,13 +1015,16 @@
   // and the picture is at most one refresh later. An output flipped straight to
   // its screen is not changed: outputReadyForFrame holds it to one.
   // DECKBOY_OUTPUT_FRAMES=1 puts it back, to compare.
+  static unsigned outputFramesQueued() {
+    const char* env = std::getenv("DECKBOY_OUTPUT_FRAMES");
+    return env && *env ? static_cast<unsigned>(std::clamp(std::atoi(env), 1, 3)) : 2u;
+  }
   void applyOutputFrameLatency(SDL_Renderer* renderer) const {
 #ifdef _WIN32
     if (!renderer) {
       return;
     }
-    const char* env = std::getenv("DECKBOY_OUTPUT_FRAMES");
-    const unsigned frames = env && *env ? static_cast<unsigned>(std::clamp(std::atoi(env), 1, 3)) : 2u;
+    const unsigned frames = outputFramesQueued();
     deckboy::platform::setDeviceFrameLatency(
       SDL_GetPointerProperty(SDL_GetRendererProperties(renderer), SDL_PROP_RENDERER_D3D11_DEVICE_POINTER, nullptr),
       frames);

@@ -1362,8 +1362,18 @@
       if (!deckboy::gpu::gpuEffectsShadersReady(runtime.outputRenderer)) {
         return false;  // Keep the CPU path; retry after background compilation.
       }
+      if (!runtime.gpuEffectsBuild) {
+        runtime.gpuEffectsBuild = deckboy::gpu::startGpuEffects(runtime.outputRenderer);
+        if (!runtime.gpuEffectsBuild) {   // quick to make here
+          runtime.gpuEffectsTried = true;
+          runtime.gpuEffects = deckboy::gpu::createGpuEffects(runtime.outputRenderer);
+          return runtime.gpuEffects != nullptr;
+        }
+      }
+      if (!deckboy::gpu::finishGpuEffects(runtime.gpuEffectsBuild, runtime.gpuEffects)) {
+        return false;  // The CPU path until they are ready.
+      }
       runtime.gpuEffectsTried = true;
-      runtime.gpuEffects = deckboy::gpu::createGpuEffects(runtime.outputRenderer);
     }
     return runtime.gpuEffects != nullptr;
   }
@@ -1464,7 +1474,7 @@
         drawn = deckboy::gpu::gpuEffectsSupportStackFor(runtime.gpuEffects, cue.effects);
       }
     }
-    if (drawn) return {};
+    if (drawn || deckboy::gpu::gpuEffectsCodePending(cue.effects)) return {};   // still compiling is not refused
     return deckboy::core::i18n::format("{1} needs the graphics card: here the picture goes out without it",
                                        {deckboy::core::i18n::translate(deckboy::effects::cueEffectLabel(found->kind))});
   }

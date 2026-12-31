@@ -2542,8 +2542,13 @@ class App {
     openPresentTrace();
     // The scopes' shaders compile in the background now, so the first SCOPES
     // press does not stall the outputs while they do (gpu_scopes.cpp).
-    std::thread([] { deckboy::gpu::warmGpuScopesShaders(); }).detach();
+    std::thread([] {
+      deckboy::gpu::warmGpuScopesShaders();
+      deckboy::gpu::warmGpuReadbackShaders();
+    }).detach();
     std::thread([] { deckboy::gpu::warmGpuEffectsShaders(); }).detach();
+    // From here on no frame waits for a shader compiler (prepareShowShaders).
+    deckboy::gpu::setGpuShadersCompileInBackground(true);
     // And which encoders ffmpeg has (the Encoder tab, the HAP hint): asked on
     // a worker; nothing waits for the answer (ffmpegEncoderList).
     ffmpegEncoderList();
@@ -3056,6 +3061,7 @@ class App {
       loopEventsNs_ += loopT1 - loopT0;
       drainPickers();
       auto afterPickers = std::chrono::steady_clock::now();
+      holdLoopForTest();
       update();
 #ifdef DECKBOY_EXPERIMENTAL_MCP_LOOK_APP
       tickMcpLook();
@@ -4130,6 +4136,32 @@ class App {
     liveTextSamples_.clear();
   }
 
+  // DECKBOY_TEST_LOOP_HOLD="seconds:ms[,...]": the main loop stands still for
+  // that long, that far into the run, as a driver or a slow call once made it.
+  // For tools/check_output_opens_mid_clip.py; nothing else sets it.
+  void holdLoopForTest() {
+    static const char* const spec = std::getenv("DECKBOY_TEST_LOOP_HOLD");
+    if (!spec) return;
+    static std::vector<std::pair<double, int>> holds = [] {
+      std::vector<std::pair<double, int>> out;
+      std::istringstream in(spec);
+      std::string one;
+      while (std::getline(in, one, ',')) {
+        const auto colon = one.find(':');
+        if (colon == std::string::npos) continue;
+        out.push_back({std::strtod(one.c_str(), nullptr), std::clamp(std::atoi(one.c_str() + colon + 1), 0, 20000)});
+      }
+      return out;
+    }();
+    static const Uint64 from = SDL_GetTicks();
+    const double at = static_cast<double>(SDL_GetTicks() - from) / 1000.0;
+    if (holds.empty() || at < holds.front().first) return;
+    const int ms = holds.front().second;
+    holds.erase(holds.begin());
+    std::cerr << "test: the main loop stands still for " << ms << " ms" << std::endl;
+    std::this_thread::sleep_for(std::chrono::milliseconds(ms));
+  }
+
   void tickSoak() {
     if (!soakMode_) {
       return;
@@ -4138,6 +4170,7 @@ class App {
     if (soakStartMs_ == 0) {
       soakStartMs_ = now;
       soakLastLogMs_ = now;
+      soakPlayingMs_ = now;
       if (focusedDeck().cues.empty()) {
         // Nothing loaded: synthesize a pattern loop so the render/audio path
         // still gets exercised. Point DECKBOY_PROJECT (or open a show before
@@ -4148,7 +4181,8 @@ class App {
       Deck& deck = focusedDeckMutable();
       deck.playlistLoop = true;
       for (auto& cue : deck.cues) {
-        cue.endAction = CueEndAction::AutoNext;
+        // One cue alone goes round itself: a playlist of one has no next.
+        cue.endAction = deck.cues.size() == 1 ? CueEndAction::Loop : CueEndAction::AutoNext;
         cue.pauseAtBeginning = false;
         cue.pauseOnLastFrame = false;
         cue.loop = false;
@@ -4180,10 +4214,28 @@ class App {
            << "/" << deck.cues.size();
       soakLog(line.str());
     }
+    // A SOAK THAT STANDS STILL HAS FAILED. Two runs on Lil-King-II ended
+    // "SOAK COMPLETE" after ten minutes with the playlist stopped since the
+    // tenth second. Something must be playing, all the time but for the moment
+    // of a take; ten seconds of nothing is the end of a run on any channel.
+    if (MediaEngine* engine = focusedMediaEngine();
+        engine && engine->state() == TransportState::Playing) {
+      soakPlayingMs_ = now;
+    } else if (now - soakPlayingMs_ > 10000 && !soakStood_) {
+      soakStood_ = true;
+      std::ostringstream line;
+      line << "SOAK FAILED the playlist stopped at +" << std::fixed << std::setprecision(1)
+           << (now - soakStartMs_) / 60000.0 << "min and nothing has played for ten seconds";
+      soakLog(line.str());
+    }
     if (soakMinutes_ > 0.0 &&
         now - soakStartMs_ >= static_cast<Uint64>(soakMinutes_ * 60000.0)) {
       std::ostringstream done;
-      done << "SOAK COMPLETE " << soakMinutes_ << "min"
+      // Every stall fails it, also one the clip came back from: a picture that
+      // stood still for four seconds was seen by everybody in the room.
+      const bool failed = decodeStallTotal_ > 0 || soakStood_;
+      if (failed) soakFailed_ = true;
+      done << (failed ? "SOAK FAILED " : "SOAK COMPLETE ") << soakMinutes_ << "min"
            << " rss=" << std::fixed << std::setprecision(1) << processRssMb() << "MB"
            << " stalls=" << decodeStallTotal_
            << " missing=" << missingMediaCount_;
@@ -11028,6 +11080,12 @@ class App {
   double soakMinutes_ = 0.0;
   Uint64 soakStartMs_ = 0;
   Uint64 soakLastLogMs_ = 0;
+  Uint64 soakPlayingMs_ = 0;    // when something was last seen playing
+  bool soakStood_ = false;      // ...and it was longer ago than ten seconds, once
+  bool soakFailed_ = false;
+ public:
+  bool soakFailed() const { return soakFailed_; }
+ private:
   int decodeStallTotal_ = 0;
   // Button feedback: the control under a held press last frame, and the ring
   // that flashes on it for a moment after the release.
@@ -14076,8 +14134,9 @@ int runDeckboyMain(int argc, char** argv) {
   }
   app.run();
   const bool contrastFailed = contrastCheckArg && app.contrastCheckFailed();
+  const bool soakFailed = app.soakFailed();
   app.shutdown();
-  return contrastFailed ? 1 : 0;
+  return contrastFailed || soakFailed ? 1 : 0;
 }
 
 int main(int argc, char** argv) {

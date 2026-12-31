@@ -28,6 +28,51 @@
     return deckboy::isf::project_assets::loadBoundShader(cue.path, cue.isfProjectBinding);
   }
 
+  // THE SHOW'S SHADERS, READY BEFORE THEIR TAKE.
+  //
+  // A cue that needs code the launch did not compile (Flow Mosh, an experiment,
+  // a shader file) has it compiled as soon as the cue is in the show, by
+  // workers, so nothing is left to do at its TAKE. Twice a second is soon
+  // enough, and asking again for what is ready costs a flag test. A shader file
+  // is read and translated on a worker too (its cache then answers the TAKE).
+  void prepareShowShaders(Uint64 now) {
+    // An output's own set, as soon as the output is there: dissolves use it too,
+    // so the first TAKE of any show would find it missing. Off as well as on,
+    // since an output that is off goes on by a click (startGpuEffects; null, and
+    // nothing to do, where the set is quick to make in place).
+    for (OutputRuntime& runtime : outputRuntimes_) {
+      if (runtime.outputRenderer && !runtime.gpuEffectsTried && !runtime.gpuEffectsBuild) {
+        runtime.gpuEffectsBuild = deckboy::gpu::startGpuEffects(runtime.outputRenderer);
+      }
+    }
+    if (now < nextShaderPrepareMs_) return;
+    nextShaderPrepareMs_ = now + 500;
+    shaderPreparing_.erase(std::remove_if(shaderPreparing_.begin(), shaderPreparing_.end(),
+                                          [](std::future<void>& f) {
+                                            return f.wait_for(std::chrono::seconds(0)) == std::future_status::ready;
+                                          }),
+                           shaderPreparing_.end());
+    for (const auto& deck : project_.decks) {
+      for (const Cue& cue : deck.cues) {
+        if (!cue.effects.empty()) deckboy::gpu::prepareGpuEffectsCode(cue.effects);
+        if (cue.kind != CueKind::Pattern) continue;
+        const std::string type = normalizePatternTypeId(cue.path);
+        if (deckboy::liquid::enabled(type)) {
+          deckboy::gpu::prepareGpuLiquidCode(type == "filament-trails");
+        } else if (type == "isf" && shaderPreparing_.size() < 2 && shaderPrepared_.insert(cue.path).second) {
+          if (shaderPrepared_.size() > 512) shaderPrepared_.clear();
+          shaderPreparing_.push_back(std::async(std::launch::async, [path = cue.path, binding = cue.isfProjectBinding] {
+            const auto shader = deckboy::isf::project_assets::loadBoundShader(path, binding);
+            if (shader) deckboy::gpu::prepareGpuShaderCueCode(*shader);
+          }));
+        }
+      }
+    }
+  }
+  Uint64 nextShaderPrepareMs_ = 0;
+  std::set<std::string> shaderPrepared_;
+  std::vector<std::future<void>> shaderPreparing_;
+
   // Shaders shipped with Deckboy, and the folder the operator's own live in.
   static dbfs::path shippedShaderFolder() { return Paths::dataDir() / "shaders"; }
   // Not "shaders": in a portable install the state dir IS the data dir, and

@@ -115,6 +115,13 @@ enum Entry { E_POINT = 0, E_DOWN, E_BOX, E_STREAK, E_TILE, E_NV12, E_TRANS, E_ST
              E_NEON,
              E_MOSH_INIT, E_MOSH_STEP, E_MOSH_SHOW, E_MOSH_EXPERIMENT, E_COUNT };
 constexpr int kCoreEntries = E_MRIP_INIT;
+// The live app: nothing waits for a shader build (setGpuShadersCompileInBackground).
+std::atomic<bool> gBuildInBackground {false};
+// The optional kernels, apart from the core's (attachD3dFamilies).
+enum Family : unsigned {
+  kFamilyMosh = 1u, kFamilyTapePhysical = 2u, kFamilyPickup = 4u, kFamilyRsmps = 8u,
+  kFamilyLiquid = 16u, kFamilyFilament = 32u
+};
 constexpr int kSutekhFirst = E_SUTEKH_CLEAR;
 constexpr int kNeonFirst = E_NEON;
 constexpr int kMoshFirst = E_MOSH_INIT;
@@ -1154,7 +1161,9 @@ template <typename T> void releaseCom(T*& p) {
   }
 }
 std::mutex gCodeLock;
-std::map<std::string, std::vector<char>> gCode;   // empty = did not compile
+// Empty = did not compile. Never destroyed: a detached compile may still be
+// writing here when the app closes.
+std::map<std::string, std::vector<char>>& gCode = *new std::map<std::string, std::vector<char>>();
 std::atomic<bool> gCodeWarmComplete {false};
 
 std::vector<char> d3d11CompileEntry(const char* entry);
@@ -1232,6 +1241,173 @@ std::vector<char> d3d11CompileText(const std::string& hlsl, const char* entry, s
   code->Release();
   return out;
 }
+
+// CODE THAT IS COMPILED ONLY FOR A SHOW THAT USES IT.
+//
+// D3DCompile at full optimisation takes from tens of milliseconds to seconds a
+// kernel. The core effects are compiled at launch on a worker, and the outputs
+// wait for those on their CPU path. The optional families below used to be
+// compiled where the first output made its GPU effects -- on the main thread,
+// in the middle of a frame. Lil-King-II stood still for 4.6 and 5.1 seconds
+// there (2026-12-30): every output, the desk and the clock, in a show that
+// used none of them. The clip's decoder then looked stalled and was stopped.
+//
+// Now each family is compiled by a thread of its own, at low priority, the
+// first time a show holds something that needs it (prepareGpuEffectsCode, asked
+// from the desk's tick as soon as the cue exists, long before its TAKE). Until
+// it is done the family is unavailable on every device, exactly as on a card
+// that cannot run it, and the live path goes on without waiting. The checks and
+// the command line tools, which draw one picture and leave, wait for it.
+std::atomic<bool> gCompileInBackground {false};
+
+struct FamilyCode {
+  using Build = void (*)(std::vector<std::vector<char>>&);
+  explicit FamilyCode(Build b) : build(b) {}
+  bool ready() {
+    if (done.load(std::memory_order_acquire)) return true;
+    if (!gCompileInBackground.load(std::memory_order_relaxed)) {
+      compile();
+      return true;
+    }
+    if (!started.exchange(true)) {
+      std::thread([this] {
+        SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL);
+        compile();
+      }).detach();
+    }
+    return false;
+  }
+  void compile() {
+    std::call_once(once, [this] {
+      build(code);
+      done.store(true, std::memory_order_release);
+    });
+  }
+  Build build;
+  std::vector<std::vector<char>> code;   // one a kernel; empty = did not compile
+  std::once_flag once;
+  std::atomic<bool> started {false};
+  std::atomic<bool> done {false};
+};
+
+// Flow Mosh's: in the shared source, so its bytecode is kept with the core's.
+FamilyCode& moshCode() {
+  static FamilyCode& family = *new FamilyCode([](std::vector<std::vector<char>>&) {
+    for (int e = kMoshFirst; e <= E_MOSH_EXPERIMENT; ++e) d3d11Bytecode(kEntryNames[e]);
+  });
+  return family;
+}
+// A shader cue's (ISF) bytecode, by the shader's id: compiled once a run, not
+// once a device, and by a worker while the show is live. A shader anyone can
+// write is the one compile nobody can bound: a ray marcher's loops take the
+// Direct3D compiler seconds.
+struct IsfCode {
+  std::string hlsl, error;
+  std::vector<char> code;
+  std::once_flag once;
+  std::atomic<bool> started {false};
+  std::atomic<bool> done {false};
+  std::uint64_t used = 0;
+  void compile() {
+    std::call_once(once, [this] {
+      code = d3d11CompileText(hlsl, "main", error);
+      std::string().swap(hlsl);
+      done.store(true, std::memory_order_release);
+    });
+  }
+};
+// Null while it is still compiling (and the compile is then under way).
+std::shared_ptr<IsfCode> isfBytecode(const isf::Shader& shader) {
+  static std::mutex& lock = *new std::mutex();
+  static auto& kept = *new std::map<std::uint64_t, std::shared_ptr<IsfCode>>();
+  static std::uint64_t uses = 0;
+  std::shared_ptr<IsfCode> entry;
+  {
+    std::lock_guard<std::mutex> hold(lock);
+    auto& slot = kept[shader.id];
+    if (!slot) {
+      slot = std::make_shared<IsfCode>();
+      slot->hlsl = shader.hlsl;
+    }
+    slot->used = ++uses;
+    entry = slot;
+    if (kept.size() > 64) {   // the shader cache's own size: edited versions go, oldest first
+      auto oldest = kept.end();
+      for (auto it = kept.begin(); it != kept.end(); ++it)
+        if (it->first != shader.id && (oldest == kept.end() || it->second->used < oldest->second->used)) oldest = it;
+      if (oldest != kept.end()) kept.erase(oldest);
+    }
+  }
+  if (entry->done.load(std::memory_order_acquire)) return entry;
+  if (!gCompileInBackground.load(std::memory_order_relaxed)) {
+    entry->compile();
+    return entry;
+  }
+  if (!entry->started.exchange(true)) {
+    std::thread([entry] {
+      SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL);
+      entry->compile();
+    }).detach();
+  }
+  return nullptr;
+}
+#ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
+FamilyCode& tapePhysicalCode() {
+  static FamilyCode& family = *new FamilyCode([](std::vector<std::vector<char>>& code) {
+    for (const auto& blob : kTapePhysicalBlobs) {
+      std::string error;
+      code.push_back(d3d11CompileText(kTapePhysicalHlsl, blob.entry, error));
+      if (code.back().empty()) std::cerr << "gpu-tape-physical: D3D11 compile failed " << error << '\n';
+    }
+  });
+  return family;
+}
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
+FamilyCode& pickupCode() {
+  static FamilyCode& family = *new FamilyCode([](std::vector<std::vector<char>>& code) {
+    for (int i = 0; i < kPickupEntries; ++i) {
+      std::string error;
+      const std::string text = i == 2 ? std::string("#define PICKUP_COMPOSITE\n") + kPickupHlsl : std::string(kPickupHlsl);
+      code.push_back(d3d11CompileText(text, kPickupBlobs[i].entry, error));
+      if (code.back().empty()) std::cerr << "gpu-pickup: D3D11 compile failed " << error << '\n';
+    }
+  });
+  return family;
+}
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_RSMPS_GPU
+FamilyCode& rsmpsCode() {
+  static FamilyCode& family = *new FamilyCode([](std::vector<std::vector<char>>& code) {
+    for (int i = 0; i < kRsmpsEntries; ++i) {
+      std::string error;
+      code.push_back(d3d11CompileText(kRsmpsHlsl, kRsmpsBlobs[i].entry, error));
+      if (code.back().empty()) std::cerr << "gpu-rsmps: D3D11 compile failed " << error << '\n';
+    }
+  });
+  return family;
+}
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
+FamilyCode& liquidCode() {
+  static FamilyCode& family = *new FamilyCode([](std::vector<std::vector<char>>& code) {
+    std::string error;
+    code.push_back(d3d11CompileText(kLiquidHlsl, "liquidSourcesMain", error));
+    if (code.back().empty()) std::cerr << "gpu-liquid: D3D11 source unavailable " << error << '\n';
+  });
+  return family;
+}
+#ifdef DECKBOY_EXPERIMENTAL_FILAMENT_GPU
+FamilyCode& filamentCode() {
+  static FamilyCode& family = *new FamilyCode([](std::vector<std::vector<char>>& code) {
+    std::string error;
+    code.push_back(d3d11CompileText(kFilamentHlsl, "filamentMain", error));
+    if (code.back().empty()) std::cerr << "gpu-filament: D3D11 source unavailable " << error << '\n';
+  });
+  return family;
+}
+#endif
+#endif
 
 // The optical source carries immutable SM5 text. Compile it once on the
 // existing startup worker, not once per device/take or on the live thread.
@@ -1380,8 +1556,17 @@ bool makeBuf(ID3D11Device* device, D3DBuf& b, int w, int h) {
 
 struct GpuEffects {
   SDL_Renderer* renderer = nullptr;
+  // Set while a worker builds this one (startGpuEffects): the output is going
+  // away and the build should end after the pipeline in hand.
+  const std::atomic<bool>* abandoned = nullptr;
+  bool buildAbandoned() const { return abandoned && abandoned->load(std::memory_order_relaxed); }
   std::string backend;
+  bool moshAvailable = false;            // Flow Mosh's kernels are on this device
   bool moshExperimentAvailable = false; // per renderer/device, never global
+  // Direct3D 11: the optional families this device has been given, or refused.
+  // Each is given once its code is compiled (attachD3dFamilies).
+  bool moshTried = false, tapePhysicalTried = false, pickupTried = false, rsmpsTried = false;
+  bool liquidTried = false, filamentTried = false;
   bool rsmpsAvailable=false; // actual complete optional family on this device
   bool tapePhysicalAvailable=false;
   bool pickupAvailable=false;
@@ -1586,8 +1771,33 @@ struct GpuEffects {
 #endif
 };
 
-bool gpuEffectsSupportStackFor(const GpuEffects* g,const std::vector<fx::CueEffect>& stack){
+#ifdef _WIN32
+namespace { void attachD3dFamilies(GpuEffects* g, unsigned wanted); }
+#endif
+namespace {
+// The optional families a stack needs. `live` leaves out what draws nothing now.
+unsigned familiesFor(const std::vector<fx::CueEffect>& stack, bool live) {
+  unsigned wanted = 0;
+  for (const auto& e : stack) {
+    if (live && (e.bypassed || e.amount <= 0.0005f)) continue;
+    switch (e.kind) {
+      case CueEffectKind::FlowMosh: wanted |= kFamilyMosh; break;
+      case CueEffectKind::TapePhysical: wanted |= kFamilyTapePhysical; break;
+      case CueEffectKind::PickupTube: wanted |= kFamilyPickup; break;
+      case CueEffectKind::Kuwahara: case CueEffectKind::Droste: wanted |= kFamilyRsmps; break;
+      default: break;
+    }
+  }
+  return wanted;
+}
+}  // namespace
+
+bool gpuEffectsSupportStackFor(GpuEffects* g,const std::vector<fx::CueEffect>& stack){
   if(!g||!gpuEffectsSupportStack(stack))return false;
+#ifdef _WIN32
+  attachD3dFamilies(g, familiesFor(stack, true));
+#endif
+  for(const auto& e:stack)if(!e.bypassed&&e.amount>0.0005f&&e.kind==CueEffectKind::FlowMosh&&!g->moshAvailable)return false;
 #ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
   for(const auto& e:stack)if(!e.bypassed&&e.amount>0.0005f&&e.kind==CueEffectKind::TapePhysical&&!g->tapePhysicalAvailable)return false;
 #endif
@@ -1599,6 +1809,19 @@ bool gpuEffectsSupportStackFor(const GpuEffects* g,const std::vector<fx::CueEffe
 #endif
   return true;
 }
+
+namespace {
+// Whether every optional family this stack draws with is on this device
+// (Direct3D 11: attached now if its code is ready).
+bool familiesOnDevice(GpuEffects* g, const std::vector<fx::CueEffect>& stack) {
+  const unsigned wanted = familiesFor(stack, true);
+  if (!wanted) return true;
+#ifdef _WIN32
+  attachD3dFamilies(g, wanted);
+#endif
+  return !(wanted & kFamilyMosh) || g->moshAvailable;   // the others are admitted in makePlan
+}
+}  // namespace
 
 // Immutable imported textures are uploaded once per shader revision and slot,
 // and released when the slot changes source or is removed. Do not retain a
@@ -1810,15 +2033,7 @@ void releaseD3dRsmpsHistory(GpuEffects* g,D3DSlot& slot){
   slot.rsmpsReserved=0;slot.rsmpsCursor={};
 }
 void createD3dRsmps(GpuEffects* g){
-  static std::once_flag once;
-  static std::array<std::vector<char>,kRsmpsEntries> code;
-  std::call_once(once,[&]{
-    for(int i=0;i<kRsmpsEntries;++i){
-      std::string error;
-      code[i]=d3d11CompileText(kRsmpsHlsl,kRsmpsBlobs[i].entry,error);
-      if(code[i].empty())std::cerr<<"gpu-rsmps: D3D11 compile failed "<<error<<'\n';
-    }
-  });
+  const auto& code=rsmpsCode().code;
   bool ok=true;
   for(int i=0;i<kRsmpsEntries;++i){
     if(code[i].empty()||FAILED(g->device->CreateComputeShader(code[i].data(),code[i].size(),nullptr,&g->rsmpsShaders[i]))){ok=false;break;}
@@ -1896,13 +2111,7 @@ void releaseD3dTapePhysical(GpuEffects* g,D3DSlot& slot){
   slot.tapePhysicalReserved=0;
 }
 void createD3dTapePhysical(GpuEffects* g){
-  static std::once_flag once;static std::array<std::vector<char>,kTapePhysicalEntries> code;
-  std::call_once(once,[&]{
-    for(int i=0;i<kTapePhysicalEntries;++i){
-      std::string error;code[i]=d3d11CompileText(kTapePhysicalHlsl,kTapePhysicalBlobs[i].entry,error);
-      if(code[i].empty())std::cerr<<"gpu-tape-physical: D3D11 compile failed "<<error<<'\n';
-    }
-  });
+  const auto& code=tapePhysicalCode().code;
   bool ok=true;
   for(int i=0;i<kTapePhysicalEntries;++i)
     if(code[i].empty()||FAILED(g->device->CreateComputeShader(code[i].data(),code[i].size(),nullptr,&g->tapePhysicalShaders[i]))){ok=false;break;}
@@ -1962,29 +2171,89 @@ struct D3dPickupBackend {
  bool retire(D3DBuf* b,std::size_t bytes){ID3D11Query* query=nullptr;D3D11_QUERY_DESC d{D3D11_QUERY_EVENT,0};if(g->device&&g->context&&SUCCEEDED(g->device->CreateQuery(&d,&query)))g->context->End(query);g->pickupD3dRetired.push_back({b,query,bytes});return false;}
  bool encode(pg::Stage stage,D3DBuf* src,D3DBuf* aux,D3DBuf* dst,pg::Extent extent,const pg::Uniforms& u){const int i=static_cast<int>(stage);if(i<0||i>=kPickupEntries||!g->pickupShaders[i]||!src->srv||!aux->srv||!dst->uav)return false;D3D11_MAPPED_SUBRESOURCE mapped{};if(FAILED(g->context->Map(g->constants,0,D3D11_MAP_WRITE_DISCARD,0,&mapped)))return false;std::memcpy(mapped.pData,&u,sizeof u);g->context->Unmap(g->constants,0);ID3D11ShaderResourceView* views[2]={src->srv,aux->srv};ID3D11SamplerState* samplers[2]={g->pickupSampler,g->pickupSampler};ID3D11UnorderedAccessView* target=dst->uav;g->context->CSSetShader(g->pickupShaders[i],nullptr,0);g->context->CSSetConstantBuffers(0,1,&g->constants);g->context->CSSetShaderResources(0,2,views);g->context->CSSetSamplers(0,2,samplers);g->context->CSSetUnorderedAccessViews(0,1,&target,nullptr);g->context->Dispatch((extent.w+7)/8,(extent.h+7)/8,1);ID3D11ShaderResourceView* none[2]={};ID3D11SamplerState* noSampler[2]={};ID3D11UnorderedAccessView* noTarget=nullptr;g->context->CSSetUnorderedAccessViews(0,1,&noTarget,nullptr);g->context->CSSetShaderResources(0,2,none);g->context->CSSetSamplers(0,2,noSampler);return true;}
 };
-void createD3dPickup(GpuEffects* g){UINT support=0;constexpr UINT required=D3D11_FORMAT_SUPPORT_SHADER_SAMPLE|D3D11_FORMAT_SUPPORT_TYPED_UNORDERED_ACCESS_VIEW;if(FAILED(g->device->CheckFormatSupport(DXGI_FORMAT_R16G16B16A16_FLOAT,&support))||(support&required)!=required)return;static std::once_flag once;static std::array<std::vector<char>,kPickupEntries> code;std::call_once(once,[&]{for(int i=0;i<kPickupEntries;++i){std::string error;const std::string text=i==2?std::string("#define PICKUP_COMPOSITE\n")+kPickupHlsl:std::string(kPickupHlsl);code[i]=d3d11CompileText(text,kPickupBlobs[i].entry,error);if(code[i].empty())std::cerr<<"gpu-pickup: D3D11 compile failed "<<error<<'\n';}});bool ok=true;for(int i=0;i<kPickupEntries;++i)if(code[i].empty()||FAILED(g->device->CreateComputeShader(code[i].data(),code[i].size(),nullptr,&g->pickupShaders[i]))){ok=false;break;}if(ok){D3D11_SAMPLER_DESC d{};d.Filter=D3D11_FILTER_MIN_MAG_MIP_LINEAR;d.AddressU=d.AddressV=d.AddressW=D3D11_TEXTURE_ADDRESS_CLAMP;d.ComparisonFunc=D3D11_COMPARISON_NEVER;d.MaxLOD=D3D11_FLOAT32_MAX;ok=SUCCEEDED(g->device->CreateSamplerState(&d,&g->pickupSampler));}if(!ok){for(auto*& sh:g->pickupShaders)releaseCom(sh);releaseCom(g->pickupSampler);}g->pickupAvailable=ok;}
+void createD3dPickup(GpuEffects* g){UINT support=0;constexpr UINT required=D3D11_FORMAT_SUPPORT_SHADER_SAMPLE|D3D11_FORMAT_SUPPORT_TYPED_UNORDERED_ACCESS_VIEW;if(FAILED(g->device->CheckFormatSupport(DXGI_FORMAT_R16G16B16A16_FLOAT,&support))||(support&required)!=required)return;const auto& code=pickupCode().code;bool ok=true;for(int i=0;i<kPickupEntries;++i)if(code[i].empty()||FAILED(g->device->CreateComputeShader(code[i].data(),code[i].size(),nullptr,&g->pickupShaders[i]))){ok=false;break;}if(ok){D3D11_SAMPLER_DESC d{};d.Filter=D3D11_FILTER_MIN_MAG_MIP_LINEAR;d.AddressU=d.AddressV=d.AddressW=D3D11_TEXTURE_ADDRESS_CLAMP;d.ComparisonFunc=D3D11_COMPARISON_NEVER;d.MaxLOD=D3D11_FLOAT32_MAX;ok=SUCCEEDED(g->device->CreateSamplerState(&d,&g->pickupSampler));}if(!ok){for(auto*& sh:g->pickupShaders)releaseCom(sh);releaseCom(g->pickupSampler);}g->pickupAvailable=ok;}
 void releaseD3dPickup(GpuEffects* g,D3DSlot& slot){D3dPickupBackend b{g};pg::retire(slot.pickupSlot,g->pickupBudget,b);}
 struct D3dPickupTxn {GpuEffects* g;D3DSlot& slot;D3dPickupBackend backend{g};~D3dPickupTxn(){if(slot.pickupSlot.pending)(void)pg::finish(slot.pickupSlot,g->pickupBudget,backend,false);}bool encode(int cur,int alt,pg::Request r){r.generation=reinterpret_cast<std::uintptr_t>(g->device);return pg::encode(slot.pickupSlot,g->pickupBudget,backend,r,{g->pickupAvailable,g->pickupAvailable,g->pickupAvailable},&slot.buf[cur],&slot.buf[alt]);}bool finish(){return !slot.pickupSlot.pending||pg::finish(slot.pickupSlot,g->pickupBudget,backend,true);}};
 #endif
 #ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
+bool liquidStorageOn(GpuEffects* g) {
+  UINT support=0;constexpr UINT required=D3D11_FORMAT_SUPPORT_TYPED_UNORDERED_ACCESS_VIEW;
+  return SUCCEEDED(g->device->CheckFormatSupport(DXGI_FORMAT_R8G8B8A8_UNORM,&support))&&(support&required);
+}
 void createD3dLiquid(GpuEffects* g) {
   static_assert(sizeof(Params)>=sizeof(lg::Params));
-  UINT support=0;constexpr UINT required=D3D11_FORMAT_SUPPORT_TYPED_UNORDERED_ACCESS_VIEW;
-  if(FAILED(g->device->CheckFormatSupport(DXGI_FORMAT_R8G8B8A8_UNORM,&support))||!(support&required))return;
-  static std::once_flag once;static std::vector<char> code;
-  std::call_once(once,[&]{std::string error;code=d3d11CompileText(kLiquidHlsl,"liquidSourcesMain",error);
-    if(code.empty())std::cerr<<"gpu-liquid: D3D11 source unavailable "<<error<<'\n';});
+  if(!liquidStorageOn(g))return;
+  const auto& code=liquidCode().code.front();
   g->liquidAvailable=!code.empty()&&SUCCEEDED(g->device->CreateComputeShader(code.data(),code.size(),nullptr,&g->liquidShader));
   if(!g->liquidAvailable)releaseCom(g->liquidShader);
+}
 #ifdef DECKBOY_EXPERIMENTAL_FILAMENT_GPU
-  static std::once_flag filamentOnce;static std::vector<char> filamentCode;
-  std::call_once(filamentOnce,[&]{std::string error;filamentCode=d3d11CompileText(kFilamentHlsl,"filamentMain",error);
-    if(filamentCode.empty())std::cerr<<"gpu-filament: D3D11 source unavailable "<<error<<'\n';});
-  g->filamentAvailable=!filamentCode.empty()&&SUCCEEDED(g->device->CreateComputeShader(filamentCode.data(),filamentCode.size(),nullptr,&g->filamentShader));
+void createD3dFilament(GpuEffects* g) {
+  if(!liquidStorageOn(g))return;
+  const auto& code=filamentCode().code.front();
+  g->filamentAvailable=!code.empty()&&SUCCEEDED(g->device->CreateComputeShader(code.data(),code.size(),nullptr,&g->filamentShader));
   if(!g->filamentAvailable)releaseCom(g->filamentShader);
-#endif
 }
 #endif
+#endif
+void createD3dMosh(GpuEffects* g) {
+  if (!gMoshGpuOk.load()) return;
+  for (int e = kMoshFirst; e < E_MOSH_EXPERIMENT; ++e) {
+    const auto& code = d3d11Bytecode(kEntryNames[e]);
+    if (code.empty() || FAILED(g->device->CreateComputeShader(code.data(), code.size(), nullptr, &g->shaders[e]))) {
+      std::cerr << "gpu-effects: Flow Mosh unavailable on this device" << std::endl;
+      gMoshGpuOk = false;
+      for (int k = kMoshFirst; k < E_MOSH_EXPERIMENT; ++k) releaseCom(g->shaders[k]);
+      return;
+    }
+  }
+  g->moshAvailable = true;
+  const auto& code = d3d11Bytecode(kEntryNames[E_MOSH_EXPERIMENT]);
+  g->moshExperimentAvailable = !code.empty() &&
+    SUCCEEDED(g->device->CreateComputeShader(code.data(), code.size(), nullptr, &g->shaders[E_MOSH_EXPERIMENT]));
+  if (!g->moshExperimentAvailable)
+    std::cerr << "gpu-effects: experimental Flow Mosh unavailable; original kernel retained" << std::endl;
+}
+
+// Gives this device the optional families `wanted` names (kFamily*), those
+// whose code is compiled; the rest start compiling and are asked for again.
+void attachD3dFamilies(GpuEffects* g, unsigned wanted) {
+  if (!g || !g->device) return;
+  if ((wanted & kFamilyMosh) && !g->moshTried && moshCode().ready()) {
+    g->moshTried = true;
+    createD3dMosh(g);
+  }
+#ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
+  if ((wanted & kFamilyTapePhysical) && !g->tapePhysicalTried && tapePhysicalCode().ready()) {
+    g->tapePhysicalTried = true;
+    createD3dTapePhysical(g);
+  }
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
+  if ((wanted & kFamilyPickup) && !g->pickupTried && pickupCode().ready()) {
+    g->pickupTried = true;
+    createD3dPickup(g);
+  }
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_RSMPS_GPU
+  if ((wanted & kFamilyRsmps) && !g->rsmpsTried && rsmpsCode().ready()) {
+    g->rsmpsTried = true;
+    createD3dRsmps(g);
+  }
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
+  if ((wanted & kFamilyLiquid) && !g->liquidTried && liquidCode().ready()) {
+    g->liquidTried = true;
+    createD3dLiquid(g);
+  }
+#ifdef DECKBOY_EXPERIMENTAL_FILAMENT_GPU
+  if ((wanted & kFamilyFilament) && !g->filamentTried && filamentCode().ready()) {
+    g->filamentTried = true;
+    createD3dFilament(g);
+  }
+#endif
+#endif
+}
 bool d3d11Create(GpuEffects* g) {
   g->device = static_cast<ID3D11Device*>(
     SDL_GetPointerProperty(SDL_GetRendererProperties(g->renderer), SDL_PROP_RENDERER_D3D11_DEVICE_POINTER, nullptr));
@@ -2004,22 +2273,9 @@ bool d3d11Create(GpuEffects* g) {
       break;
     }
   }
-  for (int e=kMoshFirst; e<E_MOSH_EXPERIMENT; ++e) {
-    const auto& code=d3d11Bytecode(kEntryNames[e]);
-    if (code.empty() || FAILED(g->device->CreateComputeShader(code.data(),code.size(),nullptr,&g->shaders[e]))) {
-      std::cerr << "gpu-effects: Flow Mosh unavailable on this device" << std::endl;
-      gMoshGpuOk=false;
-      for(int k=kMoshFirst;k<E_MOSH_EXPERIMENT;++k) releaseCom(g->shaders[k]);
-      break;
-    }
-  }
-  if (gMoshGpuOk.load()) {
-    const auto& code=d3d11Bytecode(kEntryNames[E_MOSH_EXPERIMENT]);
-    g->moshExperimentAvailable = !code.empty() &&
-      SUCCEEDED(g->device->CreateComputeShader(code.data(),code.size(),nullptr,&g->shaders[E_MOSH_EXPERIMENT]));
-    if (!g->moshExperimentAvailable)
-      std::cerr << "gpu-effects: experimental Flow Mosh unavailable; original kernel retained" << std::endl;
-  }
+  // Flow Mosh and the experiments are given to the device when a show asks for
+  // them and their code is compiled (attachD3dFamilies), never here: this runs
+  // on the main thread, in the frame an output first draws an effect.
   // The Tunneller's are built when one first runs (d3d11SutekhBuilt).
   D3D11_BUFFER_DESC cb {};
   cb.ByteWidth = sizeof(Params);
@@ -2028,20 +2284,8 @@ bool d3d11Create(GpuEffects* g) {
   cb.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
   if (FAILED(g->device->CreateBuffer(&cb, nullptr, &g->constants))) return false;
   g->backend = "direct3d11";
-#ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
-  createD3dTapePhysical(g);
-#endif
-#ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
-  createD3dPickup(g);
-#endif
   g->passTiming.backend().attach(g->device, g->context);
   g->passTiming.setEnabled(deckboy::budget::telemetryEnabled());
-#ifdef DECKBOY_EXPERIMENTAL_RSMPS_GPU
-  createD3dRsmps(g);
-#endif
-#ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
-  createD3dLiquid(g);
-#endif
   return true;
 }
 
@@ -2680,6 +2924,7 @@ bool sdlCreate(GpuEffects* g) {
     info.threadcount_x = e == E_STEREO ? kStereoThreads : 8;
     info.threadcount_y = e == E_STEREO ? 1 : 8;
     info.threadcount_z = 1;
+    if (g->buildAbandoned()) return false;
     g->pipelines[e] = SDL_CreateGPUComputePipeline(g->gpu, &info);
     if (!g->pipelines[e]) {
       std::cerr << "gpu-effects: the " << info.entrypoint << " pipeline did not build: " << SDL_GetError() << std::endl;
@@ -2707,6 +2952,7 @@ bool sdlCreate(GpuEffects* g) {
       return false;
     }
   }
+  g->moshAvailable = g->pipelines[E_MOSH_INIT] && g->pipelines[E_MOSH_STEP] && g->pipelines[E_MOSH_SHOW];
   g->moshExperimentAvailable = g->pipelines[E_MOSH_EXPERIMENT] != nullptr;
   SDL_GPUSamplerCreateInfo sampler {};
   sampler.min_filter = SDL_GPU_FILTER_NEAREST;
@@ -2720,18 +2966,18 @@ bool sdlCreate(GpuEffects* g) {
   const char* driver = SDL_GetGPUDeviceDriver(g->gpu);
   g->backend = std::string("sdl-gpu/") + (driver ? driver : "?");
 #ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
-  createSdlTapePhysical(g,formats);
+  if(!g->buildAbandoned())createSdlTapePhysical(g,formats);
 #endif
 #ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
-  createSdlPickup(g,formats);
+  if(!g->buildAbandoned())createSdlPickup(g,formats);
 #endif
 #ifdef DECKBOY_EXPERIMENTAL_RSMPS_GPU
-  createSdlRsmps(g,formats);
+  if(!g->buildAbandoned())createSdlRsmps(g,formats);
 #endif
 #ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
-  createSdlLiquid(g,formats);
+  if(!g->buildAbandoned())createSdlLiquid(g,formats);
 #endif
-  return true;
+  return !g->buildAbandoned();
 }
 
 constexpr unsigned kOpticalMaxInFlight = 8;
@@ -3174,10 +3420,11 @@ namespace {
 GpuEffects::IsfSdlProgram& sdlIsfPipeline(GpuEffects* g, const isf::Shader& sh);
 }
 #endif
-GpuEffects* createGpuEffects(SDL_Renderer* renderer) {
+static GpuEffects* buildGpuEffects(SDL_Renderer* renderer, const std::atomic<bool>* abandoned) {
   if (!renderer || cpuForced()) return nullptr;
   auto* g = new GpuEffects();
   g->renderer = renderer;
+  g->abandoned = abandoned;
   bool ok = false;
 #ifdef _WIN32
   ok = d3d11Create(g);
@@ -3201,8 +3448,65 @@ GpuEffects* createGpuEffects(SDL_Renderer* renderer) {
     if (const auto optical = deckboy::optical::readyGpuShader()) sdlIsfPipeline(g, *optical);
   }
 #endif
+  g->abandoned = nullptr;
   std::cerr << "gpu-effects: on " << g->backend << std::endl;
   return g;
+}
+
+GpuEffects* createGpuEffects(SDL_Renderer* renderer) { return buildGpuEffects(renderer, nullptr); }
+
+// SDL_GPU (Metal, Vulkan, Direct3D 12) builds some seventy compute pipelines
+// for a device, and Metal compiles its kernels from source to do it. That was
+// one frame of the main loop, as Direct3D 11's experiments were. SDL_GPU makes
+// pipelines on any thread, so a live output's are made on a worker and the
+// output draws on the processor until they are there.
+struct GpuEffectsBuild {
+  std::thread worker;
+  std::atomic<bool> abandoned {false};
+  std::atomic<bool> done {false};
+  GpuEffects* made = nullptr;
+};
+
+GpuEffectsBuild* startGpuEffects(SDL_Renderer* renderer) {
+  if (!renderer || cpuForced() || !gBuildInBackground.load(std::memory_order_relaxed)) return nullptr;
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+  if (!SDL_GetPointerProperty(SDL_GetRendererProperties(renderer), SDL_PROP_RENDERER_GPU_DEVICE_POINTER, nullptr)) {
+    return nullptr;   // Direct3D 11: only its compiles are slow, and those have a worker of their own
+  }
+  auto* build = new GpuEffectsBuild();
+  try {
+    build->worker = std::thread([build, renderer] {
+      deckboyReleaseSdlStateAtThreadExit();
+      SDL_SetCurrentThreadPriority(SDL_THREAD_PRIORITY_LOW);   // the show's own frames come first
+      build->made = buildGpuEffects(renderer, &build->abandoned);
+      build->done.store(true, std::memory_order_release);
+    });
+  } catch (const std::system_error&) {
+    delete build;
+    return nullptr;   // no thread to be had: made in place, as before
+  }
+  return build;
+#else
+  return nullptr;
+#endif
+}
+
+bool finishGpuEffects(GpuEffectsBuild*& build, GpuEffects*& made) {
+  if (!build || !build->done.load(std::memory_order_acquire)) return false;
+  build->worker.join();
+  made = build->made;
+  delete build;
+  build = nullptr;
+  return true;
+}
+
+void abandonGpuEffects(GpuEffectsBuild*& build) {
+  if (!build) return;
+  build->abandoned.store(true, std::memory_order_relaxed);
+  build->worker.join();   // the pipeline in hand, at most: its device is about to go
+  destroyGpuEffects(build->made);
+  delete build;
+  build = nullptr;
 }
 
 void destroyGpuEffects(GpuEffects* g) {
@@ -3274,6 +3578,7 @@ SDL_Texture* runGpuEffects(GpuEffects* g, int slot, const std::uint8_t* rgba, in
     }
   }
   bool ok = false;
+  if (!familiesOnDevice(g, stack)) return nullptr;
   const std::vector<Pass> plan = makePlan(stack, w, h, ctx, ok, g->moshExperimentAvailable, g->rsmpsAvailable, g->tapePhysicalAvailable,g->pickupAvailable);
   if (!ok) return nullptr;
 #ifdef _WIN32
@@ -3312,6 +3617,7 @@ SDL_Texture* runGpuEffectsNv12(GpuEffects* g, int slot, SDL_Texture* nv12, int s
   fx::CueEffectContext sized = ctx;
   sized.width = w;
   sized.height = h;
+  if (!familiesOnDevice(g, stack)) return nullptr;
   const std::vector<Pass> plan = makePlan(stack, w, h, sized, ok, g->moshExperimentAvailable, g->rsmpsAvailable, g->tapePhysicalAvailable,g->pickupAvailable);
   if (!ok) return nullptr;
   Params in;
@@ -3564,6 +3870,7 @@ SDL_Texture* runGpuEffectsDecoded(GpuEffects* g, int slot, void* texture2D, int 
   fx::CueEffectContext sized = ctx;
   sized.width = w;
   sized.height = h;
+  if (!familiesOnDevice(g, stack)) return nullptr;
   const std::vector<Pass> plan = makePlan(stack, w, h, sized, ok, g->moshExperimentAvailable, g->rsmpsAvailable, g->tapePhysicalAvailable,g->pickupAvailable);
   if (!ok) return nullptr;
   D3DSlot& s = g->d3dSlots[slot];
@@ -4930,30 +5237,35 @@ SDL_Texture* d3d11Source(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
 #ifdef _WIN32
 // A shader cue (ISF): its compute shader, from the HLSL SPIRV-Cross wrote,
 // built once per device and kept by the shader's id.
-IsfD3D& d3d11IsfProgram(GpuEffects* g, const isf::Shader& sh) {
+// Null while its code is still being compiled: nothing to draw yet, and no fault.
+IsfD3D* d3d11IsfProgram(GpuEffects* g, const isf::Shader& sh) {
+  const bool optical = sh.id == deckboy::optical::gpuShaderId;
+  std::shared_ptr<IsfCode> compiled;
+  if (!optical && !g->isfD3d.count(sh.id)) {
+    compiled = isfBytecode(sh);
+    if (!compiled) return nullptr;
+  }
   const auto [it, inserted] = g->isfD3d.try_emplace(sh.id);
   IsfD3D& p = it->second;
   p.used = ++g->isfProgramUse;
-  if (!inserted) return p;
+  if (!inserted) return &p;
   trimD3dIsfPrograms(g, sh.id);
   std::string error;
-  std::vector<char> localCode;
-  const bool optical = sh.id == deckboy::optical::gpuShaderId;
   if (optical) {
     warmOpticalDx11(sh);   // already finished in the live path; direct CLI dumps may prepare here
     error = opticalDx11Problem;
   } else {
-    localCode = d3d11CompileText(sh.hlsl, "main", error);
+    error = compiled->error;
   }
-  const auto& code = optical ? opticalDx11Code : localCode;
+  const auto& code = optical ? opticalDx11Code : compiled->code;
   if (code.empty()) {
     p.problem = "Direct3D 11 would not build it: " + error;
     std::cerr << "gpu-isf: " << sh.path << ": " << p.problem << std::endl;
-    return p;
+    return &p;
   }
   if (FAILED(g->device->CreateComputeShader(code.data(), code.size(), nullptr, &p.shader))) {
     p.problem = "Direct3D 11 refused the compiled shader";
-    return p;
+    return &p;
   }
   p.bytes = static_cast<UINT>((std::max(sh.uniformBytes, 48) + 15) / 16 * 16);
   D3D11_BUFFER_DESC cb {};
@@ -4965,7 +5277,7 @@ IsfD3D& d3d11IsfProgram(GpuEffects* g, const isf::Shader& sh) {
     releaseCom(p.shader);
     p.problem = "no constant buffer";
   }
-  return p;
+  return &p;
 }
 
 bool d3d11IsfImages(GpuEffects* g, D3DSlot& slot, const isf::Shader& sh) {
@@ -5043,8 +5355,9 @@ static void d3d11IsfAudio(GpuEffects* g, D3DSlot& slot, const SourcePlan& plan) 
 
 SDL_Texture* d3d11Isf(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
   if (!plan.shader || !plan.shader->ok()) return nullptr;
-  IsfD3D& prog = d3d11IsfProgram(g, *plan.shader);
-  if (!prog.shader || !prog.constants) return nullptr;
+  IsfD3D* const program = d3d11IsfProgram(g, *plan.shader);
+  if (!program || !program->shader || !program->constants) return nullptr;
+  IsfD3D& prog = *program;
   const int w = plan.width;
   const int h = plan.height;
   std::vector<std::uint8_t> fullBytes, deskBytes;
@@ -6372,6 +6685,9 @@ SDL_Texture* runGpuSource(GpuEffects* g, int slot, const SourcePlan& plan) {
   if(plan.kind!=SourcePlan::LiquidSources)releaseGpuLiquidSource(g,slot);
   if(plan.kind==SourcePlan::LiquidSources){
     if(!g||slot<0)return nullptr;
+#ifdef _WIN32
+    attachD3dFamilies(g,plan.filament?kFamilyFilament:kFamilyLiquid);
+#endif
     dropIsfSlot(g,slot);dropTrackerSlot(g,slot);
 #ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
 #ifdef DECKBOY_EXPERIMENTAL_FILAMENT_GPU
@@ -6896,6 +7212,73 @@ bool gpuNeonReady() {
 #else
   return true;
 #endif
+}
+
+void setGpuShadersCompileInBackground(bool background) {
+  gBuildInBackground.store(background, std::memory_order_relaxed);
+#ifdef _WIN32
+  gCompileInBackground.store(background, std::memory_order_relaxed);
+#endif
+}
+
+void prepareGpuEffectsCode(const std::vector<fx::CueEffect>& stack) {
+#ifdef _WIN32
+  if (cpuForced()) return;
+  const unsigned wanted = familiesFor(stack, false);
+  if (wanted & kFamilyMosh) moshCode().ready();
+#ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
+  if (wanted & kFamilyTapePhysical) tapePhysicalCode().ready();
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
+  if (wanted & kFamilyPickup) pickupCode().ready();
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_RSMPS_GPU
+  if (wanted & kFamilyRsmps) rsmpsCode().ready();
+#endif
+#else
+  (void) stack;
+#endif
+}
+
+void prepareGpuLiquidCode(bool filament) {
+#if defined(_WIN32) && defined(DECKBOY_EXPERIMENTAL_LIQUID_GPU)
+  if (cpuForced()) return;
+#ifdef DECKBOY_EXPERIMENTAL_FILAMENT_GPU
+  if (filament) {
+    filamentCode().ready();
+    return;
+  }
+#endif
+  liquidCode().ready();
+#endif
+  (void) filament;
+}
+
+void prepareGpuShaderCueCode(const isf::Shader& shader) {
+#ifdef _WIN32
+  if (!cpuForced() && shader.ok() && !shader.hlsl.empty()) isfBytecode(shader);
+#else
+  (void) shader;
+#endif
+}
+
+bool gpuEffectsCodePending(const std::vector<fx::CueEffect>& stack) {
+#ifdef _WIN32
+  const unsigned wanted = familiesFor(stack, true);
+  if ((wanted & kFamilyMosh) && !moshCode().ready()) return true;
+#ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
+  if ((wanted & kFamilyTapePhysical) && !tapePhysicalCode().ready()) return true;
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
+  if ((wanted & kFamilyPickup) && !pickupCode().ready()) return true;
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_RSMPS_GPU
+  if ((wanted & kFamilyRsmps) && !rsmpsCode().ready()) return true;
+#endif
+#else
+  (void) stack;
+#endif
+  return false;
 }
 
 bool gpuEffectsShadersReady(SDL_Renderer* renderer) {

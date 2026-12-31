@@ -5721,15 +5721,21 @@ PLAYLIST only show, so they work when phone control is off. Remote:
 
 ## 23. Reliability & Soak Testing
 
-- **Decode watchdog** — a wedged decode reracks the deck dark and toasts the
-  operator rather than hanging the show; if the file is gone it reports
-  `MEDIA LOST` and raises the RELINK state.
+- **Decode watchdog** — a clip whose decoder stops answering starts again where
+  it should be by now: once on a decoder of its own, and if that stops too, in
+  software. If neither plays, the playlist goes on to the next cue when this one
+  would have, and a cue that loops is tried again every five seconds until you
+  take or stop something. Any other cue stops, dark. A toast and the show log say
+  which it was; if the file is gone it reports `MEDIA LOST` and raises the RELINK
+  state.
 - **Fullscreen recovery** — a program output that is minimised or lost is
   automatically re-raised, with strike-based backoff to avoid loops.
 - **`--soak [minutes]`** — a long-run stability harness. It loops the loaded
   show (or synthesized patterns) through the real app loop and logs RSS,
   decode-stall, and missing-media counters once a minute to stdout and
-  `deckboy-soak.log`, then quits. It never writes the looped state back to the
+  `deckboy-soak.log`, then quits. The last line says `SOAK COMPLETE`, and the exit
+  code is 0. If a clip stalled, or nothing played for ten seconds, it says
+  `SOAK FAILED` and the code is 1. It never writes the looped state back to the
   show file. Default 24 h; e.g. `Deckboy.exe --soak 720` for a 12-hour run on
   show hardware.
 

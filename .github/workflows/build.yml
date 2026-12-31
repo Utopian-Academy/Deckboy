@@ -1020,6 +1020,13 @@ jobs:
 
       # A camera or window taken on air holds the last picture until it sends
       # one; the card only says "no picture" (Discussion #15).
+      # Lil-King-II stood still for five seconds as an output opened over a 4K
+      # clip (2026-12-30), and the clip stayed stopped. The output opens, moves
+      # and closes over one, decoders are slowed and killed, the loop held up.
+      - name: An output opens over a 4K clip
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_output_opens_mid_clip.py --exe ./build/Deckboy
+
       - name: Source waits without a card
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_source_wait.py --exe ./build/Deckboy
@@ -1686,6 +1693,12 @@ jobs:
           DECKBOY_STRESS_LAUNCHES: "25"
           DECKBOY_STRESS_ROUNDS: "60"
         run: python3 tools/check_fullscreen_stress.py --exe ./build/Deckboy
+
+      # The outputs of a show open, move and close over a 4K 10-bit clip; its
+      # decoders are slowed and killed, and the loop is held up (Linux says why).
+      - name: An output opens over a 4K clip
+        if: matrix.features == 'all'
+        run: python3 tools/check_output_opens_mid_clip.py --exe ./build/Deckboy
 
       # REPORTS, DOES NOT BLOCK (James, 2026-10-09). On these virtual machines
       # the audio clock is a dummy driver running about 0.4% off true time, so
@@ -2557,6 +2570,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { Fail-Check "crew pages failed" }
           python tools/check_cue_output.py --exe build/Release/Deckboy.exe
           if ($LASTEXITCODE -ne 0) { Fail-Check "one output per cue failed" }
+          python tools/check_output_opens_mid_clip.py --exe build/Release/Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { Fail-Check "an output opening over a 4K clip failed" }
           python tools/check_source_wait.py --exe build/Release/Deckboy.exe
           if ($LASTEXITCODE -ne 0) { Fail-Check "a source taken on air waits without a card failed" }
           python tools/check_test_card_toggle.py --exe build/Release/Deckboy.exe

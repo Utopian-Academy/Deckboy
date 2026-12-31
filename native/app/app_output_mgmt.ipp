@@ -1140,6 +1140,7 @@
     }
     if (runtime.outputRenderer) {
       // The GPU effects live on this renderer's device: they go first.
+      deckboy::gpu::abandonGpuEffects(runtime.gpuEffectsBuild);
       deckboy::gpu::destroyGpuEffects(runtime.gpuEffects);
       runtime.gpuEffects = nullptr;
       runtime.gpuEffectsTried = false;
@@ -1186,6 +1187,7 @@
     runtime.presentsCounted = 0;
     runtime.presentHitches = 0;
     runtime.presentsMissed = 0;
+    runtime.spareFrameReady = false;
     runtime.presentsInSwitch = 0;
     runtime.presentTargetHz = 0.0;
     runtime.worstPresentGapMs = 0.0;
@@ -1240,6 +1242,16 @@
   // that decoded to CPU because no device existed yet. RGBA effects cues
   // never bind a device and their frames report RGBA, so they are skipped.
   void reconcileDecodeDevices() {
+    // Every output switched hands the decode over, device or not: how the checks
+    // see this on a machine whose decoder has no device to move to.
+    static const bool always = std::getenv("DECKBOY_TEST_DECODE_HANDOVER") != nullptr;
+    if (always) {
+      const auto on = std::count_if(project_.outputs.begin(), project_.outputs.end(),
+                                    [](const OutputTarget& output) { return output.enabled; });
+      static auto was = on;
+      if (on != was) decodeDeviceReconcilePending_ = true;
+      was = on;
+    }
     if (!decodeDeviceReconcilePending_) {
       return;
     }
@@ -1254,14 +1266,26 @@
       if (!cue || cue->kind != CueKind::Video) {
         continue;
       }
-      if (engine->activeDecodeDevice() == wanted) {
+      // A clip taken a moment ago, still being opened: on which device is known
+      // when it is open. (Stopping that open waited for it, here.)
+      if (engine->decodeOpening()) {
+        decodeDeviceReconcilePending_ = true;
         continue;
       }
-      const DecodedFrame* frame = engine->currentFrame();
-      if (frame && frame->format != FramePixelFormat::NV12 &&
-          frame->format != FramePixelFormat::P010) {
-        continue;  // RGBA effects path — device is irrelevant
+      if (engine->activeDecodeDevice() == wanted && !always) {
+        continue;
       }
+      // The clip plays on while its next decoder is opened (an HDR clip that
+      // was being converted on the processor included: it now need not be).
+      const MediaEngine::Handover asked = engine->handOverVideoDecode();
+      if (asked == MediaEngine::Handover::Later) {
+        decodeDeviceReconcilePending_ = true;
+        continue;
+      }
+      if (asked != MediaEngine::Handover::Refused) {
+        continue;   // under way, or its pixels are made on the CPU whatever the device
+      }
+      if (always && engine->activeDecodeDevice() == wanted) continue;
       engine->refreshActiveCueRuntime();
     }
   }

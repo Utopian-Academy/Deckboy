@@ -923,8 +923,13 @@ std::vector<char> compileHdrP010Bytecode() {
   return out;
 }
 
+const std::vector<char>& hdrP010Bytecode() {
+  static const std::vector<char>& code = *new std::vector<char>(compileHdrP010Bytecode());   // thread-safe static init
+  return code;
+}
+
 ID3D11ComputeShader* compileHdrP010Shader(ID3D11Device* device) {
-  static const std::vector<char> code = compileHdrP010Bytecode();   // thread-safe static init
+  const std::vector<char>& code = hdrP010Bytecode();
   if (code.empty()) return nullptr;
   ID3D11ComputeShader* shader = nullptr;
   device->CreateComputeShader(code.data(), code.size(), nullptr, &shader);
@@ -947,6 +952,12 @@ ID3D11Texture2D* makeTexture(ID3D11Device* device, int w, int h, DXGI_FORMAT for
 }
 }  // namespace
 #endif
+
+void warmGpuReadbackShaders() {
+#ifdef _WIN32
+  hdrP010Bytecode();
+#endif
+}
 
 void* createHdrP010Readback(SDL_Renderer* renderer, int width, int height, bool chroma422) {
 #ifdef _WIN32

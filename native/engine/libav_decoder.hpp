@@ -125,7 +125,15 @@ struct VideoOpenParams {
   // A playback engine may open at a seek/park point within the cue. Every
   // subsequent loop still restarts at the cue in-point, not the open point.
   double rewindSeconds = -1.0;  // negative = startSeconds (legacy callers)
+  // No hardware decoder: the last way back for a clip whose card stopped
+  // answering (MediaEngine::recoverDecode).
+  bool softwareOnly = false;
 };
+
+// Keeps an ID3D11Device alive while a worker still means to open a decoder on
+// it: the output that owns the device can close first. Empty for null, and
+// everywhere but Windows.
+std::shared_ptr<void> holdDecodeDevice(void* d3dDevice);
 
 class VideoPipeline {
  public:

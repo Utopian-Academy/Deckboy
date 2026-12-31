@@ -40,7 +40,7 @@ struct GpuEffects;
 // either path.
 bool gpuEffectsSupportStack(const std::vector<deckboy::effects::CueEffect>& stack);
 // Actual device admission. The generic test above is a decoder routing hint.
-bool gpuEffectsSupportStackFor(const GpuEffects* g,const std::vector<deckboy::effects::CueEffect>& stack);
+bool gpuEffectsSupportStackFor(GpuEffects* g,const std::vector<deckboy::effects::CueEffect>& stack);
 // Drop only inactive Pickup Tube history without touching other effects or waiting.
 void pruneGpuPickupHistory(GpuEffects* g,int slot,const std::vector<deckboy::effects::CueEffect>* stack);
 
@@ -48,6 +48,15 @@ void pruneGpuPickupHistory(GpuEffects* g,int slot,const std::vector<deckboy::eff
 // build (the reason goes to the log once).
 GpuEffects* createGpuEffects(SDL_Renderer* renderer);
 void destroyGpuEffects(GpuEffects* g);
+// The same on a worker, for an output in a live show: null when this renderer's
+// are quick to make in place (Direct3D 11) or building in the background is off
+// (setGpuShadersCompileInBackground). finish: true once, when they are done, and
+// `made` is then what createGpuEffects would have returned. abandon: before the
+// renderer goes, if finish has not been true.
+struct GpuEffectsBuild;
+GpuEffectsBuild* startGpuEffects(SDL_Renderer* renderer);
+bool finishGpuEffects(GpuEffectsBuild*& build, GpuEffects*& made);
+void abandonGpuEffects(GpuEffectsBuild*& build);
 std::string gpuEffectsBackend(const GpuEffects* g);
 // Opt-in DECKBOY_GPU_TIMING=1 diagnostic, true D3D11 GPU pass spans only.
 // Empty by default, explicit partial/unsupported/unavailable coverage.
@@ -307,6 +316,20 @@ bool readGpuSourceDesk(GpuEffects* g, int slot, std::vector<std::uint8_t>& rgba,
 // Compile the Direct3D 11 shaders now, on any thread, so the first effect does
 // not. The app calls it on a background thread at launch.
 void warmGpuEffectsShaders();
+// THE LIVE SHOW NEVER WAITS FOR A SHADER COMPILER. With this on, the code a show
+// needs beyond the core effects (Flow Mosh, the experiments, a shader cue's) is
+// compiled by low-priority threads, and until it is ready the effect or source
+// is simply not available. Off (the default) a caller waits for it: right for a
+// command line dump that draws one picture. The running app turns it on.
+void setGpuShadersCompileInBackground(bool background);
+// Ask for that code ahead of the TAKE: as soon as a cue that needs it is in the
+// show. Cheap to call again. Only Direct3D 11 compiles anything here.
+void prepareGpuEffectsCode(const std::vector<deckboy::effects::CueEffect>& stack);
+void prepareGpuLiquidCode(bool filament);
+void prepareGpuShaderCueCode(const deckboy::isf::Shader& shader);
+// True while code this stack draws with is still compiling: it is missing for
+// the moment, not refused by the card.
+bool gpuEffectsCodePending(const std::vector<deckboy::effects::CueEffect>& stack);
 // False while this renderer's background compilation is unfinished. The
 // live desk can keep its CPU path and retry without waiting on the compiler.
 bool gpuEffectsShadersReady(SDL_Renderer* renderer);

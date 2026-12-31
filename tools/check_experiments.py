@@ -78,6 +78,17 @@ def main():
             time.sleep(0.6)
             note("a clip with nothing on it holds still", apart(plain, look("plain-again")) < 1.0)
 
+            # The card's programs are built by a worker the first time a show
+            # needs them, and the output draws without them until then: the first
+            # effect is looked at when they are there.
+            db.commands("SELECT 1", "FX CLEAR", f"FX ADD {EFFECTS[0]}", "FX AMOUNT 1 1")
+            app_log = work / "run" / "app.log"
+            until = time.monotonic() + 90
+            while "gpu-effects: " not in app_log.read_text(errors="replace") and time.monotonic() < until:
+                time.sleep(0.2)
+            note("the card's programs were built while the show went on",
+                 "gpu-effects: on" in app_log.read_text(errors="replace"))
+
             for n, effect in enumerate(EFFECTS):
                 db.commands("SELECT 1", "FX CLEAR", f"FX ADD {effect}", "FX AMOUNT 1 1")
                 time.sleep(1.2)

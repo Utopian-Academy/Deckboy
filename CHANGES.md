@@ -151,6 +151,9 @@ The biggest Deckboy yet.
 - Fixed: a screen that is already at the rate you ask for is left as it is. It used to be sent through a change of mode, and counted as one.
 - Better: a 60 fps HDR clip on an output at 30 Hz or less turns only the frames the screen will show into its colours, from its first frame on. All sixty a second went through the processor at the TAKE.
 - New: when an output waits a quarter of a second or more for a picture, the log says what held it up.
+- Fixed: **an output that opens, or is rebuilt on another screen, leaves the clip on air alone.** Its decoder was closed and opened again for the new output, so the picture stood and the sound stopped for that long. The clip now plays on while the next decoder gets ready, and goes over to it between two frames.
+- Fixed: **Deckboy no longer stands still while the graphics card's programs are made.** The first effect, generator or shader on an output could hold the desk and every output for a moment, on some computers for seconds. They are made in the background now, ahead of the TAKE when the cue is already in the show.
+- Fixed (Windows): `missed` in STATUS, and the warning about missing frames, count only refreshes that had no new picture. A pass that was late but covered by the frame already waiting counts as `hitches` alone.
 - Fixed (Linux, Raspberry Pi): a 10-bit clip no longer freezes the output on its last picture.
 - Fixed (Windows): **an output that Windows draws together with the desktop keeps two frames on their way to the screen**, as the desk does. With one, a frame that was ready a moment too late waited a whole extra refresh, and 60 fps HDR clips played at about 58.
 - Fixed: removing or moving a playlist, or undoing that, no longer leaves another playlist's picture or effects on an output.
@@ -178,6 +181,10 @@ The biggest Deckboy yet.
 - Fixed: a loop that has played its repeats, or was let out by Devamp, goes on to the next cue when its hold is off, as it would with no loop. It used to go to black and stop the playlist.
 - Fixed: **repeats** works on pictures, patterns, live sources and composites, where the row did nothing, and `LOOPCOUNT` works on sounds and those too. On a cue with no repeats it now answers with an error. A number turns loop on; with loop off the row reads *once*.
 - Fixed: **STOPALL stops a group that plays in layers.** STOPALL, a Stop all target cue and Ctrl+Shift+Space passed over a playlist whose group plays as layers, a mosaic or a timeline, or whose only cue plays on an output of its own. PAUSEALL and RESUMEALL did too. The playlist's own STOP worked.
+- New: **a clip whose decoder stops answering picks itself up.** It starts again where it should be by now, and if it stops once more, in software. If that fails too, the playlist goes on to its next cue, and a loop is tried again every five seconds. It used to stop there, dark, until somebody came.
+- Fixed: a computer that stood still for a few seconds no longer has its clip taken for dead and stopped.
+- Fixed: **a TAKE no longer waits for a clip that is still being opened**, from a slow drive for example.
+- Better: `--soak` ends with `SOAK FAILED`, and exit code 1, when a clip stalled or nothing played for ten seconds. A show with one cue goes round.
 - Fixed: **a clip with an out point ends on the last frame before it**, in a hold, after a seek to the end and on a loop's last pass. It could show one frame more.
 - Changed: **DEVAMP lets the loop finish cleanly**, to the end of the clip or its out point, also when the next pass is already prepared.
 
