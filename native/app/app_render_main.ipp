@@ -3176,6 +3176,11 @@
              naturalWidths(telemetryCount + 1, true).second <= availableTelemetryW) {
         ++telemetryCount;
       }
+      // And one fewer when they don't: a chip left out reads better than
+      // three with their words cut ("SPO..." in a small window).
+      while (telemetryCount > 1 && naturalWidths(telemetryCount, true).second > availableTelemetryW) {
+        --telemetryCount;
+      }
       std::vector<int> badgeWidths;
       if (telemetryCount > 0) {
         int totalGap = kTelemetryGap * (telemetryCount - 1);
