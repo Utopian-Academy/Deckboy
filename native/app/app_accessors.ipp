@@ -597,6 +597,40 @@
   Uint64 loopUpdateNs_ = 0;
   Uint64 loopDeskNs_ = 0;
 
+  // WHICH STEP OF THE LOOP TOOK LONG. "update 90 ms" named no culprit when the
+  // laptops lost frames at their takes (2026-12-31), so the loop's steps say
+  // when they end and any that took 3 ms or more is kept, a few dozen of them.
+  // An output that misses frames names the ones inside its gap. Main thread
+  // only, and a clock read each: nothing next to the steps themselves.
+  struct LoopSteps {
+    struct Slow { const char* name; Uint64 endNs; Uint64 tookNs; };
+    std::array<Slow, 48> slow {};
+    std::size_t next = 0;
+    Uint64 last = 0;
+    void begin() { last = SDL_GetTicksNS(); }
+    void done(const char* name) {
+      const Uint64 now = SDL_GetTicksNS();
+      if (last != 0 && now - last >= 3000000ULL) {
+        slow[next] = {name, now, now - last};
+        next = (next + 1) % slow.size();
+      }
+      last = now;
+    }
+    // The five longest that ended after `since`: "autosave 31, take 22".
+    std::string during(Uint64 since) const {
+      std::vector<Slow> in;
+      for (const Slow& step : slow) if (step.name && step.endNs > since) in.push_back(step);
+      std::sort(in.begin(), in.end(), [](const Slow& a, const Slow& b) { return a.tookNs > b.tookNs; });
+      std::string said;
+      for (std::size_t i = 0; i < in.size() && i < 5; ++i) {
+        char one[96];
+        std::snprintf(one, sizeof(one), "%s%s %.0f", said.empty() ? "" : ", ", in[i].name, static_cast<double>(in[i].tookNs) / 1.0e6);
+        said += one;
+      }
+      return said;
+    }
+  } loopSteps_;
+
   // Whether the screen under an output has changed mode since its last frame,
   // whoever changed it: this output (VIDEO HZ), another one, or Windows. Asked
   // of the screen, so a mode asked for again, or refused, is not counted.
@@ -658,6 +692,19 @@
     return report;
   }
 
+  // AN OUTPUT THAT WAS CLOSED MISSED NOTHING. The first frame after it opened
+  // again was measured from the last one before it closed: 4.3 seconds with no
+  // new frame, 260 missed, in a log about an output that was simply off.
+  // Asked every pass for an output that draws nothing.
+  void outputNotShowing(OutputRuntime& runtime) {
+    if (runtime.lastPresentNs == 0) return;
+    runtime.lastPresentNs = 0;
+    runtime.pacedWindowStartNs = 0;
+    runtime.pacedSumMs = 0.0;
+    runtime.pacedCount = 0;
+    runtime.spareFrameReady = false;
+  }
+
   void recordOutputFramePresented(int outputIndex) {
     OutputRuntime* runtime = runtimeForOutput(outputIndex);
     if (!runtime) {
@@ -701,13 +748,14 @@
           // outputs: the rest of the gap is this output's own drawing and
           // its wait for the screen.
           const auto spent = [](Uint64 total, Uint64 seen) { return static_cast<double>(total - seen) / 1.0e6; };
-          SDL_Log("output %d: no new frame for %.0f ms (%s; events %.0f ms, update %.0f ms, desk %.0f ms)",
+          const std::string slowest = loopSteps_.during(runtime->lastPresentNs);
+          SDL_Log("output %d: no new frame for %.0f ms (%s; events %.0f ms, update %.0f ms, desk %.0f ms%s%s)",
                   outputIndex + 1, gapMs,
                   switching ? "its screen was changing mode"
                             : sinceTake < gapMs + 3000.0 ? "within 3 s of a take"
                             : sinceTake < 10000.0 ? "within 10 s of a take" : "no take or screen change near it",
                   spent(loopEventsNs_, runtime->loopEventsSeen), spent(loopUpdateNs_, runtime->loopUpdateSeen),
-                  spent(loopDeskNs_, runtime->loopDeskSeen));
+                  spent(loopDeskNs_, runtime->loopDeskSeen), slowest.empty() ? "" : "; longest: ", slowest.c_str());
         }
         if (switching) {
           runtime->presentsInSwitch += static_cast<std::uint64_t>(missed);

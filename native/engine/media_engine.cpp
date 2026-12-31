@@ -342,6 +342,7 @@ void MediaEngine::loadCue(const Cue* cue, bool autoplay, double transitionSecond
   // heldFrame_. This is what stops the black frame between two cues.
   heldForRestart_ = false;
   decodeRecoveries_ = 0;   // a take begins afresh
+  cardResets_ = 0;
   if (displayFrame_.has_value()) {
     heldFrame_ = std::move(displayFrame_);
     heldFrameSince_ = std::chrono::steady_clock::now();
@@ -684,6 +685,7 @@ void MediaEngine::loadCue(const Cue* cue, bool autoplay, double transitionSecond
   const double startOffset =
     duration_ > 0.02 ? std::clamp(requestedStartOffset, 0.0, std::max(0.0, duration_ - 0.01)) : 0.0;
   hdrFellBehind_ = false;   // a take tries the clip's whole rate again; a loop or a seek does not
+  climbAfter_ = 2.0;
   hdrHalfRate_.store(halfRateIsAllAnyoneSees());
   startDecoderThreads(*cue, cueInPointSeconds_ + startOffset, startOffset);
   state_ = autoplay ? TransportState::Playing : TransportState::Paused;
@@ -764,14 +766,15 @@ void MediaEngine::syncActiveCueSnapshot(const Cue& cue) {
   // Every editor reaches this path, including remote and batch edits. A new
   // CPU effect must reach queued and paused frames without another TAKE.
   const bool bridge = cueDecodesAsRgba(cue);
+  hdrGradeOnCard_.store(gradeOnCardForHdr(cue));
   const bool wasBridge = liveRgbaBridge_.exchange(bridge);
   if (bridge && !wasBridge) {
     // The two frames on screen now; the queued ones as each comes off the
     // queue (update()). Converting the whole queue here -- six GPU downloads
     // and conversions -- held the frame ~30 ms whenever an effect was added
     // to a playing cue (measured 2026-11-11).
-    if (displayFrame_) bridgeFrameToRgba(*displayFrame_);
-    if (heldFrame_) bridgeFrameToRgba(*heldFrame_);
+    if (displayFrame_) bridgeLook(*displayFrame_);
+    if (heldFrame_) bridgeLook(*heldFrame_);
   }
   lastRenderedFrameIndex_ = static_cast<std::uint64_t>(-1);
 }
@@ -831,6 +834,27 @@ bool MediaEngine::adoptLookWithoutRestart(const Cue& cue) {
   }
   syncActiveCueSnapshot(cue);
   return true;
+}
+
+// Whether a cue is RGBA for its grade or key alone, and the outputs' card does
+// those to an HDR picture itself (gpu::HdrLook): an HDR clip then stays on the
+// card with every one of its steps. Any other reason for pixels still wins.
+bool MediaEngine::gradeOnCardForHdr(const Cue& cue) const {
+  if (!effectsOnGpu_) return false;
+  Cue plain = cue;
+  plain.chromaKeyEnabled = false;
+  plain.brightness = plain.contrast = plain.saturation = 1.0f;
+  plain.hueShift = 0.0f;
+  return !cueDecodesAsRgba(plain) && cueDecodesAsRgba(cue);
+}
+
+// A frame for a look that works on pixels in memory, unless the card has it.
+void MediaEngine::bridgeLook(DecodedFrame& frame) const {
+  if (frame.isGpu() && hdrGradeOnCard_.load() &&
+      SDL_COLORSPACETRANSFER(frameColorspace(frame)) == SDL_TRANSFER_CHARACTERISTICS_PQ) {
+    return;
+  }
+  bridgeFrameToRgba(frame);
 }
 
 // NV12 (or a zero-copy GPU surface) to packed RGBA, in place. SDL's own
@@ -2140,7 +2164,7 @@ void MediaEngine::update() {
   // A frame queued before the look needed RGBA, converted as it is shown
   // (see syncActiveCueSnapshot). A no-op for a frame already in RGBA.
   if (advancedDisplayFrame && displayFrame_ && liveRgbaBridge_.load()) {
-    bridgeFrameToRgba(*displayFrame_);
+    bridgeLook(*displayFrame_);
   }
 
   // ── A 60 FPS HDR CLIP THIS COMPUTER CANNOT CONVERT WHOLE ─────────────────
@@ -2155,6 +2179,28 @@ void MediaEngine::update() {
   // Converting both halves took every core for the first seconds of a take,
   // and the output dropped frames it had the time for (11 at a take on a
   // laptop, 2026-12-30).
+  // AND BACK UP when there is time for all of them: the decode thread, giving
+  // half, waits for most of every second. A clip that had an expensive look for
+  // a minute, or shared the computer with something heavy, stayed at every
+  // second frame until its next take (30 with nothing on it, 2026-12-31).
+  if (hdrFellBehind_) {
+    const auto now = std::chrono::steady_clock::now();
+    if (idleSince_ == std::chrono::steady_clock::time_point {}) {
+      idleSince_ = now;
+      idleSeenUs_ = decodeIdleUs_.load();
+    } else if (const double over = std::chrono::duration<double>(now - idleSince_).count(); over >= climbAfter_) {
+      const std::uint64_t idle = decodeIdleUs_.load();
+      const double share = static_cast<double>(idle - idleSeenUs_) / 1.0e6 / over;
+      idleSeenUs_ = idle;
+      idleSince_ = now;
+      if (share > 0.6 && state_ == TransportState::Playing) {
+        hdrFellBehind_ = false;
+        hdrBehindFor_ = 0.0;
+        climbedAt_ = now;
+        std::cerr << "HDR clip: time for every frame again, back to its whole rate" << std::endl;
+      }
+    }
+  }
   if (const bool half = hdrFellBehind_ || halfRateIsAllAnyoneSees(); half != hdrHalfRate_.load()) {
     hdrHalfRate_.store(half);
 #if DECKBOY_INPROC_DECODE
@@ -2180,6 +2226,12 @@ void MediaEngine::update() {
 #endif
     if (hdrBehindFor_ > 0.5 && converts) {
       hdrFellBehind_ = true;
+      idleSince_ = {};
+      // It has just been tried: longer before the next try, so a computer that
+      // truly cannot is not made to stutter every other second.
+      if (climbedAt_ != std::chrono::steady_clock::time_point {} && now - climbedAt_ < std::chrono::seconds(20)) {
+        climbAfter_ = std::min(120.0, climbAfter_ * 4.0);
+      }
       hdrHalfRate_.store(true);
 #if DECKBOY_INPROC_DECODE
       if (videoPipeline_) videoPipeline_->setHalfRate(true);
@@ -2260,14 +2312,17 @@ void MediaEngine::update() {
 #if DECKBOY_INPROC_DECODE
     // Still being opened: a share that wakes slowly or a card's first 4K
     // decoder can take longer than this. Half a minute is another matter.
-    const bool opening = inprocOpen_ != nullptr && now - lastFramePushMs_.load() < 30000;
+    // Not when the graphics driver is known to be in trouble: then the open is
+    // more likely stuck in it than slow.
+    const Uint64 patience = decodeRecoveries_ > 0 || deckboy::libav::stuckDecoders() > 0 ? 6000 : 30000;
+    const bool opening = inprocOpen_ != nullptr && now - lastFramePushMs_.load() < patience;
 #else
     const bool opening = false;
 #endif
     // Watched from the moment the queue is seen empty, in passes that follow
     // each other: nobody took a frame while the main loop was held up, so a
     // decoder waiting for room had none to give either.
-    if (queuedFrames() > 0 || opening || lastUpdateMs_ == 0 || now - lastUpdateMs_ > 500) {
+    if (queuedFrames() > 0 || opening || decodeCardLost_.load() || lastUpdateMs_ == 0 || now - lastUpdateMs_ > 500) {
       decodeWatchFromMs_ = now;
     }
     const Uint64 lastPush = lastFramePushMs_.load();
@@ -2320,14 +2375,33 @@ void MediaEngine::update() {
   }
 }
 
-bool MediaEngine::recoverDecode() {
-  if (!activeCue_ || activeCue_->kind != CueKind::Video || decodeRecoveries_ >= 2) return false;
-  ++decodeRecoveries_;
+bool MediaEngine::recoverDecode(bool cardWasReset) {
+  if (!activeCue_ || activeCue_->kind != CueKind::Video) return false;
+  // A card that Windows reset was not this clip's doing: it does not use up a
+  // try, unless it keeps happening.
+  if (cardWasReset && cardResets_ < 5) {
+    ++cardResets_;
+  } else {
+    if (decodeRecoveries_ >= 2) return false;
+    ++decodeRecoveries_;
+  }
   decodeRecoveredMs_ = SDL_GetTicks();
   const TransportState was = state_;
   refreshActiveCueRuntime();
   state_ = was;
   return true;
+}
+
+void MediaEngine::useRenderer(SDL_Renderer* renderer) {
+  // The old one's textures went with it, or are empty shells: a new renderer
+  // means a new device, whether SDL made it or the app did.
+  const bool mine = !sdlTornDown();
+  for (SDL_Texture** texture : {&texture_, &transitionTexture_, &transitionLayer_}) {
+    if (*texture && mine) SDL_DestroyTexture(*texture);
+    *texture = nullptr;
+  }
+  lookTexture_ = nullptr;
+  outputRenderer_ = renderer;
 }
 
 void MediaEngine::endCueAfterStall() {
@@ -8924,6 +8998,7 @@ void MediaEngine::stopDecoderThreads() {
   activeDecodeName_ = "software";
   activeDecodeZeroCopy_ = false;
   lastFramePushMs_.store(0);
+  decodeCardLost_.store(false);
   decodeStallLatched_ = false;
   stallWatchMovedMs_ = SDL_GetTicks();   // a new cue starts the position watch afresh
 
@@ -9162,6 +9237,7 @@ void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, 
   activeDecodeDatamosh_ = datamoshActiveForCue(cue);
   activeDecodeDirection_ = directionCopy;
   liveRgbaBridge_.store(false);
+  hdrGradeOnCard_.store(gradeOnCardForHdr(cue));
 
 #if DECKBOY_INPROC_DECODE
   // In-process libav decode for file-backed cues (GPU_DECODE_PLAN §11
@@ -9367,7 +9443,7 @@ void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, 
         frame = hdrAhead.front().get();   // its raw memory is free for the next read
         hdrAhead.pop_front();
       } else if (liveRgbaBridge_.load()) {
-        bridgeFrameToRgba(frame);   // see adoptLookWithoutRestart
+        bridgeLook(frame);   // see adoptLookWithoutRestart
       }
 
       std::lock_guard<std::mutex> lock(frameMutex_);
@@ -10960,7 +11036,7 @@ bool MediaEngine::startSrtDecoder(const Cue& cue, const std::string& mediaPath, 
       }
       data = {};
       if (liveRgbaBridge_.load() && frame.format != FramePixelFormat::P010) {
-        bridgeFrameToRgba(frame);
+        bridgeLook(frame);
       }
       lastFramePushMs_.store(SDL_GetTicks());
       std::lock_guard<std::mutex> lock(frameMutex_);
@@ -11003,10 +11079,12 @@ bool MediaEngine::startInprocDecoders(const Cue& cue, const std::string& mediaPa
     pending->videoParams.targetWidth = decodeW;
     pending->videoParams.targetHeight = decodeH;
     pending->videoParams.format = decodeFormat;
+    pending->videoParams.hdrGradeOnCard = decodeFormat != FramePixelFormat::NV12 && gradeOnCardForHdr(cue);
     // Withhold keyframes at decode; also forces software decode (see
     // VideoOpenParams::datamosh).
     pending->videoParams.datamosh = datamoshActiveForCue(cue);
-    if (decodeFormat == FramePixelFormat::NV12 && decodeDeviceProvider_ && !pending->videoParams.datamosh) {
+    if ((decodeFormat == FramePixelFormat::NV12 || pending->videoParams.hdrGradeOnCard) && decodeDeviceProvider_ &&
+        !pending->videoParams.datamosh) {
       pending->videoParams.d3dDevice = decodeDeviceProvider_();
     }
 #if defined(__linux__)
@@ -11022,7 +11100,9 @@ bool MediaEngine::startInprocDecoders(const Cue& cue, const std::string& mediaPa
       pending->videoParams.drmPrime = zeroCopyImportCapable_ == 1;
     }
 #endif
-    if (decodeRecoveries_ > 0) pending->videoParams.d3dDevice = nullptr;   // recoverDecode
+    // recoverDecode: a decoder that borrows the output's device goes on without
+    // it; one with a device of its own (all but a few cards) gets a fresh one.
+    if (decodeRecoveries_ > 0 && deckboy::libav::decodersBorrow()) pending->videoParams.d3dDevice = nullptr;
     if (decodeRecoveries_ > 1) pending->videoParams.softwareOnly = true;
     pending->device = deckboy::libav::holdDecodeDevice(pending->videoParams.d3dDevice);
     pending->video = std::make_unique<deckboy::libav::VideoPipeline>();
@@ -11104,7 +11184,9 @@ void MediaEngine::reapRetiredOpens(bool wait) {
 // (tools/check_output_opens_mid_clip.py).
 static bool decoderWedgedForTest(std::uint64_t frame) {
   static const char* const spec = std::getenv("DECKBOY_TEST_DECODE_WEDGE");
-  if (!spec) return false;
+  // "frame:times:deaf" and "frame:times:lock" hang inside the decoder instead,
+  // where no stop reaches (VideoPipeline::Worker).
+  if (!spec || std::count(spec, spec + std::strlen(spec), ':') > 1) return false;
   static const std::uint64_t from = std::strtoull(spec, nullptr, 10);
   static std::atomic<int> left {[] {
     const char* const colon = std::strchr(spec, ':');
@@ -11125,8 +11207,8 @@ MediaEngine::Handover MediaEngine::handOverVideoDecode() {
   }
   // A look that needs its pixels on the CPU, or the moshed copy, decodes the
   // same way whatever the outputs are.
-  if (activeVideoParams_.format != FramePixelFormat::NV12 || activeVideoParams_.datamosh || activeDecodeDatamosh_ ||
-      activeVideoParams_.softwareOnly || liveRgbaBridge_.load()) {
+  if (videoPipeline_->format() != FramePixelFormat::NV12 || activeVideoParams_.datamosh || activeDecodeDatamosh_ ||
+      activeVideoParams_.softwareOnly || (liveRgbaBridge_.load() && !hdrGradeOnCard_.load())) {
     return Handover::NotNeeded;
   }
   if (state_ != TransportState::Playing || vinylEngaged_ || liveSourceNoEnd_) return Handover::Refused;
@@ -11343,6 +11425,8 @@ bool MediaEngine::finishInprocDecoders(const Cue& cue, const std::string& mediaP
       // with, that one goes on instead, in the same pass and on the same
       // clock, so nothing after this line can tell.
       double lastPresentation = -1.0;
+      std::uint64_t pushed = 0;
+      int dryLines = 0;
       double step = frameRate_ > 0.0 ? 1.0 / frameRate_ : 0.04;
       const auto takeOver = [&](DecodedFrame& frame) {
         const auto h = handoverForDecode();
@@ -11365,7 +11449,7 @@ bool MediaEngine::finishInprocDecoders(const Cue& cue, const std::string& mediaP
           std::swap(videoPipeline_, h->video);
           h->swapped = true;
           videoPipeline_->setHdrLinear(hdrLinearWanted_.load());
-          videoPipeline_->setHalfRate(false);
+          videoPipeline_->setHalfRate(hdrHalfRate_.load());   // the pace in force (Diver, 2026-12-31): it is only sent when it changes
         }
         frame = std::move(next);
         return true;
@@ -11390,7 +11474,10 @@ bool MediaEngine::finishInprocDecoders(const Cue& cue, const std::string& mediaP
           if (hasRoom) {
             break;
           }
+          const auto waits = std::chrono::steady_clock::now();
           deckboyDelay(4);
+          decodeIdleUs_ += static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::microseconds>(
+            std::chrono::steady_clock::now() - waits).count());
         }
         if (decoderStop_.load()) {
           break;
@@ -11402,7 +11489,15 @@ bool MediaEngine::finishInprocDecoders(const Cue& cue, const std::string& mediaP
         DecodedFrame frame;
         const bool taken = takeOver(frame);
         const std::uint64_t before = frameIndex;   // the one that is due
+        const auto askedAt = std::chrono::steady_clock::now();
         const bool got = taken || videoPipeline_->nextFrame(frame);
+        const double tookMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - askedAt).count();
+        if (!got && !decoderStop_.load() && videoPipeline_->cardLost()) {
+          // Windows reset the graphics card. The clip is not over: the app
+          // starts it again once the outputs are back (recoverDecode).
+          decodeCardLost_.store(true);
+          return;
+        }
         if (!got) {
           // THE END OF THE FILE, on a cue that goes round: back to the
           // in-point on the same pipeline and carry on, while the engine
@@ -11492,12 +11587,26 @@ bool MediaEngine::finishInprocDecoders(const Cue& cue, const std::string& mediaP
           if (const auto h = handoverForDecode()) h->playedTo.store(lastPresentation);
         }
         if (liveRgbaBridge_.load()) {
-          bridgeFrameToRgba(frame);   // see adoptLookWithoutRestart
+          bridgeLook(frame);   // see adoptLookWithoutRestart
         }
         lastFramePushMs_.store(SDL_GetTicks());
-        std::lock_guard<std::mutex> lock(frameMutex_);
-        frameQueue_.push_back(std::move(frame));
+        ++pushed;
+        bool ranDry = false;
+        {
+          std::lock_guard<std::mutex> lock(frameMutex_);
+          ranDry = frameQueue_.empty();
+          frameQueue_.push_back(std::move(frame));
+        }
+        // THE QUEUE RAN DRY with this one on its way: it went up late, and the
+        // screen showed the last picture twice. The log says what it waited
+        // for, so a clip that will not hold its rate names its own reason.
+        if (ranDry && pushed > kMaxVideoFrames && dryLines < 6 && tookMs > 1.2 * step * 1000.0 && !decoderStop_.load()) {
+          ++dryLines;
+          std::fprintf(stderr, "clip: ran dry at frame %llu, which took %.1f ms: %s\n",
+                       static_cast<unsigned long long>(frameIndex), tookMs, videoPipeline_->frameCosts().c_str());
+        }
       }
+      if (dryLines > 0 && videoPipeline_) std::fprintf(stderr, "clip: %s\n", videoPipeline_->averageCosts().c_str());
       decoderEof_ = true;
     });
   }

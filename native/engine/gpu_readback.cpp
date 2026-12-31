@@ -1,11 +1,14 @@
 #include "gpu_readback.hpp"
 
 #include <algorithm>
+#include <condition_variable>
 #include <cstdlib>
 #include <cstring>
 #include <deque>
 #include <iostream>
 #include <map>
+#include <mutex>
+#include <thread>
 #include <vector>
 
 #ifdef _WIN32
@@ -14,6 +17,92 @@
 
 namespace deckboy::gpu {
 namespace {
+
+// A FRAME'S COPY, SHARED OUT. A 4K HDR10 frame is 25 MB and a 4K BGRA one 33,
+// copied on the thread that also draws the outputs: five to ten of a 60 Hz
+// frame's 16.7 ms on one core, and a recording beside a 4K60 clip cost the
+// output frames for it (2026-12-31). Four take a quarter each. Threads of their
+// own, not the effects' pool: that one may be in the middle of a decoder's
+// frame, and the copy would wait for it.
+class CopyCrew {
+ public:
+  static CopyCrew& get() {
+    static CopyCrew& crew = *new CopyCrew();   // never ended: its threads sleep
+    return crew;
+  }
+  // Rows of `rowBytes`; the source's may be further apart. Any thread; one
+  // copy at a time, a second one meanwhile does its own.
+  void rows(std::uint8_t* out, std::size_t outPitch, const std::uint8_t* from, std::size_t fromPitch,
+            std::size_t rowBytes, int count) {
+    const Job whole {out, outPitch, from, fromPitch, rowBytes};
+    std::unique_lock<std::mutex> one(turn_, std::try_to_lock);
+    if (threads_.empty() || !one.owns_lock() || rowBytes * static_cast<std::size_t>(std::max(0, count)) < (4u << 20)) {
+      part(whole, 0, count);
+      return;
+    }
+    const int bands = static_cast<int>(threads_.size()) + 1, each = (count + bands - 1) / bands;
+    {
+      std::lock_guard<std::mutex> lock(mutex_);
+      job_ = whole;
+      count_ = count;
+      each_ = each;
+      left_ = bands - 1;
+      ++round_;
+    }
+    wake_.notify_all();
+    part(whole, 0, std::min(count, each));
+    std::unique_lock<std::mutex> lock(mutex_);
+    done_.wait(lock, [this] { return left_ == 0; });
+  }
+
+ private:
+  struct Job {
+    std::uint8_t* out = nullptr;
+    std::size_t outPitch = 0;
+    const std::uint8_t* from = nullptr;
+    std::size_t fromPitch = 0, rowBytes = 0;
+  };
+  CopyCrew() {
+    const unsigned cores = std::thread::hardware_concurrency();
+    for (unsigned i = 1; i < 4 && i * 2 < cores; ++i) {
+      try {
+        threads_.emplace_back([this, i] { work(static_cast<int>(i)); });
+      } catch (...) {
+        break;   // no more threads to be had: the copy is shared by fewer
+      }
+    }
+  }
+  static void part(const Job& j, int first, int last) {
+    for (int y = first; y < last; ++y) {
+      std::memcpy(j.out + j.outPitch * static_cast<std::size_t>(y), j.from + j.fromPitch * static_cast<std::size_t>(y), j.rowBytes);
+    }
+  }
+  void work(int band) {
+    std::uint64_t seen = 0;
+    for (;;) {
+      Job job;
+      int first = 0, last = 0;
+      {
+        std::unique_lock<std::mutex> lock(mutex_);
+        wake_.wait(lock, [&] { return round_ != seen; });
+        seen = round_;
+        job = job_;
+        first = std::min(count_, band * each_);
+        last = std::min(count_, first + each_);
+      }
+      part(job, first, last);
+      std::lock_guard<std::mutex> lock(mutex_);
+      if (--left_ == 0) done_.notify_one();
+    }
+  }
+  std::vector<std::thread> threads_;
+  std::mutex turn_, mutex_;
+  std::condition_variable wake_, done_;
+  Job job_ {};
+  int count_ = 0, each_ = 0, left_ = 0;
+  std::uint64_t round_ = 0;
+};
+
 #ifdef _WIN32
 // The renderer's device, or null when this is not a D3D11 renderer. Duplicated
 // rather than shared with the decoder's copy: this file must build with
@@ -253,7 +342,8 @@ bool gpuDownloadReadbackFrame(void* handle, SDL_Texture* source,
   bool ok = outBytes >= frameBytes;
   if (ok) {
     if (void* mapped = SDL_MapGPUTransferBuffer(rb->device, rb->ring[oldest], false)) {
-      std::memcpy(out, mapped, frameBytes);
+      const std::size_t row = static_cast<std::size_t>(width) * static_cast<std::size_t>(rb->bytesPerPixel);
+      CopyCrew::get().rows(out, row, static_cast<const std::uint8_t*>(mapped), row, row, height);
       SDL_UnmapGPUTransferBuffer(rb->device, rb->ring[oldest]);
     } else {
       ok = false;
@@ -463,12 +553,7 @@ bool d3d11ReadbackFrame(void* handle, SDL_Texture* source,
   const std::size_t rowBytes = static_cast<std::size_t>(width) * static_cast<std::size_t>(rb->bytesPerPixel);
   bool ok = outBytes >= rowBytes * static_cast<std::size_t>(height);
   if (ok) {
-    const auto* srcRow = static_cast<const std::uint8_t*>(mapped.pData);
-    for (int y = 0; y < height; ++y) {
-      std::memcpy(out + static_cast<std::size_t>(y) * rowBytes,
-                  srcRow + static_cast<std::size_t>(y) * mapped.RowPitch,
-                  rowBytes);
-    }
+    CopyCrew::get().rows(out, rowBytes, static_cast<const std::uint8_t*>(mapped.pData), mapped.RowPitch, rowBytes, height);
   }
   rb->context->Unmap(rb->ring[oldest], 0);
   if (ok && sourceAtNs) *sourceAtNs = rb->timestamp[oldest];
@@ -1085,15 +1170,9 @@ bool hdrP010ReadbackFrame(void* handle, SDL_Texture* source, float whiteNits, bo
   }
   // Both planes are `width` 2-byte samples a row (chroma: width/2 pairs).
   const std::size_t rowBytes = static_cast<std::size_t>(rb->width) * 2;
-  for (int y = 0; y < rb->height; ++y) {
-    std::memcpy(out + rowBytes * y,
-                static_cast<const std::uint8_t*>(yMap.pData) + static_cast<std::size_t>(yMap.RowPitch) * y, rowBytes);
-  }
-  std::uint8_t* uvOut = out + lumaBytes;
-  for (int y = 0; y < chromaRows; ++y) {
-    std::memcpy(uvOut + rowBytes * y,
-                static_cast<const std::uint8_t*>(uvMap.pData) + static_cast<std::size_t>(uvMap.RowPitch) * y, rowBytes);
-  }
+  CopyCrew::get().rows(out, rowBytes, static_cast<const std::uint8_t*>(yMap.pData), yMap.RowPitch, rowBytes, rb->height);
+  CopyCrew::get().rows(out + lumaBytes, rowBytes, static_cast<const std::uint8_t*>(uvMap.pData), uvMap.RowPitch, rowBytes,
+                       chromaRows);
   rb->context->Unmap(rb->yRing[oldest], 0);
   rb->context->Unmap(rb->uvRing[oldest], 0);
   return true;

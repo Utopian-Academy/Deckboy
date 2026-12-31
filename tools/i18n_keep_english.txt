@@ -3356,3 +3356,5 @@ pl	Preset
 # Analogue tape video standard identifiers are invariant protocol/industry acronyms.
 *	NTSC
 *	PAL
+# Why an HDR clip's effects ran in SDR: a line of the log, with the names of shaders in it.
+*	no half-float picture on this card

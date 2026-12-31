@@ -7432,3 +7432,7 @@ No routed parameter	ルーティング済みパラメーターなし
 tracker	トラッカー
 Same for every cue	すべてのキューで共通
 PROJECTION CALIBRATION (SIMULATOR)	投影キャリブレーション（シミュレーター）
+The graphics card was reset. The show goes on.	グラフィックスカードがリセットされました。ショーは続きます。
+The graphics card is gone. Drawing without it.	グラフィックスカードが使えません。カードなしで描画します。
+The graphics driver hung. Deckboy started again and went on with the show.	グラフィックスドライバーが応答しなくなりました。Deckboyは再起動してショーを続けました。
+The graphics driver keeps hanging. Clips play without the graphics card now.	グラフィックスドライバーが何度も止まります。クリップはグラフィックスカードなしで再生します。

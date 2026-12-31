@@ -751,7 +751,13 @@
     }
     runtime.browserCueLive = false;
     if (runtime.audioStream) {
-      SDL_DestroyAudioStream(runtime.audioStream);
+      if (keepDeckRenderers_) {   // silent, and open until the next show's are: see deckSoundKept_
+        deckboySetAudioPaused(runtime.audioStream, true);
+        SDL_ClearAudioStream(runtime.audioStream);
+        deckSoundKept_.push_back(runtime.audioStream);
+      } else {
+        SDL_DestroyAudioStream(runtime.audioStream);
+      }
       runtime.audioStream = nullptr;
     }
     // The monitor is opened per deck, so it is closed per deck. Adding a
@@ -773,13 +779,38 @@
     if (runtime.outputRenderer) {
       releaseEgressGpuOn(runtime.outputRenderer);
       deckboy::gpu::forgetRenderer(runtime.outputRenderer);
-      SDL_DestroyRenderer(runtime.outputRenderer);
+      if (keepDeckRenderers_ && runtime.outputWindow) {   // the next show's playlists take them over
+        deckRenderersKept_.push_back({runtime.outputWindow, runtime.outputRenderer});
+        runtime.outputWindow = nullptr;
+      } else {
+        SDL_DestroyRenderer(runtime.outputRenderer);
+      }
       runtime.outputRenderer = nullptr;
     }
     if (runtime.outputWindow) {
       SDL_DestroyWindow(runtime.outputWindow);
       runtime.outputWindow = nullptr;
     }
+  }
+
+  // A SHOW REPLACED (New, Open): every playlist had its hidden window and its
+  // card connection thrown away and made again, which is most of what held the
+  // desk while it did. They are handed on instead: nothing of a show is in them.
+  bool keepDeckRenderers_ = false;
+  std::vector<std::pair<SDL_Window*, SDL_Renderer*>> deckRenderersKept_;
+  // Closing the last stream on a sound card closes the card, and opening it
+  // again is the slow part. So the old ones stay, silent, until the new are up.
+  std::vector<SDL_AudioStream*> deckSoundKept_;
+  int deckSoundOpenedRate_ = 0, deckSoundOpenedBuffer_ = 0;
+
+  void dropKeptDeckRenderers() {
+    for (auto& [window, renderer] : deckRenderersKept_) {
+      SDL_DestroyRenderer(renderer);
+      SDL_DestroyWindow(window);
+    }
+    deckRenderersKept_.clear();
+    for (SDL_AudioStream* stream : deckSoundKept_) SDL_DestroyAudioStream(stream);
+    deckSoundKept_.clear();
   }
 
   static std::string shellQuoteSingle(const std::string& value) {
@@ -999,6 +1030,11 @@
       if (texture) SDL_DestroyTexture(texture);
     }
     runtime.layerHdrTextures.clear();
+    for (auto& [deckIndex, texture] : runtime.layerSdrTextures) {
+      (void) deckIndex;
+      if (texture) SDL_DestroyTexture(texture);
+    }
+    runtime.layerSdrTextures.clear();
     runtime.layerHdrBuffers.clear();
     runtime.layerBridgeTextureWidths.clear();
     runtime.layerBridgeTextureHeights.clear();
@@ -1230,6 +1266,14 @@
         anyDevice = runtime.rendererD3DDevice;
       }
     }
+#ifdef _WIN32
+    // No output yet: the desk's, so that a clip already on the card is there
+    // for the output that opens next, and the desk gets its small picture from
+    // the clip's own decoder instead of every frame through memory.
+    if (!anyDevice && !deckboy::libav::decodersBorrow() && deckboy::cardpicture::trusted()) {
+      anyDevice = deckboy::libav::rendererD3D11Device(controlRenderer_);
+    }
+#endif
     return anyDevice;
   }
 
@@ -1272,7 +1316,7 @@
         decodeDeviceReconcilePending_ = true;
         continue;
       }
-      if (engine->activeDecodeDevice() == wanted && !always) {
+      if (!always && (engine->activeDecodeDevice() == wanted || (wanted && engine->decodeReaches(wanted)))) {
         continue;
       }
       // The clip plays on while its next decoder is opened (an HDR clip that
@@ -3170,12 +3214,20 @@
 
     // Hidden per-deck renderer used by the media engine decode/upload pipeline.
     std::string title = std::string("Deckboy Deck Runtime - ") + (deck.name.empty() ? deckDefaultName(deckIndex) : deck.name);
-    runtime.outputWindow = SDL_CreateWindow(
-      title.c_str(),
-      targetW,
-      targetH,
-      SDL_WINDOW_HIDDEN
-    );
+    if (!deckRenderersKept_.empty()) {
+      runtime.outputWindow = deckRenderersKept_.back().first;
+      runtime.outputRenderer = deckRenderersKept_.back().second;
+      deckRenderersKept_.pop_back();
+      SDL_SetWindowTitle(runtime.outputWindow, title.c_str());
+      SDL_SetWindowSize(runtime.outputWindow, targetW, targetH);
+    } else {
+      runtime.outputWindow = SDL_CreateWindow(
+        title.c_str(),
+        targetW,
+        targetH,
+        SDL_WINDOW_HIDDEN
+      );
+    }
     if (!runtime.outputWindow) {
       return false;
     }
@@ -3189,7 +3241,7 @@
     // null lets SDL fall through to its Direct3D 9 backend, which crashes in
     // the NVIDIA driver. This one still wants D3D11 FIRST regardless, because
     // it is where zero-copy decode lives.
-    runtime.outputRenderer = deckboyCreateRenderer(runtime.outputWindow);
+    if (!runtime.outputRenderer) runtime.outputRenderer = deckboyCreateRenderer(runtime.outputWindow);
     if (!runtime.outputRenderer) {
       destroyDeckRuntime(runtime);
       return false;
@@ -3312,7 +3364,17 @@
       runtime.outputRenderer = screenless ? createOffscreenGpuRenderer(wantHdr) : nullptr;
     }
     if (!runtime.outputRenderer) {
+      // One on the screen, two waiting (applyOutputFrameLatency), one being drawn.
+      SDL_SetHint("DECKBOY_D3D11_BUFFERS", "4");
       runtime.outputRenderer = createOutputRenderer(runtime.outputWindow, wantHdr);
+      SDL_ResetHint("DECKBOY_D3D11_BUFFERS");
+#ifdef _WIN32
+      if (const unsigned buffers = deckboy::platform::swapChainBuffers(SDL_GetPointerProperty(
+            SDL_GetRendererProperties(runtime.outputRenderer), SDL_PROP_RENDERER_D3D11_SWAPCHAIN_POINTER, nullptr))) {
+        renderDiagnosticLog("output " + std::to_string(outputIndex + 1) + ": a window of " + std::to_string(buffers) +
+                            " pictures" + (buffers < 4 ? " (this SDL gives no room for a queued one)" : ""));
+      }
+#endif
     }
     runtime.hdr = wantHdr && runtime.outputRenderer &&
       SDL_GetNumberProperty(SDL_GetRendererProperties(runtime.outputRenderer),
@@ -3342,6 +3404,8 @@
     // Output topology changed — decks decoding zero-copy against a previous
     // output device must restart onto the new one (or CPU mode) next tick.
     scheduleDecodeDeviceReconcile();
+    // And two decoding devices on its card, ready before the next clip asks.
+    if (runtime.rendererD3DDevice && !screenless) deckboy::libav::prepareDecodeDevices(runtime.rendererD3DDevice);
 #endif
 
     if (!configureOutputCompositor(outputIndex)) {
@@ -3426,9 +3490,17 @@
 
   bool rebuildDeckRuntimes() {
     normalizeProject(project_);
+    keepDeckRenderers_ = true;
     for (auto& runtime : deckRuntimes_) {
       destroyDeckRuntime(runtime);
     }
+    keepDeckRenderers_ = false;
+    if (deckSoundOpenedRate_ != project_.audioSampleRate || deckSoundOpenedBuffer_ != project_.audioBufferSamples) {
+      for (SDL_AudioStream* stream : deckSoundKept_) SDL_DestroyAudioStream(stream);   // the card has to open afresh
+      deckSoundKept_.clear();
+    }
+    deckSoundOpenedRate_ = project_.audioSampleRate;
+    deckSoundOpenedBuffer_ = project_.audioBufferSamples;
     clearDeckStreamAudioBuffers();
     deckRuntimes_.clear();
     deckRuntimes_.resize(project_.decks.size());
@@ -3436,9 +3508,11 @@
 
     for (size_t index = 0; index < project_.decks.size(); ++index) {
       if (!createDeckRuntime(static_cast<int>(index))) {
+        dropKeptDeckRenderers();
         return false;
       }
     }
+    dropKeptDeckRenderers();
     // THE ENGINES ARE NEW, SO THEY KNOW NOTHING. Every gate on them defaults
     // to 'audible in the room, silent on the monitor', which is right for a
     // fresh deck and wrong for one rebuilt from a show that had already said

@@ -407,6 +407,14 @@
     return raster + " @ " + rate;
   }
 
+  // How many frames wait for this output's encoder now; 0 with none running.
+  std::size_t encoderFramesBehind(int outputIndex) const {
+    const OutputRuntime* runtime = runtimeForOutput(outputIndex);
+    if (!runtime || !runtime->streamWriter) return 0;
+    std::lock_guard<std::mutex> lock(runtime->streamWriter->mutex);
+    return runtime->streamWriter->queue.size();
+  }
+
   // What the stream is DOING, in one line: rate, throughput, uptime, losses.
   //
   // Deliberately the measured numbers rather than the configured ones. A panel
@@ -1756,14 +1764,23 @@
     auto writer = runtime.streamWriter;
     runtime.streamWriter.reset();
     if (writer) {
+      std::uint64_t sent = 0, lost = 0;
+      std::size_t most = 0;
       {
         std::lock_guard<std::mutex> audioLock(writer->audioMutex);
         std::lock_guard<std::mutex> lock(writer->mutex);
+        sent = writer->packetsWritten;
+        lost = writer->packetsDropped;
+        most = writer->mostQueued;
         writer->stop = true;
         writer->queue.clear();
       }
       writer->cv.notify_all();
       writer->audioCv.notify_all();
+      // How the encoder kept up, for a log read afterwards: "it was behind"
+      // was a guess on every short recording until now.
+      std::cerr << "encoder: stopped after " << sent << " frames, at most " << most << " behind"
+                << (lost ? ", " + std::to_string(lost) + " lost" : std::string()) << std::endl;
     }
 #ifdef _WIN32
     // THE AUDIO PIPE'S SERVER END. Once its connector thread is started that
@@ -3115,18 +3132,35 @@
         project_.hdrSdrWhiteNits, hlg ? deckboy::core::hdr::Transfer::Hlg : deckboy::core::hdr::Transfer::Pq);
       white = project_.hdrSdrWhiteNits;
     }
-    // A pooled buffer nobody else holds any more (the writer has written it),
-    // or a new one; a handful at most, since the writer's queue is bounded.
-    auto pooledBuffer = [this](std::size_t bytes) {
-      for (auto& pooled : hdrFramePool_) {
-        if (pooled.use_count() == 1 && pooled->size() == bytes) return pooled;
+    // A pooled buffer nobody else holds any more (the writer has written it).
+    // They are made ALL AT ONCE, by a worker: a 4K one is 25 MB of memory that
+    // has never been touched, and making them here cost a frame each time, for
+    // the first dozen of every recording. Null while they are being made, and
+    // when the writer is a dozen frames behind: this frame is then not taken,
+    // and the one before it stands, as it does while the card is still busy.
+    auto pooledBuffer = [this](std::size_t bytes) -> std::shared_ptr<std::vector<std::uint8_t>> {
+      constexpr std::size_t kFrames = 12;
+      if (hdrFramesMaking_.valid()) {
+        if (hdrFramesMaking_.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return nullptr;
+        for (auto& one : hdrFramesMaking_.get()) hdrFramePool_.push_back(std::move(one));
+        // Two sizes at once at most (a recording and a stream): the oldest goes.
+        if (hdrFramePool_.size() > 2 * kFrames) {
+          hdrFramePool_.erase(hdrFramePool_.begin(), hdrFramePool_.begin() + static_cast<std::ptrdiff_t>(kFrames));
+        }
       }
-      hdrFramePool_.erase(std::remove_if(hdrFramePool_.begin(), hdrFramePool_.end(),
-                                         [&](const auto& b) { return b.use_count() == 1 && b->size() != bytes; }),
-                          hdrFramePool_.end());
-      auto fresh = std::make_shared<std::vector<std::uint8_t>>(bytes);
-      if (hdrFramePool_.size() < 12) hdrFramePool_.push_back(fresh);
-      return fresh;
+      bool theirSize = false;
+      for (auto& pooled : hdrFramePool_) {
+        if (pooled->size() != bytes) continue;
+        theirSize = true;
+        if (pooled.use_count() == 1) return pooled;
+      }
+      if (theirSize) return nullptr;
+      hdrFramesMaking_ = std::async(std::launch::async, [bytes] {
+        std::vector<std::shared_ptr<std::vector<std::uint8_t>>> made;
+        for (std::size_t i = 0; i < kFrames; ++i) made.push_back(std::make_shared<std::vector<std::uint8_t>>(bytes));
+        return made;
+      });
+      return nullptr;
     };
     // GPU P010 FIRST (Direct3D 11): the shader does what the writer's CPU
     // conversion would, and the frame goes down the pipe as it comes back.
@@ -3145,6 +3179,7 @@
       if (runtime.hdrP010Readback) {
         const std::size_t bytes = static_cast<std::size_t>(w) * h * 3;
         std::shared_ptr<std::vector<std::uint8_t>> buffer = pooledBuffer(bytes);
+        if (!buffer) return false;
         if (deckboy::gpu::hdrP010ReadbackFrame(runtime.hdrP010Readback, runtime.compositorTexture,
                                                static_cast<float>(project_.hdrSdrWhiteNits), hlg,
                                                buffer->data(), bytes)) {
@@ -3184,6 +3219,7 @@
       if (runtime.hdrReadback) {
         const std::size_t bytes = static_cast<std::size_t>(w) * h * 8;
         std::shared_ptr<std::vector<std::uint8_t>> buffer = pooledBuffer(bytes);
+        if (!buffer) return false;
         if (deckboy::gpu::stagingReadbackFrame(runtime.hdrReadback, runtime.compositorTexture,
                                                buffer->data(), bytes, w, h)) {
           frame.width = w;
@@ -3284,6 +3320,7 @@
   }
   std::array<std::shared_ptr<const deckboy::core::hdr::HdrEncoder>, 2> hdrRecordEncoders_;   // PQ, HLG
   std::vector<std::shared_ptr<std::vector<std::uint8_t>>> hdrFramePool_;   // readHdrCompositorSignal
+  std::future<std::vector<std::shared_ptr<std::vector<std::uint8_t>>>> hdrFramesMaking_;   // and the ones on their way
   std::array<int, 2> hdrRecordEncoderWhite_ {};
 
   // ---- A recording that reads the programme instead of drawing it ---------
@@ -4449,6 +4486,7 @@
           writer->queue.push_back(std::move(packet));
         }
         writer->packetsQueued += 1;
+        writer->mostQueued = std::max(writer->mostQueued, writer->queue.size());
         ++accepted;
       }
     }

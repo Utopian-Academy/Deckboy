@@ -203,7 +203,7 @@ if (Test-Path $DataSrc) {
     # soak logs and these two did not. One list, kept the same in all three.
     foreach ($StaleName in @("last_project.txt", "opening_show.txt", "recent_projects.txt", "encoder-settings.deckboy", "defaults.deckboy",
                              "default.deckboy", "deckboy-first-run", "found-sources", "plinth", "effect-chains", "logs",
-                             "deckboy-crash.log", "deckboy-soak.log",
+                             "card-pictures.txt", "resume.txt", "deckboy-crash.log", "deckboy-soak.log",
                              "deckboy-render.log", "deckboy-show.log",
                              "deckboy-live-frame.bmp", "paired-phones.txt", "web-https-cert.pem", "web-https-key.pem", "web-https-given.txt",
                              "mini-paired-phones.txt", "mini-phone-control.txt", "mini-forget-phones-seen", "deckboy-forget-phones",

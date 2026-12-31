@@ -3886,6 +3886,9 @@ enum class FramePixelFormat {
            // (startSrtDecoder), tagged BT.2020 PQ. So an upload site that
            // handles NV12's two planes must handle P010's too, at two bytes
            // a sample; the engine and both output bridges do.
+  RGB10,   // 10 bits a channel, one plane, BT.2020 PQ: an HDR clip made ready
+           // on the card by its own decoder (engine/card_picture.hpp). Only
+           // ever on the card: brought off it, it becomes RGBA32.
 };
 
 // ---------------------------------------------------------------------------
@@ -3972,11 +3975,17 @@ struct DecodedFrameFields {
   //   DrmPrime      Linux. An AVDRMFrameDescriptor*: the decoder's own dmabuf
   //                 planes, imported by the renderer (engine/drm_prime_import.hpp).
   enum class GpuKind { None, D3D11Texture, CVPixelBuffer, DrmPrime };
-  std::shared_ptr<void> gpuFrameRef;   // opaque AVFrame ref (owns the surface)
+  std::shared_ptr<void> gpuFrameRef;   // opaque AVFrame ref, or a lease (gpuShared): owns the surface
   void* gpuTexture = nullptr;          // ID3D11Texture2D* / CVPixelBufferRef
   int gpuSubresource = 0;              // D3D11 only: array slice within gpuTexture
   void* gpuDevice = nullptr;           // D3D11 only: the owning ID3D11Device*
+  bool gpuShared = false;              // D3D11 only: gpuTexture is a picture shared with the decoder's
+                                       // device, read under SharedPictureRead, and gpuFrameRef its lease
   GpuKind gpuKind = GpuKind::None;
+  // The same moment (within a fifteenth of a second) as a small SDR picture in
+  // memory, for the desk; null when the decoder made none. Its `index` counts
+  // these pictures, not the clip's frames.
+  std::shared_ptr<const struct DecodedFrame> deskPicture;
   bool isGpu() const { return gpuTexture != nullptr; }
 
   // A GENERATED SOURCE MADE ON THE CARD (MediaEngine::planGpuSource). When
@@ -4047,6 +4056,8 @@ inline std::size_t frameBufferSize(FramePixelFormat format, int width, int heigh
       std::size_t y = static_cast<std::size_t>(w) * static_cast<std::size_t>(h);
       return y * 3u;
     }
+    case FramePixelFormat::RGB10:
+      return static_cast<std::size_t>(width) * static_cast<std::size_t>(height) * 4u;
   }
   return 0;
 }
@@ -4058,6 +4069,7 @@ inline Uint32 sdlPixelFormat(FramePixelFormat format) {
     case FramePixelFormat::RGBA32: return SDL_PIXELFORMAT_RGBA32;
     case FramePixelFormat::NV12:   return SDL_PIXELFORMAT_NV12;
     case FramePixelFormat::P010:   return SDL_PIXELFORMAT_P010;
+    case FramePixelFormat::RGB10:  return SDL_PIXELFORMAT_ABGR2101010;
   }
   return SDL_PIXELFORMAT_RGBA32;
 }

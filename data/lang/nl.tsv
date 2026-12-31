@@ -7345,3 +7345,7 @@ No routed parameter	Geen gekoppelde parameter
 tracker	volger
 Same for every cue	Gelijk voor alle cues
 PROJECTION CALIBRATION (SIMULATOR)	PROJECTIEKALIBRATIE (SIMULATOR)
+The graphics card was reset. The show goes on.	De grafische kaart is gereset. De show gaat door.
+The graphics card is gone. Drawing without it.	De grafische kaart is weg. Er wordt zonder getekend.
+The graphics driver hung. Deckboy started again and went on with the show.	Het grafische stuurprogramma liep vast. Deckboy startte opnieuw en ging verder met de show.
+The graphics driver keeps hanging. Clips play without the graphics card now.	Het grafische stuurprogramma loopt steeds vast. Clips spelen nu zonder de grafische kaart.

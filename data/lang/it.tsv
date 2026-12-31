@@ -7378,3 +7378,7 @@ No routed parameter	Nessun parametro instradato
 tracker	tracciatore
 Same for every cue	Uguale per tutti i cue
 PROJECTION CALIBRATION (SIMULATOR)	CALIBRAZIONE PROIEZIONE (SIMULATORE)
+The graphics card was reset. The show goes on.	La scheda grafica è stata reimpostata. Lo show continua.
+The graphics card is gone. Drawing without it.	La scheda grafica non c'è più. Si disegna senza.
+The graphics driver hung. Deckboy started again and went on with the show.	Il driver grafico si è bloccato. Deckboy è ripartito e ha ripreso lo show.
+The graphics driver keeps hanging. Clips play without the graphics card now.	Il driver grafico continua a bloccarsi. Ora le clip vanno senza la scheda grafica.

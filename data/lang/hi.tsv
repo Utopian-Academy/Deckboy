@@ -7433,3 +7433,7 @@ No routed parameter	कोई रूट किया पैरामीटर �
 tracker	ट्रैकर
 Same for every cue	हर क्यू के लिए एक जैसा
 PROJECTION CALIBRATION (SIMULATOR)	प्रोजेक्शन कैलिब्रेशन (सिम्युलेटर)
+The graphics card was reset. The show goes on.	ग्राफ़िक्स कार्ड रीसेट हुआ। शो जारी है।
+The graphics card is gone. Drawing without it.	ग्राफ़िक्स कार्ड नहीं रहा। उसके बिना चित्र बन रहा है।
+The graphics driver hung. Deckboy started again and went on with the show.	ग्राफ़िक्स ड्राइवर अटक गया। Deckboy फिर से शुरू हुआ और शो जारी रखा।
+The graphics driver keeps hanging. Clips play without the graphics card now.	ग्राफ़िक्स ड्राइवर बार-बार अटक रहा है। क्लिप अब ग्राफ़िक्स कार्ड के बिना चलती हैं।

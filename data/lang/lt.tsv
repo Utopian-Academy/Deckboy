@@ -7155,3 +7155,7 @@ No routed parameter	Nėra susieto parametro
 {1} needs the graphics card: here the picture goes out without it	{1}: reikia grafikos kortelės; čia vaizdas išeina be šio efekto
 Same for every cue	Vienodai visoms užuominoms
 PROJECTION CALIBRATION (SIMULATOR)	PROJEKCIJOS KALIBRAVIMAS (SIMULIATORIUS)
+The graphics card was reset. The show goes on.	Grafikos kortelė buvo nustatyta iš naujo. Šou tęsiasi.
+The graphics card is gone. Drawing without it.	Grafikos kortelės nebėra. Piešiama be jos.
+The graphics driver hung. Deckboy started again and went on with the show.	Grafikos tvarkyklė pakibo. Deckboy pasileido iš naujo ir tęsė šou.
+The graphics driver keeps hanging. Clips play without the graphics card now.	Grafikos tvarkyklė vis pakimba. Klipai dabar leidžiami be grafikos kortelės.

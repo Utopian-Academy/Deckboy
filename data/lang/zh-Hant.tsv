@@ -7425,3 +7425,7 @@ No routed parameter	無已路由的參數
 tracker	追蹤器
 Same for every cue	所有提示項相同
 PROJECTION CALIBRATION (SIMULATOR)	投影校正（模擬器）
+The graphics card was reset. The show goes on.	圖形卡已重設。演出繼續。
+The graphics card is gone. Drawing without it.	圖形卡已遺失。正在不用它繪製。
+The graphics driver hung. Deckboy started again and went on with the show.	圖形驅動程式當掉。Deckboy 已重新啟動並繼續演出。
+The graphics driver keeps hanging. Clips play without the graphics card now.	圖形驅動程式反覆當掉。片段現在不用圖形卡播放。

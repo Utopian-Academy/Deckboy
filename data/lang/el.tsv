@@ -7417,3 +7417,7 @@ No routed parameter	Καμία δρομολογημένη παράμετρος
 tracker	παρακολούθηση
 Same for every cue	Ίδιο για όλα τα cue
 PROJECTION CALIBRATION (SIMULATOR)	ΒΑΘΜΟΝΌΜΗΣΗ ΠΡΟΒΟΛΉΣ (ΠΡΟΣΟΜΟΙΩΤΉΣ)
+The graphics card was reset. The show goes on.	Έγινε επαναφορά της κάρτας γραφικών. Το σόου συνεχίζεται.
+The graphics card is gone. Drawing without it.	Η κάρτα γραφικών χάθηκε. Η σχεδίαση γίνεται χωρίς αυτήν.
+The graphics driver hung. Deckboy started again and went on with the show.	Το πρόγραμμα οδήγησης γραφικών κόλλησε. Το Deckboy ξεκίνησε ξανά και συνέχισε το σόου.
+The graphics driver keeps hanging. Clips play without the graphics card now.	Το πρόγραμμα οδήγησης γραφικών κολλάει συνεχώς. Τα κλιπ παίζουν τώρα χωρίς την κάρτα γραφικών.

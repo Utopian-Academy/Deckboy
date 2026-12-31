@@ -128,12 +128,29 @@ struct VideoOpenParams {
   // No hardware decoder: the last way back for a clip whose card stopped
   // answering (MediaEngine::recoverDecode).
   bool softwareOnly = false;
+  // RGBA is wanted for a grade or a key alone, and the card can do those to an
+  // HDR picture without making it SDR: an HDR clip then decodes as if it had none.
+  bool hdrGradeOnCard = false;
 };
 
 // Keeps an ID3D11Device alive while a worker still means to open a decoder on
 // it: the output that owns the device can close first. Empty for null, and
 // everywhere but Windows.
 std::shared_ptr<void> holdDecodeDevice(void* d3dDevice);
+
+// Decoders set aside because a call into the graphics driver has not come back
+// (VideoPipeline::Worker). At mostStuckDecoders() clips decode in software.
+int stuckDecoders();
+int mostStuckDecoders();
+// Whether decoders run on the output's own device after all: a card that will
+// not share a picture between two (Windows), or DECKBOY_DECODE_BORROW=1.
+bool decodersBorrow();
+// Two devices for the first clips, made on a thread of their own: making one
+// can hold up the drawing for a tenth of a second.
+void prepareDecodeDevices(void* outputDevice);
+// At quit: whether every decoder's thread is over in time. If not, the driver
+// still has one, and the process has to end without waiting for it.
+bool finishDecoders(int milliseconds);
 
 class VideoPipeline {
  public:
@@ -186,11 +203,32 @@ class VideoPipeline {
   void setHalfRate(bool enabled);
   bool convertsHdr() const;
 
+  // What it was opened to give (an HDR clip may keep NV12's way for a cue that
+  // asked for RGBA: VideoOpenParams::hdrGradeOnCard). After open.
+  FramePixelFormat format() const;
+
+  // Whether a picture of this decode can be read by that device as it is
+  // (gpuPictureOn), so an output opened there needs nothing done.
+  bool reaches(void* d3dDevice) const;
+
+  // Where the time went, in milliseconds: for the picture just given, and for
+  // each picture so far. For the log.
+  std::string frameCosts() const;
+  std::string averageCosts() const;
+
+  // Windows reset the graphics card under this decoder: nextFrame() is false,
+  // and the clip is not over. Open another.
+  bool cardLost() const;
+
+  // Never waits long: a decoder the driver has not let go of is set aside.
   void close();
+
+  struct Worker;   // libav_decoder.cpp
 
  private:
   struct Impl;
-  std::unique_ptr<Impl> impl_;
+  std::shared_ptr<Worker> worker_;
+  std::shared_ptr<void> outputDevice_;
 };
 
 // ---------------------------------------------------------------------------
@@ -311,7 +349,12 @@ void releaseD3D11Texture(void* texture2D);
 
 // GPU→GPU copy of a zero-copy frame's texture-array slice into a texture
 // created by createWrappedVideoTexture on the SAME device.
-bool copyGpuFrameToTexture(const DecodedFrame& frame, void* dstTexture2D);
+bool copyGpuFrameToTexture(const DecodedFrame& frame, void* dstTexture2D, void* d3dDevice);
+
+// The frame's picture as this Direct3D 11 device can read it: its own surface
+// where the decoder shares the device, the same memory opened there where it
+// is on the same card, null where neither.
+void* gpuPictureOn(const DecodedFrame& frame, void* d3dDevice);
 
 // macOS: wrap a frame's CVPixelBuffer AS an SDL_Texture, no copy at all.
 //

@@ -134,6 +134,7 @@ struct OutputStreamWriterState {
   static constexpr std::size_t kMaxQueuedPackets = 8;
   std::deque<OutputStreamPacket> queue;
   std::uint64_t packetsDropped = 0;  // queue was full: a REAL lost frame
+  std::size_t mostQueued = 0;        // the furthest the encoder has been behind, in frames
   // Audio rides its OWN thread and mailbox. Both pipes used to be fed from one
   // thread, audio first and then a BLOCKING video write -- which deadlocks: the
   // mp4 muxer will not drain video until it has audio covering the same
@@ -434,6 +435,10 @@ struct OutputRuntime {
     bool operator==(const HdrPicture&) const = default;
   };
   std::map<int, SDL_Texture*> layerHdrTextures;
+  // An HDR10 clip with effects, turned to SDR on the card at the size its
+  // effects run at (runLayerEffectsFromNv12).
+  std::map<int, SDL_Texture*> layerSdrTextures;
+  std::map<int, std::string> hdrEffectsTold;   // what each deck's HDR effects were last said to work in
   std::map<int, HdrPicture> layerHdrBuffers;
   // LIVE UPSCALE TOO SLOW HERE (drawLiveUpscaled): per playlist, the take this
   // output draws without the card's upscaler, and the cost that sent it there

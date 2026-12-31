@@ -648,6 +648,8 @@ add_executable(deckboy-native
   # Mirrored-vs-extended detection: OS display APIs only (DisplayConfig,
   # CoreGraphics, XRandR loaded at runtime), so no new dependency anywhere.
   native/platform/display_topology.cpp
+  # Notices a drawing call that never comes back (a hung graphics driver).
+  native/platform/draw_watch.cpp
   # Pick a colour from anywhere on screen. Windows and Linux (libX11 and
   # libdbus opened at run time); the Mac's half is screen_colour_mac.mm.
   native/platform/screen_colour.cpp
@@ -675,6 +677,7 @@ add_executable(deckboy-native
   # Picture effects as compute shaders (D3D11 and SDL_GPU); the CPU effects
   # stay the reference and the fallback.
   native/engine/gpu_effects.cpp
+  native/engine/hdr_effects_check.cpp
   # Shaders as a source (ISF): the header parser and the GLSL wrapper always
   # compile; the compiler half (glslang + SPIRV-Cross) is behind DECKBOY_ISF.
   native/engine/isf.cpp
@@ -1095,7 +1098,7 @@ if(ENABLE_SIPHON OR ENABLE_SPOUT)
 endif()
 
 if(DECKBOY_INPROC_DECODE_ACTIVE)
-  target_sources(deckboy-native PRIVATE native/engine/libav_decoder.cpp native/engine/direction_remux.cpp
+  target_sources(deckboy-native PRIVATE native/engine/libav_decoder.cpp native/engine/card_picture_check.cpp native/engine/direction_remux.cpp
                  native/engine/direction_inproc.cpp native/engine/scratch_copy.cpp)
   target_include_directories(deckboy-native PRIVATE ${DECKBOY_AVCODEC_INCLUDE_DIR})
   target_link_libraries(deckboy-native PRIVATE

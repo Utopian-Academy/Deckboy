@@ -7335,3 +7335,7 @@ No routed parameter	ບໍ່ມີພາຣາມິເຕີທີ່ຜູກ
 tracker	ຕິດຕາມ
 Same for every cue	ຄືກັນທຸກຄິວ
 PROJECTION CALIBRATION (SIMULATOR)	ການປັບທຽບການສາຍ (ຕົວຈຳລອງ)
+The graphics card was reset. The show goes on.	ກາດກຣາຟິກຖືກຣີເຊັດ. ໂຊດຳເນີນຕໍ່ໄປ.
+The graphics card is gone. Drawing without it.	ບໍ່ມີກາດກຣາຟິກແລ້ວ. ກຳລັງແຕ້ມໂດຍບໍ່ໃຊ້ມັນ.
+The graphics driver hung. Deckboy started again and went on with the show.	ໄດຣເວີກຣາຟິກຄ້າງ. Deckboy ເລີ່ມໃໝ່ ແລະ ສືບຕໍ່ໂຊ.
+The graphics driver keeps hanging. Clips play without the graphics card now.	ໄດຣເວີກຣາຟິກຄ້າງຊ້ຳໆ. ຕອນນີ້ຄລິບຫຼິ້ນໂດຍບໍ່ໃຊ້ກາດກຣາຟິກ.

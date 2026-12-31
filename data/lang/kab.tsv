@@ -1353,7 +1353,7 @@ render width	tehri n tuɣalin
 rounded rect	amkuz yezzin
 SCAN TO PAIR	SEKYED I USEMLILI
 SELECTED CUE	CUE YETTWAFERNEN
-Space — play	Tallunt — urar
+Space — play	Space — urar
 Spout Output	Tuffɣa Spout
 ST 2110: OFF	ST 2110: YENSA
 TEST CARD ON	TAKARḌA N USEKYED TERMED
@@ -1393,7 +1393,7 @@ REMOVE OUTPUT	KKES TUFFƔA
 render height	teɣzi n tuɣalin
 Run the clock	Snekker tamrilt
 Sound effects	Isemda n yimesli
-Space — pause	Tallunt — asteɛfu
+Space — pause	Space — asteɛfu
 Speech models	Timudmin n wawal
 starting xvfb	asenker n xvfb
 THIS COMPUTER	ASELKIM-AGI
@@ -7308,3 +7308,7 @@ Brightness of the generated light	Tafat n tafat i d-yettwarnan
 tracker	ameḍfar
 Same for every cue	Yiwen i yal cue
 PROJECTION CALIBRATION (SIMULATOR)	AṢEGGEM N USENƔES (D AMEDYA)
+The graphics card was reset. The show goes on.	Takarḍa n tugniwin tettwawennez i tikelt-nniḍen. Askan yettkemmil.
+The graphics card is gone. Drawing without it.	Takarḍa n tugniwin ulac-itt. Asuneɣ war-as.
+The graphics driver hung. Deckboy started again and went on with the show.	Anuḍaf n tugniwin yeḥbes. Deckboy yebda i tikelt-nniḍen, ikemmel askan.
+The graphics driver keeps hanging. Clips play without the graphics card now.	Anuḍaf n tugniwin yettḥebbis yal tikelt. Tura tigezmin tturarent war takarḍa n tugniwin.

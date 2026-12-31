@@ -7430,3 +7430,7 @@ No routed parameter	라우팅된 매개변수 없음
 tracker	추적기
 Same for every cue	모든 큐에 동일
 PROJECTION CALIBRATION (SIMULATOR)	투사 보정 (시뮬레이터)
+The graphics card was reset. The show goes on.	그래픽 카드가 재설정되었습니다. 쇼는 계속됩니다.
+The graphics card is gone. Drawing without it.	그래픽 카드가 없습니다. 카드 없이 그립니다.
+The graphics driver hung. Deckboy started again and went on with the show.	그래픽 드라이버가 멈췄습니다. Deckboy가 다시 시작하여 쇼를 이어 갔습니다.
+The graphics driver keeps hanging. Clips play without the graphics card now.	그래픽 드라이버가 계속 멈춥니다. 이제 클립은 그래픽 카드 없이 재생됩니다.

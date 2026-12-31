@@ -1029,6 +1029,12 @@ jobs:
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_output_opens_mid_clip.py --exe ./build/Deckboy
 
+      # A pretend graphics driver that never answers, in a clip's decoder and in
+      # the output's own drawing: the desk answers, the show goes on or comes back.
+      - name: A graphics driver that hangs
+        if: matrix.features == 'all'
+        run: xvfb-run -a python3 tools/check_driver_hang.py --exe ./build/Deckboy
+
       - name: Source waits without a card
         if: matrix.features == 'all'
         run: xvfb-run -a python3 tools/check_source_wait.py --exe ./build/Deckboy
@@ -1702,6 +1708,10 @@ jobs:
         if: matrix.features == 'all'
         run: python3 tools/check_output_opens_mid_clip.py --exe ./build/Deckboy
 
+      - name: A graphics driver that hangs
+        if: matrix.features == 'all'
+        run: python3 tools/check_driver_hang.py --exe ./build/Deckboy
+
       # REPORTS, DOES NOT BLOCK (James, 2026-10-09). On these virtual machines
       # the audio clock is a dummy driver running about 0.4% off true time, so
       # the A/V figure measures the VM more than Deckboy; it failed on its own
@@ -2235,13 +2245,16 @@ jobs:
           foreach ($try in 1..4) { git clone --depth 1 https://github.com/microsoft/vcpkg.git; if ($LASTEXITCODE -eq 0) { break }; if ($try -eq 4) { throw "git clone failed 4 times" }; Start-Sleep -Seconds (15 * $try) }
           .\vcpkg\bootstrap-vcpkg.bat
           git -C vcpkg rev-parse HEAD | ForEach-Object { "revision=$_" >> $env:GITHUB_OUTPUT }
+          # SDL's Direct3D 11 windows get room for a queued frame (the script says why).
+          python tools/patch_vcpkg_sdl3.py vcpkg
+          if ($LASTEXITCODE -ne 0) { throw "SDL's recipe could not be patched" }
 
       - name: Cache vcpkg binaries
         id: vcpkg-cache
         uses: actions/cache/restore@v4
         with:
           path: ~/AppData/Local/vcpkg/archives
-          key: vcpkg-${{ runner.os }}-${{ matrix.features }}-${{ steps.vcpkg-setup.outputs.revision }}-sdl3-webview2-ffmpeg
+          key: vcpkg-${{ runner.os }}-${{ matrix.features }}-${{ steps.vcpkg-setup.outputs.revision }}-sdl3buffers-webview2-ffmpeg
           restore-keys: |
             vcpkg-${{ runner.os }}-${{ matrix.features }}-
             vcpkg-${{ runner.os }}-
@@ -2416,10 +2429,11 @@ jobs:
         if: matrix.features == 'all'
         run: choco install ffmpeg-full innosetup -y --no-progress
 
-      # The Pro Player checks read the picture back with Pillow.
-      - name: Install Pillow
+      # The Pro Player checks read the picture back with Pillow; the HDR ones
+      # measure the output's floats with numpy.
+      - name: Install Pillow and numpy
         if: matrix.features == 'all'
-        run: python -m pip install --disable-pip-version-check pillow
+        run: python -m pip install --disable-pip-version-check pillow numpy
 
       # Mini's phone control in a step of its own, before the long desk
       # checks: a desk check that stops the job must not hide Mini's result.
@@ -2574,6 +2588,18 @@ jobs:
           if ($LASTEXITCODE -ne 0) { Fail-Check "one output per cue failed" }
           python tools/check_output_opens_mid_clip.py --exe build/Release/Deckboy.exe
           if ($LASTEXITCODE -ne 0) { Fail-Check "an output opening over a 4K clip failed" }
+          # A pretend graphics driver that never answers, in a clip's decoder and
+          # in the output's own drawing; a card reset; and a healthy show.
+          python tools/check_driver_hang.py --exe build/Release/Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { Fail-Check "a graphics driver that never answered took the show with it" }
+          # An HDR clip's pictures made on the card, against the processor's.
+          $ran = Start-Process build\Release\Deckboy.exe -ArgumentList "--card-check software" -Wait -NoNewWindow -PassThru
+          if ($ran.ExitCode -ne 0) { Fail-Check "the card's own pictures of a clip are wrong" }
+          # Every effect's HDR version against its 8-bit one, then a clip on an output.
+          $ran = Start-Process build\Release\Deckboy.exe -ArgumentList "--hdr-effects-check" -Wait -NoNewWindow -PassThru
+          if ($ran.ExitCode -ne 0) { Fail-Check "an effect's HDR version is not the effect" }
+          python tools/check_hdr_effects.py --exe build/Release/Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { Fail-Check "an HDR clip with an effect lost its HDR" }
           python tools/check_source_wait.py --exe build/Release/Deckboy.exe
           if ($LASTEXITCODE -ne 0) { Fail-Check "a source taken on air waits without a card failed" }
           python tools/check_test_card_toggle.py --exe build/Release/Deckboy.exe
