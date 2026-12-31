@@ -5056,6 +5056,7 @@ html,body{width:100%;height:100%;overflow:hidden}
     std::string assetName;
     std::string assetUrl;
     std::uintmax_t assetSize = 0;
+    std::string assetSha256;    // GitHub's own digest of the file, lower-case hex; empty when it gave none
   };
 
   // Declared here rather than with the rest of the app's state, because
@@ -5133,6 +5134,18 @@ html,body{width:100%;height:100%;overflow:hidden}
       out += json[at++];
     }
     return out;
+  }
+
+  // Read in pieces: an update is a few hundred megabytes. Empty when it could not be read.
+  static std::string fileSha256(const fs::path& path) {
+    std::ifstream in(path, std::ios::binary);
+    if (!in) return "";
+    deckboy::core::Sha256 sum;
+    std::vector<char> piece(1 << 20);
+    while (in.read(piece.data(), static_cast<std::streamsize>(piece.size())) || in.gcount() > 0) {
+      sum.update(piece.data(), static_cast<std::size_t>(in.gcount()));
+    }
+    return in.bad() ? "" : deckboy::core::Sha256::hex(sum.digest());
   }
 
   // Which artefact this build should be offered.
@@ -5272,6 +5285,13 @@ html,body{width:100%;height:100%;overflow:hidden}
           info.assetSize = static_cast<std::uintmax_t>(
             std::strtoull(body->c_str() + body->find(':', sizeAt) + 1, nullptr, 10));
         }
+        // "digest":"sha256:<64 hex>", only if it is this asset's: it comes
+        // before the asset's own download address.
+        const std::size_t digestAt = body->find("\"digest\"", at);
+        if (digestAt != std::string::npos && digestAt < body->find("\"browser_download_url\"", at)) {
+          const std::string digest = jsonStringField(*body, "digest", digestAt);
+          if (digest.size() == 71 && digest.compare(0, 7, "sha256:") == 0) info.assetSha256 = digest.substr(7);
+        }
         break;
       }
       at += 6;
@@ -5406,11 +5426,12 @@ html,body{width:100%;height:100%;overflow:hidden}
         got = fs::file_size(target, ec);
         if (ec) got = 0;
       }
-      // SIZE IS THE CHECK. The release carries no digest to compare against, so
-      // this proves only that the whole file arrived -- which is the failure
-      // that actually happens on a venue connection. A partial installer that
-      // ran anyway would be far worse than one that refuses.
-      const bool complete = fetched && info.assetSize > 0 && got == info.assetSize;
+      // THE SIZE, THEN THE FILE'S OWN FINGERPRINT. The size catches what goes
+      // wrong on a venue connection; the digest GitHub publishes for the file
+      // catches anything else that is not the file that was released. A release
+      // with no digest is judged on its size, as before.
+      const bool complete = fetched && info.assetSize > 0 && got == info.assetSize &&
+                            (info.assetSha256.empty() || fileSha256(target) == info.assetSha256);
       std::lock_guard<std::mutex> lock(updateMutex_);
       if (!complete) {
         std::error_code cleanEc;
@@ -5656,7 +5677,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         std::string escaped;
         for (char ch : value) {
           if (ch == '\'') {
-            escaped += "'\''";
+            escaped += "'\\''";   // close, an escaped quote, open again
           } else {
             escaped.push_back(ch);
           }
@@ -5746,7 +5767,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         std::string escaped;
         for (char ch : value) {
           if (ch == '\'') {
-            escaped += "'\''";
+            escaped += "'\\''";   // close, an escaped quote, open again
           } else {
             escaped.push_back(ch);
           }

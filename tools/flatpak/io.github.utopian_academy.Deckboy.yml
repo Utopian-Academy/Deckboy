@@ -170,8 +170,8 @@ modules:
         commit: 1a6169566c73d3da552748fc372fe2bbb856e46e
         dest: flatpak-deps/spirv_cross
       - type: archive
-        url: https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-3.6.5/mbedtls-3.6.5.tar.bz2
-        sha256: 4a11f1777bb95bf4ad96721cac945a26e04bf19f57d905f241fe77ebeddf46d8
+        url: https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-3.6.6/mbedtls-3.6.6.tar.bz2
+        sha256: 8fb65fae8dcae5840f793c0a334860a411f884cc537ea290ce1c52bb64ca007a
         dest: flatpak-deps/mbedtls
     post-install:
       - install -Dm755 "$(find /run/build/deckboy -name Deckboy -type f -perm -u+x | head -1)" /app/lib/deckboy/bin/Deckboy

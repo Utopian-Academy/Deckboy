@@ -1465,8 +1465,8 @@ if(DECKBOY_HTTPS)
   # tools/flatpak's manifest carries this at the same release, because a
   # Flatpak build has no network. Change both places together.
   FetchContent_Declare(mbedtls
-    URL https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-3.6.5/mbedtls-3.6.5.tar.bz2
-    URL_HASH SHA256=4a11f1777bb95bf4ad96721cac945a26e04bf19f57d905f241fe77ebeddf46d8
+    URL https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-3.6.6/mbedtls-3.6.6.tar.bz2
+    URL_HASH SHA256=8fb65fae8dcae5840f793c0a334860a411f884cc537ea290ce1c52bb64ca007a
     ${_deckboy_archive_times})
   FetchContent_MakeAvailable(mbedtls)
   foreach(_tls_target mbedtls mbedx509 mbedcrypto everest p256m)
