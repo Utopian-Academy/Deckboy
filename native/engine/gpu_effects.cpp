@@ -1182,7 +1182,25 @@ const std::vector<char>& d3d11Bytecode(const char* entry) {
   return gCode.emplace(entry, std::move(made)).first->second;
 }
 
+// The live app's main thread, once nothing may be compiled there any more
+// (setGpuShadersCompileInBackground).
+std::atomic<DWORD> gNoCompileThread {0};
+// Times one compile. On the main loop of a live show it is a picture standing
+// still, so it is said whatever it took: no log of a show may hold that line
+// (tools/check_output_opens_mid_clip.py looks for it).
+struct CompileTimer {
+  explicit CompileTimer(const char* n) : name(n), from(std::chrono::steady_clock::now()) {}
+  ~CompileTimer() {
+    if (gNoCompileThread.load(std::memory_order_relaxed) != GetCurrentThreadId()) return;
+    const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - from).count();
+    std::fprintf(stderr, "stall: shader %s was compiled on the main loop, %.0f ms\n", name, ms);
+  }
+  const char* name;
+  std::chrono::steady_clock::time_point from;
+};
+
 std::vector<char> d3d11CompileEntry(const char* entry) {
+  const CompileTimer timer(entry);
   std::vector<char> out;
   static HMODULE compiler = LoadLibraryW(L"d3dcompiler_47.dll");
   if (!compiler) return out;
@@ -1217,6 +1235,7 @@ std::vector<char> d3d11CompileEntry(const char* entry) {
 // HLSL text (a shader cue's, from SPIRV-Cross) to cs_5_0 bytecode. Empty on
 // failure, with the compiler's words in `error`.
 std::vector<char> d3d11CompileText(const std::string& hlsl, const char* entry, std::string& error) {
+  const CompileTimer timer(entry);
   std::vector<char> out;
   static HMODULE compiler = LoadLibraryW(L"d3dcompiler_47.dll");
   if (!compiler) {
@@ -1262,7 +1281,7 @@ std::atomic<bool> gCompileInBackground {false};
 
 struct FamilyCode {
   using Build = void (*)(std::vector<std::vector<char>>&);
-  explicit FamilyCode(Build b) : build(b) {}
+  FamilyCode(const char* n, Build b) : name(n), build(b) {}
   bool ready() {
     if (done.load(std::memory_order_acquire)) return true;
     if (!gCompileInBackground.load(std::memory_order_relaxed)) {
@@ -1279,10 +1298,16 @@ struct FamilyCode {
   }
   void compile() {
     std::call_once(once, [this] {
+      const auto from = std::chrono::steady_clock::now();
       build(code);
       done.store(true, std::memory_order_release);
+      if (started.load(std::memory_order_relaxed)) {
+        std::fprintf(stderr, "gpu-effects: %s ready, compiled in the background in %.0f ms\n", name,
+                     std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - from).count());
+      }
     });
   }
+  const char* name;
   Build build;
   std::vector<std::vector<char>> code;   // one a kernel; empty = did not compile
   std::once_flag once;
@@ -1292,7 +1317,7 @@ struct FamilyCode {
 
 // Flow Mosh's: in the shared source, so its bytecode is kept with the core's.
 FamilyCode& moshCode() {
-  static FamilyCode& family = *new FamilyCode([](std::vector<std::vector<char>>&) {
+  static FamilyCode& family = *new FamilyCode("Flow Mosh", [](std::vector<std::vector<char>>&) {
     for (int e = kMoshFirst; e <= E_MOSH_EXPERIMENT; ++e) d3d11Bytecode(kEntryNames[e]);
   });
   return family;
@@ -1353,7 +1378,7 @@ std::shared_ptr<IsfCode> isfBytecode(const isf::Shader& shader) {
 }
 #ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
 FamilyCode& tapePhysicalCode() {
-  static FamilyCode& family = *new FamilyCode([](std::vector<std::vector<char>>& code) {
+  static FamilyCode& family = *new FamilyCode("tape physical", [](std::vector<std::vector<char>>& code) {
     for (const auto& blob : kTapePhysicalBlobs) {
       std::string error;
       code.push_back(d3d11CompileText(kTapePhysicalHlsl, blob.entry, error));
@@ -1365,7 +1390,7 @@ FamilyCode& tapePhysicalCode() {
 #endif
 #ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
 FamilyCode& pickupCode() {
-  static FamilyCode& family = *new FamilyCode([](std::vector<std::vector<char>>& code) {
+  static FamilyCode& family = *new FamilyCode("pickup tube", [](std::vector<std::vector<char>>& code) {
     for (int i = 0; i < kPickupEntries; ++i) {
       std::string error;
       const std::string text = i == 2 ? std::string("#define PICKUP_COMPOSITE\n") + kPickupHlsl : std::string(kPickupHlsl);
@@ -1378,7 +1403,7 @@ FamilyCode& pickupCode() {
 #endif
 #ifdef DECKBOY_EXPERIMENTAL_RSMPS_GPU
 FamilyCode& rsmpsCode() {
-  static FamilyCode& family = *new FamilyCode([](std::vector<std::vector<char>>& code) {
+  static FamilyCode& family = *new FamilyCode("kuwahara and droste", [](std::vector<std::vector<char>>& code) {
     for (int i = 0; i < kRsmpsEntries; ++i) {
       std::string error;
       code.push_back(d3d11CompileText(kRsmpsHlsl, kRsmpsBlobs[i].entry, error));
@@ -1390,7 +1415,7 @@ FamilyCode& rsmpsCode() {
 #endif
 #ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
 FamilyCode& liquidCode() {
-  static FamilyCode& family = *new FamilyCode([](std::vector<std::vector<char>>& code) {
+  static FamilyCode& family = *new FamilyCode("the liquids", [](std::vector<std::vector<char>>& code) {
     std::string error;
     code.push_back(d3d11CompileText(kLiquidHlsl, "liquidSourcesMain", error));
     if (code.back().empty()) std::cerr << "gpu-liquid: D3D11 source unavailable " << error << '\n';
@@ -1399,7 +1424,7 @@ FamilyCode& liquidCode() {
 }
 #ifdef DECKBOY_EXPERIMENTAL_FILAMENT_GPU
 FamilyCode& filamentCode() {
-  static FamilyCode& family = *new FamilyCode([](std::vector<std::vector<char>>& code) {
+  static FamilyCode& family = *new FamilyCode("filament trails", [](std::vector<std::vector<char>>& code) {
     std::string error;
     code.push_back(d3d11CompileText(kFilamentHlsl, "filamentMain", error));
     if (code.back().empty()) std::cerr << "gpu-filament: D3D11 source unavailable " << error << '\n';
@@ -3422,6 +3447,7 @@ GpuEffects::IsfSdlProgram& sdlIsfPipeline(GpuEffects* g, const isf::Shader& sh);
 #endif
 static GpuEffects* buildGpuEffects(SDL_Renderer* renderer, const std::atomic<bool>* abandoned) {
   if (!renderer || cpuForced()) return nullptr;
+  const auto from = std::chrono::steady_clock::now();
   auto* g = new GpuEffects();
   g->renderer = renderer;
   g->abandoned = abandoned;
@@ -3449,7 +3475,9 @@ static GpuEffects* buildGpuEffects(SDL_Renderer* renderer, const std::atomic<boo
   }
 #endif
   g->abandoned = nullptr;
-  std::cerr << "gpu-effects: on " << g->backend << std::endl;
+  std::cerr << "gpu-effects: on " << g->backend << ", made in "
+            << std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - from).count()
+            << " ms" << (abandoned ? " in the background" : "") << std::endl;
   return g;
 }
 
@@ -5241,6 +5269,10 @@ SDL_Texture* d3d11Source(GpuEffects* g, int slotIndex, const SourcePlan& plan) {
 IsfD3D* d3d11IsfProgram(GpuEffects* g, const isf::Shader& sh) {
   const bool optical = sh.id == deckboy::optical::gpuShaderId;
   std::shared_ptr<IsfCode> compiled;
+  // Its launch worker finishes after the core's (warmGpuEffectsShaders), so an
+  // output may ask first: it draws on the CPU until then, and never waits here.
+  if (optical && gCompileInBackground.load(std::memory_order_relaxed) &&
+      !opticalDx11Ready.load(std::memory_order_acquire)) return nullptr;
   if (!optical && !g->isfD3d.count(sh.id)) {
     compiled = isfBytecode(sh);
     if (!compiled) return nullptr;
@@ -7218,6 +7250,7 @@ void setGpuShadersCompileInBackground(bool background) {
   gBuildInBackground.store(background, std::memory_order_relaxed);
 #ifdef _WIN32
   gCompileInBackground.store(background, std::memory_order_relaxed);
+  gNoCompileThread.store(background ? GetCurrentThreadId() : 0, std::memory_order_relaxed);
 #endif
 }
 

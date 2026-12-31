@@ -11057,7 +11057,7 @@ bool MediaEngine::startInprocDecoders(const Cue& cue, const std::string& mediaPa
     // notice (a slow Pi runner took over 2 s now and then, 12-17).
     const auto ms = [](auto a, auto b) { return std::chrono::duration<double, std::milli>(b - a).count(); };
     const double total = ms(opened, std::chrono::steady_clock::now());
-    if (total > 250.0) {
+    if (total > 250.0 || logEveryOpen.load(std::memory_order_relaxed)) {
       std::fprintf(stderr, "decoders opened in %.0f ms (picture %.0f ms%s, sound %.0f ms%s)\n", total,
                    ms(opened, videoDone), job->videoOk ? "" : " FAILED", ms(videoDone, std::chrono::steady_clock::now()),
                    job->audio ? (job->audioOk ? "" : " FAILED") : " none");
@@ -11181,16 +11181,21 @@ MediaEngine::Handover MediaEngine::handOverVideoDecode() {
 
 void MediaEngine::dropVideoHandover() {
   std::shared_ptr<VideoHandover> job;
+  bool swapped = false;
   {
+    // With the lock held: the decode thread swaps the two under it, and what is
+    // stopped here must be the one the clip does not play from.
     std::lock_guard<std::mutex> hold(videoPipelineMutex_);
     job = std::move(handover_);
     handover_.reset();
+    if (!job) return;
+    swapped = job->swapped;
+    if (!swapped) {
+      job->state.store(VideoHandover::Failed);
+      if (job->video) job->video->requestStop();
+    }
   }
-  if (!job) return;
-  if (job->state.load() != VideoHandover::Taken) {
-    job->state.store(VideoHandover::Failed);
-    if (job->video) job->video->requestStop();
-  } else {
+  if (swapped) {
     // The decoder it replaced: closed by a worker too, not in a frame.
     if (job->thread.joinable()) job->thread.join();   // over since before the swap
     job->threadDone.store(false);
@@ -11358,6 +11363,7 @@ bool MediaEngine::finishInprocDecoders(const Cue& cue, const std::string& mediaP
           // Said to be taken once its frame has its number, below.
           if (decoderStop_.load() || h->state.load() != VideoHandover::Ready) return false;
           std::swap(videoPipeline_, h->video);
+          h->swapped = true;
           videoPipeline_->setHdrLinear(hdrLinearWanted_.load());
           videoPipeline_->setHalfRate(false);
         }

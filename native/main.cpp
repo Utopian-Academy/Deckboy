@@ -4149,7 +4149,7 @@ class App {
       while (std::getline(in, one, ',')) {
         const auto colon = one.find(':');
         if (colon == std::string::npos) continue;
-        out.push_back({std::strtod(one.c_str(), nullptr), std::clamp(std::atoi(one.c_str() + colon + 1), 0, 20000)});
+        out.push_back({deckboy::core::utils::finiteAtofD(one.c_str()), std::clamp(std::atoi(one.c_str() + colon + 1), 0, 20000)});
       }
       return out;
     }();
@@ -4171,6 +4171,9 @@ class App {
       soakStartMs_ = now;
       soakLastLogMs_ = now;
       soakPlayingMs_ = now;
+#if DECKBOY_INPROC_DECODE
+      MediaEngine::logEveryOpen = true;   // its log says how long each cue's decoders took
+#endif
       if (focusedDeck().cues.empty()) {
         // Nothing loaded: synthesize a pattern loop so the render/audio path
         // still gets exercised. Point DECKBOY_PROJECT (or open a show before

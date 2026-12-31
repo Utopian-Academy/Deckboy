@@ -988,6 +988,8 @@ class MediaEngine {
 #if DECKBOY_INPROC_DECODE
   // A cue whose decoders are still being opened by their worker.
   bool decodeOpening() const { return inprocOpen_ != nullptr; }
+  // Every open says how long it took, not only a slow one (--soak).
+  static inline std::atomic<bool> logEveryOpen {false};
   // MOVE A PLAYING CLIP'S DECODER TO ANOTHER DEVICE WITHOUT STOPPING IT.
   //
   // An output that opens, or is rebuilt on another screen, brings a new
@@ -2589,6 +2591,7 @@ private:
     std::atomic<std::uint64_t> firstIndex {0};   // the clip's frame it began at, and the one before it
     std::atomic<std::uint64_t> lastIndex {0};
     std::atomic<bool> threadDone {false};
+    bool swapped = false;                     // guarded by videoPipelineMutex_
     std::shared_ptr<void> device;
     std::chrono::steady_clock::time_point asked;
     std::thread thread;

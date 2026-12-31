@@ -96,6 +96,11 @@ def longest(db):
     return max([int(m) for m in re.findall(r"stall: a frame took (\d+) ms", log(db))] or [0])
 
 
+def on_main(db):
+    """Direct3D 11's compiles in the wrong place; the app names each (CompileTimer)."""
+    return [l for l in log(db).splitlines() if "compiled on the main loop" in l]
+
+
 def wait_playing(db, past=0.3, seconds=30):
     end = time.monotonic() + seconds
     while time.monotonic() < end:
@@ -173,6 +178,8 @@ if not only or "1" in only:
                    f"{max(took, slowest):.1f} s")
         report("no decoder was taken for dead", "DECODE-STALL" not in show_log(db), show_log(db)[-400:])
         report("no pass of the main loop stood still", longest(db) < LIMIT_MS, f"{longest(db)} ms")
+        report("no shader was compiled on the main loop", not on_main(db), on_main(db)[:3])
+        print("\n".join("  " + l for l in log(db).splitlines() if l.startswith("gpu-effects: ") and " ms" in l))
 
 if not only or "2" in only:
     print("check: the same with every decoder open five seconds slower")
@@ -285,6 +292,8 @@ if not only or "6" in only:
                 time.sleep(0.5)
             report("the effect's code reached the card", "gpu-rsmps: D3D11 ready" in log(db), log(db)[-500:])
         report("no pass of the main loop stood still", longest(db) < 1500, f"{longest(db)} ms")
+        report("no shader was compiled on the main loop", not on_main(db), on_main(db)[:3])
+        print("\n".join("  " + l for l in log(db).splitlines() if l.startswith("gpu-effects: ") and " ms" in l))
 
 if not only or "7" in only:
     print("check: what --soak says of it")
