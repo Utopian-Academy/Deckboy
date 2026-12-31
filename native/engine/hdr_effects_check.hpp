@@ -259,16 +259,29 @@ inline int checkCarriage(Runner& run, int w, int h) {
     say("an HDR picture goes through with nothing done to it", false, why);
     return wrong;
   }
-  double worst = 0.0;
+  // As HDR10 would hold them: how far a value moved, in codes of 1,023, and how
+  // many of the ramp's codes are still there.
+  const auto code = [](double light) {
+    const double m1 = 2610.0 / 16384.0, m2 = 2523.0 / 4096.0 * 128.0;
+    const double c1 = 3424.0 / 4096.0, c2 = 2413.0 / 4096.0 * 32.0, c3 = 2392.0 / 4096.0 * 32.0;
+    const double v = std::pow(std::clamp(light * 203.0 / 10000.0, 0.0, 1.0), m1);
+    return 1023.0 * std::pow((c1 + c2 * v) / (1.0 + c3 * v), m2);
+  };
+  double worst = 0.0, moved = 0.0;
+  std::set<int> had, has;
   for (std::size_t i = 0; i < in.size(); ++i) {
+    if (i % 4 == 3) continue;
     const double was = in[i];
-    if (std::abs(was) < 1e-4) continue;
-    worst = std::max(worst, std::abs(out[i] - was) / std::abs(was));
+    if (std::abs(was) >= 1e-3) worst = std::max(worst, std::abs(out[i] - was) / std::abs(was));
+    if (was < 0.0) continue;
+    moved = std::max(moved, std::abs(code(out[i]) - code(was)));
+    had.insert(static_cast<int>(std::lround(code(was))));
+    has.insert(static_cast<int>(std::lround(code(out[i]))));
   }
   const Seen a = look(in, w, h), b = look(out, w, h);
-  std::snprintf(text, sizeof text, "worst %.2f%% of its light, brightest %.0f nits of %.0f, %zu shades of %zu", worst * 100.0,
-                b.top * 203.0, a.top * 203.0, b.steps, a.steps);
-  say("an HDR picture goes through with nothing done to it", worst < 0.006 && b.steps + 40 >= a.steps && b.low < -4.0f, text);
+  std::snprintf(text, sizeof text, "within %.2f%% of its light and %.2f of an HDR10 code, brightest %.0f nits of %.0f, %zu codes of %zu",
+                worst * 100.0, moved, b.top * 203.0, a.top * 203.0, has.size(), had.size());
+  say("an HDR picture goes through with nothing done to it", worst < 0.006 && moved < 0.5 && has.size() + 2 >= had.size() && b.low < -4.0f, text);
 
   // An SDR output: core/hdr_to_sdr.hpp's own curve, once.
   worst = 0.0;

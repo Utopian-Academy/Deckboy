@@ -11449,7 +11449,7 @@ bool MediaEngine::finishInprocDecoders(const Cue& cue, const std::string& mediaP
           std::swap(videoPipeline_, h->video);
           h->swapped = true;
           videoPipeline_->setHdrLinear(hdrLinearWanted_.load());
-          videoPipeline_->setHalfRate(false);
+          videoPipeline_->setHalfRate(hdrHalfRate_.load());   // the pace in force (Diver, 2026-12-31): it is only sent when it changes
         }
         frame = std::move(next);
         return true;

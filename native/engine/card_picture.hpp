@@ -230,6 +230,36 @@ class Maker {
     return true;
   }
 
+  // Its two planes as two textures, for a test on a device that has no 10-bit
+  // video pictures (Windows' software one): the arithmetic is the same.
+  bool takeApart(ID3D11Device* device, ID3D11DeviceContext* ctx, int width, int height, const std::uint16_t* pixels) {
+    if (!shader_ || device_ != device) return false;
+    if (luma_) { luma_->Release(); luma_ = nullptr; }
+    if (chroma_) { chroma_->Release(); chroma_ = nullptr; }
+    of_ = {};
+    of_.Width = static_cast<UINT>(width);
+    of_.Height = static_cast<UINT>(height);
+    bool made = true;
+    for (int plane = 0; plane < 2 && made; ++plane) {
+      D3D11_TEXTURE2D_DESC d {};
+      d.Width = static_cast<UINT>(width >> plane);
+      d.Height = static_cast<UINT>(height >> plane);
+      d.MipLevels = d.ArraySize = 1;
+      d.Format = plane ? DXGI_FORMAT_R16G16_UNORM : DXGI_FORMAT_R16_UNORM;
+      d.SampleDesc.Count = 1;
+      d.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+      ID3D11Texture2D* texture = nullptr;
+      made = SUCCEEDED(device->CreateTexture2D(&d, nullptr, &texture)) &&
+             SUCCEEDED(device->CreateShaderResourceView(texture, nullptr, plane ? &chroma_ : &luma_));
+      if (made) {
+        ctx->UpdateSubresource(texture, 0, nullptr, pixels + (plane ? static_cast<std::size_t>(width) * height : 0),
+                               static_cast<UINT>(width) * 2, 0);
+      }
+      if (texture) texture->Release();
+    }
+    return made;
+  }
+
   bool make(ID3D11DeviceContext* ctx, ID3D11UnorderedAccessView* into, Constants c) {
     if (!shader_ || !into) return false;
     c.texWidth = static_cast<float>(of_.Width);

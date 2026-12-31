@@ -35,6 +35,7 @@ void step(const char* what) {
 }
 
 struct Device {
+  bool software = false, apart = false;
   ID3D11Device* device = nullptr;
   ID3D11DeviceContext* context = nullptr;
   ~Device() {
@@ -63,7 +64,13 @@ std::vector<std::uint16_t> testPicture() {
 // One picture through the card and back, as 32-bit pixels. Empty: refused.
 std::vector<std::uint32_t> through(Device& d, Maker& maker, const std::vector<std::uint16_t>& picture, Constants c, DXGI_FORMAT format) {
   std::vector<std::uint32_t> out;
-  if (!maker.take(d.device, d.context, kW, kH, true, picture.data(), kW * 2)) return out;
+  if (d.apart || !maker.take(d.device, d.context, kW, kH, true, picture.data(), kW * 2)) {
+    // A card that can't hold the picture is no card for this. Windows' software
+    // device can't on some systems, and there only the arithmetic is on trial.
+    if (!d.software || !maker.takeApart(d.device, d.context, kW, kH, picture.data())) return out;
+    if (!d.apart) std::printf("card check:   this software device has no 10-bit video pictures: its planes apart\n");
+    d.apart = true;
+  }
   D3D11_TEXTURE2D_DESC t {};
   t.Width = c.outWidth;
   t.Height = c.outHeight;
@@ -159,6 +166,7 @@ int viewsByFormat(Device& d) {
 
 int runCheck(bool software, bool views) {
   Device d;
+  d.software = software;
   step("a device");
   const HRESULT hr = D3D11CreateDevice(nullptr, software ? D3D_DRIVER_TYPE_WARP : D3D_DRIVER_TYPE_HARDWARE, nullptr,
                                        software ? 0u : static_cast<UINT>(D3D11_CREATE_DEVICE_VIDEO_SUPPORT), nullptr, 0,
