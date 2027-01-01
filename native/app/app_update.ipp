@@ -81,7 +81,16 @@
 
   void processEvents() {
     SDL_Event event {};
-    while (SDL_PollEvent(&event)) {
+    Uint64 pumpAt = SDL_GetTicks();
+    Uint32 lastType = 0;
+    for (;;) {
+      if (const Uint64 now = SDL_GetTicks(); now - pumpAt > 40 && lastType != 0) std::cerr << "SLOWEVENT type " << lastType << " took " << now - pumpAt << " at " << now << std::endl;
+      pumpAt = SDL_GetTicks();
+      const bool any = SDL_PollEvent(&event);
+      if (const Uint64 now = SDL_GetTicks(); now - pumpAt > 40) std::cerr << "SLOWPOLL took " << now - pumpAt << " at " << now << " got " << (any ? event.type : 0) << std::endl;
+      pumpAt = SDL_GetTicks();
+      lastType = any ? event.type : 0;
+      if (!any) break;
       // NO INPUT WHILE INSTALL & RESTART RUNS. Nothing was live at the press,
       // and a GO in the two seconds before the window closes would start a cue
       // only to drop it. Releases still pass, so nothing is left held down if

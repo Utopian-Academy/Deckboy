@@ -2317,6 +2317,10 @@
     if (!spawnProcess(runtime.streamProcess, args, options)) {
       return false;
     }
+    if (const char* rank = std::getenv("DECKBOY_TEST_ENCODER_RANK"); rank && std::string(rank) == "above") {
+      const BOOL ok = SetPriorityClass(runtime.streamProcess.hProcess, ABOVE_NORMAL_PRIORITY_CLASS);
+      std::cerr << "TEST encoder above normal " << ok << std::endl;
+    }
     return runtime.streamProcess.writeFd >= 0;
   }
 #else

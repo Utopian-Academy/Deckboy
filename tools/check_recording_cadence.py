@@ -60,6 +60,24 @@ def judge(numbers):
     return len(seq), doubled, left_out, backwards, where
 
 
+def wait_for_file(folder, log_path, most=25.0):
+    """STOP gives the encoder what still waits for it and lets it close its file,
+    behind the desk's back (letTakeFinish). On Windows `terminate` ends Deckboy
+    and its encoder on the spot, so it must not come before that."""
+    began = time.monotonic()
+    while time.monotonic() - began < most:
+        time.sleep(0.5)
+        files = sorted(glob.glob(os.path.join(folder, "*.*")), key=os.path.getmtime)
+        if not files or "encoder: stopped after" not in open(log_path, errors="replace").read():
+            continue
+        probe = subprocess.run([os.environ.get("DECKBOY_FFPROBE") or "ffprobe", "-v", "error", "-show_entries",
+                                "format=duration", "-of", "csv=p=0", files[-1]], capture_output=True, text=True)
+        if probe.returncode == 0 and probe.stdout.strip():
+            time.sleep(0.5)
+            return
+    print("     | the file was not finished %.0f s after STOP" % most)
+
+
 def one_rate(args, rate, root):
     size = args.size.split("x")
     data = os.path.join(root, "data")
@@ -101,7 +119,7 @@ def one_rate(args, rate, root):
             seam.send(args.port, "RECORD on")
             time.sleep(args.seconds)
             seam.send(args.port, "RECORD off")
-            time.sleep(3.0)
+            wait_for_file(os.path.join(data, "recordings"), log_path)
         finally:
             app.terminate()
             try:
@@ -127,9 +145,9 @@ def one_rate(args, rate, root):
         slow_enough = bool(behind) and int(behind[-1]) > float(rate) * args.slow_encoder * 0.5
         print("%s the encoder was at most %s pictures behind" % ("ok  " if slow_enough else "FAIL", behind[-1] if behind else "?"))
         right = right and slow_enough
-    if not right:
+    if True:
         for line in open(log_path, errors="replace").read().splitlines():
-            if re.search(r"record|encoder|decoder moved|no new frame|clock", line):
+            if re.search(r"record|encoder|decoder moved|no new frame|SLOW|clock|graphics|TEST", line):
                 print("     | " + line[:200])
     return right
 
