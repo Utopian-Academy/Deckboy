@@ -70,6 +70,11 @@ def make(name, seconds, hz):
 long1, long2, short = make("first.mp4", 90, 440), make("second.mp4", 90, 660), make("brief.mp4", 9, 550)
 
 
+silent = work / "first-silent.mp4"
+if not silent.exists():
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(long1), "-an", "-c:v", "copy", str(silent)], check=True)
+
+
 def deck(db):
     line = next(l for l in db.send("STATUS").splitlines() if l.startswith("DECK 1"))
 
@@ -95,6 +100,73 @@ def show_log(db):
 
 def render_log(db):
     return text(db, "state/deckboy-render.log")
+
+
+def settles(off, limit, seconds, hold=3.0):
+    # `off` stays within `limit` for `hold` seconds on end, within `seconds`. One
+    # reading is not enough: a clip that is taken up again has a clock that runs
+    # before its first picture, and is on time in passing, then late.
+    end = time.monotonic() + seconds
+    since, readings = None, []
+    while time.monotonic() < end:
+        try:
+            value = off()
+        except (OSError, RuntimeError, StopIteration, ValueError):
+            since = None
+            time.sleep(0.1)
+            continue
+        now = time.monotonic()
+        readings.append(f"{value:+.1f}")
+        if abs(value) >= limit:
+            since = None
+        elif since is None:
+            since = now
+        elif now - since >= hold:
+            return True, readings
+        time.sleep(0.1)
+    return False, readings
+
+
+def sound_lag():
+    # How much slower than the wall clock this machine's own sound runs, as a
+    # share: 0.08 is 8% slow. A clip's picture follows its sound, so a clip that
+    # nothing has disturbed falls behind by that much. MEASURED on GitHub's Mac,
+    # 2027-01-01: 2.2 to 2.7 s in 30 s with sound, twice each with and without a
+    # dummy device; 0.07 s at most for the same clip without its sound. A real
+    # sound card keeps time, and then this is 0 and nothing is allowed for it.
+    with run("undisturbed", [long1]) as db:
+        begin(db, 1)
+        until(lambda: deck(db)[0] == "Playing" and deck(db)[1] > 0.5, 20)
+        places = []
+        start = time.monotonic()
+        while time.monotonic() - start < 15:
+            before = time.monotonic()
+            places.append((deck(db)[1], before))
+            time.sleep(0.25)
+    half = len(places) // 2
+    early = sum(at - when for at, when in places[:half]) / half
+    late = sum(at - when for at, when in places[half:]) / (len(places) - half)
+    apart = sum(when for _, when in places[half:]) / (len(places) - half) - sum(when for _, when in places[:half]) / half
+    lag = (early - late) / apart
+    return lag if lag > 0.01 else 0.0
+
+
+def on_time(name, db, began, limit, lag, cue_name):
+    # Where the clip is against where it would be by now, had nothing happened:
+    # `began` is when it was at 0. Behind by what the sound alone costs (`lag`)
+    # is on time; anything past that, or ahead, counts.
+    raw = []
+
+    def off():
+        played = time.monotonic() - began
+        behind = deck(db)[1] - played
+        raw.append(f"{behind:+.1f}")
+        return min(0.0, behind + lag * played) if behind < 0 else behind
+    stays, _ = settles(off, limit, 20)
+    state, at, cue = deck(db)
+    report(name, stays and state == "Playing" and cue_name in cue and abs(off()) < limit,
+           (state, f"{at:.1f} s", f"due {time.monotonic() - began:.1f} s", f"sound {lag * 100:.1f}% slow", cue, " ".join(raw),
+            [line for line in show_log(db).splitlines() if "moved up" in line]))
 
 
 def until(what, seconds, every=0.1):
@@ -397,6 +469,9 @@ def took_over(db, turn=1, seconds=60):
 if not only or "5" in only:
     how = "driver"
     print("check: the output's own drawing hangs")
+    lag = sound_lag()
+    print(f"  (this machine's sound runs {lag * 100:.1f}% slow)", flush=True)
+    report("its sound is near enough to time a clip by", lag < 0.15, f"{lag * 100:.1f}% slow")
     with run("draw", [long1, short, long2], env={**WATCH, "DECKBOY_TEST_DRAW_WEDGE": f"12:{how}"}) as db:
         begin(db, 3)
         old = db.proc.pid
@@ -411,13 +486,7 @@ if not only or "5" in only:
         if pid:
             # It starts where it should be when its file is opened, and is moved up
             # by what the opening took once it plays (catchUpAfterHang).
-            def off():
-                return deck(db)[1] - (time.monotonic() - began)
-            until(lambda: abs(off()) < 0.5, 10)
-            state, at, cue = deck(db)
-            due = time.monotonic() - began
-            report("the clip is on again, where it would be by now", state == "Playing" and "first" in cue and abs(at - due) < 1.0,
-                   (state, f"{at:.1f} s", f"due {due:.1f} s", cue, [line for line in show_log(db).splitlines() if "moved up" in line]))
+            on_time("the clip is on again, where it would be by now", db, began, 1.0, lag, "first")
             report("its output is on", "OUTPUT 1" in db.send("STATUS") and re.search(r"OUTPUT 1 .*?(enabled=1|=on|health=(Live|Recovering|Armed))",
                    db.send("STATUS")), [l for l in db.send("STATUS").splitlines() if l.startswith("OUTPUT 1")])
             report("the old one is gone", until(lambda: not alive(old), 12))
@@ -425,21 +494,23 @@ if not only or "5" in only:
             ok, seen = plays_on(db)
             report("it plays on", ok, seen)
             end(pid)
-    # A machine on which every file takes a second and a half to open, as the
+    # Without sound there is one clock only, the wall's, and no allowance. And a
+    # machine on which every file takes a second and a half to open, as the
     # slowest Macs here do: it is moved up once it plays, twice at most.
-    with run("draw-late", [long1], env={**WATCH, "DECKBOY_TEST_DRAW_WEDGE": f"14:{how}",
-                                        "DECKBOY_TEST_INPROC_OPEN_DELAY_MS": "1500"}) as db:
-        begin(db, 1)
-        until(lambda: deck(db)[0] == "Playing" and deck(db)[1] > 0.5, 12)
-        began = time.monotonic() - deck(db)[1]
-        pid = took_over(db)
-        until(lambda: pid and abs(deck(db)[1] - (time.monotonic() - began)) < 0.5, 12)
-        state, at, cue = deck(db) if pid else ("", 0, "")
-        due = time.monotonic() - began
-        report("with files that open slowly, too", state == "Playing" and abs(at - due) < 1.0,
-               (state, f"{at:.1f} s", f"due {due:.1f} s", [line for line in show_log(db).splitlines() if "moved up" in line]))
-        if pid:
-            end(pid)
+    slow = {"DECKBOY_TEST_INPROC_OPEN_DELAY_MS": "1500"}
+    for name, clip, limit, extra in (("a clip without sound is on time to half a second", silent, 0.5, {}),
+                                     ("...with files that open slowly, too", silent, 0.5, slow),
+                                     ("a clip with sound, and files that open slowly", long1, 1.0, slow)):
+        with run("draw-late", [clip], env={**WATCH, "DECKBOY_TEST_DRAW_WEDGE": f"14:{how}", **extra}) as db:
+            begin(db, 1)
+            until(lambda: deck(db)[0] == "Playing" and deck(db)[1] > 0.5, 12)
+            began = time.monotonic() - deck(db)[1]
+            pid = took_over(db)
+            if pid:
+                on_time(name, db, began, limit, lag if clip is long1 else 0.0, "first")
+                end(pid)
+            else:
+                report(name, False, "Deckboy did not start again")
     with run("draw-next", [short, long2], env={**WATCH, "DECKBOY_TEST_DRAW_WEDGE": f"14:{how}"}) as db:
         begin(db, 2)
         db.send("ENDACTION NEXT")
