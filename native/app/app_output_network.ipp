@@ -526,8 +526,8 @@
       return full;
     }
     try {
-      num = std::stod(token.substr(0, colon));
-      den = std::stod(token.substr(colon + 1));
+      num = deckboy::core::utils::finiteStod(token.substr(0, colon));
+      den = deckboy::core::utils::finiteStod(token.substr(colon + 1));
     } catch (...) {
       return full;
     }

@@ -692,12 +692,52 @@
 
 #include "app_output_audio.ipp"
 
-  void destroyDeckRuntime(DeckRuntime& runtime) {
+  void remapOutputOwners(const deckboy::core::outputcache::SlotMap& slots) {
+    namespace cache = deckboy::core::outputcache;
+    auto apply = [&](OutputRuntime& output) {
+      auto texture = [](SDL_Texture* t) { if (t) SDL_DestroyTexture(t); };
+      auto backing = [](void* t) {
+#if DECKBOY_INPROC_DECODE
+        if (t) deckboy::libav::releaseD3D11Texture(t);
+#else
+        (void)t;
+#endif
+      };
+      // A malformed collision must discard affected owner pictures, never show the wrong deck.
+      if (!deckboy::gpu::remapGpuEffectsSlots(output.gpuEffects, slots)) {
+        auto purge = slots;
+        for (auto& entry : purge) entry.second = -1;
+        deckboy::gpu::remapGpuEffectsSlots(output.gpuEffects, purge);
+        cache::remapOutput(output, purge, texture, backing);
+      } else cache::remapOutput(output, slots, texture, backing);
+    };
+    for (auto& output : outputRuntimes_) apply(output);
+    if (previewTransitionRuntime_) apply(*previewTransitionRuntime_);
+    cache::remapStrings(pipOverlayRuntimes_, slots, [](auto& runtime) {
+      if (runtime.mediaEngine) runtime.mediaEngine->stopAll();
+    });
+    cache::remapPairs(overlayShownAtMs_, slots);
+    cache::remapPairs(overlayLeavingAtMs_, slots);
+    cache::remap(effectStateBuffers_, slots);
+    cache::remap(hdrEffectStateBuffers_, slots);
+    cache::remap(previewEffectStateBuffers_, slots);
+    cache::remap(effectChainCostMs_, slots);
+    cache::remap(feedbackAdvancedFrame_, slots);
+    cache::remap(hdrFeedbackAdvancedFrame_, slots);
+    cache::remap(deckAudioTraceBuffers_, slots);
+    cache::remap(layerFxShrink_, slots);
+    cache::remap(layerFxShrinkFrame_, slots);
+  }
+  void destroyDeckRuntime(DeckRuntime& runtime, bool retireOutputCaches = true) {
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+    musicalRuntime_.invalidate(deckboy::experimental::musical::Feed::Playlist,
+        reinterpret_cast<std::uintptr_t>(runtime.slot.get()));
+#endif
     // Its LANES first: their engines' textures live on this runtime's hidden
     // renderer, which a lane shares and must never destroy (destroyLane).
-    for (auto& entry : runtime.lanes) destroyLane(entry.second);
+    for (auto& entry : runtime.lanes) destroyLane(entry.second, retireOutputCaches);
     runtime.lanes.clear();
-    finishOutgoingTail(runtime);   // its engine and streams first, same rules
+    finishOutgoingTail(runtime, retireOutputCaches);   // its engine and streams first, same rules
     if (runtime.mediaEngine) {
       // Take the device back BEFORE tearing the engine down. Without this the
       // engine still holds the stream through stopAll() and again through
@@ -713,7 +753,13 @@
     }
     runtime.browserCueLive = false;
     if (runtime.audioStream) {
-      SDL_DestroyAudioStream(runtime.audioStream);
+      if (keepDeckRenderers_) {   // silent, and open until the next show's are: see deckSoundKept_
+        deckboySetAudioPaused(runtime.audioStream, true);
+        SDL_ClearAudioStream(runtime.audioStream);
+        deckSoundKept_.push_back(runtime.audioStream);
+      } else {
+        SDL_DestroyAudioStream(runtime.audioStream);
+      }
       runtime.audioStream = nullptr;
     }
     // The monitor is opened per deck, so it is closed per deck. Adding a
@@ -723,15 +769,50 @@
       SDL_DestroyAudioStream(runtime.monitorAudioStream);
       runtime.monitorAudioStream = nullptr;
     }
+    const int retired = runtime.slot->load(std::memory_order_relaxed);
+    if (retired >= 0) {
+      if (retireOutputCaches) {
+        deckboy::core::outputcache::SlotMap slots;
+        deckboy::core::outputcache::addOwner(slots, retired, -1, kTailIndexBase, kGpuTransitionSlotBase);
+        remapOutputOwners(slots);
+      }
+      runtime.slot->store(-1, std::memory_order_relaxed);
+    }
     if (runtime.outputRenderer) {
       releaseEgressGpuOn(runtime.outputRenderer);
-      SDL_DestroyRenderer(runtime.outputRenderer);
+      deckboy::gpu::forgetRenderer(runtime.outputRenderer);
+      if (keepDeckRenderers_ && runtime.outputWindow) {   // the next show's playlists take them over
+        deckRenderersKept_.push_back({runtime.outputWindow, runtime.outputRenderer});
+        runtime.outputWindow = nullptr;
+      } else {
+        SDL_DestroyRenderer(runtime.outputRenderer);
+      }
       runtime.outputRenderer = nullptr;
     }
     if (runtime.outputWindow) {
       SDL_DestroyWindow(runtime.outputWindow);
       runtime.outputWindow = nullptr;
     }
+  }
+
+  // A SHOW REPLACED (New, Open): every playlist had its hidden window and its
+  // card connection thrown away and made again, which is most of what held the
+  // desk while it did. They are handed on instead: nothing of a show is in them.
+  bool keepDeckRenderers_ = false;
+  std::vector<std::pair<SDL_Window*, SDL_Renderer*>> deckRenderersKept_;
+  // Closing the last stream on a sound card closes the card, and opening it
+  // again is the slow part. So the old ones stay, silent, until the new are up.
+  std::vector<SDL_AudioStream*> deckSoundKept_;
+  int deckSoundOpenedRate_ = 0, deckSoundOpenedBuffer_ = 0;
+
+  void dropKeptDeckRenderers() {
+    for (auto& [window, renderer] : deckRenderersKept_) {
+      SDL_DestroyRenderer(renderer);
+      SDL_DestroyWindow(window);
+    }
+    deckRenderersKept_.clear();
+    for (SDL_AudioStream* stream : deckSoundKept_) SDL_DestroyAudioStream(stream);
+    deckSoundKept_.clear();
   }
 
   static std::string shellQuoteSingle(const std::string& value) {
@@ -946,6 +1027,17 @@
       }
     }
     runtime.layerBridgeTextures.clear();
+    for (auto& [deckIndex, texture] : runtime.layerHdrTextures) {
+      (void) deckIndex;
+      if (texture) SDL_DestroyTexture(texture);
+    }
+    runtime.layerHdrTextures.clear();
+    for (auto& [deckIndex, texture] : runtime.layerSdrTextures) {
+      (void) deckIndex;
+      if (texture) SDL_DestroyTexture(texture);
+    }
+    runtime.layerSdrTextures.clear();
+    runtime.layerHdrBuffers.clear();
     runtime.layerBridgeTextureWidths.clear();
     runtime.layerBridgeTextureHeights.clear();
     runtime.layerBridgeTextureFormats.clear();
@@ -989,7 +1081,7 @@
     runtime.heldGpuLookTextures.clear();
     releaseTransitionGpuWraps(runtime);
     runtime.layerGpuFxRan.clear();
-    runtime.gpuTransitionSlots.clear();
+    runtime.gpuTransitionSlots.clear(); runtime.matteSlots.clear();
 #if DECKBOY_INPROC_DECODE
     // The pixel-buffer wraps go too. They hold a Metal view of an IOSurface
     // the decoder owns; outliving this renderer is a use-after-free, and the
@@ -1086,9 +1178,13 @@
     }
     if (runtime.outputRenderer) {
       // The GPU effects live on this renderer's device: they go first.
+      deckboy::gpu::abandonGpuEffects(runtime.gpuEffectsBuild);
       deckboy::gpu::destroyGpuEffects(runtime.gpuEffects);
       runtime.gpuEffects = nullptr;
       runtime.gpuEffectsTried = false;
+      runtime.opticalQueueBounded = false;
+      runtime.opticalGpuSubmitted = runtime.opticalGpuDropped = 0;
+      runtime.opticalGpuInFlight = runtime.opticalGpuPeak = 0;
       runtime.layerGpuFxTextures.clear();
       runtime.layerGpuLooks.clear();
       for (auto& [kept, texture] : runtime.heldGpuLookTextures) {
@@ -1098,8 +1194,9 @@
       runtime.heldGpuLookTextures.clear();
       releaseTransitionGpuWraps(runtime);
       runtime.layerGpuFxRan.clear();
-      runtime.gpuTransitionSlots.clear();   // their slots went with the GPU effects
+      runtime.gpuTransitionSlots.clear(); runtime.matteSlots.clear();   // their slots went with the GPU effects
       releaseEgressGpuOn(runtime.outputRenderer);   // recordings reading this one's composite
+      deckboy::gpu::forgetRenderer(runtime.outputRenderer);
       SDL_DestroyRenderer(runtime.outputRenderer);
       runtime.outputRenderer = nullptr;
     }
@@ -1122,9 +1219,14 @@
     runtime.fpsFrameCount = 0;
     runtime.fpsMeasured = 0.0;
     runtime.lastPresentNs = 0;
+    runtime.prePresentWall.clear();
+    runtime.budgetRasterW = runtime.budgetRasterH = 0;
+    runtime.budgetLastNs = 0;
     runtime.presentsCounted = 0;
     runtime.presentHitches = 0;
     runtime.presentsMissed = 0;
+    runtime.spareFrameReady = false;
+    runtime.presentsInSwitch = 0;
     runtime.presentTargetHz = 0.0;
     runtime.worstPresentGapMs = 0.0;
     runtime.lastMissNs = 0;
@@ -1166,6 +1268,14 @@
         anyDevice = runtime.rendererD3DDevice;
       }
     }
+#ifdef _WIN32
+    // No output yet: the desk's, so that a clip already on the card is there
+    // for the output that opens next, and the desk gets its small picture from
+    // the clip's own decoder instead of every frame through memory.
+    if (!anyDevice && !deckboy::libav::decodersBorrow() && deckboy::cardpicture::trusted()) {
+      anyDevice = deckboy::libav::rendererD3D11Device(controlRenderer_);
+    }
+#endif
     return anyDevice;
   }
 
@@ -1178,6 +1288,16 @@
   // that decoded to CPU because no device existed yet. RGBA effects cues
   // never bind a device and their frames report RGBA, so they are skipped.
   void reconcileDecodeDevices() {
+    // Every output switched hands the decode over, device or not: how the checks
+    // see this on a machine whose decoder has no device to move to.
+    static const bool always = std::getenv("DECKBOY_TEST_DECODE_HANDOVER") != nullptr;
+    if (always) {
+      const auto on = std::count_if(project_.outputs.begin(), project_.outputs.end(),
+                                    [](const OutputTarget& output) { return output.enabled; });
+      static auto was = on;
+      if (on != was) decodeDeviceReconcilePending_ = true;
+      was = on;
+    }
     if (!decodeDeviceReconcilePending_) {
       return;
     }
@@ -1192,14 +1312,26 @@
       if (!cue || cue->kind != CueKind::Video) {
         continue;
       }
-      if (engine->activeDecodeDevice() == wanted) {
+      // A clip taken a moment ago, still being opened: on which device is known
+      // when it is open. (Stopping that open waited for it, here.)
+      if (engine->decodeOpening()) {
+        decodeDeviceReconcilePending_ = true;
         continue;
       }
-      const DecodedFrame* frame = engine->currentFrame();
-      if (frame && frame->format != FramePixelFormat::NV12 &&
-          frame->format != FramePixelFormat::P010) {
-        continue;  // RGBA effects path — device is irrelevant
+      if (!always && (engine->activeDecodeDevice() == wanted || (wanted && engine->decodeReaches(wanted)))) {
+        continue;
       }
+      // The clip plays on while its next decoder is opened (an HDR clip that
+      // was being converted on the processor included: it now need not be).
+      const MediaEngine::Handover asked = engine->handOverVideoDecode();
+      if (asked == MediaEngine::Handover::Later) {
+        decodeDeviceReconcilePending_ = true;
+        continue;
+      }
+      if (asked != MediaEngine::Handover::Refused) {
+        continue;   // under way, or its pixels are made on the CPU whatever the device
+      }
+      if (always && engine->activeDecodeDevice() == wanted) continue;
       engine->refreshActiveCueRuntime();
     }
   }
@@ -1560,6 +1692,9 @@
     if (!plan.routing.active) {
       return plan;
     }
+    plan.routing.roomWidthM = project_.audioRoomWidthM;
+    plan.routing.roomDepthM = project_.audioRoomDepthM;
+    plan.routing.speakerDelays = project_.audioRoomDelays;
 #if defined(DECKBOY_HAS_ASIO)
     const bool viaAsio = asioArmed();
 #else
@@ -1570,6 +1705,9 @@
       out.name = named.name;
       out.firstChannel = named.firstChannel - 1;
       out.width = named.width;
+      out.placed = named.placed;
+      out.speakerX = named.speakerX;
+      out.speakerY = named.speakerY;
       if (const AudioPatchPoint* point = audioPatchPoint(deck, named.name)) {
         out.on = true;
         out.gainDb = point->gainDb;
@@ -1710,8 +1848,15 @@
     for (const NamedAudioOutput& named : project_.namedAudioOutputs) {
       // Tabs and line breaks: the one thing a name cannot hold.
       key += named.name + '\t' + named.deviceName + '\t' + std::to_string(named.firstChannel) + ':' +
-             std::to_string(named.width) + '\n';
+             std::to_string(named.width);
+      if (named.placed) {   // a speaker moved in the room: the same streams, new gains
+        key += '@' + std::to_string(named.speakerX[0]) + ',' + std::to_string(named.speakerY[0]) + ',' +
+               std::to_string(named.speakerX[1]) + ',' + std::to_string(named.speakerY[1]);
+      }
+      key += '\n';
     }
+    key += "room " + std::to_string(project_.audioRoomWidthM) + 'x' + std::to_string(project_.audioRoomDepthM) +
+           (project_.audioRoomDelays ? " delays" : "") + '\n';
     for (const Deck& deck : project_.decks) {
       key += '|';
       for (const AudioPatchPoint& point : deck.audioPatch) {
@@ -1901,6 +2046,10 @@
     }
     runtime->patchSignature = plan.routing.active ? plan.signature : std::string();
     if (runtime->mediaEngine) {
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+      musicalRuntime_.invalidate(deckboy::experimental::musical::Feed::Playlist,
+          reinterpret_cast<std::uintptr_t>(runtime->slot.get()));
+#endif
       // Hot-swap the output device on the existing engine so a device change
       // mid-cue keeps playing instead of tearing the engine down.
       runtime->mediaEngine->setAudioDevice(newMain, mainChannels);
@@ -1926,6 +2075,19 @@
               std::lock_guard<std::mutex> lock(vuSamplesMutex_);
               vuSamples_ = samples;
               vuSamplesUpdatedAtMs_ = SDL_GetTicks();
+              if (isfSpectrumCaptureWanted_.load(std::memory_order_relaxed)) {
+                isfPlaylistSpectrum_.push(samples.data(), samples.size() / 2,
+                    slot->load(std::memory_order_relaxed), vuSamplesUpdatedAtMs_);
+              }
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+              // Existing VU mutex serializes focused-engine producer changes.
+              if (musicalRuntime_.wanted(deckboy::experimental::musical::Feed::Playlist) &&
+                  slot->load(std::memory_order_relaxed) == vuFocusedDeck_.load(std::memory_order_relaxed)) {
+                musicalRuntime_.push(deckboy::experimental::musical::Feed::Playlist,
+                    reinterpret_cast<std::uintptr_t>(slot.get()), samples.data(),
+                    samples.size() / 2, vuSamplesUpdatedAtMs_);
+              }
+#endif
               // The ~ band shapes read the playlist's last 85 ms.
               if (lfoPlaylistHistoryWanted_.load(std::memory_order_relaxed)) {
                 appendLfoHistory(lfoPlaylistHistory_, samples.data(), samples.size() / 2,
@@ -2884,6 +3046,76 @@
     return true;
   }
 
+  // The mode of its own a full-screen output asks its screen for (VIDEO HZ),
+  // and why not when it asks for none.
+  struct ScreenModeChoice {
+    SDL_DisplayMode mode {};
+    bool found = false;           // the screen has the rate, or a whole multiple of it
+    bool sizeAvailable = false;   // it has the output's size, at some rate
+    bool ownWillDo = false;       // the mode it is in already runs at that rate
+    bool switches() const { return found && !ownWillDo; }
+  };
+  ScreenModeChoice screenModeForOutput(int outputIndex, SDL_DisplayID screen) const {
+    ScreenModeChoice choice;
+    if (project_.outputRefreshRateHz <= 0.0) return choice;
+    choice.found = selectDisplayModeForOutput(outputIndex, choice.mode, &choice.sizeAvailable);
+    // THE SCREEN'S OWN MODE WILL DO when it already runs at the rate the
+    // switch would give it (30 Hz asked for, 60 the nearest this size has, on a
+    // screen at 60): the rate is all that was asked for, and a switch would
+    // darken the screen, and shrink a 4K one to the output's size, for nothing.
+    const SDL_DisplayMode* own = screen != 0 ? SDL_GetDesktopDisplayMode(screen) : nullptr;
+    choice.ownWillDo = choice.found && own && own->refresh_rate > 1.0f &&
+                       std::abs(own->refresh_rate - choice.mode.refresh_rate) < 0.005f;
+    return choice;
+  }
+
+  // Whether an output fills the screen it is for, exactly, right now.
+  bool outputCoversItsScreen(int outputIndex) {
+    OutputRuntime* runtime = runtimeForOutput(outputIndex);
+    if (!runtime || !runtime->outputWindow || !outputHasScreen(outputIndex)) return false;
+    const SDL_WindowFlags flags = SDL_GetWindowFlags(runtime->outputWindow);
+    if (!(flags & SDL_WINDOW_FULLSCREEN) || (flags & (SDL_WINDOW_HIDDEN | SDL_WINDOW_MINIMIZED))) return false;
+    const SDL_DisplayID screen = SDL_GetDisplayForWindow(runtime->outputWindow);
+    if (screen == 0 || screen != deckboyDisplayIdFromIndex(project_.outputs[static_cast<std::size_t>(outputIndex)].displayIndex)) {
+      return false;
+    }
+    SDL_Rect bounds {}, window {};
+    return SDL_GetDisplayBounds(screen, &bounds) &&
+           SDL_GetWindowPosition(runtime->outputWindow, &window.x, &window.y) &&
+           SDL_GetWindowSize(runtime->outputWindow, &window.w, &window.h) &&
+           window.x == bounds.x && window.y == bounds.y && window.w == bounds.w && window.h == bounds.h;
+  }
+
+  // A NEW RATE ON A SCREEN THAT IS ON AIR, without leaving full screen. It
+  // used to go windowed, over the desktop, and come back on the next pass: a
+  // flash of the desktop in front of the room, a switch the screen did not
+  // need, and dropped frames even where the rate stayed what it was. Now the
+  // screen changes mode under the output, once, or nothing happens at all.
+  // False when this output has to go the long way round (it is not full
+  // screen, or not on its own screen). Not on macOS, where a full-screen
+  // window sits in a Space of its own and has to leave it to change mode.
+  bool changeOutputRateInPlace(int outputIndex) {
+#ifdef __APPLE__
+    (void)outputIndex;
+    return false;
+#else
+    OutputRuntime* runtime = runtimeForOutput(outputIndex);
+    if (!runtime || !runtime->outputWindow || !project_.outputs[static_cast<std::size_t>(outputIndex)].enabled ||
+        runtime->pendingDisplayMoveFullscreen || runtime->pendingDisplayRuntimeRebuild ||
+        !outputCoversItsScreen(outputIndex)) {
+      return false;
+    }
+    const ScreenModeChoice choice = screenModeForOutput(outputIndex, SDL_GetDisplayForWindow(runtime->outputWindow));
+    const SDL_DisplayMode* now = SDL_GetWindowFullscreenMode(runtime->outputWindow);
+    const bool same = choice.switches()
+      ? now && now->w == choice.mode.w && now->h == choice.mode.h && now->format == choice.mode.format &&
+          std::abs(now->refresh_rate - choice.mode.refresh_rate) < 0.005f
+      : now == nullptr && (choice.found || project_.outputRefreshRateHz <= 0.0);
+    if (same) return true;
+    return enableOutputFullscreen(outputIndex, false);
+#endif
+  }
+
   bool enableOutputFullscreen(int outputIndex, bool withToast) {
     // NO SCREEN: there is no screen to fill. Its hidden window stays as it is
     // (every automatic path -- enabling, display moves, recovery -- comes here).
@@ -2928,21 +3160,19 @@
     // three drops in 15 s recovery paused for 30 s with the projector showing
     // a framed window. Measured: a 1920x1080 output on a 4K screen and on a
     // 720p one both dropped on each focus change; borderless held through all.
-    bool wantsExclusiveMode = project_.outputRefreshRateHz > 0.0;
-    SDL_DisplayMode selectedMode {};
-    bool sizeAvailable = false;
-    if (wantsExclusiveMode && selectDisplayModeForOutput(outputIndex, selectedMode, &sizeAvailable)) {
+    const ScreenModeChoice choice = screenModeForOutput(outputIndex, SDL_GetDisplayForWindow(runtime->outputWindow));
+    if (choice.switches()) {
       // SDL3: exclusive fullscreen = set an explicit mode, then fullscreen.
-      SDL_SetWindowFullscreenMode(runtime->outputWindow, &selectedMode);
+      SDL_SetWindowFullscreenMode(runtime->outputWindow, &choice.mode);
       if (SDL_SetWindowFullscreen(runtime->outputWindow, true)) {
         runtime->lastRecoveryAttemptMs = runtime->lastFullscreenRequestMs;
         setOutputHealthState(outputIndex, OutputHealthState::Live);
         if (withToast) {
-          triggerToast("big screen @" + formatRefreshRateLabel(selectedMode.refresh_rate));
+          triggerToast("big screen @" + formatRefreshRateLabel(choice.mode.refresh_rate));
         }
         return true;
       }
-    } else if (wantsExclusiveMode && sizeAvailable && project_.outputRefreshRateHz > 0.0 && outputIndex >= 0 &&
+    } else if (!choice.found && choice.sizeAvailable && project_.outputRefreshRateHz > 0.0 && outputIndex >= 0 &&
                outputIndex < 32 && !((refreshUnavailableWarned_ >> outputIndex) & 1u)) {
       // Asked for a rate this screen has neither exactly nor as a whole
       // multiple: the screen keeps its own mode, and the operator is told
@@ -2956,13 +3186,14 @@
                    ToastKind::Warning, kToastReadableMs);
     }
 
-    // SDL3: borderless fullscreen desktop = NULL mode, then fullscreen.
+    // SDL3: borderless fullscreen desktop = NULL mode, then fullscreen. Out of
+    // a mode of its own, the screen changes back.
     SDL_SetWindowFullscreenMode(runtime->outputWindow, nullptr);
     if (SDL_SetWindowFullscreen(runtime->outputWindow, true)) {
       runtime->lastRecoveryAttemptMs = runtime->lastFullscreenRequestMs;
       setOutputHealthState(outputIndex, OutputHealthState::Live);
       if (withToast) {
-        triggerToast("big screen");
+        triggerToast(choice.ownWillDo ? "big screen @" + formatRefreshRateLabel(choice.mode.refresh_rate) : std::string("big screen"));
       }
       return true;
     }
@@ -2985,12 +3216,20 @@
 
     // Hidden per-deck renderer used by the media engine decode/upload pipeline.
     std::string title = std::string("Deckboy Deck Runtime - ") + (deck.name.empty() ? deckDefaultName(deckIndex) : deck.name);
-    runtime.outputWindow = SDL_CreateWindow(
-      title.c_str(),
-      targetW,
-      targetH,
-      SDL_WINDOW_HIDDEN
-    );
+    if (!deckRenderersKept_.empty()) {
+      runtime.outputWindow = deckRenderersKept_.back().first;
+      runtime.outputRenderer = deckRenderersKept_.back().second;
+      deckRenderersKept_.pop_back();
+      SDL_SetWindowTitle(runtime.outputWindow, title.c_str());
+      SDL_SetWindowSize(runtime.outputWindow, targetW, targetH);
+    } else {
+      runtime.outputWindow = SDL_CreateWindow(
+        title.c_str(),
+        targetW,
+        targetH,
+        SDL_WINDOW_HIDDEN
+      );
+    }
     if (!runtime.outputWindow) {
       return false;
     }
@@ -3004,7 +3243,7 @@
     // null lets SDL fall through to its Direct3D 9 backend, which crashes in
     // the NVIDIA driver. This one still wants D3D11 FIRST regardless, because
     // it is where zero-copy decode lives.
-    runtime.outputRenderer = deckboyCreateRenderer(runtime.outputWindow);
+    if (!runtime.outputRenderer) runtime.outputRenderer = deckboyCreateRenderer(runtime.outputWindow);
     if (!runtime.outputRenderer) {
       destroyDeckRuntime(runtime);
       return false;
@@ -3127,7 +3366,17 @@
       runtime.outputRenderer = screenless ? createOffscreenGpuRenderer(wantHdr) : nullptr;
     }
     if (!runtime.outputRenderer) {
+      // One on the screen, two waiting (applyOutputFrameLatency), one being drawn.
+      SDL_SetHint("DECKBOY_D3D11_BUFFERS", "4");
       runtime.outputRenderer = createOutputRenderer(runtime.outputWindow, wantHdr);
+      SDL_ResetHint("DECKBOY_D3D11_BUFFERS");
+#ifdef _WIN32
+      if (const unsigned buffers = deckboy::platform::swapChainBuffers(SDL_GetPointerProperty(
+            SDL_GetRendererProperties(runtime.outputRenderer), SDL_PROP_RENDERER_D3D11_SWAPCHAIN_POINTER, nullptr))) {
+        renderDiagnosticLog("output " + std::to_string(outputIndex + 1) + ": a window of " + std::to_string(buffers) +
+                            " pictures" + (buffers < 4 ? " (this SDL gives no room for a queued one)" : ""));
+      }
+#endif
     }
     runtime.hdr = wantHdr && runtime.outputRenderer &&
       SDL_GetNumberProperty(SDL_GetRendererProperties(runtime.outputRenderer),
@@ -3143,6 +3392,7 @@
       // run unthrottled and are paced by their own rate (per-renderer vsync
       // is an SDL3 runtime property).
       SDL_SetRenderVSync(runtime.outputRenderer, 1);
+      applyOutputFrameLatency(runtime.outputRenderer);
     }
     if (!runtime.outputRenderer) {
       setOutputHealthState(outputIndex, OutputHealthState::Error, "renderer create failed");
@@ -3156,6 +3406,8 @@
     // Output topology changed — decks decoding zero-copy against a previous
     // output device must restart onto the new one (or CPU mode) next tick.
     scheduleDecodeDeviceReconcile();
+    // And two decoding devices on its card, ready before the next clip asks.
+    if (runtime.rendererD3DDevice && !screenless) deckboy::libav::prepareDecodeDevices(runtime.rendererD3DDevice);
 #endif
 
     if (!configureOutputCompositor(outputIndex)) {
@@ -3183,6 +3435,41 @@
       setOutputHealthState(outputIndex, OutputHealthState::Off);
     }
     return true;
+  }
+
+  // Whether any output runs HDR now (its float compositor and scRGB window
+  // were granted): HDR clips decoded on the CPU then carry their linear-light
+  // copy for it (MediaEngine::setHdrLinearWanted).
+  bool anyOutputRunsHdr() const {
+    for (const OutputRuntime& runtime : outputRuntimes_) {
+      if (runtime.hdr && runtime.outputRenderer) return true;
+    }
+    return false;
+  }
+
+  bool everyOutputRunsHdr() const {
+    bool any = false;
+    for (std::size_t i = 0; i < outputRuntimes_.size(); ++i) {
+      if (!outputRuntimes_[i].outputRenderer || i >= project_.outputs.size() || !project_.outputs[i].enabled) continue;
+      if (!outputRuntimes_[i].hdr) return false;
+      any = true;
+    }
+    return any;
+  }
+
+  // The fastest rate anyone sees an output at (0: not known, or no output is
+  // on), so that a clip need not make frames no screen can show
+  // (MediaEngine::setShownRate).
+  double shownOutputRateHz() const {
+    double fastest = 0.0;
+    for (int i = 0; i < static_cast<int>(project_.outputs.size()); ++i) {
+      const OutputTarget& output = project_.outputs[static_cast<std::size_t>(i)];
+      if (!output.enabled) continue;
+      const double hz = normalizeOutputType(output.outputType) == "stream" ? outputStreamFps(60.0) : outputDisplayRefreshHz(i);
+      if (hz <= 1.0) return 0.0;
+      fastest = std::max(fastest, hz);
+    }
+    return fastest;
   }
 
   bool recreateOutputRuntime(int outputIndex) {
@@ -3215,9 +3502,17 @@
 
   bool rebuildDeckRuntimes() {
     normalizeProject(project_);
+    keepDeckRenderers_ = true;
     for (auto& runtime : deckRuntimes_) {
       destroyDeckRuntime(runtime);
     }
+    keepDeckRenderers_ = false;
+    if (deckSoundOpenedRate_ != project_.audioSampleRate || deckSoundOpenedBuffer_ != project_.audioBufferSamples) {
+      for (SDL_AudioStream* stream : deckSoundKept_) SDL_DestroyAudioStream(stream);   // the card has to open afresh
+      deckSoundKept_.clear();
+    }
+    deckSoundOpenedRate_ = project_.audioSampleRate;
+    deckSoundOpenedBuffer_ = project_.audioBufferSamples;
     clearDeckStreamAudioBuffers();
     deckRuntimes_.clear();
     deckRuntimes_.resize(project_.decks.size());
@@ -3225,9 +3520,11 @@
 
     for (size_t index = 0; index < project_.decks.size(); ++index) {
       if (!createDeckRuntime(static_cast<int>(index))) {
+        dropKeptDeckRenderers();
         return false;
       }
     }
+    dropKeptDeckRenderers();
     // THE ENGINES ARE NEW, SO THEY KNOW NOTHING. Every gate on them defaults
     // to 'audible in the room, silent on the monitor', which is right for a
     // fresh deck and wrong for one rebuilt from a show that had already said
@@ -3299,7 +3596,7 @@
     // GONE: only these stop.
     for (std::size_t o = 0; o < had; ++o) {
       if (oldToNew[o] < 0) {
-        destroyDeckRuntime(deckRuntimes_[o]);
+        destroyDeckRuntime(deckRuntimes_[o], false);  // retire GPU caches together below
       }
     }
     // KEPT: still running, into their playlists' places.
@@ -3317,6 +3614,7 @@
         return false;
       }
     }
+    refreshOutputSoundLists(); // final routing after the new engine IDs
     applyAudioMonitorSelection();
     return true;
   }
@@ -3353,7 +3651,10 @@
   void permuteDeckIndexedState(const std::vector<int>& oldToNew, std::size_t deckCount) {
     // Lanes end when the playlists change shape: their indices name a
     // playlist by number, and the ring below is cut to the new count.
-    endAllLanes();
+    endAllLanes(false); // one bulk retirement, no per-lane idle wait
+    const auto slots = deckboy::core::outputcache::deckPermutation(oldToNew, kMaxDecks,
+      kLaneIndexBase, kMaxDecks * kLaneKeys, kTailIndexBase, kGpuTransitionSlotBase);
+    remapOutputOwners(slots);
     // The sound the recorders, streams and NDI mix: each playlist's buffer and
     // every reader's place in it, with the engines' slots moved in the same
     // lock so no block lands between the two.
@@ -3362,19 +3663,7 @@
         deckRuntimes_[d].slot->store(static_cast<int>(d), std::memory_order_relaxed);
       }
     });
-    for (OutputRuntime& output : outputRuntimes_) {
-      remapDeckKeys(output.streamAudioReadSamplesByDeck, oldToNew);
-      remapDeckKeys(output.ndiAudioReadSamplesByDeck, oldToNew);
-      std::vector<int> decks;
-      for (const int o : output.streamAudioDecks) {
-        if (o >= 0 && o < static_cast<int>(oldToNew.size()) && oldToNew[static_cast<std::size_t>(o)] >= 0) {
-          decks.push_back(oldToNew[static_cast<std::size_t>(o)]);
-        }
-      }
-      output.streamAudioDecks.swap(decks);
-    }
     remapDeckKeys(liveCaptionsRead_, oldToNew);
-    remapDeckKeys(deckAudioTraceBuffers_, oldToNew);
     // A playlist's picture memory (feedback, motion puppet, the preview's own
     // copy), its effect cost, its timecode triggers and its presenter notes
     // are its own: left keyed by number, a playlist that moved up would read
@@ -3390,12 +3679,6 @@
       }
     }
     remapDeckKeys(motionDrivers_, oldToNew);
-    remapDeckKeys(effectStateBuffers_, oldToNew);
-    remapDeckKeys(previewEffectStateBuffers_, oldToNew);
-    remapDeckKeys(effectChainCostMs_, oldToNew);
-    remapDeckKeys(layerFxShrink_, oldToNew);
-    remapDeckKeys(layerFxShrinkFrame_, oldToNew);
-    remapDeckKeys(feedbackAdvancedFrame_, oldToNew);
     remapDeckKeys(timecodeTriggeredCueIds_, oldToNew);
     remapDeckKeys(presenterNoteStep_, oldToNew);
     remapDeckKeys(presenterPreviousCue_, oldToNew);
@@ -3756,6 +4039,55 @@
     }
   }
 
+  // Opt-in inspection only. This shows why the name-first resolver would
+  // pick a particular screen; it never rehomes, enables or recreates one.
+  std::string displayIdentityReport() const {
+    std::vector<std::string> names;
+    const int count = deckboyGetNumVideoDisplays();
+    for (int i = 0; i < count; ++i) {
+      const char* name = deckboyGetDisplayName(i);
+      names.emplace_back(name ? name : "");
+    }
+    auto clean = [](std::string value) {
+      std::replace(value.begin(), value.end(), '\n', ' ');
+      std::replace(value.begin(), value.end(), '\r', ' ');
+      return value;
+    };
+    std::ostringstream o;
+    o << "displays=" << names.size() << " (name check only; no physical ID)";
+    int inspected = 0, warnings = 0;
+    for (std::size_t i = 0; i < project_.outputs.size(); ++i) {
+      const OutputTarget& output = project_.outputs[i];
+      if (normalizeOutputType(output.outputType) != "window" || output.noScreen) continue;
+      const auto result = deckboy::display_identity::assess(output.displayName, output.displayIndex, names);
+      ++inspected;
+      if (result.state != deckboy::display_identity::State::Match) ++warnings;
+      o << " | output " << i + 1 << " " << clean(output.name)
+        << (output.enabled ? " [enabled]" : " [disabled]")
+        << " " << deckboy::display_identity::token(result.state)
+        << " wanted=\"" << clean(output.displayName) << "\" saved=" << output.displayIndex + 1;
+      if (result.resolvedIndex >= 0) {
+        o << " resolves=" << result.resolvedIndex + 1 << " \""
+          << clean(names[static_cast<std::size_t>(result.resolvedIndex)]) << "\"";
+        SDL_Rect bounds{};
+        if (deckboyGetDisplayBounds(result.resolvedIndex, &bounds))
+          o << " bounds=" << bounds.x << "," << bounds.y << "," << bounds.w << "," << bounds.h;
+      }
+      if (result.state == deckboy::display_identity::State::Ambiguous) {
+        o << " matching_names=" << result.matches << " indices=";
+        bool first = true;
+        for (std::size_t n = 0; n < names.size(); ++n) {
+          if (names[n] != output.displayName) continue;
+          if (!first) o << ",";
+          o << n + 1;
+          first = false;
+        }
+      }
+    }
+    o << " | inspected=" << inspected << " warnings=" << warnings;
+    return o.str();
+  }
+
   int resolveOutputDisplayIndex(const OutputTarget& output, int displayCount) const {
     if (displayCount <= 0) {
       return 0;
@@ -3821,6 +4153,38 @@
     // Trying to reposition a still-fullscreen output window is unstable on
     // some window managers and especially noisy on Windows multi-monitor hops.
     bool canApplyGeometry = !fullscreen;
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+    // SDL 3.4's GPU renderer on the *offscreen video driver* can retain a
+    // hidden window's old backing buffer after a resize. The new size/pitch
+    // is reported by SDL_RenderReadPixels, but pixels beyond the old extent
+    // are stale/corrupted. A fresh renderer at the requested size is correct.
+    // There is no real desktop here: keep measurement windows hidden, but
+    // use the established output teardown/rebuild when their raster changes.
+    // Never do this on a real display, on a software renderer, or for a
+    // screenless output (its compositor already has the requested size).
+    // The createOutputRuntime path calls this with allowFullscreenTransition
+    // false, so the rebuild cannot recursively recreate itself.
+    const char* videoDriver = SDL_GetCurrentVideoDriver();
+    if (allowFullscreenTransition && canApplyGeometry && !screenless &&
+        windowsHiddenForMeasurement() && (flags & SDL_WINDOW_HIDDEN) &&
+        videoDriver && std::string_view(videoDriver) == "offscreen" &&
+        runtime->outputRenderer &&
+        SDL_GetPointerProperty(SDL_GetRendererProperties(runtime->outputRenderer),
+                               SDL_PROP_RENDERER_GPU_DEVICE_POINTER, nullptr)) {
+      int oldW = 0, oldH = 0;
+      if (SDL_GetWindowSize(runtime->outputWindow, &oldW, &oldH) &&
+          (oldW != targetW || oldH != targetH)) {
+        std::cerr << "output-renderer: rebuilding hidden offscreen GPU output "
+                  << outputIndex + 1 << " after resize " << oldW << 'x' << oldH
+                  << " -> " << targetW << 'x' << targetH << std::endl;
+        if (!recreateOutputRuntime(outputIndex)) {
+          setOutputHealthState(outputIndex, OutputHealthState::Error,
+                               "display switch failed");
+        }
+        return;
+      }
+    }
+#endif
     if (windowOutputEnabled && reenterFullscreenAfterMove) {
       runtime->pendingDisplayMoveFullscreen = true;
       runtime->displayMoveRetryAtMs = now + (canApplyGeometry ? 0 : 180);
@@ -3913,7 +4277,9 @@
     double normalized = (!std::isfinite(hz) || hz <= 0.0) ? 0.0 : std::clamp(hz, 1.0, 240.0);
     bool changed = std::abs(project_.outputRefreshRateHz - normalized) > 0.0001;
     project_.outputRefreshRateHz = normalized;
-    applyOutputDisplaySelectionAllOutputs(false, true);
+    for (int outputIndex = 0; outputIndex < static_cast<int>(project_.outputs.size()); ++outputIndex) {
+      if (!changeOutputRateInPlace(outputIndex)) applyOutputDisplaySelection(outputIndex, true, true);
+    }
     triggerToast("video refresh: " + outputRefreshRateLabel());
     playUiSound(UiSoundEffect::Toggle);
     if (changed) {
@@ -4242,7 +4608,15 @@
         resolved < 0 || resolved >= static_cast<int>(entries.size()) ||
         previousEntries[static_cast<std::size_t>(previousIndex)] !=
           entries[static_cast<std::size_t>(resolved)];
-      if (displayMoved || panelSwapped) {
+      // A screen that only changed its size or its place, with the output still
+      // filling it, needs nothing: an output's own change of mode (VIDEO HZ)
+      // reads as "displays rearranged", and taking the output off that screen
+      // and back put it through the change twice more.
+      const bool sameScreen = !displayMoved && previousIndex >= 0 &&
+        previousIndex < static_cast<int>(previousEntries.size()) && resolved < static_cast<int>(entries.size()) &&
+        displayEntryName(previousEntries[static_cast<std::size_t>(previousIndex)]) ==
+          displayEntryName(entries[static_cast<std::size_t>(resolved)]);
+      if (displayMoved || (panelSwapped && !(sameScreen && outputCoversItsScreen(outputIndex)))) {
         affected.push_back(outputIndex);
       }
     }
@@ -4624,6 +4998,18 @@
     return -1;
   }
 
+  // The first ARMED cue from `cueIndex` on, that one included. A disarmed cue
+  // is stepped over by everything that moves by itself or steps the list, the
+  // way the standby and TAKE SELECTS NEXT step over it: taken, it does nothing
+  // at all, so a playlist that landed on one stopped there. -1 for none.
+  int armedCueIndexFrom(const Deck& deck, int cueIndex, int direction, bool wrap) const {
+    for (std::size_t hops = 0; cueIndex >= 0 && hops <= deck.cues.size(); ++hops) {
+      if (deck.cues[static_cast<std::size_t>(cueIndex)].armed) return cueIndex;
+      cueIndex = adjacentCueIndexForOverlayRole(deck, cueIndex, direction, false, wrap);
+    }
+    return -1;
+  }
+
   int nextCueIndexForDeck(int deckIndex) const {
     if (deckIndex < 0 || deckIndex >= static_cast<int>(project_.decks.size())) {
       return -1;
@@ -4647,7 +5033,8 @@
     // From the last cue taken on any output (runningOrderIndex: a lane's).
     if (const int from = runningOrderIndex(deck);
         from >= 0 && from < cueCount && !cueIsOverlayOnly(deck.cues[static_cast<std::size_t>(from)])) {
-      int nextPlayable = adjacentCueIndexForOverlayRole(deck, from, 1, false, deck.playlistLoop);
+      const int nextPlayable = armedCueIndexFrom(
+        deck, adjacentCueIndexForOverlayRole(deck, from, 1, false, deck.playlistLoop), 1, deck.playlistLoop);
       if (nextPlayable >= 0) {
         return nextPlayable;
       }

@@ -9,9 +9,13 @@ symlinks = {"Applications": "/Applications"}
 format = "UDZO"
 filesystem = "HFS+"
 background = str(art / "dmg-background.tiff")
-icon = str(app / "Contents/Resources/Deckboy.icns")
-window_rect = ((160, 160), (640, 480))
-icon_locations = {"Deckboy.app": (170, 234), "Applications": (470, 234), "README.txt": (560, 394)}
+icon = str(Path(defines["disk_icon"]).resolve())
+# The height counts the title bar (28 points, 32 from macOS 26), so the window
+# is that much taller than the 524-point picture. At 480 it was shorter: both
+# scroll bars showed and the README's name was cut off. The places are the
+# picture's own: DMG_APP and the rest in tools/generate_platform_art.py.
+window_rect = ((160, 120), (640, 552))
+icon_locations = {"Deckboy.app": (170, 264), "Applications": (470, 264), "README.txt": (540, 408)}
 icon_size = 96
 text_size = 12
 show_status_bar = False

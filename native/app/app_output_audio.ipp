@@ -119,6 +119,7 @@
     const int channels = std::max(1, spec->channels);
     const std::size_t frames = static_cast<std::size_t>(buflen) / sizeof(float) / static_cast<std::size_t>(channels);
     const bool limiting = bus->limiterOn.load(std::memory_order_relaxed);
+    bool effects = false;
     if (!bus->bypassAll.load(std::memory_order_relaxed)) {
       std::shared_ptr<const std::vector<deckboy::audiofx::AudioEffect>> chain;
       std::uint64_t shape = 0;
@@ -127,7 +128,8 @@
         chain = bus->chain;
         shape = bus->chainShape;
       }
-      if (chain && !chain->empty()) {
+      effects = chain && !chain->empty();
+      if (effects) {
         if (shape != bus->appliedShape) {
           for (auto& state : bus->chainStates) state.clear();
           bus->appliedShape = shape;
@@ -146,7 +148,9 @@
     for (std::size_t i = 0; i < frames * static_cast<std::size_t>(channels); ++i) peak = std::max(peak, std::fabs(buffer[i]));
     bus->outPeakDb.store(peak > 1e-6f ? 20.0 * std::log10(peak) : -120.0, std::memory_order_relaxed);
     bus->callbacks.fetch_add(1, std::memory_order_relaxed);
-    if (bus->capture) {   // tests only: raw float frames after "DBLC", channels, rate
+    // Tests only: raw float frames after "DBLC", channels, rate. Not the block
+    // or two between LIMITER OFF and the bus closing, which nothing treats.
+    if (bus->capture && (limiting || effects)) {
       if (!bus->captureHeader) {
         const std::int32_t header[3] {0x434C4244, channels, spec->freq};
         std::fwrite(header, sizeof(header), 1, bus->capture);
@@ -697,10 +701,14 @@
   }
 
   void stopAudioInput() {
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+    musicalRuntime_.invalidate(deckboy::experimental::musical::Feed::Live);
+#endif
     if (!audioInputStream_) return;
     SDL_DestroyAudioStream(audioInputStream_);
     audioInputStream_ = nullptr;
     audioInputActiveDevice_.clear();
+    isfLiveSpectrum_.clear();
     audioInputPeak_ = 0.0;
     // Drop anything captured but not yet muxed, or the next recording would
     // open with audio from the previous session.
@@ -749,6 +757,15 @@
         audioInputScratch_[i] = m;
         audioInputScratch_[i + 1] = m;
       }
+    }
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+    if (musicalRuntime_.wanted(deckboy::experimental::musical::Feed::Live)) {
+      musicalRuntime_.push(deckboy::experimental::musical::Feed::Live, 1,
+                           audioInputScratch_.data(), n / 2, SDL_GetTicks());
+    }
+#endif
+    if (isfSpectrumCaptureWanted_.load(std::memory_order_relaxed)) {
+      isfLiveSpectrum_.push(audioInputScratch_.data(), n / 2, 0, SDL_GetTicks());
     }
     // Live captions listening to the input need it too, programme or not.
     if (project_.audioInputToProgram || liveCaptionsListensToInput()) {

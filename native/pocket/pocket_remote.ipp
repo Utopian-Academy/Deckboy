@@ -141,6 +141,7 @@
           std::string line = c.buffer.substr(0, eol);
           c.buffer.erase(0, eol + 1);
           if (!line.empty() && line.back() == '\r') line.pop_back();
+          if (deckboy::core::isHttpRequestLine(line)) { alive = false; break; }   // a web page, not a controller
           std::string answer;
           const bool isAuth = line.size() >= 4 && (line.compare(0, 4, "AUTH") == 0 || line.compare(0, 4, "auth") == 0) &&
                               (line.size() == 4 || line[4] == ' ');
@@ -198,8 +199,9 @@
              "DIRECTION <n> FORWARD|REVERSE|BOUNCE SHELL <name>|FLAT SNAP <file.bmp>\n"
              "TBAR [HOLD|MOVE <seconds>|RUN] LANGUAGE [<code>|PHONE] PLACE <cue> SHOW TOUR\n"
              "AREA [L T R B | MIRROR H|V ON|OFF | TURN 0|90|180|270 | MATTE OFF|16:9|4:3|2.39:1|1.85:1|1:1|9:16 [opacity 0-1] | DELAY 0-5000 | RESET]\n"
-             "SYNC FOLLOW <desk> SYNC STOP SYNC STATUS\n"
+             "SYNC FOLLOW <desk> [BACKUP|OUTPUT] SYNC STOP SYNC STATUS SYNC DRILL SYNC LIVE SYNC REARM SYNC TAKEOVER <ms>\n"
              "SENSORS [TILT|TURN|SHAKE|MIC <0..1> | LIVE] VALUE <cue> <number>\n"
+             "NDI [STATUS] | ON | OFF | NAME <name> | SIZE 720|1080|NATIVE | LIBRARY <path> | REMOVE\n"
              "LFO <cue> <number> ON|OFF [sine|tri|saw|ramp|square|steps|sound|tilt|turn|shake|mic] [Hz] [depth %]\n";
     }
     if (verb == "SENSORS") {
@@ -964,23 +966,53 @@
       return ok();
     }
     if (verb == "PADS") return padsCommand(rest);
+    if (verb == "NDI") return ndiCommand(rest);
     if (verb == "SYNC") {
       std::istringstream args(rest);
       std::string sub, host;
       args >> sub >> host;
       for (char& ch : sub) ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
       if (sub == "FOLLOW") {
-        if (host.empty()) return err("SYNC FOLLOW <desk address>");
+        if (host.empty()) return err("SYNC FOLLOW <desk address> [BACKUP|OUTPUT]");
+        std::string role;
+        args >> role;
+        for (char& ch : role) ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
+        if (!role.empty() && role != "BACKUP" && role != "OUTPUT") return err("the role is BACKUP or OUTPUT");
+        if (!role.empty() && !setBackupRole(role == "BACKUP")) return err("this backup is live (SYNC REARM first)");
         followHost_ = host;
         startFollowing();
         if (!followError_.empty() && follow_ == Follow::Off) return err(followError_);
         return ok();
       }
       if (sub == "STOP") { stopFollowing(); return ok(); }
+      if (sub == "DRILL") {
+        if (!backupRole_ || follow_ == Follow::Off) return err("this phone is not a backup (SYNC FOLLOW <desk> BACKUP)");
+        if (backupLive_) return err("this backup is already live (SYNC REARM first)");
+        backupTakeOver("drill", true);
+        return ok();
+      }
+      if (sub == "REARM") {
+        if (!backupLive_) return err("this backup is not live");
+        if (!backupRearm()) return err("the desk is not leading yet: this phone stays live");
+        return ok();
+      }
+      if (sub == "LIVE") {
+        if (!backupRole_ || follow_ == Follow::Off) return err("this phone is not a backup (SYNC FOLLOW <desk> BACKUP)");
+        if (backupLive_) return err("this backup is already live");
+        backupTakeOver("Taken over by hand", false);
+        return ok();
+      }
+      if (sub == "TAKEOVER") {
+        const int ms = std::atoi(host.c_str());
+        if (host.empty() || ms < 250 || ms > 10000) return err("SYNC TAKEOVER <ms>, 250 to 10000");
+        takeoverMs_ = ms;
+        saveSyncSettings();
+        return ok();
+      }
       if (sub.empty() || sub == "STATUS") return "OK SYNC: " + syncStatusFields() + "\n";
-      return err("SYNC FOLLOW <desk address>, SYNC STOP or SYNC STATUS");
+      return err("SYNC FOLLOW <desk address> [BACKUP|OUTPUT], SYNC STOP, SYNC STATUS, SYNC DRILL, SYNC LIVE, SYNC REARM or SYNC TAKEOVER <ms>");
     }
-    if ((verb == "GO" || verb == "BACK" || verb == "TAKE") && follow_ != Follow::Off) {
+    if ((verb == "GO" || verb == "BACK" || verb == "TAKE") && follow_ != Follow::Off && !backupLive_) {
       return err("following the desk at " + followHost_ + " (SYNC STOP first)");
     }
     if (verb == "GO") { go(); return ok(); }
@@ -988,6 +1020,8 @@
     if (verb == "TAKE") {
       int n = selected_;
       if (!rest.empty() && !cueNumber(n)) return err("no cue " + rest);
+      if (!playsInOrder(n)) return err("cue " + std::to_string(n + 1) + " is disarmed");
+      cancelWaiting();
       take(n);
       select(n + 1);
       return ok();
@@ -1041,7 +1075,7 @@
     }
     if (verb == "STOP" || verb == "CLEAR" || verb == "PANIC") {
       engine_->clear();
-      active_ = -1;
+      active_ = -1; cancelWaiting();
       return ok();
     }
     // SEEKPOS is always a time from the start, as on the desk and Mini, so
@@ -1095,7 +1129,8 @@
       << " stages=" << static_cast<int>(stageMs_[0] * 10 + 0.5) / 10.0 << "/" << static_cast<int>(stageMs_[1] * 10 + 0.5) / 10.0 << "/"
       << static_cast<int>(stageMs_[2] * 10 + 0.5) / 10.0 << "/" << static_cast<int>(stageMs_[3] * 10 + 0.5) / 10.0 << "\n";
     o << "OUTPUT 1 name=\""<< (outputLabel_.empty() ? "phone" : outputLabel_) << "\" enabled=" << (black_ ? "off" : "on")
-      << " raster=" << programW_ << "x" << programH_ << "\n";
+      << " raster=" << programW_ << "x" << programH_ << " dark=" << (outputDark() ? "on" : "off")
+      << " sound=" << static_cast<int>(std::lround(engine_->volume() * 100.0f)) << "\n";
     o << areaStatus() << "\n";
     o << "SYNC " << syncStatusFields() << "\n";
     o << "SHOW name=\"" << showName() << "\" file=\"" << showFile_ << "\" playlist=" << showDeck_ + 1 << "/" << std::max<std::size_t>(1, show_.decks.size())
@@ -1173,7 +1208,9 @@
   }
 
   void saveSyncSettings() {
-    const std::string text = "host\t" + followHost_ + "\nfollow\t" + (followWanted_ ? "1" : "0") + "\n";
+    const std::string text = "host\t" + followHost_ + "\nfollow\t" + (followWanted_ ? "1" : "0") + "\nrole\t" +
+                             (backupRole_ ? "backup" : "output") + "\ntakeover\t" + std::to_string(takeoverMs_) +
+                             "\nbefore\t" + beforeBackupShow_ + (carryLegacy_ ? "\ncarried\t" : "\ncarried2\t") + carryHave_ + "\n";
     SDL_SaveFile(syncFile().c_str(), text.data(), text.size());
   }
 
@@ -1191,6 +1228,11 @@
       if (!line.empty() && line.back() == '\r') line.pop_back();
       if (line.rfind("host\t", 0) == 0) followHost_ = line.substr(5);
       if (line == "follow\t1") resume = true;
+      if (line == "role\tbackup") backupRole_ = true;
+      if (line.rfind("takeover\t", 0) == 0) takeoverMs_ = std::clamp(std::atoi(line.c_str() + 9), 250, 10000);
+      if (line.rfind("before\t", 0) == 0) beforeBackupShow_ = line.substr(7);
+      if (line.rfind("carried\t", 0) == 0) { carryHave_ = line.substr(8); carryLegacy_ = !carryHave_.empty(); }
+      if (line.rfind("carried2\t", 0) == 0) { carryHave_ = line.substr(9); carryLegacy_ = false; }
     }
     if (resume && !followHost_.empty()) startFollowing();
   }
@@ -1207,6 +1249,14 @@
   }
 
   void startFollowing() {
+    if (fetchForCarry_) { fetchCarryObsolete_ = true; fetchStop_ = true; }
+    carryRev_.clear();
+    carryQueue_.clear();
+    carryRefused_.clear();
+    backupArmed_ = false;
+    carryWantShow_ = false;
+    carrySavePending_ = false;
+    carryRetryAt_ = 0;
     dropFollowSocket();
     followError_.clear();
     std::string host = followHost_;
@@ -1271,6 +1321,7 @@
   }
 
   void stopFollowing() {
+    if (fetchForCarry_) { fetchCarryObsolete_ = true; fetchStop_ = true; }
     dropFollowSocket();
     followWanted_ = false;
     follow_ = Follow::Off;
@@ -1281,13 +1332,20 @@
     assignName_.clear();
     assignDeck_ = phoneNumber_ = 0;
     ownMode_ = false;
+    backupArmed_ = backupLive_ = backupDrill_ = false;
+    carryQueue_.clear();
     saveSyncSettings();
+    setMuted(muted_);
   }
 
   // The desk went quiet or the connection closed: say so, keep playing what
   // is on air (a fleet screen does not go dark because Wi-Fi blinked), and
   // try again.
   void loseDesk(const std::string& why) {
+    // A backup in step that loses the desk takes over: the connection closing
+    // is how a desk that crashed or lost its power looks from here.
+    if (backupRole_ && backupArmed_ && !backupLive_) backupTakeOver(why.empty() ? std::string("Lost the desk") : why, false);
+    backupArmed_ = false;
     SDL_Log("pocket: sync lost (%s); last line %llu ms ago, state %s", why.c_str(),
             static_cast<unsigned long long>(SDL_GetTicks() - lastHeard_), followHeadline().c_str());
     if (followSock_ != kInvalidSocket) closeSocket(followSock_);
@@ -1332,6 +1390,8 @@
 
   void pollFollow() {
     const Uint64 now = SDL_GetTicks();
+    if (fetchForCarry_) finishFetch();   // also retire cancelled downloads while stopped
+    serviceBackup();
     if (follow_ == Follow::Off) return;
     if (followSock_ == kInvalidSocket) {
       if (followWanted_ && now >= followRetryAt_) connectFollow();
@@ -1349,7 +1409,7 @@
         getsockopt(followSock_, SOL_SOCKET, SO_ERROR, reinterpret_cast<char*>(&soError), &len);
         if (soError != 0) { loseDesk("The desk did not answer on port " + std::to_string(ntohs(followAddr_.sin_port))); return; }
         follow_ = Follow::Joining;
-        followSend("FOLLOW " + phoneName() + " pocket fleet\n");
+        followSend("FOLLOW " + phoneName() + " pocket " + (backupRole_ ? "backup" : "fleet") + "\n");
         nextTimeProbe_ = 0;
       } else if (now - followSince_ > 4000) {
         loseDesk("No desk at that address (is network control on?)");
@@ -1370,7 +1430,11 @@
       o << std::fixed << std::setprecision(1) << "SYNC REPORT state=" << (follow_ == Follow::Following ? "following" : "lost")
         << " drift=" << std::fabs(driftFrames_) << " battery=" << battery_
         << " heat=" << (thermal_ >= 3 ? "hot" : thermal_ == 2 ? "warm" : "cool")
-        << " fetch=" << fetchPercent_.load() << " missing=\"" << missing << "\"";
+        << " fetch=" << (fetchForCarry_ ? -1 : fetchPercent_.load()) << " missing=\"" << missing << "\"";
+      if (backupRole_) {
+        o << " role=backup backup=" << (backupLive_ ? (backupDrill_ ? "drill" : "live") : "dark")
+          << " carry=" << (carryTotal_ - carryMissing_) << "/" << carryTotal_;
+      }
       if (ownMode_) {
         const bool live = active_ >= 0 && active_ < static_cast<int>(cues_.size());
         o << std::setprecision(2) << " live=" << (live ? cues_[static_cast<std::size_t>(active_)].id : std::string("-"))
@@ -1388,21 +1452,26 @@
       nextTimeProbe_ = now + (clockSamples_.size() < 8 ? 150 : 2000);
     }
     char buf[4096];
+    const char* closedWhy = nullptr;
     for (;;) {
       const int n = static_cast<int>(recv(followSock_, buf, sizeof(buf), 0));
       if (n > 0) { followBuffer_.append(buf, static_cast<std::size_t>(n)); continue; }
-      if (n == 0) { loseDesk("The desk closed the connection"); return; }
-      if (!wouldBlock()) { loseDesk("Lost the connection to the desk"); return; }
+      if (n == 0) {
+        closedWhy = "The desk closed the connection";
+        break;
+      }
+      if (!wouldBlock()) {
+        closedWhy = "Lost the connection to the desk";
+        break;
+      }
       break;
     }
-    std::size_t eol;
-    while ((eol = followBuffer_.find('\n')) != std::string::npos) {
-      std::string line = followBuffer_.substr(0, eol);
-      followBuffer_.erase(0, eol + 1);
-      if (!line.empty() && line.back() == '\r') line.pop_back();
-      takeFollowLine(line);
-      if (followSock_ == kInvalidSocket) return;
-    }
+    if (!deckboy::core::follow::finishRead(followBuffer_, closedWhy,
+        [this](const std::string& line) {
+          takeFollowLine(line);
+          return followSock_ != kInvalidSocket;
+        },
+        [this](const char* why) { loseDesk(why); })) return;
     if (followBuffer_.size() > 65536) { loseDesk("The desk sent too much"); return; }
     // Read the clock again: a line just taken set lastHeard_ after `now`
     // was read, and `now - lastHeard_` would wrap to a huge number -- which
@@ -1410,6 +1479,12 @@
     const Uint64 after = SDL_GetTicks();
     const Uint64 heard = std::max(lastHeard_, followSince_);
     const Uint64 quiet = after > heard ? after - heard : 0;
+    if (backupRole_ && backupArmed_ && !backupLive_ && quiet > static_cast<Uint64>(std::max(250, takeoverMs_))) {
+      char secs[16];
+      std::snprintf(secs, sizeof secs, "%.1f", static_cast<double>(quiet) / 1000.0);
+      backupTakeOver(deckboy::core::i18n::format("The desk was silent for {1} s", {secs}), false);
+      backupArmed_ = false;
+    }
     if (follow_ == Follow::Following && quiet > 1000) {
       follow_ = Follow::Lost;   // the 4 Hz heartbeat stopped
     }
@@ -1486,6 +1561,34 @@
       if (ownMode_) runDeskCommand(line.substr(8));
       return;
     }
+    if (line.rfind("SYNC SHOWREV ", 0) == 0) {
+      lastHeard_ = now;
+      std::istringstream in(line.substr(13));
+      const std::string previous = carryRev_;
+      in >> carryRev_;
+      if (backupRole_) {
+        if (previous != carryRev_) {
+          carryRefused_.clear();
+          // Re-read the authoritative paths after a restart or explicit
+          // reconnect. The existing media cache is reused by source key.
+          if (previous.empty()) carryWantShow_ = true;
+        }
+        startCarry();
+      }
+      return;
+    }
+    if (line.rfind("SYNC END", 0) == 0) {
+      // The desk stopped leading on purpose (LEAD OFF, or it closed): not a
+      // failure, so a backup does not take over.
+      lastHeard_ = now;
+      if (backupRole_ && backupArmed_ && !backupLive_) {
+        notice_ = "The desk stopped leading on purpose. This backup will not take over.";
+        noticeUntil_ = now + 5000;
+      }
+      backupArmed_ = false;
+      followError_ = line.size() > 9 ? "Desk: " + line.substr(9) : std::string("The desk stopped leading");
+      return;
+    }
     if (line.rfind("SYNC IDENTIFY", 0) == 0) {
       const auto f = syncFields(line.size() > 14 ? line.substr(14) : std::string());
       const auto it = f.find("number");
@@ -1499,7 +1602,23 @@
       lastHeard_ = now;
       if (follow_ != Follow::Following && follow_ != Follow::Off) follow_ = Follow::Following;
       lastSync_ = sync;
-      if (clockReady_ && !ownMode_) applySync(sync);
+      if (backupLive_) return;   // this phone has the show now: the desk's lines wait for RE-ARM
+      // A backup carrying the show plays the desk's playlist from its own copy.
+      if (backupRole_ && carryOpen()) {
+        const auto f = syncFields(line.size() > 5 ? line.substr(5) : std::string());
+        const auto it = f.find("deck");
+        const int deck = it == f.end() ? 0 : std::atoi(it->second.c_str());
+        if (deck >= 1 && deck - 1 != showDeck_ && deck - 1 < static_cast<int>(show_.decks.size())) {
+          show_ = currentShow();
+          takePlaylist(deck - 1, true, false);
+          syncCue_.clear();
+        }
+      }
+      if (clockReady_ && !ownMode_) {
+        applySync(sync);
+        if (backupRole_ && !carryLegacy_ && !carryWantShow_ && carryOpen() &&
+            !carryRev_.empty() && carryRev_ == carryHave_) backupArmed_ = true;
+      }
     }
   }
 
@@ -1523,6 +1642,7 @@
   // else the same cue name.
   int localCueFor(const SyncLine& sync) const {
     for (std::size_t i = 0; i < cues_.size(); ++i) if (cues_[i].id == sync.cue) return static_cast<int>(i);
+    if (backupRole_) return -1;  // the carried show must match by id, not basename
     if (!sync.file.empty()) {
       const bool pattern = sync.file.rfind("pattern://", 0) == 0;
       const std::string want = lower(pattern ? sync.file : dbfs::path(sync.file).filename().string());
@@ -1551,7 +1671,7 @@
   void applySync(const SyncLine& sync) {
     const Uint64 now = SDL_GetTicks();
     if (sync.cue == "-") {
-      if (active_ >= 0) { engine_->clear(); active_ = -1; }
+      if (active_ >= 0) { engine_->clear(); active_ = -1; cancelWaiting(); }
       syncCue_ = "-";
       missingCue_.clear();
       black_ = sync.state == "black";
@@ -1560,12 +1680,13 @@
     if (sync.cue != syncCue_) {
       syncCue_ = sync.cue;
       const int local = localCueFor(sync);
-      if (local < 0) {
+      if (local < 0 || (backupRole_ && carryOpen() && !cueMediaHere(cues_[static_cast<std::size_t>(local)]))) {
         // Never show the wrong picture: go dark and say which cue is missing,
         // and fetch its media from the desk.
         missingCue_ = !sync.name.empty() ? sync.name : !sync.file.empty() ? sync.file : "cue " + std::to_string(sync.num);
-        if (active_ >= 0) { engine_->clear(); active_ = -1; }
-        startFetch(sync);
+        if (active_ >= 0) { engine_->clear(); active_ = -1; cancelWaiting(); }
+        if (backupRole_) carryFirst(sync.cue);
+        else startFetch(sync);
         return;
       }
       missingCue_.clear();
@@ -1615,6 +1736,371 @@
     }
   }
 
+  // -- THIS PHONE AS A BACKUP --
+  //
+  // MENU > SYNC > BACKUP (SYNC FOLLOW <desk> BACKUP). The phone carries the
+  // show: it fetches the desk's playlists (SYNC MEDIA @show: the playlists
+  // alone, never the desk's settings) and a copy of every cue's file into its
+  // own media folder, opens that copy as its show, and plays the desk's
+  // playlist in step with its output dark and its sound silent. When the desk
+  // is silent for TAKE OVER AFTER (1 s unless set), or its connection drops
+  // (a desk that crashed or lost power), the phone takes over where it is,
+  // already in step, and stays live until RE-ARM: it never hands back by
+  // itself, so a flapping network cannot flip the show between the two. GO,
+  // BACK and each cue's own end then run its copy. A desk that stops leading
+  // on purpose says so (SYNC END) and the phone does not take over. DRILL
+  // rehearses a takeover; TAKE OVER takes the show by hand.
+
+  bool outputDark() const { return backupRole_ && follow_ != Follow::Off && !backupLive_; }
+
+  std::string carryPath() const {
+    std::string host = followHost_;
+    for (char& ch : host) if (ch == ':' || ch == '/' || ch == '\\') ch = '_';
+    return joinPath(showsDir_, "Backup of " + (host.empty() ? std::string("the desk") : host) + ".deckboy");
+  }
+  bool carryOpen() const { return !carryHave_.empty() && !showFile_.empty() && showFile_ == carryPath(); }
+  std::string carryDir() const { return joinPath(mediaDir_, "carried"); }
+
+  static bool cueHasFile(const Cue& c) { return !c.path.empty() && c.path.find("://") == std::string::npos; }
+
+  // Store each source in its own stable subfolder: two clips from different
+  // desks or directories may have the same basename. Keep the extension for
+  // the media probe, and count already-relinked copies by their real path.
+  std::string carriedFileFor(const Cue& c) const {
+    if (cueMediaHere(c) || c.path.rfind(joinPath(carryDir(), ""), 0) == 0) return c.path;
+    std::string name = c.path.substr(c.path.find_last_of("/\\") + 1);
+    for (char& ch : name) if (ch == ':' || ch == '\n' || ch == '\r') ch = '_';
+    if (name.empty() || name == "." || name == "..") name = "media";
+    return joinPath(joinPath(carryDir(), deckboy::core::follow::carriedMediaKey(followHost_, c.path)), name);
+  }
+
+  // A cue's file counts as carried only when this phone holds it: a path on
+  // the desk's own disks, or a network share, may be gone when it is needed.
+  bool cueMediaHere(const Cue& c) const {
+    if (!cueHasFile(c)) return true;
+    if (c.path.rfind(joinPath(mediaDir_, ""), 0) != 0) return false;
+    std::error_code ec;
+    return dbfs::is_regular_file(dbfs::path(c.path), ec);
+  }
+
+  void carryRelink(Cue& c) const {
+    if (!cueHasFile(c) || cueMediaHere(c)) return;
+    const std::string here = carriedFileFor(c);
+    std::error_code ec;
+    if (dbfs::is_regular_file(dbfs::path(here), ec)) c.path = here;
+  }
+
+  // A named backup and its rollback are portable only after every file is
+  // relinked to this Pocket. The raw fetched Desk playlist is never a
+  // generation of the named backup, including when an edit reuses all media.
+  bool carriedProjectLocal(const Project& p) const {
+    for (const Deck& d : p.decks)
+      for (const Cue& c : d.cues)
+        if (cueHasFile(c) && !cueMediaHere(c)) return false;
+    return true;
+  }
+
+  bool saveCompleteCarriedShow() {
+    if (!carryOpen() || carryMissing_ != 0) return false;
+    const auto retry = [this]() {
+      carrySavePending_ = true;
+      carryError_ = "Could not keep the show";
+      carryRetryAt_ = SDL_GetTicks() + 3000;
+      return false;
+    };
+    const Project local = currentShow();
+    if (!carriedProjectLocal(local) || !saveShowTo(showFile_)) return retry();
+    // saveProject keeps the first pre-save generation as its rollback. A
+    // generated backup from an older Pocket may contain Desk-side paths.
+    // Preserve a genuinely local rollback; otherwise seed it from the
+    // complete local show, never from the downloaded raw playlist.
+    const std::string rollback = showFile_ + ".bak";
+    bool localRollback = false;
+    {
+      std::ifstream existing(dbfs::path(rollback), std::ios::binary);
+      std::string first;
+      if (std::getline(existing, first) && first.rfind("title\t", 0) == 0) {
+        existing.close();
+        localRollback = carriedProjectLocal(deckboy::showfile::load(rollback));
+      }
+    }
+    if (!localRollback &&
+        !deckboy::core::replaceFileAtomically(dbfs::path(rollback),
+          deckboy::showfile::serializedProject(local))) return retry();
+    carrySavePending_ = false;
+    carryError_.clear();
+    return true;
+  }
+
+  // What is still to fetch: the playlist on air first, from the cue on air
+  // on, then the rest of the show. One fetch per file, however many cues use it.
+  void buildCarryQueue() {
+    carryQueue_.clear();
+    carryTotal_ = carryMissing_ = 0;
+    std::set<std::string> files, queued;
+    auto look = [&](const Cue& c, bool count) {
+      if (!cueHasFile(c) || c.id.empty()) return;
+      const std::string file = carriedFileFor(c);
+      if (count && files.insert(file).second) {
+        ++carryTotal_;
+        if (!cueMediaHere(c)) ++carryMissing_;
+      }
+      if (cueMediaHere(c) || std::find(carryRefused_.begin(), carryRefused_.end(), c.id) != carryRefused_.end()) return;
+      if (queued.insert(file).second) carryQueue_.push_back(c.id);
+    };
+    const int from = std::max(0, active_);
+    for (int i = from; i < static_cast<int>(cues_.size()); ++i) look(cues_[static_cast<std::size_t>(i)], false);
+    for (int i = 0; i < from && i < static_cast<int>(cues_.size()); ++i) look(cues_[static_cast<std::size_t>(i)], false);
+    for (const Deck& d : show_.decks) for (const Cue& c : d.cues) look(c, true);
+  }
+
+  void carryFirst(const std::string& id) {
+    const auto it = std::find(carryQueue_.begin(), carryQueue_.end(), id);
+    if (it != carryQueue_.end()) std::rotate(carryQueue_.begin(), it, it + 1);
+  }
+
+  void beginCarryFetch(const std::string& id, const std::string& name, const std::string& target) {
+    const std::string dir = joinPath(carryDir(), "pending");
+    std::error_code ec;
+    dbfs::create_directories(dbfs::path(dir), ec);
+    fetchCarryHost_ = followHost_;
+    fetchCarryRev_ = carryRev_;
+    fetchCarryTarget_ = target;
+    fetchCarryObsolete_ = false;
+    fetchForCarry_ = true;
+    fetchCue_ = id;
+    fetchName_ = name;
+    fetchPercent_ = 0;
+    fetchDone_ = false;
+    fetchStop_ = false;
+    const sockaddr_in addr = followAddr_;
+    fetchThread_ = std::thread([this, addr, id, dir] { fetchMedia(addr, id, dir); });
+  }
+
+  // The desk named a copy of its show: fetch it unless this phone has it.
+  void startCarry() {
+    if (!backupRole_ || carryRev_.empty() || backupLive_) return;
+    if (!carryLegacy_ && carryRev_ == carryHave_ && carryOpen()) return;
+    carryWantShow_ = true;   // serviceBackup asks when no fetch is running
+  }
+
+  void finishCarryFetch(const std::string& path, const std::string& error) {
+    const Uint64 now = SDL_GetTicks();
+    const std::string id = fetchCue_;
+    // A download can finish after another desk, revision, role or takeover
+    // has become current. Never install its data in the current show.
+    if (fetchCarryObsolete_ || !backupRole_ || backupLive_ || follow_ == Follow::Off ||
+        fetchCarryHost_ != followHost_ || fetchCarryRev_ != carryRev_ ||
+        (id == "@show" && !path.empty() &&
+         dbfs::path(path).filename().string() != fetchCarryRev_ + ".deckboy")) {
+      std::error_code ec;
+      if (!path.empty()) dbfs::remove(dbfs::path(path), ec);
+      return;
+    }
+    if (path.empty()) {
+      // A file the desk does not have is not asked for again; a busy or
+      // unreachable desk is asked again in a few seconds.
+      const bool final = error.rfind("no cue", 0) == 0 || error.rfind("cannot read", 0) == 0;
+      if (id == "@show") carryWantShow_ = true;
+      else if (final) carryRefused_.push_back(id);
+      carryError_ = (id == "@show" ? std::string("the show") : fetchName_) + ": " + error;
+      carryRetryAt_ = now + 3000;
+      SDL_Log("pocket: carrying %s: %s", fetchName_.c_str(), error.c_str());
+      if (id != "@show") buildCarryQueue();
+      return;
+    }
+    carryError_.clear();
+    if (id == "@show") {
+      openCarried(path);
+      return;
+    }
+    std::error_code ec;
+    const dbfs::path target(fetchCarryTarget_);
+    dbfs::create_directories(target.parent_path(), ec);
+    if (ec || !deckboy::core::replacePreparedFileAtomically(dbfs::path(path), target)) {
+      carryError_ = "Could not keep the file";
+      carryRetryAt_ = now + 3000;
+      return;
+    }
+    for (Cue& c : cues_) carryRelink(c);
+    for (Deck& d : show_.decks) for (Cue& c : d.cues) carryRelink(c);
+    buildCarryQueue();
+    if (!missingCue_.empty()) syncCue_.clear();   // the cue the desk is on may be here now
+    if (carryMissing_ == 0 && !showFile_.empty()) {
+      carrySavePending_ = true;
+      if (saveCompleteCarriedShow()) {
+        notice_ = deckboy::core::i18n::format("Carrying the whole show: {1} files", {std::to_string(carryTotal_)});
+        noticeUntil_ = now + 3000;
+      }
+    }
+  }
+
+  // The fetched copy becomes this phone's show. The show that was open is
+  // kept, and comes back when the phone stops being a backup.
+  void openCarried(const std::string& fetched) {
+    const std::string target = carryPath();
+    if (!carryOpen() && beforeBackupShow_.empty()) {
+      if (showFile_.empty()) {
+        const std::string keep = joinPath(showsDir_, "Before backup.deckboy");
+        if (saveShowTo(keep)) beforeBackupShow_ = keep;
+      } else {
+        saveShowTo(showFile_);
+        beforeBackupShow_ = showFile_;
+      }
+    }
+    // Stage in the target directory so any project-relative resolution has
+    // the same base, but never replace the stable show with raw Desk paths.
+    const std::string incoming = target + ".incoming";
+    if (!deckboy::core::replacePreparedFileAtomically(dbfs::path(fetched), dbfs::path(incoming))) {
+      carryError_ = "Could not keep the show";
+      carryWantShow_ = true;
+      carryRetryAt_ = SDL_GetTicks() + 3000;
+      return;
+    }
+    const int deck = showDeck_;
+    // A new copy while a cue plays (the desk's operator edited the show):
+    // the cue on air carries on untouched if the copy still has it.
+    const std::string liveId = !carryLegacy_ && carryOpen() && active_ >= 0 && active_ < static_cast<int>(cues_.size())
+                                   ? cues_[static_cast<std::size_t>(active_)].id : std::string();
+    const int liveSelected = selected_;
+    show_ = deckboy::showfile::load(incoming);
+    std::error_code incomingError;
+    dbfs::remove(dbfs::path(incoming), incomingError);
+    showFile_ = target;
+    carrySavePending_ = false;
+    for (Deck& d : show_.decks) for (Cue& c : d.cues) carryRelink(c);
+    takePlaylist(std::clamp(deck, 0, std::max(0, static_cast<int>(show_.decks.size()) - 1)), !liveId.empty(), false);
+    for (Cue& c : cues_) carryRelink(c);
+    carryHave_ = fetchCarryRev_;
+    carryLegacy_ = false;
+    carryWantShow_ = false;
+    const int still = liveId.empty() ? -1 : indexOfCue(liveId);
+    if (still >= 0) {
+      active_ = still;
+      selected_ = std::clamp(liveSelected, 0, std::max(0, static_cast<int>(cues_.size()) - 1));
+      engine_->syncActiveCueSnapshot(forEngine(cues_[static_cast<std::size_t>(still)]));
+    } else {
+      if (!liveId.empty()) engine_->clear();
+      syncCue_.clear();   // the desk's next line takes its cue from the copy
+    }
+    buildCarryQueue();
+    // Edits can require zero transfers: commit this already-relinked
+    // revision now, rather than leaving an obsolete or raw named show.
+    if (carryMissing_ == 0) {
+      carrySavePending_ = true;
+      saveCompleteCarriedShow();
+    }
+    saveSyncSettings();
+    autosaveList();
+    SDL_Log("pocket: carrying the desk's show (%d files, %d to fetch)", carryTotal_, carryMissing_);
+  }
+
+  // Every frame: the output's dark and the sound's silence follow the role,
+  // and the next file is fetched.
+  void serviceBackup() {
+    const bool dark = outputDark();
+    if (dark != darkApplied_) {
+      darkApplied_ = dark;
+      setMuted(muted_);
+    }
+    const Uint64 now = SDL_GetTicks();
+    // The completed local show may need a retry after a held target file.
+    // This needs no Desk connection and does not transfer or alter cues.
+    if (backupRole_ && carrySavePending_ && carryOpen() &&
+        carryMissing_ == 0 && now >= carryRetryAt_) saveCompleteCarriedShow();
+    if (!backupRole_ || follow_ != Follow::Following || backupLive_ || fetchThread_.joinable()) return;
+    if (now < carryRetryAt_) return;
+    if (carryRev_.empty()) return;
+    if (carryWantShow_ || carryLegacy_ || carryRev_ != carryHave_ || !carryOpen()) {
+      carryWantShow_ = false;
+      beginCarryFetch("@show", "the show", carryPath());
+      return;
+    }
+    if (carryQueue_.empty()) return;
+    const std::string id = carryQueue_.front();
+    for (const Deck& d : show_.decks) for (const Cue& c : d.cues) if (c.id == id) {
+      beginCarryFetch(id, c.name, carriedFileFor(c));
+      return;
+    }
+    buildCarryQueue();
+  }
+
+  // How far behind or ahead of the desk, in whole frames, for the labels.
+  std::string frameGap() const { return std::to_string(static_cast<int>(std::lround(std::fabs(driftFrames_)))); }
+
+  std::string backupHeadline() const {
+    if (backupLive_) return backupDrill_ ? "DRILL: BACKUP LIVE" : "BACKUP LIVE";
+    if (follow_ != Follow::Following) return "BACKUP: LOST THE DESK";
+    if (carryHave_.empty()) return "BACKUP: FETCHING THE SHOW";
+    if (carryMissing_ > 0) {
+      return deckboy::core::i18n::format("BACKUP: CARRYING {1} OF {2}", {std::to_string(carryTotal_ - carryMissing_), std::to_string(carryTotal_)});
+    }
+    if (!missingCue_.empty()) return "BACKUP: MISSING CUE";
+    if (backupInStep()) return "BACKUP: DARK, IN STEP";
+    if (backupArmed_) return deckboy::core::i18n::format("BACKUP: DARK, {1} FRAMES OFF", {frameGap()});
+    return "BACKUP: DARK";
+  }
+
+  // THE TAKEOVER: the phone is already playing in step, so taking over is
+  // lifting the dark and the silence. Latched until RE-ARM.
+  void backupTakeOver(const std::string& why, bool drill) {
+    if (!backupRole_ || backupLive_ || follow_ == Follow::Off) return;
+    backupLive_ = true;
+    backupDrill_ = drill;
+    backupWhy_ = why;
+    darkApplied_ = outputDark();
+    setMuted(muted_);
+    SDL_Log("pocket: %sBACKUP TOOK OVER: %s", drill ? "DRILL: " : "", why.c_str());
+    notice_ = drill ? std::string("DRILL: this phone is live. RE-ARM to go back.")
+                    : deckboy::core::i18n::format("BACKUP LIVE: {1}. This phone has the show.", {deckboy::core::i18n::translate(why)});
+    noticeUntil_ = SDL_GetTicks() + 6000;
+    buzz("lock");
+  }
+
+  bool backupRearm() {
+    if (!backupLive_) return false;
+    if (follow_ != Follow::Following) {
+      notice_ = "The desk is not leading yet: this phone stays live";
+      noticeUntil_ = SDL_GetTicks() + 3000;
+      return false;
+    }
+    backupLive_ = backupDrill_ = backupArmed_ = false;
+    backupWhy_.clear();
+    syncCue_.clear();   // the desk's next line puts this phone back in step
+    darkApplied_ = outputDark();
+    setMuted(muted_);
+    SDL_Log("pocket: backup re-armed: dark, following again");
+    notice_ = "Re-armed: dark again, following the desk";
+    noticeUntil_ = SDL_GetTicks() + 3000;
+    return true;
+  }
+
+  // PLAY ALONG or BACKUP. Not while live: the show is on this phone.
+  bool setBackupRole(bool on) {
+    if (on == backupRole_) return true;
+    if (backupLive_) {
+      notice_ = "This backup is live: RE-ARM first";
+      noticeUntil_ = SDL_GetTicks() + 3000;
+      return false;
+    }
+    backupRole_ = on;
+    backupArmed_ = false;
+    carryQueue_.clear();
+    carryWantShow_ = false;
+    carrySavePending_ = false;
+    if (!on && carryOpen() && !beforeBackupShow_.empty()) {
+      std::error_code ec;
+      if (dbfs::exists(dbfs::path(beforeBackupShow_), ec)) openShow(beforeBackupShow_);
+      beforeBackupShow_.clear();
+    }
+    if (on && !carryRev_.empty()) startCarry();
+    saveSyncSettings();
+    darkApplied_ = outputDark();
+    setMuted(muted_);
+    if (follow_ != Follow::Off) startFollowing();   // the desk hears the new role
+    return true;
+  }
+
   // -- THIS PHONE AS A DECK --
   //
   // The desk shows this list as a playlist of its own and sends GO: the list
@@ -1651,7 +2137,7 @@
       SDL_Log("pocket: the desk asked for cue %s, which is not in the list", arg.c_str());
     } else if (verb == "STOP") {
       engine_->clear();
-      active_ = -1;
+      active_ = -1; cancelWaiting();
     } else if (verb == "PLAY") {
       if (active_ >= 0) engine_->play();
     } else if (verb == "PAUSE") {
@@ -1801,12 +2287,10 @@
       }
       if (n == 0 || !recvTimedOut() || ++quiet > 5) { error = "The desk stopped sending"; break; }
     }
-    SDL_CloseIO(out);
+    if (!SDL_CloseIO(out) && error.empty()) error = "This phone is full";
     std::error_code ec;
-    if (got == size && error.empty()) {
-      dbfs::remove(dbfs::path(target), ec);
-      dbfs::rename(dbfs::path(part), dbfs::path(target), ec);
-      if (ec) error = "Could not keep the file";
+    if (got == size && error.empty() && !fetchStop_.load()) {
+      if (!deckboy::core::replacePreparedFileAtomically(dbfs::path(part), dbfs::path(target))) error = "Could not keep the file";
       else path = target;
     } else {
       dbfs::remove(dbfs::path(part), ec);
@@ -1826,6 +2310,11 @@
       std::lock_guard<std::mutex> hold(fetchLock_);
       path = fetchPath_;
       error = fetchError_;
+    }
+    if (fetchForCarry_) {
+      fetchForCarry_ = false;
+      finishCarryFetch(path, error);
+      return;
     }
     if (path.empty()) {
       fetchRefused_.push_back(fetchCue_);
@@ -1855,7 +2344,7 @@
   }
 
   bool followLocked() {
-    if (follow_ == Follow::Off) return false;
+    if (follow_ == Follow::Off || backupLive_) return false;
     notice_ = "The desk has GO while following. MENU > SYNC to stop.";
     noticeUntil_ = SDL_GetTicks() + 2500;
     return true;
@@ -1867,12 +2356,13 @@
       case Follow::Connecting: return "FINDING DESK";
       case Follow::Joining: return "JOINING DESK";
       case Follow::Following:
+        if (backupRole_) return backupHeadline();
         if (!missingCue_.empty()) return fetchPercent_.load() >= 0 ? "FETCHING " + std::to_string(fetchPercent_.load()) + "%" : "MISSING CUE";
         if (assignPlays_ == "own") return "DESK RUNS THIS LIST";
         if (assignPlays_ == "dark") return "DARK";
         if (assignPlays_ != "focus" && assignDeck_ > 0) return "PLAYLIST " + std::to_string(assignDeck_);
         return "FOLLOWING DESK";
-      case Follow::Lost: return "LOST THE DESK";
+      case Follow::Lost: return backupRole_ ? backupHeadline() : "LOST THE DESK";
       default: return "DECKBOY POCKET";
     }
   }
@@ -1885,7 +2375,13 @@
       << " clock=" << (clockReady_ ? "ok" : "no") << " offset_ms=" << static_cast<double>(clockOffset_) / 1e6
       << " rtt_ms=" << static_cast<double>(clockRtt_) / 1e6 << " drift_frames=" << driftFrames_
       << " seeks=" << syncSeeks_ << " cue=" << (syncCue_.empty() ? "-" : syncCue_)
-      << " missing=\"" << missingCue_ << "\" error=\"" << followError_ << "\"";
+      << " missing=\"" << missingCue_ << "\" error=\"" << followError_ << "\""
+      << " role=" << (backupRole_ ? "backup" : "output") << " armed=" << (backupArmed_ ? 1 : 0)
+      << " backup=" << (!backupRole_ ? "-" : backupLive_ ? (backupDrill_ ? "drill" : "live") : "dark")
+      << " output=" << (outputDark() ? "dark" : "on") << " takeover_ms=" << takeoverMs_
+      << " carry=" << (carryTotal_ - carryMissing_) << "/" << carryTotal_ << " show=" << (carryHave_.empty() ? "-" : carryHave_)
+      << " instep=" << (backupInStep() ? 1 : 0) << " why=\"" << backupWhy_ << "\""
+      << " headline=\"" << followHeadline() << "\"";
     return o.str();
   }
 

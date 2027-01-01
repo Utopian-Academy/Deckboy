@@ -17,7 +17,7 @@
 
   // One clickable piece of a layout. Layouts draw immediate-mode like the rest
   // of the desk; the press handler walks this list (handleLayoutClick).
-  enum class LayoutHitKind { Go, Back, Hold, Skip, Transition, HotCue, Black, Row, ModeShow, ModeEdit, Fader, Cut, Clip, StopDeck, Quick, Crossfade, VjOn, PauseAll, Panic, HotCut, Style, Duration, Ftb, Tab, DeckPlay, DeckSkip, Column, Page, BankCut, BankAuto, BankShow, Seek, Pro, ProSlider };
+  enum class LayoutHitKind { Go, Back, Hold, Skip, Transition, HotCue, Black, Row, ModeShow, ModeEdit, Fader, Cut, Clip, StopDeck, Quick, Crossfade, VjOn, PauseAll, Panic, HotCut, Style, Duration, Ftb, Tab, DeckPlay, DeckSkip, Column, Page, BankCut, BankAuto, BankShow, Seek, Pro, ProSlider, Turntable };
   struct LayoutHit {
     SDL_Rect rect {};
     LayoutHitKind kind = LayoutHitKind::Go;
@@ -63,8 +63,12 @@
   // editing (and the bottom bar), EDIT brings the inspector and the bar back.
   // `stickerRoom`: the strip left of the pair is empty, so a skin's stickers
   // can go there (drawLayoutStickers). Rundown's holds the clock.
+  int modePairW(int least) {   // each half as wide as the longer of the two words
+    return std::max({uiScaled(least), measuredTextWidth(fontSmall_, "SHOW") + uiScaled(24),
+                     measuredTextWidth(fontSmall_, "EDIT") + uiScaled(24)});
+  }
   void drawLayoutModePair(const SDL_Rect& right, bool stickerRoom = true) {
-    const int segW = std::max(uiScaled(66), measuredTextWidth(fontSmall_, "SHOW") + uiScaled(24));
+    const int segW = modePairW(66);
     SDL_Rect editSeg {right.x + right.w - segW, right.y, segW, right.h};
     SDL_Rect showSeg {editSeg.x - segW, right.y, segW, right.h};
     if (stickerRoom) layoutStickerStrip_ = {right.x, right.y, std::max(0, showSeg.x - uiScaled(8) - right.x), right.h};
@@ -295,6 +299,17 @@
     // and a narrow window must not turn AUTO into "AU...".
     font = layoutFitFont(font, label, r.w - uiScaled(12));
     if (subtitle.empty()) {
+      const std::string shown = shownText(label);
+      const int smallLineH = textLineHeight(fontSmall_);
+      if (shown.find(' ') != std::string::npos && measuredWidthIn(font, shown) > r.w - uiScaled(12) && r.h >= smallLineH * 2) {
+        const std::vector<std::string> lines = onTwoLines(fontSmall_, shown, r.w - uiScaled(12));
+        int y = r.y + (r.h - smallLineH * static_cast<int>(lines.size())) / 2;
+        for (const std::string& line : lines) {
+          drawCenteredTextSafe(controlRenderer_, fontSmall_, SDL_Rect {r.x, y, r.w, smallLineH}, line, ink, false);
+          y += smallLineH;
+        }
+        return;
+      }
       drawCenteredTextSafe(controlRenderer_, font, r, label, ink);
       return;
     }
@@ -379,7 +394,7 @@
       sx += w + uiScaled(18);
     }
     // SHOW / EDIT, at the right end of the row.
-    const int segW = uiScaled(74);
+    const int segW = modePairW(74);
     const int segH = status.h - uiScaled(10);
     SDL_Rect showSeg {status.x + status.w - uiScaled(10) - segW * 2, status.y + uiScaled(5), segW, segH};
     SDL_Rect editSeg {showSeg.x + segW, showSeg.y, segW, segH};
@@ -515,7 +530,7 @@
       if (isLive) name = deckboy::core::i18n::format("LIVE  {1}", {name});
       else if (isNext) name = deckboy::core::i18n::format("NEXT  {1}", {name});
       columns(row.y, row.h, num, name, cueKindLabel(cue.kind), len > 0.0 ? formatSeconds(len) : "hold",
-              cueEndActionLabel(cue.endAction), cue.notes, fontBase_, ink, soft);
+              cueEndActionText(cue), cue.notes, fontBase_, ink, soft);
       layoutHit(row, LayoutHitKind::Row, deckIndex, i);
     }
     SDL_SetRenderClipRect(controlRenderer_, nullptr);
@@ -705,6 +720,10 @@
           }
           break;
         case LayoutHitKind::Tab: compactTab_ = hit.a; break;
+        case LayoutHitKind::Turntable:
+          turntableChip_ = hit.rect;
+          turntableButton(hit.a, hit.b);
+          break;
         case LayoutHitKind::Back: layoutMoveNext(-1); break;
         case LayoutHitKind::Skip: layoutMoveNext(+1); break;
         case LayoutHitKind::Hold: toggleTransport(); break;
@@ -936,7 +955,7 @@
       hx += w + uiScaled(20);
     }
     // SHOW / EDIT at the right end; the outputs between.
-    const int segW = uiScaled(70), segH = std::max(uiScaled(26), textLineHeight(fontSmall_) + uiScaled(10));
+    const int segW = modePairW(70), segH = std::max(uiScaled(26), textLineHeight(fontSmall_) + uiScaled(10));
     SDL_Rect editSeg {hud.x + hud.w - uiScaled(12) - segW, hud.y + (hud.h - segH) / 2, segW, segH};
     SDL_Rect showSeg {editSeg.x - segW - uiScaled(4), editSeg.y, segW, segH};
     fillGlass(showSeg, operatorEditMode_ ? 120 : 235);
@@ -1316,7 +1335,7 @@
         if (!target || !target->activeCue() || target->activeCue()->id != id) return;
         try {
           std::size_t used = 0;
-          const double speed = std::stod(text, &used);
+          const double speed = deckboy::core::utils::finiteStod(text, &used);
           if (used != text.size() || !target->setPlayerSpeed(speed, target->playerTapeMode()))
             triggerToast("Speed must be between 0.0001 and 10", ToastKind::Warning);
         } catch (...) { triggerToast("Speed must be between 0.0001 and 10", ToastKind::Warning); }
@@ -1402,7 +1421,7 @@
             else {
               try {
                 std::size_t consumed = 0;
-                const double seconds = std::stod(text, &consumed);
+                const double seconds = deckboy::core::utils::finiteStod(text, &consumed);
                 if (consumed != text.size() || !std::isfinite(seconds) || seconds < 0) {
                   triggerToast("Enter a non-negative number of seconds", ToastKind::Warning); return;
                 }
@@ -2065,7 +2084,7 @@
       drawTextSafe(controlRenderer_, fontBase_, SDL_Rect {x, clockRow.y, endsW, clockRow.h}, ellipsizeToPixelWidth(fontBase_, ends, endsW), pal.fgSoft);
       x += endsW + gap;
       const int pillH = std::max(uiScaled(26), textLineHeight(fontSmall_) + uiScaled(10));
-      const int segW = std::max(uiScaled(66), measuredTextWidth(fontSmall_, "SHOW") + uiScaled(24));
+      const int segW = modePairW(66);
       drawLayoutModePair(SDL_Rect {clockRow.x, clockRow.y + (clockRow.h - pillH) / 2, clockRow.w, pillH}, false);
       // the live clip's transport, PlaybackPro's strip under the programme
       const int transEnd = clockRow.x + clockRow.w - segW * 2 - gap * 2;
@@ -2198,7 +2217,7 @@
       SDL_Color statusFill = paletteMix(pal.tile, pal.deep, 0.25);
       if (isLive) { status = "ON AIR"; statusFill = red; }
       else if (isNext) { status = "PREVIEW"; statusFill = green; }
-      else if (cue.mediaMissing) { status = "MISSING"; statusFill = pal.deleteBezel; }
+      else if (cue.mediaMissing) { status = cueWaitsForAnswer(cue) ? "WAITING" : "MISSING"; statusFill = pal.deleteBezel; }
       else if (!cue.armed) { status = "SKIPPED"; statusFill = SDL_Color {0, 0, 0, 0}; }
       else if (done) { status = "DONE"; statusFill = SDL_Color {0, 0, 0, 0}; }
       const SDL_Color ink = detail::paletteLiftToContrast(done ? pal.inkSoft : pal.fg, fill, 4.5);
@@ -2223,7 +2242,7 @@
       const bool fileBacked = (cue.kind == CueKind::Video || cue.kind == CueKind::Image || cue.kind == CueKind::Audio) && !cue.path.empty();
       const std::string source = fileBacked ? dbfs::path(cue.path).filename().string() : cueTypeLabel(cue);
       row(r.y, r.h, page, cue.name, source, len > 0.0 ? formatSeconds(len) : "hold",
-          at >= 0.0 ? layoutClockText(at) : std::string("--"), status, statusFill, cueEndActionLabel(cue.endAction),
+          at >= 0.0 ? layoutClockText(at) : std::string("--"), status, statusFill, cueEndActionText(cue),
           fontBase_, ink, soft);
       layoutHit(r, LayoutHitKind::Row, deckIndex, i);
     }
@@ -2255,10 +2274,10 @@
 
   // A column: clip `col` of every playlist that has one, together. With
   // QUANTISE on, the first take is held for the beat and the rest are held
-  // with it (vjSceneDecks_), so the whole scene lands on one beat.
+  // with it (stable cue/deck identities), so the whole scene lands on one beat.
   void layoutFireColumn(int col) {
     const int restore = project_.focusedDeckIndex;
-    vjSceneDecks_.clear();
+    vjTake_.clear();
     bool first = true, held = false;
     for (int d = 0; d < static_cast<int>(project_.decks.size()); ++d) {
       if (col < 0 || col >= static_cast<int>(project_.decks[static_cast<std::size_t>(d)].cues.size())) continue;
@@ -2266,10 +2285,10 @@
       selectCueInDeck(d, col, false, false);
       if (first) {
         jumpSelectedCue();
-        held = vjTakePending_;
+        held = vjTake_.pending();
         first = false;
       } else if (held) {
-        vjSceneDecks_.push_back(d);
+        vjTake_.append(quantisedTarget(d));
       } else {
         jumpSelectedCue();
       }
@@ -2382,9 +2401,21 @@
       const int progH = std::max(uiScaled(30), textLineHeight(big) + uiScaled(6));
       SDL_Rect pic {inner.x, inner.y + headH + uiScaled(6), inner.w,
                     std::max(0, inner.h - headH - progH - btnH - uiScaled(6) - gap * 2)};
-      MultiviewTile feed;
-      feed.source = "deck:" + std::to_string(d);
-      drawMonitorTile(pic, feed, d, false, 0, 0);
+      if (dk.turntable && turntableOf(d)) {
+        drawTurntablePanel(d, pic);
+      } else {
+        MultiviewTile feed;
+        feed.source = "deck:" + std::to_string(d);
+        drawMonitorTile(pic, feed, d, false, 0, 0);
+        // Its picture, or a record (app_turntable.ipp).
+        const std::string word = deckboy::core::i18n::translate("TURNTABLE");
+        const int tw = measuredTextWidth(fontSmall_, word) + uiScaled(16), th = labelH + uiScaled(8);
+        if (tw + uiScaled(12) < pic.w && th * 3 < pic.h) {
+          const SDL_Rect r {pic.x + pic.w - tw - uiScaled(6), pic.y + uiScaled(6), tw, th};
+          drawLayoutButton(r, word, "", pal.tile, pal.deep, fontSmall_);
+          layoutHit(r, LayoutHitKind::Turntable, d, kTurntableToggle);
+        }
+      }
       // progress: a bar of the clip with the playhead, the time left in big type
       double frac = 0.0;
       const double left = layoutDeckRemaining(d, &frac);
@@ -2570,8 +2601,7 @@
           }
           const Cue& cue = dk.cues[static_cast<std::size_t>(i)];
           const bool live = i == dk.activeIndex;
-          const bool queued = vjTakePending_ && i == dk.selectedIndex && !live &&
-                              (vjTakeDeck_ == d || std::find(vjSceneDecks_.begin(), vjSceneDecks_.end(), d) != vjSceneDecks_.end());
+          const bool queued = !live && vjTake_.contains(dk.runtimeKey, cue.id);
           Primitives::fillRect(controlRenderer_, cell, pal.deep);
           const int nameH = labelH + uiScaled(4);
           drawClipStill(cue, d, i, SDL_Rect {cell.x, cell.y, cell.w, cell.h - nameH},
@@ -3081,7 +3111,7 @@
                  ellipsizeToPixelWidth(fontSmall_, title, inner.w - sideW), focused ? pal.light : pal.fgSoft);
     SDL_Rect right {inner.x + inner.w - sideW, inner.y, sideW, inner.h};
     SDL_Rect left {inner.x, inner.y + labelH + uiScaled(4), std::max(0, right.x - inner.x - gap), inner.h - labelH - uiScaled(4)};
-    const int busLabelW = std::max(uiScaled(80), measuredTextWidth(fontSmall_, "PROGRAM") + uiScaled(12));
+    const int busLabelW = std::max({uiScaled(80), measuredTextWidth(fontSmall_, "PROGRAM") + uiScaled(12), measuredTextWidth(fontSmall_, "NEXT TRANS") + uiScaled(18), measuredTextWidth(fontSmall_, "PRESET") + uiScaled(18)});
     const int rowH = std::max(uiScaled(26), (left.h - gap * 2) / 3);
     const int count = static_cast<int>(deck.cues.size());
     const int keys = std::clamp((left.w - busLabelW) / std::max(1, uiScaled(100)), 4, 12);
@@ -3164,7 +3194,7 @@
     // the M/E select, when some banks are off the panel
     if (n > fit) {
       const int chipW = std::max(uiScaled(64), measuredTextWidth(fontSmall_, "M/E 88") + uiScaled(16));
-      const int segW = std::max(uiScaled(66), measuredTextWidth(fontSmall_, "SHOW") + uiScaled(24));
+      const int segW = modePairW(66);
       int x = panel.x + panel.w - pad - segW * 2 - uiScaled(16) - n * (chipW + uiScaled(4));
       for (int d = 0; d < n; ++d) {
         const bool on = std::find(shown.begin(), shown.end(), d) != shown.end();
@@ -3240,7 +3270,7 @@
     const int bigW = std::clamp(panel.w * 15 / 100, uiScaled(150), uiScaled(300));
     SDL_Rect right {panel.x + panel.w - pad - bigW, panel.y + pillH + pad, bigW, panel.h - pillH - pad * 2};
     SDL_Rect left {panel.x + pad, panel.y + pillH + pad, std::max(0, right.x - panel.x - pad * 2), panel.h - pillH - pad * 2};
-    const int busLabelW = std::max(uiScaled(90), measuredTextWidth(fontSmall_, "PROGRAM") + uiScaled(16));
+    const int busLabelW = std::max({uiScaled(90), measuredTextWidth(fontSmall_, "PROGRAM") + uiScaled(16), measuredTextWidth(fontSmall_, "NEXT TRANS") + uiScaled(18), measuredTextWidth(fontSmall_, "PRESET") + uiScaled(18)});
     const int rowH = std::max(uiScaled(50), (left.h - gap * 3) / 3);
     const int count = static_cast<int>(deck.cues.size());
     const int keys = std::clamp((left.w - busLabelW) / std::max(1, uiScaled(110)), 4, 10);

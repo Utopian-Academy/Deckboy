@@ -513,6 +513,7 @@
       return;
     }
 
+    coverHoverTips();
     // The desk dims behind the handheld.
     SDL_SetRenderDrawBlendMode(controlRenderer_, SDL_BLENDMODE_BLEND);
     SDL_SetRenderDrawColor(controlRenderer_, 0, 0, 0, 170);

@@ -1158,6 +1158,24 @@ inline void rasterFor(int outW, int outH, int detail, int& iw, int& ih, int acro
   ih = std::max(1, (outH * iw + outW / 2) / outW);
 }
 
+// GPU raster selection is now explicit. The legacy cap and its exact aspect
+// are held even when the Detail raster's integer dimensions round differently.
+struct GpuRaster { int w, h, sceneW, sceneH; };
+inline GpuRaster gpuRasterFor(int width, int height, int detail, bool nativeRaster) {
+  while (height > 1200 && width % 2 == 0 && height % 2 == 0 &&
+         width / 2 >= 320 && height / 2 >= 180) {
+    width /= 2;
+    height /= 2;
+  }
+  GpuRaster out {width, height, width, height};
+  if (!nativeRaster && width > 0 && height > 0) {
+    int iw = 0, ih = 0;
+    rasterFor(width, height, detail, iw, ih);
+    if (iw >= 2 && ih >= 2) { out.w = iw; out.h = ih; }
+  }
+  return out;
+}
+
 // Draw the moment `st` holds, outW x outH, into rgba. Par is the
 // row-parallel helper: par(rows, work, [&](int y0, int y1) { ... }).
 template <typename Par>

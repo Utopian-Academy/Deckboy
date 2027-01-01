@@ -47,6 +47,7 @@
   SDL_Texture* musicPreviewTex_ = nullptr;
   int musicPreviewTexW_ = 0, musicPreviewTexH_ = 0;
   std::vector<std::uint8_t> musicPreviewPixels_;
+  deckboy::music::PictureMemory musicPreviewMemory_;   // what this little picture's effects remember
   int musicPattern_ = 0;    // the pattern being edited
   int musicRow_ = 0;
   int musicCh_ = 0;
@@ -64,8 +65,11 @@
   std::map<SDL_Keycode, int> musicHeldKeys_;   // a note key held -> its channel
   std::uint64_t musicLastAudioMs_ = 0;
   std::uint64_t musicStreamRetryMs_ = 0;
+  int musicPlays_ = 0;   // every start, song or pattern
   bool musicRendering_ = false;
   std::string musicRenderResult_;
+  std::atomic<int> musicRenderPercent_ {-1};   // of the pictures; -1 until the first
+  std::shared_ptr<deckboy::music::PluginRack> musicRenderRack_;   // the render's own plugins
 
   enum MusicBtn : int {
     kMbModeShow = 1, kMbModeMusic, kMbPlaySong, kMbPlayPattern, kMbStop, kMbEdit, kMbFollow,
@@ -75,6 +79,11 @@
     kMbOrderPatDec, kMbOrderPatInc, kMbCell, kMbInstSelect, kMbInstNew, kMbInstLoad, kMbInstDel, kMbInstDup,
     kMbInstField, kMbInstAutoHit, kMbInstAutoTune, kMbInstFit, kMbInstPlayHit, kMbInstPlayStart, kMbImport, kMbDemo,
     kMbShape, kMbTitle, kMbRender,
+    // the mix panel (app_music_mixer.ipp)
+    kMbMixOpen, kMbMixStrip, kMbMixAddSend, kMbMixDelSend, kMbMixSendName, kMbMixAdd, kMbMixPlugin, kMbMixOn,
+    kMbMixDel, kMbMixLeft, kMbMixRight, kMbMixGain, kMbMixSend, kMbMixKnob, kMbMixView, kMbMixFader, kMbMixPan, kMbMixFeed,
+    kMbPicShow, kMbPicAdd, kMbPicOn, kMbPicDel, kMbPicLeft, kMbPicRight, kMbPicKnob, kMbPicChoice, kMbPicWave,
+    kMbInstPlugin, kMbInstKnob,
   };
   enum MusicField : int {
     kMfName = 0, kMfFile, kMfTune, kMfVol, kMfRev, kMfStart, kMfEnd, kMfHit, kMfLoop, kMfLoopStart, kMfLoopEnd,
@@ -315,12 +324,15 @@
 
   // ---- the engine, once a tick --------------------------------------------------
   void serviceMusicTracker() {
+    musicSyncMixer();
+    if (musicRenderRack_ && !musicRendering_) musicRenderRack_.reset();   // its plugins close on this thread
     auto& live = deckboy::music::Live::get();
     const std::uint64_t now = SDL_GetTicks();
     std::lock_guard<std::mutex> lock(live.mutex());
     auto& engine = live.engine();
     // Nothing here runs for a show that never used the music mode.
     const bool inUse = musicTrackerOpen() || engine.playing() || live.deckListening(now) || engine.activeVoices() > 0 ||
+                       engine.ringing() ||
                        musicStream_ != nullptr;
     if (!inUse) return;
     musicNormalise();
@@ -341,7 +353,7 @@
       if (musicStream_) SDL_ClearAudioStream(musicStream_);
       return;
     }
-    const bool wantsSound = engine.playing() || engine.activeVoices() > 0;
+    const bool wantsSound = engine.playing() || engine.activeVoices() > 0 || engine.ringing();
     if (!wantsSound) {
       if (musicStream_ && !musicTrackerOpen() && now - musicLastAudioMs_ > 5000) {
         SDL_DestroyAudioStream(musicStream_);
@@ -390,6 +402,7 @@
   // ---- transport ---------------------------------------------------------------
   void musicPlay(bool pattern, bool fromCursor = false) {
     musicNormalise();
+    ++musicPlays_;   // the tracker lesson's "press > SONG" sees a new start
     auto& live = deckboy::music::Live::get();
     std::lock_guard<std::mutex> lock(live.mutex());
     live.clearStartedByDeck();
@@ -552,6 +565,7 @@
     const bool ctrl = (mod & (SDL_KMOD_CTRL | SDL_KMOD_GUI)) != 0;
     const bool shift = (mod & SDL_KMOD_SHIFT) != 0;
     const bool alt = (mod & SDL_KMOD_ALT) != 0;
+    if (handleMusicClipKey(key, mod)) return true;
     musicNormalise();
     auto& s = musicSong();
     const int nch = s.channelCount();
@@ -565,6 +579,13 @@
       if (key == SDLK_C) { musicCopy(false); return true; }
       if (key == SDLK_X) { musicCopy(true); return true; }
       if (key == SDLK_V) { musicPaste(); return true; }
+      if (key == SDLK_I && musicSelecting_) {
+        if (!musicSlide(musicPattern_, std::min(musicSelR0_, musicSelR1_), std::max(musicSelR0_, musicSelR1_),
+                        std::min(musicSelC0_, musicSelC1_), std::max(musicSelC0_, musicSelC1_))) {
+          triggerToast("to slide, the first and the last row need the same effect", ToastKind::Warning);
+        }
+        return true;
+      }
       return false;
     }
     // Alt + arrows: a block.
@@ -806,7 +827,10 @@
     return true;
   }
 
-  void musicWheel(int wheelY) { musicMoveRow(-wheelY); }
+  void musicWheel(int wheelY) {
+    if (musicClipWheel(wheelY)) return;
+    musicMoveRow(-wheelY);
+  }
 
   // ---- instruments ------------------------------------------------------------------
   // A file becomes an instrument: the whole of it up to 8 s, its hit found when
@@ -881,8 +905,9 @@
   // and inside a Mac app bundle writing there breaks the signature -- so they
   // go beside the show, or, for a show never saved, where the example shows
   // go: Documents/Deckboy Examples.
-  bool musicOpenDemo(std::string* why = nullptr) {
-    const fs::path demo = Paths::dataDir() / "demos" / "tracker-demo.poop";
+  // file: which of data/demos' songs (the tracker lesson opens the Collage).
+  bool musicOpenDemo(std::string* why = nullptr, const char* file = "tracker-demo.poop") {
+    const fs::path demo = Paths::dataDir() / "demos" / file;
     std::error_code ec;
     if (!fs::exists(demo, ec)) {
       if (why) *why = "the demo song is not in this download";
@@ -930,7 +955,17 @@
         if (!ec && !rel.empty()) I.video = rel.generic_string();
       }
     }
-    musicStop();
+    if (!imp.credits.empty()) {
+      std::ofstream f(folder / "CREDITS.txt", std::ios::binary);
+      f.write(imp.credits.data(), static_cast<std::streamsize>(imp.credits.size()));
+    }
+    {
+      auto& live = deckboy::music::Live::get();
+      std::lock_guard<std::mutex> lock(live.mutex());
+      live.engine().forgetVoices();
+      live.clearStartedByDeck();
+    }
+    musicPreviewMemory_ = {};
     pushUndoSnapshot();
     project_.music = imp.parsed.song;
     project_.musicMuted = 0;
@@ -997,6 +1032,7 @@
       }
     }
     pushUndoSnapshot();
+    deckboy::music::moveKnobs(s, 0, deckboy::music::KnobLink::Instrument, 0, musicWithout(s.instruments.size(), n - 1), false);
     s.instruments.erase(s.instruments.begin() + (n - 1));
     for (auto& p : s.patterns) {
       for (auto& row : p.rows) {
@@ -1034,6 +1070,14 @@
         musicChanged();
       });
     };
+    if (code >= kMcFirst) {   // the clip editor's (app_music_clip.ipp)
+      handleMusicClipButton(code, value);
+      return;
+    }
+    if (code >= kMbMixOpen) {
+      handleMusicMixButton(code, value, lastInlineEditorAnchorRect_);
+      return;
+    }
     switch (code) {
       case kMbModeShow:
       case kMbModeMusic:
@@ -1412,7 +1456,7 @@
   // ---- the page ----------------------------------------------------------------------
   // SHOW | MUSIC beside the dashboard's TILES | TRACKER tabs.
   void renderTrackerModeSwitch(int rightEdge, int y, int h) {
-    const int w = uiScaled(72);
+    const int w = std::max({uiScaled(72), musicLabelW("SHOW"), musicLabelW("MUSIC")});
     const char* names[2] = {"SHOW", "MUSIC"};
     for (int i = 0; i < 2; ++i) {
       const bool lit = (i == 1) == project_.trackerMusicMode;
@@ -1428,10 +1472,45 @@
     }
   }
 
-  void musicButton(SDL_Rect r, const std::string& label, int code, int value, const char* tip, bool lit = false) {
+  // localise false: the label is already in the operator's language (a word
+  // the trackers say differently from the desk, i18n::translateFor).
+  void musicButton(SDL_Rect r, const std::string& label, int code, int value, const char* tip, bool lit = false,
+                   bool localise = true) {
     drawUIPanel(r, paletteToggleFill(lit), pal.deep, pal.mid);
-    drawCenteredTextSafe(controlRenderer_, fontSmall_, r, label, paletteToggleInk(lit));
+    drawCenteredTextSafe(controlRenderer_, fontSmall_, r, label, paletteToggleInk(lit), localise);
     dashButtons_.push_back({r, QuickAction::TrackerMusic, tip, musicParam(code, value)});
+  }
+
+  // The width a button's label asks for, in the language it is shown in.
+  int musicLabelW(const std::string& label, bool localise = true) const {
+    return (localise ? measuredTextWidth(fontSmall_, label) : measuredWidthIn(fontSmall_, label)) + uiScaled(18);
+  }
+
+  // A row shared by the length of each label, whatever the language, so that
+  // one row reads in one size: equal boxes made LOAD smaller than DUP.
+  std::vector<SDL_Rect> musicRow(const SDL_Rect& row, const std::vector<std::string>& labels, int gap) const {
+    std::vector<int> want;
+    int total = gap * std::max(0, static_cast<int>(labels.size()) - 1);
+    for (const std::string& l : labels) total += want.emplace_back(musicLabelW(l));
+    std::vector<SDL_Rect> out;
+    const int n = std::max(1, static_cast<int>(labels.size()));
+    int x = row.x, spare = row.w - total;
+    for (int i = 0; i < static_cast<int>(want.size()); ++i) {
+      const int w = std::max(1, spare >= 0 ? want[static_cast<std::size_t>(i)] + spare / n
+                                           : want[static_cast<std::size_t>(i)] * row.w / std::max(1, total));
+      out.push_back(SDL_Rect {x, row.y, std::min(w, std::max(1, row.x + row.w - x)), row.h});
+      x += w + gap;
+    }
+    return out;
+  }
+
+  // The part of `text` in columns of the mono font, from exactly x: a letter
+  // of the pattern stands under the one above, so it is never shrunk or cut
+  // (drawTextSafe insets by up to 8 pixels, and a tight box made the notes
+  // smaller than the dots round them, off the cursor's box).
+  void musicGridText(TTF_Font* font, int x, int y, int h, const std::string& text, SDL_Color ink) {
+    const int w = measuredWidthIn(font, text) + 120;
+    drawTextSafe(controlRenderer_, font, SDL_Rect {x - 8, y, w, h}, text, ink, false);
   }
 
   void renderMusicTracker(const SDL_Rect& area) {
@@ -1477,30 +1556,44 @@
     // -- THE TOP BAR -----------------------------------------------------------
     const int barH = std::max(uiScaled(30), textLineHeight(fontSmall_) + uiScaled(12));
     int bx = area.x;
-    auto place = [&](int w) {
-      SDL_Rect r {bx, area.y, uiScaled(w), barH};
+    // Each box is as wide as its word needs in the language on screen. Where
+    // the bar has no room for that, all the words give way alike.
+    static constexpr const char* kPlay[5] = {"> SONG", "> PATTERN", "STOP", "EDIT", "FOLLOW"};
+    static constexpr const char* kStep[4] = {"BPM", "SPD", "OCT", "STEP"};
+    int words = 0;
+    for (const char* w : kPlay) words += std::max(uiScaled(50), musicLabelW(w));
+    for (const char* w : kStep) words += musicLabelW(w);
+    const int boxes = uiScaled(4 * (22 + 40 + 22) + 21 * 4 + 8);
+    const int titleW = uiScaled(90);
+    const double give = std::min(1.0, std::max(0, area.w - boxes - titleW) / static_cast<double>(std::max(1, words)));
+    auto placePx = [&](int w) {
+      SDL_Rect r {bx, area.y, w, barH};
       bx += r.w + uiScaled(4);
       return r;
     };
-    musicButton(place(70), "> SONG", kMbPlaySong, 0, "Play the song from the start (Enter)", playing && songMode);
-    musicButton(place(86), "> PATTERN", kMbPlayPattern, 0, "Loop the pattern you are editing (Ctrl+Enter)");
-    musicButton(place(56), "STOP", kMbStop, 0, "Stop (Space while playing)");
-    musicButton(place(52), "EDIT", kMbEdit, 0, "The keys write into the pattern (Space while stopped)", musicEdit_);
-    musicButton(place(66), "FOLLOW", kMbFollow, 0, "The pattern follows the song while it plays", musicFollow_);
+    auto place = [&](int w) { return placePx(uiScaled(w)); };
+    auto placeWord = [&](const char* word, int least) {
+      return placePx(static_cast<int>(std::max(uiScaled(least), musicLabelW(word)) * give));
+    };
+    musicButton(placeWord(kPlay[0], 50), kPlay[0], kMbPlaySong, 0, "Play the song from the start (Enter)", playing && songMode);
+    musicButton(placeWord(kPlay[1], 50), kPlay[1], kMbPlayPattern, 0, "Loop the pattern you are editing (Ctrl+Enter)", playing && !songMode);
+    musicButton(placeWord(kPlay[2], 50), kPlay[2], kMbStop, 0, "Stop (Space while playing)");
+    musicButton(placeWord(kPlay[3], 50), kPlay[3], kMbEdit, 0, "The keys write into the pattern (Space while stopped)", musicEdit_);
+    musicButton(placeWord(kPlay[4], 50), kPlay[4], kMbFollow, 0, "The pattern follows the song while it plays", musicFollow_);
     bx += uiScaled(8);
     auto stepper = [&](const char* label, const std::string& value, int dec, int inc, int type, const char* tip) {
-      SDL_Rect l = place(44);
+      SDL_Rect l = placeWord(label, 0);
       drawTextSafe(controlRenderer_, fontSmall_, l, label, pal.fg);
       musicButton(place(22), "-", dec, 0, tip);
-      SDL_Rect v = place(36);
+      SDL_Rect v = place(40);
       drawCenteredTextSafe(controlRenderer_, mono, v, value, pal.fg, false);
       if (type) dashButtons_.push_back({v, QuickAction::TrackerMusic, tip, musicParam(type)});
       musicButton(place(22), "+", inc, 0, tip);
     };
-    stepper("BPM", std::to_string(s.bpm), kMbBpmDec, kMbBpmInc, kMbBpmType, "Tempo: one tick is 2.5 / BPM seconds");
-    stepper("SPD", std::to_string(s.speed), kMbSpeedDec, kMbSpeedInc, 0, "Ticks a row: lower plays the rows faster");
-    stepper("OCT", std::to_string(musicOctave_), kMbOctDec, kMbOctInc, 0, "The note keys' octave (F1-F8)");
-    stepper("STEP", std::to_string(musicStep_), kMbStepDec, kMbStepInc, 0, "Rows the cursor moves after a note (`)");
+    stepper(kStep[0], std::to_string(s.bpm), kMbBpmDec, kMbBpmInc, kMbBpmType, "Tempo: one tick is 2.5 / BPM seconds");
+    stepper(kStep[1], std::to_string(s.speed), kMbSpeedDec, kMbSpeedInc, 0, "Ticks a row: lower plays the rows faster");
+    stepper(kStep[2], std::to_string(musicOctave_), kMbOctDec, kMbOctInc, 0, "The note keys' octave (F1-F8)");
+    stepper(kStep[3], std::to_string(musicStep_), kMbStepDec, kMbStepInc, 0, "Rows the cursor moves after a note (`)");
     {
       const int restW = std::max(0, area.x + area.w - bx);
       SDL_Rect r {bx, area.y, restW, barH};
@@ -1513,17 +1606,26 @@
     // -- COLUMNS: order | pattern | instruments | output ----------------------------
     const int bodyY = area.y + barH + gap;
     const int bodyH = std::max(0, area.y + area.h - bodyY);
-    const int orderW = uiScaled(96);
-    const int instW = uiScaled(236);
-    const int outH = std::max(uiScaled(200), bodyH - uiScaled(60));
-    const int outW = project_.musicShape == 0 ? outH * 9 / 16 : std::min(uiScaled(420), outH * 16 / 9);
+    const int orderW = std::clamp(musicLabelW("ORDER"), uiScaled(80), uiScaled(110));
+    const int instW = uiScaled(256);
+    int outH = std::max(uiScaled(200), bodyH - uiScaled(60));
+    int outW = project_.musicShape == 0 ? outH * 9 / 16 : std::min(uiScaled(420), outH * 16 / 9);
+    // The picture gives the pattern its room, down to 3/5 of its size: which
+    // channels are in sight matters more than how big the monitor is.
+    {
+      const int need = uiScaled(34) + s.channelCount() * (measuredWidthIn(mono, "0") * 13 + uiScaled(10));
+      const int have = area.w - orderW - instW - outW - gap * 3;
+      const int less = musicView_ == MusicView::Mix ? 0 : std::clamp(need - have, 0, outW * 2 / 5);
+      outH = outH * (outW - less) / std::max(1, outW);
+      outW -= less;
+    }
     SDL_Rect orderRect {area.x, bodyY, orderW, bodyH};
     SDL_Rect outRect {area.x + area.w - outW, bodyY, outW, outH};
     SDL_Rect instRect {outRect.x - gap - instW, bodyY, instW, bodyH};
     SDL_Rect grid {orderRect.x + orderRect.w + gap, bodyY, std::max(uiScaled(160), instRect.x - gap - (orderRect.x + orderRect.w + gap)), bodyH};
 
     // -- THE ORDER LIST ---------------------------------------------------------------
-    {
+    if (musicView_ != MusicView::Mix && !musicClipOpen_) {
       Primitives::fillRect(controlRenderer_, orderRect, gridBg);
       const int lineH = monoH + uiScaled(4);
       drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {orderRect.x + uiScaled(6), orderRect.y + uiScaled(2), orderRect.w, lineH}, "ORDER", ink);
@@ -1553,8 +1655,25 @@
       }
     }
 
+    // A console wants the room: the mixer stands where the pattern, its order
+    // and the instruments do.
+    const bool mixer = musicView_ == MusicView::Mix;
+    if (mixer) grid = SDL_Rect {area.x, bodyY, outRect.x - gap - area.x, bodyH};
+
+    // -- THE MIX, under the pattern --------------------------------------------------
+    musicMixBegin();
+    if (const int mixH = musicClipOpen_ ? 0 : musicMixHeight(grid.h); mixH > 0) {
+      grid.h -= mixH;
+      renderMusicMix(SDL_Rect {grid.x, grid.y + grid.h, grid.w, mixH});
+    }
+    if (mixer) renderMusicStrips(grid);
+    musicMixEnd();
+
+    // -- THE CLIP EDITOR, where the order and the pattern were ---------------------------
+    if (musicClipOpen_ && !mixer) renderMusicClip(SDL_Rect {area.x, bodyY, instRect.x - gap - area.x, bodyH});
+
     // -- THE PATTERN ------------------------------------------------------------------
-    {
+    if (!mixer && !musicClipOpen_) {
       Primitives::fillRect(controlRenderer_, grid, gridBg);
       const Pattern& P = s.patterns[static_cast<std::size_t>(musicPattern_)];
       const int rows = static_cast<int>(P.rows.size());
@@ -1562,51 +1681,72 @@
       // pattern bar: < NN > NEW DUP DEL LEN, CHN + -
       const int pbH = uiScaled(24);
       int px = grid.x;
-      auto pplace = [&](int w) {
-        SDL_Rect r {px, grid.y, uiScaled(w), pbH};
+      const std::string len = "LEN " + std::to_string(rows);
+      const std::array<std::string, 8> barWords {"NEW", "DUP", "DEL", len, "+ CHN", "- CHN", "FX", "MIX"};
+      int barNeeds = uiScaled(22 * 2 + 64) + uiScaled(3) * 11;
+      for (const std::string& w : barWords) barNeeds += musicLabelW(w);
+      const double barGive = std::min(1.0, grid.w / static_cast<double>(std::max(1, barNeeds)));
+      auto pplacePx = [&](int w) {
+        SDL_Rect r {px, grid.y, static_cast<int>(w * barGive), pbH};
         px += r.w + uiScaled(3);
         return r;
       };
+      auto pplace = [&](int w) { return pplacePx(uiScaled(w)); };
+      auto pword = [&](std::size_t i) { return pplacePx(musicLabelW(barWords[i])); };
       musicButton(pplace(22), "<", kMbPatPrev, 0, "The pattern before");
       {
         SDL_Rect r = pplace(64);
         drawCenteredTextSafe(controlRenderer_, mono, r, "PAT " + hex2(musicPattern_), ink, false);
       }
       musicButton(pplace(22), ">", kMbPatNext, 0, "The pattern after");
-      musicButton(pplace(44), "NEW", kMbPatNew, 0, "A new empty pattern of the same length");
-      musicButton(pplace(44), "DUP", kMbPatDup, 0, "A copy of this pattern");
-      musicButton(pplace(44), "DEL", kMbPatDel, 0, "Delete this pattern, if the order does not use it");
-      musicButton(pplace(64), "LEN " + std::to_string(rows), kMbPatLen, 0, "Rows in this pattern, 1-256");
-      musicButton(pplace(52), "+ CHN", kMbChanAdd, 0, "A channel at the end (up to 10)");
-      musicButton(pplace(52), "- CHN", kMbChanDel, 0, "Delete the last channel, if it plays nothing");
+      musicButton(pword(0), barWords[0], kMbPatNew, 0, "A new empty pattern of the same length");
+      musicButton(pword(1), barWords[1], kMbPatDup, 0, "A copy of this pattern");
+      musicButton(pword(2), barWords[2], kMbPatDel, 0, "Delete this pattern, if the order does not use it");
+      musicButton(pword(3), barWords[3], kMbPatLen, 0, "Rows in this pattern, 1-256");
+      musicButton(pword(4), barWords[4], kMbChanAdd, 0, "A channel at the end (up to 10)");
+      musicButton(pword(5), barWords[5], kMbChanDel, 0, "Delete the last channel, if it plays nothing");
+      musicButton(pword(6), barWords[6], kMbMixOpen, 0, "This channel's effects and plugins, under the pattern", musicView_ == MusicView::Fx);
+      musicButton(pword(7), barWords[7], kMbMixView, 0, "The mixer: every channel's fader, pan, sends and effects, the sends and the master");
 
       const int top = grid.y + pbH + uiScaled(4);
+      // The letters come down to 4/5 before a channel goes out of sight.
+      TTF_Font* gridFont = mono;
+      const auto columnW = [&](TTF_Font* f) { return measuredWidthIn(f, "0") * 13 + uiScaled(10); };
+      if (const auto ladder = fontLadders_.find(mono); ladder != fontLadders_.end()) {
+        const int full = ladder->second.baseSize;
+        for (int size = full - 1; size >= std::max(9, full * 4 / 5); --size) {
+          if (uiScaled(34) + nch * columnW(gridFont) <= grid.w) break;
+          if (TTF_Font* smaller = fontAtSize(mono, size)) gridFont = smaller;
+        }
+      }
+      const int gridH = textLineHeight(gridFont);
       const int numW = uiScaled(34);
-      const int charW = std::max(1, measuredWidthIn(mono, "0"));
-      const int colW = std::max(uiScaled(110), charW * 13 + uiScaled(14));
+      const int charW = std::max(1, measuredWidthIn(gridFont, "0"));
+      // Room to spare goes between the channels.
+      const int colW = std::clamp((grid.w - numW) / std::max(1, nch), columnW(gridFont), columnW(gridFont) + uiScaled(28));
       const int visibleCols = std::max(1, (grid.w - numW) / colW);
       if (musicCh_ < musicFirstCh_) musicFirstCh_ = musicCh_;
       if (musicCh_ >= musicFirstCh_ + visibleCols) musicFirstCh_ = musicCh_ - visibleCols + 1;
       musicFirstCh_ = std::clamp(musicFirstCh_, 0, std::max(0, nch - visibleCols));
       const int lastCh = std::min(nch, musicFirstCh_ + visibleCols);
-      const int headH = monoH + uiScaled(8);
+      const int headH = gridH + uiScaled(8);
       Primitives::fillRect(controlRenderer_, SDL_Rect {grid.x, top, grid.w, headH}, gridHead);
       for (int c = musicFirstCh_; c < lastCh; ++c) {
         const SDL_Rect head {grid.x + numW + (c - musicFirstCh_) * colW, top, colW, headH};
         const bool muted = (project_.musicMuted & (1u << c)) != 0u;
         const std::string name = std::to_string(c + 1) + (s.channels[static_cast<std::size_t>(c)].name.empty() ? std::string() : " " + s.channels[static_cast<std::size_t>(c)].name);
-        drawTextSafe(controlRenderer_, mono, SDL_Rect {head.x + uiScaled(6), head.y + uiScaled(4), head.w - uiScaled(56), monoH},
+        drawTextSafe(controlRenderer_, gridFont, SDL_Rect {head.x + uiScaled(6), head.y + uiScaled(4), head.w - uiScaled(56), gridH},
                      name, muted ? pal.deleteBezel : (c == musicCh_ ? inkPlay : ink), false);
         const int flagW = uiScaled(20);
-        SDL_Rect mRect {head.x + head.w - flagW * 2 - uiScaled(6), head.y + uiScaled(3), flagW, monoH};
-        SDL_Rect sRect {mRect.x + flagW + uiScaled(2), mRect.y, flagW, monoH};
+        SDL_Rect mRect {head.x + head.w - flagW * 2 - uiScaled(6), head.y + uiScaled(3), flagW, gridH};
+        SDL_Rect sRect {mRect.x + flagW + uiScaled(2), mRect.y, flagW, gridH};
         musicButton(mRect, "M", kMbChanMute, c, "Mute this channel (Shift+M)", muted);
         musicButton(sRect, "S", kMbChanSolo, c, "Hear only this channel; again: all");
       }
       const int bodyTop = top + headH;
       const int legendH = textLineHeight(fontSmall_) + uiScaled(8);
       const int bodyBottom = grid.y + grid.h - legendH;
-      const int rowH = monoH + uiScaled(4);
+      const int rowH = gridH + uiScaled(4);
       const int slots = std::max(1, (bodyBottom - bodyTop) / rowH);
       const int firstRow = musicRow_ - slots / 2;
       const int heardRow = haveHeard && heard.pattern == musicPattern_ ? heard.row : -1;
@@ -1618,7 +1758,7 @@
         const SDL_Rect rowRect {grid.x, y, grid.w, rowH};
         if (r == heardRow) Primitives::fillRect(controlRenderer_, rowRect, paletteMix(pal.dark, pal.mid, 0.45));
         else if (r % beat == 0) Primitives::fillRect(controlRenderer_, rowRect, gridBeat);
-        drawTextSafe(controlRenderer_, mono, SDL_Rect {grid.x + uiScaled(4), y, numW, rowH}, hex2(r), r == heardRow ? inkPlay : pal.mid, false);
+        musicGridText(gridFont, grid.x + uiScaled(6), y, rowH, hex2(r), r == heardRow ? inkPlay : pal.mid);
         for (int c = musicFirstCh_; c < lastCh; ++c) {
           const SDL_Rect cell {grid.x + numW + (c - musicFirstCh_) * colW, y, colW, rowH};
           Primitives::fillRect(controlRenderer_, SDL_Rect {cell.x, cell.y, 1, cell.h}, rule);
@@ -1627,10 +1767,9 @@
           const std::string text = formatCell(cl);
           const SDL_Color rowInk = r == heardRow ? inkPlay : ink;
           // the note, instrument and volume, then the effect in its own colour
-          drawTextSafe(controlRenderer_, mono, SDL_Rect {cell.x + uiScaled(6), y, charW * 10, rowH}, text.substr(0, 10),
-                       cl.empty() ? inkDim : rowInk, false);
-          drawTextSafe(controlRenderer_, mono, SDL_Rect {cell.x + uiScaled(6) + charW * 10, y, charW * 3 + 2, rowH}, text.substr(10),
-                       cl.fx < 0 ? inkDim : fxIsVideo(cl.fx) ? inkVideo : rowInk, false);
+          musicGridText(gridFont, cell.x + uiScaled(6), y, rowH, text.substr(0, 10), cl.empty() ? inkDim : rowInk);
+          musicGridText(gridFont, cell.x + uiScaled(6) + charW * 10, y, rowH, text.substr(10),
+                        cl.fx < 0 ? inkDim : fxIsVideo(cl.fx) ? inkVideo : rowInk);
           dashButtons_.push_back({cell, QuickAction::TrackerMusic, "Put the cursor here", musicParam(kMbCell, r * 16 + c)});
           if (r == musicRow_ && c == musicCh_) {
             static const int kStart[8] = {0, 4, 5, 7, 8, 10, 11, 12};
@@ -1641,8 +1780,14 @@
         }
         if (r == musicRow_) Primitives::strokeRect(controlRenderer_, rowRect, cursorInk);
       }
+      // A red frame while the keys write notes, seen from across the room (as in Renoise).
+      if (musicEdit_) {
+        for (int k = 0; k < uiScaled(2); ++k) {
+          Primitives::strokeRect(controlRenderer_, SDL_Rect {grid.x + k, top + k, grid.w - k * 2, grid.y + grid.h - top - k * 2}, pal.deleteBezel);
+        }
+      }
       if (nch > visibleCols) {
-        drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {grid.x + uiScaled(2), top + uiScaled(4), numW, monoH},
+        drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {grid.x + uiScaled(2), top + uiScaled(4), numW, gridH},
                      std::to_string(musicFirstCh_ + 1) + "+", inkDim, false);
       }
       // -- the legend
@@ -1654,6 +1799,12 @@
                                                : std::string("PLAYING"))
                                   : std::string("STOPPED");
       where += "  " + std::to_string(voices) + " VOICES";
+      // On a knob letter, stopped, the line says which knob it turns.
+      const Cell& under = P.rows[static_cast<std::size_t>(std::clamp(musicRow_, 0, rows - 1))][static_cast<std::size_t>(musicCh_)];
+      if (!playing && musicField_ >= 5 && knobLetterIndex(under.fx) >= 0) {
+        const KnobLink* link = knobAt(s.channels[static_cast<std::size_t>(musicCh_)], fxLetter(under.fx));
+        where = std::string(1, fxLetter(under.fx)) + "xx: " + (link ? musicKnobLinkName(*link, musicCh_) : std::string("-"));
+      }
       const int whereW = playing ? legend.w - uiScaled(16) : legend.w / 2;
       drawTextSafe(controlRenderer_, mono, SDL_Rect {legend.x + uiScaled(8), legend.y + uiScaled(4), whereW, legendH}, where, pal.fg, false);
       if (!playing) {
@@ -1664,7 +1815,7 @@
     }
 
     // -- INSTRUMENTS --------------------------------------------------------------------
-    {
+    if (!mixer) {
       Primitives::fillRect(controlRenderer_, instRect, gridBg);
       const int lineH = textLineHeight(fontSmall_) + uiScaled(6);
       drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {instRect.x + uiScaled(6), instRect.y + uiScaled(2), instRect.w, lineH}, "INSTRUMENTS", ink);
@@ -1686,31 +1837,42 @@
         if (n == musicInst_) Primitives::fillRect(controlRenderer_, r, paletteMix(pal.dark, pal.mid, 0.45));
         std::string label = hex2(n) + " " + (I.name.empty() ? fs::path(I.video).stem().string() : I.name);
         const auto raw = musicRaw_.find(musicRawKey(musicFilePath(I.video), I.start));
-        const bool loading = raw == musicRaw_.end() || raw->second.loading;
-        const bool failed = raw != musicRaw_.end() && !raw->second.loading && !raw->second.error.empty();
+        const bool noFile = I.video.empty() && !I.plugin.empty();
+        const bool loading = !noFile && (raw == musicRaw_.end() || raw->second.loading);
+        const bool failed = (!noFile && raw != musicRaw_.end() && !raw->second.loading && !raw->second.error.empty()) || musicInstrumentFailed(n);
         if (loading) label += "  ...";
         drawTextSafe(controlRenderer_, mono, SDL_Rect {r.x + uiScaled(6), r.y, r.w - uiScaled(8), r.h},
                      ellipsizeToPixelWidth(mono, label, r.w - uiScaled(10)), failed ? pal.deleteBezel : ink, false);
         dashButtons_.push_back({r, QuickAction::TrackerMusic, "The instrument the note keys play (Shift+Up/Down)", musicParam(kMbInstSelect, n)});
       }
       int y = listTop + listSlots * lineH + uiScaled(2);
-      const int bw = (instRect.w - uiScaled(8)) / 4;
-      const struct { const char* l; int code; const char* tip; } ib[4] = {
+      const struct { const char* l; int code; const char* tip; } ib[5] = {
+        {"VST", kMbInstPlugin, "A new instrument played by a VST3 on this computer"},
         {"NEW", kMbInstNew, "New instruments from clips or sounds (or drop them here)"},
         {"LOAD", kMbInstLoad, "Another file for this instrument; how it sounds stays"},
         {"DUP", kMbInstDup, "Another instrument from the same file, to take another region"},
         {"DEL", kMbInstDel, "Delete this instrument, if no pattern uses it"}};
-      for (int i = 0; i < 4; ++i) {
-        musicButton(SDL_Rect {instRect.x + uiScaled(2) + i * (bw + uiScaled(2)), y, bw, uiScaled(22)}, ib[i].l, ib[i].code, 0, ib[i].tip);
-      }
+      const auto ibAt = musicRow(SDL_Rect {instRect.x + uiScaled(2), y, instRect.w - uiScaled(4), uiScaled(22)},
+                                 {ib[0].l, ib[1].l, ib[2].l, ib[3].l, ib[4].l}, uiScaled(2));
+      for (std::size_t i = 0; i < 5; ++i) musicButton(ibAt[i], ib[i].l, ib[i].code, 0, ib[i].tip);
       y += uiScaled(26);
-      if (const Instrument* I = s.instrument(musicInst_)) {
+      if (const Instrument* I = s.instrument(musicInst_); I && !I->plugin.empty()) {
+        renderMusicPluginInstrument(SDL_Rect {instRect.x, y, instRect.w, instRect.y + instRect.h - uiScaled(28) - y}, lineH);
+      } else if (I) {
         char b[64];
+        // As wide as the longest word needs, so the words are one size.
+        int wordW = uiScaled(50);
+        for (const char* w : {"NAME", "FILE", "TUNE", "REGION", "LOOP", "ADSR", "DECAY", "SUSTAIN", "RELEASE", "A/V MS"}) {
+          wordW = std::max(wordW, musicLabelW(w));
+        }
+        wordW = std::min(wordW, instRect.w * 2 / 5);
+        const auto pair = [&](const SDL_Rect& r, const char* label, const std::string& value) {
+          drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {r.x + uiScaled(2), r.y, wordW, r.h}, label, pal.fgSoft);
+          drawTextSafe(controlRenderer_, mono, SDL_Rect {r.x + uiScaled(2) + wordW, r.y, r.w - wordW - uiScaled(4), r.h}, value, ink, false);
+        };
         const auto row = [&](const char* label, const std::string& value, int field, const char* tip) {
           SDL_Rect r {instRect.x, y, instRect.w, lineH};
-          drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {r.x + uiScaled(6), r.y, uiScaled(64), r.h}, label, pal.fgSoft);
-          drawTextSafe(controlRenderer_, mono, SDL_Rect {r.x + uiScaled(72), r.y, r.w - uiScaled(76), r.h},
-                       ellipsizeToPixelWidth(mono, value, r.w - uiScaled(78)), ink, false);
+          pair(r, label, value);
           dashButtons_.push_back({r, QuickAction::TrackerMusic, tip, musicParam(kMbInstField, field)});
           y += lineH;
         };
@@ -1720,25 +1882,40 @@
         row("TUNE", b, kMfTune, "At the base note the clip plays at its own speed");
         row("VOL", hex2(I->vol), kMfVol, "The loudest this instrument gets, 00-40");
         row("REV", hex2(I->reverb), kMfRev, "How much goes into the shared hall, 00-40");
-        std::snprintf(b, sizeof(b), "%.3f - %.3f", I->start, I->end);
-        row("REGION", b, kMfStart, "The part of the file it plays, in seconds (at most 8)");
+        std::snprintf(b, sizeof(b), "%.3f-%.3f", I->start, I->end);
+        // The region opens the clip editor (app_music_clip.ipp), where it is
+        // seen and dragged; its numbers can still be typed there.
+        {
+          SDL_Rect r {instRect.x, y, instRect.w, lineH};
+          pair(r, "REGION", std::string(b) + " >");
+          dashButtons_.push_back({r, QuickAction::TrackerMusic,
+                                  "The part of the file it plays: open the clip editor to see it, drag it, find the notes in it", musicParam(kMcOpen)});
+          y += lineH;
+        }
         std::snprintf(b, sizeof(b), "%.3f", I->hit);
         row("HIT", b, kMfHit, "Where the sound hits: a note's hit lands on its row");
-        std::snprintf(b, sizeof(b), "%s %.3f-%.3f", I->loop == LoopMode::Forward ? "fwd" : I->loop == LoopMode::PingPong ? "pp" : "none",
-                      I->loopStart, I->loopEnd);
+        if (I->loop == LoopMode::None) std::snprintf(b, sizeof(b), "none");   // its points are not used
+        else std::snprintf(b, sizeof(b), "%s %.3f-%.3f", I->loop == LoopMode::Forward ? "fwd" : "pp", I->loopStart, I->loopEnd);
         row("LOOP", b, kMfLoop, "none, forward or pingpong");
         std::snprintf(b, sizeof(b), "%d%s %d%s %s %d%s", I->a.v, I->a.ms ? "ms" : "t", I->d.v, I->d.ms ? "ms" : "t", hex2(I->s).c_str(),
                       I->r.v, I->r.ms ? "ms" : "t");
         row("ADSR", b, kMfA, "Attack, decay, sustain level and release");
-        const int b4 = (instRect.w - uiScaled(8)) / 4;
         const struct { const char* l; int code; const char* tip; } ab[4] = {
           {"> HIT", kMbInstPlayHit, "Play it from its hit"}, {"AUTO", kMbInstAutoHit, "Find the hit in its sound"},
           {"TUNE", kMbInstAutoTune, "Find its pitch, so the notes sound as written"},
           {"FIT", kMbInstFit, "A loop that lasts a whole number of rows at C-4"}};
-        for (int i = 0; i < 4; ++i) {
-          musicButton(SDL_Rect {instRect.x + uiScaled(2) + i * (b4 + uiScaled(2)), y + uiScaled(2), b4, uiScaled(22)}, ab[i].l, ab[i].code, 0, ab[i].tip);
+        // One row, or two of two where the named are long and there is room.
+        const SDL_Rect abRow {instRect.x + uiScaled(2), y + uiScaled(2), instRect.w - uiScaled(4), uiScaled(22)};
+        int abW = uiScaled(6);
+        for (const auto& button : ab) abW += musicLabelW(button.l);
+        const std::size_t perRow = abW > abRow.w && y + lineH * 4 + uiScaled(52) < instRect.y + instRect.h - uiScaled(28) ? 2 : 4;
+        for (std::size_t from = 0; from < 4; from += perRow) {
+          std::vector<std::string> named;
+          for (std::size_t i = from; i < from + perRow; ++i) named.push_back(ab[i].l);
+          const auto at = musicRow(SDL_Rect {abRow.x, y + uiScaled(2), abRow.w, abRow.h}, named, uiScaled(2));
+          for (std::size_t i = 0; i < perRow; ++i) musicButton(at[i], ab[from + i].l, ab[from + i].code, 0, ab[from + i].tip);
+          y += uiScaled(perRow == 4 || from == 2 ? 28 : 24);
         }
-        y += uiScaled(28);
         // the envelope's other three, and the A/V offset, a row each when there is room
         if (y + lineH * 4 < instRect.y + instRect.h - uiScaled(28)) {
           std::snprintf(b, sizeof(b), "%d%s", I->d.v, I->d.ms ? "ms" : "t");
@@ -1751,17 +1928,15 @@
       }
       // the song's own buttons, at the foot of the column
       const int fy = instRect.y + instRect.h - uiScaled(24);
-      // Shared by the length of each label (OPEN DEMO RENDER 9:16), so RENDER is not cut short.
-      static constexpr int kWeight[4] = {4, 4, 6, 4};
-      const int room = instRect.w - uiScaled(10);
-      const auto foot = [&](int i) {
-        int x = 0;
-        for (int k = 0; k < i; ++k) x += room * kWeight[k] / 18 + uiScaled(2);
-        return SDL_Rect {instRect.x + uiScaled(2) + x, fy, room * kWeight[i] / 18, uiScaled(22)};
-      };
+      const auto footAt = musicRow(SDL_Rect {instRect.x + uiScaled(2), fy, instRect.w - uiScaled(4), uiScaled(22)},
+                                   {"OPEN", "DEMO", "RENDER", project_.musicShape == 0 ? "9:16" : "FILL"}, uiScaled(2));
+      const auto foot = [&](std::size_t i) { return footAt[i]; };
       musicButton(foot(0), "OPEN", kMbImport, 0, "Open a PoopTracker song (.poop), or drop it here");
       musicButton(foot(1), "DEMO", kMbDemo, 0, "Open the demo song that comes with Deckboy");
-      musicButton(foot(2), "RENDER", kMbRender, 0, "The song as a video file", musicRendering_);
+      // A long song at full size takes minutes: the button counts them down.
+      const int done = musicRendering_ ? musicRenderPercent_.load() : -1;
+      musicButton(foot(2), done < 0 ? "RENDER" : std::to_string(done) + "%", kMbRender, 0, "The song as a video file",
+                  musicRendering_, done < 0);
       musicButton(foot(3), project_.musicShape == 0 ? "9:16" : "FILL", kMbShape, 0,
                   "The tracker source's shape on an output: 9:16, or the output's own");
     }
@@ -1785,6 +1960,7 @@
         std::lock_guard<std::mutex> lock(live.mutex());
         ComposeOptions opt;
         opt.accent = (static_cast<std::uint32_t>(pal.mid.r) << 16) | (static_cast<std::uint32_t>(pal.mid.g) << 8) | pal.mid.b;
+        opt.memory = &musicPreviewMemory_;
         live.engine().compose(heardT, musicPreviewPixels_.data(), pw, ph, pw * 4, opt);
         tiles = live.engine().tiles(heardT, pw, ph);
         for (auto& t : tiles) {
@@ -1801,15 +1977,38 @@
         const SDL_FRect dst = deckboyToFRect(outRect);
         SDL_RenderTexture(controlRenderer_, musicPreviewTex_, nullptr, &dst);
       }
-      for (const auto& [r, label] : musicTileLabels_) {
-        const SDL_Rect tag {r.x + uiScaled(4), r.y + r.h - monoH - uiScaled(6), std::min(r.w - uiScaled(8), measuredWidthIn(mono, label) + uiScaled(8)), monoH + uiScaled(2)};
+      // One size for every tile's label: the largest at which the longest fits.
+      TTF_Font* tagFont = mono;
+      if (const auto ladder = fontLadders_.find(mono); ladder != fontLadders_.end()) {
+        const auto allFit = [&]() {
+          return std::all_of(musicTileLabels_.begin(), musicTileLabels_.end(), [&](const auto& t) {
+            return measuredWidthIn(tagFont, t.second) + 16 <= t.first.w - uiScaled(8);
+          });
+        };
+        for (int size = ladder->second.baseSize - 1; size >= std::max(9, ladder->second.baseSize * 4 / 5) && !allFit(); --size) {
+          if (TTF_Font* smaller = fontAtSize(mono, size)) tagFont = smaller;
+        }
+      }
+      const int tagH = textLineHeight(tagFont);
+      for (auto& [r, label] : musicTileLabels_) {
+        // Still too long: the name gives way, the note stays.
+        const std::size_t note = label.rfind(' ');
+        while (note != std::string::npos && label.size() > 8 && measuredWidthIn(tagFont, label) + 16 > r.w - uiScaled(8)) {
+          std::size_t at = label.rfind(' ');
+          if (at <= 3) break;
+          do { label.erase(--at, 1); } while (at > 0 && (static_cast<unsigned char>(label[at - 1]) & 0xC0) == 0x80);
+        }
+        const SDL_Rect tag {r.x + uiScaled(4), r.y + r.h - tagH - uiScaled(6), std::min(r.w - uiScaled(8), measuredWidthIn(tagFont, label) + 16), tagH + uiScaled(2)};
         Primitives::fillRect(controlRenderer_, tag, SDL_Color {0, 0, 0, 160});
-        drawTextSafe(controlRenderer_, mono, SDL_Rect {tag.x + uiScaled(4), tag.y, tag.w - uiScaled(4), tag.h}, label, white, false);
+        drawTextSafe(controlRenderer_, tagFont, tag, label, white, false);
       }
       musicTileLabels_.clear();
       Primitives::strokeRect(controlRenderer_, outRect, pal.mid);
-      drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {outRect.x, outRect.y + outRect.h + uiScaled(4), outRect.w, textLineHeight(fontSmall_)},
-                   "a deck plays this as the Tracker source", inkDim);
+      int captionY = outRect.y + outRect.h + uiScaled(4);
+      for (const std::string& l : onTwoLines(fontSmall_, shownText("a deck plays this as the Tracker source"), outRect.w - 16)) {
+        drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {outRect.x, captionY, outRect.w, textLineHeight(fontSmall_)}, l, inkDim, false);
+        captionY += textLineHeight(fontSmall_);
+      }
     }
   }
   std::vector<std::pair<SDL_Rect, std::string>> musicTileLabels_;
@@ -1845,42 +2044,94 @@
       return false;
     }
     // Everything it needs, copied now: the song may be edited while it renders.
+    musicCapturePlugins();
     auto song = std::make_shared<deckboy::music::Song>(project_.music);
     std::vector<deckboy::music::InstrumentMedia> media;
     for (const auto& I : song->instruments) media.push_back(musicMediaFor(I));
     for (std::size_t i = 0; i < media.size(); ++i) {
-      if (!media[i].sound) {
+      if (!media[i].sound && !(song->instruments[i].video.empty() && !song->instruments[i].plugin.empty())) {
         if (why) *why = "instrument " + deckboy::music::hex2(static_cast<int>(i + 1)) + " is still being read";
         triggerToast("render: an instrument is still being read", ToastKind::Warning);
         return false;
       }
     }
-    if (seconds <= 0.0) seconds = musicSongSeconds() + 1.0;
+    if (seconds <= 0.0) seconds = musicSongSeconds() + 2.0;   // the song once, and its last notes ringing out
     seconds = std::clamp(seconds, 0.5, 600.0);
     w = std::clamp(w, 64, 3840) & ~1;
     h = std::clamp(h, 64, 3840) & ~1;
     const int shape = project_.musicShape;
+    // Plugins of its own, opened here and told there is no clock to keep up
+    // with, so the song on air does not share an echo with the file.
+    musicRenderRack_ = std::make_shared<deckboy::music::PluginRack>(48000.0, true);
     musicRendering_ = true;
-    musicRenderResult_ = "rendering";
-    triggerToast("rendering the song: " + std::to_string(static_cast<int>(seconds)) + " s");
+    musicRenderPercent_ = -1;
+    bool plugged = song->plugged();
+    deckboy::music::forEachStrip(*song, [&](deckboy::music::StripRef, const deckboy::music::Strip& strip) {
+      for (const auto& fx : strip.fx) plugged = plugged || !fx.pluginId.empty();
+    });
+    musicRenderResult_ = plugged ? "rendering: opening its plugins" : "rendering";
+    if (!plugged) triggerToast("rendering the song: " + std::to_string(static_cast<int>(seconds)) + " s");
     App* app = this;
-    std::thread([app, song, media, seconds, w, h, out, shape]() {
+    std::thread([app, song, media, seconds, w, h, out, shape, plugged, controls = musicWaitingControls_, rack = musicRenderRack_]() mutable {
+      // THE PLUGINS OPEN HERE, not on the desk's thread, and are waited for,
+      // though not for ever: one that is waiting on a window of its own never
+      // opens, and the song is then made without it, which is said.
+      const char* const limit = std::getenv("DECKBOY_RENDER_PLUGIN_WAIT_S");
+      const auto say = [app](std::function<void()> what) {
+        std::lock_guard<std::mutex> lock(app->sdlDialogMutex_);
+        app->sdlDialogActions_.emplace_back(std::move(what));
+      };
+      const double wait = limit ? deckboy::core::utils::finiteStrtod(limit, nullptr) : 60.0;
+      const auto late = [&](const std::string& id) {
+        say([app, id]() {
+          app->triggerToastTranslated(deckboy::core::i18n::format("{1} has not opened: the render goes on without it", {pluginFileLabel(id)}),
+                                      ToastKind::Warning, kToastReadableMs);
+        });
+      };
+      std::shared_ptr<deckboy::music::Rig> rig = rack->buildWaiting(*song, wait, late);
+      // Controls the show's own plugins were still to be given.
+      if (musicTurnWaiting(controls, *song, *rack)) {
+        rack->settle();
+        rig = rack->build(*song);
+      }
+      std::string without;
+      for (const std::string& id : rack->takeMissing()) {
+        const std::size_t slash = id.find_last_of("/\\");
+        without += (without.empty() ? " without " : ", ") + (slash == std::string::npos ? id : id.substr(slash + 1));
+      }
+      rack.reset();   // the desk closes its plugins, on its own thread
+      say([app, without, plugged, seconds]() {
+        app->musicRenderResult_ = "rendering" + without;
+        if (plugged) app->triggerToast("rendering the song: " + std::to_string(static_cast<int>(seconds)) + " s");
+      });
+      // From here on it takes only the time the show leaves over; its ffmpeg
+      // does the same. After the plugins: a thread of theirs, started from
+      // this one, would stay at this priority on Linux.
+      SDL_SetCurrentThreadPriority(SDL_THREAD_PRIORITY_LOW);
       std::string error;
       const auto makeEngine = [&](deckboy::music::Engine& e) {
         e.setSong(song.get());
         for (std::size_t i = 0; i < media.size(); ++i) e.setMedia(static_cast<int>(i + 1), media[i]);
+        e.playOnce(true);   // the file ends where the song does, not a second into its start
         e.play(deckboy::music::Engine::Mode::Song);
       };
       // the sound
       const fs::path audio = fs::path(out).replace_extension(".tracker-audio.f32");
       {
         deckboy::music::Engine e(48000);
+        // The plugins' look-ahead is cut off the front, so the first note is
+        // where the picture has it.
+        int early = rig->latency;
+        e.mixer().setRig(std::move(rig));
         makeEngine(e);
         std::ofstream f(audio, std::ios::binary);
         std::vector<float> buf(4800 * 2);
-        for (int done = 0; done < static_cast<int>(seconds * 48000.0); done += 4800) {
+        for (int done = 0; done < static_cast<int>(seconds * 48000.0);) {
           e.render(buf.data(), 4800);
-          f.write(reinterpret_cast<const char*>(buf.data()), static_cast<std::streamsize>(buf.size() * sizeof(float)));
+          const int skip = std::min(early, 4800);
+          early -= skip;
+          done += 4800 - skip;
+          f.write(reinterpret_cast<const char*>(buf.data() + skip * 2), static_cast<std::streamsize>(static_cast<std::size_t>(4800 - skip) * 2 * sizeof(float)));
         }
         if (!f) error = "could not write the sound";
       }
@@ -1892,7 +2143,7 @@
                                     "-i", "-", "-f", "f32le", "-ar", "48000", "-ac", "2", "-i", audio.string(), "-c:v", "libx264",
                                     "-pix_fmt", "yuv420p", "-crf", "18", "-preset", "veryfast", "-c:a", "aac", "-b:a", "192k",
                                     "-shortest", "-movflags", "+faststart", out},
-                               SpawnOptions::pipedStdin()) &&
+                               SpawnOptions::pipedStdinInBackground()) &&
                   ff.writeFd >= 0;
         if (!ok) error = "could not start ffmpeg";
         deckboy::music::Engine e(48000);
@@ -1900,14 +2151,18 @@
         std::vector<float> sink(1600 * 2);
         std::vector<std::uint8_t> frame(static_cast<std::size_t>(w) * static_cast<std::size_t>(h) * 4u);
         const int frames = static_cast<int>(seconds * 30.0);
+        deckboy::music::PictureMemory memory;
+        deckboy::music::ComposeOptions picture;
+        picture.memory = &memory;
         for (int f = 0; f < frames && ok; ++f) {
+          app->musicRenderPercent_ = static_cast<int>(100LL * f / std::max(1, frames));
           e.render(sink.data(), 1600);   // one frame's sound: 48000 / 30
           const double t = f / 30.0;
           std::fill(frame.begin(), frame.end(), 0);
           for (std::size_t i = 3; i < frame.size(); i += 4) frame[i] = 255;
           int x = 0, y = 0, fw = w, fh = h;
           if (shape == 0) deckboy::music::fitNineSixteen(w, h, x, y, fw, fh);
-          e.compose(t, frame.data() + (static_cast<std::size_t>(y) * static_cast<std::size_t>(w) + static_cast<std::size_t>(x)) * 4u, fw, fh, w * 4);
+          e.compose(t, frame.data() + (static_cast<std::size_t>(y) * static_cast<std::size_t>(w) + static_cast<std::size_t>(x)) * 4u, fw, fh, w * 4, picture);
           ok = writeAllToFd(ff.writeFd, frame.data(), frame.size());
           if (!ok) error = "ffmpeg stopped taking frames";
         }
@@ -1918,9 +2173,12 @@
       std::error_code ec;
       fs::remove(audio, ec);
       std::lock_guard<std::mutex> lock(app->sdlDialogMutex_);
-      app->sdlDialogActions_.emplace_back([app, error, out]() {
+      app->sdlDialogActions_.emplace_back([app, error, out, without]() mutable {
         app->musicRendering_ = false;
-        app->musicRenderResult_ = error.empty() ? "rendered " + out : "failed: " + error;
+        for (const auto& [name, state] : app->musicRenderRack_->takeFailed()) {
+          without += (without.empty() ? " without " : ", ") + name + (state == deckboy::music::PluginRack::State::Crashed ? " (crashed)" : "");
+        }
+        app->musicRenderResult_ = error.empty() ? "rendered " + out + without : "failed: " + error;
         if (error.empty()) app->triggerToast("song rendered: " + fs::path(out).filename().string());
         else app->triggerToast("render failed: " + error, ToastKind::Warning, kToastReadableMs);
       });
@@ -1965,7 +2223,8 @@
       int loaded = 0;
       for (const auto& I : s.instruments) {
         const auto raw = musicRaw_.find(musicRawKey(musicFilePath(I.video), I.start));
-        if (raw != musicRaw_.end() && !raw->second.loading && raw->second.pcm) ++loaded;
+        if (I.video.empty() && !I.plugin.empty()) ++loaded;
+        else if (raw != musicRaw_.end() && !raw->second.loading && raw->second.pcm) ++loaded;
       }
       remoteCommandDetail_ = std::string("mode=") + (project_.trackerMusicMode ? "music" : "show") +
                              " state=" + (e.playing() ? (e.mode() == Engine::Mode::Song ? "song" : "pattern") : "stopped") +
@@ -1977,10 +2236,18 @@
                              " deck=" + (live.deckListening(SDL_GetTicks()) ? "1" : "0") +
                              " deckseen=" + std::to_string(live.deckSeen().flags.load()) + "/" +
                              std::to_string(live.deckSeen().asks.load()) + "/" + std::to_string(live.deckSeen().pulls.load()) +
+                             " cue_fx_late_ms=" + std::to_string(live.deckSeen().lateUs.load() / 1000) +
                              " desk_audio=" + (musicStream_ ? "1" : "0") +
-                             " render=\"" + musicRenderResult_ + "\"";
+                             " latency=" + std::to_string(e.mixer().latencyFrames()) +
+                             " render=\"" + musicRenderResult_ +
+                             (musicRendering_ && musicRenderPercent_ >= 0 ? " " + std::to_string(musicRenderPercent_.load()) + "%" : std::string()) + "\"";
       return;
     }
+    if (sub == "CLIP") {
+      handleMusicClipCommand(parts);
+      return;
+    }
+    if (handleMusicMixCommand(sub, parts)) return;
     if (sub == "MODE") {
       const std::string v = parts.size() > 2 ? up(parts[2]) : std::string();
       if (v != "SHOW" && v != "MUSIC") {
@@ -2046,10 +2313,11 @@
     }
     if (sub == "INST") {
       const std::string a = parts.size() > 2 ? up(parts[2]) : std::string();
+      if (musicPluginInstrumentCommand(parts)) return;
       if (a == "ADD") {
         std::string path;
         for (std::size_t i = 3; i < parts.size(); ++i) path += (i > 3 ? " " : "") + parts[i];
-        if (path.empty() || !fs::exists(fs::path(path))) {
+        if (path.empty() || !deckboy::pathExists(fs::path(path))) {
           failRemoteCommand("MUSIC INST ADD: no such file");
           return;
         }
@@ -2205,7 +2473,7 @@
       }
       double seconds = 0.0;
       int w = 1080, h = 1920;
-      if (parts.size() > 3) seconds = std::atof(parts[3].c_str());
+      if (parts.size() > 3) seconds = deckboy::core::utils::finiteAtofD(parts[3].c_str());
       if (parts.size() > 4) {
         const std::size_t x = parts[4].find('x');
         if (x != std::string::npos) {
@@ -2235,6 +2503,10 @@
     if (sub == "LOADED") {
       int loaded = 0, failed = 0;
       for (const auto& I : s.instruments) {
+        if (I.video.empty() && !I.plugin.empty()) {   // a plugin and no picture: there is no file
+          ++loaded;
+          continue;
+        }
         const auto raw = musicRaw_.find(musicRawKey(musicFilePath(I.video), I.start));
         if (raw == musicRaw_.end()) musicRequestRaw(musicFilePath(I.video), I.start);
         else if (!raw->second.loading && raw->second.pcm && raw->second.error.empty()) ++loaded;

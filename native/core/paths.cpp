@@ -151,7 +151,7 @@ fs::path resolveProjectRoot() {
       fs::path contentsDir = macosDir.parent_path();
       if (macosDir.filename() == "MacOS" && contentsDir.filename() == "Contents") {
         fs::path resources = contentsDir / "Resources";
-        if (fs::is_directory(resources / "data")) {
+        if (deckboy::folderExists(resources / "data")) {
           return resources;
         }
       }
@@ -186,7 +186,7 @@ fs::path resolveProjectRoot() {
         continue;
       }
       // Found a non-build directory — check if it has a data/ subdirectory.
-      if (fs::is_directory(dir / "data")) {
+      if (deckboy::folderExists(dir / "data")) {
         return dir;
       }
       break;  // not a build dir and no data/ — stop walking
@@ -541,14 +541,14 @@ fs::path Paths::fontPath(FontName name) {
     const char* env = std::getenv(envKey);
     if (env && env[0] != '\0') {
       fs::path p(env);
-      if (fs::exists(p)) return p;
+      if (deckboy::pathExists(p)) return p;
       return p;  // return even if missing — caller can report the error
     }
   }
 
   // Return the first candidate that actually exists on disk
   for (const auto& p : candidates) {
-    if (fs::exists(p)) return p;
+    if (deckboy::pathExists(p)) return p;
   }
   // Nothing found — return first candidate path so caller gets a meaningful error
   return candidates.empty() ? data / "font" : candidates[0];

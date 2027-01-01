@@ -274,9 +274,37 @@
     // Fonts, for a pattern that draws words (the Magic 8 Ball, a timer): a
     // headless dump starts nothing else, and the words simply went missing.
     TTF_Init();
+#if defined(DECKBOY_EXPERIMENTAL_VOLUMETRIC_FIRESIDE)
+    // Fixture only: explicit opt-in CPU reference, not a persisted cue or live
+    // control. Prepared and validated before any frame or warm-frame build.
+    std::unique_ptr<deckboy::experimental::fireside::Cache> volumeCache;
+    std::optional<deckboy::experimental::fireside::ScopedVolume> volumeScope;
+    if (patternId == "fireside-volume" || patternId.rfind("fireside-volume:", 0) == 0) {
+      if (gpu || !deckboy::experimental::fireside::prepareLiveVolume()) {
+        std::cerr << "Volumetric Fireside preflight unavailable for requested route\n";
+        return 2;
+      }
+    }
+    if (patternId == "fireside:volume") {
+      if (gpu) {
+        std::cerr << "gpu-source-dump: volumetric Fireside GPU route is not qualified yet\n";
+        return 2;
+      }
+      const char* path = SDL_getenv("DECKBOY_FIRESIDE_VOLUME_CACHE");
+      if (path && *path) volumeCache = deckboy::experimental::fireside::loadPrepared(fs::u8path(path), 992);
+      if (!volumeCache) {
+        std::cerr << "pattern-dump: missing or invalid prepared Fireside volume cache\n";
+        return 2;
+      }
+      volumeScope.emplace(volumeCache.get());
+    }
+#endif
     Cue cue;
     cue.kind = CueKind::Pattern;
     cue.name = "pattern-dump";
+    // Keep all existing reference dumps on their original full GPU raster.
+    // A new opt-in raster=detail variant exercises the live Detail route.
+    cue.neonDrift.nativeRaster = true;
     // `fireside:snow` -- a pattern id may carry one variant, the way
     // --effect-dump carries its amount. Without it the hearth's window could
     // only be seen by clicking it in a running app, and a headless dump is the
@@ -292,7 +320,24 @@
     if (variantAt != std::string::npos) {
       const std::string variant = id.substr(variantAt + 1);
       id = id.substr(0, variantAt);
-      if (id == "moire-field") {
+      if (deckboy::liquid::known(id)) {
+        std::stringstream parts(variant);std::string part;
+        while(std::getline(parts,part,',')){
+          const auto eq=part.find('=');if(eq==std::string::npos)continue;
+          const std::string key=part.substr(0,eq),value=part.substr(eq+1);
+          try {
+            std::size_t used=0;const double v=std::stod(value,&used);
+            if(used!=value.size()||!std::isfinite(v))continue;
+            if(key=="speed")cue.liquid.speed=static_cast<float>(std::clamp(v,0.0,1.0));
+            else if(key=="scale")cue.liquid.scale=static_cast<float>(std::clamp(v,0.0,1.0));
+            else if(key=="density")cue.liquid.density=static_cast<float>(std::clamp(v,0.0,1.0));
+            else if(key=="turbulence")cue.liquid.turbulence=static_cast<float>(std::clamp(v,0.0,1.0));
+            else if(key=="colour")cue.liquid.colour=static_cast<float>(std::clamp(v,0.0,1.0));
+            else if(key=="intensity")cue.liquid.intensity=static_cast<float>(std::clamp(v,0.0,1.0));
+            else if(key=="seed")cue.liquid.seed=static_cast<std::uint32_t>(std::llround(std::clamp(v,0.0,4294967295.0)));
+          } catch(const std::exception&) { /* keep valid defaults */ }
+        }
+      } else if (id == "moire-field") {
         // `moire-field:ripple,density=0.8,palette=2` -- a shape by name, and
         // any control as its stored 0-1 value, so every control can be
         // proven to move the picture without a running app.
@@ -402,6 +447,12 @@
           else if (key == "colour") nd.colour = v;
           else if (key == "bright") nd.bright = v;
           else if (key == "detail") nd.detail = std::clamp(static_cast<int>(v), 0, 2);
+          else if (key == "raster") {
+            const auto mode = part.substr(eq + 1);
+            if (mode == "detail") nd.nativeRaster = false;
+            else if (mode == "native") nd.nativeRaster = true;
+            else { std::cerr << "pattern-dump: raster must be detail or native\n"; return 2; }
+          }
           // The swappable parts: a colour set, an object set, MIX (mix1 to
           // mix17), your own colours (c1 to c7 as hex), where the picture
           // shows, and the operator's own files.
@@ -448,6 +499,27 @@
           else if (key == "bright") tun.bright = v;
           else if (key == "detail") tun.detail = std::clamp(static_cast<int>(v), 0, 2);
         }
+      } else if (id == "optical-lab") {
+        std::istringstream parts(variant);
+        std::string part;
+        while (std::getline(parts, part, ',')) {
+          const auto eq = part.find('=');
+          if (eq == std::string::npos) continue;
+          const auto key = part.substr(0, eq);
+          const double v = std::atof(part.substr(eq + 1).c_str());
+          if (!std::isfinite(v)) continue;
+          auto& s = cue.opticalLab;
+          if (key == "mode") s.mode = static_cast<int>(std::clamp(v, 0.0, 2.0));
+          else if (key == "motion") s.motion = static_cast<int>(std::clamp(v, 0.0, 2.0));
+          else if (key == "seed") s.seed = static_cast<unsigned>(std::clamp(v, 0.0, 65535.0));
+          else if (key == "period") s.period = v;
+          else if (key == "density") s.density = v;
+          else if (key == "thickness") s.thickness = v;
+          else if (key == "wavelength") s.wavelength = v;
+          else if (key == "angle") s.angle = v;
+          else if (key == "brightness") s.brightness = v;
+        }
+        cue.opticalLab = deckboy::optical::normalized(cue.opticalLab);
       } else if (id == "lumia") {
         // `lumia:mandala,palette=3,flow=0.8` -- a mode by name, and any
         // control as its stored 0-1 value.
@@ -489,6 +561,10 @@
         cue.firesideView = firesideViewFromToken(variant);
       }
     }
+    if (deckboy::liquid::known(id) && (!deckboy::liquid::enabled(id) || (gpu && !MediaEngine::patternMadeOnGpu(id)))) {
+      std::cerr << "pattern-dump: experimental generator is disabled or GPU pipeline unqualified\n";
+      return 2;
+    }
     cue.path = isfFile.empty() ? id : deckboy::isf::cuePathFor(isfFile);
     cue.width = w;
     cue.height = h;
@@ -500,6 +576,19 @@
     }
     std::optional<DecodedFrame> frame;
     if (gpu && !isfFile.empty()) {
+      // Diagnostic only, never in the desk: known bin-centred stereo PCM
+      // lets the real GPU dump check audioFFT orientation and amplitude.
+      if (const char* audio = std::getenv("DECKBOY_ISF_TEST_AUDIO"); audio && std::string_view(audio) == "stereo") {
+        deckboy::isf::SpectrumPcm pcm;
+        pcm.frames = deckboy::isf::kSpectrumFrames;
+        pcm.revision = 1;
+        for (std::size_t i = 0; i < pcm.frames; ++i) {
+          const double phase = 6.283185307179586 * i / pcm.frames;
+          pcm.samples[i * 2] = static_cast<std::int16_t>(std::lround(26214.0 * std::sin(32.0 * phase)));
+          pcm.samples[i * 2 + 1] = static_cast<std::int16_t>(std::lround(16384.0 * std::sin(352.0 * phase)));
+        }
+        deckboy::isf::spectrumHub().publish(pcm, 0);
+      }
       const auto shader = deckboy::isf::loadShader(isfFile);
       if (!shader->ok()) {
         std::cerr << "gpu-source-dump: " << (shader->problem.empty() ? "the shader did not compile" : shader->problem)
@@ -508,6 +597,14 @@
       }
     }
     if (gpu) {
+      if (id == "optical-lab") {
+        deckboy::optical::warmGpuShader();
+        if (!deckboy::optical::readyGpuShader()) {
+          std::cerr << "gpu-source-dump: built-in optical shader unavailable: "
+                    << (deckboy::optical::gpuProgram ? deckboy::optical::gpuProgram->problem : "not compiled") << '\n';
+          return 6;
+        }
+      }
       if (!MediaEngine::cueMadeOnGpu(cue)) {
         std::cerr << "gpu-source-dump: " << id << " has no GPU version\n";
         return 2;
@@ -534,6 +631,7 @@
       made.height = h;
       int rw = 0, rh = 0;
       double at = t;
+      deckboy::isf::FrameClock isfClock;
       // DECKBOY_SOURCE_WARM=<n>: n frames a 60th of a second apart before the
       // one written, ending at `seconds`, so a source with a history (the
       // Tunneller's feedback and echoes) is dumped with one. The CPU dump
@@ -542,7 +640,7 @@
       // The card's picture may be drawn smaller than asked (the Tunneller's,
       // as its CPU picture is): read back whatever size it made.
       const auto run = [&]() {
-        return MediaEngine::planGpuSource(cue, at, w, h, plan) && deckboy::gpu::runGpuSource(g, 0, plan) &&
+        return MediaEngine::planGpuSource(cue, at, w, h, plan, &isfClock) && deckboy::gpu::runGpuSource(g, 0, plan) &&
                deckboy::gpu::readGpuEffectsResult(g, 0, made.pixels, rw, rh) && rw == plan.width && rh == plan.height;
       };
       for (int k = warm; k > 0; --k) {
@@ -551,6 +649,51 @@
       }
       at = t;
       const bool ok = run();
+      // Opt-in integration witness for the Lumia -> D3D11 effects handoff.
+      // Compare against the CPU effects on the *same* GPU-generated pixels,
+      // not a different source frame. This catches slot aliasing and a missing
+      // effect that independent shader tests cannot detect.
+      if (ok && id == "lumia" && std::getenv("DECKBOY_SOURCE_FX_VERIFY")) {
+        using namespace deckboy::effects;
+        CueEffect ripple, glow;
+        ripple.kind = CueEffectKind::Ripple;
+        ripple.amount = 1.0f;
+        applyCueEffectArrivalDefaults(ripple);
+        glow.kind = CueEffectKind::Glow;
+        glow.amount = 0.8f;
+        applyCueEffectArrivalDefaults(glow);
+        const std::vector<CueEffect> stack{ripple, glow};
+        CueEffectContext ctx;
+        ctx.width = rw; ctx.height = rh; ctx.frameIndex = 12; ctx.seconds = t;
+        auto expected = made.pixels;
+        applyCueEffectStack(expected, stack, ctx);
+        SDL_Texture* source = deckboy::gpu::runGpuSource(g, 0, plan);
+        SDL_Texture* result = source ? deckboy::gpu::runGpuEffectsDrawn(g, 0, source, rw, rh, stack, ctx) : nullptr;
+        std::vector<std::uint8_t> actual;
+        int aw = 0, ah = 0;
+        bool good = result && deckboy::gpu::readGpuEffectsResult(g, 0, actual, aw, ah) &&
+                    aw == rw && ah == rh && actual.size() == expected.size();
+        double mean = 0.0;
+        std::size_t off = 0;
+        if (good) {
+          for (std::size_t i = 0; i < actual.size(); ++i) {
+            const int d = std::abs(int(actual[i]) - int(expected[i]));
+            mean += d;
+            if (d > 2) ++off;
+          }
+          mean /= actual.size();
+          good = mean <= 0.6 && double(off) / actual.size() <= 0.01;
+          made.pixels = std::move(actual);
+        }
+        std::printf("source-fx-verify: %s %dx%d mean %.5f off %zu %s\n",
+                    id.c_str(), rw, rh, mean, off, good ? "PASS" : "FAIL");
+        if (!good) {
+          deckboy::gpu::destroyGpuEffects(g);
+          SDL_DestroyRenderer(renderer);
+          SDL_DestroyWindow(window);
+          return 8;
+        }
+      }
       made.width = rw;
       made.height = rh;
       // DECKBOY_SOURCE_BENCH=<n>: n more frames, a 60th of a second apart (so
@@ -574,7 +717,7 @@
         for (int i = 0; i < runs; ++i) {
           at += 1.0 / 60.0;
           auto t0 = std::chrono::steady_clock::now();
-          MediaEngine::planGpuSource(cue, at, w, h, plan);
+          MediaEngine::planGpuSource(cue, at, w, h, plan, &isfClock);
           planMs.push_back(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
           t0 = std::chrono::steady_clock::now();
           MediaEngine::buildGpuSourceDeskPicture(desk, cue, at);
@@ -588,10 +731,13 @@
                     id.c_str(), w, h, ms[ms.size() / 2], ms.front(), ms.back(), runs, planMs[planMs.size() / 2],
                     deskMs[deskMs.size() / 2]);
       }
-      if (!ok && !isfFile.empty()) {
+      if (!ok && (!isfFile.empty() || id == "optical-lab")) {
         std::string why;
-        if (!deckboy::gpu::gpuEffectsRunIsf(g, &why)) std::cerr << "gpu-source-dump: " << why << std::endl;
-        else if (const auto sh = deckboy::isf::loadShader(isfFile)) {
+        const auto sh = id == "optical-lab" ? deckboy::optical::readyGpuShader() : deckboy::isf::loadShader(isfFile);
+        const bool supported = id == "optical-lab" && sh
+            ? deckboy::gpu::gpuEffectsRunPrecompiledShader(g, *sh, &why) : deckboy::gpu::gpuEffectsRunIsf(g, &why);
+        if (!supported) std::cerr << "gpu-source-dump: " << why << std::endl;
+        else if (sh) {
           const std::string device = deckboy::gpu::gpuIsfProblem(g, *sh);
           if (!device.empty()) std::cerr << "gpu-source-dump: " << device << std::endl;
         }
@@ -1702,6 +1848,194 @@
   }
 
   // ---------------------------------------------------------------------------
+  // runTrackerPictureBench -- `--tracker-picture-bench <effect[,effect...]>
+  // [channels] [WxH] [frames]`
+  //
+  // The music tracker's picture with the same chain of picture effects on every
+  // channel: what a frame costs with none, on the processor, and on the card,
+  // and how far the card's picture is from the processor's. The output's own
+  // path throughout -- Engine::drawList, then rasterDrawList or runGpuSource.
+  // ---------------------------------------------------------------------------
+  static int runTrackerPictureBench(const std::string& chain, int channels, int w, int h, int frames) {
+    using namespace deckboy::music;
+    std::vector<deckboy::effects::CueEffect> stack;
+    std::stringstream tokens(chain);
+    for (std::string token; std::getline(tokens, token, ',');) {
+      deckboy::effects::CueEffect fx;
+      fx.kind = deckboy::effects::cueEffectFromToken(token);
+      if (!musicPictureTakes(fx.kind)) {
+        std::cerr << "tracker-picture-bench: no picture effect \"" << token << "\" for a channel\n";
+        return 2;
+      }
+      deckboy::effects::applyCueEffectArrivalDefaults(fx);
+      stack.push_back(fx);
+    }
+    channels = std::clamp(channels, 1, kMaxChannels);
+    frames = std::clamp(frames, 5, 3600);
+    // Two seconds of a clip at the size the tracker keeps them, moving, so no
+    // two frames of the test are the same picture.
+    auto picture = std::make_shared<Picture>();
+    for (int f = 0; f < 60; ++f) {
+      Picture::Frame frame;
+      frame.t = f / 30.0;
+      frame.w = 480;
+      frame.h = 480;
+      frame.rgba.resize(480u * 480u * 4u);
+      for (int y = 0; y < 480; ++y) {
+        for (int x = 0; x < 480; ++x) {
+          std::uint8_t* p = &frame.rgba[(static_cast<std::size_t>(y) * 480u + static_cast<std::size_t>(x)) * 4u];
+          p[0] = static_cast<std::uint8_t>((x + f * 3) & 255);
+          p[1] = static_cast<std::uint8_t>((y * 2 + f) & 255);
+          p[2] = static_cast<std::uint8_t>(((x ^ y) + f * 5) & 255);
+          p[3] = 255;
+        }
+      }
+      picture->frames.push_back(std::move(frame));
+    }
+    auto sound = std::make_shared<Sound>();
+    sound->rate = 48000;
+    sound->pcm.assign(48000u * 2u * 2u, 0.1f);
+    Song song;
+    Instrument inst;
+    inst.name = "bench";
+    inst.end = 2.0;
+    song.instruments.push_back(inst);
+    song.channels.assign(static_cast<std::size_t>(channels), Channel {});
+    Pattern pattern;
+    pattern.rows.assign(64, std::vector<Cell>(static_cast<std::size_t>(channels)));
+    // A note every 16 rows (1.92 s at the default 125 BPM, speed 6), inside
+    // the clip's two seconds, so a tile is up at every moment the bench draws.
+    for (int r = 0; r < 64; r += 16) {
+      for (Cell& c : pattern.rows[static_cast<std::size_t>(r)]) {
+        c.note = 60;
+        c.inst = 1;
+      }
+    }
+    song.patterns.assign(1, pattern);
+    song.order.assign(1, 0);
+    const auto median = [](std::vector<double> t) {
+      std::sort(t.begin(), t.end());
+      return t.empty() ? 0.0 : t[t.size() / 2];
+    };
+    const auto lists = [&](bool effects) {
+      for (Channel& c : song.channels) c.picture = effects ? stack : std::vector<deckboy::effects::CueEffect> {};
+      Engine engine(48000);
+      engine.adoptSong(song);
+      engine.setMedia(1, {sound, picture});
+      engine.play(Engine::Mode::Song);
+      std::vector<float> out(1600u * 2u);
+      std::vector<std::shared_ptr<const DrawList>> made;
+      for (int f = 0; f < frames; ++f) {
+        engine.render(out.data(), 1600);
+        // The moment just rendered, as a player draws it. A fixed wrap
+        // (fmod(f / 30, 1.9)) drew 0.0-0.07 s for the last of 58 to 60 frames,
+        // before the first note sounds (0.1 s), and past ten seconds asked for
+        // moments the engine had already forgotten (it keeps about a second):
+        // either way the bench said "the song made no treated tile".
+        made.push_back(std::make_shared<const DrawList>(engine.drawList((f + 1) * 1600.0 / 48000.0 - 0.05, w, h)));
+      }
+      return made;
+    };
+    std::vector<std::uint8_t> pixels(static_cast<std::size_t>(w) * static_cast<std::size_t>(h) * 4u, 255);
+    const auto onProcessor = [&](const std::vector<std::shared_ptr<const DrawList>>& made) {
+      PictureMemory memory;
+      std::vector<double> times;
+      for (const auto& list : made) {
+        const auto t0 = std::chrono::steady_clock::now();
+        rasterDrawList(*list, pixels.data(), w * 4, &memory);
+        times.push_back(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
+      }
+      return median(times);
+    };
+    const auto plain = lists(false), treated = lists(true);
+    if (treated.empty() || treated.back()->tiles.empty() || !treated.back()->tiles[0].effects || !treated.back()->tiles[0].picture) {
+      std::cerr << "tracker-picture-bench: the song made no treated tile\n";
+      return 1;
+    }
+    char line[240];
+    std::snprintf(line, sizeof(line), "tracker-picture-bench: %s on %d channels at %dx%d, median of %d frames", chain.c_str(), channels, w, h, frames);
+    std::cout << line << '\n';
+    const auto say = [&](const char* what, double ms) {
+      std::snprintf(line, sizeof(line), "  %-34s %7.2f ms  (%.0f%% of a frame at 30 a second)", what, ms, ms * 3.0);
+      std::cout << line << '\n';
+    };
+    say("processor, no effects", onProcessor(plain));
+    say("processor, with them", onProcessor(treated));
+    if (!SDL_Init(SDL_INIT_VIDEO)) {
+      std::cout << "  card: no video here (" << SDL_GetError() << ")\n";
+      return 0;
+    }
+    SDL_Window* window = SDL_CreateWindow("tracker-picture-bench", 64, 64, SDL_WINDOW_HIDDEN);
+    const char* forced = std::getenv("DECKBOY_OUTPUT_RENDERER");
+    SDL_Renderer* renderer = !window ? nullptr : (forced && *forced) ? SDL_CreateRenderer(window, forced) : deckboyCreateRenderer(window);
+    deckboy::gpu::GpuEffects* g = renderer ? deckboy::gpu::createGpuEffects(renderer) : nullptr;
+    if (!g) {
+      std::cout << "  card: none of the effects run on this one\n";
+      if (renderer) SDL_DestroyRenderer(renderer);
+      if (window) SDL_DestroyWindow(window);
+      return 0;
+    }
+    int result = 0;
+    const auto onCard = [&](const std::vector<std::shared_ptr<const DrawList>>& made) {
+      std::vector<double> times;
+      for (std::size_t f = 0; f < made.size(); ++f) {
+        const auto t0 = std::chrono::steady_clock::now();
+        deckboy::gpu::SourcePlan plan;
+        plan.kind = deckboy::gpu::SourcePlan::Tracker;
+        plan.width = plan.srcW = w;
+        plan.height = plan.srcH = h;
+        plan.moment = f + 1;
+        plan.tracker = made[f];
+        SDL_Texture* done = deckboy::gpu::runGpuSource(g, 0, plan);
+        if (!done) {
+          std::cout << "  card: it would not draw\n";
+          result = 1;
+          break;
+        }
+        SDL_RenderTexture(renderer, done, static_cast<const SDL_FRect*>(nullptr), static_cast<const SDL_FRect*>(nullptr));
+        SDL_RenderPresent(renderer);
+        times.push_back(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
+        if (f + 1 < made.size()) continue;
+        // The last frame read back, against the processor's.
+        SDL_SetRenderTarget(renderer, done);
+        SDL_Surface* read = SDL_RenderReadPixels(renderer, nullptr);
+        SDL_SetRenderTarget(renderer, nullptr);
+        SDL_Surface* rgba = read ? SDL_ConvertSurface(read, SDL_PIXELFORMAT_RGBA32) : nullptr;
+        if (rgba && rgba->w == w && rgba->h == h) {
+          double sum = 0;
+          for (int y = 0; y < h; ++y) {
+            const auto* a = static_cast<const std::uint8_t*>(rgba->pixels) + static_cast<std::size_t>(y) * static_cast<std::size_t>(rgba->pitch);
+            const std::uint8_t* b = pixels.data() + static_cast<std::size_t>(y) * static_cast<std::size_t>(w) * 4u;
+            for (int x = 0; x < w * 4; ++x) sum += (x & 3) == 3 ? 0 : std::abs(a[x] - b[x]);
+          }
+          std::snprintf(line, sizeof(line), "  its picture is %.2f of 255 from the processor's, on average", sum / (3.0 * w * h));
+          std::cout << line << '\n';
+          if (sum / (3.0 * w * h) > 4.0) {
+            std::cout << "  FAIL: that is another picture\n";
+            result = 1;
+          }
+        }
+        SDL_DestroySurface(rgba);
+        SDL_DestroySurface(read);
+      }
+      return median(times);
+    };
+    std::cout << "  card: " << deckboy::gpu::gpuEffectsBackend(g) << (deckboy::gpu::gpuEffectsSupportStack(stack) ? "" : ", without these effects: they run on the processor") << '\n';
+    const double with = onCard(treated);
+    say("card, with them", with);
+    // The card's plain picture is held against the processor's PLAIN one:
+    // `pixels` still held the treated picture, so this compared a picture
+    // without effects with one with them and failed every time (21 of 255
+    // with ten channels of glow).
+    onProcessor(plain);
+    say("card, no effects", onCard(plain));
+    deckboy::gpu::destroyGpuEffects(g);
+    SDL_DestroyRenderer(renderer);
+    SDL_DestroyWindow(window);
+    return result;
+  }
+
+  // ---------------------------------------------------------------------------
   // runEffectBench — `--effect-bench <token[:amount[:a[:b]]]> [WxH] [frames]`
   //
   // What one effect costs per frame at a given raster, and what fraction of a
@@ -2009,6 +2343,10 @@
   // optimise the wrong half.
   // ---------------------------------------------------------------------------
   static int runPatternBench(const std::string& patternId, int w, int h, int frames) {
+#if defined(DECKBOY_EXPERIMENTAL_VOLUMETRIC_FIRESIDE)
+    if (normalizePatternTypeId(patternId) == "fireside-volume" &&
+        !deckboy::experimental::fireside::prepareLiveVolume()) return 2;
+#endif
     Cue cue;
     cue.kind = CueKind::Pattern;
     cue.name = "pattern-bench";
@@ -2283,7 +2621,7 @@
             gpuBridgeH = frame->height;
           }
           if (gpuBridgeTex2D) {
-            deckboy::libav::copyGpuFrameToTexture(*frame, gpuBridgeTex2D);
+            deckboy::libav::copyGpuFrameToTexture(*frame, gpuBridgeTex2D, frame->gpuDevice);
           }
         }
 #endif

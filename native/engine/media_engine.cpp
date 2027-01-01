@@ -34,8 +34,13 @@
 // ============================================================================
 
 #include "engine/media_engine.hpp"
+#if defined(DECKBOY_EXPERIMENTAL_VOLUMETRIC_FIRESIDE)
+#include "engine/fireside_volume_cli.hpp"
+#endif
+#include "engine/isf_audio.hpp"
 #include "core/player_audio_speed.hpp"
 #include "engine/stage_timings.hpp"
+#include "engine/frame_bounds.hpp"
 #if defined(__linux__) && DECKBOY_INPROC_DECODE
 #include "engine/drm_prime_import.hpp"
 void deckboy::engine::DrmPrimeImporterDeleter::operator()(DrmPrimeImporter* importer) const {
@@ -46,6 +51,7 @@ void deckboy::engine::DrmPrimeImporterDeleter::operator()(DrmPrimeImporter* impo
 #include "core/sdl_compat.hpp"
 #include "core/media_probe.hpp"
 #include <SDL3_ttf/SDL_ttf.h>
+#include "optical_lab_gpu.hpp"
 #include "core/code_source.hpp"
 #include "core/music_live.hpp"
 #include "core/critter_card.hpp"
@@ -66,15 +72,27 @@ void deckboy::engine::DrmPrimeImporterDeleter::operator()(DrmPrimeImporter* impo
 
 #include "core/cue_effects.hpp"     // detail::parallelRows
 #include "core/isf_cue.hpp"
+#include "engine/isf_project_assets.hpp"
 #include "engine/gpu_effects.hpp"   // gpuEffectsSupportStack
 #include "core/cue_helpers.hpp"       // isSourceCueKind, resolvedCueEndAction
 #include "core/io_utils.hpp"          // readExact, readSome (pipe I/O)
 #include "core/vocal_tract.hpp"       // the VOICE waveform
 #include <deque>
+#include <future>
 #include <thread>
 #include "core/pattern_helpers.hpp"   // normalizePatternTypeId, patternTypeIsAnimated
+#include "core/dmx_pixel_source.hpp"
 #include "core/numeric_params.hpp"    // applyParamLfos: oscillators on any number
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+#include "core/musical_source_cue.hpp"
+#endif
 #include "engine/sutekh_tunneller.hpp"  // the Sutekh Time Tunneller source
+#if defined(DECKBOY_EXPERIMENTAL_LIQUID_LIGHT)
+#include "engine/liquid_generators.hpp"
+#ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
+#include "engine/liquid_gpu_runtime.hpp"
+#endif
+#endif
 #include "engine/neon_drift.hpp"        // the Neon Drift source
 #include "engine/neon_drift_assets.hpp" // its swappable picture, logo and models
 #include "core/paths.hpp"             // dataDir, for the bundled face
@@ -156,6 +174,9 @@ bool MediaEngine::sdlTornDown() {
 // Destructor ensures all decode threads are joined and subprocesses killed.
 MediaEngine::~MediaEngine() {
   stopAll();
+#if DECKBOY_INPROC_DECODE
+  reapRetiredOpens(true);
+#endif
   // No gap counting into a freed engine: SDL waits for a callback in flight
   // before this returns. (Every owner detaches first; this is the backstop.)
   if (audioStream_ && !sdlTornDown()) {
@@ -183,6 +204,11 @@ MediaEngine::~MediaEngine() {
 // clear audio queue, and reset all state to defaults. Called by destructor
 // and when the deck is cleared (no cue loaded).
 void MediaEngine::stopAll() {
+#if defined(DECKBOY_EXPERIMENTAL_REGION_MASKS)
+  resetVisualRegionSource();
+#endif
+  matteTakeAsset_.reset();matteTakeSettings_={};matteTakeGeneration_=0;
+  isfClock_.reset();
   stopDecoderThreads();
   // Native captures too -- they run on their own threads and
   // stopDecoderThreads knows nothing about them.
@@ -233,18 +259,31 @@ void MediaEngine::stopAll() {
 // ---------------------------------------------------------------------------
 void MediaEngine::loadCue(const Cue* cue, bool autoplay, double transitionSeconds,
                            TransitionStyle transitionStyle, bool suppressFadeIn) {
+#if defined(DECKBOY_EXPERIMENTAL_REGION_MASKS)
+  resetVisualRegionSource();
+#endif
   // ONCE counts from here (deckboy::effects::noteLfoCueTaken).
   if (cue && autoplay) deckboy::effects::noteLfoCueTaken(cue->id, deckboy::effects::readLfoClock().seconds);
+  // Asked for this load only (setNextStartOffset), whatever kind of cue it is.
+  const double requestedStartOffset = nextStartOffset_;
+  nextStartOffset_ = 0.0;
   sourceAwaiting_ = false;    // set again below if this cue is a source taken on air
   devampRequested_ = false;   // a devamp belonged to the cue it was aimed at
+  devampExitAfterPass_ = 0;
   externalAudioTime_ = 0.0;   // outside sound's fades count from this take
   drawClock_ = 0.0;           // a drawing replays from its start at every TAKE
   drawClockWall_ = -1.0;
+  liquidClock_.reset();      // new TAKE resets source phase, no global map
+  isfClock_.reset();         // same cue taken again is a new shader activation
   loopPassesPlayed_ = 0;      // and so do the repeats it has played
   liveOutgoing_ = false;      // a held frame from here on is this engine's own, frozen
   float outgoingGain = transitionSourceGainForLoadCue(activeCue_, state_, visualFadeGainAt(position()));
   outgoingCueSnapshot_ = activeCueSnapshot_;
+  const auto closeStarted = std::chrono::steady_clock::now();
   stopDecoderThreads();
+  loopSeamCommit_.reset(); // patterns/stills need no decoder restart to clear an old pass claim
+  matteTakeSettings_=cue?cue->matteWipe:deckboy::matte_wipe::Settings{};
+  matteTakeAsset_=cue?cue->matteAsset:nullptr;
   beginTransition(transitionSeconds, transitionStyle, outgoingGain);
   clearTexture();
   clearAudio();
@@ -301,6 +340,9 @@ void MediaEngine::loadCue(const Cue* cue, bool autoplay, double transitionSecond
   playbackSpeed_ = cue ? std::clamp(cue->playbackSpeed, 0.25, 4.0) : 1.0;
   // Hand the outgoing picture to the holder rather than dropping it; see
   // heldFrame_. This is what stops the black frame between two cues.
+  heldForRestart_ = false;
+  decodeRecoveries_ = 0;   // a take begins afresh
+  cardResets_ = 0;
   if (displayFrame_.has_value()) {
     heldFrame_ = std::move(displayFrame_);
     heldFrameSince_ = std::chrono::steady_clock::now();
@@ -354,6 +396,7 @@ void MediaEngine::loadCue(const Cue* cue, bool autoplay, double transitionSecond
   clearVisualOnReachedEnd_ = false;
   signalEndOnHold_ = false;   // a new cue: set again by the app if it is in a sequence
   endTailFade();              // a cue faded out by a group: this one plays at full
+  endStopFade();              // a cue STOP was fading out
   // Per-cue fadeInSeconds/fadeOutSeconds apply uniformly to all cue kinds via
   // `currentVisualFadeGain()` → bridge texture alpha in `renderDeckLayerIntoOutput`.
   // Previously this branched on cue kind to avoid "double-fading" the crossfade
@@ -402,6 +445,11 @@ void MediaEngine::loadCue(const Cue* cue, bool autoplay, double transitionSecond
   if (cue->kind == CueKind::Pattern) {
     loadPatternFrame(*cue);
     initStillTimer(*cue, autoplay);
+    if (normalizePatternTypeId(cue->path) == "optical-lab") {
+      playbackClockStart_ = std::chrono::steady_clock::now();
+      playbackStartPosition_ = pausedPosition_ = currentPosition_ = 0.0;
+      state_ = autoplay ? TransportState::Playing : TransportState::Paused;
+    }
     return;
   }
 
@@ -538,11 +586,12 @@ void MediaEngine::loadCue(const Cue* cue, bool autoplay, double transitionSecond
     return;
   }
 
-  // Spout on Windows. The platform capture backend reports this kind as
-  // scaffold-only, and the engine then drew a striped placeholder -- so a
-  // Syphon/Spout cue has never shown a picture. Received natively here, the
-  // way NDI and DeckLink are, because no ffmpeg build can do it either.
-#if defined(DECKBOY_HAS_SPOUT)
+  // Spout on Windows, Syphon on macOS. The platform capture backend reports
+  // this kind as scaffold-only, and the engine then drew a striped
+  // placeholder -- so a Syphon/Spout cue had never shown a picture. Received
+  // natively here, the way NDI and DeckLink are, because no ffmpeg build can
+  // do it either.
+#if defined(DECKBOY_HAS_SPOUT) || defined(DECKBOY_HAS_SYPHON_INPUT)
   if (cue->kind == CueKind::Syphon) {
     if (startSpoutCapture(*cue)) {
       return;
@@ -631,11 +680,19 @@ void MediaEngine::loadCue(const Cue* cue, bool autoplay, double transitionSecond
     }
     return;
   }
-  startDecoderThreads(*cue, cueInPointSeconds_, 0.0);
+  // A beat-aligned take starts past the in point (setNextStartOffset); kept
+  // inside the played range so a stale offset can never start beyond the end.
+  const double startOffset =
+    duration_ > 0.02 ? std::clamp(requestedStartOffset, 0.0, std::max(0.0, duration_ - 0.01)) : 0.0;
+  hdrFellBehind_ = false;   // a take tries the clip's whole rate again; a loop or a seek does not
+  climbAfter_ = 2.0;
+  hdrHalfRate_.store(halfRateIsAllAnyoneSees());
+  startDecoderThreads(*cue, cueInPointSeconds_ + startOffset, startOffset);
   state_ = autoplay ? TransportState::Playing : TransportState::Paused;
   playbackClockStart_ = std::chrono::steady_clock::now();
-  playbackStartPosition_ = 0.0;
-  pausedPosition_ = 0.0;
+  playbackStartPosition_ = startOffset;
+  pausedPosition_ = startOffset;
+  currentPosition_ = startOffset;
   if (audioStream_) {
     // NOT RELEASED HERE ANY MORE on a playing file cue -- see
     // kAudioPrimeDeadlineMs. The device was unpaused the instant the decoder
@@ -660,6 +717,28 @@ void MediaEngine::loadCue(const Cue* cue, bool autoplay, double transitionSecond
     } else if (autoplay) {
       setOutputPaused(false);
     }
+  }
+}
+
+bool MediaEngine::halfRateIsAllAnyoneSees() const {
+  const double rate = frameRate_ * playbackRate();   // the clip's frames a second as it plays
+  return rate >= 45.0 && shownRateHz_ > 1.0 && shownRateHz_ < rate * 0.6;
+}
+
+void MediaEngine::setHdrLinearWanted(bool on) {
+  if (hdrLinearWanted_.load() == on) return;
+  hdrLinearWanted_.store(on);
+#if DECKBOY_INPROC_DECODE
+  {
+    std::lock_guard<std::mutex> hold(videoPipelineMutex_);
+    if (videoPipeline_) videoPipeline_->setHdrLinear(on);
+  }
+#endif
+  // Whether the clip on air may still be turned into SDR pixels for its look
+  // (bridgeLook) has just changed with it, as in setEffectsOnGpu.
+  if (activeCueSnapshot_) {
+    const Cue same = *activeCueSnapshot_;
+    syncActiveCueSnapshot(same);
   }
 }
 
@@ -695,14 +774,19 @@ void MediaEngine::syncActiveCueSnapshot(const Cue& cue) {
   // Every editor reaches this path, including remote and batch edits. A new
   // CPU effect must reach queued and paused frames without another TAKE.
   const bool bridge = cueDecodesAsRgba(cue);
+  // The decode thread reads the two one after the other (bridgeLook): never
+  // the bridge still on with the card's share of it already taken back.
+  const bool onCard = gradeOnCardForHdr(cue, true);
+  if (bridge) hdrGradeOnCard_.store(onCard);
   const bool wasBridge = liveRgbaBridge_.exchange(bridge);
+  if (!bridge) hdrGradeOnCard_.store(onCard);
   if (bridge && !wasBridge) {
     // The two frames on screen now; the queued ones as each comes off the
     // queue (update()). Converting the whole queue here -- six GPU downloads
     // and conversions -- held the frame ~30 ms whenever an effect was added
     // to a playing cue (measured 2026-11-11).
-    if (displayFrame_) bridgeFrameToRgba(*displayFrame_);
-    if (heldFrame_) bridgeFrameToRgba(*heldFrame_);
+    if (displayFrame_) bridgeLook(*displayFrame_);
+    if (heldFrame_) bridgeLook(*heldFrame_);
   }
   lastRenderedFrameIndex_ = static_cast<std::uint64_t>(-1);
 }
@@ -728,7 +812,7 @@ bool MediaEngine::cueDecodesAsRgba(const Cue& cue) const {
           !(effectsOnGpu_ && deckboy::gpu::gpuEffectsSupportStack(cue.effects))) ||
          // The audio chain can need the picture too -- see audioChainNeedsPicture.
          deckboy::audiofx::audioChainNeedsPicture(cue.audioEffects) ||
-         forcePixelFrames_;
+         forcePixelFrames_ || trackerPixelFrames_;
 }
 
 // A LOOK EDIT ON AIR MUST NOT STOP THE PICTURE.
@@ -762,6 +846,35 @@ bool MediaEngine::adoptLookWithoutRestart(const Cue& cue) {
   }
   syncActiveCueSnapshot(cue);
   return true;
+}
+
+// Whether a cue is RGBA for its grade or key alone, and the outputs' card does
+// those to an HDR picture itself (gpu::HdrLook): an HDR clip then stays on the
+// card with every one of its steps. Any other reason for pixels still wins.
+// So does a stack with the processor's effects (gpu::runGpuEffectsHdr reads the
+// picture back at the size it is drawn) when every output is HDR; and on air
+// (`live`) when any is, because a frame turned into pixels late has lost its
+// light. An SDR output then turns its own. On air that holds also while the
+// card is not yet drawing this playlist's effects: for the moment after its
+// first effect was added it isn't, and the picture on screen and those queued
+// behind it were turned into SDR for good (Diver, 2026-12-31, on an RTX 4070).
+bool MediaEngine::gradeOnCardForHdr(const Cue& cue, bool live) const {
+  if (!effectsOnGpu_ && !(live && hdrLinearWanted_.load())) return false;
+  Cue plain = cue;
+  plain.chromaKeyEnabled = false;
+  plain.brightness = plain.contrast = plain.saturation = 1.0f;
+  plain.hueShift = 0.0f;
+  if (everyOutputHdr_ || (live && hdrLinearWanted_.load())) plain.effects.clear();
+  return !cueDecodesAsRgba(plain) && cueDecodesAsRgba(cue);
+}
+
+// A frame for a look that works on pixels in memory, unless the card has it.
+void MediaEngine::bridgeLook(DecodedFrame& frame) const {
+  if (frame.isGpu() && hdrGradeOnCard_.load() &&
+      SDL_COLORSPACETRANSFER(frameColorspace(frame)) == SDL_TRANSFER_CHARACTERISTICS_PQ) {
+    return;
+  }
+  bridgeFrameToRgba(frame);
 }
 
 // NV12 (or a zero-copy GPU surface) to packed RGBA, in place. SDL's own
@@ -825,6 +938,15 @@ void MediaEngine::refreshActiveCueRuntime(const Cue* updatedCue) {
     return;
   }
 
+  if (vinylEngaged_) {
+    // A new speed only: the platter takes it on its next turn (updateVinyl).
+    double in = 0.0, out = 0.0;
+    playedRangeFor(*activeCue_, in, out);
+    if (std::abs(in - cueInPointSeconds_) < 0.0004 && std::abs(out - cueOutPointSeconds_) < 0.0004) {
+      return;
+    }
+  }
+
   double absoluteSeconds = cueInPointSeconds_ + position();
   playedRangeFor(*activeCue_, cueInPointSeconds_, cueOutPointSeconds_);
   duration_ = std::max(0.01, cueOutPointSeconds_ - cueInPointSeconds_);
@@ -863,6 +985,9 @@ void MediaEngine::refreshActiveCueRuntime(const Cue* updatedCue) {
     heldFrame_ = std::move(displayFrame_);
     heldFrameSince_ = std::chrono::steady_clock::now();
     tbarHeld_ = false;   // a new held picture lets go of the T-bar
+    // The cue's own picture: it stays for as long as the new decoder takes,
+    // where the outgoing picture of a take gives up after a second.
+    heldForRestart_ = true;
   }
 
   stopDecoderThreads();
@@ -925,8 +1050,20 @@ void MediaEngine::applyActiveCueTrimEdit(const Cue& cue) {
   // decoder went on to the old one -- content past the new out kept playing
   // (audit 2026-12-12, F1; the ffmpeg path was fine). Re-planned the way an
   // in-point move is: the decode restarts where it is, the picture held.
-  const bool seamlessPassPlanned = loopAtPassEnd_.load() && decodersRunning_ && loopPassSeconds_ > 0.0;
-  if (inMoved || (outMoved && seamlessPassPlanned)) {
+  const bool seamlessPassPlanned = (loopAtPassEnd_.load() || loopSeamCommit_.armed()) && decodersRunning_ && loopPassSeconds_ > 0.0;
+  // A shortening behind an already presented frame is different: a queue of
+  // future frames cannot supply the new last picture. Re-seat the video decode
+  // at the shortened range, and do not retain the now out-of-range picture as
+  // the new hold frame. Other OUT edits keep their existing no-restart path.
+  const auto newLast = deckboy::engine::frame_bounds::lastIndex(newOut - newIn, frameRate_, indexBase_);
+  const bool paintedPastOut = !inMoved && outMoved && newOut < cueOutPointSeconds_ &&
+    !vinylEngaged_ && activeCue_->kind == CueKind::Video && !liveSourceNoEnd_ &&
+    newLast && displayFrame_ && displayFrame_->index > *newLast;
+  if (paintedPastOut) {
+    displayFrame_.reset();
+    clearTexture();
+  }
+  if (inMoved || (outMoved && seamlessPassPlanned) || vinylEngaged_ || paintedPastOut) {
     refreshActiveCueRuntime(&cue);
     return;
   }
@@ -955,8 +1092,8 @@ void MediaEngine::setAudioDevice(SDL_AudioStream* stream, int channels) {
       audioDeviceChannels_.store(std::clamp(channels, 2, kMaxAudioMatrixOuts));
     }
   }
-  if (audioStream_ && tapeSpeed_ != 1.0) {
-    SDL_SetAudioStreamFrequencyRatio(audioStream_, static_cast<float>(tapeSpeed_));
+  if (audioStream_ && streamRatio() != 1.0) {
+    SDL_SetAudioStreamFrequencyRatio(audioStream_, static_cast<float>(streamRatio()));
   }
   if (audioStream_) {
     SDL_ClearAudioStream(audioStream_);
@@ -1006,6 +1143,12 @@ void MediaEngine::detachAudioDevice() {
 
 void MediaEngine::play() {
   if (!activeCue_) return;
+  if (vinylEngaged_) {
+    state_ = TransportState::Playing;
+    scratch_->platter().setMotor(true);
+    setOutputPaused(false);
+    return;
+  }
   // A cue racked and then started: ONCE counts from the start.
   if (state_ != TransportState::Playing && state_ != TransportState::Paused)
     deckboy::effects::noteLfoCueTaken(activeCue_->id, deckboy::effects::readLfoClock().seconds);
@@ -1021,7 +1164,8 @@ void MediaEngine::play() {
   }
   bool isTimedStill = activeCue_->kind != CueKind::Video && duration_ > 0.0;
   const bool isTone = activeCue_->kind == CueKind::Tone;
-  if (activeCue_->kind != CueKind::Video && activeCue_->kind != CueKind::Text && !isTimedStill && !isTone) return;
+  const bool optical = activeCue_->kind == CueKind::Pattern && normalizePatternTypeId(activeCue_->path) == "optical-lab";
+  if (activeCue_->kind != CueKind::Video && activeCue_->kind != CueKind::Text && !isTimedStill && !isTone && !optical) return;
   if (state_ == TransportState::Playing) return;
   if (isTone) {
     // Its device was held by PAUSE or STOP; the update loop refills it once
@@ -1047,6 +1191,7 @@ void MediaEngine::play() {
   // the fault being hunted shows up just after a resume.
   avJumpExpected_ = true;
   state_ = TransportState::Playing;
+  if (optical && !hasPictureToShow()) loadPatternFrame(*activeCue_);
   if (audioStream_ != nullptr && (activeCue_->kind == CueKind::Video || activeCue_->kind == CueKind::Audio)) {
     setOutputPaused(false);
   }
@@ -1057,6 +1202,13 @@ void MediaEngine::play() {
 // For video/audio, this pauses the SDL audio device and freezes the clock.
 void MediaEngine::pause() {
   if (!activeCue_) return;
+  if (vinylEngaged_) {
+    // The motor stops and the record with it; the sound stays open, for a hand.
+    state_ = TransportState::Paused;
+    pausedPosition_ = currentPosition_;
+    scratch_->platter().setMotor(false);
+    return;
+  }
   if (isSourceCueKind(activeCue_->kind)) {
     if (isSourceCapturing_) {
       stopDecoderThreads();
@@ -1072,7 +1224,8 @@ void MediaEngine::pause() {
   // A TONE PAUSES TOO. It used to return here, so PAUSE on a line-up tone
   // said "paused" and the tone went on; its device is the one thing to hold.
   const bool isTone = activeCue_->kind == CueKind::Tone;
-  if (!isAV && activeCue_->kind != CueKind::Text && !isTimedStill && !isTone) return;
+  if (!isAV && activeCue_->kind != CueKind::Text && !isTimedStill && !isTone &&
+      !(activeCue_->kind == CueKind::Pattern && normalizePatternTypeId(activeCue_->path) == "optical-lab")) return;
   if (state_ != TransportState::Playing) {
     state_ = TransportState::Paused;
     return;
@@ -1098,7 +1251,8 @@ void MediaEngine::toggle() {
   }
   bool isTimedStill = activeCue_->kind != CueKind::Video && duration_ > 0.0;
   if (activeCue_->kind != CueKind::Video && activeCue_->kind != CueKind::Text && !isTimedStill &&
-      activeCue_->kind != CueKind::Tone) return;
+      activeCue_->kind != CueKind::Tone &&
+      !(activeCue_->kind == CueKind::Pattern && normalizePatternTypeId(activeCue_->path) == "optical-lab")) return;
   if (state_ == TransportState::Playing) { pause(); } else { play(); }
 }
 
@@ -1108,6 +1262,7 @@ void MediaEngine::toggle() {
 // DARK (visual cleared, pipes released); play() revives the pipes from the
 // reracked position, TAKE reloads as usual.
 void MediaEngine::stop(bool clearVisual) {
+  endStopFade();
   if (!activeCue_) {
     return;
   }
@@ -1187,6 +1342,8 @@ void MediaEngine::stop(bool clearVisual) {
     pausedPosition_ = 0.0;
     currentPosition_ = 0.0;
     applyVisualClear();
+    if (!clearVisual && activeCue_->kind == CueKind::Pattern &&
+        normalizePatternTypeId(activeCue_->path) == "optical-lab") loadPatternFrame(*activeCue_);
     // A TONE STOPS SOUNDING. Paused alone left its device running, and the
     // update loop topping it up, so a line-up tone went on through STOP.
     // The fifth of a second already queued goes too: STOP means now.
@@ -1214,6 +1371,10 @@ void MediaEngine::stop(bool clearVisual) {
   pausedPosition_ = 0.0;
   currentPosition_ = 0.0;
   applyVisualClear();
+  if (vinylEngaged_) {
+    scratch_->platter().setMotor(false);
+    return;
+  }
   if (audioStream_) {
     setOutputPaused(true);
   }
@@ -1223,6 +1384,7 @@ void MediaEngine::stop(bool clearVisual) {
 void MediaEngine::clear() {
   stopAll();
   endTailFade();
+  endStopFade();
 }
 
 // Seek to a specific position (in seconds relative to the cue's in-point).
@@ -1230,6 +1392,9 @@ void MediaEngine::clear() {
 // from the new position. The clearVisualFrame flag controls whether the
 // current frame is blanked during the seek (true for hard stops).
 void MediaEngine::seek(double seconds, bool clearVisualFrame) {
+#if defined(DECKBOY_EXPERIMENTAL_REGION_MASKS)
+  resetVisualRegionSource();
+#endif
   if (!activeCue_) {
     return;
   }
@@ -1238,7 +1403,8 @@ void MediaEngine::seek(double seconds, bool clearVisualFrame) {
   }
   // A held text cue has a clock but no end. Treating zero duration as its
   // upper bound made every seek return to the start of the entrance.
-  const double clamped = activeCue_->kind == CueKind::Text && duration_ <= 0.0
+  const bool optical = activeCue_->kind == CueKind::Pattern && normalizePatternTypeId(activeCue_->path) == "optical-lab";
+  const double clamped = (activeCue_->kind == CueKind::Text || optical) && duration_ <= 0.0
     ? std::max(0.0, seconds) : std::clamp(seconds, 0.0, duration_);
   pausedPosition_ = clamped;
   currentPosition_ = clamped;
@@ -1255,6 +1421,10 @@ void MediaEngine::seek(double seconds, bool clearVisualFrame) {
   nextPausePointIdx_ = 0;
   while (nextPausePointIdx_ < pausePoints_.size() && pausePoints_[nextPausePointIdx_] <= clamped) {
     ++nextPausePointIdx_;
+  }
+  if (vinylEngaged_ && !clearVisualFrame) {
+    scratch_->platter().jump(clamped);   // no decoder to start again
+    return;
   }
   clearTransitionTexture();
   if (clearVisualFrame) {
@@ -1274,7 +1444,8 @@ void MediaEngine::seek(double seconds, bool clearVisualFrame) {
   }
   if (activeCue_->kind == CueKind::Pattern) {
     loadPatternFrame(*activeCue_);
-    state_ = TransportState::Paused;
+    if (!optical) state_ = TransportState::Paused;
+    if (optical) lastPatternRebuildSeconds_ = -1.0;
     return;
   }
   if (activeCue_->kind == CueKind::Browser) {
@@ -1288,6 +1459,8 @@ void MediaEngine::seek(double seconds, bool clearVisualFrame) {
     setOutputPaused(state_ != TransportState::Playing);
   }
 }
+
+#include "media_engine_vinyl.ipp"
 
 // Set the playback volume (0.0–1.0). Atomic store — safe to call from any thread.
 // The audio decode thread reads this each sample pair via volume_.load() to scale PCM output.
@@ -1315,6 +1488,9 @@ void MediaEngine::setPausePoints(std::vector<double> points) {
 double MediaEngine::position() const {
   if (!activeCue_) {
     return 0.0;
+  }
+  if (vinylEngaged_) {
+    return std::clamp(scratch_->heardPlace(), 0.0, duration_);
   }
   if (state_ == TransportState::Playing) {
     auto now = std::chrono::steady_clock::now();
@@ -1364,6 +1540,7 @@ void MediaEngine::finalizeReachedEnd(bool keepVisibleFrame) {
 void MediaEngine::update() {
 #if DECKBOY_INPROC_DECODE
   serviceInprocOpen();
+  serviceVideoHandover();
 #endif
   // A live source taken on air: the outgoing picture's clock waits for it
   // (see loadCue). Its first frame or its card ends the wait; six seconds is
@@ -1489,6 +1666,10 @@ void MediaEngine::update() {
   if (!activeCue_) {
     return;
   }
+  if (vinylEngaged_) {
+    updateVinyl();
+    return;
+  }
 
   // NATIVE CAPTURES COUNT AS LIVE PICTURES HERE. Below this point is the only
   // code that drains frameQueue_ into displayFrame_, and a DeckLink or NDI cue
@@ -1539,7 +1720,8 @@ void MediaEngine::update() {
       else if (type == "tracker") queueTrackerMusic();
     }
     serviceLoopSeam();
-    if (duration_ > 0.0 && state_ == TransportState::Playing) {
+    const bool optical = activeCue_->kind == CueKind::Pattern && normalizePatternTypeId(activeCue_->path) == "optical-lab";
+    if ((duration_ > 0.0 || optical) && state_ == TransportState::Playing) {
       currentPosition_ = position();
       if (nextPausePointIdx_ < pausePoints_.size() &&
           currentPosition_ >= pausePoints_[nextPausePointIdx_]) {
@@ -1547,7 +1729,7 @@ void MediaEngine::update() {
         pause();
         return;
       }
-      if (!liveSourceNoEnd_ && currentPosition_ >= duration_ - 0.01) {
+      if (duration_ > 0 && !liveSourceNoEnd_ && currentPosition_ >= duration_ - 0.01) {
         handlePlaybackEnd();
       }
     } else {
@@ -1606,6 +1788,11 @@ void MediaEngine::update() {
         / (rate * static_cast<double>(audioStreamBytesPerFrame()));
       bufferedSeconds +=
         static_cast<double>(audioDelayHeldFrames_.load(std::memory_order_relaxed))
+        / rate;
+      // And what a plugin in the cue's chain is still holding: its output is
+      // that much later than the frames counted in.
+      bufferedSeconds +=
+        static_cast<double>(audioChainLatencyFrames_.load(std::memory_order_relaxed))
         / rate;
       double playedWallSeconds = std::max(0.0, queuedSeconds - bufferedSeconds);
       // atempo re-times the pipe to wall rate; position space runs at
@@ -1786,7 +1973,8 @@ void MediaEngine::update() {
   // advances by the clip's frames per screen refresh every tick, that ratio
   // snapped to the nearest simple fraction (1, 1/2, 2/5, 5/12, 5/6 ...) so the
   // pattern repeats exactly. The clock only corrects it: more than 0.6 of a
-  // frame behind and one frame is skipped, as far ahead and one is held. A
+  // frame behind for four ticks and one frame is skipped, as far ahead and one
+  // is held (core/cadence_correction.hpp says why not at the first). A
   // correction moves a whole frame, landing well inside the window, so it
   // cannot dither -- 60 fps on a 59.94 Hz screen loses one frame every 17
   // seconds at a steady point -- and the picture stays within 0.6 of a frame
@@ -1868,6 +2056,7 @@ void MediaEngine::update() {
         // jitter left to tip it either way.
         cadencePhase_ = clockFrames - ratio;
         cadenceActive_ = true;
+        cadenceCorrection_.reset();
       }
       if (std::abs(ratio - cadenceRatio_) > cadenceRatio_ * 0.02) {
         resetScreenLock();                         // a new screen: find its trim afresh
@@ -1881,12 +2070,14 @@ void MediaEngine::update() {
       if (!cadenceSnapped_ && std::abs(error) <= 4.0) {
         cadenceRatio_ += error * 0.0005;
       }
+      const int correction = cadenceCorrection_.step(error);
       if (std::abs(error) > 4.0) {
         cadencePhase_ = clockFrames;               // a stall: back to the clock
-      } else if (error > 0.6) {
+        cadenceCorrection_.reset();
+      } else if (correction > 0) {
         cadencePhase_ += 1.0;                      // behind: skip one frame
         ++cadenceSkips_;
-      } else if (error < -0.6) {
+      } else if (correction < 0) {
         cadencePhase_ -= 1.0;                      // ahead: hold one frame
         ++cadenceHolds_;
       }
@@ -1968,6 +2159,14 @@ void MediaEngine::update() {
       targetFrame = static_cast<std::uint64_t>(std::max(0.0, std::floor(cadencePhase_)));
     }
   }
+  // Cadence and a paused hold may both ask for the frame AT the exclusive OUT.
+  // Limit only finite file video, after cadence chose its target. Do not change
+  // the transport clock, timecode, audio or loop seam; indexBase_ already moved
+  // to the next pass when serviceLoopSeam wrapped it. A live feed has no OUT.
+  if (activeCue_ && activeCue_->kind == CueKind::Video && !liveSourceNoEnd_) {
+    targetFrame = deckboy::engine::frame_bounds::clampTarget(
+      targetFrame, cueOutPointSeconds_ - cueInPointSeconds_, frameRate_, indexBase_);
+  }
   bool advancedDisplayFrame = false;
   std::uint64_t advancedFrameIndex = static_cast<std::uint64_t>(-1);
   {
@@ -1978,13 +2177,94 @@ void MediaEngine::update() {
       frameQueue_.pop_front();
       lastRenderedFrameIndex_ = displayFrame_->index;
       advancedDisplayFrame = true;
+#if defined(DECKBOY_EXPERIMENTAL_REGION_MASKS)
+      if (!visualRegionSource_) resetVisualRegionSource();
+      ++visualRegionSerial_;
+      visualRegionReady_ = true;
+#endif
       advancedFrameIndex = displayFrame_->index;
     }
   }
   // A frame queued before the look needed RGBA, converted as it is shown
   // (see syncActiveCueSnapshot). A no-op for a frame already in RGBA.
   if (advancedDisplayFrame && displayFrame_ && liveRgbaBridge_.load()) {
-    bridgeFrameToRgba(*displayFrame_);
+    bridgeLook(*displayFrame_);
+  }
+
+  // ── A 60 FPS HDR CLIP THIS COMPUTER CANNOT CONVERT WHOLE ─────────────────
+  //
+  // It showed whichever frames were ready: 20 to 25 a second at uneven steps,
+  // the worst way to miss, and on a 30 Hz output runs of missed frames for a
+  // clip that only had to give every second one. So once it has been behind for
+  // half a second of the last few, every second frame is let go before the
+  // costly part, until the next take: an even 30.
+  //
+  // AND NOT MADE WHEN NOBODY WOULD SEE THEM: a 60 fps clip on a 30 Hz screen.
+  // Converting both halves took every core for the first seconds of a take,
+  // and the output dropped frames it had the time for (11 at a take on a
+  // laptop, 2026-12-30).
+  // AND BACK UP when there is time for all of them: the decode thread, giving
+  // half, waits for most of every second. A clip that had an expensive look for
+  // a minute, or shared the computer with something heavy, stayed at every
+  // second frame until its next take (30 with nothing on it, 2026-12-31).
+  if (hdrFellBehind_) {
+    const auto now = std::chrono::steady_clock::now();
+    if (idleSince_ == std::chrono::steady_clock::time_point {}) {
+      idleSince_ = now;
+      idleSeenUs_ = decodeIdleUs_.load();
+    } else if (const double over = std::chrono::duration<double>(now - idleSince_).count(); over >= climbAfter_) {
+      const std::uint64_t idle = decodeIdleUs_.load();
+      const double share = static_cast<double>(idle - idleSeenUs_) / 1.0e6 / over;
+      idleSeenUs_ = idle;
+      idleSince_ = now;
+      if (share > 0.6 && state_ == TransportState::Playing) {
+        hdrFellBehind_ = false;
+        hdrBehindFor_ = 0.0;
+        climbedAt_ = now;
+        std::cerr << "HDR clip: time for every frame again, back to its whole rate" << std::endl;
+      }
+    }
+  }
+  if (const bool half = hdrFellBehind_ || halfRateIsAllAnyoneSees(); half != hdrHalfRate_.load()) {
+    hdrHalfRate_.store(half);
+#if DECKBOY_INPROC_DECODE
+    std::lock_guard<std::mutex> hold(videoPipelineMutex_);
+    if (videoPipeline_) videoPipeline_->setHalfRate(half);
+#endif
+  }
+  if (state_ == TransportState::Playing && decodersRunning_ && !videoPrimePending_ && !hdrHalfRate_.load() &&
+      !decoderEof_.load() && displayFrame_ && frameRate_ >= 45.0) {
+    // Not while a shader is being compiled: that takes the processor for a
+    // moment, and a clip would run at half its rate for it (2026-12-31).
+    bool behind = displayFrame_->index + 3 < targetFrame && !deckboy::gpu::gpuShadersCompiling();
+    if (behind) {
+      std::lock_guard<std::mutex> lock(frameMutex_);
+      behind = frameQueue_.empty();
+    }
+    const auto now = std::chrono::steady_clock::now();
+    const double step = std::clamp(std::chrono::duration<double>(now - hdrBehindAt_).count(), 0.0, 0.1);
+    hdrBehindAt_ = now;
+    hdrBehindFor_ = std::max(0.0, hdrBehindFor_ + (behind ? step : -0.25 * step));
+    bool converts = hdrOnPipe_.load();
+#if DECKBOY_INPROC_DECODE
+    std::lock_guard<std::mutex> hold(videoPipelineMutex_);
+    converts = converts || (videoPipeline_ && videoPipeline_->convertsHdr());
+#endif
+    if (hdrBehindFor_ > 0.5 && converts) {
+      hdrFellBehind_ = true;
+      idleSince_ = {};
+      // It has just been tried: longer before the next try, so a computer that
+      // truly cannot is not made to stutter every other second.
+      if (climbedAt_ != std::chrono::steady_clock::time_point {} && now - climbedAt_ < std::chrono::seconds(20)) {
+        climbAfter_ = std::min(120.0, climbAfter_ * 4.0);
+      }
+      hdrHalfRate_.store(true);
+#if DECKBOY_INPROC_DECODE
+      if (videoPipeline_) videoPipeline_->setHalfRate(true);
+#endif
+      std::cerr << "HDR clip at " << frameRate_ << " fps is more than this computer converts: every second frame from here"
+                << std::endl;
+    }
   }
 
   // ── DID THE PICTURE STALL? ───────────────────────────────────────────────
@@ -2054,10 +2334,33 @@ void MediaEngine::update() {
   // must rerack the deck (transport polls consumeDecodeStall()), not hang it.
   if (inprocDecodeActive_ && decodersRunning_ && state_ == TransportState::Playing &&
       !decoderEof_.load() && activeCue_ && activeCue_->kind == CueKind::Video) {
-    Uint64 lastPush = lastFramePushMs_.load();
-    if (lastPush != 0 && SDL_GetTicks() - lastPush > 4000 && queuedFrames() == 0) {
-      decodeStallLatched_ = true;
+    const Uint64 now = SDL_GetTicks();
+#if DECKBOY_INPROC_DECODE
+    // Still being opened: a share that wakes slowly or a card's first 4K
+    // decoder can take longer than this. Half a minute is another matter.
+    // Not when the graphics driver is known to be in trouble: then the open is
+    // more likely stuck in it than slow.
+    const Uint64 patience = decodeRecoveries_ > 0 || deckboy::libav::stuckDecoders() > 0 ? 6000 : 30000;
+    const bool opening = inprocOpen_ != nullptr && now - lastFramePushMs_.load() < patience;
+#else
+    const bool opening = false;
+#endif
+    // Watched from the moment the queue is seen empty, in passes that follow
+    // each other: nobody took a frame while the main loop was held up, so a
+    // decoder waiting for room had none to give either.
+    if (queuedFrames() > 0 || opening || decodeCardLost_.load() || lastUpdateMs_ == 0 || now - lastUpdateMs_ > 500) {
+      decodeWatchFromMs_ = now;
     }
+    const Uint64 lastPush = lastFramePushMs_.load();
+    if (lastPush != 0 && now - std::max(lastPush, decodeWatchFromMs_) > 4000 && now > std::max(lastPush, decodeWatchFromMs_)) {
+      decodeStallLatched_ = true;
+      decodeWatchFromMs_ = now;   // once, not every tick
+    }
+    if (decodeRecoveries_ > 0 && queuedFrames() > 0 && now - decodeRecoveredMs_ > 10000) {
+      decodeRecoveries_ = 0;      // it has played on since
+    }
+  } else {
+    decodeWatchFromMs_ = SDL_GetTicks();
   }
   // A FILE THAT ENDS EARLY (12-17 audit): cut short under the deck -- a drive
   // pulled, a share dropped, a file still copying -- the decoder reaches its
@@ -2072,7 +2375,7 @@ void MediaEngine::update() {
   {
     const Uint64 now = SDL_GetTicks();
     const double soundMade = static_cast<double>(audioFramesQueued_.load(std::memory_order_relaxed));
-    if (soundMade != stallWatchPosition_ || state_ != TransportState::Playing) {
+    if (soundMade != stallWatchPosition_ || state_ != TransportState::Playing || now - lastUpdateMs_ > 500) {
       stallWatchPosition_ = soundMade;
       stallWatchMovedMs_ = now;
     }
@@ -2082,6 +2385,7 @@ void MediaEngine::update() {
       decodeStallLatched_ = true;
       stallWatchMovedMs_ = now;   // once, not every tick
     }
+    lastUpdateMs_ = now;
   }
 
   // A live source never reaches an end: a dropped feed is the stall
@@ -2095,6 +2399,46 @@ void MediaEngine::update() {
       queuedFrames() == 0 && currentPosition_ >= duration_ - 0.02) {
     handlePlaybackEnd();
   }
+}
+
+bool MediaEngine::recoverDecode(bool cardWasReset) {
+  if (!activeCue_ || activeCue_->kind != CueKind::Video) return false;
+  // A card that Windows reset was not this clip's doing: it does not use up a
+  // try, unless it keeps happening.
+  if (cardWasReset && cardResets_ < 5) {
+    ++cardResets_;
+  } else {
+    if (decodeRecoveries_ >= 2) return false;
+    ++decodeRecoveries_;
+  }
+  decodeRecoveredMs_ = SDL_GetTicks();
+  const TransportState was = state_;
+  refreshActiveCueRuntime();
+  state_ = was;
+  return true;
+}
+
+void MediaEngine::useRenderer(SDL_Renderer* renderer) {
+  // The old one's textures went with it, or are empty shells: a new renderer
+  // means a new device, whether SDL made it or the app did.
+  const bool mine = !sdlTornDown();
+  for (SDL_Texture** texture : {&texture_, &transitionTexture_, &transitionLayer_}) {
+    if (*texture && mine) SDL_DestroyTexture(*texture);
+    *texture = nullptr;
+  }
+  lookTexture_ = nullptr;
+  outputRenderer_ = renderer;
+}
+
+void MediaEngine::endCueAfterStall() {
+  if (!activeCue_) return;
+  stopDecoderThreads();
+  clearAudio();
+  state_ = TransportState::Stopped;
+  clearVisualOnReachedEnd_ = true;
+  playedToEnd_ = false;
+  if (audioStream_) setOutputPaused(true);
+  reachedEnd_ = true;
 }
 
 // Check and consume the decode-stall watchdog latch. Returns true once per
@@ -2259,7 +2603,7 @@ const DecodedFrame* MediaEngine::currentFrame() const {
     // Long enough for the transition that was asked for, and a second on top
     // for the incoming cue to decode. A cue that never decodes at all must not
     // leave the previous picture up looking like it worked.
-    const double limit = 1.0 + outgoingSeconds_;
+    const double limit = heldForRestart_ ? 30.0 : 1.0 + outgoingSeconds_;
     if (tbarHeld_ || heldElapsed() <= limit) {
       return &(*heldFrame_);
     }
@@ -5042,14 +5386,17 @@ void MediaEngine::rebuildVideoSynthFrame(const Cue& cue, double wallSeconds,
 void buildLumiaAt(DecodedFrame& frame, double animTime, const LumiaSettings& base, const std::string& cueId,
                   int q);
 
-void MediaEngine::rebuildPatternFrame(const Cue& cue, double wallSeconds) {
+void MediaEngine::rebuildPatternFrame(const Cue& cue, double wallSeconds, bool liveSourceRoutes, unsigned sourceManualMask) {
   const deckboy::effects::LfoTakeScope onceFrom(cue.id);
   if (!cue.paramLfo.empty() && deckboy::params::paramLfosOn(cue)) {
     Cue moved = cue;
     const auto clock = deckboy::effects::readLfoClock();   // tempo, Link and sound, as every ~ reads
     deckboy::params::applyParamLfos(moved, clock.seconds, clock.beats, clock.audio01);
     moved.paramLfo.clear();
-    rebuildPatternFrame(moved, wallSeconds);
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+    if(liveSourceRoutes)sourceManualMask|=deckboy::source_music::cueManualMask(cue);
+#endif
+    rebuildPatternFrame(moved, wallSeconds, liveSourceRoutes, sourceManualMask);
     return;
   }
   // Animated patterns rebuild at the SELECTED DISPLAY's refresh rate (or
@@ -5058,7 +5405,18 @@ void MediaEngine::rebuildPatternFrame(const Cue& cue, double wallSeconds) {
   // rebuild + texture upload per loop tick pegs a core and lags the app.
   // A source with its own slower clock (9 steps a second) rebuilds at that.
   const std::string slowBase = stripPatternMotionSuffix(normalizePatternTypeId(cue.path));
-  const bool slowClock = slowBase == "vat" || slowBase == "vat-pico";
+  const bool optical = slowBase == "optical-lab";
+  // A ready GPU plan can run on the display clock. A CPU-only preview keeps
+  // its deliberately low rate, even if a shader is unsupported or still compiling.
+  const bool opticalGpu = optical && sourcesOnGpu_ && deckboy::optical::readyGpuShader() &&
+      !cue.chromaKeyEnabled && !colorControlsActive(cue.brightness, cue.contrast, cue.saturation, cue.hueShift) &&
+      !deckboy::effects::cueEffectStackActive(cue.effects) &&
+      !deckboy::audiofx::audioChainNeedsPicture(cue.audioEffects) && !forcePixelFrames_ && !trackerPixelFrames_;
+  const auto opticalHint = opticalGpu ? currentOutputSizeHint() : std::pair<int,int>{0,0};
+  const auto opticalPreviewRaster = opticalGpu ? deckboy::optical::boundedRaster(opticalHint.first, opticalHint.second) : std::pair<int,int>{0,0};
+  const bool opticalCanPlan = opticalGpu && opticalHint.first >= 2 && opticalHint.second >= 2 &&
+      opticalPreviewRaster.first >= 2 && opticalPreviewRaster.second >= 2;
+  const bool slowClock = slowBase == "vat" || slowBase == "vat-pico" || (optical && !opticalCanPlan);
   double refreshHz = 60.0;
   if (outputSizeProvider_) {
     OutputModeHint mode = outputSizeProvider_();
@@ -5067,7 +5425,14 @@ void MediaEngine::rebuildPatternFrame(const Cue& cue, double wallSeconds) {
     }
   }
   patternFrameRate_.store(refreshHz, std::memory_order_relaxed);   // the A/V Sync card counts these
-  const double minInterval = slowClock ? (1.0 / 9.0) : (1.0 / refreshHz);
+  const double minInterval = slowClock ? (1.0 / 9.0) :
+#if defined(DECKBOY_EXPERIMENTAL_LIQUID_LIGHT)
+      deckboy::liquid::enabled(slowBase) ? (1.0 / std::min(refreshHz, (slowBase=="ferrofluid"||slowBase=="ink-flow")?9.0:12.0)) :
+#endif
+#if defined(DECKBOY_EXPERIMENTAL_VOLUMETRIC_FIRESIDE)
+      slowBase == "fireside-volume" ? (1.0 / std::min(refreshHz, 24.0)) :
+#endif
+      (1.0 / refreshHz);
   if (displayFrame_ && wallSeconds - lastPatternRebuildSeconds_ < minInterval * 0.98) {
     return;
   }
@@ -5075,11 +5440,11 @@ void MediaEngine::rebuildPatternFrame(const Cue& cue, double wallSeconds) {
     patternFrameInterval_.store(std::min(0.25, wallSeconds - lastPatternRebuildSeconds_), std::memory_order_relaxed);
   }
   lastPatternRebuildSeconds_ = wallSeconds;
-  auto [fallbackW, fallbackH] = currentOutputSizeHint();
+  auto [fallbackW, fallbackH] = opticalCanPlan ? opticalHint : currentOutputSizeHint();
   // A DRAWING plays on its own clock -- the cue's position, so a replay
   // starts when the cue is taken -- and only rebuilds when what it shows
   // has changed.
-  double animTime = wallSeconds;
+  double animTime = slowBase == "optical-lab" ? position() : wallSeconds;
   if (slowBase == "draw") {
     // Every rebuild advances it, like every other generator's clock: a held
     // generator never reaches the Playing state, so that cannot gate it.
@@ -5114,60 +5479,150 @@ void MediaEngine::rebuildPatternFrame(const Cue& cue, double wallSeconds) {
   // sound that reads the picture) keeps the whole CPU frame, as before.
   const bool lookOnCpu = cue.chromaKeyEnabled ||
                          colorControlsActive(cue.brightness, cue.contrast, cue.saturation, cue.hueShift) ||
-                         deckboy::effects::cueEffectStackActive(cue.effects) ||
-                         deckboy::audiofx::audioChainNeedsPicture(cue.audioEffects) || forcePixelFrames_;
+                         (deckboy::effects::cueEffectStackActive(cue.effects) && !(sourceFxAllowed_ && cueGpuSourceFxEligible(cue))) ||
+                         deckboy::audiofx::audioChainNeedsPicture(cue.audioEffects) || forcePixelFrames_ ||
+                         trackerPixelFrames_;
+  // One bounded source Settings value, after refresh admission. CPU fallback
+  // and device plan share identical resolved controls and integrated phase.
+  auto resolvedLiquid=cue.liquid;
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+  if(liveSourceRoutes&&deckboy::liquid::enabled(slowBase)){
+    auto source=deckboy::source_music::cueIdentity(cue);source.manualMask|=sourceManualMask;
+    std::array<deckboy::source_music::Reading,3> readings{};
+    (void)deckboy::source_music::resolve(source,resolvedLiquid,readings,true);
+  }
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
+  // Conservative first admission: keep the bounded CPU picture at the same
+  // clock and rate. Each output may draw the higher-res plan if its own
+  // device is ready; otherwise this exact moment remains the fallback.
+  if (deckboy::liquid::enabled(slowBase)) {
+    const double phase=liquidClock_.tick(wallSeconds,cue.liquid.speed);
+    buildPatternFrameInto(*displayFrame_,cue,phase,fallbackW,fallbackH,true,&resolvedLiquid);
+    if (sourcesOnGpu_ && !lookOnCpu && cueMadeOnGpu(cue)) {
+      const auto extent=deckboy::liquid::gpu::boundedExtent(fallbackW,fallbackH);
+      auto plan=std::make_shared<deckboy::gpu::SourcePlan>();
+      if (planGpuSource(cue,phase,extent.w,extent.h,*plan,nullptr,true,&resolvedLiquid)) {
+        displayFrame_->gpuSource=std::move(plan);
+        displayFrame_->logicalWidth=fallbackW;
+        displayFrame_->logicalHeight=fallbackH;
+      }
+    }
+    if (!displayFrame_->pixels.empty()) {displayFrame_->index=++displayFrameSerial_;uploadFrame(*displayFrame_);}
+    return;
+  }
+#endif
   // The Tunneller waits on the CPU while its kernels are not ready on the card
   // (gpuSutekhReady): a plan the card cannot draw would show the small picture.
   // Neon Drift's march waits the same way (gpuNeonReady).
   const std::string madeType = stripPatternMotionSuffix(normalizePatternTypeId(cue.path));
-  const bool cardCanDraw = (madeType != "sutekh" || deckboy::gpu::gpuSutekhReady()) &&
+  const bool cardCanDraw = (!optical || opticalCanPlan) && (madeType != "sutekh" || deckboy::gpu::gpuSutekhReady()) &&
                            (madeType != "neondrift" || deckboy::gpu::gpuNeonReady());
   if (sourcesOnGpu_ && !lookOnCpu && cardCanDraw && cueMadeOnGpu(cue) && fallbackW >= 2 && fallbackH >= 2) {
     auto plan = std::make_shared<deckboy::gpu::SourcePlan>();
-    if (planGpuSource(cue, animTime, fallbackW, fallbackH, *plan)) {
-      const int sw = std::min(fallbackW, 640);
-      const int sh = std::max(1, static_cast<int>(std::lround(static_cast<double>(fallbackH) * sw / fallbackW)));
-      plan->deskW = sw;
-      plan->deskH = sh;
+    if (planGpuSource(cue, animTime, fallbackW, fallbackH, *plan, &isfClock_)) {
+      // Its desk copy has the same modest raster as the bounded CPU preview.
+      const bool keepOldOpticalPreview = optical && displayFrame_->width >= 2 && displayFrame_->height >= 2 &&
+          displayFrame_->pixels.size() == static_cast<std::size_t>(displayFrame_->width) * displayFrame_->height * 4u &&
+          lastOpticalDeskRequestSeconds_ >= 0.0 && wallSeconds - lastOpticalDeskRequestSeconds_ < 1.0 / 9.0;
+      const int sw = optical ? (keepOldOpticalPreview ? displayFrame_->width : opticalPreviewRaster.first) : std::min(fallbackW, 640);
+      const int sh = optical ? (keepOldOpticalPreview ? displayFrame_->height : opticalPreviewRaster.second) :
+          std::max(1, static_cast<int>(std::lround(static_cast<double>(fallbackH) * sw / fallbackW)));
+      const bool sameDeskSize = displayFrame_->width == sw && displayFrame_->height == sh &&
+          displayFrame_->pixels.size() == static_cast<std::size_t>(sw) * sh * 4u;
+      // The same phase and settings are the same picture. A paused source
+      // should not continually dispatch a full 4K kernel merely because the
+      // application's clock keeps ticking.
+      const bool sameProgram = optical && displayFrame_->gpuSource && displayFrame_->gpuSource->shader &&
+          displayFrame_->gpuSource->shader->id == deckboy::optical::gpuShaderId &&
+          displayFrame_->gpuSource->width == plan->width && displayFrame_->gpuSource->height == plan->height &&
+          displayFrame_->gpuSource->isfValues == plan->isfValues;
+      if (sameProgram) plan->moment = displayFrame_->gpuSource->moment;
+      if (optical && firstOpticalGpuMoment_ == 0) firstOpticalGpuMoment_ = plan->moment;
+      if (optical) plan->opticalGeneration = firstOpticalGpuMoment_;
+      // Program stays entirely on the graphics device; only the little desk
+      // preview needs a CPU-readable copy. Request it at most nine times a
+      // second, independently of the program raster / screen refresh.
+      const bool requestDesk = !optical || !sameDeskSize ||
+          (lastOpticalDeskRequestedMoment_ != plan->moment &&
+           (lastOpticalDeskRequestSeconds_ < 0.0 || wallSeconds - lastOpticalDeskRequestSeconds_ >= 1.0 / 9.0));
+      if (requestDesk) {
+        plan->deskW = sw;
+        plan->deskH = sh;
+        if (optical) {
+          lastOpticalDeskRequestSeconds_ = wallSeconds;
+          lastOpticalDeskRequestedMoment_ = plan->moment;
+        }
+      }
+      if (optical && sameDeskSize && lastOpticalCpuPreviewSeconds_ < 0.0)
+        lastOpticalCpuPreviewSeconds_ = wallSeconds;  // the take/seek already drew the CPU preview
       displayFrame_->width = sw;
       displayFrame_->height = sh;
       // The outputs' own copy, read back from the card a frame or two late,
       // while it is recent; the CPU traces one only when none is coming back
       // (no output drawing it yet, or a card that has stopped).
       bool fromCard = false;
+      bool previewChanged = !sameDeskSize;
       {
         std::lock_guard<std::mutex> lock(gpuDeskMutex_);
         // The Tunneller's own CPU picture costs as much as the frame the card
         // took over (tens of milliseconds on this thread), so a card that is
         // a little behind keeps showing its last copy, up to a second's
         // moments, rather than the desk drawing one itself.
-        const std::uint64_t stale =
-          plan->kind == deckboy::gpu::SourcePlan::Sutekh || plan->kind == deckboy::gpu::SourcePlan::NeonDrift ? 60 : 8;
-        if (gpuDeskW_ == sw && gpuDeskH_ == sh && gpuDeskMoment_ != 0 && plan->moment >= gpuDeskMoment_ &&
-            plan->moment - gpuDeskMoment_ <= stale) {
+        const std::uint64_t stale = optical ? static_cast<std::uint64_t>(std::ceil(refreshHz * 0.25)) :
+          (plan->kind == deckboy::gpu::SourcePlan::Sutekh || plan->kind == deckboy::gpu::SourcePlan::NeonDrift ? 60 : 8);
+        if (optical) {
+          if (opticalDeskW_ == sw && opticalDeskH_ == sh && opticalDeskMoment_ >= firstOpticalGpuMoment_ &&
+              plan->moment >= opticalDeskMoment_ && plan->moment - opticalDeskMoment_ <= stale) {
+            if (!sameDeskSize || lastOpticalDeskShownMoment_ != opticalDeskMoment_) {
+              displayFrame_->pixels = opticalDeskPixels_;
+              lastOpticalDeskShownMoment_ = opticalDeskMoment_;
+              previewChanged = true;
+            }
+            fromCard = true;
+          }
+        } else if (gpuDeskW_ == sw && gpuDeskH_ == sh && gpuDeskMoment_ != 0 && plan->moment >= gpuDeskMoment_ &&
+                   plan->moment - gpuDeskMoment_ <= stale) {
           displayFrame_->pixels = gpuDeskPixels_;
           fromCard = true;
         }
       }
-      if (!fromCard) buildGpuSourceDeskPicture(*displayFrame_, cue, animTime);
+      if (!fromCard && (!optical || !sameDeskSize || lastOpticalCpuPreviewSeconds_ < 0.0 ||
+                        (lastOpticalCpuPreviewMoment_ != plan->moment && wallSeconds - lastOpticalCpuPreviewSeconds_ >= 1.0 / 9.0))) {
+        buildGpuSourceDeskPicture(*displayFrame_, cue, animTime);
+        if (optical) {
+          lastOpticalCpuPreviewSeconds_ = wallSeconds;
+          lastOpticalCpuPreviewMoment_ = plan->moment;
+          lastOpticalDeskShownMoment_ = 0;
+        }
+        previewChanged = true;
+      }
       if (gpuDeskFromCard_ != (fromCard ? 1 : 0)) {
         gpuDeskFromCard_ = fromCard ? 1 : 0;
         std::cerr << "gpu-sources: desk picture " << (fromCard ? "from the card" : "traced on the CPU") << std::endl;
       }
+      if (sameProgram && !requestDesk && !previewChanged) return;
       displayFrame_->format = FramePixelFormat::RGBA32;
       displayFrame_->colorspace = SDL_COLORSPACE_SRGB;
       displayFrame_->logicalWidth = fallbackW;
       displayFrame_->logicalHeight = fallbackH;
       displayFrame_->gpuSource = std::move(plan);
       displayFrame_->index = ++displayFrameSerial_;
-      uploadFrame(*displayFrame_);
+      // A new program plan is not a new CPU preview. Avoid uploading the same
+      // pixels again solely to advance the card's procedural moment.
+      if (!optical || previewChanged || (drawsOwnTexture_ && !texture_)) uploadFrame(*displayFrame_);
       return;
     }
   }
   displayFrame_->gpuSource.reset();
   displayFrame_->logicalWidth = 0;
   displayFrame_->logicalHeight = 0;
-  buildPatternFrameInto(*displayFrame_, cue, animTime, fallbackW, fallbackH);
+  if (deckboy::liquid::enabled(slowBase)) {
+    const double phase=liquidClock_.tick(wallSeconds,cue.liquid.speed);
+    buildPatternFrameInto(*displayFrame_,cue,phase,fallbackW,fallbackH,true,&resolvedLiquid);
+  } else {
+    buildPatternFrameInto(*displayFrame_, cue, animTime, fallbackW, fallbackH);
+  }
   if (!displayFrame_->pixels.empty()) {
     displayFrame_->index = ++displayFrameSerial_;
     uploadFrame(*displayFrame_);
@@ -5465,12 +5920,46 @@ void MediaEngine::stopNdiCapture() {
   ndiCapturing_ = false;
 }
 
+void MediaEngine::pushAppTextureFrame(const std::uint8_t* bgra, int w, int h, int stride) {
+  if (!bgra || w <= 0 || h <= 0 || stride < w * 4) {
+    return;
+  }
+  // Straight into the frame, a whole pixel at a time (red and blue swapped,
+  // alpha made opaque), the rows across the cores: once per received frame,
+  // 8 MB at 1080p and 33 MB at 4K. It went byte by byte into a scratch
+  // buffer and was then copied again into the frame.
+  DecodedFrame frame;
+  frame.width = w;
+  frame.height = h;
+  frame.format = FramePixelFormat::RGBA32;
+  frame.index = spoutFrameIdx_++;
+  frame.pixels.resize(static_cast<std::size_t>(w) * h * 4);
+  std::uint8_t* out = frame.pixels.data();
+  deckboy::effects::detail::parallelRows(h, w, [=](int y0, int y1) {
+    for (int y = y0; y < y1; ++y) {
+      std::uint32_t row[1];
+      const std::uint8_t* src = bgra + static_cast<std::size_t>(y) * stride;
+      std::uint8_t* dst = out + static_cast<std::size_t>(y) * w * 4;
+      for (int x = 0; x < w; ++x) {
+        std::memcpy(row, src + x * 4, 4);   // B G R A, as one word
+        const std::uint32_t p = row[0];
+        const std::uint32_t q = (p & 0x0000ff00u) | ((p & 0x00ff0000u) >> 16) | ((p & 0x000000ffu) << 16) |
+                                0xff000000u;
+        std::memcpy(dst + x * 4, &q, 4);
+      }
+    }
+  });
+  std::lock_guard<std::mutex> lock(frameMutex_);
+  while (frameQueue_.size() >= 2) frameQueue_.pop_front();
+  frameQueue_.push_back(std::move(frame));
+}
+
 bool MediaEngine::startSpoutCapture(const Cue& cue) {
   stopSpoutCapture();
-#if defined(DECKBOY_HAS_SPOUT)
-  // source://spout/<sender name>, written by addSourceCue. An empty name is
-  // legitimate and means "whatever is sending", which is what a receiver with
-  // nothing chosen should do.
+#if defined(DECKBOY_HAS_SPOUT) || defined(DECKBOY_HAS_SYPHON_INPUT)
+  // source://spout/<sender name> (or source://syphon/<server>), written by
+  // addSourceCue. An empty name is legitimate and means "whatever is
+  // sending", which is what a receiver with nothing chosen should do.
   std::string senderName;
   const std::string prefix = "source://";
   if (cue.path.rfind(prefix, 0) == 0) {
@@ -5482,41 +5971,26 @@ bool MediaEngine::startSpoutCapture(const Cue& cue) {
   if (senderName == "default-bus" || senderName == "default") {
     senderName.clear();
   }
+  auto onFrame = [this](const std::uint8_t* bgra, int w, int h, int stride) {
+    pushAppTextureFrame(bgra, w, h, stride);
+  };
+#if defined(DECKBOY_HAS_SPOUT)
   spoutInput_ = std::make_unique<deckboy::platform::video::SpoutInput>();
-  spoutInput_->onFrame([this](const std::uint8_t* bgra, int w, int h, int stride) {
-    if (!bgra || w <= 0 || h <= 0) {
-      return;
-    }
-    const std::size_t need = static_cast<std::size_t>(w) * h * 4;
-    if (spoutRgba_.size() != need) {
-      spoutRgba_.assign(need, 0);
-    }
-    for (int y = 0; y < h; ++y) {
-      const std::uint8_t* src = bgra + static_cast<std::size_t>(y) * stride;
-      std::uint8_t* dst = spoutRgba_.data() + static_cast<std::size_t>(y) * w * 4;
-      for (int x = 0; x < w; ++x) {
-        dst[0] = src[2];
-        dst[1] = src[1];
-        dst[2] = src[0];
-        dst[3] = 255;
-        src += 4;
-        dst += 4;
-      }
-    }
-    DecodedFrame frame;
-    frame.width = w;
-    frame.height = h;
-    frame.format = FramePixelFormat::RGBA32;
-    frame.index = spoutFrameIdx_++;
-    frame.pixels = spoutRgba_;
-    std::lock_guard<std::mutex> lock(frameMutex_);
-    while (frameQueue_.size() >= 2) frameQueue_.pop_front();
-    frameQueue_.push_back(std::move(frame));
-  });
+  spoutInput_->onFrame(onFrame);
   if (!spoutInput_->start(senderName)) {
     spoutInput_.reset();
     return false;
   }
+#else
+  // macOS: Syphon. A server that is not there yet is waited for, so this
+  // starts; the cue shows nothing new until frames arrive, like a camera.
+  syphonInput_ = std::make_unique<deckboy::platform::video::SyphonInput>();
+  syphonInput_->onFrame(onFrame);
+  if (!syphonInput_->start(senderName)) {
+    syphonInput_.reset();
+    return false;
+  }
+#endif
   spoutCapturing_ = true;
   // See startNdiCapture: a live input is shown as it arrives rather than paced
   // against a clock it has no relationship to.
@@ -5537,6 +6011,12 @@ void MediaEngine::stopSpoutCapture() {
     spoutInput_->stop();
     spoutInput_.reset();
   }
+#if defined(DECKBOY_HAS_SYPHON_INPUT)
+  if (syphonInput_) {
+    syphonInput_->stop();
+    syphonInput_.reset();
+  }
+#endif
   spoutCapturing_ = false;
 }
 
@@ -5854,6 +6334,7 @@ double MediaEngine::visualFadeGainAt(double positionSeconds) const {
     double remaining = std::max(0.0, duration_ - positionSeconds);
     gain = std::min(gain, std::clamp(remaining / activeCue_->fadeOutSeconds, 0.0, 1.0));
   }
+  gain *= stopFadeGain(stopFadePictureNs_);
   return std::clamp(gain, 0.0, 1.0);
 }
 
@@ -5974,7 +6455,7 @@ void MediaEngine::syncAudioFadeParams() {
              // change from one reverb to another.
              a.pluginId == b.pluginId;
     }
-    if (!same || plugins != audioPluginsPending_) {
+    if (!same || plugins != audioPluginsPending_ || audioPluginLatencyMoved_) {
       audioEffectsPending_ = want;
       audioPluginsPending_ = std::move(plugins);
       audioEffectsGeneration_.fetch_add(1, std::memory_order_release);
@@ -5997,6 +6478,8 @@ MediaEngine::reconcileAudioPlugins(const Cue* cue) {
   namespace ap = deckboy::platform::audioplugin;
   std::vector<AudioPluginRef> next;
   std::vector<std::string> nextIds;
+  std::vector<AudioPluginRef> opened;
+  audioPluginLatencyMoved_ = false;
   if (!cue) {
     audioPluginPendingIds_.clear();
     return next;
@@ -6017,24 +6500,41 @@ MediaEngine::reconcileAudioPlugins(const Cue* cue) {
         audioPluginPendingIds_[i] == fx.pluginId &&
         i < audioPluginsPending_.size() && audioPluginsPending_[i]) {
       next[i] = audioPluginsPending_[i];
+      // The audio thread is in it, so it is not stopped for this: a plugin
+      // that only changes its look-ahead when restarted keeps the one it has
+      // until the cue is loaded again, and says so.
+      audioPluginLatencyMoved_ |= next[i]->latencyMoved();
       continue;
     }
     // A BLOCK BIG ENOUGH FOR THE BIGGEST CHUNK THIS ENGINE QUEUES. A plugin
     // set up for a smaller block refuses the buffer rather than growing one on
     // the audio thread, which would be silence in the middle of a show.
-    std::shared_ptr<ap::AudioPluginInstance> instance =
-      ap::openAudioPlugin(fx.pluginId, static_cast<double>(audioRate_),
-                          kMaxAudioPluginBlockFrames);
+    //
+    // OPENED ON A THREAD OF ITS OWN (ap::PluginOpener): this runs on the main
+    // thread every tick, and a plugin that takes seconds to open froze the
+    // whole desk for them. Until it has opened, the slot passes the sound
+    // through; this same walk takes it on the tick after it is ready.
+    auto& opener = ap::PluginOpener::get();
+    const double rate = static_cast<double>(audioRate_);
+    std::shared_ptr<ap::AudioPluginInstance> instance = opener.take(fx.pluginId, rate, kMaxAudioPluginBlockFrames);
     if (!instance) {
-      // The show keeps the id and the settings; it just cannot make the sound
-      // on this machine. Said once, by name.
-      missingAudioPlugin_ = fx.pluginId;
-      continue;
+      const auto status = opener.request(fx.pluginId, rate, kMaxAudioPluginBlockFrames);
+      if (status == ap::PluginOpener::Status::Ready) instance = opener.take(fx.pluginId, rate, kMaxAudioPluginBlockFrames);
+      if (!instance) {
+        // The show keeps the id and the settings; it just cannot make the
+        // sound on this machine. Said once, by name, when it has failed.
+        if (status == ap::PluginOpener::Status::Failed && !audioPluginsToldMissing_.count(fx.pluginId)) {
+          audioPluginsToldMissing_.insert(fx.pluginId);
+          missingAudioPlugin_ = fx.pluginId;
+        }
+        continue;
+      }
     }
     if (!fx.pluginState.empty()) {
       instance->loadState(fx.pluginState);
     }
     next[i] = std::move(instance);
+    opened.push_back(next[i]);
   }
   // The four mapped controls, pushed from HERE rather than from the audio
   // thread: setting a parameter is a plugin call like any other and may
@@ -6054,6 +6554,10 @@ MediaEngine::reconcileAudioPlugins(const Cue* cue) {
       if (taken >= 4) {
         break;
       }
+      if (deckboy::audiofx::pluginKnobUnset(mapped[taken])) {
+        ++taken;   // nobody has set it: it stays where the plugin has it
+        continue;
+      }
       const double want = static_cast<double>(mapped[taken]);
       // Only when it MOVED. Pushing four parameters sixty times a second would
       // fight a plugin's own editor for control of them.
@@ -6062,6 +6566,10 @@ MediaEngine::reconcileAudioPlugins(const Cue* cue) {
       }
       ++taken;
     }
+  }
+  // Its settings are in, and nobody hears it yet: how late is it like this?
+  for (const AudioPluginRef& instance : opened) {
+    instance->settle();
   }
   audioPluginPendingIds_ = std::move(nextIds);
   return next;
@@ -6260,6 +6768,16 @@ void MediaEngine::refreshAudioEffectStack() {
     }
   }
   audioPluginsActive_ = std::move(incomingPlugins);
+  // How far behind its input the chain's output is: a plugin that looks ahead
+  // (a linear-phase EQ, a limiter) holds the sound back by that much, and the
+  // picture has to wait for it. A slot that is off holds nothing back.
+  int chainLatency = 0;
+  for (std::size_t i = 0; i < incoming.size() && i < audioPluginsActive_.size(); ++i) {
+    if (audioPluginsActive_[i] && !incoming[i].bypassed && incoming[i].amount > 0.0f) {
+      chainLatency += std::max(0, audioPluginsActive_[i]->latencyFrames());
+    }
+  }
+  audioChainLatencyFrames_.store(chainLatency, std::memory_order_relaxed);
   bool shapeChanged = incoming.size() != audioEffectsActive_.size();
   for (std::size_t i = 0; !shapeChanged && i < incoming.size(); ++i) {
     shapeChanged = incoming[i].kind != audioEffectsActive_[i].kind;
@@ -6292,6 +6810,7 @@ double MediaEngine::audioFadeGainAt(double positionSeconds) const {
     double remaining = std::max(0.0, duration - positionSeconds);
     gain = std::min(gain, std::clamp(remaining / fadeOut, 0.0, 1.0));
   }
+  gain *= stopFadeGain(stopFadeSoundNs_);
   return std::clamp(gain, 0.0, 1.0);
 }
 
@@ -6334,6 +6853,10 @@ void MediaEngine::initStillTimer(const Cue& cue, bool autoplay) {
 // frames, so waiting would hold the old frame forever.
 // ---------------------------------------------------------------------------
 void MediaEngine::beginTransition(double seconds, TransitionStyle style, float sourceGain) {
+  static std::atomic<std::uint64_t> nextMatteGeneration{1};
+  matteTakeGeneration_=nextMatteGeneration.fetch_add(1,std::memory_order_relaxed);
+  matteSampleFrame_=~std::uint64_t(0);matteElapsed_=matteDelta_=0;
+  if(!matteTakeSettings_.path.empty()) matteDate_=deckboy::isf::dateAt(std::time(nullptr));
   clearTransitionTexture();
   // A look drawn in place of the frame (setLookTexture) belongs to whoever
   // made it, and describes the OUTGOING cue: the transition keeps a copy of
@@ -6463,6 +6986,7 @@ void MediaEngine::beginLiveOutgoing(const MediaEngine& outgoing, double seconds,
   // tail instead: the picture, when the blend started, how long and in what
   // style, the outgoing cue's own geometry, and how faded it already was.
   heldFrame_ = *picture;
+  heldForRestart_ = false;
   heldFrameSince_ = std::chrono::steady_clock::now();
   tbarHeld_ = false;   // a new held picture lets go of the T-bar
   outgoingSeconds_ = std::clamp(seconds, 0.0, 10.0);
@@ -6481,6 +7005,7 @@ void MediaEngine::beginFrozenOutgoing(DecodedFrame picture, double seconds,
     return;
   }
   heldFrame_ = std::move(picture);
+  heldForRestart_ = false;
   heldFrameSince_ = std::chrono::steady_clock::now();
   tbarHeld_ = false;   // a new held picture lets go of the T-bar
   outgoingSeconds_ = std::clamp(seconds, 0.0, 10.0);
@@ -6502,6 +7027,30 @@ void MediaEngine::feedLiveOutgoingFrame(const DecodedFrame& frame) {
   // from the incoming cue's first frame (renderDeckLayerIntoOutput), and the
   // pixel buffer's capacity is reused frame to frame.
   *heldFrame_ = frame;
+}
+
+void MediaEngine::beginStopFade(double pictureSeconds, double soundSeconds) {
+  const auto ns = [](double seconds) { return static_cast<std::int64_t>(std::max(0.0, seconds) * 1e9); };
+  stopFadePictureNs_.store(ns(pictureSeconds), std::memory_order_relaxed);
+  stopFadeSoundNs_.store(ns(soundSeconds), std::memory_order_relaxed);
+  stopFadeStartNs_.store(std::max<std::int64_t>(1, steadyNowNs()), std::memory_order_release);
+}
+
+double MediaEngine::stopFadeGain(const std::atomic<std::int64_t>& lengthNs) const {
+  const std::int64_t start = stopFadeStartNs_.load(std::memory_order_acquire);
+  if (start == 0) return 1.0;
+  const std::int64_t length = lengthNs.load(std::memory_order_relaxed);
+  if (length <= 0) return 1.0;
+  return std::clamp(1.0 - static_cast<double>(steadyNowNs() - start) / static_cast<double>(length), 0.0, 1.0);
+}
+
+bool MediaEngine::stopFadeFinished() const {
+  const std::int64_t start = stopFadeStartNs_.load(std::memory_order_acquire);
+  if (start == 0) return false;
+  // A little past the end, so the last of the sound already queued plays out.
+  constexpr std::int64_t kSoundQueuedNs = 120000000;
+  return steadyNowNs() - start >= std::max(stopFadePictureNs_.load(std::memory_order_relaxed),
+                                           stopFadeSoundNs_.load(std::memory_order_relaxed)) + kSoundQueuedNs;
 }
 
 void MediaEngine::endTailFade() {
@@ -7030,26 +7579,48 @@ bool MediaEngine::drawGeometricTransition(const SDL_Rect& target) {
 // on after the decoder had finished, the subprocess decode) goes round the
 // old way, restartLoopFromTop().
 // ---------------------------------------------------------------------------
+bool MediaEngine::devamp() {
+  if (!devampRequested_) {
+    const auto localExit = inprocDecodeActive_ && decodersRunning_ && loopPassSeconds_ > 0.0
+        ? loopSeamCommit_.armExit(passesWrapped_) : passesWrapped_;
+    const auto queued = localExit > passesWrapped_ ? localExit - passesWrapped_ : 0;
+    devampExitAfterPass_ = static_cast<std::uint64_t>(loopPassesPlayed_) + queued;
+    devampRequested_ = true;
+    // Publish the agreed boundary now, not on the next UI/render tick.
+    loopAtPassEnd_.store(seamlessLoopWanted());
+  }
+  return devampExitAfterPass_ > static_cast<std::uint64_t>(loopPassesPlayed_);
+}
+
 bool MediaEngine::seamlessLoopWanted() const {
-  if (!activeCue_ || !inprocDecodeActive_ || loopPassSeconds_ <= 0.0 || liveSourceNoEnd_ ||
-      devampRequested_) {
+  if (!activeCue_ || !inprocDecodeActive_ || loopPassSeconds_ <= 0.0 || liveSourceNoEnd_ || loopSeamCommit_.failed() ||
+      (devampRequested_ && static_cast<std::uint64_t>(loopPassesPlayed_) >= devampExitAfterPass_)) {
     return false;
   }
   if (resolvedCueEndAction(*activeCue_) != CueEndAction::Loop) {
     return false;
   }
+  // A DEVAMP already agreed with the buffered workers takes precedence over
+  // a subsequent count reduction; do not cut one of their committed passes.
+  if (devampRequested_) return true;
   // The last of N repeats ends the cue rather than going round again.
   return activeCue_->loopCount <= 0 || loopPassesPlayed_ + 1 < activeCue_->loopCount;
 }
 
-bool MediaEngine::seamlessLoopInFlight() const {
-  if (!loopAtPassEnd_.load() || !decodersRunning_ || loopPassSeconds_ <= 0.0) {
+bool MediaEngine::seamlessLoopInFlight() {
+  if (!loopAtPassEnd_.load() || !decodersRunning_ || loopPassSeconds_ <= 0.0 || loopSeamCommit_.failed()) {
     return false;
   }
   // A decoder that stopped at the end instead of going round leaves nothing
   // to wrap onto.
   if (loopPassFrames_ > 0 ? decoderEof_.load() : audioDecodeEnded_.load()) {
-    return false;
+    if (loopPassFrames_ == 0) {
+      if (audioPassesStarted_.load() <= passesWrapped_) return false;
+    } else {
+      std::lock_guard<std::mutex> lock(frameMutex_);
+      if ((!displayFrame_ || displayFrame_->index < indexBase_ + loopPassFrames_) &&
+          (frameQueue_.empty() || frameQueue_.back().index < indexBase_ + loopPassFrames_)) return false;
+    }
   }
   // Nor does one that has not got round half a second after the seam.
   return rawPlayingPosition() < loopPassSeconds_ + 0.5;
@@ -7066,9 +7637,15 @@ double MediaEngine::rawPlayingPosition() const {
 }
 
 bool MediaEngine::wrapLoopSeamlessly(double rawPosition) {
+  if (!loopAtPassEnd_.load() || loopSeamCommit_.failed()) return false;  // never wrap beyond agreed exit or failed seek
   const std::uint64_t next = passesWrapped_ + 1;
+  if (loopPassFrames_ == 0 && audioPassesStarted_.load() < next) return false;
   if (loopPassFrames_ > 0 && decoderEof_.load()) {
-    return false;   // the picture stopped instead of going round
+    // A short final pass may be completely decoded before the clock reaches
+    // it. Only EOF with no next-pass picture means the decoder stopped short.
+    std::lock_guard<std::mutex> lock(frameMutex_);
+    if ((!displayFrame_ || displayFrame_->index < indexBase_ + loopPassFrames_) &&
+          (frameQueue_.empty() || frameQueue_.back().index < indexBase_ + loopPassFrames_)) return false;
   }
   // Both halves must already be into the next pass (a sound decoder that has
   // stopped has nothing to wait for).
@@ -7109,6 +7686,13 @@ bool MediaEngine::wrapLoopSeamlessly(double rawPosition) {
 // Every tick: keep the decoders told whether to go round, and wrap the clock
 // at the exact end of a pass once both are into the next one.
 void MediaEngine::serviceLoopSeam() {
+  if (inprocDecodeActive_ && loopPassSeconds_ > 0.0 && activeCue_ &&
+      resolvedCueEndAction(*activeCue_) == CueEndAction::Loop && !devampRequested_) {
+    // The base is fixed for this decode (the two counts advance together).
+    const auto base = static_cast<std::int64_t>(loopPassesPlayed_) - static_cast<std::int64_t>(passesWrapped_);
+    loopSeamCommit_.setLimit(activeCue_->loopCount > 0
+      ? std::optional<std::uint64_t>(std::max<std::int64_t>(0, activeCue_->loopCount - 1 - base)) : std::nullopt);
+  }
   loopAtPassEnd_.store(seamlessLoopWanted());
   if (state_ != TransportState::Playing || loopPassSeconds_ <= 0.0 || !decodersRunning_) {
     return;
@@ -7157,14 +7741,15 @@ void MediaEngine::handlePlaybackEnd() {
   // DEVAMPED: this loop point is the end. What the cue does next is what it
   // would have done with no loop -- hold its last frame, or end and let the
   // transport's continue/advance logic take over.
-  if (act == CueEndAction::Loop && devampRequested_) {
+  if (act == CueEndAction::Loop && devampRequested_ &&
+      static_cast<std::uint64_t>(loopPassesPlayed_) >= devampExitAfterPass_) {
     devampRequested_ = false;
     act = activeCue_->pauseOnLastFrame ? CueEndAction::PauseOnLast : CueEndAction::AutoNext;
   }
   // REPEATS (Cue::loopCount, shown as "3x"): the last of the passes ends the
   // cue the way a devamped loop does. The count was shown and edited but
   // never read, so a cue set to play three times went round for ever.
-  if (act == CueEndAction::Loop && activeCue_->loopCount > 0 &&
+  if (act == CueEndAction::Loop && !devampRequested_ && activeCue_->loopCount > 0 &&
       loopPassesPlayed_ + 1 >= activeCue_->loopCount) {
     act = activeCue_->pauseOnLastFrame ? CueEndAction::PauseOnLast : CueEndAction::AutoNext;
   }
@@ -7742,9 +8327,50 @@ void MediaEngine::loadStillFrame(const Cue& cue) {
 // Called once on cue load for pattern cues. For animated patterns,
 // rebuildPatternFrame() is called each frame to update the animation.
 // animTime=0.0 gives the initial static state of the pattern.
+bool MediaEngine::patternBuiltOnWorker(const Cue& cue) {
+  if (cue.kind != CueKind::Pattern || !patternTypeIsAnimated(cue.path)) return false;
+  const auto type = stripPatternMotionSuffix(normalizePatternTypeId(cue.path));
+  // Never accept an older worker image after a route is replaced or OFF.
+  return type != "draw" && type != "optical-lab" && type != "artnet-pixels" && !deckboy::liquid::known(type);
+}
+
 void MediaEngine::loadPatternFrame(const Cue& cue) {
+  if (deckboy::liquid::known(normalizePatternTypeId(cue.path))) { liquidClock_.reset(); lastPatternRebuildSeconds_=-1.0; }
+  if (normalizePatternTypeId(cue.path) == "optical-lab") {
+    // A take or scrub must never accept an older frame still in GPU readback.
+    firstOpticalGpuMoment_ = 0;
+    lastOpticalCpuPreviewSeconds_ = -1.0;
+    lastOpticalCpuPreviewMoment_ = 0;
+    lastOpticalDeskRequestSeconds_ = -1.0;
+    lastOpticalDeskShownMoment_ = 0;
+    lastOpticalDeskRequestedMoment_ = 0;
+    lastPatternRebuildSeconds_ = -1.0;
+    std::lock_guard<std::mutex> lock(gpuDeskMutex_);
+    opticalDeskMoment_ = 0;
+  }
   auto [fallbackW, fallbackH] = currentOutputSizeHint();
-  auto frame = buildPatternFrame(cue, 0.0, fallbackW, fallbackH);
+  if (animatedPatternTakesHeld_ && patternBuiltOnWorker(cue)) {
+    // The player builds this one (setAnimatedPatternTakesHeld): hold the
+    // outgoing picture, so a pattern taken again under a loop does not flash,
+    // or put up black when there is none (or it lives on the card).
+    DecodedFrame f;
+    if (heldFrame_ && !heldFrame_->pixels.empty() && !heldFrame_->isGpu() &&
+        heldFrame_->format == FramePixelFormat::RGBA32) {
+      f = *heldFrame_;
+    } else {
+      f.width = std::max(2, fallbackW);
+      f.height = std::max(2, fallbackH);
+      f.format = FramePixelFormat::RGBA32;
+      f.pixels.assign(static_cast<std::size_t>(f.width) * static_cast<std::size_t>(f.height) * 4u, 0);
+      for (std::size_t i = 3; i < f.pixels.size(); i += 4) f.pixels[i] = 255;
+      f.placeholder = true;
+    }
+    f.index = ++displayFrameSerial_;
+    displayFrame_ = std::move(f);
+    uploadFrame(*displayFrame_);
+    return;
+  }
+  auto frame = buildPatternFrame(cue, normalizePatternTypeId(cue.path) == "optical-lab" ? currentPosition_ : 0.0, fallbackW, fallbackH);
   if (frame) {
     frame->index = ++displayFrameSerial_;
     displayFrame_ = std::move(frame);
@@ -7851,6 +8477,16 @@ void MediaEngine::clearAudio() {
     std::lock_guard<std::mutex> lock(audioStreamMutex_);
     pendingSinkAudio_.clear();
     outputPaused_ = true;
+    // The speakers' delay lines hold the last tenth of a second played: after
+    // a stop or a seek, a delayed speaker would play that again before the new
+    // sound reached it.
+    for (auto& lines : speakerDelayLines_) {
+      for (SpeakerDelayLine& line : lines) {
+        std::fill(line.ring.begin(), line.ring.end(), 0.0f);
+        line.current = line.from = line.fadeLeft = 0;
+        line.silentRun = static_cast<int>(line.ring.size());
+      }
+    }
     if (!sdlTornDown()) {
       if (externalSink_.clear) externalSink_.clear();
       if (externalSink_.pause) externalSink_.pause(true);
@@ -8222,6 +8858,13 @@ void MediaEngine::queueSurfMusic(const Cue& cue) {
 // then the song's clock, so the picture on the outputs follows this deck. The
 // deck's volume, master, the cue's gain and pan, and its fades apply, as for
 // Surf's song. Queued a little ahead, as the other generated sounds are.
+//
+// THE CUE'S AUDIO FX apply too, in the place they have for a decoded file:
+// after the gain, before the peak limiter, and the deck's EQ after them. Until 2026-12-22 the inspector
+// offered the chain on a Tracker cue and this function never ran it, so a
+// plugin put there was drawn and not heard. With an empty chain the samples
+// are the ones they always were, bit for bit (no limiter either), until the
+// deck's EQ is first moved.
 void MediaEngine::queueTrackerMusic() {
   deckboy::music::Live::get().deckSeen().asks.fetch_add(1, std::memory_order_relaxed);
   const int rate = audioRate_;
@@ -8251,8 +8894,22 @@ void MediaEngine::queueTrackerMusic() {
   std::vector<float> song(static_cast<std::size_t>(pull) * 2);
   std::vector<std::int16_t> samples(static_cast<std::size_t>(kChunkFrames) * 2);
   auto clip = [](double v) { return static_cast<std::int16_t>(std::clamp(static_cast<int>(std::lround(v)), -32768, 32767)); };
+  refreshAudioEffectStack();
+  const bool chain = !audioEffectsActive_.empty();
+  const bool deckEq = deckEqWanted();
+  const bool shaped = chain || deckEq;   // through the scratch buffer and the limiter
+  // A plugin that looks ahead delays the song: what is heard is that much
+  // older than what was pulled, and the picture and the rows wait for it.
+  const double chainSeconds =
+    chain ? static_cast<double>(audioChainLatencyFrames_.load(std::memory_order_relaxed)) / rate : 0.0;
+  live.deckSeen().lateUs.store(static_cast<int>(std::lround(chainSeconds * 1e6)), std::memory_order_relaxed);
+  if (shaped) {
+    limiterScratch_.resize(static_cast<std::size_t>(kChunkFrames) * 2);
+    limiterFramePeak_.resize(static_cast<std::size_t>(kChunkFrames));
+  }
   for (int chunk = 0; chunk < 12 && queuedSeconds <= 0.12; ++chunk) {
-    live.pullForDeck(song.data(), pull, queuedSeconds, now);
+    const double songTime = live.engine().now();
+    live.pullForDeck(song.data(), pull, queuedSeconds + chainSeconds, now);
     for (int i = 0; i < kChunkFrames; ++i) {
       double l = 0, r = 0;
       if (rate == engineRate) {
@@ -8265,8 +8922,19 @@ void MediaEngine::queueTrackerMusic() {
         l = song[static_cast<std::size_t>(a) * 2] * (1 - f) + song[static_cast<std::size_t>(a + 1) * 2] * f;
         r = song[static_cast<std::size_t>(a) * 2 + 1] * (1 - f) + song[static_cast<std::size_t>(a + 1) * 2 + 1] * f;
       }
-      samples[static_cast<std::size_t>(i) * 2] = clip(l * gain * panL);
-      samples[static_cast<std::size_t>(i) * 2 + 1] = clip(r * gain * panR);
+      if (shaped) {
+        limiterScratch_[static_cast<std::size_t>(i) * 2] = l * gain * panL;
+        limiterScratch_[static_cast<std::size_t>(i) * 2 + 1] = r * gain * panR;
+      } else {
+        samples[static_cast<std::size_t>(i) * 2] = clip(l * gain * panL);
+        samples[static_cast<std::size_t>(i) * 2 + 1] = clip(r * gain * panR);
+      }
+    }
+    if (shaped) {
+      if (chain) runCueAudioChain(static_cast<std::size_t>(kChunkFrames), 2, songTime, /*ownClock=*/true);
+      if (deckEq) runDeckEq(static_cast<std::size_t>(kChunkFrames), 2);
+      applyPeakLimiter(2);
+      for (std::size_t i = 0; i < samples.size(); ++i) samples[i] = clip(limiterScratch_[i]);
     }
     queueDelayedAudio(samples);
     queuedSeconds += static_cast<double>(kChunkFrames) / rate;
@@ -8316,8 +8984,12 @@ void MediaEngine::stopDecoderThreads() {
   // In-process equivalent of the pipe kill: trip the AVIO interrupt callback
   // so a decode thread blocked inside av_read_frame (dead network share)
   // returns promptly and the joins below can't hang.
-  if (videoPipeline_) {
-    videoPipeline_->requestStop();
+  {
+    std::lock_guard<std::mutex> hold(videoPipelineMutex_);
+    if (videoPipeline_) videoPipeline_->requestStop();
+    // Not taken from here on; if the decode thread is taking it now, the one it
+    // takes is stopped too.
+    if (handover_ && handover_->video) handover_->video->requestStop();
   }
   if (audioPipeline_) {
     audioPipeline_->requestStop();
@@ -8331,11 +9003,19 @@ void MediaEngine::stopDecoderThreads() {
   if (audioThread_.joinable()) {
     audioThread_.join();
   }
+  if (vinylEngaged_) {
+    // Whatever starts next is the ordinary decoders, at the ordinary ratio.
+    scratch_->stopPictures();
+    if (vinylLead_) vinylLead_->drop(&scratch_->platter());
+    vinylEngaged_ = false;
+    applyTapeRatio();
+  }
 
   videoProcess_.stop();  // now safe to close readFd
   audioProcess_.stop();
 
 #if DECKBOY_INPROC_DECODE
+  dropVideoHandover();
   videoPipeline_.reset();  // threads are joined — safe to tear down
   audioPipeline_.reset();
 #endif
@@ -8344,6 +9024,7 @@ void MediaEngine::stopDecoderThreads() {
   activeDecodeName_ = "software";
   activeDecodeZeroCopy_ = false;
   lastFramePushMs_.store(0);
+  decodeCardLost_.store(false);
   decodeStallLatched_ = false;
   stallWatchMovedMs_ = SDL_GetTicks();   // a new cue starts the position watch afresh
 
@@ -8422,14 +9103,16 @@ bool MediaEngine::buildSourceCapturePlan(const Cue& cue, int w, int h,
 //
 // Video pipeline:
 //   ffmpeg -hwaccel auto -ss <start> -i <path> -map 0:v:0 -an
-//          -vf scale=<w>:<h>:flags=fast_bilinear[,setpts=...]
+//          -vf scale=<w>:<h>:flags=bilinear[,setpts=...]
 //          -f rawvideo -pix_fmt {nv12|rgba} pipe:1
 //   → videoThread_ reads raw frames via readExact() → frameQueue_
 //
 // Scaling stays inside ffmpeg so the pipe never carries more bytes than the
 // output needs (a 4K source through a 1080p output ships ~250 MB/s, not 1 GB/s).
-// The scaler is fast_bilinear, not bicubic: bicubic is ~3–4× the CPU cost and
-// indistinguishable at deck-output sizes for moving video. If a still-image
+// The scaler is bilinear, not bicubic: bicubic is ~3–4× the CPU cost and
+// indistinguishable at deck-output sizes for moving video. Not fast_bilinear
+// either: that one blurs a picture that only changes its format (see
+// scalerFlags in libav_decoder.cpp). If a still-image
 // path ever shares this code, give it its own filter — neighbor/bicubic stays
 // in the still-image helpers further down.
 //
@@ -8451,6 +9134,8 @@ bool MediaEngine::buildSourceCapturePlan(const Cue& cue, int w, int h,
 //   - Unknown dimensions: ffprobe is called first (only for non-ingested cues)
 // ---------------------------------------------------------------------------
 void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, double cueStartSeconds) {
+  hdrOnPipe_.store(false);
+  hdrBehindFor_ = 0.0;
   // A new decode is a new timeline: no pass to wrap until the in-process
   // decoders set one (startInprocDecoders), and frame 0 is index 0 again.
   loopPassSeconds_ = 0.0;
@@ -8461,6 +9146,14 @@ void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, 
   audioPassesStarted_.store(0);
   passesWrapped_ = 0;
   indexBase_ = 0;
+  // A seek/restart starts new local pass numbering, but an explicitly armed
+  // exit still belongs to the same cue activation.
+  if (devampRequested_) {
+    const auto displayed = static_cast<std::uint64_t>(loopPassesPlayed_);
+    loopSeamCommit_.reset(devampExitAfterPass_ > displayed ? devampExitAfterPass_ - displayed : 0);
+  } else {
+    loopSeamCommit_.reset();
+  }
   // Datamosh swaps the FILE, not just the decode flag: the prepared copy is a
   // separate encode (no B-frames, single reference) sitting beside the
   // original. Done here rather than in mediaPathForCue on purpose - that goes
@@ -8555,7 +9248,7 @@ void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, 
     return;
   }
   std::string scaleFilter = "scale=" + std::to_string(decodeW) + ":" + std::to_string(decodeH)
-                          + ":flags=fast_bilinear";
+                          + ":flags=bilinear";
   double speed = playerSpeed_ > 0 ? playerSpeed_ : std::clamp(cue.playbackSpeed, 0.25, 4.0);
   // Raw source frames retain their source cadence; update() applies speed.
   // Pixel format is per-cue (see cueDecodesAsRgba) and fixed for the life of
@@ -8570,6 +9263,7 @@ void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, 
   activeDecodeDatamosh_ = datamoshActiveForCue(cue);
   activeDecodeDirection_ = directionCopy;
   liveRgbaBridge_.store(false);
+  hdrGradeOnCard_.store(gradeOnCardForHdr(cue, false));
 
 #if DECKBOY_INPROC_DECODE
   // In-process libav decode for file-backed cues (GPU_DECODE_PLAN §11
@@ -8622,10 +9316,13 @@ void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, 
     "ffmpeg", "-hide_banner", "-loglevel", "error",
     "-threads", std::to_string(cliDecodeThreads)
   };
+  const auto videoStart = deckboy::engine::frame_bounds::videoStart(mediaStartSeconds, cueStartSeconds,
+    cue.kind == CueKind::Video && !isLiveStream && !liveSourceNoEnd_
+      ? cueOutPointSeconds_ - cueInPointSeconds_ : 0.0, frameRate_);
   if (!isLiveStream) {
     // Not for a clip with alpha: a hardware decoder drops it (libav_decoder).
     if (!cue.sourceHasAlpha) videoArgs.insert(videoArgs.end(), {"-hwaccel", "auto"});
-    videoArgs.insert(videoArgs.end(), {"-ss", std::to_string(mediaStartSeconds)});
+    videoArgs.insert(videoArgs.end(), {"-ss", std::to_string(videoStart.mediaSeconds)});
   }
   if (isNdiSource) {
     // Strip ndi:// prefix — the remainder is the NDI source name
@@ -8635,20 +9332,45 @@ void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, 
     videoArgs.insert(videoArgs.end(), {"-i", mediaPath});
   }
   videoArgs.insert(videoArgs.end(), {"-map", "0:v:0", "-an"});
-  if (needsVideoFilter) {
+  // AN HDR FILE ON THIS PATH (a rotated phone clip: ffmpeg turns it upright,
+  // the in-process decoder does not) came through as 8-bit with its PQ or HLG
+  // curve still in it: dim and grey on every output. Its header says what it
+  // is; it now comes with its bits and is converted exactly as the
+  // in-process decoder converts it (core/hdr_to_sdr.hpp): the SDR picture,
+  // and for an HDR output the linear-light copy (DecodedFrame::hdrLinear).
+  // A phone's own 4:2:0 at its own size comes as it is, half the bytes of
+  // 16-bit 4:4:4 and with no work for ffmpeg but the turning; the rest is 4:4:4.
+  std::shared_ptr<deckboy::core::hdr::Converter> hdrConverter;
+  bool hdr420 = false;
+#if DECKBOY_INPROC_DECODE
+  if (!isLiveStream && !isNdiSource) {
+    const int transfer = deckboy::libav::fileHdrTransfer(mediaPath, &hdr420);
+    hdr420 = hdr420 && decodeW == cue.width && decodeH == cue.height && decodeW % 2 == 0 && decodeH % 2 == 0;
+    if (transfer != 0) {
+      deckboy::core::hdr::Source source;
+      source.transfer = transfer == 1 ? deckboy::core::hdr::Transfer::Pq : deckboy::core::hdr::Transfer::Hlg;
+      source.bitDepth = 10;
+      hdrConverter = std::make_shared<deckboy::core::hdr::Converter>(source);
+      hdrOnPipe_.store(true);
+    }
+  }
+#endif
+  // Scaled to the decode size: the converter reads exactly that many samples.
+  if (needsVideoFilter || hdrConverter) {
     videoArgs.insert(videoArgs.end(), {"-vf", scaleFilter});
   }
   videoArgs.insert(videoArgs.end(), {
     "-fps_mode", "passthrough",
     "-f", "rawvideo",
-    "-pix_fmt", ffmpegPixFmt,
+    "-pix_fmt", hdrConverter ? (hdr420 ? "yuv420p10le" : "yuv444p16le") : ffmpegPixFmt,
     "pipe:1"
   });
   if (!spawnPipeProcess(videoProcess_, std::move(videoArgs))) {
     return;
   }
 
-  const size_t frameBytes = frameBufferSize(decodeFormat, decodeW, decodeH);
+  const size_t frameBytes = hdrConverter ? static_cast<std::size_t>(decodeW) * decodeH * (hdr420 ? 3 : 6)
+                                         : frameBufferSize(decodeFormat, decodeW, decodeH);
   if (frameBytes == 0) {
     videoProcess_.stop();
     decoderEof_ = true;
@@ -8656,9 +9378,15 @@ void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, 
   }
   int videoFd = videoProcess_.readFd;
   decodersRunning_ = true;
-  videoThread_ = std::thread([this, decodeW, decodeH, decodeFormat, frameBytes, cueStartSeconds, videoFd]() {
+  videoThread_ = std::thread([this, decodeW, decodeH, decodeFormat, frameBytes, videoStart, videoFd,
+                              hdrConverter, hdr420]() {
     deckboyReleaseSdlStateAtThreadExit();
-    std::uint64_t frameIndex = static_cast<std::uint64_t>(std::floor(cueStartSeconds * frameRate_));
+    deckboy::core::hdr::LinearBufferPool linearPool;   // an HDR file's linear copies
+    std::array<std::shared_ptr<std::vector<std::uint8_t>>, 2> hdrRaw;   // what ffmpeg sent of it, by turns
+    std::size_t hdrRead = 0;
+    const auto hdrPixels = std::make_shared<PixelPool>();
+    std::deque<std::future<DecodedFrame>> hdrAhead;    // being converted
+    std::uint64_t frameIndex = videoStart.index;
     while (!decoderStop_.load()) {
       while (!decoderStop_.load()) {
         bool hasRoom = false;
@@ -8680,14 +9408,68 @@ void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, 
       frame.height = decodeH;
       frame.index = frameIndex++;
       frame.format = decodeFormat;
-      frame.pixels.resize(frameBytes);
+      // An HDR frame is read into the same memory again: 25 to 50 MB at 4K,
+      // which cost as much to make and clear as to fill. Two of them, so that
+      // the next is read from ffmpeg while one is converted: in turn, the two
+      // together took longer than a frame of a phone's 4K clip lasts.
+      std::shared_ptr<std::vector<std::uint8_t>> held;
+      if (hdrConverter) {
+        held = hdrRaw[hdrRead % hdrRaw.size()];
+        if (!held) held = hdrRaw[hdrRead % hdrRaw.size()] = std::make_shared<std::vector<std::uint8_t>>();
+        ++hdrRead;
+      }
+      std::vector<std::uint8_t>& raw = held ? *held : frame.pixels;
+      raw.resize(frameBytes);
 
-      if (!readExact(videoFd, frame.pixels.data(), frameBytes)) {
+      if (!readExact(videoFd, raw.data(), frameBytes)) {
+        for (auto& f : hdrAhead) {   // the last ones on their way
+          DecodedFrame last = f.get();
+          std::lock_guard<std::mutex> lock(frameMutex_);
+          frameQueue_.push_back(std::move(last));
+        }
+        hdrAhead.clear();
         decoderEof_ = true;
         break;
       }
-      if (liveRgbaBridge_.load()) {
-        bridgeFrameToRgba(frame);   // see adoptLookWithoutRestart
+      if (hdrConverter && hdrHalfRate_.load() && (frame.index & 1) != 0) {
+        --hdrRead;   // read, and let go: see hdrHalfRate_ in update()
+        continue;
+      }
+      if (hdrConverter) {
+        // 4:2:0 or 16-bit 4:4:4 in, RGBA out (and the linear copy for an HDR output).
+        const std::size_t plane = static_cast<std::size_t>(decodeW) * decodeH;
+        frame.format = FramePixelFormat::RGBA32;
+        frame.colorspace = SDL_COLORSPACE_SRGB;
+        frame.pixelHome = hdrPixels;
+        frame.pixels = hdrPixels->take(plane * 4);
+        std::shared_ptr<std::vector<std::uint16_t>> linear;
+        if (hdrLinearWanted_.load(std::memory_order_relaxed)) {
+          linear = linearPool.take(plane * 4);
+        }
+        frame.hdrLinear = linear;
+        hdrAhead.push_back(std::async(std::launch::async, [frame = std::move(frame), held, linear, hdrConverter, hdr420, plane,
+                                                           decodeW, decodeH]() mutable {
+          const auto* planes = reinterpret_cast<const std::uint16_t*>(held->data());
+          std::uint16_t* const light = linear ? linear->data() : nullptr;
+          if (hdr420) {
+            deckboy::core::hdr::Converter::Planes420 in;
+            in.y = planes;
+            in.cb = planes + plane;
+            in.cr = in.cb + plane / 4;
+            in.yStride = decodeW;
+            in.cStride = decodeW / 2;
+            hdrConverter->convert420(in, decodeW, decodeH, frame.pixels.data(), decodeW * 4, light);
+          } else {
+            hdrConverter->convert(planes, planes + plane, planes + plane * 2, decodeW, decodeW, decodeH,
+                                  frame.pixels.data(), decodeW * 4, light);
+          }
+          return std::move(frame);
+        }));
+        if (hdrAhead.size() < hdrRaw.size() && hdrRead > 1) continue;   // the first goes on air at once
+        frame = hdrAhead.front().get();   // its raw memory is free for the next read
+        hdrAhead.pop_front();
+      } else if (liveRgbaBridge_.load()) {
+        bridgeLook(frame);   // see adoptLookWithoutRestart
       }
 
       std::lock_guard<std::mutex> lock(frameMutex_);
@@ -8741,15 +9523,15 @@ void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, 
     int sourceChannels = 2;
     std::vector<deckboy::core::media::AudioStreamInfo> streams;
     if (cue.audioChannelMode) {
-      const auto info = deckboy::core::media::probeAudioStreams(mediaPath);
+      const auto info = deckboy::core::media::probeAudioStreamsWithin(mediaPath, 2.0);
       if (!info || info->empty()) {
         latchAudioStartFailure("cannot read discrete audio streams"); return;
       }
       streams = *info;
       if (cue.audioChannelMode == 1) {
-        if (streams.size() > 8 || !std::all_of(streams.begin(), streams.end(),
-              [](const auto& stream) { return stream.channels == 1; })) {
-          latchAudioStartFailure("all mono tracks requires 1 to 8 mono streams"); return;
+        if (streams.size() > static_cast<std::size_t>(kMaxCueAudioSources) ||
+            !std::all_of(streams.begin(), streams.end(), [](const auto& stream) { return stream.channels == 1; })) {
+          latchAudioStartFailure("all mono tracks requires 1 to 24 mono streams"); return;
         }
         sourceChannels = static_cast<int>(streams.size());
       } else {
@@ -8757,8 +9539,8 @@ void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, 
           latchAudioStartFailure("selected audio stream is unavailable"); return;
         }
         sourceChannels = streams[cue.audioTrack].channels;
-        if (sourceChannels < 1 || sourceChannels > 8) {
-          latchAudioStartFailure("discrete audio supports 1 to 8 channels"); return;
+        if (sourceChannels < 1 || sourceChannels > kMaxCueAudioSources) {
+          latchAudioStartFailure("discrete audio supports 1 to 24 channels"); return;
         }
       }
     }
@@ -8785,12 +9567,20 @@ void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, 
         graph += "[0:a:" + std::to_string(c) + "]aresample=" + std::to_string(audioRate_)
           + ":async=1:first_pts=0,apad=whole_dur=" + std::to_string(end)
           + ",atrim=start=" + std::to_string(mediaStartSeconds) + ":end=" + std::to_string(end)
-          + ",asetpts=PTS-STARTPTS,asetnsamples=n=1024:p=1[a" + std::to_string(c) + "];";
+          + ",asetpts=PTS-STARTPTS,asetnsamples=n=1024:p=1"
+          // amerge (more than eight, below) needs each input's layout named.
+          + (sourceChannels > 8 ? ",aformat=channel_layouts=mono" : "") + "[a" + std::to_string(c) + "];";
       }
       for (int c = 0; c < sourceChannels; ++c) graph += "[a" + std::to_string(c) + "]";
-      graph += "join=inputs=" + std::to_string(sourceChannels) + ":channel_layout=" + layouts[sourceChannels] + ":map=";
-      for (int c = 0; c < sourceChannels; ++c)
-        graph += (c ? "|" : "") + std::to_string(c) + ".0-" + lanes[sourceChannels][c];
+      if (sourceChannels <= 8) {
+        graph += "join=inputs=" + std::to_string(sourceChannels) + ":channel_layout=" + layouts[sourceChannels] + ":map=";
+        for (int c = 0; c < sourceChannels; ++c)
+          graph += (c ? "|" : "") + std::to_string(c) + ".0-" + lanes[sourceChannels][c];
+      } else {
+        // More than eight have no named layout to join onto: amerge keeps
+        // them in order (each padded to the same length above).
+        graph += "amerge=inputs=" + std::to_string(sourceChannels);
+      }
       graph += ",atrim=duration=" + std::to_string(std::max(0.0, end - mediaStartSeconds)) + tempo + "[out]";
       audioArgs.insert(audioArgs.end(), {"-filter_complex", graph, "-map", "[out]"});
     } else {
@@ -8896,6 +9686,124 @@ void MediaEngine::noteProgrammeAudio(const std::int16_t* stereo, std::size_t fra
   programLevel_.store(static_cast<float>(programLevelState_), std::memory_order_relaxed);
 }
 
+// THE CUE'S CHAIN over one chunk of limiterScratch_ (gained doubles at the
+// int16 scale), leaving limiterFramePeak_ describing what came out. Called by
+// everything that puts a cue's sound through its AUDIO FX and then the
+// limiter: decoded sound, and the tracker's song. The caller has already
+// called refreshAudioEffectStack() and found the chain not empty.
+//
+// ownClock: the sound has a clock of its own (the tracker's song: its cue is
+// HELD, not Playing, while the song plays), so positionSeconds is that clock
+// and the cue does not count as held.
+void MediaEngine::runCueAudioChain(std::size_t frames, int channels, double positionSeconds, bool ownClock) {
+  // The context, read once per chunk rather than per sample: none of it can
+  // change faster than a video frame, and a filter cutoff that moved
+  // mid-buffer would be a discontinuity for no gain.
+  deckboy::audiofx::AudioEffectContext ctx;
+  // Every filter corner, time constant and delay length in the chain is
+  // computed against this. Left at its 48000 default it would mistune the
+  // whole chain on any other rate.
+  ctx.sampleRate = static_cast<double>(audioRate_);
+  ctx.luma = audioCtxLuma_.load(std::memory_order_relaxed);
+  ctx.motion = audioCtxMotion_.load(std::memory_order_relaxed);
+  ctx.hasPicture = audioCtxHasPicture_.load(std::memory_order_relaxed);
+  ctx.centerX = audioCtxCenterX_.load(std::memory_order_relaxed);
+  ctx.centerY = audioCtxCenterY_.load(std::memory_order_relaxed);
+  ctx.coverage = audioCtxCoverage_.load(std::memory_order_relaxed);
+  ctx.framePeriod = audioCtxFramePeriod_.load(std::memory_order_relaxed);
+  ctx.held = !ownClock && audioCtxHeld_.load(std::memory_order_relaxed);
+  // The finished picture counts only while it is being published. With no
+  // output armed nothing publishes it, and a value from a minute ago is not
+  // the picture on screen -- so after half a second it is treated as absent
+  // and Ouroboros falls back to the decoded frame.
+  {
+    const std::uint64_t postAt = audioCtxPostAtMs_.load(std::memory_order_relaxed);
+    const std::uint64_t now = SDL_GetTicks();
+    ctx.hasPostPicture = postAt != 0 && now >= postAt && now - postAt < 500;
+    ctx.postLuma = audioCtxPostLuma_.load(std::memory_order_relaxed);
+    ctx.postMotion = audioCtxPostMotion_.load(std::memory_order_relaxed);
+  }
+  // WHERE THESE SAMPLES ARE, not where the transport is. audioTime is the
+  // position of the chunk being processed; position() is where playback has
+  // reached, which is up to a buffer ahead of it. Seam has to resolve into
+  // the end of the SOUND, so it wants the former.
+  ctx.position = positionSeconds;
+  ctx.duration = ownClock ? 0.0 : audioFadeDuration_.load(std::memory_order_relaxed);
+  // Who fills a Plugin slot. Null in every other build of this header --
+  // the bench, the offline dumper and the unit tests all run the chain
+  // without one, and a plugin slot there passes the audio straight through.
+  audioPluginHost_.engine = this;
+  ctx.host = &audioPluginHost_;
+  if (channels == 2) {
+    deckboy::audiofx::applyAudioEffectStack(limiterScratch_, audioEffectsActive_, audioEffectState_, ctx);
+  } else {
+    // Existing effects are stereo processors. Each adjacent source pair has
+    // independent history; an odd final channel is duplicated only inside its processor.
+    std::vector<double> pair(frames * 2);
+    for (int c = 0; c < channels; c += 2) {
+      for (std::size_t f = 0; f < frames; ++f) {
+        pair[f * 2] = limiterScratch_[f * channels + c];
+        pair[f * 2 + 1] = limiterScratch_[f * channels + std::min(c + 1, channels - 1)];
+      }
+      auto& state = c == 0 ? audioEffectState_ : discreteEffectState_[c / 2 - 1];
+      deckboy::audiofx::applyAudioEffectStack(pair, audioEffectsActive_, state, ctx);
+      for (std::size_t f = 0; f < frames; ++f) {
+        limiterScratch_[f * channels + c] = pair[f * 2];
+        if (c + 1 < channels) limiterScratch_[f * channels + c + 1] = pair[f * 2 + 1];
+      }
+    }
+  }
+  // A NON-FINITE SAMPLE MUST NEVER REACH THE QUANTISER. clip() rounds with
+  // std::lround, whose result for NaN is unspecified -- on Windows' 32-bit
+  // long it is typically INT_MIN, which the clamp turns into -32768: a
+  // FULL-SCALE DC STEP out of the speakers. The limiter cannot catch it
+  // either, because every comparison with NaN is false. One unstable filter
+  // state is enough, and the bend effects deliberately flirt with those.
+  // So the whole chunk goes silent and the chain state is cleared, which
+  // costs one ~40ms dropout instead of a thump through a PA.
+  {
+    bool finite = true;
+    for (std::size_t i = 0; i < frames * channels && finite; ++i) {
+      finite = std::isfinite(limiterScratch_[i]);
+    }
+    if (!finite) {
+      std::fill(limiterScratch_.begin(),
+                limiterScratch_.begin() + static_cast<std::ptrdiff_t>(frames * channels),
+                0.0);
+      audioEffectState_.clear();   // resets slots in place; no allocation here
+      for (auto& state : discreteEffectState_) state.clear();
+    }
+  }
+  // The peaks the gain stage measured describe the samples BEFORE the chain.
+  // Feeding those to the limiter would leave it guarding a waveform that no
+  // longer exists.
+  for (std::size_t f = 0; f < frames; ++f) {
+    limiterFramePeak_[f] = 0.0;
+    for (int c = 0; c < channels; ++c)
+      limiterFramePeak_[f] = std::max(limiterFramePeak_[f], std::fabs(limiterScratch_[f * channels + c]));
+  }
+}
+
+// THE DECK'S ISOLATOR EQ (DJ decks, core/dj_mix.hpp). Idle, and the sound
+// untouched, until a band is first moved: ask first, then run it over one
+// chunk of limiterScratch_. Called by everything that ends in the limiter,
+// decoded sound and the tracker's song, as runCueAudioChain is.
+bool MediaEngine::deckEqWanted() {
+  deckEq_.setGains(deckEqLowDb_.load(std::memory_order_relaxed), deckEqMidDb_.load(std::memory_order_relaxed),
+                   deckEqHighDb_.load(std::memory_order_relaxed));
+  return deckEq_.engaged();
+}
+
+void MediaEngine::runDeckEq(std::size_t frames, int channels) {
+  if (frames == 0) return;
+  deckEq_.process(limiterScratch_.data(), frames, channels, static_cast<double>(std::max(1, audioRate_)));
+  for (std::size_t f = 0; f < frames; ++f) {
+    limiterFramePeak_[f] = 0.0;
+    for (int c = 0; c < channels; ++c)
+      limiterFramePeak_[f] = std::max(limiterFramePeak_[f], std::fabs(limiterScratch_[f * channels + c]));
+  }
+}
+
 void MediaEngine::applyGainAndQueueAudio(std::vector<std::int16_t>& scaled, double& audioTime, int channels) {
   const double cueGain = audioCueGain_.load(std::memory_order_relaxed);
   const double pan = static_cast<double>(audioCuePan_.load(std::memory_order_relaxed));
@@ -8952,93 +9860,11 @@ void MediaEngine::applyGainAndQueueAudio(std::vector<std::int16_t>& scaled, doub
   // add several dB, and an effect must not be able to put a show into clipping.
   refreshAudioEffectStack();
   if (!audioEffectsActive_.empty()) {
-    // The context, read once per chunk rather than per sample: none of it can
-    // change faster than a video frame, and a filter cutoff that moved
-    // mid-buffer would be a discontinuity for no gain.
-    deckboy::audiofx::AudioEffectContext ctx;
-    // Every filter corner, time constant and delay length in the chain is
-    // computed against this. Left at its 48000 default it would mistune the
-    // whole chain on any other rate.
-    ctx.sampleRate = static_cast<double>(audioRate_);
-    ctx.luma = audioCtxLuma_.load(std::memory_order_relaxed);
-    ctx.motion = audioCtxMotion_.load(std::memory_order_relaxed);
-    ctx.hasPicture = audioCtxHasPicture_.load(std::memory_order_relaxed);
-    ctx.centerX = audioCtxCenterX_.load(std::memory_order_relaxed);
-    ctx.centerY = audioCtxCenterY_.load(std::memory_order_relaxed);
-    ctx.coverage = audioCtxCoverage_.load(std::memory_order_relaxed);
-    ctx.framePeriod = audioCtxFramePeriod_.load(std::memory_order_relaxed);
-    ctx.held = audioCtxHeld_.load(std::memory_order_relaxed);
-    // The finished picture counts only while it is being published. With no
-    // output armed nothing publishes it, and a value from a minute ago is not
-    // the picture on screen -- so after half a second it is treated as absent
-    // and Ouroboros falls back to the decoded frame.
-    {
-      const std::uint64_t postAt = audioCtxPostAtMs_.load(std::memory_order_relaxed);
-      const std::uint64_t now = SDL_GetTicks();
-      ctx.hasPostPicture = postAt != 0 && now >= postAt && now - postAt < 500;
-      ctx.postLuma = audioCtxPostLuma_.load(std::memory_order_relaxed);
-      ctx.postMotion = audioCtxPostMotion_.load(std::memory_order_relaxed);
-    }
-    // WHERE THESE SAMPLES ARE, not where the transport is. audioTime is the
-    // position of the chunk being processed; position() is where playback has
-    // reached, which is up to a buffer ahead of it. Seam has to resolve into
-    // the end of the SOUND, so it wants the former.
-    ctx.position = chunkStartTime;
-    ctx.duration = audioFadeDuration_.load(std::memory_order_relaxed);
-    // Who fills a Plugin slot. Null in every other build of this header --
-    // the bench, the offline dumper and the unit tests all run the chain
-    // without one, and a plugin slot there passes the audio straight through.
-    audioPluginHost_.engine = this;
-    ctx.host = &audioPluginHost_;
-    if (channels == 2) {
-      deckboy::audiofx::applyAudioEffectStack(limiterScratch_, audioEffectsActive_, audioEffectState_, ctx);
-    } else {
-      // Existing effects are stereo processors. Each adjacent source pair has
-      // independent history; an odd final channel is duplicated only inside its processor.
-      std::vector<double> pair(frames * 2);
-      for (int c = 0; c < channels; c += 2) {
-        for (std::size_t f = 0; f < frames; ++f) {
-          pair[f * 2] = limiterScratch_[f * channels + c];
-          pair[f * 2 + 1] = limiterScratch_[f * channels + std::min(c + 1, channels - 1)];
-        }
-        auto& state = c == 0 ? audioEffectState_ : discreteEffectState_[c / 2 - 1];
-        deckboy::audiofx::applyAudioEffectStack(pair, audioEffectsActive_, state, ctx);
-        for (std::size_t f = 0; f < frames; ++f) {
-          limiterScratch_[f * channels + c] = pair[f * 2];
-          if (c + 1 < channels) limiterScratch_[f * channels + c + 1] = pair[f * 2 + 1];
-        }
-      }
-    }
-    // A NON-FINITE SAMPLE MUST NEVER REACH THE QUANTISER. clip() rounds with
-    // std::lround, whose result for NaN is unspecified -- on Windows' 32-bit
-    // long it is typically INT_MIN, which the clamp turns into -32768: a
-    // FULL-SCALE DC STEP out of the speakers. The limiter cannot catch it
-    // either, because every comparison with NaN is false. One unstable filter
-    // state is enough, and the bend effects deliberately flirt with those.
-    // So the whole chunk goes silent and the chain state is cleared, which
-    // costs one ~40ms dropout instead of a thump through a PA.
-    {
-      bool finite = true;
-      for (std::size_t i = 0; i < frames * channels && finite; ++i) {
-        finite = std::isfinite(limiterScratch_[i]);
-      }
-      if (!finite) {
-        std::fill(limiterScratch_.begin(),
-                  limiterScratch_.begin() + static_cast<std::ptrdiff_t>(frames * channels),
-                  0.0);
-        audioEffectState_.clear();   // resets slots in place; no allocation here
-        for (auto& state : discreteEffectState_) state.clear();
-      }
-    }
-    // The peaks the gain stage measured describe the samples BEFORE the chain.
-    // Feeding those to the limiter would leave it guarding a waveform that no
-    // longer exists.
-    for (std::size_t f = 0; f < frames; ++f) {
-      limiterFramePeak_[f] = 0.0;
-      for (int c = 0; c < channels; ++c)
-        limiterFramePeak_[f] = std::max(limiterFramePeak_[f], std::fabs(limiterScratch_[f * channels + c]));
-    }
+    runCueAudioChain(frames, channels, chunkStartTime);
   }
+  // Stage 1b: the deck's EQ, after the cue's own effects and before the
+  // limiter, so a boosted band is still held under the ceiling.
+  if (deckEqWanted()) runDeckEq(frames, channels);
   // Stage 2: hold the peaks under the ceiling by reducing gain, not by
   // truncating the waveform.
   applyPeakLimiter(channels);
@@ -9355,7 +10181,7 @@ void MediaEngine::setExternalAudioSink(ExternalAudioSink sink) {
   // would let the paused cue play on.
   if (externalSink_.pause) externalSink_.pause(outputPaused_);
   // And at the deck's speed, or arming mid-ramp would play it at 1x.
-  if (externalSink_.ratio) externalSink_.ratio(tapeSpeed_);
+  if (externalSink_.ratio) externalSink_.ratio(streamRatio());
 }
 
 void MediaEngine::setOutputPaused(bool paused) {
@@ -9495,7 +10321,11 @@ void MediaEngine::putAudioToStream(const std::vector<std::int16_t>& stereo, int 
                                audioMatrixActive_.load(std::memory_order_acquire));
     if (throughGains) {
       mixThroughGains(stereo.data(), frames, sinkChannels, &audioMatrixGain_[0],
-                      &audioMatrixGain_[kMaxAudioMatrixOuts], wide.data(), sourceChannels);
+                      &audioMatrixGain_[kMaxAudioMatrixOuts], wide.data(), sourceChannels,
+                      appliedMatrixGain_.data());
+      if (patchRoutingActive_.load(std::memory_order_acquire)) {
+        applySpeakerDelays(0, wide.data(), frames, sinkChannels);   // ASIO in the patch
+      }
     } else {
       int pair = audioCuePairOffset_.load(std::memory_order_relaxed);
       if (pair < 0 || pair * 2 + 1 >= sinkChannels) pair = 0;
@@ -9555,7 +10385,8 @@ void MediaEngine::putAudioToStream(const std::vector<std::int16_t>& stereo, int 
   std::vector<std::int16_t> wide(frames * deviceChannels, 0);
   if (matrix) {
     mixThroughGains(stereo.data(), frames, deviceChannels, &audioMatrixGain_[0],
-                    &audioMatrixGain_[kMaxAudioMatrixOuts], wide.data(), sourceChannels);
+                    &audioMatrixGain_[kMaxAudioMatrixOuts], wide.data(), sourceChannels,
+                    appliedMatrixGain_.data());
   } else {
     int offset = sourceChannels == 2 ? audioCuePairOffset_.load(std::memory_order_relaxed) * 2 : 0;
     if (offset < 0 || offset + sourceChannels > deviceChannels) offset = 0;
@@ -9624,14 +10455,14 @@ void MediaEngine::applyEffectiveTapeSpeed(double speed) {
     playbackClockStart_ = std::chrono::steady_clock::now();
   }
   tapeSpeed_ = speed;
-  tapeSpeedAudio_.store(speed, std::memory_order_relaxed);
   applyTapeRatio();
 }
 
 // Every stream this deck writes plays at the ratio: SDL resamples on the way
 // out, which is what moves the pitch. Main thread, which owns the streams.
 void MediaEngine::applyTapeRatio() {
-  const float ratio = static_cast<float>(tapeSpeed_);
+  tapeSpeedAudio_.store(streamRatio(), std::memory_order_relaxed);
+  const float ratio = static_cast<float>(streamRatio());
   if (audioStream_) {
     SDL_SetAudioStreamFrequencyRatio(audioStream_, ratio);
   }
@@ -9645,7 +10476,7 @@ void MediaEngine::applyTapeRatio() {
   }
   // And through ASIO, where the driver's converter for this engine does it.
   if (externalSink_.ratio) {
-    externalSink_.ratio(tapeSpeed_);
+    externalSink_.ratio(streamRatio());
   }
 }
 
@@ -9699,17 +10530,88 @@ std::vector<std::int16_t> MediaEngine::tapAtTapeSpeed(std::vector<std::int16_t> 
 
 void MediaEngine::mixThroughGains(const std::int16_t* samples, std::size_t frames, int channels,
                                   const std::atomic<float>* gainL, const std::atomic<float>* gainR,
-                                  std::int16_t* out, int sourceChannels) {
+                                  std::int16_t* out, int sourceChannels, float* applied) {
   const auto stride = gainR - gainL;
+  constexpr int kMaxSources = kAudioMatrixSources;
+  const int sources = std::clamp(sourceChannels, 1, kMaxSources);
+  float from[kMaxSources];
+  float to[kMaxSources];
+  const float step = frames > 0 ? 1.0f / static_cast<float>(frames) : 1.0f;
   for (int dest = 0; dest < channels; ++dest) {
+    bool moving = false;
+    for (int source = 0; source < sources; ++source) {
+      const std::ptrdiff_t at = source * stride + dest;
+      to[source] = gainL[at].load(std::memory_order_relaxed);
+      from[source] = applied ? applied[at] : to[source];
+      moving = moving || from[source] != to[source];
+      if (applied) applied[at] = to[source];
+    }
     for (std::size_t frame = 0; frame < frames; ++frame) {
+      const float t = moving ? static_cast<float>(frame + 1) * step : 1.0f;
       float sum = 0.0f;
-      for (int source = 0; source < sourceChannels; ++source) {
-        sum += samples[frame * static_cast<std::size_t>(sourceChannels) + source] *
-          gainL[source * stride + dest].load(std::memory_order_relaxed);
+      for (int source = 0; source < sources; ++source) {
+        const float g = from[source] + (to[source] - from[source]) * t;
+        sum += samples[frame * static_cast<std::size_t>(sourceChannels) + source] * g;
       }
       out[frame * static_cast<std::size_t>(channels) + dest] =
         static_cast<std::int16_t>(std::clamp(static_cast<int>(std::lround(sum)), -32768, 32767));
+    }
+  }
+}
+
+// On the audio thread, under audioStreamMutex_: each channel of one
+// destination's buffer through its own delay line. The lines keep the last
+// tenth of a second of every channel whether or not anything is delayed, so a
+// delay that starts mid-play crossfades in from real sound, never from a gap.
+// Where both the old and the new delay would read nothing but silence (a cue
+// starting), the change is made at once: there is nothing to crossfade.
+void MediaEngine::applySpeakerDelays(int dest, std::int16_t* data, std::size_t frames, int channels) {
+  if (dest < 0 || dest >= kMaxAudioDestinations || channels <= 0 || frames == 0) return;
+  auto& lines = speakerDelayLines_[static_cast<std::size_t>(dest)];
+  const auto& targets = speakerDelayTarget_[static_cast<std::size_t>(dest)];
+  const int rate = std::max(8000, audioRate_);
+  const int maxDelay = static_cast<int>(kSpeakerDelayMaxSeconds * rate);
+  const int fadeLength = std::max(1, static_cast<int>(kSpeakerDelayFadeSeconds * rate));
+  std::size_t size = 1;
+  while (size < static_cast<std::size_t>(maxDelay) + 1) size <<= 1;
+  const std::size_t mask = size - 1;
+  if (lines.size() < static_cast<std::size_t>(channels)) lines.resize(static_cast<std::size_t>(channels));
+  for (int c = 0; c < channels; ++c) {
+    SpeakerDelayLine& line = lines[static_cast<std::size_t>(c)];
+    if (line.ring.size() != size) {
+      line.ring.assign(size, 0.0f);
+      line.write = 0;
+      line.current = line.from = line.fadeLeft = 0;
+      line.silentRun = static_cast<int>(size);
+    }
+    const int target = c < kMaxAudioMatrixOuts
+      ? std::clamp(targets[static_cast<std::size_t>(c)].load(std::memory_order_relaxed), 0, maxDelay) : 0;
+    for (std::size_t f = 0; f < frames; ++f) {
+      std::int16_t& sample = data[f * static_cast<std::size_t>(channels) + static_cast<std::size_t>(c)];
+      line.ring[line.write] = static_cast<float>(sample);
+      // How much silence came before this sample: a cue starting after a stop
+      // has nothing behind it, and its first sample must not count.
+      const int silentBefore = line.silentRun;
+      line.silentRun = sample == 0 ? std::min(line.silentRun + 1, static_cast<int>(size)) : 0;
+      if (line.fadeLeft == 0 && target != line.current) {
+        if (silentBefore >= std::max(line.current, target)) {
+          line.current = target;                 // both taps read silence: switch now
+        } else {
+          line.from = line.current;
+          line.current = target;
+          line.fadeLeft = fadeLength;
+        }
+      }
+      if (line.fadeLeft > 0) {
+        const float t = 1.0f - static_cast<float>(line.fadeLeft) / static_cast<float>(fadeLength);
+        const float a = line.ring[(line.write + size - static_cast<std::size_t>(line.from)) & mask];
+        const float b = line.ring[(line.write + size - static_cast<std::size_t>(line.current)) & mask];
+        sample = static_cast<std::int16_t>(std::clamp(static_cast<int>(std::lround(a + (b - a) * t)), -32768, 32767));
+        --line.fadeLeft;
+      } else if (line.current != 0) {
+        sample = static_cast<std::int16_t>(line.ring[(line.write + size - static_cast<std::size_t>(line.current)) & mask]);
+      }
+      line.write = (line.write + 1) & mask;
     }
   }
 }
@@ -9727,7 +10629,9 @@ void MediaEngine::queuePatched(const std::vector<std::int16_t>& stereo, int sour
                                     kMaxAudioMatrixOuts);
     std::vector<std::int16_t> wide(frames * static_cast<std::size_t>(channels), 0);
     mixThroughGains(stereo.data(), frames, channels, &audioMatrixGain_[0],
-                    &audioMatrixGain_[kMaxAudioMatrixOuts], wide.data(), sourceChannels);
+                    &audioMatrixGain_[kMaxAudioMatrixOuts], wide.data(), sourceChannels,
+                    appliedMatrixGain_.data());
+    applySpeakerDelays(0, wide.data(), frames, channels);
     testStallIfAsked();
     SDL_PutAudioStreamData(audioStream_, wide.data(),
                            static_cast<int>(wide.size() * sizeof(std::int16_t)));
@@ -9742,7 +10646,8 @@ void MediaEngine::queuePatched(const std::vector<std::int16_t>& stereo, int sour
     const auto& gains = extraMatrixGain_[static_cast<std::size_t>(k)];
     std::vector<std::int16_t> wide(frames * static_cast<std::size_t>(channels), 0);
     mixThroughGains(stereo.data(), frames, channels, &gains[0], &gains[kMaxExtraMatrixChannels],
-                    wide.data(), sourceChannels);
+                    wide.data(), sourceChannels, appliedExtraGain_[static_cast<std::size_t>(k)].data());
+    applySpeakerDelays(k + 1, wide.data(), frames, channels);
     SDL_PutAudioStreamData(extra, wide.data(), static_cast<int>(wide.size() * sizeof(std::int16_t)));
     capturePatchBuffer(k + 1, wide.data(), frames, channels);
   }
@@ -9777,6 +10682,18 @@ void MediaEngine::setPatchRouting(PatchRouting routing) {
 // playlist's crosspoints do. A named output nobody can reach right now is
 // skipped -- its sound goes nowhere, never somewhere else.
 void MediaEngine::publishPatchGains(const Cue* cue) {
+  // Each destination channel's delay (object audio), zero unless a placed cue
+  // sets it below; published with the gains, on every path out of here.
+  std::array<std::array<int, kMaxAudioMatrixOuts>, kMaxAudioDestinations> delays {};
+  bool anyDelay = false;
+  const auto publishDelays = [&]() {
+    for (std::size_t d = 0; d < delays.size(); ++d) {
+      for (std::size_t c = 0; c < delays[d].size(); ++c) {
+        speakerDelayTarget_[d][c].store(delays[d][c], std::memory_order_relaxed);
+      }
+    }
+    speakerDelayOn_.store(anyDelay, std::memory_order_release);
+  };
   std::array<float, kAudioMatrixSources * kMaxAudioMatrixOuts> mainGains {};
   std::array<std::array<float, kAudioMatrixSources * kMaxExtraMatrixChannels>, kMaxExtraAudioOuts> extraGains {};
   const auto add = [&](int dest, int source, int channel, float gain) {
@@ -9795,6 +10712,88 @@ void MediaEngine::publishPatchGains(const Cue* cue) {
     }
     return nullptr;
   };
+  // OBJECT AUDIO: the cue stands somewhere in the room, and every placed
+  // speaker the playlist is patched to plays it by how near it is. Ahead of
+  // the matrix and the patch's own pairs, which it replaces while it is on.
+  // With no speaker placed and patched there is no room to stand in, and the
+  // patch goes on as if it were off.
+  if (cue && cue->audioObject.on) {
+    struct Speaker { int dest; int channel; float level; };
+    std::vector<Speaker> speakers;
+    std::vector<deckboy::objectaudio::Point> points;
+    for (const PatchRouting::Output& o : patchRouting_.outputs) {
+      if (!o.on || !o.placed || o.dest < 0) continue;
+      const float level = static_cast<float>(std::pow(10.0, o.gainDb / 20.0));
+      for (int c = 0; c < o.width && c < 2; ++c) {
+        speakers.push_back({o.dest, o.firstChannel + c, level});
+        points.push_back({o.speakerX[static_cast<std::size_t>(c)], o.speakerY[static_cast<std::size_t>(c)]});
+      }
+    }
+    if (!speakers.empty()) {
+      const Cue::AudioObject& object = cue->audioObject;
+      const deckboy::objectaudio::Point at {deckboy::objectaudio::clampRoom(object.x),
+                                            deckboy::objectaudio::clampRoom(object.y)};
+      // Each speaker held back by its extra distance from the sound, in
+      // metres at the speed of sound, so the nearest one is heard first. The
+      // nearest is not delayed at all: the sound stays in step with the
+      // picture there, and the rest arrive as they would from a real source.
+      if (patchRouting_.speakerDelays) {
+        const double hx = std::max(0.5, static_cast<double>(patchRouting_.roomWidthM) * 0.5);
+        const double hy = std::max(0.5, static_cast<double>(patchRouting_.roomDepthM) * 0.5);
+        std::vector<double> metres(points.size());
+        double nearest = 1e9;
+        for (std::size_t i = 0; i < points.size(); ++i) {
+          metres[i] = std::hypot((points[i].x - at.x) * hx, (points[i].y - at.y) * hy);
+          nearest = std::min(nearest, metres[i]);
+        }
+        const int maxDelay = static_cast<int>(kSpeakerDelayMaxSeconds * audioRate_);
+        for (std::size_t i = 0; i < speakers.size(); ++i) {
+          const int dest = speakers[i].dest, channel = speakers[i].channel;
+          if (dest < 0 || dest >= kMaxAudioDestinations || channel < 0 || channel >= kMaxAudioMatrixOuts) continue;
+          const int samples = std::clamp(
+            static_cast<int>(std::lround((metres[i] - nearest) / kSpeedOfSound * audioRate_)), 0, maxDelay);
+          delays[static_cast<std::size_t>(dest)][static_cast<std::size_t>(channel)] = samples;
+          anyDelay = anyDelay || samples > 0;
+        }
+      }
+      const int sources = std::clamp(cueAudioSourceCount(*cue), 1, kAudioMatrixSources);
+      if (cue->audioChannelMode && sources > 2) {
+        // A cue played by its own channels: all of them, folded to the one
+        // point, each at the power share that keeps their sum where it was.
+        const auto g = deckboy::objectaudio::gains(points, at, object.spread, patchRouting_.roomWidthM,
+                                                   patchRouting_.roomDepthM);
+        const float share = 1.0f / std::sqrt(static_cast<float>(sources));
+        for (int source = 0; source < sources; ++source) {
+          for (std::size_t i = 0; i < speakers.size(); ++i) {
+            add(speakers[i].dest, source, speakers[i].channel, g[i] * share * speakers[i].level);
+          }
+        }
+      } else {
+        // The playlist's pair: each side at its own point, the spread apart.
+        const float scale = deckboy::objectaudio::sideScale(object.spread);
+        for (int side = 0; side < 2; ++side) {
+          const auto g = deckboy::objectaudio::gains(
+            points, deckboy::objectaudio::sidePoint(at, side, object.spread), object.spread,
+            patchRouting_.roomWidthM, patchRouting_.roomDepthM);
+          for (std::size_t i = 0; i < speakers.size(); ++i) {
+            add(speakers[i].dest, side, speakers[i].channel, g[i] * scale * speakers[i].level);
+          }
+        }
+      }
+      for (std::size_t i = 0; i < mainGains.size(); ++i) {
+        audioMatrixGain_[i].store(std::min(mainGains[i], 4.0f), std::memory_order_relaxed);
+      }
+      for (std::size_t k = 0; k < extraGains.size(); ++k) {
+        for (std::size_t i = 0; i < extraGains[k].size(); ++i) {
+          extraMatrixGain_[k][i].store(std::min(extraGains[k][i], 4.0f), std::memory_order_relaxed);
+        }
+      }
+      audioMatrixActive_.store(true, std::memory_order_release);
+      publishDelays();
+      return;
+    }
+  }
+  publishDelays();   // no object: every delay back to none
   bool byName = false;
   if (cue) {
     for (const AudioCrosspoint& p : cue->audioMatrix) {
@@ -9841,6 +10840,16 @@ void MediaEngine::publishPatchGains(const Cue* cue) {
   // The main stream goes through its gains in the patch even when they are
   // all zero: a playlist with nothing on that device puts silence there.
   audioMatrixActive_.store(true, std::memory_order_release);
+}
+
+void MediaEngine::moveAudioObject(const Cue::AudioObject& object) {
+  if (!activeCueSnapshot_ || activeCueSnapshot_->audioObject == object) {
+    return;
+  }
+  activeCueSnapshot_->audioObject = object;
+  if (patchRouting_.active) {
+    publishPatchGains(activeCue_);
+  }
 }
 
 void MediaEngine::setPatchCapture(const std::string& prefix) {
@@ -9938,7 +10947,9 @@ bool MediaEngine::startSrtDecoder(const Cue& cue, const std::string& mediaPath, 
   //    HLG becomes PQ on the way (zscale: the BT.2100 OOTF at 1000 nits),
   //    because SDL's HLG is dim (measured, check_hdr_sources).
   //  - Elsewhere, or HLG with no zscale: 16-bit 4:4:4 converted to SDR by
-  //    core/hdr_to_sdr.hpp, exactly as an HDR file is on those platforms.
+  //    core/hdr_to_sdr.hpp, exactly as an HDR file is on those platforms --
+  //    and, while an HDR output is open, to linear light too, which that
+  //    output draws (DecodedFrame::hdrLinear), so it keeps the highlights.
   // A cue that needs RGBA for its effects keeps the 8-bit path.
   namespace h = deckboy::core::hdr;
   const int hdrFeed = decodeFormat == FramePixelFormat::NV12 ? std::clamp(cue.liveHdrTransfer, 0, 2) : 0;
@@ -9990,6 +11001,7 @@ bool MediaEngine::startSrtDecoder(const Cue& cue, const std::string& mediaPath, 
   decodersRunning_ = true;
   videoThread_ = std::thread([this, fd, decodeW, decodeH, frameFormat, frameBytes, hdrP010, toSdr]() {
     deckboyReleaseSdlStateAtThreadExit();
+    deckboy::core::hdr::LinearBufferPool linearPool;   // an HDR feed's linear copies
     deckboy::libav::PipeDemuxer demux;
     if (!demux.open(fd)) {
       decoderEof_ = true;
@@ -10031,8 +11043,15 @@ bool MediaEngine::startSrtDecoder(const Cue& cue, const std::string& mediaPath, 
         const auto* planes = reinterpret_cast<const std::uint16_t*>(data.data());
         frame.pixels.resize(plane * 4);
         frame.colorspace = SDL_COLORSPACE_SRGB;
+        // For an HDR output, the feed's highlights too, in the same pass (as
+        // an HDR file's: DecodedFrame::hdrLinear).
+        std::shared_ptr<std::vector<std::uint16_t>> linear;
+        if (hdrLinearWanted_.load(std::memory_order_relaxed)) {
+          linear = linearPool.take(plane * 4);
+        }
         toSdr->convert(planes, planes + plane, planes + plane * 2, decodeW, decodeW, decodeH,
-                       frame.pixels.data(), decodeW * 4);
+                       frame.pixels.data(), decodeW * 4, linear ? linear->data() : nullptr);
+        frame.hdrLinear = std::move(linear);
       } else {
         frame.pixels = std::move(data);
         if (hdrP010) {
@@ -10043,7 +11062,7 @@ bool MediaEngine::startSrtDecoder(const Cue& cue, const std::string& mediaPath, 
       }
       data = {};
       if (liveRgbaBridge_.load() && frame.format != FramePixelFormat::P010) {
-        bridgeFrameToRgba(frame);
+        bridgeLook(frame);
       }
       lastFramePushMs_.store(SDL_GetTicks());
       std::lock_guard<std::mutex> lock(frameMutex_);
@@ -10077,14 +11096,21 @@ bool MediaEngine::startInprocDecoders(const Cue& cue, const std::string& mediaPa
   // main thread; the helper thread only opens files.
   if (pending->wantVideo) {
     pending->videoParams.path = mediaPath;
-    pending->videoParams.startSeconds = mediaStartSeconds;
+    const auto videoStart = deckboy::engine::frame_bounds::videoStart(mediaStartSeconds, cueStartSeconds,
+      cue.kind == CueKind::Video && !liveSourceNoEnd_ ? cueOutPointSeconds_ - cueInPointSeconds_ : 0.0,
+      frameRate_);
+    pending->videoParams.startSeconds = videoStart.mediaSeconds;
+    pending->videoStartIndex = videoStart.index;
+    pending->videoParams.rewindSeconds = cueInPointSeconds_;
     pending->videoParams.targetWidth = decodeW;
     pending->videoParams.targetHeight = decodeH;
     pending->videoParams.format = decodeFormat;
+    pending->videoParams.hdrGradeOnCard = decodeFormat != FramePixelFormat::NV12 && gradeOnCardForHdr(cue, false);
     // Withhold keyframes at decode; also forces software decode (see
     // VideoOpenParams::datamosh).
     pending->videoParams.datamosh = datamoshActiveForCue(cue);
-    if (decodeFormat == FramePixelFormat::NV12 && decodeDeviceProvider_ && !pending->videoParams.datamosh) {
+    if ((decodeFormat == FramePixelFormat::NV12 || pending->videoParams.hdrGradeOnCard) && decodeDeviceProvider_ &&
+        !pending->videoParams.datamosh) {
       pending->videoParams.d3dDevice = decodeDeviceProvider_();
     }
 #if defined(__linux__)
@@ -10100,12 +11126,18 @@ bool MediaEngine::startInprocDecoders(const Cue& cue, const std::string& mediaPa
       pending->videoParams.drmPrime = zeroCopyImportCapable_ == 1;
     }
 #endif
+    // recoverDecode: a decoder that borrows the output's device goes on without
+    // it; one with a device of its own (all but a few cards) gets a fresh one.
+    if (decodeRecoveries_ > 0 && deckboy::libav::decodersBorrow()) pending->videoParams.d3dDevice = nullptr;
+    if (decodeRecoveries_ > 1) pending->videoParams.softwareOnly = true;
+    pending->device = deckboy::libav::holdDecodeDevice(pending->videoParams.d3dDevice);
     pending->video = std::make_unique<deckboy::libav::VideoPipeline>();
   }
   if (audioStream_ != nullptr && cue.hasAudio && cue.audioEnabled) {
     pending->audioParams.sampleRate = audioRate_;
     pending->audioParams.path = mediaPath;
     pending->audioParams.startSeconds = mediaStartSeconds;
+    pending->audioParams.rewindSeconds = cueInPointSeconds_;
     pending->audioParams.speed = speed;
     pending->audioParams.tape = playerSpeed_ > 0 && playerTapeMode_;
     pending->audioParams.audioTrack = std::max(0, cue.audioTrack);
@@ -10131,7 +11163,7 @@ bool MediaEngine::startInprocDecoders(const Cue& cue, const std::string& mediaPa
     // notice (a slow Pi runner took over 2 s now and then, 12-17).
     const auto ms = [](auto a, auto b) { return std::chrono::duration<double, std::milli>(b - a).count(); };
     const double total = ms(opened, std::chrono::steady_clock::now());
-    if (total > 250.0) {
+    if (total > 250.0 || logEveryOpen.load(std::memory_order_relaxed)) {
       std::fprintf(stderr, "decoders opened in %.0f ms (picture %.0f ms%s, sound %.0f ms%s)\n", total,
                    ms(opened, videoDone), job->videoOk ? "" : " FAILED", ms(videoDone, std::chrono::steady_clock::now()),
                    job->audio ? (job->audioOk ? "" : " FAILED") : " none");
@@ -10155,8 +11187,163 @@ void MediaEngine::cancelInprocOpen() {
   if (!inprocOpen_) return;
   if (inprocOpen_->video) inprocOpen_->video->requestStop();
   if (inprocOpen_->audio) inprocOpen_->audio->requestStop();
-  if (inprocOpen_->thread.joinable()) inprocOpen_->thread.join();
-  inprocOpen_.reset();
+  std::shared_ptr<PendingInprocOpen> job = std::move(inprocOpen_);
+  RetiredOpen retired {job, &job->thread, &job->done};
+  retiredOpens_.push_back(std::move(retired));
+  reapRetiredOpens(false);
+}
+
+void MediaEngine::reapRetiredOpens(bool wait) {
+  for (auto it = retiredOpens_.begin(); it != retiredOpens_.end();) {
+    if (!wait && !it->done->load()) {
+      ++it;
+      continue;
+    }
+    if (it->thread->joinable()) it->thread->join();
+    it = retiredOpens_.erase(it);
+  }
+}
+
+// DECKBOY_TEST_DECODE_WEDGE="frame:times": the decoder answers no more from that
+// frame of a clip on, for the first so many decodes that reach it. The watchdog
+// and what follows it can be seen on any machine then
+// (tools/check_output_opens_mid_clip.py).
+static bool decoderWedgedForTest(std::uint64_t frame) {
+  static const char* const spec = std::getenv("DECKBOY_TEST_DECODE_WEDGE");
+  // "frame:times:deaf" and "frame:times:lock" hang inside the decoder instead,
+  // where no stop reaches (VideoPipeline::Worker).
+  if (!spec || std::count(spec, spec + std::strlen(spec), ':') > 1) return false;
+  static const std::uint64_t from = std::strtoull(spec, nullptr, 10);
+  static std::atomic<int> left {[] {
+    const char* const colon = std::strchr(spec, ':');
+    return colon ? std::atoi(colon + 1) : 1;
+  }()};
+  return frame >= from && left.load() > 0 && left.fetch_sub(1) > 0;
+}
+
+std::shared_ptr<MediaEngine::VideoHandover> MediaEngine::handoverForDecode() {
+  std::lock_guard<std::mutex> hold(videoPipelineMutex_);
+  return handover_;
+}
+
+MediaEngine::Handover MediaEngine::handOverVideoDecode() {
+  if (inprocOpen_) return Handover::Later;
+  if (!inprocDecodeActive_ || !activeCue_ || activeCue_->kind != CueKind::Video || !videoPipeline_) {
+    return Handover::Refused;
+  }
+  // A look that needs its pixels on the CPU, or the moshed copy, decodes the
+  // same way whatever the outputs are.
+  if (videoPipeline_->format() != FramePixelFormat::NV12 || activeVideoParams_.datamosh || activeDecodeDatamosh_ ||
+      activeVideoParams_.softwareOnly || (liveRgbaBridge_.load() && !hdrGradeOnCard_.load())) {
+    return Handover::NotNeeded;
+  }
+  if (state_ != TransportState::Playing || vinylEngaged_ || liveSourceNoEnd_) return Handover::Refused;
+  if (decoderEof_.load()) return Handover::Later;
+  if (handover_) dropVideoHandover();   // the outputs changed again under it
+
+  // A second ahead of the picture is time to open the file and the card's
+  // decoder and fill it; a slower open catches up by itself (below).
+  const double ahead = 1.0 * std::max(1.0, playbackRate());
+  if (duration_ > 0.0 && currentPosition_ + ahead + 0.5 >= duration_) return Handover::Later;
+  auto job = std::make_shared<VideoHandover>();
+  job->asked = std::chrono::steady_clock::now();
+  job->params = activeVideoParams_;
+  job->params.startSeconds = cueInPointSeconds_ + currentPosition_ + ahead;
+  job->params.d3dDevice = decodeDeviceProvider_ ? decodeDeviceProvider_() : nullptr;
+  job->device = deckboy::libav::holdDecodeDevice(job->params.d3dDevice);
+  // Six frames are queued behind the picture: the new decoder starts past
+  // them, and past what the old one gives while the last of this is decided.
+  job->leadSeconds = std::clamp(8.0 / std::max(1.0, frameRate_), 0.05, 0.5);
+  job->video = std::make_unique<deckboy::libav::VideoPipeline>();
+  VideoHandover* const h = job.get();
+  h->thread = std::thread([h]() {
+    deckboyReleaseSdlStateAtThreadExit();
+    if (const char* delay = std::getenv("DECKBOY_TEST_INPROC_OPEN_DELAY_MS")) {
+      const long ms = std::clamp(std::strtol(delay, nullptr, 10), 0L, 5000L);
+      std::this_thread::sleep_for(std::chrono::milliseconds(ms));
+    }
+    bool ready = h->video->open(h->params);
+    // Up to the clip, wherever it has got to by now. Only frames with a time of
+    // their own can be matched; a file without them keeps the decoder it has.
+    while (ready) {
+      DecodedFrame frame;
+      if (!h->video->nextFrame(frame) || frame.presentationSeconds < 0.0) {
+        ready = false;
+        break;
+      }
+      const double playedTo = h->playedTo.load();
+      if (playedTo < 0.0 || frame.presentationSeconds > playedTo + h->leadSeconds ||
+          frame.presentationSeconds < playedTo - 5.0) {   // the clip went round meanwhile
+        h->first = std::move(frame);
+        break;
+      }
+    }
+    int opening = VideoHandover::Opening;
+    h->state.compare_exchange_strong(opening, ready ? VideoHandover::Ready : VideoHandover::Failed);
+    h->threadDone.store(true);
+  });
+  std::lock_guard<std::mutex> hold(videoPipelineMutex_);
+  handover_ = std::move(job);
+  return Handover::Started;
+}
+
+void MediaEngine::dropVideoHandover() {
+  std::shared_ptr<VideoHandover> job;
+  bool swapped = false;
+  {
+    // With the lock held: the decode thread swaps the two under it, and what is
+    // stopped here must be the one the clip does not play from.
+    std::lock_guard<std::mutex> hold(videoPipelineMutex_);
+    job = std::move(handover_);
+    handover_.reset();
+    if (!job) return;
+    swapped = job->swapped;
+    if (!swapped) {
+      job->state.store(VideoHandover::Failed);
+      if (job->video) job->video->requestStop();
+    }
+  }
+  if (swapped) {
+    // The decoder it replaced: closed by a worker too, not in a frame.
+    if (job->thread.joinable()) job->thread.join();   // over since before the swap
+    job->threadDone.store(false);
+    VideoHandover* const h = job.get();
+    h->thread = std::thread([h]() {
+      h->video.reset();
+      h->threadDone.store(true);
+    });
+  }
+  retiredOpens_.push_back({job, &job->thread, &job->threadDone});
+}
+
+void MediaEngine::serviceVideoHandover() {
+  reapRetiredOpens(false);
+  if (!handover_) return;
+  const int state = handover_->state.load();
+  const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - handover_->asked).count();
+  if (state == VideoHandover::Taken) {
+    {
+      std::lock_guard<std::mutex> hold(videoPipelineMutex_);
+      activeVideoParams_ = handover_->params;
+      activeDecodeDevice_ = videoPipeline_->device();
+      activeDecodeName_ = videoPipeline_->hardwareDecodeName();
+      activeDecodeZeroCopy_ = videoPipeline_->zeroCopyActive();
+    }
+    // Whether it can keep up is asked again: the frames may no longer need
+    // converting at all.
+    hdrFellBehind_ = false;
+    hdrBehindFor_ = 0.0;
+    ++handoversDone_;
+    std::fprintf(stderr, "decoder moved to the output's device while it played: %s%s, %.0f ms, frame %llu after %llu\n",
+                 activeDecodeName_, activeDecodeZeroCopy_ ? " (no copy)" : "", seconds * 1000.0,
+                 static_cast<unsigned long long>(handover_->firstIndex.load()),
+                 static_cast<unsigned long long>(handover_->lastIndex.load()));
+    dropVideoHandover();
+  } else if (state == VideoHandover::Failed || seconds > 30.0) {
+    std::fprintf(stderr, "decoder not moved to the output's device: %s; the clip plays on as it was\n",
+                 state == VideoHandover::Failed ? "the second one did not open" : "it never caught up");
+    dropVideoHandover();
+  }
 }
 
 void MediaEngine::serviceInprocOpen() {
@@ -10184,13 +11371,14 @@ void MediaEngine::serviceInprocOpen() {
   if (job->audio && (!job->audioOk || audioStream_ == nullptr)) {
     job->audio.reset();   // finishInprocDecoders says why
   }
-  finishInprocDecoders(job->cue, job->mediaPath, job->mediaStartSeconds, job->cueStartSeconds,
+  activeVideoParams_ = job->videoParams;
+  finishInprocDecoders(job->cue, job->mediaPath, job->videoStartIndex, job->cueStartSeconds,
                        job->decodeW, job->decodeH, job->decodeFormat, job->speed,
                        std::move(job->video), std::move(job->audio));
 }
 
 bool MediaEngine::finishInprocDecoders(const Cue& cue, const std::string& mediaPath,
-                                       double mediaStartSeconds, double cueStartSeconds,
+                                       std::uint64_t videoStartIndex, double cueStartSeconds,
                                        int decodeW, int decodeH, FramePixelFormat decodeFormat,
                                        double speed,
                                        std::unique_ptr<deckboy::libav::VideoPipeline> openedVideo,
@@ -10199,10 +11387,12 @@ bool MediaEngine::finishInprocDecoders(const Cue& cue, const std::string& mediaP
   (void)decodeW;
   (void)decodeH;
   (void)decodeFormat;
-  (void)mediaStartSeconds;
   const bool wantVideo = cue.kind != CueKind::Audio;
   if (wantVideo) {
+    std::lock_guard<std::mutex> hold(videoPipelineMutex_);
     videoPipeline_ = std::move(openedVideo);
+    videoPipeline_->setHdrLinear(hdrLinearWanted_.load());
+    videoPipeline_->setHalfRate(hdrHalfRate_.load());
     activeDecodeDevice_ = videoPipeline_->device();
     activeDecodeName_ = videoPipeline_->hardwareDecodeName();
     activeDecodeZeroCopy_ = videoPipeline_->zeroCopyActive();
@@ -10234,13 +11424,21 @@ bool MediaEngine::finishInprocDecoders(const Cue& cue, const std::string& mediaP
     loopPassAudioFrames_ = static_cast<std::uint64_t>(
       std::llround(loopPassSeconds_ / std::max(0.01, speed) * static_cast<double>(audioRate_)));
   }
+  // An exit may be armed while the helper thread is still opening the file.
+  // Set its exact boundary before starting either worker; finite repeats
+  // cap the initial prefetch even for very short clips.
+  if (devampRequested_) {
+    const auto displayed = static_cast<std::uint64_t>(loopPassesPlayed_);
+    loopSeamCommit_.reset(devampExitAfterPass_ > displayed ? devampExitAfterPass_ - displayed : 0);
+  } else if (resolvedCueEndAction(cue) == CueEndAction::Loop && cue.loopCount > 0) {
+    loopSeamCommit_.setLimit(static_cast<std::uint64_t>(std::max(0, cue.loopCount - 1 - loopPassesPlayed_)));
+  }
   loopAtPassEnd_.store(seamlessLoopWanted());
 
   if (wantVideo) {
-    videoThread_ = std::thread([this, cueStartSeconds]() {
+    videoThread_ = std::thread([this, videoStartIndex]() {
       deckboyReleaseSdlStateAtThreadExit();
-      const std::uint64_t startIndex =
-        static_cast<std::uint64_t>(std::floor(cueStartSeconds * frameRate_));
+      const std::uint64_t startIndex = videoStartIndex;
       std::uint64_t frameIndex = startIndex;
       // Where this pass's frame 0 sits in index space, and the index its first
       // timestamp maps to (the in-point on the first pass, frame 0 after).
@@ -10248,6 +11446,50 @@ bool MediaEngine::finishInprocDecoders(const Cue& cue, const std::string& mediaP
       std::uint64_t passOrigin = startIndex;
       // The first frame's timestamp is the ORIGIN, not zero. See below.
       double firstPresentation = -1.0;
+      // THE HAND-OVER (handOverVideoDecode): the time of the last frame given,
+      // and the usual step to the next. At the frame the second decoder starts
+      // with, that one goes on instead, in the same pass and on the same
+      // clock, so nothing after this line can tell.
+      double lastPresentation = -1.0;
+      std::uint64_t pushed = 0;
+      int dryLines = 0;
+      double step = frameRate_ > 0.0 ? 1.0 / frameRate_ : 0.04;
+      const auto takeOver = [&](DecodedFrame& frame) {
+        const auto h = handoverForDecode();
+        if (!h || lastPresentation < 0.0 || firstPresentation < 0.0) return false;
+        if (h->state.load() != VideoHandover::Ready) return false;
+        const double from = h->first.presentationSeconds;
+        if (from > lastPresentation + 1.5 * step) return false;   // not there yet
+        if (from < lastPresentation - 2.0) return false;          // the clip went round: it comes by again
+        DecodedFrame next = std::move(h->first);
+        while (next.presentationSeconds <= lastPresentation + 0.25 * step) {
+          if (!h->video->nextFrame(next) || next.presentationSeconds < 0.0) {
+            h->state.store(VideoHandover::Failed);
+            return false;
+          }
+        }
+        {
+          std::lock_guard<std::mutex> hold(videoPipelineMutex_);
+          // Said to be taken once its frame has its number, below.
+          if (decoderStop_.load() || h->state.load() != VideoHandover::Ready) return false;
+          std::swap(videoPipeline_, h->video);
+          h->swapped = true;
+          videoPipeline_->setHdrLinear(hdrLinearWanted_.load());
+          videoPipeline_->setHalfRate(hdrHalfRate_.load());   // the pace in force (Diver, 2026-12-31): it is only sent when it changes
+        }
+        frame = std::move(next);
+        return true;
+      };
+      const auto goRound = [&]() {
+        if (!loopAtPassEnd_.load() ||
+            !loopSeamCommit_.claim(deckboy::core::loop_seam::Stream::Video, videoPassesStarted_.load()+1)) return false;
+        if (!videoPipeline_->rewind()) {
+          loopSeamCommit_.fail();
+          std::cerr << "loop: video rewind failed after pass reservation; reopening at the seam\n";
+          return false;
+        }
+        return true;
+      };
       while (!decoderStop_.load()) {
         while (!decoderStop_.load()) {
           bool hasRoom = false;
@@ -10258,19 +11500,36 @@ bool MediaEngine::finishInprocDecoders(const Cue& cue, const std::string& mediaP
           if (hasRoom) {
             break;
           }
+          const auto waits = std::chrono::steady_clock::now();
           deckboyDelay(4);
+          decodeIdleUs_ += static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::microseconds>(
+            std::chrono::steady_clock::now() - waits).count());
         }
         if (decoderStop_.load()) {
           break;
         }
+        if (decoderWedgedForTest(frameIndex)) {
+          while (!decoderStop_.load()) deckboyDelay(10);
+          break;
+        }
         DecodedFrame frame;
-        const bool got = videoPipeline_->nextFrame(frame);
+        const bool taken = takeOver(frame);
+        const std::uint64_t before = frameIndex;   // the one that is due
+        const auto askedAt = std::chrono::steady_clock::now();
+        const bool got = taken || videoPipeline_->nextFrame(frame);
+        const double tookMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - askedAt).count();
+        if (!got && !decoderStop_.load() && videoPipeline_->cardLost()) {
+          // Windows reset the graphics card. The clip is not over: the app
+          // starts it again once the outputs are back (recoverDecode).
+          decodeCardLost_.store(true);
+          return;
+        }
         if (!got) {
           // THE END OF THE FILE, on a cue that goes round: back to the
           // in-point on the same pipeline and carry on, while the engine
           // plays out what is queued. A file shorter than its pass leaves
           // its last frame up for the difference.
-          if (loopAtPassEnd_.load() && loopPassFrames_ > 0 && videoPipeline_->rewind()) {
+          if (loopPassFrames_ > 0 && goRound()) {
             passBase += loopPassFrames_;
             frameIndex = passBase;
             passOrigin = passBase;
@@ -10328,10 +11587,18 @@ bool MediaEngine::finishInprocDecoders(const Cue& cue, const std::string& mediaP
         } else {
           frame.index = frameIndex++;
         }
+        if (taken) {
+          if (const auto h = handoverForDecode()) {
+            h->lastIndex.store(before == 0 ? 0 : before - 1);
+            h->firstIndex.store(frame.index);
+            h->state.store(VideoHandover::Taken);
+          }
+        }
         // PAST THE OUT-POINT on a cue that goes round: this frame belongs to
         // the next pass, which starts from the in-point instead.
-        if (loopAtPassEnd_.load() && loopPassFrames_ > 0 &&
-            frame.index >= passBase + loopPassFrames_ && videoPipeline_->rewind()) {
+        if ((loopAtPassEnd_.load() || loopSeamCommit_.armed()) && loopPassFrames_ > 0 &&
+            frame.index >= passBase + loopPassFrames_) {
+          if (!goRound()) break;
           passBase += loopPassFrames_;
           frameIndex = passBase;
           passOrigin = passBase;
@@ -10339,13 +11606,33 @@ bool MediaEngine::finishInprocDecoders(const Cue& cue, const std::string& mediaP
           videoPassesStarted_.fetch_add(1);
           continue;
         }
+        if (frame.presentationSeconds >= 0.0) {
+          const double moved = frame.presentationSeconds - lastPresentation;
+          if (lastPresentation >= 0.0 && moved > 0.0005 && moved < 0.5) step = moved;
+          lastPresentation = frame.presentationSeconds;
+          if (const auto h = handoverForDecode()) h->playedTo.store(lastPresentation);
+        }
         if (liveRgbaBridge_.load()) {
-          bridgeFrameToRgba(frame);   // see adoptLookWithoutRestart
+          bridgeLook(frame);   // see adoptLookWithoutRestart
         }
         lastFramePushMs_.store(SDL_GetTicks());
-        std::lock_guard<std::mutex> lock(frameMutex_);
-        frameQueue_.push_back(std::move(frame));
+        ++pushed;
+        bool ranDry = false;
+        {
+          std::lock_guard<std::mutex> lock(frameMutex_);
+          ranDry = frameQueue_.empty();
+          frameQueue_.push_back(std::move(frame));
+        }
+        // THE QUEUE RAN DRY with this one on its way: it went up late, and the
+        // screen showed the last picture twice. The log says what it waited
+        // for, so a clip that will not hold its rate names its own reason.
+        if (ranDry && pushed > kMaxVideoFrames && dryLines < 6 && tookMs > 1.2 * step * 1000.0 && !decoderStop_.load()) {
+          ++dryLines;
+          std::fprintf(stderr, "clip: ran dry at frame %llu, which took %.1f ms: %s\n",
+                       static_cast<unsigned long long>(frameIndex), tookMs, videoPipeline_->frameCosts().c_str());
+        }
       }
+      if (dryLines > 0 && videoPipeline_) std::fprintf(stderr, "clip: %s\n", videoPipeline_->averageCosts().c_str());
       decoderEof_ = true;
     });
   }
@@ -10400,7 +11687,11 @@ bool MediaEngine::finishInprocDecoders(const Cue& cue, const std::string& mediaP
         // ROUND AGAIN without a gap: back to the in-point on the same
         // pipeline, the pass clock to zero, and no second fade-in.
         auto goRound = [&]() {
+          if (!loopAtPassEnd_.load() ||
+              !loopSeamCommit_.claim(deckboy::core::loop_seam::Stream::Audio, audioPassesStarted_.load()+1)) return false;
           if (!audioPipeline_->rewind()) {
+            loopSeamCommit_.fail();
+            std::cerr << "loop: audio rewind failed after pass reservation; reopening at the seam\n";
             return false;
           }
           passPos = 0;
@@ -10438,7 +11729,7 @@ bool MediaEngine::finishInprocDecoders(const Cue& cue, const std::string& mediaP
             // to exactly its length in samples, so a track shorter than the
             // picture is made up with silence: sound and picture then start
             // every pass together, however many times the clip goes round.
-            if (loopAtPassEnd_.load() && passFrames > 0) {
+            if ((loopAtPassEnd_.load() || loopSeamCommit_.armed()) && passFrames > 0) {
               if (passPos < passFrames) {
                 silenceOwed = passFrames - passPos;
                 continue;
@@ -10455,7 +11746,7 @@ bool MediaEngine::finishInprocDecoders(const Cue& cue, const std::string& mediaP
           // picture) on a cue that goes round: keep exactly what belongs to
           // this pass, then start the next.
           bool cut = false;
-          if (loopAtPassEnd_.load() && passFrames > 0 && passPos + frames >= passFrames) {
+          if ((loopAtPassEnd_.load() || loopSeamCommit_.armed()) && passFrames > 0 && passPos + frames >= passFrames) {
             frames = static_cast<std::size_t>(passFrames > passPos ? passFrames - passPos : 0);
             cut = true;
           }
@@ -12528,6 +13819,10 @@ void MediaEngine::buildFireside(DecodedFrame& frame, double t,
   // roaring flat. INTENSITY RIDES THE BREATH rather than replacing it.
   const double breath = (0.72 + 0.28 * std::sin(t * 1.7) * std::sin(t * 0.63)) * intensity;
 
+#if defined(DECKBOY_EXPERIMENTAL_VOLUMETRIC_FIRESIDE)
+  const auto* volumeCache = deckboy::experimental::fireside::cliVolume;
+  if (!volumeCache)
+#endif
   for (int step = 0; step <= kWarm; ++step) {
     const int stepFrame = frameIndex - (kWarm - step);
     const double stepT = stepFrame / 60.0;
@@ -12608,6 +13903,37 @@ void MediaEngine::buildFireside(DecodedFrame& frame, double t,
     {255, 238, 168, 255},
   };
   const int fireY = openY + openH - gh * kCell;
+#if defined(DECKBOY_EXPERIMENTAL_VOLUMETRIC_FIRESIDE)
+  if (volumeCache) {
+    // Only the old flame cells are replaced. Same opening/arch, room, window,
+    // back-light, original logs and sparks. Volume is read-only O(1) clock
+    // lookup; no fluid solver, file IO or cache building on this path.
+    namespace vol = deckboy::experimental::fireside;
+    const auto field = volumeCache->field(t);
+    vol::RayGrid volumeRays;
+    volumeRays.render(field, static_cast<float>(intensity));
+    for (int gy = 0; gy < gh; ++gy) {
+      for (int gx = 0; gx < gw; ++gx) {
+        const auto r = volumeRays.at(static_cast<float>(gx) / static_cast<float>(gw - 1),
+                                     1.0f - static_cast<float>(gy) / static_cast<float>(gh - 1));
+        const float trans = 1.0f - r.a;
+        for (int oy = 0; oy < kCell; ++oy) {
+          for (int ox = 0; ox < kCell; ++ox) {
+            const int x = openX + gx * kCell + ox, y = fireY + gy * kCell + oy;
+            if (x < 0 || x >= W || y < 0 || y >= H || !insideOpening(x, y)) continue;
+            const std::size_t at = static_cast<std::size_t>(y) * static_cast<std::size_t>(stride) +
+                                   static_cast<std::size_t>(x) * 4u;
+            const auto& px = frame.pixels;
+            writePixel(frame, x, y, SDL_Color {
+              vol::byte(r.r + trans * static_cast<float>(px[at]) / 255.0f),
+              vol::byte(r.g + trans * static_cast<float>(px[at+1]) / 255.0f),
+              vol::byte(r.b + trans * static_cast<float>(px[at+2]) / 255.0f), 255});
+          }
+        }
+      }
+    }
+  } else
+#endif
   for (int gy = 0; gy < gh; ++gy) {
     for (int gx = 0; gx < gw; ++gx) {
       const int v = heat[static_cast<std::size_t>(gy) * gw + gx];
@@ -13740,7 +15066,7 @@ void MediaEngine::buildFrameCount(DecodedFrame& frame, double t,
 // vector::assign on a vector that is already the right size reuses its capacity,
 // so once the raster settles this allocates nothing at all.
 void MediaEngine::buildPatternFrameInto(DecodedFrame& frame, const Cue& cue, double animTime,
-                                        int fallbackWidth, int fallbackHeight) {
+                                        int fallbackWidth, int fallbackHeight, bool liquidIntegratedPhase, const deckboy::liquid::Settings* liveLiquid) {
   const deckboy::effects::LfoTakeScope onceFrom(cue.id);
   if (!cue.paramLfo.empty() && deckboy::params::paramLfosOn(cue)) {
     Cue moved = cue;
@@ -13748,7 +15074,7 @@ void MediaEngine::buildPatternFrameInto(DecodedFrame& frame, const Cue& cue, dou
     const auto clock = deckboy::effects::readLfoClock();
     deckboy::params::applyParamLfos(moved, clock.seconds, clock.beats, clock.audio01);
     moved.paramLfo.clear();
-    buildPatternFrameInto(frame, moved, animTime, fallbackWidth, fallbackHeight);
+    buildPatternFrameInto(frame, moved, animTime, fallbackWidth, fallbackHeight, liquidIntegratedPhase, liveLiquid);
     return;
   }
   const std::string patternType = normalizePatternTypeId(cue.path);
@@ -13789,7 +15115,7 @@ void MediaEngine::buildPatternFrameInto(DecodedFrame& frame, const Cue& cue, dou
       sourceH /= 2;
     }
   }
-  if (basePatternType == "swirl" || basePatternType == "fireside" || basePatternType == "sutekh" ||
+  if (basePatternType == "swirl" || isFiresideType(basePatternType) || basePatternType == "sutekh" ||
       basePatternType == "neondrift") {
     // Never below the frame's 320x180 floor on either side: the floor clamps
     // each axis on its own, so 480x1920 halved to 240x960 came back 320x960
@@ -13821,13 +15147,54 @@ void MediaEngine::buildPatternFrameInto(DecodedFrame& frame, const Cue& cue, dou
   frame.presentationSeconds = -1.0;
   frame.index = 0;
 
+  if (basePatternType == "artnet-pixels") {
+    frame.gpuSource.reset();
+    frame.logicalWidth = frame.logicalHeight = 0;
+    deckboy::dmx::programPixelSource().raster(frame.width, frame.height, frame.pixels);
+    return;
+  }
+
   // Size + clear. Every pattern is drawn over an opaque white ground, so this
   // also guarantees no stale pixels survive from the previous frame when the
   // buffer is reused.
   frame.width  = codeProgram ? std::clamp(sourceW, 64, 3840) : std::max(320, sourceW);
   frame.height = codeProgram ? std::clamp(sourceH, 64, 2160) : std::max(180, sourceH);
+  if (basePatternType == "optical-lab") {
+    const auto raster = deckboy::optical::boundedRaster(std::max(1, sourceW), std::max(1, sourceH));
+    frame.width = raster.first;
+    frame.height = raster.second;
+  }
+  // Liquid Light is a deliberately limited CPU pilot; never generate a
+  // full-size output on the CPU. Preserve the requested aspect at a tight
+  // 320x180 bound, then use the existing renderer scaling path.
+  if (deckboy::liquid::known(basePatternType)) {
+#if defined(DECKBOY_EXPERIMENTAL_LIQUID_LIGHT)
+    const auto raster = deckboy::liquid::pilotRasterFor(static_cast<deckboy::liquid::Mode>(deckboy::liquid::modeFor(basePatternType)), sourceW > 0 ? sourceW : 320, sourceH > 0 ? sourceH : 180);
+    frame.width = raster.w; frame.height = raster.h;
+#else
+    frame.width = 320; frame.height = 180;
+#endif
+    // Release a previous full-size decoder allocation once on source switch.
+    if (frame.pixels.capacity()>320u*180u*4u) std::vector<std::uint8_t>().swap(frame.pixels);
+  }
   frame.index  = 0;
   frame.pixels.assign(static_cast<size_t>(frame.width) * static_cast<size_t>(frame.height) * 4u, 255);
+  if (deckboy::liquid::known(basePatternType)) {
+    frame.gpuSource.reset();
+    frame.logicalWidth = frame.logicalHeight = 0;
+#if defined(DECKBOY_EXPERIMENTAL_LIQUID_LIGHT)
+    if (deckboy::liquid::enabled(basePatternType)) {
+      const auto settings = deckboy::liquid::forCue(liveLiquid?*liveLiquid:cue.liquid,cue.id);
+      const auto mode = static_cast<deckboy::liquid::Mode>(deckboy::liquid::modeFor(basePatternType));
+      if (deckboy::liquid::render(mode,settings,animTime,frame.width,frame.height,frame.pixels,liquidIntegratedPhase)) return;
+    }
+#endif
+    // Disabled/unavailable saved source: explicit opaque black, never a
+    // misleading broadcast card, and do not rewrite its saved ID.
+    std::fill(frame.pixels.begin(),frame.pixels.end(),std::uint8_t(0));
+    for (std::size_t i=3;i<frame.pixels.size();i+=4) frame.pixels[i]=255;
+    return;
+  }
 
   // A source with a cell grid of its own: whole pixels per cell, at the size
   // nearest the one asked for (1 for the small one); black while closed.
@@ -14059,12 +15426,24 @@ void MediaEngine::buildPatternFrameInto(DecodedFrame& frame, const Cue& cue, dou
   } else if (basePatternType == "neondrift") {
     // Always animated: it flies.
     buildNeonDrift(frame, animTime, cue.neonDrift, cue.id);
+  } else if (basePatternType == "optical-lab") {
+    const deckboy::optical::Moment moment(cue.opticalLab, animTime);
+    const int w = frame.width, h = frame.height;
+    deckboy::effects::detail::parallelRows(h, w * 4, [&](int first, int last) {
+      for (int y = first; y < last; ++y) {
+        for (int x = 0; x < w; ++x) {
+          const auto rgba = moment.pixel(x, y, w, h);
+          const auto at = (static_cast<size_t>(y) * w + x) * 4u;
+          std::copy(rgba.begin(), rgba.end(), frame.pixels.begin() + at);
+        }
+      }
+    });
   } else if (basePatternType == "lumia") {
     // Always animated: the water flows.
     buildLumia(frame, animTime, cue.lumia, cue.id);
   } else if (basePatternType == "isf") {
     // A shader runs on the graphics card only. This card says why it does not.
-    const auto shader = deckboy::isf::loadShader(deckboy::isf::pathFromCuePath(cue.path));
+    const auto shader = deckboy::isf::project_assets::loadBoundShader(cue.path, cue.isfProjectBinding);
     std::string why = shader && !shader->problem.empty()
                         ? shader->problem
                         : (shader && !shader->ok() ? std::string("this build cannot run shaders") : std::string());
@@ -14156,8 +15535,17 @@ void MediaEngine::buildPatternFrameInto(DecodedFrame& frame, const Cue& cue, dou
   } else if (basePatternType == "portal") {
     // Always animated: the blobs are born, drift, melt and fade.
     buildPortal(frame, animTime, cue.portal);
-  } else if (basePatternType == "fireside") {
+  } else if (isFiresideType(basePatternType)) {
     // Always animated: a still fire is a photograph of a fire.
+#if defined(DECKBOY_EXPERIMENTAL_VOLUMETRIC_FIRESIDE)
+    // Actual source path (including worker/record/export), not diagnostic-only.
+    // The cache is made in the background when the app starts.
+    std::optional<deckboy::experimental::fireside::ScopedVolume> liveScope;
+    if (basePatternType == "fireside-volume") {
+      (void)deckboy::experimental::fireside::prepareLiveVolume();   // ready, or waits for the one making it
+      liveScope.emplace(deckboy::experimental::fireside::preparedLiveVolume());
+    }
+#endif
     buildFireside(frame, animTime, cue.firesideIntensity, cue.firesideSparks,
                   cue.firesideView);
   } else if (basePatternType == "magic-8-ball") {

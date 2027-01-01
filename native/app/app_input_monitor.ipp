@@ -248,6 +248,7 @@
   // ── Drawing ─────────────────────────────────────────────────────────────
   void renderInputMonitor() {
     if (!inputMonitorOpen_) return;
+    coverHoverTips();
     int ww = 0, wh = 0;
     SDL_GetWindowSize(controlWindow_, &ww, &wh);
     SDL_SetRenderDrawBlendMode(controlRenderer_, SDL_BLENDMODE_BLEND);

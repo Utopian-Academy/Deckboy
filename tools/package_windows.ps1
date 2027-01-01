@@ -201,16 +201,16 @@ if (Test-Path $DataSrc) {
     #
     # The three packagers had also drifted apart — Linux stripped the crash and
     # soak logs and these two did not. One list, kept the same in all three.
-    foreach ($StaleName in @("last_project.txt", "opening_show.txt", "recent_projects.txt", "defaults.deckboy",
+    foreach ($StaleName in @("last_project.txt", "opening_show.txt", "recent_projects.txt", "known_computers.txt", "encoder-settings.deckboy", "defaults.deckboy",
                              "default.deckboy", "deckboy-first-run", "found-sources", "plinth", "effect-chains", "logs",
-                             "deckboy-crash.log", "deckboy-soak.log",
+                             "card-pictures.txt", "resume.txt", "deckboy-crash.log", "deckboy-soak.log",
                              "deckboy-render.log", "deckboy-show.log",
-                             "deckboy-live-frame.bmp", "paired-phones.txt",
+                             "deckboy-live-frame.bmp", "paired-phones.txt", "web-https-cert.pem", "web-https-key.pem", "web-https-given.txt",
                              "mini-paired-phones.txt", "mini-phone-control.txt", "mini-forget-phones-seen", "deckboy-forget-phones",
                              "tutorial-practice.deckboy", "tutorial-progress.txt",
                              "lessons.txt", "midi_map.tsv", "lesson-road", "lesson-road-bundle",
-                             "bugswat-highscore.txt", "bugswat-practice.deckboy", "sealed", "cache",
-                             "desk-id", "desk-settings.deckboy", "spoken-countdown.txt")) {
+                             "bugswat-highscore.txt", "bugswat-practice.deckboy", "sealed", "cache", "shader-cache",
+                             "desk-id", "desk-settings.deckboy", "spoken-countdown.txt", "control_records.tsv", "encoder-settings.deckboy")) {
         $StaleState = Join-Path (Join-Path $StageDir "data") $StaleName
         if (Test-Path $StaleState) {
             Remove-Item $StaleState -Force -Recurse   # some are folders (plinth, lesson-road)
@@ -222,7 +222,7 @@ if (Test-Path $DataSrc) {
     # whisper-cli someone placed by hand. None of it is the package's. And the
     # colour tables an operator added for the effect colour picker: theirs,
     # possibly licensed (a Pantone table), never the package's.
-    foreach ($StaleDir in @("models", "captions", "captions-work", "whisper", "colours")) {
+    foreach ($StaleDir in @("models", "captions", "captions-work", "whisper", "colours", "upscaler")) {
         $StaleState = Join-Path (Join-Path $StageDir "data") $StaleDir
         if (Test-Path $StaleState) {
             Remove-Item $StaleState -Recurse -Force
@@ -239,7 +239,7 @@ if (Test-Path $DataSrc) {
     # output, gitignored, and never taught to ANY of the three packagers. Found
     # while building an isolated instance for demo capture -- a copied data/
     # brought both directories along.
-    foreach ($StaleDir in @("_converted", "recordings", "renders", "my-shaders", "updates", "test-cards")) {
+    foreach ($StaleDir in @("_converted", "recordings", "renders", "my-shaders", "updates", "test-cards", "encoder", "upscaler", "carried")) {
         $StaleDirPath = Join-Path (Join-Path $StageDir "data") $StaleDir
         if (Test-Path $StaleDirPath) {
             $StaleMB = [math]::Round(((Get-ChildItem $StaleDirPath -Recurse -File -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum) / 1MB)
@@ -382,6 +382,25 @@ if ($StagedVersion -ne $Version) {
     throw "The staged build reports '$StagedVersion', not $Version."
 }
 Write-Host "  staged build reports v$StagedVersion"
+
+# The graphics effects' code, compiled here once for every computer: a first
+# start then compiles nothing, and no output waits for a look. Made by the staged
+# copy, then asked for with the compiler off, so one that is missing is found.
+$ShaderDir = Join-Path $StageDir "shader-code"
+foreach ($Step in @("make", "check")) {
+    $ShaderOut = Join-Path $env:TEMP ("deckboy-shaders-" + [guid]::NewGuid() + ".txt")
+    $ShaderProc = Start-Process -FilePath $StagedExe -ArgumentList "--shader-code $Step `"$ShaderDir`"" `
+                                -Wait -NoNewWindow -PassThru -RedirectStandardOutput $ShaderOut
+    $ShaderText = ""
+    if (Test-Path $ShaderOut) {
+        $ShaderText = (Get-Content $ShaderOut -Raw)
+        Remove-Item $ShaderOut -Force -ErrorAction SilentlyContinue
+    }
+    Write-Host $ShaderText
+    if ($ShaderProc.ExitCode -ne 0) {
+        throw "Shader code for the package, step '$Step', failed (exit $($ShaderProc.ExitCode))."
+    }
+}
 
 # Mini is a console program, so its own --version is checked the same way: the
 # staged copy runs, and it is the version the zip is named after.

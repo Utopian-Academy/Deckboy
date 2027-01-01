@@ -343,7 +343,7 @@
     } else if (sub == "X" || sub == "Y" || sub == "TURN") {
       double v = 0.0;
       try {
-        v = parts.size() > 2 ? std::stod(parts[2]) : 0.0;
+        v = parts.size() > 2 ? deckboy::core::utils::finiteStod(parts[2]) : 0.0;
       } catch (...) {
         failRemoteCommand("FLY " + sub + ": a number from -1 to 1");
         return;

@@ -1424,6 +1424,23 @@ inline Numbers numbersFor(const Step& sp) {
   return n;
 }
 
+// Block sizes are positive integers. Sample the centre of the block which
+// contains the output pixel's rational centre, (2*x+1)*inSize/(2*outSize).
+// Using exact integer division makes a pixel exactly on the block boundary
+// belong to the next block on every CPU/GPU, rather than occasionally the
+// preceding block due to a rounded float reciprocal or fused multiply-add.
+// The half-block centre is intentionally truncated, as in the original scale.
+constexpr int blockSampleCoordinate(int coordinate, int outSize, int inSize,
+                                    int blockSize) {
+  const std::uint64_t n = (2u * static_cast<std::uint64_t>(coordinate) + 1u) *
+                         static_cast<std::uint64_t>(inSize);
+  const std::uint64_t d = 2u * static_cast<std::uint64_t>(outSize) *
+                         static_cast<std::uint64_t>(blockSize);
+  const std::uint64_t centre = (n / d) * static_cast<std::uint64_t>(blockSize) +
+                               static_cast<std::uint64_t>(blockSize / 2);
+  return static_cast<int>(std::min(centre, static_cast<std::uint64_t>(inSize - 1)));
+}
+
 // Build one frame into `rgba` (outW x outH, RGBA8). `par(height, width, fn)`
 // runs fn(firstRow, endRow) over bands, as detail::parallelRows does.
 template <typename Par>
@@ -1667,7 +1684,8 @@ inline Where render(State& st, const Controls& c, double animTime, const Audio& 
   // Up to the output: bilinear, or blocks for the pixel look, faded between
   // the two block sizes either side so growing pixels never snap; then the
   // CRT's lines and the snow.
-  const float b0 = nums.b0, b1 = nums.b1, bw = nums.bw;
+  const int b0 = static_cast<int>(nums.b0), b1 = static_cast<int>(nums.b1);
+  const float bw = nums.bw;
   const float blockMix = nums.blockMix;
   const float sxK = static_cast<float>(IW) / outW, syK = static_cast<float>(IH) / outH;
   const float scanPeriod = std::max(2.0f, static_cast<float>(outH) / std::min(IH, 288));
@@ -1685,8 +1703,8 @@ inline Where render(State& st, const Controls& c, double animTime, const Audio& 
     col.i0 = ix * 3;
     col.i1 = std::min(IW - 1, ix + 1) * 3;
     col.w = std::clamp(sx - std::floor(sx), 0.0f, 1.0f);
-    col.q0 = std::clamp(static_cast<int>((std::floor((sx + 0.5f) / b0) + 0.5f) * b0), 0, IW - 1) * 3;
-    col.q1 = std::clamp(static_cast<int>((std::floor((sx + 0.5f) / b1) + 0.5f) * b1), 0, IW - 1) * 3;
+    col.q0 = blockSampleCoordinate(x, outW, IW, b0) * 3;
+    col.q1 = blockSampleCoordinate(x, outW, IW, b1) * 3;
   }
   const Column* cols = st.colAt.data();
   // The pixel look and the snow are decided once for the frame, so the loop
@@ -1722,8 +1740,8 @@ inline Where render(State& st, const Controls& c, double animTime, const Audio& 
         const int iy1 = std::min(IH - 1, iy + 1);
         const float wy = std::clamp(sy - std::floor(sy), 0.0f, 1.0f);
         const float scanK = 1.0f - r.scan * 0.55f * (0.5f - 0.5f * std::cos(static_cast<float>(kTau) * (y + 0.5f) / scanPeriod));
-        const int qy0 = std::clamp(static_cast<int>((std::floor((sy + 0.5f) / b0) + 0.5f) * b0), 0, IH - 1);
-        const int qy1 = std::clamp(static_cast<int>((std::floor((sy + 0.5f) / b1) + 0.5f) * b1), 0, IH - 1);
+        const int qy0 = blockSampleCoordinate(y, outH, IH, b0);
+        const int qy1 = blockSampleCoordinate(y, outH, IH, b1);
         if (iy != topRow) {
           if (iy == botRow) {
             std::swap(wideTop, wideBot);

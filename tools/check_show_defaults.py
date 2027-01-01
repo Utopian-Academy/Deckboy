@@ -22,7 +22,7 @@ state = work / 'state'
 port = c.free_port()
 env = dict(os.environ, DECKBOY_ROOT=str(work), DECKBOY_STATE_DIR=str(state), DECKBOY_PROJECT=str(show),
            DECKBOY_COMPANION_PORT=str(port), DECKBOY_HIDE_WINDOWS='1')
-app = subprocess.Popen([str(ROOT / 'build/windows/Release/Deckboy.exe'), '--allow-multi-instance', str(show),
+app = subprocess.Popen([next((sys.argv[i + 1] for i, a in enumerate(sys.argv[:-1]) if a == '--exe'), str(ROOT / 'build/windows/Release/Deckboy.exe')), '--allow-multi-instance', str(show),
                         '--import', str(media)], env=env, cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 cmd = lambda line: c.command(port, line)
 fails = []
@@ -60,7 +60,8 @@ try:
     d = (state / 'defaults.deckboy')
     expect(d.exists(), 'defaults.deckboy written to the state folder')
     text = d.read_text(encoding='utf-8', errors='replace') if d.exists() else ''
-    expect('theme\tdark' in text, 'it carries the theme')
+    # The theme is the desk's own setting, not a show's (since 2026-11-28).
+    expect('\ntheme\t' not in text, 'it leaves the theme to the desk')
     expect('Alpha' not in text and 'Beta' not in text, 'it carries no cues')
     expect('dashboard\t0\tTest' in text, 'it carries DASH')
     print(cmd('DEFAULTS'))
@@ -69,7 +70,8 @@ try:
     print('after:', after[:300])
     time.sleep(1)
     cur = show.read_text(encoding='utf-8', errors='replace') if show.exists() else ''
-    expect('theme\tdark' in cur, 'the new show has the theme')
+    desk = state / 'desk-settings.deckboy'
+    expect('theme\tdark' in desk.read_text(encoding='utf-8', errors='replace'), 'the desk keeps its theme')
     expect('dashboard\t0\tTest' in cur, 'the new show has the DASH button')
     expect('Alpha' not in cur and 'Beta' not in cur and 'decks=2' in after, 'the new show has two decks and no cues')
     print(cmd('DEFAULTS RESET'))
@@ -77,7 +79,8 @@ try:
     print('NEWSHOW:', newshow())
     time.sleep(1)
     cur = show.read_text(encoding='utf-8', errors='replace') if show.exists() else ''
-    expect('theme\tgameboy' in cur, 'after RESET a new show is factory (gameboy)')
+    expect('theme\tdark' in desk.read_text(encoding='utf-8', errors='replace'), 'and the desk still has its theme')
+    expect('decks=1 ' in status(), 'after RESET a new show is factory: one deck')
     expect('dashboard\t0\tTest' not in cur, 'and has no DASH buttons')
 finally:
     app.kill(); app.wait()

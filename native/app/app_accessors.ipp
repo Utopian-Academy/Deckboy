@@ -289,7 +289,7 @@
   // reachable in the inspector, and the four here are the ones worth having
   // on a fader.
   std::function<void(std::uint8_t*, int, int)> textModeRendererFor(
-      int deckIndex, const Cue& cue) {
+      int deckIndex, const Cue& cue, VideoSynthSettings* settings = nullptr) {
     bool wanted = false;
     deckboy::effects::CueEffect chosen;
     for (const auto& fx : cue.effects) {
@@ -317,6 +317,7 @@
     // these were written out twice the two drifted, and every control in the
     // TEXT MODE section was dead against a picture that ignored it.
     applyTextModeParams(chosen, vs);
+    if (settings) *settings = vs;
     const std::uint64_t serial = motionDriverFrameCounter_;
     const double seconds = static_cast<double>(animationNow_) / 1000.0;
     return [engine, vs, serial, seconds](std::uint8_t* pixels, int w, int h) {
@@ -324,6 +325,17 @@
       // which the renderer supports because it reads a cell's worth of source
       // before it writes that cell.
       engine->renderTextMode(pixels, w, h, pixels, w, h, vs, serial, seconds);
+    };
+  }
+
+  // The same on an HDR picture: the letters it draws, in the picture's own
+  // light (deepfx::textMode).
+  std::function<void(float*, int, int)> textModeDeepFor(int deckIndex, const Cue& cue) {
+    VideoSynthSettings vs;
+    auto draw = textModeRendererFor(deckIndex, cue, &vs);
+    if (!draw) return {};
+    return [draw = std::move(draw), cols = vs.asciiCols, own = vs.asciiInk < 1 || vs.asciiInk > 5](float* deep, int w, int h) {
+      deckboy::deepfx::textMode(deep, w, h, cols, own, draw);
     };
   }
 
@@ -487,6 +499,9 @@
       runtime->streamFailureReason = normalizedReason;
     }
     bool changed = runtime->healthState != state || runtime->healthReason != normalizedReason;
+    if (runtime->healthState != state)
+      noteIncident(deckboy::incident::Kind::OutputHealth, outputIndex + 1,
+                   static_cast<int>(runtime->healthState), static_cast<int>(state));
     runtime->healthState = state;
     runtime->healthReason = normalizedReason;
     if (changed) {
@@ -587,6 +602,121 @@
     return "";
   }
 
+  Uint64 lastTakeNs_ = 0;   // when a cue was last taken, on any deck
+  // What the main loop has spent since it began, by part, so that a gap in an
+  // output's frames can say which part held it (recordOutputFramePresented).
+  Uint64 loopEventsNs_ = 0;
+  Uint64 loopUpdateNs_ = 0;
+  Uint64 loopDeskNs_ = 0;
+
+  // WHICH STEP OF THE LOOP TOOK LONG. "update 90 ms" named no culprit when the
+  // laptops lost frames at their takes (2026-12-31), so the loop's steps say
+  // when they end and any that took 3 ms or more is kept, a few dozen of them.
+  // An output that misses frames names the ones inside its gap. Main thread
+  // only, and a clock read each: nothing next to the steps themselves.
+  struct LoopSteps {
+    struct Slow { const char* name; Uint64 endNs; Uint64 tookNs; };
+    std::array<Slow, 48> slow {};
+    std::size_t next = 0;
+    Uint64 last = 0;
+    void begin() { last = SDL_GetTicksNS(); }
+    void done(const char* name) {
+      const Uint64 now = SDL_GetTicksNS();
+      if (last != 0 && now - last >= 3000000ULL) {
+        slow[next] = {name, now, now - last};
+        next = (next + 1) % slow.size();
+      }
+      last = now;
+    }
+    // The five longest that ended after `since`: "autosave 31, take 22".
+    std::string during(Uint64 since) const {
+      std::vector<Slow> in;
+      for (const Slow& step : slow) if (step.name && step.endNs > since) in.push_back(step);
+      std::sort(in.begin(), in.end(), [](const Slow& a, const Slow& b) { return a.tookNs > b.tookNs; });
+      std::string said;
+      for (std::size_t i = 0; i < in.size() && i < 5; ++i) {
+        char one[96];
+        std::snprintf(one, sizeof(one), "%s%s %.0f", said.empty() ? "" : ", ", in[i].name, static_cast<double>(in[i].tookNs) / 1.0e6);
+        said += one;
+      }
+      return said;
+    }
+  } loopSteps_;
+
+  // Whether the screen under an output has changed mode since its last frame,
+  // whoever changed it: this output (VIDEO HZ), another one, or Windows. Asked
+  // of the screen, so a mode asked for again, or refused, is not counted.
+  void noteOutputScreenMode(OutputRuntime& runtime, Uint64 nowNs) {
+    if (!runtime.outputWindow) return;
+    const SDL_DisplayID screen = SDL_GetDisplayForWindow(runtime.outputWindow);
+    const SDL_DisplayMode* mode = screen != 0 ? SDL_GetCurrentDisplayMode(screen) : nullptr;
+    if (!mode) return;
+    const std::array<float, 3> now {static_cast<float>(mode->w), static_cast<float>(mode->h), mode->refresh_rate};
+    if (screen == runtime.modeSeenOn && now != runtime.modeSeen) runtime.screenSwitchNs = nowNs;
+    runtime.modeSeenOn = screen;
+    runtime.modeSeen = now;
+  }
+
+  void recordOutputBudgetWall(OutputRuntime& rt, int w, int h, Uint64 start, Uint64 end) {
+    if (!deckboy::budget::telemetryEnabled() || end < start) return;
+    if (rt.budgetRasterW != w || rt.budgetRasterH != h) {
+      rt.prePresentWall.clear();
+      rt.budgetRasterW = w;
+      rt.budgetRasterH = h;
+    }
+    rt.prePresentWall.push(static_cast<double>(end - start) / 1.0e6);
+    rt.budgetLastNs = end;
+  }
+
+  std::string outputBudgetStatus(int outputIndex) const {
+    if (!deckboy::budget::telemetryEnabled()) return {};
+    const OutputRuntime* rt = runtimeForOutput(outputIndex);
+    if (!rt) return " render_wall_samples=0 gpu_pass_timing=unavailable headroom=unknown";
+    const auto work = rt->prePresentWall.summarize();
+    std::string result = " render_wall_samples=" + std::to_string(work.samples);
+    if (work.samples) {
+      result += " render_wall_p95_ms=" + std::to_string(work.p95Ms) +
+                " render_wall_p99_ms=" + std::to_string(work.p99Ms) +
+                " render_wall_raster=" + std::to_string(rt->budgetRasterW) + "x" +
+                std::to_string(rt->budgetRasterH);
+      const Uint64 now = SDL_GetTicksNS();
+      if (now >= rt->budgetLastNs) result += " render_wall_age_ms=" + std::to_string((now-rt->budgetLastNs)/1000000);
+    }
+    result += deckboy::gpu::gpuEffectsPassTimingStatus(rt->gpuEffects);
+    // Neither metric is a measured whole-device GPU/CPU critical path.
+    // Only a full calibrated rehearsal (not present in this draft) may
+    // feed the capacity model and make a prediction.
+    return result + " headroom=unknown";
+  }
+
+  std::string performanceCheckStatus() const {
+    if (!deckboy::budget::telemetryEnabled()) return "headroom=unknown (start with DECKBOY_GPU_TIMING=1)";
+    std::string report = "headroom=unknown coverage=partial";
+    for (int i = 0; i < static_cast<int>(project_.outputs.size()); ++i) {
+      if (!project_.outputs[static_cast<std::size_t>(i)].enabled) continue;
+      report += " | OUTPUT " + std::to_string(i+1);
+      if (const OutputRuntime* rt = runtimeForOutput(i)) {
+        report += " target_hz=" + std::to_string(rt->presentTargetHz) +
+                  " missed=" + std::to_string(rt->presentsMissed);
+      }
+      report += outputBudgetStatus(i);
+    }
+    return report;
+  }
+
+  // AN OUTPUT THAT WAS CLOSED MISSED NOTHING. The first frame after it opened
+  // again was measured from the last one before it closed: 4.3 seconds with no
+  // new frame, 260 missed, in a log about an output that was simply off.
+  // Asked every pass for an output that draws nothing.
+  void outputNotShowing(OutputRuntime& runtime) {
+    if (runtime.lastPresentNs == 0) return;
+    runtime.lastPresentNs = 0;
+    runtime.pacedWindowStartNs = 0;
+    runtime.pacedSumMs = 0.0;
+    runtime.pacedCount = 0;
+    runtime.spareFrameReady = false;
+  }
+
   void recordOutputFramePresented(int outputIndex) {
     OutputRuntime* runtime = runtimeForOutput(outputIndex);
     if (!runtime) {
@@ -604,22 +734,77 @@
     // Nothing is judged until there is a rate to judge by.
     const Uint64 nowNs = SDL_GetTicksNS();
     if (runtime->firstPresentNs == 0) runtime->firstPresentNs = nowNs;
+    noteOutputScreenMode(*runtime, nowNs);
     if (runtime->presentTargetHz <= 1.0) runtime->presentTargetHz = outputPresentTargetHz(outputIndex, *runtime);
     if (runtime->lastPresentNs != 0 && runtime->presentTargetHz > 1.0) {
       const double gapMs = static_cast<double>(nowNs - runtime->lastPresentNs) / 1.0e6;
       const double frameMs = 1000.0 / runtime->presentTargetHz;
       runtime->presentsCounted += 1;
       if (gapMs > frameMs * 1.5) {
-        runtime->presentHitches += 1;
         const long missed = std::max(1L, std::lround(gapMs / frameMs) - 1);
-        runtime->presentsMissed += static_cast<std::uint64_t>(missed);
-        runtime->lastMissNs = nowNs;
-        noteOutputFramesMissed(outputIndex, *runtime, static_cast<int>(missed), nowNs);
+        // From the switch until the screen has settled, as the warm-up below.
+        const bool switching = runtime->screenSwitchNs != 0 &&
+                               runtime->lastPresentNs < runtime->screenSwitchNs + 3000000000ULL;
+        // A gap anyone in the room sees is named with what was going on, so a
+        // show's log says whether it was the screen, a take or something else.
+        // For ten seconds after a take the smaller ones too, a few of them: a
+        // frame or two dropped there is what every eye is on.
+        const double sinceTake = lastTakeNs_ != 0 ? static_cast<double>(nowNs - lastTakeNs_) / 1.0e6 : 1.0e12;
+        if (runtime->gapLinesForTakeNs != lastTakeNs_) {
+          runtime->gapLinesForTakeNs = lastTakeNs_;
+          runtime->gapLinesLeft = 8;
+        }
+        const bool named = gapMs > 250.0 || (sinceTake < 10000.0 && runtime->gapLinesLeft-- > 0) ||
+                           (recordingActive() && runtime->recordGapLinesLeft-- > 0);
+        if (named && !windowsHiddenForMeasurement()) {
+          // Where the time went, of the loop that draws the desk and the
+          // outputs: the rest of the gap is this output's own drawing and
+          // its wait for the screen.
+          const auto spent = [](Uint64 total, Uint64 seen) { return static_cast<double>(total - seen) / 1.0e6; };
+          const std::string slowest = loopSteps_.during(runtime->lastPresentNs);
+          SDL_Log("output %d: no new frame for %.0f ms (%s; events %.0f ms, update %.0f ms, desk %.0f ms%s%s)",
+                  outputIndex + 1, gapMs,
+                  switching ? "its screen was changing mode"
+                            : sinceTake < gapMs + 3000.0 ? "within 3 s of a take"
+                            : sinceTake < 10000.0 ? "within 10 s of a take" : "no take or screen change near it",
+                  spent(loopEventsNs_, runtime->loopEventsSeen), spent(loopUpdateNs_, runtime->loopUpdateSeen),
+                  spent(loopDeskNs_, runtime->loopDeskSeen), slowest.empty() ? "" : "; longest: ", slowest.c_str());
+        }
+        if (switching) {
+          runtime->presentsInSwitch += static_cast<std::uint64_t>(missed);
+          runtime->pacedWindowStartNs = 0;   // the clock is measured afresh on the new mode
+          runtime->pacedSumMs = 0.0;
+          runtime->pacedCount = 0;
+        } else {
+          runtime->presentHitches += 1;
+          runtime->worstPresentGapMs = std::max(runtime->worstPresentGapMs, gapMs);
+          // A LATE PASS IS NOT ALWAYS A LOST FRAME. An output Windows composes
+          // has two frames queued (applyOutputFrameLatency), and the second is
+          // there for exactly this: the screen showed it on time while this
+          // pass was late. Counted as missed, a laptop that lost nothing said
+          // it lost one or two a minute with nothing playing (Lil-King-II,
+          // 2026-12-30). `hitches` still counts every late pass.
+          long lost = missed;
+          if (outputHasSpareFrame(*runtime) && runtime->spareFrameReady) {
+            lost -= 1;
+            runtime->spareFrameReady = false;
+          }
+          if (lost > 0) {
+            runtime->presentsMissed += static_cast<std::uint64_t>(lost);
+            runtime->lastMissNs = nowNs;
+            noteOutputFramesMissed(outputIndex, *runtime, static_cast<int>(lost), nowNs);
+          }
+        }
+        // Judged by the new rate from the next frame on.
+        if (switching) runtime->presentTargetHz = outputPresentTargetHz(outputIndex, *runtime);
       } else {
+        // The queue has room, so this present came straight back: the spare
+        // frame is there again.
+        if (gapMs < frameMs * 0.6) runtime->spareFrameReady = true;
+        runtime->worstPresentGapMs = std::max(runtime->worstPresentGapMs, gapMs);
         runtime->pacedSumMs += gapMs;
         runtime->pacedCount += 1;
       }
-      runtime->worstPresentGapMs = std::max(runtime->worstPresentGapMs, gapMs);
       if (runtime->pacedWindowStartNs == 0) {
         runtime->pacedWindowStartNs = nowNs;
       } else if (nowNs - runtime->pacedWindowStartNs >= 10000000000ULL) {
@@ -635,6 +820,9 @@
       }
     }
     runtime->lastPresentNs = nowNs;
+    runtime->loopEventsSeen = loopEventsNs_;
+    runtime->loopUpdateSeen = loopUpdateNs_;
+    runtime->loopDeskSeen = loopDeskNs_;
     Uint64 elapsedMs = now - runtime->fpsSampleStartedAtMs;
     if (elapsedMs >= 750) {
       runtime->presentTargetHz = outputPresentTargetHz(outputIndex, *runtime);
@@ -644,6 +832,17 @@
       runtime->fpsFrameCount = 0;
       runtime->fpsSampleStartedAtMs = now;
     }
+  }
+
+  // Whether this output's presents have a second frame queued behind the one
+  // on the screen: composed by Windows, with the two frames it was given.
+  static bool outputHasSpareFrame(const OutputRuntime& runtime) {
+#ifdef _WIN32
+    return runtime.outputWindow && runtime.presentPath.dxgiMode == 0 && outputFramesQueued() >= 2;
+#else
+    (void) runtime;
+    return false;
+#endif
   }
 
   // The rate an output's presents are judged by: its screen's refresh, which
@@ -764,22 +963,28 @@
     runtime.presentClockSuspect = followsCompositor;
   }
 
-  // AN EXPERIMENT, OFF UNLESS DECKBOY_OUTPUT_ON_TOP=1 (Windows): keep a
-  // full-screen output on its own screen on top of everything.
+  // NO TASKBAR OVER A LIVE OUTPUT (Windows).
   //
-  // Windows composes an output on a 59.94 Hz screen beside a 60 Hz desk, so it
-  // is presented on the compositor's 60.001 Hz clock and its screen drops or
-  // doubles a frame every 15 s (2026-11-01). The taskbar on that screen sat
-  // over it, and SDL places a full-screen window HWND_NOTOPMOST, so this keeps
-  // it always-on-top, tells the shell it is full screen, and puts it back on
-  // top whenever another program's window comes over it.
+  // Windows puts a taskbar on every screen and keeps it above every ordinary
+  // window. It only steps back for a full-screen window it has seen brought to
+  // the front, and an output never is: it opens without taking the focus from
+  // the desk. So the audience's screen could show a taskbar along the bottom
+  // of the show (seen on a laptop's grab of a live output, 2026-12-30; the
+  // window is placed as it was in 0.99.437). Now the output says it is full
+  // screen, in the call Windows has for it (ITaskbarList2::MarkFullscreenWindow),
+  // and where a taskbar still sits over it a moment later, the output goes on
+  // top of it. Each step is in the log.
   //
-  // MEASURED 2026-11-02 on that PC: it does not help. On top, nothing over it,
-  // covering its screen, drawn on the GPU that drives it, the output was still
-  // composed at 60.001 -- and a bare test window with the taskbars over it
-  // kept the screen's 59.94 (tools/output_flip_lab.cpp). Something else about
-  // the output window keeps it composed; the lab is finding what. Kept, off,
-  // so that work can switch it on to compare.
+  // Not while the desk is open on the same screen: there the taskbar belongs
+  // to whoever is working, and the output must not cover the desk.
+  //
+  // DECKBOY_OUTPUT_ON_TOP=1 IS AN EXPERIMENT ON TOP OF THAT: above every other
+  // program's windows as well. Windows composes an output on a 59.94 Hz screen
+  // beside a 60 Hz desk, so it is presented on the compositor's 60.001 Hz clock
+  // and its screen drops or doubles a frame every 15 s (2026-11-01). MEASURED
+  // 2026-11-02: being on top, with nothing over it, does not change that (a
+  // bare test window with the taskbars over it kept 59.94,
+  // tools/output_flip_lab.cpp). It did keep the taskbar off.
   void serviceOutputOnTop(int outputIndex, OutputRuntime& runtime) {
 #ifdef _WIN32
     if (!runtime.outputWindow || !controlWindow_) {
@@ -790,29 +995,44 @@
       return;
     }
     runtime.onTopCheckedMs = nowMs;
-    static const bool enabled = [] {
+    static const bool experiment = [] {
       const char* env = std::getenv("DECKBOY_OUTPUT_ON_TOP");
       return env && (std::strcmp(env, "1") == 0 || std::strcmp(env, "on") == 0);
     }();
     const SDL_WindowFlags flags = SDL_GetWindowFlags(runtime.outputWindow);
     const SDL_DisplayID screen = SDL_GetDisplayForWindow(runtime.outputWindow);
-    const bool want = enabled && outputIndex >= 0 &&
-                      outputIndex < static_cast<int>(project_.outputs.size()) &&
-                      project_.outputs[outputIndex].enabled && (flags & SDL_WINDOW_FULLSCREEN) != 0 &&
-                      (flags & (SDL_WINDOW_HIDDEN | SDL_WINDOW_MINIMIZED)) == 0 && screen != 0 &&
-                      screen != SDL_GetDisplayForWindow(controlWindow_);
+    const bool deskHere = screen == SDL_GetDisplayForWindow(controlWindow_) &&
+                          (SDL_GetWindowFlags(controlWindow_) & (SDL_WINDOW_HIDDEN | SDL_WINDOW_MINIMIZED)) == 0;
+    const bool fills = outputIndex >= 0 && outputIndex < static_cast<int>(project_.outputs.size()) &&
+                       project_.outputs[outputIndex].enabled && (flags & SDL_WINDOW_FULLSCREEN) != 0 &&
+                       (flags & (SDL_WINDOW_HIDDEN | SDL_WINDOW_MINIMIZED)) == 0 && screen != 0 && !deskHere;
     void* hwnd = SDL_GetPointerProperty(SDL_GetWindowProperties(runtime.outputWindow),
                                         SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
+    const auto note = [&](const char* what) {
+      const std::string line = "output " + std::to_string(outputIndex + 1) + ": " + what;
+      SDL_Log("%s", line.c_str());
+      renderDiagnosticLog(line);
+      tracePresentInfo(line);
+    };
+    if (fills != runtime.fillsScreen) {
+      runtime.fillsScreen = fills;
+      runtime.taskbarChecks = 0;
+      deckboy::platform::markFullscreenWindow(hwnd, fills);
+      note(fills ? "Windows is told it fills its screen" : "Windows is told it no longer fills its screen");
+    }
+    const bool taskbarOver = fills && deckboy::platform::taskbarOverWindow(hwnd);
+    if (taskbarOver && !runtime.onTop && ++runtime.taskbarChecks == 2) {
+      note("a taskbar is still over it: kept on top from here");
+    } else if (!taskbarOver && !runtime.onTop) {
+      runtime.taskbarChecks = 0;
+    }
+    const bool want = fills && (experiment || runtime.taskbarChecks >= 2);
     if (want != runtime.onTop) {
       runtime.onTop = want;
       SDL_SetWindowAlwaysOnTop(runtime.outputWindow, want);
-      deckboy::platform::markFullscreenWindow(hwnd, want);
-      const std::string line = "output " + std::to_string(outputIndex + 1) +
-                               (want ? " kept on top of its screen" : " no longer kept on top");
-      renderDiagnosticLog(line);
-      tracePresentInfo(line);
+      note(want ? "kept on top of its screen" : "no longer kept on top");
     }
-    if (want && deckboy::platform::windowCoveredOnItsScreen(hwnd)) {
+    if (want && (taskbarOver || (experiment && deckboy::platform::windowCoveredOnItsScreen(hwnd)))) {
       deckboy::platform::raiseOutputWindow(hwnd);
       runtime.onTopRaises += 1;
     }
@@ -829,7 +1049,7 @@
   // second, so the output's present missed its vblank: 25 of 35 slow passes
   // on a quiet PC on 2026-11-01. With two in flight that present does not
   // wait (Codex's bench the same night: stalls of up to 4.6 ms with one, about
-  // 0.07 ms with two). Outputs keep one: their presents pace the loop.
+  // 0.07 ms with two). Outputs have their own say, below.
   // DECKBOY_DESK_FRAMES=1 puts it back, to compare.
   void applyDeskFrameLatency() {
 #ifdef _WIN32
@@ -842,6 +1062,35 @@
       SDL_GetPointerProperty(SDL_GetRendererProperties(controlRenderer_), SDL_PROP_RENDERER_D3D11_DEVICE_POINTER,
                              nullptr),
       frames);
+#endif
+  }
+
+  // AN OUTPUT QUEUES TWO FRAMES TOO (Windows, Direct3D 11). With one, the
+  // present waits until the compositor has taken the frame before, and a frame
+  // whose drawing finishes just after the compositor looked costs a whole
+  // refresh: the pass sat 31 ms in its present, and that frame was lost.
+  // Measured on a laptop on 2026-12-30, a 4K60 HDR10 clip on an output Windows
+  // composes: 164 such passes of 1,673 with the desk open, 41 of 1,850 with it
+  // minimized, 54 to 56 frames a second. A second frame in hand covers a late
+  // one. Presents still wait when both are full, so they still pace the loop,
+  // and the picture is at most one refresh later. An output flipped straight to
+  // its screen is not changed: outputReadyForFrame holds it to one.
+  // DECKBOY_OUTPUT_FRAMES=1 puts it back, to compare.
+  static unsigned outputFramesQueued() {
+    const char* env = std::getenv("DECKBOY_OUTPUT_FRAMES");
+    return env && *env ? static_cast<unsigned>(std::clamp(std::atoi(env), 1, 3)) : 2u;
+  }
+  void applyOutputFrameLatency(SDL_Renderer* renderer) const {
+#ifdef _WIN32
+    if (!renderer) {
+      return;
+    }
+    const unsigned frames = outputFramesQueued();
+    deckboy::platform::setDeviceFrameLatency(
+      SDL_GetPointerProperty(SDL_GetRendererProperties(renderer), SDL_PROP_RENDERER_D3D11_DEVICE_POINTER, nullptr),
+      frames);
+#else
+    (void) renderer;
 #endif
   }
 
@@ -945,6 +1194,7 @@
   void noteOutputFramesMissed(int outputIndex, OutputRuntime& runtime, int missed, Uint64 nowNs) {
     if (windowsHiddenForMeasurement()) return;
     if (runtime.firstPresentNs != 0 && nowNs - runtime.firstPresentNs < 3000000000ULL) return;
+    noteIncident(deckboy::incident::Kind::OutputMissed, outputIndex + 1, missed);
     if (nowNs - runtime.missWindowStartNs > 5000000000ULL) {
       runtime.missWindowStartNs = nowNs;
       runtime.missedInWindow = 0;

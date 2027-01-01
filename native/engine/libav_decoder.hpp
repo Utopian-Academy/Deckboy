@@ -117,7 +117,40 @@ struct VideoOpenParams {
   // valid reference are driver-dependent (may smear, may error, may reset),
   // and the error run would trip kMaxConsecutiveErrors and kill the decode.
   bool datamosh = false;
+  // Any frame at any moment (frameAt below), for a deck under a hand. Only
+  // for a file whose every frame stands alone. Decoded in software, with the
+  // threads inside one frame: frame threads hand a picture over several
+  // pictures late, which is no use to a hand.
+  bool randomAccess = false;
+  // A playback engine may open at a seek/park point within the cue. Every
+  // subsequent loop still restarts at the cue in-point, not the open point.
+  double rewindSeconds = -1.0;  // negative = startSeconds (legacy callers)
+  // No hardware decoder: the last way back for a clip whose card stopped
+  // answering (MediaEngine::recoverDecode).
+  bool softwareOnly = false;
+  // RGBA is wanted for a grade or a key alone, and the card can do those to an
+  // HDR picture without making it SDR: an HDR clip then decodes as if it had none.
+  bool hdrGradeOnCard = false;
 };
+
+// Keeps an ID3D11Device alive while a worker still means to open a decoder on
+// it: the output that owns the device can close first. Empty for null, and
+// everywhere but Windows.
+std::shared_ptr<void> holdDecodeDevice(void* d3dDevice);
+
+// Decoders set aside because a call into the graphics driver has not come back
+// (VideoPipeline::Worker). At mostStuckDecoders() clips decode in software.
+int stuckDecoders();
+int mostStuckDecoders();
+// Whether decoders run on the output's own device after all: a card that will
+// not share a picture between two (Windows), or DECKBOY_DECODE_BORROW=1.
+bool decodersBorrow();
+// Two devices for the first clips, made on a thread of their own: making one
+// can hold up the drawing for a tenth of a second.
+void prepareDecodeDevices(void* outputDevice);
+// At quit: whether every decoder's thread is over in time. If not, the driver
+// still has one, and the process has to end without waiting for it.
+bool finishDecoders(int milliseconds);
 
 class VideoPipeline {
  public:
@@ -140,6 +173,13 @@ class VideoPipeline {
   // starts the clip again. False when the stream cannot seek; the caller
   // reopens instead.
   bool rewind();
+  // Cue-relative seek on decode thread. rewind() still uses the original in-point.
+  bool seekTo(double seconds);
+
+  // The frame on screen at `seconds`, wherever the last one was, with
+  // VideoOpenParams::randomAccess. False when it cannot be read; the pipeline
+  // stays usable for the next one.
+  bool frameAt(double seconds, DecodedFrame& out);
 
   bool zeroCopyActive() const;         // frames carry GPU payloads
   void* device() const;                // ID3D11Device* in use (null in CPU/sw mode)
@@ -154,12 +194,41 @@ class VideoPipeline {
   // not clean the picture until the next keyframe arrives, which is why the
   // app swaps clips instead of relying on this mid-cue.
   void setDatamosh(bool enabled);
+  // While true, an HDR (PQ/HLG) frame converted on the CPU also carries its
+  // linear-light copy (DecodedFrame::hdrLinear) for an HDR output. Any thread.
+  void setHdrLinear(bool enabled);
+  // While true, every second HDR frame is let go before it is brought off the
+  // card and converted: for a 60 fps clip this computer cannot convert whole.
+  // Any thread. convertsHdr() says whether there is anything to save.
+  void setHalfRate(bool enabled);
+  bool convertsHdr() const;
 
+  // What it was opened to give (an HDR clip may keep NV12's way for a cue that
+  // asked for RGBA: VideoOpenParams::hdrGradeOnCard). After open.
+  FramePixelFormat format() const;
+
+  // Whether a picture of this decode can be read by that device as it is
+  // (gpuPictureOn), so an output opened there needs nothing done.
+  bool reaches(void* d3dDevice) const;
+
+  // Where the time went, in milliseconds: for the picture just given, and for
+  // each picture so far. For the log.
+  std::string frameCosts() const;
+  std::string averageCosts() const;
+
+  // Windows reset the graphics card under this decoder: nextFrame() is false,
+  // and the clip is not over. Open another.
+  bool cardLost() const;
+
+  // Never waits long: a decoder the driver has not let go of is set aside.
   void close();
+
+  struct Worker;   // libav_decoder.cpp
 
  private:
   struct Impl;
-  std::unique_ptr<Impl> impl_;
+  std::shared_ptr<Worker> worker_;
+  std::shared_ptr<void> outputDevice_;
 };
 
 // ---------------------------------------------------------------------------
@@ -182,6 +251,12 @@ struct HapProbeResult {
   // reference decoder. Empty unless the caller asked for it.
   std::vector<std::uint8_t> rgbaFirstFrame;
 };
+
+// A file's HDR transfer, read from its header: 1 PQ (HDR10), 2 HLG, 0 SDR or
+// unknown. For a file the desk decodes through the ffmpeg program (a rotated
+// phone clip), which otherwise hands over 8-bit with the curve still in it.
+// `tenBit420` says whether its picture is 4:2:0 at 10 bits, what a phone makes.
+int fileHdrTransfer(const std::string& path, bool* tenBit420 = nullptr);
 
 // Open `path`, confirm the video stream is HAP, and decode every frame to
 // blocks via the vendored decoder. Used by --hap-probe and the smoke suite to
@@ -217,8 +292,9 @@ struct AudioOpenParams {
   // which is the one fault in this file that would be obvious instantly.
   int sampleRate = 48000;
   int audioTrack = 0;                  // the Nth sound track in the file (0 = first)
-  bool allMonoTracks = false;          // interleave all mono streams, at most eight
-  bool preserveChannels = false;       // keep the selected stream, at most eight
+  bool allMonoTracks = false;          // interleave all mono streams, at most kMaxCueAudioSources
+  bool preserveChannels = false;       // keep the selected stream, at most kMaxCueAudioSources
+  double rewindSeconds = -1.0;          // negative = startSeconds (legacy callers)
 };
 
 class AudioPipeline {
@@ -243,6 +319,8 @@ class AudioPipeline {
   // anything decoded past where the caller cut the pass. False when the
   // stream cannot seek.
   bool rewind();
+  // Cue-relative seek on decode thread. rewind() still uses the original in-point.
+  bool seekTo(double seconds);
 
   void requestStop();                  // see VideoPipeline::requestStop
   void close();
@@ -271,7 +349,12 @@ void releaseD3D11Texture(void* texture2D);
 
 // GPU→GPU copy of a zero-copy frame's texture-array slice into a texture
 // created by createWrappedVideoTexture on the SAME device.
-bool copyGpuFrameToTexture(const DecodedFrame& frame, void* dstTexture2D);
+bool copyGpuFrameToTexture(const DecodedFrame& frame, void* dstTexture2D, void* d3dDevice);
+
+// The frame's picture as this Direct3D 11 device can read it: its own surface
+// where the decoder shares the device, the same memory opened there where it
+// is on the same card, null where neither.
+void* gpuPictureOn(const DecodedFrame& frame, void* d3dDevice);
 
 // macOS: wrap a frame's CVPixelBuffer AS an SDL_Texture, no copy at all.
 //

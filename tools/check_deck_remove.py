@@ -10,6 +10,8 @@ Then playlist 2 is removed, in the middle of the show:
     every playlist, which stopped them all)
   - "Deck 3" and "Deck 4" become "Deck 2" and "Deck 3", and output 1 still
     shows playlist 4, now number 3
+  - a media probe still pending on a playlist which moves finishes on the
+    same playlist, not the slot another playlist used to occupy
   - the recording keeps playlist 4's tone through the removal with no gap: the
     sound feed moved to its new number with it (it used to be captured once,
     so a playlist that moved up recorded as its old number)
@@ -22,6 +24,7 @@ same way.
 """
 import argparse
 import math
+import os
 import re
 import shutil
 import struct
@@ -35,6 +38,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from example_show_runtime import Runtime  # noqa: E402
 from check_output_limiter import quick_action  # noqa: E402
+from build_example_shows import CUE_FIELDS  # noqa: E402
 
 PITCH = {1: 1000.0, 2: 2000.0, 3: 1000.0 * 2 ** (1 / 3), 4: 1000.0 * 2 ** (2 / 3)}
 STEPS = {1: 0, 2: 3, 3: 1, 4: 2}
@@ -74,6 +78,75 @@ def tone_db(samples, rate, hz):
     return 20.0 * math.log10(amplitude) if amplitude > 1e-10 else -200.0
 
 
+def probe_moves_with_deck(exe, work):
+    # POSIX launches ffprobe via PATH. A tiny gated wrapper makes sure the
+    # real metadata request is IN FLIGHT at the removal, without relying on
+    # a huge batch or an arbitrarily slow CI runner. Windows starts an exact
+    # ffprobe.exe, not scripts; the other removal checks still run there.
+    if os.name == "nt":
+        print("  pending-probe removal: POSIX ffprobe gate (not run on Windows)")
+        return
+    ffprobe = shutil.which("ffprobe")
+    if not ffprobe:
+        note("ffprobe available for the pending-probe removal check", False)
+        return
+    folder = work / "probe-route"
+    drop = folder / "drop"
+    bin_dir = folder / "bin"
+    drop.mkdir(parents=True)
+    bin_dir.mkdir()
+    clip = drop / "pending.mov"
+    subprocess.run(["ffmpeg", "-v", "error", "-y",
+                    "-f", "lavfi", "-i", "color=c=blue:s=64x32:r=25:d=2",
+                    "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo:d=2",
+                    "-c:v", "mpeg4", "-c:a", "pcm_s16le", str(clip)], check=True)
+    started = folder / "started"
+    release = folder / "release"
+    wrapper = bin_dir / "ffprobe"
+    wrapper.write_text(
+        "#!/usr/bin/env python3\n"
+        "import os, sys, time\nfrom pathlib import Path\n"
+        f"if sys.argv[-1] == {str(clip)!r} and any(a.startswith('format=duration,format_name,size:stream=codec_type,') for a in sys.argv):\n"
+        f"    Path({str(started)!r}).touch()\n"
+        "    deadline = time.monotonic() + 15\n"
+        f"    while not Path({str(release)!r}).exists() and time.monotonic() < deadline: time.sleep(.02)\n"
+        f"os.execv({ffprobe!r}, [{ffprobe!r}, *sys.argv[1:]])\n",
+        encoding="utf8")
+    wrapper.chmod(0o755)
+    show = folder / "show.deckboy"
+    show.write_text("title\tProbe routing\nupdate_check\t0\nui_sounds\t0\n", encoding="utf8")
+    env = {"PATH": str(bin_dir) + os.pathsep + os.environ.get("PATH", "")}
+    with Runtime(exe, folder / "run", show, env=env) as db:
+        try:
+            db.commands("DECKADD", "WATCH 2 " + str(drop))
+            deadline = time.monotonic() + 15
+            while not started.exists() and time.monotonic() < deadline:
+                time.sleep(.05)
+            if not started.exists():
+                note("the probe is in flight before removal", False, "gate was not reached")
+                return
+            before = db.send("DROPTEST")
+            pending = re.search(r"\bprobes=(\d+)", before)
+            note("the probe is in flight before removal", bool(pending and int(pending.group(1)) > 0), before)
+            db.send("DECKREMOVE 1")
+        finally:
+            release.touch()
+        deadline = time.monotonic() + 15
+        while time.monotonic() < deadline:
+            if "probes=0" in db.send("DROPTEST").split():
+                break
+            time.sleep(.1)
+        lines = [ln.split("\t") for ln in db.saved().splitlines() if ln.startswith("cue\t")]
+        keys = ("width", "height", "hasAudio", "audioChannels", "audioSampleRate", "duration")
+        expected = (64., 32., 1., 2., 48000., 2.)
+        try:
+            got = tuple(float(lines[0][CUE_FIELDS[key]]) for key in keys)
+        except (IndexError, KeyError, ValueError):
+            got = ()
+        note("the moved playlist's cue gets the real picture/sound metadata",
+             len(lines) == 1 and got == expected, got)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--exe", default=str(ROOT / "build/windows/Release/Deckboy.exe"))
@@ -88,6 +161,7 @@ def main():
     print("check: removing one playlist of four\n")
 
     work = Path(tempfile.mkdtemp(prefix="deckboy-deck-remove-"))
+    probe_moves_with_deck(exe, work)
     shutil.copytree(ROOT / "data/demos/starter-pack", work / "show")
     show = work / "show" / "01-picture-on-screen.deckboy"
     recordings = work / "show" / "recordings"

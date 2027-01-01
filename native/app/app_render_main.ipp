@@ -885,7 +885,7 @@
   // overrides it so each stage can be looked at without waiting a day.
   double mascotUptimeHours() const {
     if (const char* forced = std::getenv("DECKBOY_MASCOT_UPTIME_HOURS")) {
-      return std::max(0.0, std::atof(forced));
+      return std::max(0.0, deckboy::core::utils::finiteAtofD(forced));
     }
     return static_cast<double>(SDL_GetTicks()) / 3600000.0;
   }
@@ -993,8 +993,10 @@
     // at a stressed annoyed tired deckboy" past 24 hours -- and nothing at all
     // for the first few (deckboy::face::moodFor). 4:20: heavy lids, slow and
     // easy, and smiling about it -- the tired face without any of the fed-up.
-    const bool mellow = isFourTwenty();
-    const deckboy::face::Mood faceMood = deckboy::face::moodFor(mascotUptimeHours(), mellow);
+    // Moods off (Settings > System > FACE): the same face at every hour.
+    const bool mellow = project_.face.moods && isFourTwenty();
+    const deckboy::face::Mood faceMood =
+      project_.face.moods ? deckboy::face::moodFor(mascotUptimeHours(), mellow) : deckboy::face::Mood {};
     const double mood = faceMood.level;
     if (mellow && !fourTwentyGreeted_ && SDL_GetTicks() < 120000) {
       fourTwentyGreeted_ = true;
@@ -1005,7 +1007,7 @@
     // THE FACE ITSELF -- the hover, the rock, the blink and the wink, the
     // moods, noticing you, flinching from a poke, leaving -- is worked out in
     // core/face.hpp, so Pocket draws the same face. Here it is drawn.
-    deckboy::face::Pokes pokes;
+    deckboy::face::Pokes pokes;   // all zero with Pokes off (app_face.ipp clears them)
     pokes.count = mascotPokes_;
     pokes.atMs = mascotPokeAtMs_;
     pokes.dx = mascotPokeDx_;
@@ -1015,11 +1017,11 @@
     pokes.pointerX = mascotPointerX_;
     pokes.pointerY = mascotPointerY_;
     const deckboy::face::Frame face =
-        deckboy::face::layout({area.x, area.y, area.w, area.h}, nowMs, faceMood, pokes);
+        deckboy::face::layout({area.x, area.y, area.w, area.h}, nowMs, faceMood, pokes, 18, 64, faceStyle());
     if (face.gone) {
       return;
     }
-    const SDL_Color glow = pal.light;
+    const SDL_Color glow = faceInk();   // the theme's ink, or the colour you picked
     for (const deckboy::face::Box& b : face.solid) {
       Primitives::fillRect(controlRenderer_, SDL_Rect{b.x, b.y, b.w, b.h}, glow);
     }
@@ -1096,12 +1098,20 @@
       if (moodTurn) {
         full = deckboy::face::moodLine(faceMood, tipIdx / 10);
       }
+      // WHAT IT TALKS ABOUT, as you set it (app_face.ipp): the tips, your own
+      // lines, both in turn, or nothing. Your lines are yours: not translated.
+      bool ownLine = false;
+      if (project_.face.talk != 0 && (!moodTurn || project_.face.talk != 2)) {
+        const auto said = faceLineForTurn(tipIdx, full);
+        full = said.first;
+        ownLine = said.second;
+      }
       // TRANSLATE THE LINE, THEN TYPE IT. Drawing translates what it is given,
       // but what it was given here was half a sentence -- "Press I to im" --
       // which no catalogue has, so the face spoke English in every language.
       // A cypher is the exception: it works letter by letter at draw time
       // already, and applying it twice would undo ROT13.
-      if (!deckboy::core::i18n::passthrough() && !deckboy::core::i18n::activeIsCypher()) {
+      if (!ownLine && !deckboy::core::i18n::passthrough() && !deckboy::core::i18n::activeIsCypher()) {
         full = deckboy::core::i18n::translate(full);
       }
       // Typed by CHARACTER, not by byte: cutting a UTF-8 line mid-character
@@ -1176,7 +1186,7 @@
     // was one. (Before that it was drawing as mojibake, which is how the
     // unscaled rect stayed hidden: nobody was looking for a missing arrow
     // while there was a scramble of characters in its place.)
-    const int chevW = std::min(uiScaled(18), std::max(8, styleBtn.w / 6));
+    const int chevW = std::min(uiScaled(26), std::max(8, styleBtn.w / 6));
     drawTextSafe(controlRenderer_, fontSmall_,
                  SDL_Rect {styleBtn.x + uiScaled(6), styleBtn.y,
                            std::max(uiScaled(4), styleBtn.w - chevW - uiScaled(8)),
@@ -1967,9 +1977,30 @@
           x2 += quantW + gap2;
         }
 
+        // SOUND: what the crossfader does to the decks' sound, off (both at
+        // full), smooth (equal power) or cut (app_dj_mix.ipp).
+        {
+          const std::string soundText = vjSoundLabel();
+          int soundNeed = 0;
+          if (fontSmall_) {
+            textSizeShown(fontSmall_, "SOUND: smooth", 0, &soundNeed, nullptr);
+          }
+          const int soundW = std::max(uiScaled(90), soundNeed + uiScaled(16));
+          if (x2 + soundW <= rowRight) {
+            SDL_Rect soundBtn {x2, row2Y, soundW, row2H};
+            drawUIPanel(soundBtn, pal.tile, pal.deep, pal.mid);
+            drawCenteredTextSafe(controlRenderer_, fontSmall_, soundBtn, soundText,
+                                 vjSoundCurve() != deckboy::core::djmix::Curve::Off ? vjEdge : vjInk);
+            quickButtons_.push_back({soundBtn, QuickAction::VjCycleSound,
+                                     "What the crossfader does to the sound: off leaves both decks at full, "
+                                     "smooth fades with even loudness, cut cuts at the very ends"});
+            x2 += soundW + gap2;
+          }
+        }
+
         // While a take is held: how long until it goes.
         const double waitLeft = vjTakeWaitSeconds();
-        if (vjTakePending_ && x2 + uiScaled(60) <= rowRight) {
+        if (vjTake_.pending() && x2 + uiScaled(60) <= rowRight) {
           std::ostringstream secs;
           secs << std::fixed << std::setprecision(1) << waitLeft;
           const std::string text = deckboy::core::i18n::format(
@@ -2923,12 +2954,46 @@
 
     drawUIPanel(programMonitorRect, programBg, pal.deep, programBorder);
     
-    // Dominant LIVE badge
+    // On a laptop's narrow monitor the row's roomy boxes ran into each other
+    // and INFO covered LIVE; there each is only as wide as its word.
+    // In a long language (LIVE INFO MULTI MASKE VERZERREN) the space round the
+    // words goes too, before one of them is covered.
+    int hdrRoomy = uiScaled(54 + 70 + 76 + 56 + 40), hdrWords = 0, hdrCount = 0;
+    const auto hdrShows = [&](const char* word, bool shown, int roomy) {
+      if (!shown) return;
+      const int w = measuredTextWidth(fontSmall_, word);
+      hdrWords += w;
+      ++hdrCount;
+      if (roomy > 0) hdrRoomy += std::max(uiScaled(roomy), w + uiScaled(28));
+    };
+    for (const char* word : {"LIVE", "INFO", "MASK", "WARP"}) hdrShows(word, true, 0);
+    hdrShows("DRAW", drawCue() != nullptr, 68);
+    hdrShows("MOTION", project_.motionEnabled, 74);
+    hdrShows("MULTI", project_.decks.size() > 1, 70);
+    hdrShows("ARRANGE", normalizeOutputType(focusedOutput().outputType) == "presenter", 90);
+    const bool hdrTight = programMonitorRect.w < hdrRoomy;
+    const bool hdrTightest = programMonitorRect.w < hdrWords + hdrCount * uiScaled(16) + uiScaled(12);
+    const auto hdrGap = [&](int roomy) { return uiScaled(hdrTightest ? 2 : roomy); };
+    const auto hdrWord = [&](const char* word, int least, int padding) {
+      const int w = measuredTextWidth(fontSmall_, word);
+      // The room left, shared by the words' widths: they ease down a size together.
+      if (hdrTightest) return std::min(w + std::max(6, w / 5), w * (programMonitorRect.w - uiScaled(8) - uiScaled(2) * hdrCount) / std::max(1, hdrWords));
+      return hdrTight ? w + uiScaled(12) : std::max(uiScaled(least), w + uiScaled(padding));
+    };
+    // Dominant LIVE badge. Where even the words cannot stand side by side
+    // (Greek: 490 px of them in 320) it gives its place to the buttons.
+    const bool hdrNoBadge = hdrTightest && hdrWords * 4 / 5 > programMonitorRect.w - uiScaled(8) - uiScaled(2) * hdrCount;
+    if (hdrNoBadge) {
+      hdrWords -= measuredTextWidth(fontSmall_, "LIVE");
+      --hdrCount;
+    }
     SDL_Rect liveBadge {programMonitorRect.x + uiScaled(4), programMonitorRect.y + uiScaled(3),
-                        std::max(uiScaled(54), measuredTextWidth(fontSmall_, "LIVE") + uiScaled(16)),
+                        hdrNoBadge ? 0 : hdrWord("LIVE", 54, 16),
                         std::max(uiScaled(26), textLineHeight(fontSmall_) + uiScaled(6))};
-    drawUIPanel(liveBadge, pal.dark, pal.deep, pal.mid);
-    drawCenteredTextSafe(controlRenderer_, fontSmall_, liveBadge, "LIVE", pal.light);
+    if (!hdrNoBadge) {
+      drawUIPanel(liveBadge, pal.dark, pal.deep, pal.mid);
+      drawCenteredTextSafe(controlRenderer_, fontSmall_, liveBadge, "LIVE", pal.light);
+    }
     // WHERE THE HEADER CHROME ACTUALLY ENDS, measured rather than assumed. The
     // picture's rect used to start at a raw `y + 28` while this badge, the
     // OUT/DEC/STR pills beside it and the caption at the foot were all sized
@@ -2945,19 +3010,19 @@
     // ui?"
     const int hdrBtnY = liveBadge.y;
     const int hdrBtnH = liveBadge.h;
-    const int hdrPad = uiScaled(8);
-    const int hdrWarpW = std::max(uiScaled(76), measuredTextWidth(fontSmall_, "WARP") + uiScaled(28));
+    const int hdrPad = hdrGap(8);
+    const int hdrWarpW = hdrWord("WARP", 76, 28);
     const int hdrWarpX = programMonitorRect.x + programMonitorRect.w - hdrWarpW - hdrPad;
     // MASK sits flush against WARP: the two edit on the same monitor.
-    const int hdrMaskW = std::max(uiScaled(70), measuredTextWidth(fontSmall_, "MASK") + uiScaled(28));
-    const int hdrMaskX = hdrWarpX - hdrMaskW - uiScaled(6);
+    const int hdrMaskW = hdrWord("MASK", 70, 28);
+    const int hdrMaskX = hdrWarpX - hdrMaskW - hdrGap(6);
     const int hdrArrangeW = normalizeOutputType(focusedOutput().outputType) == "presenter"
-      ? std::max(uiScaled(84), measuredTextWidth(fontSmall_, "ARRANGE") + uiScaled(20)) : 0;
-    const int hdrMultiW = project_.decks.size() > 1 ? uiScaled(66) : 0;
-    const int hdrActionsLeft = hdrMaskX - (hdrArrangeW ? hdrArrangeW + uiScaled(6) : 0)
-      - (hdrMultiW ? hdrMultiW + uiScaled(4) : 0);
+      ? hdrWord("ARRANGE", 84, 20) : 0;
+    const int hdrMultiW = project_.decks.size() > 1 ? hdrWord("MULTI", 66, 16) : 0;
+    const int hdrActionsLeft = hdrMaskX - (hdrArrangeW ? hdrArrangeW + hdrGap(6) : 0)
+      - (hdrMultiW ? hdrMultiW + hdrGap(4) : 0);
     // Live sparkle — gentle pulsing star when output is active
-    if (hasLiveVideo) {
+    if (hasLiveVideo && !hdrNoBadge) {
       SDL_SetRenderDrawBlendMode(controlRenderer_, SDL_BLENDMODE_BLEND);
       double phase = static_cast<double>(animationNow_) * 0.003;
       SDL_Color liveStarC = pal.light;
@@ -3023,8 +3088,8 @@
       // left of MASK says so, and opens the card that switches it off.
       drawEditBtnRect_ = SDL_Rect {};
       if (drawCue()) {
-        const int drawW = std::max(uiScaled(64), measuredTextWidth(fontSmall_, "DRAW") + uiScaled(24));
-        warpBtnLeft -= drawW + uiScaled(4);
+        const int drawW = hdrWord("DRAW", 64, 24);
+        warpBtnLeft -= drawW + hdrGap(4);
         drawEditBtnRect_ = SDL_Rect {warpBtnLeft, hdrBtnY, drawW, hdrBtnH};
         const bool drawing = drawEditor_.open;
         drawUIPanel(drawEditBtnRect_, paletteToggleFill(drawing), pal.deep, pal.light);
@@ -3032,8 +3097,8 @@
       }
       motionLampRect_ = SDL_Rect {};
       if (project_.motionEnabled) {
-        const int lampW = std::max(uiScaled(70), measuredTextWidth(fontSmall_, "MOTION") + uiScaled(20));
-        warpBtnLeft -= lampW + uiScaled(4);
+        const int lampW = hdrWord("MOTION", 70, 20);
+        warpBtnLeft -= lampW + hdrGap(4);
         motionLampRect_ = SDL_Rect {warpBtnLeft, hdrBtnY, lampW, hdrBtnH};
         drawUIPanel(motionLampRect_, SDL_Color {120, 84, 14, 255}, pal.deep, SDL_Color {242, 179, 61, 255});
         drawCenteredTextSafe(controlRenderer_, fontSmall_, motionLampRect_, "MOTION",
@@ -3042,8 +3107,8 @@
       // INFO (app_info_panel.ipp): lit while open; RED while a line is red
       // and the panel is closed (James 2026-12-02).
       {
-        const int infoW = std::max(uiScaled(56), measuredTextWidth(fontSmall_, "INFO") + uiScaled(20));
-        warpBtnLeft -= infoW + uiScaled(4);
+        const int infoW = hdrWord("INFO", 56, 20);
+        warpBtnLeft -= infoW + hdrGap(4);
         infoButtonRect_ = SDL_Rect {warpBtnLeft, hdrBtnY, infoW, hdrBtnH};
         const bool red = !infoPanelOpen_ && infoWorstLevel(infoLines()) == InfoBad;
         if (red) {
@@ -3110,6 +3175,11 @@
       while (telemetryCount < static_cast<int>(telemetryLabels.size()) &&
              naturalWidths(telemetryCount + 1, true).second <= availableTelemetryW) {
         ++telemetryCount;
+      }
+      // And one fewer when they don't: a chip left out reads better than
+      // three with their words cut ("SPO..." in a small window).
+      while (telemetryCount > 1 && naturalWidths(telemetryCount, true).second > availableTelemetryW) {
+        --telemetryCount;
       }
       std::vector<int> badgeWidths;
       if (telemetryCount > 0) {
@@ -3249,7 +3319,7 @@
         // Flush against WARP, from WARP's own geometry, so the gap between
         // the two stays the same at every scale.
         const int btnW = hdrArrangeW;
-        presenterLayoutBtnRect_ = {hdrMaskX - btnW - uiScaled(6), hdrBtnY, btnW, hdrBtnH};
+        presenterLayoutBtnRect_ = {hdrMaskX - btnW - hdrGap(6), hdrBtnY, btnW, hdrBtnH};
         const bool on = presenterLayoutEditMode_;
         drawUIPanel(presenterLayoutBtnRect_, paletteToggleFill(on), pal.deep,
                     pal.light);
@@ -3303,9 +3373,9 @@
         warpResetBtnRect_ = {};
       }
     }
-    int monitorLabelX = monitorTelemetryEndX + uiScaled(8);
+    int monitorLabelX = monitorTelemetryEndX + (hasLiveVideo && monitorTelemetryEndX <= liveBadge.x + liveBadge.w ? 16 : uiScaled(8));   // clear of the live star
     {
-      int monitorLabelAvailW = std::max(0, hdrActionsLeft - monitorLabelX - uiScaled(4));
+      int monitorLabelAvailW = std::max(0, infoButtonRect_.x - monitorLabelX - uiScaled(4));   // left of INFO, which it covered
       TTF_Font* monitorLabelFont = fontPixelSmall_ ? fontPixelSmall_ : fontSmall_;
       // THE MONITOR'S VIEW SWITCH, where its label was: PROGRAM, SCOPES
       // (the output measured, drawn over the picture) or BOTH.
@@ -4134,8 +4204,13 @@
       const int kTBtnGap = uiScaled(4);
       int btnY = transportRowY;
       int btnX = x;
+      // The nine buttons side by side; on a narrow desk all give way alike,
+      // where the last one stood out past the column.
+      const double rowGive = std::min(1.0, (innerW - kTBtnGap * 8) /
+                                             static_cast<double>(uiScaled(36 + 36 + 42 + 52 + 42 + 36 + 46 * 3)));
       auto drawTCtrl = [&](const std::string& label, int width, QuickAction action,
                            const std::string& tip, UiImageAsset* icon = nullptr) {
+        width = static_cast<int>(width * rowGive);
         SDL_Rect btn {btnX, btnY, width, kTBtnH};
         drawUIPanel(btn, pal.light, pal.deep, pal.mid);
         if (icon && icon->texture) {
@@ -4152,8 +4227,8 @@
       // Widths scaled with the row: raw pixels here overflowed a column drawn
       // at 0.75x and left the trailing note no room at all.
       drawTCtrl("<|", uiScaled(36), QuickAction::TransportSkipPrev, ", — skip to previous cue");
-      drawTCtrl("|<", uiScaled(36), QuickAction::TransportSkipStart, "Home — skip to start", &uiBtnRerack_);
-      drawTCtrl("<<", uiScaled(42), QuickAction::TransportSkipBack, "Left — skip back 10s");
+      drawTCtrl("|<", uiScaled(36), QuickAction::TransportSkipStart, "skip to start", &uiBtnRerack_);
+      drawTCtrl("<<", uiScaled(42), QuickAction::TransportSkipBack, "skip back 10s");
       bool transportPlaying = false;
       if (MediaEngine* eng = focusedMediaEngine()) {
         transportPlaying = (eng->state() == TransportState::Playing);
@@ -4163,7 +4238,7 @@
       drawTCtrl(transportPlaying ? "||" : "\xe2\x96\xba", uiScaled(52), QuickAction::TransportPlayPause,
                 transportPlaying ? "Space — pause" : "Space — play",
                 transportPlaying ? &uiBtnPause_ : &uiBtnPlay_);
-      drawTCtrl(">>", uiScaled(42), QuickAction::TransportSkipForward, "Right — skip forward 10s");
+      drawTCtrl(">>", uiScaled(42), QuickAction::TransportSkipForward, "skip forward 10s");
       drawTCtrl(">|", uiScaled(36), QuickAction::TransportSkipNext, ". — skip to next cue");
       drawTCtrl("-30", uiScaled(46), QuickAction::GotoMinus30, "-30 seconds from end");
       drawTCtrl("-20", uiScaled(46), QuickAction::GotoMinus20, "-20 seconds from end");
@@ -4174,10 +4249,21 @@
         drawTCtrl("RESET", uiScaled(56), QuickAction::TrimReset, "Clear in/out trim points");
       }
       SDL_Rect noteRect {btnX + 8, btnY, std::max(0, innerW - (btnX - x) - 8), kTBtnH};
-      std::string note = timelineCue == activeCue
-        ? "live lane  |  I/O set trim  |  click or drag to seek"
-        : "selected cue lane  |  TAKE to make it live";
-      drawTextSafe(controlRenderer_, fontSmall_, noteRect, note, pal.fg);
+      // The keys as they are set now (Settings > Keys), not as somebody
+      // remembered them: this said "I/O set trim" long after I had become
+      // Import and the two trims had moved to Ctrl.
+      const std::string inKey = shortcutKeyOf("set_in"), outKey = shortcutKeyOf("set_out");
+      std::string note = timelineCue != activeCue
+        ? shownText("selected cue lane  |  TAKE to make it live")
+        : inKey.empty() || outKey.empty()
+        ? shownText("live lane  |  click or drag to seek")
+        : deckboy::core::i18n::format("live lane  |  {1} / {2} set trim  |  click or drag to seek", {inKey, outKey});
+      // Whole parts or none: "live lan..." told nobody anything.
+      while (measuredWidthIn(fontSmall_, note) > safeTextRect(noteRect).w) {
+        const std::size_t bar = note.rfind("  |  ");
+        note.resize(bar == std::string::npos ? 0 : bar);
+      }
+      drawTextSafe(controlRenderer_, fontSmall_, noteRect, note, pal.fg, false);
     }
 
     renderInspectorBody(inspectorBody);

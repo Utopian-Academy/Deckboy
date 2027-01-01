@@ -17,6 +17,7 @@
 // Companion module and any script written for Deckboy drive Mini as deck 1.
 // ============================================================================
 
+#include "core/http_request_line.hpp"
 #include "core/sdl_compat.hpp"
 #include "platform/window_icon.hpp"
 #include "platform/mac_vblank.hpp"
@@ -32,10 +33,13 @@
 #include "core/types.hpp"
 #include "deckboy_version.hpp"
 #include "core/media_probe.hpp"
+#include "core/numeric_params.hpp"
+#include "core/pattern_helpers.hpp"
 #include "core/caption_formats.hpp"
 #include "core/paths.hpp"
 #include "core/subtitle_parser.hpp"
 #include "core/watch_folder.hpp"
+#include "core/media_browser.hpp"
 #include "core/atomic_file.hpp"
 #include "engine/media_engine.hpp"
 #include "engine/stage_timings.hpp"
@@ -60,6 +64,9 @@
 #include <random>
 #include <chrono>
 #include <atomic>
+#include <condition_variable>
+#include <mutex>
+#include <thread>
 #include <cctype>
 #include <cmath>
 #include <csignal>
@@ -119,7 +126,7 @@ const char* kUsage =
   "  Space go (play/pause, or take)   Enter take the selected or typed cue\n"
   "  Up/Down pick a cue   Left/Right take previous/next   0-9 type a cue number\n"
   "  [ ] seek 10s   - + volume   S stop   B blackout   L loop   F fullscreen\n"
-  "  H status bar on the output   A add files   : command line   ? help   Q Q quit\n"
+  "  H status bar on the output   A browse and add files   : command line   ? help   Q Q quit\n"
   "  I pair a phone: the code on the output (only when nothing is playing)\n"
   "  Shift+I phone control on / off (Mini remembers)\n"
   "Editing the list, in this terminal:\n"
@@ -543,6 +550,7 @@ class Mini {
           std::chrono::duration_cast<std::chrono::nanoseconds>(
             std::chrono::steady_clock::now() - updateStarted).count());
       }
+      serviceAnimatedPattern();
       collectEmbeddedSubtitles();
       // A-B LOOP: at B, back to A. Checked before the end, so a B at the very
       // end of the clip still loops rather than advancing.
@@ -711,6 +719,7 @@ class Mini {
     // display run on a Pi 3 coincided with the Pi locking up, cause not yet known.
     engine_->setZeroCopyImport(zeroCopyRequested());
     engine_->setDrawsOwnTexture(true);   // Mini draws with render()
+    engine_->setAnimatedPatternTakesHeld(true);   // serviceAnimatedPattern builds them
     engine_->setVolume(static_cast<float>(opt_.volume) / 100.0f);
 
     listen_ = createBoundSocket(SOCK_STREAM, opt_.port, true, !opt_.remote);
@@ -741,6 +750,7 @@ class Mini {
     if (listen_ != kInvalidSocket) closeSocket(listen_);
     for (PhoneClient& c : phoneClients_) closeSocket(c.socket);
     if (phoneListen_ != kInvalidSocket) closeSocket(phoneListen_);
+    stopGenerator();
     engine_.reset();
     if (audio_) SDL_DestroyAudioStream(audio_);
     if (renderer_) SDL_DestroyRenderer(renderer_);
@@ -788,6 +798,97 @@ class Mini {
     engine_->loadCue(&cues_[index], autoplay, glideSeconds_,
                      glideSeconds_ > 0.0 ? TransitionStyle::Crossfade : TransitionStyle::Cut);
     hud_.log(say("take {1}/{2}  {3}", {std::to_string(index + 1), std::to_string(cues_.size()), cues_[index].name}));
+  }
+
+  // ── ANIMATED PATTERNS ──
+  //
+  // The engine draws a pattern once, at the take. Swirl, Neon Drift and every
+  // other animated pattern have to be built again for each frame by whoever
+  // shows them: the desk, PiP and Pocket did, Mini did not, so in Mini each
+  // one sat still for the length of its take (12-23, the TV Pi). They are
+  // built here on a worker, as Pocket builds them (pocket_main.cpp,
+  // builtOnWorker): on a Pi 3 a frame of Neon Drift on the CPU takes longer
+  // than a frame lasts, and on this thread that stopped the remote, the keys
+  // and QUIT with it. The loop only shows the newest finished frame and never
+  // waits for one; a pattern the machine cannot keep up with changes less
+  // often. A drawing and a still pattern with a moving number (a parameter
+  // LFO) keep the engine's own rebuild, which has their change detection.
+  static bool builtOnWorker(const Cue& c) { return MediaEngine::patternBuiltOnWorker(c); }
+
+  void serviceAnimatedPattern() {
+    const Cue* c = engine_->activeCue();
+    if (!c || c->kind != CueKind::Pattern || !engine_->hasPictureToShow()) return;
+    if (builtOnWorker(*c)) {
+      serviceGenerator(*c);
+    } else if (patternTypeIsAnimated(c->path) || deckboy::params::paramLfosOn(*c)) {
+      engine_->rebuildPatternFrame(*c, static_cast<double>(SDL_GetTicks()) / 1000.0);
+    }
+  }
+
+  void serviceGenerator(const Cue& c) {
+    if (!genThread_.joinable()) genThread_ = std::thread([this] { generatorLoop(); });
+    std::lock_guard<std::mutex> hold(genLock_);
+    if (c.id != genCueId_) {
+      // Another cue: a frame still being built for the last one is dropped.
+      genCueId_ = c.id;
+      ++genTake_;
+      genReady_ = false;
+    }
+    if (genReady_) {
+      engine_->showBuiltFrame(genOut_);   // genOut_ now holds the old buffer
+      genReady_ = false;
+      if (genSpare_.pixels.empty()) std::swap(genSpare_, genOut_);
+    }
+    if (!genBusy_) {
+      // The size the take drew it at: the output's own raster.
+      int w = 0, h = 0;
+      if (!SDL_GetCurrentRenderOutputSize(renderer_, &w, &h) || w < 2 || h < 2) {
+        w = kOutputWidth;
+        h = kOutputHeight;
+      }
+      genCue_ = c;
+      genTime_ = static_cast<double>(SDL_GetTicksNS()) / 1e9;
+      genW_ = w & ~1;
+      genH_ = h & ~1;
+      genHaveJob_ = true;
+      genBusy_ = true;
+      genCv_.notify_one();
+    }
+  }
+
+  void generatorLoop() {
+    for (;;) {
+      std::unique_lock<std::mutex> lk(genLock_);
+      genCv_.wait(lk, [this] { return genQuit_ || genHaveJob_; });
+      if (genQuit_) return;
+      const Cue cue = genCue_;
+      const double t = genTime_;
+      const int w = genW_, h = genH_;
+      const std::uint64_t take = genTake_;
+      genHaveJob_ = false;
+      DecodedFrame f = std::move(genSpare_);
+      genSpare_ = DecodedFrame {};
+      lk.unlock();
+
+      MediaEngine::buildPatternFrameInto(f, cue, t, w, h);
+
+      lk.lock();
+      if (take == genTake_ && !f.pixels.empty()) {
+        std::swap(genOut_, f);
+        genReady_ = true;
+      }
+      if (genSpare_.pixels.empty()) genSpare_ = std::move(f);
+      genBusy_ = false;
+    }
+  }
+
+  void stopGenerator() {
+    {
+      std::lock_guard<std::mutex> hold(genLock_);
+      genQuit_ = true;
+    }
+    genCv_.notify_all();
+    if (genThread_.joinable()) genThread_.join();
   }
 
   void stop() {
@@ -1309,6 +1410,7 @@ class Mini {
     engine_ = std::make_unique<MediaEngine>(renderer_, audio_);
     engine_->setZeroCopyImport(zeroCopyRequested());
     engine_->setDrawsOwnTexture(true);
+    engine_->setAnimatedPatternTakesHeld(true);
     applyVolume();
     if (active_ >= 0) {
       engine_->loadCue(&cues_[static_cast<std::size_t>(active_)], playing);
@@ -1825,6 +1927,133 @@ class Mini {
     return out;
   }
 
+  // ── The media browser (A) ──
+  //
+  // A folder listed in the panel where the cue list is: arrows pick, typing
+  // narrows it (every word in the name), Enter opens a folder or adds a file
+  // and stays, Left or Backspace with nothing typed goes up a folder, Tab
+  // switches to the typed ADD line in this folder (paths, completion), Esc
+  // closes. The listing is core/media_browser.hpp, the desk's own, so both
+  // show a folder the same way.
+
+  std::string browseStartFolder() const {
+    std::error_code ec;
+    if (!browseFolder_.empty() && fs::is_directory(browseFolder_, ec)) return browseFolder_;
+    // Then where the picked cue's file is: browsing means "more of this".
+    for (int i : {selected_, active_}) {
+      if (!validIndex(i)) continue;
+      const fs::path parent = fs::path(cues_[static_cast<std::size_t>(i)].path).parent_path();
+      if (!parent.empty() && fs::is_directory(parent, ec)) return parent.string();
+    }
+    return fs::current_path(ec).string();
+  }
+
+  void openBrowse(const fs::path& folder) {
+    deckboy::core::browse::Listing listing = deckboy::core::browse::list(
+      folder, [](const fs::path& p) { return playable(p) || isPlaylistPath(p); });
+    if (!listing.error.empty()) {
+      hud_.log(say("cannot open {1}: {2}", {folder.string(), listing.error}));
+      return;                       // and stay where it was, browsing or not
+    }
+    const std::string from = browseList_.folder.string();
+    browseList_ = std::move(listing);
+    browseFolder_ = browseList_.folder.string();
+    browseText_.clear();
+    // The first folder or file, not "up"; coming back up, the folder just left.
+    browsePick_ = browseList_.entries.size() > 1 &&
+                  browseList_.entries[0].kind == deckboy::core::browse::Entry::Kind::Up ? 1 : 0;
+    for (std::size_t i = 0; i < browseList_.entries.size(); ++i) {
+      if (!from.empty() && browseList_.entries[i].kind != deckboy::core::browse::Entry::Kind::Up &&
+          browseList_.entries[i].path.string() == from) {
+        browsePick_ = static_cast<int>(i);
+      }
+    }
+    browse_ = true;
+    help_ = false;
+    if (browseList_.error.empty() && browseList_.folders() == 0 && browseList_.files() == 0) {
+      hud_.log(say("nothing playable in {1}", {browseFolder_}));
+    } else if (!hud_.fancy()) {
+      hud_.log(browseFolder_);   // a plain log has no panel: the folder, then each pick
+    }
+  }
+
+  std::vector<int> browseMatches() const { return deckboy::core::browse::matches(browseList_, browseText_); }
+
+  void browseKey(const mini::Key& key) {
+    using mini::Key;
+    using Kind = deckboy::core::browse::Entry::Kind;
+    const std::vector<int> found = browseMatches();
+    const int count = static_cast<int>(found.size());
+    const deckboy::core::browse::Entry* picked =
+      count > 0 ? &browseList_.entries[static_cast<std::size_t>(found[static_cast<std::size_t>(std::clamp(browsePick_, 0, count - 1))])]
+                : nullptr;
+    auto up = [&]() {
+      const fs::path parent = browseList_.folder.parent_path();
+      if (!parent.empty() && parent != browseList_.folder) openBrowse(parent);
+    };
+    auto announce = [&]() {
+      if (hud_.fancy()) return;
+      const std::vector<int> now = browseMatches();
+      if (now.empty()) { hud_.log(say("nothing matches {1}", {"\"" + browseText_ + "\""})); return; }
+      const auto& e = browseList_.entries[static_cast<std::size_t>(now[static_cast<std::size_t>(std::clamp(browsePick_, 0, static_cast<int>(now.size()) - 1))])];
+      hud_.log(std::string(e.kind == Kind::Up ? ".. " : "") + e.name + (e.kind == Kind::Folder ? "/" : ""));
+    };
+    switch (key.kind) {
+      case Key::Escape:
+        if (!browseText_.empty()) { browseText_.clear(); browsePick_ = 0; return; }
+        browse_ = false;
+        return;
+      case Key::Up: browsePick_ = std::max(0, browsePick_ - 1); announce(); return;
+      case Key::Down: browsePick_ = std::min(std::max(0, count - 1), browsePick_ + 1); announce(); return;
+      case Key::Left: up(); return;
+      case Key::Right:
+        if (picked && picked->kind != Kind::File) openBrowse(picked->path);
+        return;
+      case Key::Backspace:
+        if (!browseText_.empty()) { browseText_.pop_back(); browsePick_ = 0; }
+        else up();
+        return;
+      case Key::DeleteWord:
+        while (!browseText_.empty() && browseText_.back() == ' ') browseText_.pop_back();
+        while (!browseText_.empty() && browseText_.back() != ' ') browseText_.pop_back();
+        browsePick_ = 0;
+        return;
+      case Key::Tab: {
+        // The typed line, for a path the list cannot reach (another drive, a
+        // share): ADD in this folder, with Tab completing as before.
+        browse_ = false;
+        std::string here = browseList_.folder.string();
+        if (!here.empty() && here.back() != '/' && here.back() != '\\') here += static_cast<char>(fs::path::preferred_separator);
+        openCommand("ADD " + here);
+        return;
+      }
+      case Key::Enter:
+        if (!picked) {
+          hud_.log(say("nothing matches {1}", {"\"" + browseText_ + "\""}));
+          return;
+        }
+        if (picked->kind != Kind::File) {
+          openBrowse(picked->path);
+          return;
+        }
+        // Added, and the browser stays, so six clips are six Enters.
+        addInputsAndStart({picked->path}, "added");
+        browsePick_ = std::min(std::max(0, count - 1), browsePick_ + 1);
+        return;
+      case Key::Char:
+        if (key.ch >= 32 && key.ch < 127) {
+          browseText_ += key.ch;
+          browsePick_ = 0;
+          // Past "up": the first real match is what Enter takes.
+          const std::vector<int> now = browseMatches();
+          if (now.size() > 1 && browseList_.entries[static_cast<std::size_t>(now[0])].kind == Kind::Up) browsePick_ = 1;
+          announce();
+        }
+        return;
+      default: return;
+    }
+  }
+
   void openJump() {
     jump_ = true;
     jumpText_.clear();
@@ -1861,6 +2090,7 @@ class Mini {
     using mini::Key;
     if (command_) { commandKey(key); return; }
     if (jump_) { jumpKey(key); return; }
+    if (browse_) { browseKey(key); return; }
     const bool quitWasPending = quitPending();
     quitArmedAt_ = {};
     const bool removeWasPending = removePending() && key.kind == Key::Char &&
@@ -2011,7 +2241,7 @@ class Mini {
         break;
       case 'z': setShuffle(!shuffle_); break;
       case 'g': cycleGlide(); break;                          // crossfade between cues
-      case 'a': if (fromTerminal) openCommand("ADD "); else hud_.log(say("A works in the terminal; drop files here instead")); break;
+      case 'a': if (fromTerminal) openBrowse(browseStartFolder()); else hud_.log(say("A works in the terminal; drop files here instead")); break;
       case 'q':
         // TWICE, because the output is live: one stray Q in the middle of a
         // show would take the picture off the wall.
@@ -2783,6 +3013,7 @@ class Mini {
           std::string line = c.buffer.substr(0, eol);
           c.buffer.erase(0, eol + 1);
           if (!line.empty() && line.back() == '\r') line.pop_back();
+          if (deckboy::core::isHttpRequestLine(line)) { alive = false; break; }   // a web page, not a controller
           reply(c.socket, handle(line));
         }
         if (c.buffer.size() > 65536) alive = false;
@@ -2959,7 +3190,7 @@ class Mini {
       if (arg.empty() || upper(arg) == "NEXT") { cycleGlide(); return ok(); }
       try {
         size_t used = 0;
-        const double sec = std::stod(arg, &used);
+        const double sec = deckboy::core::utils::finiteStod(arg, &used);
         if (used != arg.size() || !(sec >= 0.0 && sec <= 10.0)) return err("seconds, 0-10 (0 is a cut)");
         glideSeconds_ = sec;
         return ok();
@@ -3073,7 +3304,7 @@ class Mini {
     }
     if (verb == "SPEED") {
       double v = 0.0;
-      try { v = std::stod(arg); } catch (...) { return err("SPEED 0.25-4"); }
+      try { v = deckboy::core::utils::finiteStod(arg); } catch (...) { return err("SPEED 0.25-4"); }
       if (v < 0.25 || v > 4.0) return err("SPEED 0.25-4");
       setSpeed(v);
       return ok();
@@ -3094,7 +3325,7 @@ class Mini {
       const std::string a = upper(arg);
       if (a == "OFF") { abA_ = abB_ = -1.0; return ok(); }
       if (parts.size() >= 3) {
-        try { abA_ = std::stod(parts[1]); abB_ = std::stod(parts[2]); } catch (...) { return err("ABLOOP <a> <b> | OFF"); }
+        try { abA_ = deckboy::core::utils::finiteStod(parts[1]); abB_ = deckboy::core::utils::finiteStod(parts[2]); } catch (...) { return err("ABLOOP <a> <b> | OFF"); }
         if (abB_ <= abA_) { abA_ = abB_ = -1.0; return err("B must come after A"); }
         engine_->seek(abA_);
         return ok();
@@ -3152,7 +3383,7 @@ class Mini {
       auto n = cueArg();
       if (!n || parts.size() < 3) return err("STILL <cue> <seconds>");
       double secs = 0.0;
-      try { secs = std::stod(parts[2]); } catch (...) { return err("STILL <cue> <seconds>"); }
+      try { secs = deckboy::core::utils::finiteStod(parts[2]); } catch (...) { return err("STILL <cue> <seconds>"); }
       if (secs <= 0.0) return err("seconds must be more than 0");
       Cue& c = cues_[static_cast<std::size_t>(*n)];
       if (c.kind != CueKind::Image) return err("cue " + arg + " is not a still");
@@ -3642,6 +3873,21 @@ class Mini {
       const int first = std::clamp(selected_ - rows / 2, 0, std::max(0, count - rows));
       for (int i = first; i < std::min(count, first + rows); ++i) rowFor(i, i == selected_);
     }
+    if (browse_) {
+      s.browsing = true;
+      const std::vector<int> found = browseMatches();
+      const int count = static_cast<int>(found.size());
+      const int pick = std::clamp(browsePick_, 0, std::max(0, count - 1));
+      const int first = std::clamp(pick - rows / 2, 0, std::max(0, count - rows));
+      for (int k = first; k < std::min(count, first + rows); ++k) {
+        const auto& e = browseList_.entries[static_cast<std::size_t>(found[static_cast<std::size_t>(k)])];
+        using Kind = deckboy::core::browse::Entry::Kind;
+        s.browseRows.push_back({e.kind == Kind::Up ? mini::HudState::BrowseRow::Up
+                                : e.kind == Kind::Folder ? mini::HudState::BrowseRow::Folder
+                                                         : mini::HudState::BrowseRow::File,
+                                e.name, k == pick});
+      }
+    }
     s.remaining = showRemaining_;
     s.shuffle = shuffle_;
     s.phone = phoneListen_ != kInvalidSocket;
@@ -3655,6 +3901,14 @@ class Mini {
     s.outputOn = outputOn_;
     s.soundName = soundName_;
     if (command_) s.prompt = ": " + commandText_;
+    else if (browse_) {
+      const std::string where = browseList_.folder.filename().empty() ? browseList_.folder.string()
+                                                                      : browseList_.folder.filename().string();
+      // Short enough for the panel's width: the keys are in the manual and ?.
+      s.prompt = browseText_.empty()
+        ? where + "/  type to narrow  ENTER add  < up  TAB path  Esc"
+        : where + "/ " + browseText_ + "  (" + std::to_string(browseMatches().size()) + ")  Esc clears";
+    }
     else if (jump_) {
       const std::size_t n = jumpMatches().size();
       s.prompt = "/ " + jumpText_ + "   " + std::to_string(n) + (n == 1 ? " match" : " matches") +
@@ -4099,6 +4353,17 @@ class Mini {
   SDL_Renderer* renderer_ = nullptr;
   SDL_AudioStream* audio_ = nullptr;
   std::unique_ptr<MediaEngine> engine_;
+  // the pattern worker (see serviceAnimatedPattern)
+  std::thread genThread_;
+  std::mutex genLock_;
+  std::condition_variable genCv_;
+  bool genQuit_ = false, genHaveJob_ = false, genBusy_ = false, genReady_ = false;
+  Cue genCue_;
+  std::string genCueId_;
+  double genTime_ = 0;
+  int genW_ = 0, genH_ = 0;
+  std::uint64_t genTake_ = 0;
+  DecodedFrame genOut_, genSpare_;
   SocketHandle listen_ = kInvalidSocket;
   std::vector<Client> clients_;
   // -- phone control (see "Phone control") --
@@ -4185,6 +4450,12 @@ class Mini {
   bool jump_ = false;                  // /: typing narrows the list
   std::string jumpText_;
   int jumpPick_ = 0;                   // which of the matches Enter takes
+  // A: the media browser (core/media_browser.hpp, shared with the desk's).
+  bool browse_ = false;
+  deckboy::core::browse::Listing browseList_;
+  std::string browseText_;             // typing narrows the folder
+  int browsePick_ = 0;                 // among the matches
+  std::string browseFolder_;           // where A opens next: the last folder browsed
 };
 
 }  // namespace

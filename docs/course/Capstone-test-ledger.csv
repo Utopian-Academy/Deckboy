@@ -1,0 +1,7 @@
+test_id,goal,fixture_id,fixture_sha256,deckboy_version,build_hash,hardware_backend,signal_format,timebase,expected,observed,pass_fail,artifact,limitation,rollback
+G01,Moving witness continuity,,,,,,,,,,,,,
+G02,Preview TAKE independence,,,,,,,,,,,,,
+G03,Missing media refusal and recovery,,,,,,,,,,,,,
+G04,Timing and drift,,,,,,,,,,,,,
+G05,Alpha and colour reference,,,,,,,,,,,,,
+G06,Recorded frame count and audio,,,,,,,,,,,,,

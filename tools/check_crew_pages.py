@@ -229,8 +229,17 @@ def main():
         # gate of a millisecond can tell the pages from the machine. So the
         # four rounds are measured again, up to twice, until the OFF windows
         # agree within OFF_SPREAD (a share of their mean: Windows runners
-        # spread about 10% with nothing wrong), and the steadiest set is the
-        # one judged. Unsteadiness is reported, never failed on its own.
+        # spread about 10% with nothing wrong), and that set is judged on its
+        # median. Unsteadiness is reported, never failed on its own.
+        #
+        # A RUNNER THAT NEVER SETTLES IS JUDGED ON ALL TWELVE PAIRS. Some flip
+        # between two speeds, 22-25 and 31-32 ms a frame, with the pages on or
+        # off alike (CI on c965bcd6 and 624d66a3, 2026-12-23), so a pair reads
+        # -8, 0 or +9 ms by where the flip fell, and the median of four is a
+        # toss: the first of those two runs read -0.2 ms and passed, the second
+        # +2.2 and failed. What such a machine can still show is a cost that is
+        # there nearly every time: ten of the twelve pairs slower by more than
+        # the gate, which chance alone brings one time in fifty.
         OFF_SPREAD = 0.15
 
         def rounds(attempt):
@@ -256,7 +265,7 @@ def main():
                     polled.append(got["on_poll"] - got["off_poll"])
             return idle, polled, offs
 
-        best = None
+        every_idle, every_polled, steady = [], [], False
         for attempt in range(1, 4):
             idle, polled, offs = rounds(attempt)
             spread = (max(offs) - min(offs)) / (sum(offs) / len(offs)) if len(offs) == 4 else None
@@ -265,12 +274,12 @@ def main():
                   (" ".join("%.1f" % v for v in offs), "%.0f%%" % (spread * 100) if spread is not None else "?",
                    OFF_SPREAD * 100,
                    "steady" if steady else "unsteady, measuring again" if attempt < 3 else
-                   "unsteady; judging the steadiest set"), flush=True)
-            if spread is not None and (best is None or spread < best[0]):
-                best = (spread, idle, polled)
+                   "unsteady; judging every pair"), flush=True)
+            every_idle += idle
+            every_polled += polled
             if steady:
                 break
-        idle_diffs, poll_diffs = (best[1], best[2]) if best else ([], [])
+        idle_diffs, poll_diffs = (idle, polled) if steady else (every_idle, every_polled)
         command("CREW OFF")
         if base:
             check(http(base, "/crew/state", pin)[0] == 404, "disable closes state immediately")
@@ -280,13 +289,20 @@ def main():
             return None if not xs else (xs[len(xs) // 2] if len(xs) % 2 else (xs[len(xs) // 2 - 1] + xs[len(xs) // 2]) / 2.0)
         print("  pairs, ON minus OFF (ms): idle %s; polled %s" %
               (" ".join("%+.2f" % d for d in idle_diffs), " ".join("%+.2f" % d for d in poll_diffs)))
-        idle_m, poll_m = median(idle_diffs), median(poll_diffs)
-        check(idle_m is not None and idle_m <= 1, "idle frame-time increase, median of 4 pairs <= 1 ms",
-              "%.3f ms" % idle_m if idle_m is not None else "no pairs")
+
+        def judge(diffs, what):
+            m = median(diffs)
+            if m is None:
+                check(False, what, "no pairs")
+            elif steady:
+                check(m <= 1, "%s, median of 4 pairs <= 1 ms" % what, "%.3f ms" % m)
+            else:
+                slower = sum(d > 1 for d in diffs)
+                check(slower * 6 < len(diffs) * 5, "%s, on an unsteady machine: not in 10 of 12 pairs" % what,
+                      "%d of %d over 1 ms, median %.3f ms" % (slower, len(diffs), m))
+        judge(idle_diffs, "idle frame-time increase")
         if base:
-            check(poll_m is not None and poll_m <= 1,
-                  "polling frame-time increase (against the same polling, off), median of 4 pairs <= 1 ms",
-                  "%.3f ms" % poll_m if poll_m is not None else "no pairs")
+            judge(poll_diffs, "polling frame-time increase (against the same polling, off)")
     finally:
         desk.close()
     print("crew pages: %d failures; run folder: %s" % (failures, root))

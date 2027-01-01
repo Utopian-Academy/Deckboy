@@ -9,6 +9,7 @@ the real app on a private desktop:
 - F14: removing one output restarted the recording on another.
 - F15: STOP during a dissolve cleared the incoming cue but left the outgoing
   picture fading out on its own.
+- Quitting in the same moment as STOP left a half-made copy beside the take.
 - F16: adding a cue left the previous one selected too, so the next LOOP or
   DELETE hit both.
 
@@ -84,12 +85,41 @@ def remove_output_keeps_recording(exe, work):
         after = state(db)
         db.send("RECORD STOP")
         time.sleep(0.5)
-    files = settled_recordings(path.parent)
+        # Still running: a finished take is rewritten once, beside itself, and
+        # this check ends Deckboy the hard way.
+        files = settled_recordings(path.parent)
     ids = [o["outputId"] for o in after["outputs"]]
     note("REMOVE OUTPUT took output 2 away (3 -> 2)", len(before["outputs"]) == 3 and len(ids) == 2,
          (len(before["outputs"]), len(ids)))
     note("...the recording output is still there", recorder in ids, ids)
     note("...and the take is one file, not two", len(files) == 1, [f.name for f in files])
+
+
+def quitting_finishes_the_take(exe, work):
+    """Quit in the same moment as STOP: the take is finished, and alone."""
+    folder, path = show(work, "quit-after-stop")
+    quit_file = folder / "quit"
+    with Runtime(exe, folder / "run", path, env={"DECKBOY_TEST_QUIT_FILE": str(quit_file)}) as db:
+        db.commands("PATTERN ADD full-white", "TAKE", "OUTPUT ON", "VIDEO 640x360",
+                    "RECFORMAT 640x360 25", "RECORD START")
+        time.sleep(4)
+        db.send("RECORD STOP")
+        quit_file.write_text("now")
+        try:
+            db.proc.wait(30)
+            left = True
+        except subprocess.TimeoutExpired:
+            left = False
+    note("quitting right after STOP quits", left)
+    recordings = path.parent / "recordings"
+    files = [f.name for f in recordings.iterdir()] if recordings.is_dir() else []
+    takes = [name for name in files if name.endswith(".mp4")]
+    note("...and leaves the take alone in its folder", len(takes) == 1, files)
+    if takes:
+        probe = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                str(recordings / takes[0])], capture_output=True, text=True)
+        seconds = float(probe.stdout.strip() or 0) if probe.returncode == 0 else 0.0
+        note("...whole", 2.5 < seconds < 8.0, (seconds, probe.stderr[-200:]))
 
 
 def insert_selects_only_the_new_cue(exe, work):
@@ -155,7 +185,9 @@ def interrupted_dissolve_is_smooth(exe, work):
         time.sleep(4.5)
         db.send("RECORD STOP")
         time.sleep(0.5)
-    files = settled_recordings(path.parent)
+        # Still running: a finished take is rewritten once, beside itself, and
+        # this check ends Deckboy the hard way.
+        files = settled_recordings(path.parent)
     if len(files) != 1:
         note("the interrupted dissolve was recorded", False, [f.name for f in files])
         return
@@ -180,6 +212,7 @@ def main():
     print("check: outputs, selection and transitions at the edges\n")
     interrupted_dissolve_is_smooth(exe, work)
     remove_output_keeps_recording(exe, work)
+    quitting_finishes_the_take(exe, work)
     insert_selects_only_the_new_cue(exe, work)
     stop_mid_dissolve_goes_black(exe, work)
     print()

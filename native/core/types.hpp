@@ -30,6 +30,10 @@
 #include "fixtures.hpp"
 #include "audio_effects.hpp"
 #include "vj_clock.hpp"
+#include "optical_lab.hpp"
+#include "liquid_settings.hpp"
+#include "liquid_preset_look.hpp"
+#include "matte_wipe.hpp"
 #include "sampler.hpp"
 #include "music_tracker.hpp"
 #include "masks.hpp"
@@ -38,9 +42,11 @@
 #include "drawing.hpp"
 #include "surf.hpp"
 #include "slices.hpp"
+#include "object_audio.hpp"
 #include "core/sdl_compat.hpp"
 #include <map>
 #include <memory>
+#include <mutex>
 #include <algorithm>
 #include <array>
 #include <string>
@@ -943,6 +949,8 @@ inline constexpr int kSutekhTweakStride = 80;   // engine/sutekh_tunneller.hpp k
 // rest are 0-1 so an oscillator can swing them (Cue::paramLfo).
 inline constexpr int kNeonDriftViewCount = 2;
 inline const char* neonDriftViewName(int view) { return view == 1 ? "360" : "flat"; }
+inline constexpr int kNeonDriftRasterCount = 2;
+inline const char* neonDriftRasterName(int raster) { return raster == 1 ? "Native raster" : "Detail raster"; }
 constexpr int kNeonDriftMixKinds = 17;   // neondrift::kMixKinds
 constexpr int kNeonDriftPalettes = 7;
 constexpr int kNeonDriftObjectSets = 5;
@@ -981,7 +989,8 @@ struct NeonDriftSettings {
   double fov = 0.5;       // flat view: 60 to 130 degrees across
   double colour = 0.0;    // turns every colour round the wheel
   double bright = 0.5;
-  int detail = 1;         // 0 coarse, 1 normal, 2 fine (the march's steps; the CPU's raster)
+  int detail = 1;         // 0 coarse, 1 normal, 2 fine (the march's steps and Detail raster)
+  bool nativeRaster = false; // new cues use Detail; old serialized cues retain their legacy GPU raster
   // SWAPPABLE (James, 2026-12-21, all five): the colour set (0 club, 1 ice,
   // 2 sunset, 3 acid, 4 mono, 5 candy, 6 your own `colours`), which kinds fly
   // past (0 everything, 1 shapes, 2 lights, 3 toys, 4 only your own) and how
@@ -1445,8 +1454,14 @@ struct TimerSettings {
 
 // What happens when a cue reaches its end. "Inherit" defers to the deck-level default.
 // Used by MediaEngine to decide post-playback behavior and by the cue list UI to
-// show the end-action badge icon. Serialized as integer index.
-enum class CueEndAction { Inherit, Stop, Loop, PauseOnLast, AutoNext };
+// show the end-action badge icon. Serialized by name (cueEndActionToken).
+//
+// Goto plays the cue named by Cue::gotoTarget, and never any other: with no
+// target, or one no cue answers to, the picture holds and the desk says why.
+// AutoNext follows a goto target too when there is one, and otherwise plays
+// the next cue; that is how a target worked before Goto was a choice
+// (discussion #63), so shows made then play as they did.
+enum class CueEndAction { Inherit, Stop, Loop, PauseOnLast, AutoNext, Goto };
 
 // Whether the next cue goes by itself, and from when. See Cue::continueMode.
 //
@@ -1512,6 +1527,7 @@ enum class TransitionStyle {
   Shatter,     // the old picture as a dropped pane: shards fly off in waves
   Clouds,      // weather rises through the frame and eats the old picture
   Ghastly,     // the colour drains, the picture smears upward, wisps eat it
+  Matte,       // output-space luminance matte, animated or selected image/shader
   Count
 };
 
@@ -1583,6 +1599,8 @@ constexpr int kIsfLfoPackBase = 1 << 27;
 constexpr int kIllusionLfoPackBase = 1 << 28;
 // Cue::paramLfo: kParamLfoPackBase + the NumericParam id.
 constexpr int kParamLfoPackBase = 1 << 29;
+// Distinct from all old packed effect/source LFO IDs; 2 IDs per Flow Mosh.
+constexpr int kFlowMoshLfoPackBase = 1 << 30;
 constexpr int kToneLfoFreq = 0;
 constexpr int kToneLfoLevel = 1;
 constexpr int kToneLfoCount = 2;
@@ -1837,6 +1855,12 @@ struct NamedAudioOutput {
   std::string deviceName;        // empty = the system output; "ASIO: <driver>" = the ASIO driver
   int firstChannel = 1;          // 1-based, as the interface's back panel counts
   int width = 2;                 // 2 = a pair (L on first, R on the next), 1 = one channel
+  // WHERE IT STANDS IN THE ROOM, for object audio: one point per channel (a
+  // pair is two speakers), -1..+1 as Cue::AudioObject counts. Not placed, it
+  // plays no part in a cue's position.
+  bool placed = false;
+  std::array<float, 2> speakerX {-0.8f, 0.8f};
+  std::array<float, 2> speakerY {0.8f, 0.8f};
 };
 
 // A name as the show file can carry it: the patch and the matrix keep names in
@@ -1912,6 +1936,9 @@ inline constexpr int kDatamoshLookCount   = 3;
 //
 // Fields are grouped by alignment to minimize struct padding.
 // ---------------------------------------------------------------------------
+namespace deckboy::isf::project_assets { struct Resolution; }
+namespace deckboy::matte_wipe { struct Asset; }
+
 struct Cue {
   // -- 8-byte aligned: strings -----------------------------------------------
   std::string id;                          // internal UUID (generated on import)
@@ -1925,7 +1952,7 @@ struct Cue {
   // transparency reaches the output -- a saved drawing is one.
   bool sourceHasAlpha = false;
   std::string audioCodec;                  // ffprobe audio codec name (e.g. "aac")
-  std::string gotoTarget;                  // cue ID to jump to on AutoNext end action
+  std::string gotoTarget;                  // cue to play next: end action Goto or AutoNext, SKIP, a continue
   // FIRESIDE, as a source rather than a test card. How hard it burns and how
   // much it throws off -- the two things anybody actually wants to change
   // about a fire behind a panel.
@@ -1974,6 +2001,8 @@ struct Cue {
   // an index repoints at the neighbour the moment anything above it moves.
   std::string targetCueId;
   std::string cueTransitionStyle;          // per-cue override: "cut"/"crossfade"/"dipblack" (empty=inherit)
+  deckboy::matte_wipe::Settings matteWipe; // optional matte settings for the incoming TAKE
+  std::shared_ptr<const deckboy::matte_wipe::Asset> matteAsset; // runtime-only prepared local asset
   std::string lowerThirdText;              // primary text line for LowerThird cue kind
   std::string lowerThirdSubtext;           // secondary text line for LowerThird cue kind
   std::string pipTargetCue;               // cue ID whose output is the PiP background
@@ -2087,6 +2116,11 @@ struct Cue {
   double stillDurationSeconds = 0.0;      // display time for Image/Pattern/Browser cues
   double cueTransitionSeconds = -1.0;     // per-cue transition duration override (-1 = inherit)
   double playbackSpeed = 1.0;             // speed multiplier (0.25–4.0; 1.0 = normal)
+  // ITS TEMPO, for the DJ decks (app_dj_tempo.ipp): beats per minute and where
+  // the first beat falls in the file, found from its sound (core/tempo_detect)
+  // or set by hand. 0 = not known. Saved at vs + 249 as "bpm|firstBeat".
+  double detectedBpm = 0.0;
+  double firstBeatSeconds = 0.0;
   // Which of the file's sound tracks plays: 0 the first (what every cue did
   // before this), 1 the second -- a film with a commentary or a second
   // language. Out of range falls back to the first rather than going silent.
@@ -2207,6 +2241,22 @@ struct Cue {
   std::vector<deckboy::audiofx::AudioEffect> audioEffects;
   float audioPan = 0.0f;          // stereo balance: -1 full left .. +1 full right (0 = center)
   bool audioMono = false;         // downmix this cue to mono (mono sources / mono PA)
+  // OBJECT AUDIO: where this cue stands in the room the named outputs make
+  // (core/object_audio.hpp). Off, the patch or the cue's matrix decides as
+  // it always has; on, every placed speaker the playlist is patched to plays
+  // it, by how near it is. -1..+1 both ways: x left to right as the audience
+  // sees the stage, y from the back of the room to the stage. Saved on a line
+  // of its own after the cue's ("cue_object"), only when on.
+  struct AudioObject {
+    bool on = false;
+    float x = 0.0f;
+    float y = 0.0f;
+    float spread = 0.0f;   // 0 a point .. 1 a side of the room
+    bool operator==(const AudioObject& o) const {
+      return on == o.on && x == o.x && y == o.y && spread == o.spread;
+    }
+  };
+  AudioObject audioObject;
   // Independent audio fades: -1 = follow the visual fadeIn/OutSeconds
   // (default), 0 = no audio fade, >0 = explicit seconds. Lets audio duck
   // early under a long video tail, or hold under a fast visual cut.
@@ -2334,6 +2384,8 @@ struct Cue {
   // A Moire source's controls. Only meaningful on a "moire-field" pattern cue.
   MoireSettings moire;
   LumiaSettings lumia;
+  deckboy::optical::Settings opticalLab;
+  deckboy::liquid::Settings liquid;  // saved even when the optional source is unavailable
   // An Illusion source's controls. Only meaningful on an "illusion" pattern cue.
   IllusionSettings illusion;
   // A Surf source's controls and what it throws in by itself (core/surf.hpp).
@@ -2356,6 +2408,10 @@ struct Cue {
   // Only meaningful when kind == CueKind::VideoSynth.
   VideoSynthSettings videoSynth;
 
+  // THE FILE THIS CUE HAD before the encoder gave it a converted one, so one
+  // press puts it back. Empty when `path` is the file it came with. Named the
+  // way `path` was; saved as its own keyed line (cue_original).
+  std::string originalPath;
   bool datamoshEnabled = false;
   std::string moshPath;
   // CODE SOURCE. The expression a "code" pattern evaluates per pixel: one
@@ -2379,10 +2435,20 @@ struct Cue {
   // whose trim or direction has moved on plays forwards until the new copy
   // lands. directionSeconds is the copy's own length.
   int playDirection = 0;  // 0 forward, 1 reverse, 2 bounce
+  // LIVE UPSCALE: drawn bigger than its own size, the picture goes through the
+  // graphics card's own video upscaler (gpu::runGpuUpscaleDecoded) where the
+  // card offers one. Cue field vs + 250.
+  bool liveUpscale = false;
   // FLIP: the picture mirrored left-right and/or upside down (drawn by the
   // desk's compositor and the engine's own drawing alike).
   bool flipHorizontal = false;
   bool flipVertical = false;
+  // HARD PIXELS: drawn bigger or smaller than its own size, the picture keeps
+  // square pixels (nearest neighbour) instead of being scaled smoothly --
+  // for pixel art and pictures meant to look blocky. Off by default: video
+  // and photos are scaled smoothly (renderTextureWithCueGeometry). Cue
+  // field vs + 251.
+  bool hardPixels = false;
   // WIGGLE: the Lower Third's slow bob and small tilt, on any picture
   // (deckboy::effects::geometryWiggleAt). Cue field vs + 243.
   bool geometryWiggle = false;
@@ -2399,6 +2465,12 @@ struct Cue {
   // file-backed cue's media can't be found on disk. Drives the MISSING row
   // badge and the toolbar RELINK button.
   bool mediaMissing = false;
+  // Runtime-only: explicit project-relative ISF URI binding, resolved on show open.
+  // Persist only Cue::path so moving the whole show resolves against its new folder.
+  std::shared_ptr<const deckboy::isf::project_assets::Resolution> isfProjectBinding;
+  // The exact project-relative matte request and canonical folder it belongs
+  // to. Runtime-only, just like the shader cue's binding.
+  std::shared_ptr<const deckboy::isf::project_assets::Resolution> matteProjectBinding;
 };
 
 // Is any of this cue's geometry on an oscillator? Asked per frame by the
@@ -2460,8 +2532,33 @@ inline bool cueHasAnyLfo(const Cue& cue) {
 inline constexpr const char* kDefaultTransitionStyle = "crossfade";
 inline constexpr double kDefaultTransitionSeconds = 0.0;
 
+// THE RECORD A TURNTABLE SHOWS (core/turntable_art.hpp): the vinyl and its
+// label by name, their colours as 0xRRGGBB, and the operator's own pictures.
+struct VinylLook {
+  std::string record = "black";
+  std::string label = "rings";
+  std::uint32_t colour = 0x0a0a0c;    // the vinyl
+  std::uint32_t colour2 = 0xf2e8d2;   // what is mixed into it, and a target label's middle ring
+  std::uint32_t paper = 0xeb5a29;     // the label
+  std::uint32_t ink = 0xfaf0cc;
+  std::string picture;                // on the whole record
+  std::string labelPicture;
+  bool operator==(const VinylLook&) const = default;
+};
+
 struct Deck {
   std::string name = "Deck 1";            // operator-facing deck label
+  // THE DECK'S ISOLATOR EQ (DJ decks, core/dj_mix.hpp): bass, mid and treble
+  // in dB, -6..+6 in 3 dB steps with -40 as KILL. Saved as a deck_eq line
+  // only when one is moved.
+  double eqLowDb = 0.0;
+  double eqMidDb = 0.0;
+  double eqHighDb = 0.0;
+  // A TURNTABLE (app_turntable.ipp): the clip on air can be held and moved by
+  // hand, and this is its record. Saved as a deck_turntable line once either
+  // is touched.
+  bool turntable = false;
+  VinylLook vinyl;
   // WHICH PLAYLIST THIS IS, as its engine knows it (App::reconcileDeckRuntimes):
   // the running engines are matched to playlists by this, not by position, so
   // removing playlist 2 of 4 stops only playlist 2 and undoing it finds 3 and 4
@@ -2952,6 +3049,11 @@ struct OutputTarget {
   int noScreenWidth = 1920;
   int noScreenHeight = 1080;
   double noScreenRateHz = 0.0;
+  // A SCOPES output's own panel (roadmap: "each scopes screen picks its own
+  // panel"): -1 shows what the desk's scopes show; otherwise one picture
+  // panel alone (app_scopes.ipp ScopePanel: waveform 0, parade 1, vector 2,
+  // diamond 3, histogram 4, false colour 5). Saved as "output_scopes".
+  int scopesPanel = -1;
 };
 
 
@@ -3007,6 +3109,9 @@ inline const char* presetScopeToken(int bit) {
 }
 
 inline const char* presetScopeLabel(int bit) {
+#if defined(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH) && (defined(DECKBOY_EXPERIMENTAL_LIQUID_LIGHT) || defined(DECKBOY_EXPERIMENTAL_LIQUID_GENERATORS))
+  if(bit==2)return "look - grade, key, source controls";
+#endif
   static const char* const kLabels[kPresetScopeCount] = {
     "cues - what each playlist is playing",
     "position - size, position, rotation, crop",
@@ -3037,6 +3142,7 @@ struct PresetDeckState {
   SDL_Color keyColor {0, 255, 0, 255};
   float keyTolerance = 60.0f, keySoftness = 20.0f;
   std::string effects;       // as the show file spells it
+  std::optional<deckboy::liquid::preset::Look> liquidLook;  // append-only source subsection
 };
 
 struct PresetOutputState {
@@ -3172,6 +3278,26 @@ struct Project {
   // .png when the matching file exists, keeping the swap surface stable.
   std::string splashCharacter = "deckbot";
   bool beastMode = false;  // saved, and changes nothing. On purpose (James).
+  // THE FACE, as you made it (app_face.ipp, Settings > System > FACE): how
+  // the little companion in an empty monitor looks, moves and what it says.
+  // A desk setting, never the show's. Every default is the face as built.
+  struct FaceSettings {
+    int eyes = 0;          // deckboy::face::Style::eyes
+    int mouth = 0;         // deckboy::face::Style::mouth
+    int sizePercent = 100; // 60-150
+    bool stars = true;
+    int motion = 2;        // 0 still, 1 calm, 2 as built, 3 lively
+    bool moods = true;     // tires and gets cheeky over the hours
+    bool pokes = true;     // reacts to being poked, and in the end leaves
+    int talk = 0;          // 0 tips (as built), 1 your lines, 2 both, 3 quiet
+    int colour = -1;       // -1 the theme's ink, else a lowerThirdColour index
+    std::vector<std::string> lines;   // what you wrote for it to say
+    bool familiar() const {
+      return eyes == 0 && mouth == 0 && sizePercent == 100 && stars && motion == 2 && moods && pokes &&
+             talk == 0 && colour < 0 && lines.empty();
+    }
+  };
+  FaceSettings face;
 
   // Where program recordings are written. Deliberately SEPARATE from the
   // encoder's output directory: an operator recording a live show usually
@@ -3323,6 +3449,9 @@ struct Project {
   // of viewers. Where it runs; empty means this computer. Its own default
   // ports (API 9997, SRT 8890, WebRTC 8889, HLS 8888) are assumed.
   std::string mediamtxHost;
+  // THE SCOREBOARD'S DATA (app_score_feed.ipp): a file or an http(s) address
+  // whose fields fill {{...}} in text cues and lower thirds. Empty: none.
+  std::string scoreFeedSource;
   // CAPTIONS: which speech model "make captions here" uses (a ggml token from
   // captioning.hpp's kModelChoices). English by default.
   std::string captionsModel = "base.en";
@@ -3366,6 +3495,9 @@ struct Project {
   // like. The unattended auto-save refuses to write over a file in that state;
   // an explicit Save still does, because that is the operator deciding.
   bool loadedCleanly = true;
+  // The computers this show has files on that this desk may not look at yet
+  // (core/known_computers.hpp). Not part of the file.
+  std::vector<std::string> heldComputers;
   bool vatOpen = false;
   bool plinthOpen = false;
   bool surfCrossed = false;
@@ -3478,6 +3610,16 @@ struct Project {
   int monitorDeckIndex = -1;
   std::vector<OutputLimiterSetting> outputLimiters;   // see OutputLimiterSetting
   std::vector<NamedAudioOutput> namedAudioOutputs;    // OUTPUTS: see NamedAudioOutput
+  // THE ROOM those outputs' speakers stand in, for object audio: its width
+  // (left wall to right) and depth (back wall to the stage) in metres. The
+  // places stay -1..+1 across it, as ADM's normalised coordinates are, and the
+  // distances that share a sound between speakers are worked out in metres,
+  // so a wide, shallow room shares it as the room itself would.
+  float audioRoomWidthM = 10.0f;
+  float audioRoomDepthM = 10.0f;
+  // Each speaker held back by its extra distance from the sound, so the
+  // nearest is heard first (on by default; SPEAKER DELAY OFF for level alone).
+  bool audioRoomDelays = true;
   bool creaturesEnabled = true;
   // Whether they stay out while an output is live. Off by default: during a
   // show the only thing moving on this machine should be the show. On for
@@ -3528,6 +3670,10 @@ struct Project {
   // Join the Ableton Link session on the LAN: the tempo and the bar phase come
   // from it, and TAP or a typed BPM are proposed to it.
   bool vjLinkEnabled = false;
+  // THE CROSSFADER ON SOUND (DJ decks, core/dj_mix.hpp): "off" leaves both
+  // decks' sound at full, as every show before it; "smooth" is equal power,
+  // "cut" a scratch curve. Saved as vj_sound.
+  std::string vjSoundCurve = "off";
   // Geometry aspect link: editing a cue's output width also scales its
   // height proportionally (and vice versa). Toggleable from the GEOMETRY
   // inspector section, like the chain-link in most media software.
@@ -3564,6 +3710,10 @@ struct Project {
   // switch on by accident. An optional PIN gates every page.
   bool webMonitorEnabled = false;
   int webMonitorPort = 8090;
+  // ENCRYPTION (app_web_https.ipp): the same pages and phone control over
+  // HTTPS on a port of their own, and the network sent there from plain HTTP.
+  bool webHttpsEnabled = false;
+  int webHttpsPort = 8443;
   bool webMonitorShareLan = false;
   std::string webMonitorPin;
   int webMonitorMaxHeight = 1080;       // encoded maximum picture height; 2160 is available
@@ -3739,6 +3889,9 @@ enum class FramePixelFormat {
            // (startSrtDecoder), tagged BT.2020 PQ. So an upload site that
            // handles NV12's two planes must handle P010's too, at two bytes
            // a sample; the engine and both output bridges do.
+  RGB10,   // 10 bits a channel, one plane, BT.2020 PQ: an HDR clip made ready
+           // on the card by its own decoder (engine/card_picture.hpp). Only
+           // ever on the card: brought off it, it becomes RGBA32.
 };
 
 // ---------------------------------------------------------------------------
@@ -3750,7 +3903,35 @@ enum class FramePixelFormat {
 // ---------------------------------------------------------------------------
 namespace deckboy::gpu { struct SourcePlan; }
 
-struct DecodedFrame {
+// The memory of a big CPU frame, used again. A 4K RGBA frame is 33 MB, and a new
+// one is given by the system a page at a time and cleared on the way: at 4K that
+// took as long as filling it. DecodedFrame hands its pixels back here.
+class PixelPool {
+ public:
+  std::vector<std::uint8_t> take(std::size_t bytes) {
+    std::vector<std::uint8_t> got;
+    {
+      std::lock_guard<std::mutex> hold(lock_);
+      if (!free_.empty()) {
+        got = std::move(free_.back());
+        free_.pop_back();
+      }
+    }
+    got.resize(bytes);   // the same size as before: nothing is cleared
+    return got;
+  }
+  void giveBack(std::vector<std::uint8_t>&& pixels) {
+    if (pixels.empty()) return;
+    std::lock_guard<std::mutex> hold(lock_);
+    if (free_.size() < 4) free_.push_back(std::move(pixels));
+  }
+
+ private:
+  std::mutex lock_;
+  std::vector<std::vector<std::uint8_t>> free_;
+};
+
+struct DecodedFrameFields {
   int width = 0;                       // frame width in pixels
   int height = 0;                      // frame height in pixels
   // THE PICTURE THIS FRAME STANDS IN FOR, when it is a reduced copy of a
@@ -3772,6 +3953,7 @@ struct DecodedFrame {
   FramePixelFormat format = FramePixelFormat::RGBA32;  // pixel layout for `pixels`
   SDL_Colorspace colorspace = SDL_COLORSPACE_UNKNOWN; // source colour interpretation
   std::vector<std::uint8_t> pixels;    // packed pixel data, layout per `format`
+  std::shared_ptr<PixelPool> pixelHome;   // where `pixels` go when the frame is done with, or null
 
   // ── GPU-RESIDENT PAYLOAD (in-process zero-copy decode) ────────────────
   //
@@ -3796,11 +3978,17 @@ struct DecodedFrame {
   //   DrmPrime      Linux. An AVDRMFrameDescriptor*: the decoder's own dmabuf
   //                 planes, imported by the renderer (engine/drm_prime_import.hpp).
   enum class GpuKind { None, D3D11Texture, CVPixelBuffer, DrmPrime };
-  std::shared_ptr<void> gpuFrameRef;   // opaque AVFrame ref (owns the surface)
+  std::shared_ptr<void> gpuFrameRef;   // opaque AVFrame ref, or a lease (gpuShared): owns the surface
   void* gpuTexture = nullptr;          // ID3D11Texture2D* / CVPixelBufferRef
   int gpuSubresource = 0;              // D3D11 only: array slice within gpuTexture
   void* gpuDevice = nullptr;           // D3D11 only: the owning ID3D11Device*
+  bool gpuShared = false;              // D3D11 only: gpuTexture is a picture shared with the decoder's
+                                       // device, read under SharedPictureRead, and gpuFrameRef its lease
   GpuKind gpuKind = GpuKind::None;
+  // The same moment (within a fifteenth of a second) as a small SDR picture in
+  // memory, for the desk; null when the decoder made none. Its `index` counts
+  // these pictures, not the clip's frames.
+  std::shared_ptr<const struct DecodedFrame> deskPicture;
   bool isGpu() const { return gpuTexture != nullptr; }
 
   // A GENERATED SOURCE MADE ON THE CARD (MediaEngine::planGpuSource). When
@@ -3809,6 +3997,34 @@ struct DecodedFrame {
   // full size. An output that runs GPU effects draws the plan at full size
   // (runGpuSource); any other consumer uses the small picture.
   std::shared_ptr<const deckboy::gpu::SourcePlan> gpuSource;
+
+  // AN HDR SOURCE FOR AN HDR OUTPUT: the same picture as `pixels` (which stay
+  // its SDR version, for the desk, effects, scopes and SDR outputs) in linear
+  // light -- RGBA half floats, BT.709 primaries, 1.0 = the 203-nit reference
+  // white, highlights above it. Made by the CPU decoder only while an HDR
+  // output is open (MediaEngine::setHdrLinearWanted); an HDR output draws it
+  // instead of `pixels`. Shared, because frames are copied (the held frame).
+  std::shared_ptr<const std::vector<std::uint16_t>> hdrLinear;
+};
+
+struct DecodedFrame : DecodedFrameFields {
+  DecodedFrame() = default;
+  DecodedFrame(const DecodedFrame&) = default;
+  DecodedFrame(DecodedFrame&&) = default;
+  DecodedFrame& operator=(const DecodedFrame&) = default;
+  DecodedFrame& operator=(DecodedFrame&& other) noexcept {
+    if (this != &other) {
+      letGo();
+      DecodedFrameFields::operator=(std::move(other));
+    }
+    return *this;
+  }
+  ~DecodedFrame() { letGo(); }
+
+ private:
+  void letGo() {
+    if (pixelHome) pixelHome->giveBack(std::move(pixels));
+  }
 };
 
 inline SDL_Colorspace frameColorspace(const DecodedFrame& frame) {
@@ -3843,6 +4059,8 @@ inline std::size_t frameBufferSize(FramePixelFormat format, int width, int heigh
       std::size_t y = static_cast<std::size_t>(w) * static_cast<std::size_t>(h);
       return y * 3u;
     }
+    case FramePixelFormat::RGB10:
+      return static_cast<std::size_t>(width) * static_cast<std::size_t>(height) * 4u;
   }
   return 0;
 }
@@ -3854,6 +4072,7 @@ inline Uint32 sdlPixelFormat(FramePixelFormat format) {
     case FramePixelFormat::RGBA32: return SDL_PIXELFORMAT_RGBA32;
     case FramePixelFormat::NV12:   return SDL_PIXELFORMAT_NV12;
     case FramePixelFormat::P010:   return SDL_PIXELFORMAT_P010;
+    case FramePixelFormat::RGB10:  return SDL_PIXELFORMAT_ABGR2101010;
   }
   return SDL_PIXELFORMAT_RGBA32;
 }
@@ -3911,6 +4130,7 @@ enum class QuickAction {
   // -- Playback speed ------
   SpeedDec, SpeedInc,
   DirectionPrev, DirectionNext,   // forward / reverse / bounce (Cue::playDirection)
+  UpscalePrev, UpscaleNext, UpscaleMake,   // the AI upscale row (core/upscale_job.hpp)
   // -- Per-cue audio -------
   AudioGainDec, AudioGainInc,
   AudioPanDec, AudioPanInc,
@@ -4058,7 +4278,7 @@ enum class QuickAction {
   // -- Cue number ----------
   EditCueNumber,
   // -- Copy/paste settings --
-  CopyCueSettings, PasteCueSettings, ResetCueSettings, ConvertCueMedia,
+  CopyCueSettings, PasteCueSettings, ResetCueSettings, ConvertCueMedia, UseOriginalFile,
   // -- Pause points --------
   AddPausePoint, ClearPausePoints,
   // -- Color correction ----
@@ -4448,7 +4668,33 @@ enum class QuickAction {
   // add a model or take the last off, and one of your seven colours' chips
   // (param: which colour), which opens the colour picker.
   NeonPickPicture, NeonClearPicture, NeonPickLogo, NeonClearLogo, NeonAddModel, NeonRemoveModel,
-  NeonColourPick
+  NeonColourPick,
+  // THE DJ DECKS' MIX (appended, app_dj_mix.ipp): the crossfader's law for
+  // sound, and each band of the focused deck's isolator down, up and KILL.
+  VjCycleSound,
+  DeckEqLowDec, DeckEqLowInc, DeckEqLowKill,
+  DeckEqMidDec, DeckEqMidInc, DeckEqMidKill,
+  DeckEqHighDec, DeckEqHighInc, DeckEqHighKill,
+  // THE DJ DECKS' TEMPO (appended, app_dj_tempo.ipp): halve or double the
+  // tempo a cue was found to have, find it, and sync the cue to the beat.
+  TempoHalf, TempoDouble, TempoDetect, TempoSync,
+  // LIVE UPSCALE (appended): a video cue's switch (Cue::liveUpscale).
+  ToggleLiveUpscale,
+  // OBJECT AUDIO (appended, app_object_audio.ipp): the cue's place in the room
+  // on or off, its spread (- and +), the room pad itself (a drag, claimed in
+  // app_input.ipp), and every named output into the layout's ring.
+  AudioObjectToggle, AudioObjectSpreadDec, AudioObjectSpreadInc, AudioObjectPad, AudioObjectLayout,
+  // SCALING (appended): a cue's smooth / hard pixels switch (Cue::hardPixels).
+  ToggleHardPixels,
+  // Append only: old remote QUICK IDs remain stable.
+  FlowMoshMode, FlowMoshStrengthDec, FlowMoshStrengthInc, FlowMoshStrengthEdit,
+  FlowMoshShapeDec, FlowMoshShapeInc, FlowMoshShapeEdit,
+  // Luminance matte controls (appended: preserve prior action IDs).
+  MatteLoad, MatteBuiltin, MatteInvert, MatteLayout, MatteFeatherDec, MatteFeatherInc,
+#if defined(DECKBOY_EXPERIMENTAL_REGION_MASK_UI)
+  // Appended private session actions: no existing remote QUICK IDs change.
+  VisualRegionPresetCycle, VisualRegionArmToggle,
+#endif
 };
 
 // ---------------------------------------------------------------------------

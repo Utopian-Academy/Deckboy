@@ -226,24 +226,34 @@
   // Trigger: the operator has actually SEEN decode trouble (a stall), or is
   // running video on more than one deck at once. Never twice in a session, and
   // never again once dismissed.
+  //
+  // NEVER OVER A SHOW. It is a box in the middle of the desk that takes the
+  // next click, and it used to open at the very moment a second video went on
+  // air. What is seen during the show is remembered, and the offer waits until
+  // nothing plays or stands paused. The files are weighed on a thread of their
+  // own: a clip on a drive that dropped out would stop the desk, and then
+  // there is nothing to offer.
   void maybeSuggestHapConversion() {
     if (hapSuggestionShown_ || project_.hapSuggestionDismissed) return;
-    if (depPrompt_.active) return;
-    if (!encoderHasHapSupport()) return;
 
     int liveVideoDecks = 0;
-    for (const Deck& deck : project_.decks) {
+    bool onAir = false;
+    for (std::size_t d = 0; d < project_.decks.size() && d < deckRuntimes_.size(); ++d) {
+      const Deck& deck = project_.decks[d];
+      const auto& engine = deckRuntimes_[d].mediaEngine;
+      if (!engine || engine->state() == TransportState::Stopped) continue;
+      onAir = true;
       if (deck.activeIndex < 0 || deck.activeIndex >= static_cast<int>(deck.cues.size())) continue;
       const Cue& cue = deck.cues[deck.activeIndex];
       if (cue.kind == CueKind::Video && !cue.path.empty()) ++liveVideoDecks;
     }
-    const bool worthIt = hapStallSeen_ || liveVideoDecks >= 2;
-    if (!worthIt) return;
+    if (hapStallSeen_ || liveVideoDecks >= 2) hapWorthIt_ = true;
+    if (!hapWorthIt_ || onAir || anythingPlaying() || depPrompt_.active) return;
+    if (!encoderHasHapSupport()) return;
 
     // Count what would convert, and what it would cost on disk.
     std::vector<std::pair<int, int>> targets;   // deck, cue
-    std::uintmax_t sourceBytes = 0;
-    std::error_code ec;
+    std::vector<fs::path> files;
     for (std::size_t d = 0; d < project_.decks.size(); ++d) {
       const Deck& deck = project_.decks[d];
       for (std::size_t c = 0; c < deck.cues.size(); ++c) {
@@ -251,8 +261,7 @@
         if (cue.kind != CueKind::Video || cue.path.empty()) continue;
         const std::string ext = toLower(fs::path(cue.path).extension().string());
         if (ext == ".mov" && toLower(cue.videoCodec).find("hap") != std::string::npos) continue;
-        auto n = fs::file_size(fs::path(cue.path), ec);
-        if (!ec) sourceBytes += n;
+        files.emplace_back(cue.path);
         targets.emplace_back(static_cast<int>(d), static_cast<int>(c));
       }
     }
@@ -261,9 +270,23 @@
     // 4.3x measured, rounded up. If the disk cannot take it, say so and offer
     // nothing -- an offer that fills the operator's disk mid-show is worse
     // than no offer.
-    const std::uintmax_t needBytes = static_cast<std::uintmax_t>(sourceBytes * 4.5);
-    auto space = fs::space(convertedMediaDir().empty() ? Paths::stateDir() : convertedMediaDir(), ec);
-    const bool roomOnDisk = !ec && space.available > needBytes;
+    if (!hapCost_.valid()) {
+      const fs::path folder = convertedMediaDir().empty() ? Paths::stateDir() : convertedMediaDir();
+      hapCost_ = deckboy::core::runDetached([files, folder]() {
+        std::error_code ec;
+        std::uintmax_t bytes = 0;
+        for (const fs::path& file : files) {
+          const auto n = fs::file_size(file, ec);
+          if (!ec) bytes += n;
+        }
+        const std::uintmax_t need = static_cast<std::uintmax_t>(static_cast<double>(bytes) * 4.5);
+        const auto space = fs::space(folder, ec);
+        return std::pair<std::uintmax_t, bool> {need, !ec && space.available > need};
+      });
+      return;
+    }
+    if (hapCost_.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return;
+    const auto [needBytes, roomOnDisk] = hapCost_.get();
 
     hapSuggestionShown_ = true;
     const int mb = static_cast<int>(needBytes / (1024 * 1024));
@@ -306,6 +329,57 @@
       }
     };
     depPrompt_.active = true;
+  }
+
+  // BEFORE A SHOW IS REPLACED FROM THE DESK. True: go ahead now, nothing is on.
+  // False: it has asked, and `go` runs if the answer is yes.
+  //
+  // NEW used to want a second press within 2.5 seconds, and a double click is
+  // two presses: one accidental double click took a playing show off its
+  // output (Big Tex on Lil-King-II, 2026-12-31). OPEN had the same guard.
+  // The remote's NEWSHOW keeps it: a script means what it sends twice.
+  bool askToReplaceShow(const std::string& what, const std::string& yes, std::function<void()> go, bool unsavedToo = false) {
+    const bool live = showIsLive();
+    if (!live && !unsavedToo) return true;
+    if (projectRecoveryPromptShown_) return false;
+    std::string on;
+    int outputs = 0;
+    for (const auto& output : project_.outputs) outputs += output.enabled ? 1 : 0;
+    if (outputs > 0) on = outputs == 1 ? "An output is on" : std::to_string(outputs) + " outputs are on";
+    if (anythingPlaying()) on += on.empty() ? "A cue is playing" : ", and a cue is playing";
+    showDependencyPrompt(what,
+                         live ? on + ". This stops it, and every output goes dark.\n\nCtrl+Z brings the show back, with its outputs off."
+                              : "This show has never been saved.\n\nCtrl+Z brings it back until Deckboy closes, and a copy stays under "
+                                "the recent shows.",
+                         "", yes);
+    depPrompt_.closeLabel = "CANCEL";
+    depPrompt_.asks = true;
+    depPrompt_.askedMs = SDL_GetTicks();
+    depPrompt_.onCta = std::move(go);
+    playUiSound(UiSoundEffect::Toggle);
+    return false;
+  }
+
+  // NEW, from the desk: the button and Ctrl+N.
+  void newShowFromDesk() {
+    const bool unsaved = projectDirty_ || (projectIsInScratchFile() && projectHasCues());
+    const auto go = [this] {
+      pushUndoSnapshotForShowReplace();
+      startNewShow(true);
+    };
+    if (askToReplaceShow("Start a new show?", "NEW SHOW", go, unsaved)) go();
+  }
+
+  // Any show opened from the desk: OPEN, a recent one, an example, a file
+  // dropped on the window.
+  void openShowFromDesk(const fs::path& file, std::function<void()> after = {}) {
+    const auto go = [this, file, after] {
+      pushUndoSnapshotForShowReplace();
+      openProjectFromPath(file);
+      computersMayAsk_ = true;
+      if (after) after();
+    };
+    if (askToReplaceShow("Open " + file.stem().string() + "?", "OPEN IT", go)) go();
   }
 
   void dismissDependencyPrompt() {
@@ -453,6 +527,7 @@
     if (!depPrompt_.active) {
       return;
     }
+    coverHoverTips();
     int width = 0, height = 0;
     SDL_GetWindowSize(controlWindow_, &width, &height);
 
@@ -532,11 +607,16 @@
       ? SDL_Rect {}
       : SDL_Rect {dialog.x + pad, y, dialog.w - pad * 2 - closeW - uiScaled(12), buttonH};
     if (!depPrompt_.ctaLabel.empty()) {
-      Primitives::drawFramedPanel(controlRenderer_, depPrompt_.ctaRect, pal.dark, pal.deep, pal.mid);
-      drawCenteredText(controlRenderer_, fontBase_, depPrompt_.ctaLabel.c_str(), pal.light, depPrompt_.ctaRect);
+      Primitives::drawFramedPanel(controlRenderer_, depPrompt_.ctaRect, depPrompt_.asks ? pal.mid : pal.dark, pal.deep,
+                                  depPrompt_.asks ? pal.light : pal.mid);
+      drawCenteredText(controlRenderer_, fontBase_, depPrompt_.ctaLabel.c_str(), depPrompt_.asks ? pal.deep : pal.light,
+                       depPrompt_.ctaRect);
     }
-    Primitives::drawFramedPanel(controlRenderer_, depPrompt_.closeRect, pal.mid, pal.deep, pal.light);
-    drawCenteredText(controlRenderer_, fontBase_, depPrompt_.closeLabel.c_str(), pal.deep, depPrompt_.closeRect);
+    // The button Enter presses is the dark one: CANCEL, when something is asked.
+    Primitives::drawFramedPanel(controlRenderer_, depPrompt_.closeRect, depPrompt_.asks ? pal.dark : pal.mid, pal.deep,
+                                depPrompt_.asks ? pal.mid : pal.light);
+    drawCenteredText(controlRenderer_, fontBase_, depPrompt_.closeLabel.c_str(), depPrompt_.asks ? pal.light : pal.deep,
+                     depPrompt_.closeRect);
   }
 
   // THE EXAMPLE SHOWS, from the first screen (James, 2026-10-21). They ship in
@@ -552,21 +632,21 @@
   static constexpr const char* kFirstExampleShow = "01-picture-on-screen.deckboy";
   void openExampleShows() {
     const fs::path source = Paths::dataDir() / "demos" / "starter-pack";
-    if (!fs::exists(source / kFirstExampleShow)) {
+    if (!deckboy::pathExists(source / kFirstExampleShow)) {
       triggerToast("the example shows are not in this download", ToastKind::Warning, kToastReadableMs);
       return;
     }
     fs::path home;
     bool inDocuments = false;
     if (const char* documents = SDL_GetUserFolder(SDL_FOLDER_DOCUMENTS)) home = fs::u8path(documents);
-    if (!home.empty() && fs::is_directory(home)) {
+    if (!home.empty() && deckboy::folderExists(home)) {
       inDocuments = true;
     } else {
       home = Paths::stateDir();
     }
     const fs::path target = home / "Deckboy Examples";
     std::error_code error;
-    if (!fs::exists(target / kFirstExampleShow)) {
+    if (!deckboy::pathExists(target / kFirstExampleShow)) {
       fs::create_directories(target, error);
       fs::copy(source, target, fs::copy_options::recursive | fs::copy_options::skip_existing, error);
       if (error) {
@@ -574,8 +654,11 @@
         return;
       }
     }
-    openProjectFromPath(target / kFirstExampleShow);
     showStartupDialog_ = false;
+    openShowFromDesk(target / kFirstExampleShow, [this, inDocuments] { sayExampleShowsOpen(inDocuments); });
+  }
+
+  void sayExampleShowsOpen(bool inDocuments) {
     triggerToast(inDocuments ? "example shows: Documents > Deckboy Examples. Start with 01, read the notes"
                              : "example shows: in Deckboy's settings folder. Start with 01, read the notes",
                  ToastKind::Help, kToastReadableMs);
@@ -935,6 +1018,16 @@
     return "--- -- --";
   }
 
+  // The keys panel's lines, beside the show tracker's grid.
+  static constexpr const char* const kShowTrackerKeys[][2] = {
+    {"Up/Down", "move the cursor"},    {"Enter", "fire this row"},
+    {"Space", "play / stop"},          {"PgDn/Up", "GO / BACK (clicker)"},
+    {"Lt/Rt", "BACK / GO (clicker)"},  {"Shift+Lt/Rt", "cursor across"},
+    {"0-9", "type a cue number"},      {"S F V O", "stop, fade, vol, opacity"},
+    {"Del", "clear the cell"},         {"Ins", "insert a row"},
+    {"F9/F10", "mute / solo a column"},
+  };
+
   // -- THE PATTERN TRACKER (James's design, 2026-10-15) --------------------
   //
   // The same steps and cells as the classic grid, read the way a music
@@ -1000,7 +1093,7 @@
       };
       int bx = fullArea.x;
       for (const TransportButton& b : buttons) {
-        SDL_Rect r {bx, fullArea.y, uiScaled(b.w), barH};
+        SDL_Rect r {bx, fullArea.y, std::max(uiScaled(b.w), musicLabelW(b.label)), barH};
         drawUIPanel(r, paletteToggleFill(b.lit), pal.deep, pal.mid);
         drawCenteredTextSafe(controlRenderer_, fontSmall_, r, b.label, paletteToggleInk(b.lit));
         dashButtons_.push_back({r, b.action, b.tip});
@@ -1044,7 +1137,13 @@
                    status, pal.fg);
     }
 
-    const int sideW = uiScaled(250);
+    // As wide as the longest line in KEYS, so none of them is cut.
+    int keyW = uiScaled(70), keyWordsW = 0;
+    for (const auto& key : kShowTrackerKeys) {
+      keyW = std::max(keyW, measuredTextWidth(fontSmall_, key[0]) + 18);
+      keyWordsW = std::max(keyWordsW, measuredTextWidth(fontSmall_, key[1]) + 18);
+    }
+    const int sideW = std::clamp(keyW + keyWordsW + uiScaled(20), uiScaled(250), std::max(uiScaled(250), fullArea.w / 3));
     SDL_Rect grid {fullArea.x, fullArea.y + barH + gap,
                    std::max(uiScaled(200), fullArea.w - sideW - gap),
                    std::max(0, fullArea.h - barH - gap)};
@@ -1311,29 +1410,20 @@
                               "Start a section at the cursor's row (or rename the one there)"});
       Primitives::strokeRect(controlRenderer_, panel, pal.deep);
 
-      static const char* const kKeys[][2] = {
-        {"Up/Down", "move the cursor"},    {"Enter", "fire this row"},
-        {"Space", "play / stop"},          {"PgDn/Up", "GO / BACK (clicker)"},
-        {"Lt/Rt", "BACK / GO (clicker)"},  {"Shift+Lt/Rt", "cursor across"},
-        {"0-9", "type a cue number"},      {"S F V O", "stop, fade, vol, opacity"},
-        {"Del", "clear the cell"},         {"Ins", "insert a row"},
-        {"F9/F10", "mute / solo a column"},
-      };
-      const int keysCount = static_cast<int>(sizeof(kKeys) / sizeof(kKeys[0]));
+      const int keysCount = static_cast<int>(sizeof(kShowTrackerKeys) / sizeof(kShowTrackerKeys[0]));
       const int keyLineH = textLineHeight(fontSmall_) + uiScaled(2);
       SDL_Rect keys {side.x, panel.y + panel.h + gap, side.w, keyLineH * (keysCount + 2) + uiScaled(8)};
       if (keys.y + keys.h <= side.y + side.h - viewH - gap) {
         drawTextSafe(controlRenderer_, fontSmall_,
                      SDL_Rect {keys.x + uiScaled(10), keys.y + uiScaled(4), keys.w - uiScaled(20), keyLineH}, "KEYS",
                      pal.fg);
-        const int keyW = uiScaled(70);
         for (int k = 0; k < keysCount; ++k) {
           const int ky = keys.y + uiScaled(4) + keyLineH * (k + 1);
-          drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {keys.x + uiScaled(10), ky, keyW, keyLineH}, kKeys[k][0],
+          drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {keys.x + uiScaled(10), ky, keyW, keyLineH}, kShowTrackerKeys[k][0],
                        pal.fg);
           drawTextSafe(controlRenderer_, fontSmall_,
                        SDL_Rect {keys.x + uiScaled(10) + keyW, ky, keys.w - keyW - uiScaled(20), keyLineH},
-                       kKeys[k][1], pal.fgSoft);
+                       kShowTrackerKeys[k][1], pal.fgSoft);
         }
         drawTextSafe(controlRenderer_, fontSmall_,
                      SDL_Rect {keys.x + uiScaled(10), keys.y + uiScaled(4) + keyLineH * (keysCount + 1),
@@ -1390,10 +1480,14 @@
       };
       int bx = fullArea.x;
       for (const TransportButton& b : buttons) {
-        SDL_Rect r {bx, fullArea.y, uiScaled(b.w), barH};
+        SDL_Rect r {bx, fullArea.y, std::max(uiScaled(b.w), musicLabelW(b.label)), barH};
         drawUIPanel(r, b.lit ? pal.dark : pal.mid, pal.deep, pal.light);
-        drawCenteredTextSafe(controlRenderer_, fontSmall_, r, b.label,
-                             b.lit ? pal.light : pal.deep);
+        // PATTERN here is the tracker's page of steps, not the desk's test
+        // pattern, which the catalogues' "PATTERN" means.
+        const bool page = std::string(b.label) == "PATTERN";
+        drawCenteredTextSafe(controlRenderer_, fontSmall_, r,
+                             page ? deckboy::core::i18n::translateFor("tracker", b.label) : std::string(b.label),
+                             b.lit ? pal.light : pal.deep, !page);
         dashButtons_.push_back({r, b.action, b.tip});
         bx += r.w + uiScaled(6);
       }
@@ -1615,6 +1709,7 @@
     dashModalRect_ = SDL_Rect {};
     dashCloseRect_ = SDL_Rect {};
     if (!dashboardOverlayOpen_) return;
+    coverHoverTips();
     int ww = 0, wh = 0;
     SDL_GetWindowSize(controlWindow_, &ww, &wh);
     const double t = static_cast<double>(animationNow_) / 1000.0;
@@ -1628,8 +1723,11 @@
     // The pattern tracker wants the room its design was drawn at.
     const bool patternTracker =
       project_.dashboardMode == 1 && (!project_.trackerClassicView || project_.trackerMusicMode);
-    const int mw = std::min(uiScaled(patternTracker ? 1240 : 900), ww - 40);
-    const int mh = std::min(uiScaled(patternTracker ? 760 : 640), wh - 40);
+    // The music tracker takes the window: a song is written with all of its
+    // channels in sight, and at a laptop's size the old box showed three of six.
+    const bool musicTracker = project_.dashboardMode == 1 && project_.trackerMusicMode;
+    const int mw = std::min(uiScaled(musicTracker ? 1720 : patternTracker ? 1240 : 900), ww - (musicTracker ? 16 : 40));
+    const int mh = std::min(uiScaled(musicTracker ? 1040 : patternTracker ? 760 : 640), wh - (musicTracker ? 16 : 40));
     SDL_Rect modal {(ww - mw) / 2, (wh - mh) / 2, mw, mh};
     dashModalRect_ = modal;
     Primitives::drawFramedPanel(controlRenderer_, modal, pal.shellInner, pal.deep, pal.shellOuter);
@@ -1659,7 +1757,7 @@
     // view you were already in read as a label, and the tracker behind it
     // went unfound (James, 2026-10-16).
     {
-      const int tabW = uiScaled(96);
+      const int tabW = std::max({uiScaled(96), musicLabelW("TILES"), musicLabelW("TRACKER")});
       const int tabH = uiScaled(26);
       const int tabsX = modal.x + mw - hintW - 2 * tabW - uiScaled(20);
       const bool trackerOpen = project_.dashboardMode == 1;
@@ -1789,8 +1887,9 @@
       // "there is no way to edit or remove a button" was the report -- with
       // both controls on screen. EDIT says what it does; right-click on the
       // tile reaches the same things for anyone who never spots them.
-      SDL_Rect editBtn {tile.x + tile.w - uiScaled(44), tile.y + tile.h - uiScaled(24),
-                        uiScaled(40), uiScaled(20)};
+      const int editW = std::clamp(musicLabelW("EDIT") - uiScaled(8), uiScaled(40), tile.w - uiScaled(40));
+      SDL_Rect editBtn {tile.x + tile.w - editW - uiScaled(4), tile.y + tile.h - uiScaled(24),
+                        editW, uiScaled(20)};
       SDL_Rect colBtn {tile.x + uiScaled(4), tile.y + tile.h - uiScaled(24),
                        uiScaled(24), uiScaled(20)};
       std::string tileTip = slot.command.empty()
@@ -1897,6 +1996,7 @@
 
   void renderShortcutsOverlay() {
     if (!shortcutsOverlayOpen_) return;
+    coverHoverTips();
     int ww = 0, wh = 0;
     SDL_GetWindowSize(controlWindow_, &ww, &wh);
     SDL_SetRenderDrawBlendMode(controlRenderer_, SDL_BLENDMODE_BLEND);

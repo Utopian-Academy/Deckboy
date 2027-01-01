@@ -161,6 +161,8 @@ choice is not final; the list remembers it, and a tab switches. It is always at
 | Warp, blend and slices | Prof. Video | a corner pin, two soft edges, the Screens window, three slices | the haunted lighthouse, with Keeper Rook |
 | Transitions | Prof. Video | an iris and a shatter, each with a time | the space-opera trailer, with Optimus Primetime |
 | Sound | Prof. Video | an audio effect, a bend, and where the patch lives | the robot DJs, with Deft Funk |
+| The tracker | Prof. Video | the music tracker: the Deckboy Collage song played, its tune given to another player with one digit, a note of your own, the pattern played again | the found orchestra, with Madame Hex |
+| The mixer | Prof. Video | the music tracker's mixer: a low pass on the bass's strip, the letter J for its frequency, a kaleidoscope on its picture, and J written into the pattern so the filter opens on row 20 | the found orchestra, at the mixing desk |
 | Datamosh | Prof. Video | why a good mosh starts with a well-made source clip, DATAMOSH on a clip whose hard cuts land on the beat, the moshable copy | STAIRLIFT's music video, with Caroline Polkadot |
 | Reading the scopes | Prof. Video | an output on, the waveform, the vectorscope, false colour | The Signal Files: is the glow a craft? |
 | Two screens | Prof. Video | a cue for PLAYLIST'S on both outputs, a cue for Output 2 only, the encore taking both back, the red OUT 2! tag | a pop star's double life, with Hanna Montanya |
@@ -280,7 +282,8 @@ they look, so every theme works with every layout. Pick one in
 - **Theatre**: GO and the cue standing by (pre-wait, action, post-wait, what
   follows) with its notes; the cue list in dense rows; every cue running now.
 - **Clip Grid**: for VJs, laid out as DJ software is: deck A and deck B with
-  the mixer between them, and the clips as a grid.
+  the mixer between them, and the clips as a grid. Either deck can be a
+  turntable you scratch (see *Turntables*).
 - **Cue Stack**: GO, the cue standing by and the running cue's countdown; big
   rows with pre-wait, action, post-wait and continue; the stage manager's notes.
 - **Console**: a vision mixer: a PROGRAM bus that cuts, a PRESET bus that picks
@@ -330,7 +333,7 @@ Remote: `PROPLAYER PREVIEW|PROGRAM <action>`.
 | **Browser** | A live web page, rendered inside the programme rather than in a browser window on your desktop |
 | **Window / Screen** | A window on this machine, or a whole screen. A window arrives at full resolution whatever the display scaling is set to, follows the window as it moves and resizes, and is not interrupted by anything in front of it |
 | **Camera** | A capture device |
-| **Syphon / Spout** | A shared GPU texture from another app, through Spout on Windows. Syphon receive on macOS is not built yet |
+| **Syphon / Spout** | A shared GPU texture from another app: a Spout sender on Windows, a Syphon server on macOS. Name it as `SYPHON LIST` spells it ("App - Server" on the Mac), or leave the name empty to take the first one. A server that is not running yet is taken when it starts |
 | **Stream (SRT)** | A live network input — `cue.path` is the full URL (`srt://`, `rtmp://`, `rtsp://`, `udp://`) |
 | **NDI Source** | An NDI receive input — `ndi://SOURCE_NAME` |
 | **DeckLink Source** | A Blackmagic card's SDI or HDMI input, captured through the DeckLink SDK rather than through FFmpeg |
@@ -456,6 +459,97 @@ Over the wire: `WATCH` to see what is being watched and whether the scan is
 running, `WATCH <deck> <folder>` to set one, `WATCH <deck> OFF` to stop.
 
 ---
+
+### The media encoder
+
+**Settings > Encoder** makes a new copy of a clip: one that plays smoothly, one
+that keeps its see-through parts, one for an editor. Start from the job, on the
+first row:
+
+| Job | What it makes |
+|-----|---------------|
+| **Play smoothly** | H.264 in an MP4, the easiest file for any computer. An HDR or ten-bit clip becomes ten-bit H.265 instead, so it stays HDR, and one with see-through parts keeps them |
+| **Keep transparency** | A clip with see-through parts, still see-through (ProRes 4444) |
+| **Jump and reverse** | Every frame a whole picture: seeks land at once, and reverse is instant |
+| **Send to an editor** | ProRes at full quality, with every sound track |
+| **Small file** | H.264, 1080p at most, to send or post |
+| **Sound only** | A 24-bit WAV of the clip's sound |
+
+**What needs it.** A clip that looks heavy (a demanding codec, or bigger than
+1920x1080) is decoded for a few seconds when nothing is playing. Only one that
+comes out under twice real time **on this computer** is listed under NEEDS IT,
+with the figure: `decodes at 1.2x here, and needs 2x`. ALL CLIPS lists the rest.
+ADD FILES takes files that are not in the show.
+
+**A copy that plays.** PLAY SMOOTHLY times its copies on this computer:
+`plays at 1.1x now, 2.3x after; 2x is smooth`. When the first one is not smooth it
+tries an easier one: ten bits become eight, then the picture gets smaller, by as
+much as is missing. The page says which it was. HDR stays HDR, and a setting you
+picked by hand is never changed. If nothing you allow is smooth, it says so.
+Nothing is timed while a deck plays: beside a running show every clip is slow.
+
+**See it first.** BEFORE and AFTER show the same moment of the clip as it is and
+as it will be, from a real trial encode of a few seconds. Click the bar to look at
+another moment; CLOSE UP shows the middle pixel for pixel. COMPARE (or a click on
+a picture) puts the two in one large picture, the original left of the line and
+the copy right of it; the line follows the pointer. Under them: what the
+clip is, what it becomes, about how big, about how long, and how much room the
+drive has. A line that starts with `!` is something the format cannot keep, said
+before you start.
+
+**Every copy is checked before a cue uses it.** It is made under a hidden name
+beside its final place, and then compared with the original: its length, how many
+frames, the frame rate, the size and shape, ten-bit, HDR and transparency where
+they should be kept, the number of sound tracks and their channels, and the
+picture and sound themselves at five moments. A copy that fails is thrown away,
+and DONE says why in plain words, for instance `it is 0:05.5 long, and the
+original is 0:12.0`. No cue ever changes to it. A copy never takes another
+file's name: two clips called `intro.mp4` make two files.
+
+**A drive that drops out** does not hold up the show or the queue. The page says
+`the drive stopped answering`, the job on it fails with that reason, and the next
+one starts. When the drive is back, press RETRY.
+
+**Then** decides what happens to a good one: the cue plays the copy, a new cue
+goes in after it, or only the file is made. A cue that is **on air** plays on and
+changes when it stops. **USE ORIGINAL**, on the DONE list, in the clip list and as
+ORIGINAL in the cue inspector, gives the cue its first file back. That way back
+is saved with the show, and the copy is kept.
+
+**The settings.** Everything starts at a sensible automatic choice.
+
+- **Format**, **Quality** (0 to 100, or a bitrate), **Size** (with this output's
+  size first) and **Frame rate**.
+- **Shape**, when the size has other proportions: whole picture without bars,
+  with black bars, filled with the edges cut, or stretched.
+- **Color**: *Keep HDR and 10-bit*, *HDR to SDR* (the same conversion Deckboy
+  shows on an SDR output), *8-bit SDR* or *Always 10-bit*.
+- **Made by**: Automatic uses the graphics card where it can encode the format
+  (NVIDIA, Intel Quick Sync, AMD, Apple, or VAAPI on Linux) and the CPU where it
+  cannot. If a card refuses a clip, the CPU makes it instead.
+- **Sound**, **Then** and **Save in**: `_converted/` beside the show unless you
+  choose a folder.
+
+**EVERY CLIP** settings are shared and stay on this computer. **ONLY THIS CLIP**
+gives the clip you are looking at its own. **PRESETS** keeps a set under a name
+of yours.
+
+**WATCH A FOLDER** converts whatever lands in a folder, with the settings as they
+are when you add it, into `_converted` inside it. Watching goes on after a
+restart, and a file whose copy is already there is not made again.
+
+**The queue** makes one clip at a time, below everything else in priority, so a
+show comes first. Each job keeps the settings it was queued with. The arrow moves one
+earlier, the two bars hold it (the triangle lets it go again), the cross takes it off.
+
+Companion: `ENCODE` (the selected cues), `ENCODEALL` (everything that needs it),
+`ENCODEGOAL play|alpha|scratch|editor|small|sound`, `ENCODESET <setting> <value>`
+(`format`, `rate`, `quality`, `kbps`, `audio`, `fps`, `size`, `shape`, `colour`,
+`depth`, `maker` or `after`), `ENCODEPRESET <name>` (delivery, proxy, match,
+datamosh, or one of yours), `ENCODEFORMAT <id>`, `ENCODEBACK` (the selected cues
+go back to their originals), `ENCODEPAUSE` and `ENCODECANCEL`. `STATUS ENCODER`
+lists each job with its progress and the seconds left, then what came of the last
+ones; `plays=` is how many times real time a copy decodes at here.
 
 ### A still of this frame
 
@@ -657,6 +751,87 @@ Companion: `DIRECTION [FORWARD|REVERSE|BOUNCE|STATUS]` on the selected cue.
 STATUS answers with the direction, whether the copy is `ready`, `making` or
 `missing`, its length, the trim and the copy's file.
 
+### Upscale: a sharper, bigger copy
+
+A video cue's **upscale** rows make a sharper, bigger copy of its file with
+Real-ESRGAN, an AI upscaler that runs on the graphics card. **upscale** picks
+how much bigger (`x2`, `x3` or `x4`) and for what: **general** for camera and
+film pictures, **animation** for drawn ones. **upscale copy** makes it: the row
+says `queued`, then `making 40%`, and the copy arrives as a **new cue right
+after this one**, named `(upscaled x2)`. The original cue keeps its own file.
+The copy has the original's sound, every frame at the same rate, and is never
+bigger than 3840x2160. It is made in the encoder queue, in `_converted/` beside
+the show.
+
+An upscaler makes detail up rather than finding it: the copy looks much
+sharper than the same clip scaled up the ordinary way, and fine texture in it
+is the model's guess. It can also make motion blur look crisp. It takes time:
+a two-second clip at 320x180 took about twenty seconds on an RTX 4070 laptop.
+While it works, the frames wait on the drive as pictures; a job the drive has
+no room for is refused before it starts.
+
+Deckboy does not include Real-ESRGAN. If the row says `no upscaler`, click it:
+it says where to put it. From github.com/xinntao/Real-ESRGAN, under Releases,
+take the `realesrgan-ncnn-vulkan` zip for your computer (Windows, macOS or
+Ubuntu) and put the program and its `models` folder in a folder named
+`upscaler` beside Deckboy. `DECKBOY_UPSCALER` can name another place.
+
+Companion: `UPSCALE 2|3|4 [GENERAL|ANIMATION]` on the selected cue, and
+`UPSCALE STATUS`, which says whether the upscaler was found, how many jobs
+there are and how far the running one is.
+
+### Live upscale: the graphics card's own upscaler
+
+A video cue's **live upscale** row sends the picture through the graphics
+card's own video upscaler as it plays, whenever an output draws it bigger than
+its own size: a 720p clip on a 1080p or 4K screen, or a clip scaled up with
+the cue's geometry. Nothing is made in advance and no file changes. Deckboy
+asks for the upscaler that web browsers use for online video:
+
+- **NVIDIA** RTX graphics cards (RTX 20 series and later): RTX Video Super
+  Resolution. It must be turned on in the **NVIDIA app**: System > Video >
+  RTX Video Enhancements > **Video Super Resolution**.
+- **Intel** graphics (Xe and later): Intel's video super resolution.
+
+On Windows, with the Direct3D 11 renderer. Other graphics cards, macOS and
+Linux have no upscaler Deckboy can ask for: there the cue plays as before, and
+the row says so.
+
+The row says what the output is doing:
+
+| Row says | What it means |
+|----------|---------------|
+| `on: RTX x2.0`, `on: Intel x1.5` | Upscaling, and by how much |
+| `on: not needed` | The output draws the clip at its own size or smaller |
+| `on: see NVIDIA app` | The card took the request but did nothing: turn on Video Super Resolution in the NVIDIA app, then switch the row off and on |
+| `on: not offered` | This card or computer has no upscaler Deckboy can ask for |
+| `on: not with effects` | The cue has effects; they win |
+| `on: 8-bit SDR only` | A 10-bit or HDR clip plays as before |
+| `on: too slow here` | Upscaling took more than half of a frame's time on this graphics card, so the clip plays without it until its next take. It never comes back by itself while the clip is on air. Switching the row off and on tries again at once |
+| `on: failed` | The card refused a frame; the cue plays as before |
+| `on` | No output is showing the cue now |
+
+When you switch the row on, Deckboy scales a test picture with the upscaler
+off and on and checks that the two differ. A driver can take the request and
+do nothing, and this is how Deckboy knows.
+
+Companion: `LIVEUPSCALE [ON|OFF|STATUS|PROBE]` on the selected cue. STATUS
+answers with what the output is doing, the card and whether its upscaler
+changed the test picture. PROBE asks the card again.
+
+### Scaling: smooth or hard pixels
+
+A picture drawn bigger or smaller than its own size is scaled **smoothly**,
+the way any video player does: a 640x360 clip on a 1080p screen looks soft
+rather than built of 3x3 blocks, and a 4K clip shrunk onto 1080p does not
+shimmer. A picture shown at exactly its own size is not changed at all.
+
+For pixel art, a game capture or anything meant to look blocky, set the cue's
+**scaling** row to **hard pixels**: every source pixel stays a sharp square,
+however big it is drawn.
+
+Companion: `SCALING [SMOOTH|HARD|STATUS]` on the selected cue.
+
 ### Lock to screen
 
 A clip a hair off the screen's rate (59.94 fps on a 60 Hz screen, 60 on 59.94,
@@ -731,9 +906,18 @@ is not the same on all of them reads **mixed**.
 | Play / Pause (or TAKE: Settings → System → SHOW FLOW → Space key; then `Shift+Space` plays and pauses) | `Space` |
 | Stop active cue | `S` |
 | Rerack (rewind to first frame, hold) | `Ctrl+R` |
-| Skip ±10 s | `Left` / `Right` |
-| Skip to start / end | `Home` / `End` |
+| Take the next / previous cue | `Right` / `Left` (or a clicker's `PgDn` / `PgUp`) |
 | Set in / out point at playhead | `Ctrl+I` / `Ctrl+O` |
+
+Skipping within a cue has no key: use the `<<` and `>>` buttons under the
+monitor (10 seconds back or on), `|<` for the start, and `-30`, `-20` and `-10`
+for the end.
+
+**STOP fades a cue that has a fade out** (*new in v0.99.438*): its picture and its
+sound go down over the cue's fade out, then the playlist stops and goes dark. A
+second STOP cuts at once, and PLAY during the fade brings the cue back. A cue
+with no fade out stops at once, as before. **CLEAR** and **PANIC** do not wait
+for it.
 
 Click or drag the timeline lanes to seek. When a cue has audio, the video
 position slaves to the audio device clock, so long-form and variable-frame-rate
@@ -756,11 +940,61 @@ setup belongs to the computer, not the show. Remote: `SPOKEN`.
 
 Each cue's **end action** decides what happens when it finishes:
 
-- **Stop** — go to black (or hold, if hold-last-frame is set).
-- **Loop** — repeat (respecting the loop count, 0 = infinite).
+- **Stop** — go to black, whatever the hold switch says.
+- **Loop** — repeat, for ever or as many times as **repeats** says (below).
 - **Hold** — freeze on the last frame.
 - **Auto-Next** — advance to the next playable cue.
-- **Goto** — jump to a specific cue number.
+- **Goto** — play the cue you name (*new in v0.99.438*).
+
+Click the inspector's **end action** row (or press **X**) to go round them. A
+new cue reads **inherit**, which follows its loop and hold switches: with
+Settings > System > PLAYLIST PREFERENCES > *Pause at end* on, as it is by
+default, that is hold.
+Clips, sounds, pictures, patterns, live sources and composites have an end
+action. A picture needs a duration to have an end.
+
+### Going to a cue
+
+1. In the inspector's PLAYBACK section, click **end action** until it reads
+   **goto**.
+2. On the **goto target** row right under it, click **edit** and type the cue:
+   its number in the list, its cue id (such as `Q12`) or part of its name. The
+   row then shows the cue it found.
+
+An id is safer than a number: move a cue and its number changes, but its id
+stays.
+
+A goto never plays any other cue in its place. If it has no target, or the cue
+it names has been deleted, the last picture stays up, a message says so, and
+the row shows it in red. **CHECK** lists both before the show (§9a). If the
+cue is there and its file is missing, the cue after it plays, as on
+auto-advance.
+
+**Auto-Next** follows a goto target too, when the cue has one. The other end
+actions do not go to it, and the row then reads *not at the end*. **SKIP** and
+a **continue** go to the target whatever the end action.
+
+**In v0.99.437 and earlier** End Action has no Goto. Set the end action to
+**auto next** and fill in **goto target**, further down the same section under
+*next xfade* (video cues). With the end action left on inherit, a cue that
+holds its last frame does not go anywhere. Shows made that way play the same
+in later versions.
+
+Remote: `ENDACTION GOTO <cue>` sets both, `ENDACTION
+INHERIT|STOP|LOOP|HOLD|NEXT|GOTO` the end action, `CUEGOTO <cue>` the target.
+
+### Repeats
+
+The **repeats** row counts how many times a looping cue plays: **inf** is for
+ever, **3x** is three times. With no loop it reads **once**, and **+** turns
+the loop on. After the last pass, or a **Devamp** (§9b), the cue does what it
+would do with no loop: with **hold** on it keeps its last picture up, and with
+hold off the next cue plays. Pictures, patterns, live sources and composites
+repeat too, when they have a duration. Remote: `LOOPCOUNT <n>`, 0 for ever.
+
+**In v0.99.437 and earlier** a loop that ended with hold off went to black and
+stopped the playlist, the row did nothing on a picture, pattern or live source,
+and a number with loop off was not used.
 
 Deck modes (toolbar toggles):
 
@@ -769,7 +1003,7 @@ Deck modes (toolbar toggles):
   seeded from a real entropy source at launch, so the order differs every run.
 
 Missing cues are skipped on auto-advance so a single missing file can't stop
-the show (see §20).
+the show (see §20), and so are disarmed cues (§9a).
 
 ---
 
@@ -842,8 +1076,13 @@ is about what this cue does when its media runs out.
 ### Armed
 
 A cue that is not **armed** stays in the list with all its settings, does
-nothing, and is stepped over by GO and by the standby. The row is washed out so
-the list shows it. Disarm a cue to skip it tonight without deleting it.
+nothing, and is stepped over by GO, by the standby, and by everything that goes
+on by itself: auto-next, goto, a continue, shuffle, SKIP and a clicker. A goto
+to a disarmed cue plays the armed cue after it. The row is washed out so the
+list shows it. Disarm a cue to skip it tonight without deleting it.
+
+*In v0.99.437 and earlier* only GO and the standby stepped over it: auto-next,
+SKIP and a clicker stopped there.
 
 ### Audition and preload
 
@@ -903,7 +1142,8 @@ with another row, or with a cue's own TRIGGERS note; both answer.
   itself.
 - **READY-MADE...** adds rows for a KORG nanoKONTROL2, a Novation Launch
   Control XL (factory template 1), an AKAI APC mini mk2 or an AKAI APC40 mkII
-  (generic mode), in their factory layouts. Strips 1–8 are playlists 1–8. A
+  (generic mode), in their factory layouts, and for the platters of a Pioneer
+  DDJ-400 or DDJ-FLX4 (see *Turntables*). Strips 1–8 are playlists 1–8. A
   built-in row on one of the same controls (CC 7 is a fader on most of these)
   is switched off, and the toast says so.
 
@@ -914,6 +1154,8 @@ Choose a row to edit it, in three steps:
    - **knob 0-127** — 64 is the exact centre.
    - **endless encoder** — one step left or right per message; *auto* reads
      the two common kinds.
+   - **jog wheel** — a DJ controller's platter: `{value}` is how many steps it
+     turned, so it is for `TURNTABLE JOG {value}` (see *Turntables*).
    - **14-bit** — a fader that sends CC *n* and CC *n+32*.
    - **press**, **hold** (fires only once held for the time you set, for
      PANIC and the like), **press + release** (two commands, for momentary
@@ -980,13 +1222,13 @@ Over the control port:
 | `MIDIMAP SET COMPUTER\|SHOW <row> <fields>` · `MIDIMAP REMOVE COMPUTER\|SHOW <row>` | Changes or removes one |
 | `MIDIMAP CLEAR COMPUTER\|SHOW` · `MIDIMAP RESET` | Empties a map; puts this computer's back to the built-in rows |
 | `MIDIMAP LEARN` · `MIDIMAP LEARNED` | Learns the next message; reads it back as fields |
-| `MIDIMAP PRESET [nanokontrol2\|launchcontrolxl\|apcminimk2\|apc40mk2]` | Adds a ready-made map |
+| `MIDIMAP PRESET [nanokontrol2\|launchcontrolxl\|apcminimk2\|apc40mk2\|ddj400]` | Adds a ready-made map |
 | `MIDIMAP FEEDBACK` | What the controller's lights were last told |
 | `MIDIIN NOTE\|NOTEOFF\|CC\|PITCH\|PRESSURE\|KEYPRESSURE\|PROGRAM ... [CH n]` · `MIDIIN OSC <address> [n]` | What a controller would send, from this computer |
 
 Fields: `src` (note, cc, pitch, program, pressure, polypressure, osc), `ch`,
 `num`, `to_num`, `osc`, `port`, `read` (knob, encoder, fine, press, hold,
-pressrelease, play), `hold`, `enc`, `cmd`, `release`, `from`, `centre`, `to`,
+pressrelease, play, jog), `hold`, `enc`, `cmd`, `release`, `from`, `centre`, `to`,
 `dec`, `pickup`, `target` (desk, selected, onair, cue), `playlist`, `cue`,
 `on`, `feedback`, `led_on`, `led_off`.
 
@@ -997,7 +1239,8 @@ Click it for the whole list; pick a line to go straight to that cue (or to
 the dashboard, for a tracker step). It finds:
 
 - media that is missing
-- a goto that points at a cue that no longer exists
+- a goto that points at a cue that no longer exists, and a goto end action
+  with no target
 - a master or target cue whose destination has gone, or that names a deck
   that does not exist
 - a MIDI cue with nothing to send, a DMX cue with no channels or with a
@@ -1007,8 +1250,12 @@ the dashboard, for a tracker step). It finds:
 - a tracker step that fires nothing, or names a deck or cue that has gone
 - a playlist set to a sound device that is not connected to this computer
 - a plugin a cue uses that is not installed on this computer
+- a music tracker instrument whose clip is missing, or a plugin the song needs
+  that is not installed on this computer
+- a turntable whose record or label is a picture that is missing
+- a scoreboard feed that has stopped, with the reason
 
-The last two are about the machine rather than the show, which is what a
+Devices and plugins are about the machine rather than the show, which is what a
 touring show meets in a new room. Over the control port, `CHECK` lists the
 problems and `CHECK <n>` goes to one.
 
@@ -1187,7 +1434,7 @@ then Deckboy stops and says so rather than looping forever.
 ## 10. Transitions
 
 Cue-to-cue transitions are set at the deck level and can be overridden per
-cue. There are **sixteen** styles:
+cue. There are **seventeen** styles:
 
 | Style | Token | What happens |
 |-------|-------|--------------|
@@ -1202,17 +1449,29 @@ cue. There are **sixteen** styles:
 | Shatter | `shatter`, `gems`, `glass` | The old picture as a dropped pane: shards fly off in waves, turning and catching the light, and take their corner of the picture with them |
 | Clouds | `clouds`, `smoke` | Weather rises through the frame and eats the old picture where it is thickest, with a bright fringe at the edge. Nothing about it is a circle or a straight line |
 | Ghastly | `ghastly`, `ghost` | The colour drains towards a cold blue-grey, the picture smears upward, and wisps rise and eat it from below |
+| Luminance matte | `matte` | The new picture comes through where another picture is light, then where it is darker (*new in v0.99.438*) |
 
 A **push** moves both pictures; a **wipe** moves only the boundary. They look
 alike in a still and nothing alike in motion.
 
-The last four are built a frame at a time on the CPU rather than drawn with
+Portal, Shatter, Clouds and Ghastly are built a frame at a time rather than drawn with
 rectangles, so they cost more than a wipe does — and they are the ones that
 read as something rather than as a shape moving. All four start on the last
 frame of the outgoing cue and end on the incoming one exactly;
 `tools/check_transitions.py` holds them to that on every build, because a
 transition that finishes still holding a shard of the old cue is one that has
 to be cut out of a show.
+
+**Luminance matte.** The matte is the picture whose brightness decides which
+part changes first. A moving field comes built in; **load image or shader**
+takes a PNG, a JPEG or a shader instead. It is made ready before the TAKE.
+**Feather** softens the edge, **invert** starts with the dark parts, and the
+layout fits, fills or stretches the matte over the output. It is drawn by the
+graphics card, and on Windows an HDR clip keeps its HDR through it. Where it
+can't run (the software renderer, a warped layer, or, on an SDR output, a cue
+going out with an effect on it) you get an ordinary dissolve, and RENDER says so
+before it starts. Remote: `MATTE STATUS`, `MATTE BUILTIN`, `MATTE LOAD <file>`,
+`MATTE FEATHER 0..0.5`, `MATTE LAYOUT FIT|FILL|STRETCH`, `MATTE INVERT ON|OFF`.
 
 Set the deck default in the playlist settings; override on a cue in its
 PLAYBACK section. Over the wire, `TRANSITIONSTYLE <token>` sets the style and
@@ -1285,6 +1544,8 @@ column carries the controls.
   fade (they are drawn over black, so holding A up until B covered it would be a
   wipe); on the others the base stays at full and only the incoming deck rides
   the fader.
+- **Sound**: the SOUND button sets what the crossfader does to the decks'
+  sound (see *The crossfader on sound, and each deck's EQ* below).
 - **Tap tempo**, averaged over recent taps rather than the last interval —
   nobody taps evenly. Taps more than two seconds apart start again.
 - **Quantised takes** hold until the next boundary. The point of tempo in a video
@@ -1317,6 +1578,174 @@ over the wire, because a fader is the one control nobody wants to reach for
 with a mouse. QUANTISE 1, 2 and 4 are bars; ON keeps the length you had.
 LINK STATUS answers `off`, `on, 3 peers`, or `unavailable` in a build without
 Link.
+
+### The crossfader on sound, and each deck's EQ
+
+The crossfader mixes the picture. The **SOUND** button under the VJ bar sets
+what it does to the sound of deck A and deck B:
+
+- **off** leaves both decks' sound at full, as every show before it did, for
+  a show whose sound comes from elsewhere.
+- **smooth** fades one deck's sound into the other's with even loudness, so the
+  middle of the fader is not a dip.
+- **cut** keeps both at full and cuts only in the last tenth of the fader at
+  each end, for cutting and scratching between two tracks.
+
+The law is saved with the show. A playlist that is neither A nor B keeps its
+sound at full.
+
+Each playlist also has its own **EQ**, as on a DJ mixer: **deck bass**,
+**deck mid** and **deck treble** rows in the inspector, below 250 Hz, between
+250 Hz and 2.5 kHz, and above 2.5 kHz. **-** and **+** move a band in 3 dB steps
+from -6 to +6 dB; click its level to **KILL** the band and click again to bring
+it back. A band moves over a few milliseconds, so it does not click. Until a
+band is first moved the sound passes through untouched, and with every band
+back at 0 dB it is within a tenth of a dB of the original from 40 Hz to 12 kHz.
+The EQ works on clips, sounds (all 24 channels of one) and the music tracker's
+song. The EQ is saved with the show.
+
+Remote: `VJ SOUND [OFF|SMOOTH|CUT]`, and on the focused playlist
+`DECKEQ [STATUS] | LOW|MID|HIGH <-6..6>|KILL | FLAT`.
+
+### A track's tempo, and SYNC
+
+For mixing like a DJ, a clip or a sound has a **tempo** row and a **sync**
+row under PLAYBACK. Click **tempo** and Deckboy listens to the file's first
+four minutes and finds its beats per minute and where its first beat falls; the
+row then reads, say, **120 BPM**, and the tempo is saved with the cue. The
+sound alone cannot tell a track at 87 from one at 174, so **-** halves the tempo
+and **+** doubles it. **sync** sets the cue's speed so it plays at the VJ tempo
+(TAP, a typed BPM or Ableton Link set it, as above); the pitch stays where it
+was. A track at 87 meets a desk at 174 at its own speed, not twice it.
+
+With QUANTISE on, a take lands on a beat of the desk's clock, and a track with
+a tempo then **starts on the matching beat of its own bar**: on the bar line it
+starts on its first beat, or on its first bar line after its in point; on the third
+beat it starts on its own third beat. With **sync** on both decks, their bars
+fall together. Deckboy counts a track's first beat as beat 1 of its bar, so a
+track that opens on an off-beat lands a beat or two out; set its in point on
+a downbeat and take it from there. A reversed or bounced cue starts at its in
+point as before.
+
+The tempo is found for a steady beat; a track that speeds up gets its average,
+and one with no steady beat says so. Remote:
+`TEMPO [STATUS] | DETECT | SET <bpm> | HALF | DOUBLE | SYNC` on the focused
+playlist's selected cues.
+
+### Turntables
+
+Either deck can be a **turntable**: a record you hold, pull back and let go,
+and the clip's **picture and sound move with it**, both ways.
+
+In **LAYOUT > CLIP GRID**, press **TURNTABLE** on a deck's picture. Its record
+takes the picture's place, with the picture small beside it. **PICTURE** puts
+the big picture back.
+
+- **Hold the record** with the mouse or a finger and it stops under your hand.
+  Turn it and the clip follows: back, forward, slow or fast. Let go and the
+  motor brings it back to speed. Throw it backwards and it spins back by
+  itself before it catches.
+- **Push the edge** of the platter to bend the speed for a moment, as you
+  would to line up two records.
+- On a touch screen, a second finger can hold the other deck's record.
+- Pitch follows speed, as on a real record.
+- SEEK moves the needle, PAUSE stops the motor, and a looped clip goes round.
+  A clip that has played to its end can be pulled back.
+
+A deck is an ordinary deck until the first time a hand touches its record.
+From then on, until that cue leaves the deck, its sound is stereo, played from
+memory, and the time stretcher (pitch kept at another speed) is off.
+
+**Getting ready.** Most video files can only be played forwards: each frame
+is built from the ones before it. For those Deckboy makes a **scratch copy**
+the first time the clip is live on a turntable, in `_converted/` beside the
+show, where every frame stands alone. The clip plays as usual meanwhile, and
+the platter says how far it has got. A copy is at most 1920 pixels on its
+longest side, so a 4K clip is shown at that size while it is on the record.
+It takes disk space: about 400 MB for each minute of 1080p (measured on one
+clip; a busy picture takes more). Files that already work that way (ProRes, DNxHD, Motion JPEG) and
+sounds need no copy. Clips longer than 20 minutes cannot be scratched; trim
+them first. Stills, cameras, streams and generated sources cannot be either.
+
+**The look of the record.** **LOOK** opens it, for each deck on its own:
+
+- **VINYL**: black, colour, marble, splatter, split, smoke (you see the platter
+  through it), your picture, or **the clip**, which plays on the record itself
+  as it turns.
+- **LABEL**: the clip's name, rings, a target, or your picture.
+- The colour chips open the colour picker, and the ten small records are
+  ready-made looks.
+
+The look is saved with the show, and BUNDLE takes your pictures along.
+
+**A DJ controller.** Its jog wheels work through the MIDI map (see *The MIDI
+map*). READY-MADE has the platters of the Pioneer DDJ-400 and DDJ-FLX4. For any
+other, learn the wheel, read it as **jog wheel** and give it
+`TURNTABLE A JOG {value} 720` (720 is the wheel's steps in one turn, from its
+maker), then learn its touch, read it as **press + release** and give it
+`TURNTABLE A HOLD` and `TURNTABLE A RELEASE`. A wheel turned without a touch
+bends the speed. The ready-made map follows published numbers and has not been
+tried on the controllers themselves.
+
+**A real turntable.** A deck can follow a **control record**: a vinyl record
+(or CD) with a steady tone in its groove, which tells Deckboy how fast and
+which way it turns. Picture and sound follow the needle.
+
+> This has been tested with a simulated record only: a made-up needle signal,
+> played into Deckboy's sound input. No real turntable, cartridge or control
+> record has been tried yet. Try yours before a show.
+
+You need a turntable, a control record and a sound card with a **phono** input
+(or a phono preamp in front of a line input). Deckboy comes with no record and
+no tone; it reads the ones sold for other DJ software, by their tone alone.
+
+1. Press **NEEDLE** by the platter, then **CHOOSE AN INPUT**, and pick the
+   sound card. This list belongs to the computer, not to the show.
+2. **CH** picks the pair of channels the turntable is on. Deck A starts on 1-2
+   and deck B on 3-4, for one card with four channels. If your card shows up as
+   two inputs, give each deck its own, both on 1-2.
+3. Play the record at 33 and press **SET UP**. Deckboy listens for a second,
+   tells which kind of record it is and which way it turns, and starts to
+   follow it. If the cables are crossed, that is put right too.
+
+| Tone | Records |
+|------|---------|
+| 1000 Hz | Serato, rekordbox |
+| 1300 Hz | MixVibes |
+| 2000 Hz | Traktor |
+| 2500 Hz | Traktor MK2 |
+
+The **scope** shows what the needle hears. A clean record draws a round ring, a
+lifted needle a dot. A flat line means one channel is missing; "very quiet"
+usually means the phono preamp is not in the path.
+
+- **NEEDLE** and **INTERNAL** choose who turns the deck: the record, or
+  Deckboy's own motor. You can switch in the middle of a clip and it plays on.
+- **Lift the needle and the clip plays on** at the speed it had. The same goes
+  for a cable pulled out: the deck carries on by itself and says so.
+- Hold the record still and the clip is still.
+- **Where you put the needle down makes no difference.** The clip carries on from
+  where it is and follows the movement (what DJ software calls relative mode).
+  To jump, use the cues or SEEK.
+- PLAY still takes the clip live, and the first look at a long clip still waits
+  for its scratch copy. SEEK works as on any deck.
+- Records turned at 45 are followed at their true speed, 1.35x. Set up at 33.
+
+| Command | Does |
+|---------|------|
+| `TURNTABLE [A\|B\|<n>] ON\|OFF\|TOGGLE` | Makes a playlist a turntable, or an ordinary deck. A and B are the crossfader's decks, a number is a playlist, and neither is the focused one |
+| `TURNTABLE HOLD` · `TURNTABLE RELEASE` | A hand on the record, and off it |
+| `TURNTABLE JOG <steps> [steps a turn]` | Turns it by a jog wheel's steps (720 a turn unless you say) |
+| `TURNTABLE MOVE <seconds>` · `TURNTABLE NUDGE <turns>` | Moves the held record by clip seconds; pushes the edge |
+| `TURNTABLE PRESSING <name>` | A ready-made look: classic, cherry, ocean, confetti, halves, seaglass, sunset, lime, midnight, clip |
+| `TURNTABLE RECORD <style>` · `TURNTABLE LABEL <style>` · `TURNTABLE COLOUR <1-4> <rrggbb>` | The look, piece by piece |
+| `TURNTABLE PICTURE <file>` · `TURNTABLE LABELPICTURE <file>` | Your picture on the record, or on the label |
+| `TURNTABLE STATUS` | Whether it is ready, held, how fast it goes and where it is |
+| `TURNTABLE A NEEDLE ON\|OFF` | The control record leads deck A (or B), or its own motor does |
+| `TURNTABLE A NEEDLE INPUTS` · `TURNTABLE A NEEDLE INPUT <name>\|DEFAULT\|NONE` | The sound inputs there are; the one the turntables are on |
+| `TURNTABLE A NEEDLE SETUP` | Listens to the record, which should be turning at 33 |
+| `TURNTABLE A NEEDLE CHANNELS <1-7>` · `TURNTABLE A NEEDLE TONE <1000\|1300\|2000\|2500>` · `TURNTABLE A NEEDLE REVERSE` | The same by hand: the left channel of the pair, the kind of record, the way round |
+| `TURNTABLE A NEEDLE STATUS` | What it hears |
 
 ### Layer blend modes
 
@@ -1378,6 +1807,25 @@ While it runs, the tile reads **STEP 3/6** and fills along its bottom edge, or
 A sequence cannot start another sequence. Companion's `DASH <n>` runs a
 sequence tile exactly as a press does, and `SEQ` on its own lists what is
 running; `SEQ STOP` stops every sequence.
+
+### Presets, and morphing to one
+
+A **preset** is a moment of the show you can call back: which cues are on, where
+the pictures sit, their colour, their effects, the levels, the routing and the
+master. On the dashboard press **+ add a button** and choose **preset - a new
+preset from what is on now**. Press the tile to go back to it. Right-click it for
+**what it recalls...**, to leave out the parts you don't want touched, and
+**capture again** to store what is on now in the same tile. Remote: `PRESET SAVE
+<name>`, `PRESET RECALL <name>`, `PRESET LIST`, `PRESET SCOPE`.
+
+*New in v0.99.438, experimental.* **morph visual look** on the same menu gets
+there gradually, over **4**, **8** or **16 beats** of the show's tempo, instead of
+at once. It moves position, colour, effects and a liquid generator's rows on the
+cues that are on air, and changes no cue, level or routing. Simple effects can
+come and go on the way. An effect that remembers earlier frames has to be in both
+looks, and a strobe, a datamosh or a running oscillator among the effects has to
+be the same in both; where it isn't, nothing moves and the desk says so. A TAKE, a change by hand or **cancel look morph** stops it where it
+is.
 
 ### TAKE ALL
 
@@ -1490,7 +1938,9 @@ song plays them. In the middle is the **pattern**: rows down, channels across
 (1 to 10), each cell a note, an instrument, a volume and an effect, written as
 `C-4 01 40 S40`. On the right are the **instruments** and, under them, the
 **output**: the song's picture as it will look, one tile per channel. Up to
-three channels stand in one column; four to ten use two.
+three channels stand in one column; four to ten use two. On a small screen the
+output and the pattern's letters come down a little before a channel is hidden.
+A red frame round the pattern says EDIT is on: the keys write into it.
 
 **Instruments.** Drop videos or sounds on the instruments list, or press
 **NEW** and pick them. **LOAD** swaps an instrument's file and keeps how it
@@ -1505,6 +1955,60 @@ strong attack), **TUNE** finds the sound's pitch, and **FIT** sets a loop that
 lasts a whole number of rows. A **.poop** file
 from PoopTracker opens with **OPEN** or by dropping it. Its videos are
 copied into a folder beside the show.
+
+**A plugin as an instrument.** **VST**, over the instruments, lists the VST3
+plugins on this computer. Pick a synth and it joins the list; the notes play it
+as they play a clip. **C-4** is middle C, the volume is how hard the key is
+struck, and `===` lets the key go. One synth can play on several channels at
+once, and what it plays goes through the effects and the fader of the channel
+that struck it last. Press it in the list to see its knobs and drag them; every
+setting is saved with the song. Its tile shows its name and level. It follows
+the effects for volume, pan, delay, cut and retrigger, and `Sxx`, `Ixx` and
+`Gxy` treat its tile. The ones that bend a clip's pitch (`0xy` to `6xy`) leave a
+plugin at the note it was given. If the plugin is not on this computer the song
+plays without it and says so.
+
+**The clip editor.** Pressing **REGION** in the instrument's panel opens the
+instrument's file where the order and the pattern were, with the instrument's
+own panel still beside it. Across the top is the **whole file**, thin, with the
+instrument's stretch in green and the other instruments from the same file
+marked under it: press or drag there to look elsewhere. Under it, a strip of
+pictures along what the waveform shows, then the **waveform** with the
+instrument's markers: **S** its start, **H** its hit, **E** its end, and **[ ]**
+its loop when it has one. Drag a marker to move it; it lands on the
+millisecond, keeps the hit inside the stretch and the stretch to 8 seconds,
+and is one undo when let go. Press anywhere else to look at that moment:
+the picture at the right shows it, with **Left** and **Right** a frame at a
+time. The wheel zooms round the pointer; **+** and **-** zoom, **REGION**
+shows the stretch and **ALL** the whole file. **> HIT** (Space) and **> START**
+play it.
+
+- **Framing.** The picture shows the box of it the instrument's tile will
+  show, for the song's channels and shape. Drag in it to move the box.
+  **+ KEY** adds a framing key at the moment shown: with two or more, the box
+  moves from one to the next as the clip plays, and a drag moves the key
+  nearest the moment shown.
+- **Finding the notes.** **FIND** finds every note or hit in what the waveform
+  shows (show **ALL** for the whole file), each with a stretch of its own: from
+  10 ms before its hit to where it has died away or the next note starts,
+  whichever is first. **SENSITIVITY** says how soft a note may be and still be
+  found. Press a note's number to hear it as it would be made (with the song
+  stopped). **MAKE** makes an instrument of each, from the same file, named
+  after this one and tuned where it has a pitch; **CLEAR** forgets them.
+- **Level.** **LEVEL** sets the volume (and, for a quiet clip, a gain up to
+  200%) so the first 400 ms after the hit are as loud to the ear as every
+  other levelled instrument; **LEVEL ALL** does every instrument at once.
+  Loud to the ear means weighted as people hear (ITU-R BS.1770): a high
+  ringing note and a low thud of the same level are not the same loudness.
+  An instrument whose gain is a ramp keeps it, and only its volume changes.
+- **AUTO**, **TUNE** and **LOOP** do what they do on the instrument's panel.
+  **< BACK** or **Esc** goes back to the pattern. While the editor is open, the
+  note keys write nothing.
+
+Remote: `MUSIC CLIP OPEN <n>`, `CLOSE`, `VIEW <from> <to>`, `HEAD <t>`,
+`FIND [sensitivity 0-100]`, `HEAR <k>`, `MAKE`, `DRAG S|H|E|[|] <t>`,
+`LEVEL [<n>|ALL]`, `FOCUS <x> <y>`, `KEY`, and `MUSIC CLIP` alone for what it
+shows (the notes found as start/hit/end).
 
 **The demo song.** **DEMO** opens *Steel Circuit*, a 31-second song that comes
 with Deckboy: a kick, a bass and a lead that are clips, a snare and hats that
@@ -1528,6 +2032,7 @@ Documents > Deckboy Examples). Press **> SONG** to hear it, then take it apart.
 | **Shift+Left / Right** | The order position before or after |
 | **Shift+M**, **Shift+U** | Mute the channel; unmute every channel |
 | **Alt+arrows**, **Ctrl+C / X / V** | Select a block, then copy, cut, paste |
+| **Ctrl+I** | Slide: fill the block from its first value to its last |
 | **Del** or **Backspace** | Clear the field under the cursor (with Shift, the whole cell) |
 | **Ins**, **Shift+Backspace** | Push the rows below down; pull them up |
 
@@ -1545,16 +2050,102 @@ through that playlist's outputs, fades and gain, like any other source. While
 a playlist carries it, the desk's own preview sound goes quiet so the song is
 never heard twice. The picture is 9:16 in the middle of the output, as
 PoopTracker's video is; **9:16 / FILL** under the instruments makes it fill
-the output instead. **RENDER** writes the song to an MP4 file.
+the output instead. **RENDER** writes the song to an MP4 file: through its
+order once, then its last notes ring out, where playing it on the desk goes
+round again.
+
+**The mixer.** **MIX**, over the pattern, puts a mixing desk in the pattern's
+place: a strip for each channel, one for each **send**, and the **master** at
+the right-hand end. A channel's strip has its name, its effects, what it feeds
+each send, its **pan**, **M** and **S** (mute and solo), and its **fader** with
+a level meter beside it. The fader runs from off to +12 dB, after the effects,
+and clicks into 0 dB; pan clicks into the middle. Press a strip to see its
+effects underneath, with their knobs. **PATTERN** goes back. A song that does
+not use the mixer sounds exactly as it always did.
+
+**Effects on a channel.** **FX**, beside MIX, keeps the pattern on the screen
+and shows one strip under it: the channel the cursor is on, or any strip you
+press. **+ EFFECT** adds one of Deckboy's audio effects or a **VST3 plugin**, up
+to eight in a row. Press or drag a knob to set it. **ON** switches an effect
+off and keeps its settings, **<** and **>** move it, and **x** takes it out. A
+plugin shows its first four knobs here; the rest are set over the wire. While a
+plugin loads its slot says so and the song plays without it; knobs you turn
+meanwhile are kept. RENDER waits up to a minute for a plugin and then goes on
+without it, and says which one is missing. The button counts the pictures in
+percent. You can RENDER during a show: the
+outputs go first, and the render takes the processor time they leave. A
+plugin that holds the sound back (a look-ahead limiter, say) does not put its
+channel late: the other channels wait for it, and so does the picture.
+
+**Effects on a channel's picture.** Every channel also has a chain for its
+picture: press **PICTURE** beside **SOUND** in either view. **+ EFFECT** adds
+one of the picture effects a cue can have, up to six in a row, and they work on
+that channel's tile alone. **~** beside a knob makes it move by itself, a bar
+at a time with the song. **Sxx**, **Ixx** and **Gxy** still work: the picture
+punches and inverts first, then goes through the effects, and the tile grows
+with them on it. They are drawn on the graphics card where it has them, and
+they are in **RENDER** too. On a computer without that, ten channels of a heavy
+effect like **glow** at full size can ask for more than the processor has: use
+fewer, or RENDER the song and play the file, which is also how a song plays on
+Deckboy Mini. Datamosh, Motion Puppet and Text Mode need a whole
+cue, so they are not in this list; put them on the cue that plays the song.
+
+**Knobs the pattern turns.** Right-click a knob, a fader or a send and pick one
+of eight letters: **J M N U V W Y Z**. From then on that letter in the channel's
+effect column turns the knob on its row, from `00` to `FF`: `J80` is half way.
+Every channel has its own eight, for its sound effects, its picture effects, its
+fader and what it feeds each send. A send's, the master's or a plugin
+instrument's knob takes a letter of the channel the cursor is on. The letter
+stands on the knob, and the knob moves with the song. A fader has `80` as 0 dB,
+`00` as off and `FF` as +6 dB. The knob stays where the pattern put it until the
+next one, and goes back to where you set it when the song stops.
+
+To write one by hand, type it like any effect. To play it in, turn **EDIT** on,
+play the song and drag the knob: each row that goes by is written down. To
+slide, write the first value and the last, select the rows from one to the
+other with **Alt+arrows** and press **Ctrl+I**: the rows between are filled in,
+except where another effect stands.
+
+**Sends.** **+ SEND** makes a track of its own for an echo or a room, up to
+four. Put a delay or a reverb on it and turn up **S1** on the channels that
+should have it. What a channel gives a send is taken after its fader, and only
+the effect's own sound comes back, so the channel itself is not heard twice.
+
+**If a plugin goes wrong.** One that crashes is switched off and named, and the
+song plays on without it; press **ON** to try it again. One that is too slow
+for this computer is switched off the same way. A song made with a plugin you
+do not have opens and plays without it, and says which one is missing. The
+mix is part of the song, so it is saved with the show, and **RENDER** has all
+of it.
+
+The cue's **AUDIO FX** (in the inspector) treat the whole song on its way out,
+your own VST3 plugins included: a limiter or a room over everything, on this
+cue only. They are the cue's, so the desk's preview and RENDER do not have them.
 
 Over the wire: `TRACKER MODE SHOW|MUSIC`, and `MUSIC PLAY [PATTERN]`, `STOP`,
 `BPM <n>`, `SPEED <n>`, `CHANNELS <1-10>`, `TITLE <text>`,
 `INST ADD <file>`, `INST <n> SET <key=value ...>`, `INST <n> DEL`,
+`INST ADD PLUGIN <name>`, `INST <n> PLUGIN [<name>|OFF]`, `INST <n> PARAMS`,
+`INST <n> PARAM <name> <0-100>`,
 `CELL <pattern> <row> <channel> <note> <inst> <vol> <effect>`,
 `PATTERN ADD [rows]`, `PATTERN <n> ROWS <rows>`, `ORDER <hex ...>`,
 `MUTE|SOLO <channel>`, `IMPORT <file.poop>`, `DEMO`, `RENDER <out.mp4> [seconds] [WxH]`,
 `SHAPE 916|FILL`, `SONG` (the whole song as text) and `MUSIC` alone for its
-state.
+state. The mixer: `MUSIC FX <strip>` reads a strip's chain, where a strip is a
+channel (1-10), a send (S1-S4) or MASTER, and `MUSIC FX <strip> ADD <effect> [amount]`,
+`<n> <amount> [a b c d]`, `<n> BYPASS ON|OFF`, `<n> MOVE <place>`, `<n> PLUGIN <name>`,
+`<n> PARAMS`, `<n> PARAM <name> <0-100>`, `<n> OFF` and `CLEAR` change it, as
+AUDIOFX does a cue's. `MUSIC GAIN <strip> <dB>`, `PAN <channel> <-100 to 100>`,
+`SEND <channel> <send> <00-40>`, `SENDS ADD [name]|DEL <n>|NAME <n> <name>`,
+and `VIEW PATTERN|FX|MIX [strip] [SOUND|PICTURE]`. A channel's picture effects:
+`MUSIC PIC <channel>` reads them, and `ADD <effect> [amount]`, `<n> <amount> [a b c d e f]`,
+`<n> BYPASS ON|OFF`, `<n> MOVE <place>`, `<n> CHOICE A|B <name>`, `<n> COLOUR #rrggbb`,
+`<n> LFO <A-G> ...` (as FX LFO), `<n> OFF` and `CLEAR` change them. A letter for a
+knob: `MUSIC KNOB <channel> <letter> <knob>`, where the knob is `fx<n>.amount` or
+`fx<n>.a` to `.d`, `pic<n>.amount` or `pic<n>.a` to `.f`, `gain`, `send<n>`, `s<n>.gain`,
+`s<n>.fx<n>.a`, `master.gain`, `master.fx<n>.a` or `inst<nn>.<n>`; `<letter> OFF` and
+`CLEAR` take them back, and `MUSIC KNOB <channel>` says where each stands.
+`MUSIC SLIDE <pattern> <row> <row> <channel>` fills the rows between two values.
 
 **The multiview on a screen.** **MULTI** on the programme monitor shows every
 window you have arranged: the programme, each playlist, labels and level
@@ -1593,8 +2184,8 @@ the outputs you plan to send over it, AV Tools Pro's free [AVoIP bandwidth
 calculator](https://avtoolspro.com/bandwidth-calculator) works it out before
 the show. Each output is one of:
 
-- **Window** — a fullscreen (or windowed) display. Toggle the output window
-  with `N`, fullscreen with `F`. Fullscreen recovery automatically re-raises a
+- **Window** — a fullscreen (or windowed) display. Turn the output on and off
+  with the OUTPUT button above the monitor, and fullscreen with `F`. Fullscreen recovery automatically re-raises a
   program output that gets minimised or lost, with strike-based backoff.
 - **Stream** — push SRT/RTMP to a URL. It can run while the programme is
   recorded.
@@ -1604,8 +2195,9 @@ the show. Each output is one of:
 - **Scopes** — the picture scopes on a screen of their own
   ([Picture Scopes](#picture-scopes)).
 - **DeckLink** — SDI/HDMI out via a Blackmagic card.
-- **Spout** (Windows) — share the output as a GPU texture to another app. Syphon
-  on macOS is not built yet.
+- **Spout** (Windows) — share the output as a GPU texture to another app. Sending
+  over Syphon on macOS is not in the downloads yet; receiving from it is
+  (§5).
 - **NDI** — network video send, optionally with a separate key/alpha source.
   Needs the NDI runtime on the machine (see *Running Deckboy*).
 
@@ -1688,6 +2280,18 @@ first) and `OUTPUT TESTCARD ALL [ON|OFF]`; OSC `/testcard`.
 held pictures and overlays, and disarms every output. Use it when the desk
 must go dark and silent immediately.
 
+### The routing map
+
+**ROUTES** shows the whole show's routing on one card: every playlist on the
+left, every output in the middle with the playlists it carries (its base, then
+each layer over it as "over B", "over C"), and on the right where each output
+leaves: a screen, NDI, SDI, ST 2110, Spout, a stream, the recording or the Web
+Monitor. A playlist that reaches no output and an output that nothing reaches
+are drawn in the warning colour. Open it from a playlist's routing menu (**see
+the whole routing map**); click anywhere or press Esc to close it. Remote:
+`ROUTES [OPEN | CLOSE | TOGGLE]`; plain `ROUTES` answers with the same map as
+text.
+
 ### Screens at different refresh rates
 
 On Windows, the desktop is drawn at one refresh rate, usually your main
@@ -1750,8 +2354,8 @@ facility timing and interoperability need measurement on the intended network.
 
 In `Settings → Video Outputs → Devices`, turn **NMOS** on to publish the
 ST 2110 senders through AMWA IS-04 and control them through IS-05. Enable
-**REMOTE ON** in the Network settings so the registry can reach the node.
-**LOCAL ONLY** binds the Node and Connection APIs to loopback, so nothing on
+**Settings → Control → Listen on → ALL INTERFACES** so the registry can reach
+the node. **LOCALHOST ONLY** binds the Node and Connection APIs to loopback, so nothing on
 the network could open what Deckboy would publish. It turns off automatic
 discovery, with the status **NMOS: discovery needs the remote network
 allowed**, and it holds back a typed registry too, with the status **NMOS: NOT
@@ -1794,6 +2398,9 @@ BT.2408) becomes SDR white, brighter highlights ease into white instead of
 clipping, and BT.2020 colours are converted to BT.709. 75% colour bars made in
 HDR come out as ordinary 75% bars.
 
+That conversion is heavy at 4K. A 60 fps HDR clip the computer cannot convert
+whole settles on every second frame, an even 30, until it is taken again.
+
 **An HDR output** sends the display HDR. **Settings > Video Outputs > Screen >
 HDR** (or `OUTPUT HDR ON` for the focused output) gives a window output a linear, floating-point picture and an HDR
 (scRGB) connection to its screen:
@@ -1804,6 +2411,11 @@ HDR** (or `OUTPUT HDR ON` for the focused output) gives a window output a linear
   80-500) moves it.
 - HDR video keeps its highlights at their own brightness: 1000 nits in the
   file is 1000 nits sent. The display shows what it can and clips the rest.
+  That holds wherever the video is decoded: on the graphics card (HDR10 on
+  Windows) or by the processor (macOS and Linux, and on Windows HLG video and
+  any clip the card does not decode). It holds with a grade, a key, any effect
+  and any transition on it too. Where the graphics card can't do one of those
+  in HDR, the clip plays in SDR, and the desk and the show log say so.
 - **ST 2110** from an HDR output carries HDR: 10-bit 4:2:2 in the output's
   signal, declared in the SDP as `TCS=PQ` or `TCS=HLG`, `colorimetry=BT2100`.
 - **SDI** (a DeckLink on a 10-bit route) carries HDR too, tagged Rec.2020 and
@@ -1864,7 +2476,8 @@ what was sent, the graphic's white lands on exactly the 203-nit code, and the
 stream runs 60 fps at 4K and at 1080p, PQ and HLG. On Windows the conversion
 for the encoder runs on the GPU and the encoder is the machine's hardware HEVC
 10-bit one where there is one (NVENC, Quick Sync, AMF). On macOS and Linux an
-HDR feed is converted to SDR on the way in, as an HDR file is there.
+HDR feed is converted by the processor, as an HDR file is there: an SDR output
+gets the SDR picture and an HDR output the highlights.
 
 The **HDR** row, and `OUTPUT HDR STATUS`, say whether the output is really running HDR (a renderer
 or display that cannot falls back to SDR, with a warning) and the display's own
@@ -1962,7 +2575,7 @@ recording. RECORD films the programme as it plays, so a laptop that cannot play
 one before it is written. A slow machine takes longer, and the file is still
 perfect.
 
-The dialog asks for five things:
+The dialog asks for these things:
 
 - **What.** This cue; from cue N to M (the playlist in focus); or an output's
   whole show: the output's playlist and every layer over it, each laid on the ones below with its own opacity, blend and rect.
@@ -1972,6 +2585,9 @@ The dialog asks for five things:
   folder of numbered pictures, with alpha).
 - **Where.** CHOOSE... picks the file. Without a choice the name is made from
   the cue, in the recording folder.
+- **Static bake (RAM)** (*experimental*). For one image cue whose only effects are
+  invert, posterise, solarise or threshold: they are worked out once and reused
+  for every frame. The file is the same, made sooner. Off at first.
 
 While it runs, the dialog shows `frame 1,368 of 3,600`, the frames a second it
 makes, and the time left. CANCEL RENDER stops it and removes the partial file.
@@ -2079,6 +2695,11 @@ setting you spent time on, bypass takes it out of the chain and gives it back.
 | motion puppet | Driven by another clip's movement |
 | slit scan | One open slit crosses the frame, smearing a long moment across it. Narrow is a scanner; wide is barely an effect |
 | motion mosh | Holds the previous frame and the smear between them, so a held cue smears into itself instead of sitting still |
+| flow mosh | (*new in v0.99.438, experimental*) The held picture is carried along by the movement in the clip until it is let back in: a datamosh you can steer, live. It runs on the graphics card only; where it can't, the picture goes through untouched, and RENDER refuses the cue by name. Its **operator** is off at first: **Confidence Fracture** breaks the picture where the movement is hard to follow, **Chromatic Slip** pulls the colours apart along it |
+| tape physical | (*new in v0.99.438, experimental*) What a worn tape does, worked out from the tape: **oxide loss** drops lines and fills them from the one before, **head spacing** takes the fine detail and adds noise, **timebase error** bends the lines, most of all at the head switch near the bottom, **chroma drift** lets the colour arrive late, **tracking error** moves a band of noise, and **copy generations** is a copy of a copy |
+| pickup tube | (*new in v0.99.438, experimental*) A tube camera of the 1960s: bright things leave a trail (**tube lag**), light fills the tube and bursts over its edges (**tube exposure**, **beam bloom**), and the trail turns red or blue as it fades (**tube temperature**) |
+| kuwahara | (*new in v0.99.438, experimental*) The picture as if painted: flat areas run together and edges stay sharp. **radius** is the size of the brush |
+| infinite zoom | (*new in v0.99.438, experimental*) The picture inside itself, again and again. **copy scale** is the size of each copy, **zoom speed** falls in or out (the middle holds), **centre x** and **centre y** place the eye, **turn per level** twists it, and **delay per level** shows each copy a little later |
 | ferrofluid | The highlights lift away from the surface into spikes, as iron filings do in a field |
 | shatter | The picture breaks into shards that slide and turn. Small is frosted glass; large is a dropped plate |
 | edge ignite | Edges catch and burn, the flame guttering frame to frame. Low sets the whole picture alight, high only the hardest lines |
@@ -2086,7 +2707,13 @@ setting you spent time on, bypass takes it out of the chain and gives it back.
 | depth split | Brightness is read as nearness and the two eyes disagree, with a slow rock that makes the depth read without glasses |
 | schlieren, chladni, melt, tape, wavefront, crystallise, night eyes, grain flow | See below |
 
-There are **52** of them; the basics (levels, curves, colour and the nine
+Tape physical, pickup tube, kuwahara, infinite zoom and flow mosh are drawn by
+the graphics card. If another effect on the cue has no version for the card, or
+the card can't take one of these, the picture goes out without it and the
+EFFECTS section says which one. Tape physical still works then up to 1080p.
+**RENDER** draws the first four at any size; it refuses a cue with flow mosh, by name.
+
+There are **66** of them; the basics (levels, curves, colour and the nine
 from colour replace to strobe) come first in the list. Timed one at a time at 1080p on a laptop processor,
 the heaviest measured — wavefront — takes about three-quarters of a 60fps frame,
 and most take under half. `--effect-bench <token> [WxH]` reports what any of
@@ -2860,6 +3487,20 @@ Positions and sizes are percentages, and rotation is in degrees. A value outside
 the range is refused, not clamped. `EXPORT` and `IMPORT` are accepted only from
 this computer.
 
+#### The visual tracker (experimental)
+
+*New in v0.99.438.* The MASK section can also cut a live clip around what is
+in it. At its end, choose **tracking mode**: **bright regions**, or **red**,
+**green** or **blue markers** (a ball, a tape cross, a glove). Then press
+**tracker: arm for selected live cue**. From then on only what it finds is shown,
+and the mask follows it, about a frame behind. When it finds nothing, the whole
+picture stays.
+
+It works on a clip that fills the output with nothing else on it: no effect, no
+mask, no crop, rotation or warp. Where it can't work the row says so and the
+picture is unchanged. It lasts for that clip alone: another cue, or a jump in
+time, and you arm it again. Nothing of it is saved in the show.
+
 ### Draw
 
 **SOURCE → MADE BY DECKBOY → Draw** adds a cue you draw on. It is
@@ -3058,6 +3699,20 @@ WARP GRID OFF
 
 Points are counted from 1 at the top left, and the nudge is in output pixels
 from where the corner pin alone would put that point.
+
+### Projection calibration, on a simulated wall (experimental)
+
+*New in v0.99.438.* **Settings > Video Outputs > Geometry** ends with a practice run of a
+projector scan: striped patterns, a pretend camera that reads them, and the warp
+that comes out. **It uses no camera and shows nothing on an output.** It is there
+to learn the steps and to try a warp grid.
+
+It works only while every output is off and the one you chose is an ordinary
+window of a fixed size. **Arm offline simulation**, look at the stripes with
+**Preview next stripe**, then **Capture simulated scan**. **Preview warp grid**
+shows the result. **Apply to inactive output** puts it on the output's warp, with
+a mask around the pretend object if you include it, and **Undo calibration** puts
+back what was there. An output that already has a mask keeps it.
 
 ### Mapping a layer onto a surface
 
@@ -3289,6 +3944,55 @@ TAKE
 `TEXTCUE OUT` plays the way out on whichever lower third is on air.
 `LOWERTEXT` and `LOWERSUB` set the two lines as well.
 
+### Live scores from a scoreboard
+
+A lower third or text cue can show live data: write a field's name in double
+braces, such as `LIONS {{Home Score}} - {{Away Score}} BEARS` on the first line
+and `Q{{Period}}  {{Clock}}` on the second, and the words on air carry the
+field's current value. The Scoreboard look suits this, but every look works.
+
+The data comes from a small document that something else keeps up to date:
+a scoreboard reader such as OSO or ScoreSight, a scoring console's software,
+or a script. Point Deckboy at it over the control port:
+
+```
+SCOREFEED FILE C:\Scores\scoreboard.json
+SCOREFEED URL http://192.168.1.20:18099/json
+```
+
+A file is read again whenever it changes. A web address (http or https) is
+read twice a second; if it stops answering, the last scores stay on air and
+`SCOREFEED STATUS` says why. A file caught empty part-way through being
+written also keeps the last scores. The show file keeps the source.
+
+Deckboy reads the common shapes these tools write:
+
+- JSON, flat or nested: `{"HomeScore": "21", "Clock": "12:34"}`, or
+  `{"home": {"score": 21}}`, which gives both `{{home.score}}` and `{{score}}`
+- ScoreSight's web answer: `[{"name": "Home Score", "text": "21"}, ...]`
+- XML: `<HomeScore>21</HomeScore>`, `<field name="Clock">12:34</field>`, or
+  `<data HomeScore="21"/>`
+- CSV: ScoreSight's `Name,Text,...` rows, or one header row and one row of
+  values
+- Plain lines: `Home Score = 21` or `Clock: 12:34`
+
+Field names ignore case, spaces and punctuation, so `{{Home Score}}`,
+`{{home_score}}` and `{{HOMESCORE}}` are the same field. Away, guest and
+visitor stand for each other, as do clock and time, and period, half and
+quarter. A field the feed has not sent shows as nothing.
+
+```
+SCOREFEED                      where the data comes from, and how old it is
+SCOREFEED FIELDS               every field and its value
+SCOREFEED SET Home_Score 3     a value by hand, over the feed's
+SCOREFEED CLEAR                back to the feed's values
+SCOREFEED TEXT                 the selected cue's words as they go on air
+SCOREFEED OFF                  stop reading
+```
+
+Nothing is sent into Deckboy over the web: Deckboy only reads from the
+address you give it, and a field set by hand comes through the control port.
+
 ---
 
 ## 17. Audio
@@ -3384,7 +4088,17 @@ one runs against a time budget: a plugin that cannot keep up with the block it
 was handed is taken out of the chain and the operator is told, rather than
 clicking through the PA. A show that opens on a machine missing one of its
 plugins keeps the slot, the settings and the name, and says which plugin it
-cannot find.
+cannot find. A plugin that looks ahead (a linear-phase EQ, a look-ahead
+limiter) says how late its sound comes back, and the picture waits for it.
+
+A plugin can take seconds to open. The desk carries on, the slot says
+**loading**, and the cue's sound passes through until the plugin is there. One
+that takes more than four seconds is named: some wait for an answer in a window
+of their own, a licence for instance.
+
+Set `DECKBOY_VST3_PATH` to a folder of your own to have it searched as well,
+before the usual ones (several, with `;` between them on Windows and `:`
+elsewhere).
 
 `--plugins` lists what the machine has and the folders searched — run it before
 believing "Deckboy cannot see my reverb". `--plugin-chain-check` runs one in a
@@ -3464,8 +4178,14 @@ columns are the named outputs instead of channel numbers.
 ### Mono tracks as one source
 
 A file whose channels are separate mono tracks can play them as one
-multichannel source, and a surround track keeps its channels. Route up to eight
-source channels with the cue matrix; the desk hears a stereo mix.
+multichannel source, and a surround or multichannel track keeps its channels.
+Up to 24 source channels each: a 24-track recording, a 22.2 or 7.1.4 mix, or
+anything in between, in the track's own order. Route each one with the cue
+matrix; the desk hears a stereo mix. The **track** row cycles through the
+file's tracks, then **Keep source channels** for a track with more than two,
+and **All mono tracks** for a file of two to 24 mono tracks.
+Remote: `AUDIOTRACK [NEXT | <n> | CHANNELS | ALL]`, and
+`MATRIX SET <source 1-24> <dest> <0-100>`.
 
 ### Named outputs and the patch
 
@@ -3502,6 +4222,105 @@ finer steps).
 Moving the show to another interface means changing the names here, not the
 playlists or the cues. Over the network: `OUTPUTS`, `PATCH`, and
 `MATRIX SET <1|2> <output> [L|R] <0-100>`.
+
+### Object audio: a cue in the room
+
+The named outputs are also speakers in a room. Turn a cue's **room** on (in its
+**AUDIO** section, shown once there are named outputs) and the cue stands
+somewhere in that room: every speaker its playlist is patched to plays it,
+louder the nearer it is, and its total level stays the same wherever it stands.
+Move it and the sound moves across the room.
+
+- The room is a square seen from above, the stage along the top. A pair is two
+  speakers and a one-channel output is one. The first time a cue's room is
+  turned on, any output not yet placed is laid out: the first pair in front of
+  the stage, the other pairs round the room behind it, each with its left on
+  the left, and one-channel outputs down the middle. **lay out speakers** does
+  that again for every output.
+- Press or drag in the inspector's room to put the cue there. Each speaker is
+  drawn brighter the more of the cue it plays, so you can see the share as you
+  drag.
+- **spread** widens it: at 0 it comes from one point, at 100 it fills a side of
+  the room. A stereo cue's left and right part by the spread.
+- Only speakers the playlist is patched to play it, each at its crosspoint's
+  level, so the patch still decides what a playlist can reach. A playlist that
+  is not in the patch, or with no placed speaker in its row, has no room, and
+  the cue plays as if its room were off.
+- With the room on, the patch's own pairs and the cue's **MATRIX** wait. Turn
+  it off and they route the cue again.
+- The gains are distance-based amplitude panning: they assume nothing about
+  where the audience sits, so a ring, a line of speakers along a catwalk or
+  two stacks and a fill all work.
+- The room has a size, 10 by 10 metres until you give it one
+  (`SPEAKER ROOM <width> <depth>`). Places stay −100 to 100 across it, but the
+  sharing is worked out in metres, so in a wide, shallow room a sound in the
+  middle leans on the speakers in front and behind rather than the side walls,
+  as it would in the room itself. The inspector's room takes its shape.
+- A move never clicks: each gain glides to its new value across one buffer of
+  sound, whether the cue is dragged, glided, driven over the network, or a
+  crosspoint in the patch or matrix changes.
+- If a speaker's interface goes missing mid-show, the cue is shared among the
+  speakers that are left, at the same total level, and takes the speaker back
+  when it returns.
+
+Over the network, with x and y from −100 to 100 (left to right, and the back of
+the room to the stage):
+
+- `SPEAKER` lists where each output stands; `SPEAKER <name> AT <x> <y>` places
+  one (a pair either side of that point, or give it `<xL> <yL> <xR> <yR>`);
+  `SPEAKER <name> OFF` takes it out of the room; `SPEAKER LAYOUT` lays them all
+  out.
+- `OBJECT` reports the selected cue's place; `OBJECT ON|OFF`,
+  `OBJECT AT <x> <y>` puts it there, and `OBJECT AT <x> <y> <seconds>` glides it
+  there, easing in and out. `OBJECT SPREAD <0-100>` and `OBJECT STOP` (a glide
+  stops where it is).
+
+**ADM-OSC.** The object messages that L-ISA, Spacemap Go, SPAT Revolution and
+tracking systems send reach Deckboy's OSC port (the Companion port): object
+*n* is the cue playing on playlist *n*, or its selected cue when nothing plays.
+`/adm/obj/<n>/xyz` and `/xy`, `/x`, `/y`, `/aed`, `/azim`, `/dist` (direction
+counted as ADM counts it: 0 the stage, positive to the left) and `/w` for the
+spread. Height (`/z`, `/elev`) is reported and not applied, since the room is
+seen from above. Moves at a tracker's rate reach the sound at once and are
+saved when they stop, so the show file and undo keep where the cue came to
+rest, not every step. Over the control port the same is
+`OBJECT PLAYLIST <n> ...`, and `OBJECT X|Y <v>`, `OBJECT AED <azimuth>
+<elevation> <distance>`, `OBJECT AZIM <degrees>`, `OBJECT DIST <0-100>`.
+
+A cue's place, the speakers' places, the room's size and whether speakers are
+delayed are saved with the show.
+
+**Each speaker in its own time.** Every speaker is also held back by how much
+further it is from the cue than the nearest speaker, at the speed of sound
+(about 3 ms a metre, in the room's size), so the nearest one is heard first and
+the ear places the sound there, as it would a real source on stage. The
+nearest speaker is not delayed at all, so the sound stays in step with the
+picture where it comes from; the others follow by their extra distance, up to
+100 ms. When the cue moves, each delay crossfades to the new one over 30 ms
+rather than sliding, so a moving sound neither clicks nor bends in pitch.
+The inspector shows each speaker's delay beside its level. `SPEAKER DELAY OFF`
+shares the sound by level alone (and `SPEAKER DELAY ON` brings it back);
+`SPEAKER` says which.
+
+Not done yet: height. The room is seen from above.
+
+### Sound moves the picture (experimental)
+
+*New in v0.99.438.* **Settings > Audio > Musical modulation** lets the sound move
+a control. It is off at first and off again at the next start.
+
+- **Modulation source**: the bass, the kick, the mids or the highs of the live
+  input or of the playlist in focus. **Depth**, **attack** and **release** say
+  how far it goes, how fast it gets there and how slowly it lets go.
+- **Modulation scope > Same for every cue** moves one kind of effect on every cue that
+  has it: chladni's glow, or the amount of vignette, ripple or solarise.
+- **Modulation scope > Per-cue routes** ties it to one control of the selected
+  cue: **Bind route** lists its effects and, for the five liquid generators, their
+  rows. **Remove route** takes it off. Up to 64 routes at once.
+
+An oscillator you have set on the same control wins. The rows at the bottom show
+the value it starts from and the value it has now. Routes are for this session
+and are not saved in the show.
 
 ### Output effects and the limiter
 
@@ -3614,6 +4433,8 @@ inspector says "made by Deckboy" in place of a pattern picker.
   logs burning in it, candles and a clock on the mantel, a painting above, a
   rug, an armchair and a log basket, all lit by the fire. The fire is simulated rather than looped, so
   it never repeats and adds nothing to the download. It is always animated.
+- **Volumetric Fireside** (*new in v0.99.438, experimental*) — the same room,
+  with flames that have depth: you see through the thin ones to the logs behind.
 - **Swirl** — a slow spiral of melting pixel greens with a yellow crest, the
   look of Deckboy's own trailer. Set dressing for a holding screen or a backdrop
   behind a lower third, generated live without a video loop. Its inspector
@@ -3811,15 +4632,27 @@ inspector says "made by Deckboy" in place of a pattern picker.
   or a name>`, `SUTEKH TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT <0-100>`,
   `SUTEKH BOUNCE ON|OFF`, `SUTEKH DETAIL <0-2 or coarse|normal|fine>` and
   `SUTEKH LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value]`,
-  `SUTEKH SET <machine> <control> <0-100>`, `SUTEKH RESET <machine|ALL>` and
+  `SUTEKH SET <machine> <control> <0-100>`,
+  `SUTEKH LFO <machine> <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value]`
+  (the **~** on one machine's own control, for example
+  `SUTEKH LFO Scanimate bend ON`), `SUTEKH RESET <machine|ALL>` and
   `SUTEKH KNOBS <machine>`. A year picks the first machine of that year.
 - **Shader** — a picture made by a small program that runs on the graphics
   card, in the ISF format (`.fs` files; see isf.video). SOURCE > MADE BY
   DECKBOY lists **Shader (.fs)...**, which asks for a file, then **Shader:
   <name>** for each shader Deckboy ships and each one in your own shader
-  folder. Deckboy ships seven: **deckboy_plasma**, **deckboy_lava_lamp**,
+  folder. Deckboy ships nine: **deckboy_plasma**, **deckboy_lava_lamp**,
   **deckboy_starfield**, **deckboy_scanline_sunset**, **deckboy_pixel_rain**,
-  **deckboy_dream_machine** and **deckboy_circuit_bend**.
+  **deckboy_dream_machine**, **deckboy_circuit_bend**, **deckboy_beam_lab**
+  and **deckboy_scan_relief**.
+
+  **deckboy_beam_lab** draws glowing scan lines bent by three coils, after the
+  raster art of the 1970s: push them across and up, twist them, and let them
+  slip slowly either way. With **speed** at 0 it holds still.
+  **deckboy_scan_relief** draws glowing lines over a moving landscape, in the
+  manner of the Rutt/Etra scan processor.
+  **deckboy_spectrum_prism** draws the sound as two rings of light, one for
+  the left and one for the right.
 
   **deckboy_dream_machine** is Brion Gysin's Dream Machine (1961): a paper
   cylinder with cut-outs turns on a record player round a lamp. **view** picks
@@ -3855,8 +4688,31 @@ inspector says "made by Deckboy" in place of a pattern picker.
   `gl_FragColor` work. A shader runs at the size of the output, on every
   output that runs GPU effects: Direct3D 11 on Windows, and SDL_GPU with Metal
   or Vulkan. The desk shows a smaller copy of the same picture.
+  The first 32 inputs get a row; any after them stay at the shader's own
+  settings.
 
-  **What does not run yet.** Shaders with image inputs (filters), with more than
+  **Pictures of its own.** A shader can name up to four stills in its header:
+  `"IMPORTED": { "plate": { "PATH": "images/plate.png" } }`, then
+  `IMG_NORM_PIXEL(plate, isf_FragNormCoord)`. They are PNG or JPEG files, at
+  most 2048 pixels a side and 16 MB each, in the shader's own folder or one
+  inside it. Load the shader again after changing one.
+
+  **Sound.** A shader with an input of type `audioFFT` gets the spectrum of what
+  Deckboy hears: the live input while one is open, otherwise the playlist you
+  are on. One such input a shader, with a `MAX` from 1 to 512. With no sound
+  it is all zeros.
+
+  **On another computer.** `BUNDLE` takes each shader and the pictures it
+  names along with the show, and the show opens with them on Windows, macOS
+  or Linux.
+
+  **From Shadertoy.** Paste the **Image** tab of a shader into a text file,
+  save it as `.frag` or `.glsl` and load it like any other. `iResolution`,
+  `iTime`, `iTimeDelta`, `iFrame`, `iFrameRate` and `iDate` work. Channels
+  (`iChannel0` and so on), `iMouse` and extra tabs do not yet; the cue shows
+  the line that asks for one. Check that the author lets you use it.
+
+  **What does not run yet.** Shaders with live image inputs (filters), with more than
   one pass, or with a picture kept from frame to frame: Deckboy says so on the
   cue. Direct3D 12 outputs cannot run shaders yet (they need a different
   compiled form); use Direct3D 11 there. A shader needs an output on the
@@ -3874,6 +4730,38 @@ inspector says "made by Deckboy" in place of a pattern picker.
   `SHADER SET <input> <value...>` (a number; `on` or `off`; a choice's label;
   `x y`; a colour as `#rrggbb` or `r g b [a]` from 0 to 1), and
   `SHADER LFO <input> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value]`.
+- **Optical Laboratory** (*new in v0.99.438, experimental*) — light, computed
+  the way it behaves. **Mode** is one of three: **thin film**, the colours of a
+  soap bubble; **two beams**, the stripes where two beams of one colour meet;
+  and **polarizer**, a clear sample between two polarising filters.
+  **Thickness** sets the film's or the sample's colours, **Wavelength** the
+  colour of the two beams, **Angle** turns the fringes or the second filter,
+  and **Density** goes from broad to fine. It moves by cue time, one cycle a
+  **Period**, forwards, backwards or back and forth, so the same **Seed** at the
+  same moment is always the same picture. The graphics card draws it at the
+  output's own size. Where it can't (the software renderer, or a grade, a key
+  or an effect on the cue) you get a small, slower picture; look at it on your
+  own output before a show. The colours are close to what an eye sees, and
+  are not a measurement.
+- **Ferrofluid**, **Ink Flow**, **Liquid Light**, **Filament Trails** and
+  **Endless Gates** (*new in v0.99.438, experimental*) — five moving pictures
+  for a backdrop: black liquid that stands up in spikes, ink that folds in
+  water, the oil and light of a 1960s projection, fine glowing threads, and a
+  corridor of gates you never reach the end of. All five have the same rows:
+  **speed** (0 holds still), **size**, **density**, **turbulence**, **colour**,
+  **intensity** and **seed**. The first six have a **~** for an oscillator.
+  Seed 0 gives each cue a layout of its own; the same number always gives the
+  same one. They move 9 to 12 times a second and are soft on purpose: use them
+  behind words or as a layer, not as the sharp picture on the wall.
+- **Art-Net Pixels** (*new in v0.99.438*) — the picture a lighting desk or a
+  pixel mapper sends over Art-Net, up to 64 x 64 pixels. Tell Deckboy who may
+  send it and where it starts:
+  `ARTNET PIXELS SET <ip> <width> <height> <universe> <channel> RGB|GRB|RGBW LINEAR|SERPENTINE SYNC|UNSYNC`.
+  A pixel never splits over two universes, so 64 x 64 in RGB takes 25 of them.
+  `ARTNET PIXELS STATUS` says whether the picture is fresh, held or still
+  awaited, and `ARTNET PIXELS OFF` ends it. While pixels come in, Art-Net fires
+  no cues, and turning them off does not turn the cues back on: do that in
+  Settings. The setup lasts until Deckboy closes, so send it at each start.
 - **Pocket Test** — a PM5544-style test card with a bouncing scene-porthole
   ball, a sync beacon, and an audio sync pop at the top of each second (use it
   to dial the A/V delay offset).
@@ -4028,6 +4916,14 @@ is on. The footer says what is measured, as on the desk. The picture is drawn
 up to 1600 pixels wide and up to about 25 times a second, then scaled to the
 screen.
 
+**Each scopes screen picks its own panel.** Under **Shows**, a SCOPES output
+has **Scope panel**: **DESK** shows the same panels as the desk, or pick one
+panel to fill that screen alone (**WAVEFORM**, **PARADE**, **VECTOR**,
+**DIAMOND**, **HISTOGRAM** or **FALSE COLOUR**), so two scopes screens can
+show the waveform and the vectorscope side by side. The panel is saved with the
+show. Every screen still reads the same signal, the one **SOURCE** picks. Over
+the wire, for the selected output: `OUTPUT SCOPES [DESK|WAVEFORM|PARADE|VECTOR|DIAMOND|HISTOGRAM|FALSECOLOUR]`.
+
 **Scopes over NDI.** An output set to SCOPES is a picture like any other, so
 its **NDI** switch sends it: turn NDI on for that output, and any NDI monitor
 on the network shows the scopes. A stream, a recording or the Web Monitor can
@@ -4178,7 +5074,7 @@ Shows are `.deckboy` files (plain text, tab-delimited).
 | Action | Key |
 |--------|-----|
 | New show | `Ctrl+N` |
-| Open | `Ctrl+O` |
+| Open | `O` |
 | Save | `Ctrl+S` |
 | Export bundle | `Ctrl+Shift+E` |
 
@@ -4227,6 +5123,35 @@ match wins when several share a name.
 Missing media is also caught at showtime: taking a cue whose file has vanished
 is refused with a `MEDIA MISSING` toast (the output holds), and auto-advance
 skips missing cues instead of cascading to black.
+
+#### Files on another computer (Windows)
+
+*New in v0.99.438.* Windows signs in to another computer as soon as a program
+looks for a file there (`\\name\share\clip.mp4`). So the first time you open a
+show with files on a computer this one doesn't know, Deckboy asks before it
+looks: **Look for files on another computer?** It names the computer.
+
+- **YES, LOOK THERE** finds the files, and this computer isn't asked about
+  again. The answer is kept on this computer, never in the show.
+- **NO** leaves only those cues out. The rest of the show runs, and the show
+  file keeps their paths. To change your mind, press **RELINK**.
+- Computers behind a drive letter you have mapped, and shows this computer has
+  already opened or saved, are not asked about.
+
+Cues still without an answer carry a **WAITING** badge. The question never
+comes up mid-show: going live puts it away. Nothing waits for it either. A show
+that starts by itself (at power-on, on a backup, after a crash) plays
+everything else and says **Files on NAME wait for your answer. Press RELINK.**
+Before you leave a new show machine to start by itself, open its show there
+once by hand. A portable copy unpacked into a new folder is a new machine too.
+
+A computer that ran shows on an older Deckboy keeps going after the update: its
+last show, its recent shows, the show it is told to start with and the defaults
+for new shows are known, and so are the computers they use.
+
+From this computer only, `COMPUTERS` lists what is waiting, refused and
+allowed. `COMPUTERS ALLOW <name>`, `COMPUTERS REFUSE <name>` and
+`COMPUTERS FORGET <name>` change the answers.
 
 ---
 
@@ -4353,6 +5278,40 @@ brightness, so labels stay as readable as the theme drew them, and the danger
 red does not turn. **Rainbow Road** is the theme that ships with it: one lap
 every two minutes.
 
+### The face
+
+Deckboy's little companion waits in the empty programme monitor until the
+first clip goes on, and fronts the encoder and the lessons. **Settings →
+System → FACE** makes it yours. It starts as the familiar face, and each row
+changes only what it names; click a row to step through its choices and watch
+the monitor change.
+
+| Row | What it does |
+|-----|--------------|
+| **Eyes** | BARS (the familiar ones), DOTS, WIDE or SLEEPY |
+| **Mouth** | SMILE (familiar), GRIN, FLAT or OH |
+| **Size** | 60% to 150%. It never grows past what fits the monitor |
+| **Colour** | THEME (the theme's own glow) or one of ten colours |
+| **Stars** | the three stars that orbit it |
+| **Movement** | STILL, CALM, NORMAL (familiar) or LIVELY: how much it hovers, rocks and drifts. It still blinks when still |
+| **Moods** | ON: it gets cheeky, then tired, then fed up over a long day (and mellow at 4:20). OFF: the same face at every hour |
+| **Pokes** | ON: click it and it reacts, and poked enough it leaves. OFF: it ignores the mouse |
+| **Talks about** | TIPS (familiar), YOUR LINES, BOTH (taking turns) or QUIET |
+| **Your lines** | how many lines you have written; click to add one (up to 120 characters, 64 lines) |
+| **Clear your lines** | takes your lines away |
+| **Start again** | the familiar face, every row back as it was |
+
+Your lines are said exactly as you wrote them, in any language. With
+**YOUR LINES** and none written, it says nothing.
+
+The face belongs to this computer, like the theme: it is kept with the desk's
+own settings, so a show never brings a face with it, and it changes nothing
+about playback, routing or outputs. Deckboy Pocket keeps the familiar face.
+
+Over the control port: `FACE` (how it is set), `FACE EYES|MOUTH|SIZE|COLOUR|
+MOVEMENT|TALK <value>`, `FACE STARS|MOODS|POKES ON|OFF`, `FACE LINE ADD <text>`,
+`FACE LINE CLEAR`, `FACE LINES` and `FACE RESET`.
+
 ---
 
 ## 21a. Languages
@@ -4431,14 +5390,18 @@ All remote inputs normalise to plain-text commands.
 
 - **Companion** — port **5510** by default. Use the Deckboy module in
   `companion-module-utopianacademy-deckboy/`: as well as sending commands it polls Deckboy's
-  state, so Stream Deck keys show cue tally, transport colour, output health and
-  a countdown. The module is built on `@companion-module/base` 2.x and
+  state, so Stream Deck keys show cue tally, transport colour, output health,
+  a countdown, a killed EQ band, a held record and the music tracker playing.
+  Its ready-made **DJ** keys kill and bring back a playlist's bass, mid or treble
+  and hold a turntable's record for as long as the key is down. **Encryption
+  (HTTPS)** is for the web pages only: the module connects the same with it on or
+  off. The module is built on `@companion-module/base` 2.x and
   **requires Companion 5**; Companion 4.2 and earlier cannot load it, so stay
   on the module from an earlier Deckboy release until you have upgraded.
   A one-way *Generic TCP/UDP* mapping is still available in
   `docs/streamdeck/` for setups that can't install a module.
-  **Deckboy listens on localhost only until Settings → Control → REMOTE is on** —
-  leave it off and only Companion on the same machine can connect.
+  **Deckboy listens on localhost only until Settings → Control → Listen on is
+  ALL INTERFACES**. Until then only Companion on the same machine can connect.
 
 ### Who may control Deckboy from another machine
 
@@ -4457,6 +5420,16 @@ answered, including `STATUS`. The Deckboy Companion module sends it for you
 when its **Passphrase** field is filled in. Five wrong passphrases end the
 connection. HyperDeck and vMix clients cannot send a passphrase, so for them
 the trusted list is the lock.
+
+**Other machines may** (*new in v0.99.438*) decides what the ones you trust can
+do. **RUN AND EDIT** is everything, as before. **RUN THE SHOW ONLY** lets
+phones, panels, Companion and other desks take, stop, stand by, seek, set
+levels, record and black out, and refuses whatever would change the show or
+its settings. The desk itself stays free, and so do its own MIDI and hardware
+triggers. It is for the length of a show: it goes back to **RUN AND EDIT** when
+Deckboy closes and is never saved in the show file. From this computer,
+`SHOWLOCK ON`, `OFF` and `STATUS` do the same. It keeps hands off the show; it
+is not a firewall.
 
 Some commands work only from this computer, whoever else is trusted: the
 test inputs (`CLICK`, `HOVER`, `PRESS`, `KEY`, `SCROLL`, `SCROLLBAR`, `DROPTEST`, `TESTTHROW`),
@@ -4578,9 +5551,9 @@ This is a confidence view rather than a low-latency production return.
   needed. **OPEN STREAM** provides the playlist for a compatible HLS player.
   TV browser support depends on the model and firmware.
 - Network mode listens only on the selected private Ethernet/Wi-Fi address,
-  and serves at most the **Connections at once** limit. HTTP is unencrypted;
-  use a trusted LAN or a VPN you control, and do not forward this port to the
-  public internet.
+  and serves at most the **Connections at once** limit. Plain HTTP is
+  unencrypted: turn on **Encryption** (below), or use a trusted LAN or a VPN
+  you control, and do not forward this port to the public internet.
 - `/outputs` opens the individual output thumbnails. Click one for a full
   window view. Picture-only thumbnails run at up to 20 frames a second and
   about 960 pixels wide; they are captured only while somebody watches.
@@ -4590,7 +5563,8 @@ Over the network: `WEBMONITOR` (the address), `WEBMONITOR ON|OFF`,
 `WEBMONITOR SHARE ON|OFF`, `WEBMONITOR SOURCE PROGRAMME|<output>`,
 `WEBMONITOR LATENCY LOW|NORMAL`, `WEBMONITOR CLIENTS <n>`,
 `WEBMONITOR QR [ON|OFF]` (the QR code on the desk),
-`WEBMONITOR PORT <n>`, `WEBMONITOR PIN <pin>|OFF`.
+`WEBMONITOR PORT <n>`, `WEBMONITOR PIN <pin>|OFF`, and from this computer
+only `WEBMONITOR HTTPS ...` (see Encryption, below).
 
 ### Phone and tablet control
 
@@ -4656,9 +5630,42 @@ does not let anyone else's phone in. Changing the passphrase does not unpair
 phones; FORGET ALL does.
 
 Phone control listens on this computer's private Ethernet/Wi-Fi address;
-turning it off takes it off the network unless the Web Monitor is shared. HTTP
-is unencrypted, so use a trusted private network and never forward the port to
-the public internet.
+turning it off takes it off the network unless the Web Monitor is shared.
+Plain HTTP is unencrypted: turn on **Encryption** (below), or use a trusted
+private network, and never forward the port to the public internet.
+
+#### Encryption (HTTPS)
+
+**Settings → Network → WEB MONITOR → Encryption: HTTPS** serves the Web
+Monitor, phone control and the crew pages over HTTPS too, on a port of their
+own (**HTTPS port**, 8443 unless you change it), so the passphrase and every
+command are encrypted on the network. Once it is on:
+
+- The addresses on both cards, and the QR codes, are `https://` addresses.
+- A phone or browser on the network that asks over plain HTTP is sent to the
+  same page over HTTPS. A command sent over plain HTTP from the network is
+  refused, not passed on, since it has already crossed the network in the
+  clear. This computer itself can still use plain HTTP.
+- The first time, the phone or browser warns that it does not know the
+  certificate. That is expected: the certificate is this desk's own, made the
+  first time encryption is turned on. To check it is this desk's, compare the
+  fingerprint the browser shows with the one on the **HTTPS port** row (its
+  first letters) or in `WEBMONITOR HTTPS` (all of it), then accept it. A
+  browser remembers the choice for that address.
+- The certificate names this computer's address, its `.local` name and
+  `localhost`. When the address changes to one it does not name, Deckboy makes
+  a new one, and phones ask again.
+- To use a certificate that phones already trust, such as the one
+  `tailscale cert` makes for this computer's Tailscale name, give Deckboy the
+  certificate and its key (PEM files): `WEBMONITOR HTTPS CERT <cert.pem>
+  <key.pem>`. They are copied into the desk's own settings folder. The key is
+  readable by your user account only and never goes into the show file.
+  `WEBMONITOR HTTPS OWN` goes back to the desk's own.
+
+Deckboy uses TLS 1.2, which every browser the pages work in speaks. From this
+computer only: `WEBMONITOR HTTPS [ON|OFF|PORT <n>|CERT <cert.pem> <key.pem>|OWN]`;
+bare `WEBMONITOR HTTPS` answers whether it is on, the port, and the
+certificate's fingerprint.
 
 #### From anywhere, with Tailscale
 
@@ -4701,6 +5708,25 @@ desk's BLACK blacks it out too. The playlist's monitor shows a small picture of
 the phone's screen with the live cue and its time left. Editing the list stays
 on the phone; until the phone joins again its rows are greyed.
 
+**A phone as a backup.** On Pocket, `MENU → SYNC → BACKUP` (or
+`SYNC FOLLOW <desk> BACKUP`) makes the phone a backup that fits in your pocket.
+It carries the show: it fetches this desk's playlists (the playlists alone;
+none of the desk's settings or passphrases leave it) and a copy of every cue's
+file into its own media folder, and opens that copy as its show. Until the
+whole show is on the phone its row on the desk reads **BACKUP: carrying 3 of
+12 files**, in amber. An edit on the desk sends a new copy at once. The phone
+plays the desk's playlist in step with its output dark and its sound silent.
+If the desk is quiet for **TAKE OVER AFTER** (1 second, or 0.5, 2 or 4) or its
+connection drops, as it does when a desk crashes or loses power, the phone
+takes over where it is, already in step, and stays live until **RE-ARM**,
+which it takes only once the desk leads again. GO and BACK then run the phone's
+copy, and each cue's own end goes on to the next. **DRILL** rehearses a
+takeover and **TAKE OVER** takes the show by hand. A desk that stops leading on
+purpose is not taken over. While live, the phone cannot be switched back to
+**PLAY ALONG**; once it is, the show that was open before comes back.
+Remote on Pocket: `SYNC FOLLOW <desk> BACKUP|OUTPUT`, `SYNC DRILL`, `SYNC LIVE`,
+`SYNC REARM`, `SYNC TAKEOVER <ms>`.
+
 Remote: `FOLLOW`, `UNFOLLOW` and `SYNC STATUS` on the follower.
 
 ---
@@ -4726,15 +5752,21 @@ PLAYLIST only show, so they work when phone control is off. Remote:
 
 ## 23. Reliability & Soak Testing
 
-- **Decode watchdog** — a wedged decode reracks the deck dark and toasts the
-  operator rather than hanging the show; if the file is gone it reports
-  `MEDIA LOST` and raises the RELINK state.
+- **Decode watchdog** — a clip whose decoder stops answering starts again where
+  it should be by now: once on a decoder of its own, and if that stops too, in
+  software. If neither plays, the playlist goes on to the next cue when this one
+  would have, and a cue that loops is tried again every five seconds until you
+  take or stop something. Any other cue stops, dark. A toast and the show log say
+  which it was; if the file is gone it reports `MEDIA LOST` and raises the RELINK
+  state.
 - **Fullscreen recovery** — a program output that is minimised or lost is
   automatically re-raised, with strike-based backoff to avoid loops.
 - **`--soak [minutes]`** — a long-run stability harness. It loops the loaded
   show (or synthesized patterns) through the real app loop and logs RSS,
   decode-stall, and missing-media counters once a minute to stdout and
-  `deckboy-soak.log`, then quits. It never writes the looped state back to the
+  `deckboy-soak.log`, then quits. The last line says `SOAK COMPLETE`, and the exit
+  code is 0. If a clip stalled, or nothing played for ten seconds, it says
+  `SOAK FAILED` and the code is 1. It never writes the looped state back to the
   show file. Default 24 h; e.g. `Deckboy.exe --soak 720` for a 12-hour run on
   show hardware.
 
@@ -4747,13 +5779,42 @@ Click **INFO** above the program monitor, or press Shift+I. Three columns:
 **OUTPUTS** (each output's refresh against its screen and its faults, the
 recording, each playlist's sound device) and **CONTROL** (MIDI, game
 controllers, remote clients, phone control, OSC, timecode chase, desks that
-follow this one). Each line has a light: green works, amber needs a look, red
+follow this one, and the scoreboard while the show uses one). On a small
+screen they are one list, the worst first. Each line has a light: green works, amber needs a look, red
 will stop the show, grey is off. Amber and red say why; click a line to open its
 settings. A playlist's sound line turns amber when its sound ran out: the sound
 device asked for sound and none was ready, so the room heard a short gap. It says
 how many gaps there were in the last minute. STATUS gives each playlist's total
 (`underruns=`). With a red line and the panel closed, the INFO button is red. Remote:
 `INFO [OPEN | CLOSE | TOGGLE]`.
+
+### A diary for afterwards
+
+(*new in v0.99.438*) When something went wrong in a show, the diary says what
+happened and when: takes, stops, missed frames, a clip that stalled, sound that
+did not start, an output that lost its screen, a command that was refused. It
+is off until you ask for it, lives in memory only, and is gone when Deckboy
+closes. It holds numbers, never names, files or addresses. Ask for it from this
+computer over the control port:
+
+| Command | Does |
+|---------|------|
+| `INCIDENT ON` | Starts it. It keeps the last 4096 events |
+| `INCIDENT MARK` | Puts a mark in it, for "it was just now" |
+| `INCIDENT OFF` | Stops it and keeps what it has |
+| `INCIDENT READ [after] [1-64]` | Reads a page: each line has a number, a time and what happened. Read on from the last number |
+| `INCIDENT STATUS` · `INCIDENT CLEAR` | How full it is · empties it, once it is off |
+
+The show log goes on as it always has.
+
+### Is there time to spare?
+
+`CHECK PERFORMANCE` says, for each output, how much of a frame's time goes into
+making its picture. Start Deckboy with `DECKBOY_GPU_TIMING=1` and, on Windows,
+the graphics card's own work is timed too, on a sample of frames. What was not
+measured reads *unknown*: rehearse the heaviest part of the show and look then.
+
+---
 
 ## 24. Keyboard Reference
 
@@ -4842,6 +5903,9 @@ This table is generated from the list the app itself draws on **Ctrl+/**, and
 | `Shift+Left` / `Right` | Step a paused video one frame (Ctrl: 10, Alt: 1 s) |
 | `Shift+drag` | Snap warp corners to grid |
 
+Undo takes back edits. Faders, the crossfader, the EQ, the master levels and
+what is on air stay as they are.
+
 ## 25. Command-Line Flags
 
 Deckboy runs with no arguments. These are for the times it does not do what you
@@ -4871,10 +5935,42 @@ Deckboy.exe --version               # the version this binary reports
 Deckboy.exe --check-update          # ask whether a newer release exists
 ```
 
+### An assistant on this computer (experimental)
+
+*New in v0.99.438.* An AI assistant on this computer that speaks MCP can suggest
+an effect look. Add this as a local (stdio) MCP server in the assistant's own
+settings; it needs Python 3, and the file is in Deckboy's `data/assistant` folder:
+
+    python3 deckboy_look_mcp.py --read --build --preview-image --save-proposal
+
+If it says Deckboy was not found, add `--app-host` and the path of Deckboy's
+program file. The assistant then starts Deckboy itself (with `--mcp-look-stdio`)
+and talks to it over a private pipe. It opens no network port, and a Deckboy you
+start yourself has none of this.
+
+**Settings > Control** in that Deckboy has four switches, all off: reading,
+drafting, seeing a test picture, and proposing a save. Only a click on this
+computer turns one on. The assistant can use eight simple effects on a test
+picture. It can't see or touch your cues, files, inputs or outputs. What it
+proposes is listed with its amounts, and is saved only when you press **SAVE**, as
+a new effect chain; **UNDO** takes it away. Everything it may do stops the moment
+an output goes live.
+
 `--devices` is the one to run first when somebody reports no sound, the wrong
 controller or a soft picture. It separates a Deckboy fault from a machine that
 cannot see its own hardware, and it spells device names the way a show file has
 to.
+
+**Can this computer record or stream that?** (*new in v0.99.438*)
+`Deckboy.exe --encode-capacity-check record h264 1920x1080 60 12000` makes two short
+encodes in the format you name and says how fast they went, with the time to
+spare. Use `stream` in place of `record` for a stream's settings, and close the
+show first. It times the encoder alone, not a whole show around it.
+
+**Do the screens match the show?** `CHECK DISPLAYS`, over the control port from
+this computer, lists each output, the screen it was saved for and the one it
+would use now. It says when two screens have the same name, which is when an
+output can land on the wrong one. It changes nothing.
 
 ### Opening something directly
 
@@ -4958,8 +6054,8 @@ deckboy-mini show.m3u8                        # a playlist saved from Mini (W)
 
 **Started with nothing** -- double-clicked, or run with no files named -- Mini
 opens in a window with an empty list and says how to give it something: drop
-videos, pictures or a folder on the window, or press A in the terminal and type a
-path. The first thing it is given starts playing, as the first file on the
+videos, pictures or a folder on the window, or press A in the terminal and pick
+from the folder it shows. The first thing it is given starts playing, as the first file on the
 command line would.
 
 **On Windows, in PowerShell, start it as `.\deckboy-mini`** from its folder.
@@ -5013,7 +6109,7 @@ the keyboard there, over SSH included; the same keys work in the output window.
 | `-` / `+` | Volume down / up |
 | S, B, L | Stop, blackout, loop |
 | H, F | The status bar on the output, fullscreen |
-| A | Add files: Tab completes the path |
+| A | Browse for files: the folder takes the list's place in the panel. Arrows pick, typing narrows it (every word you type must be in the name), Enter opens a folder or adds a file and stays, Left or Backspace goes up, Tab switches to typing a path (Tab then completes it), Esc closes. The same listing as the desk's media browser |
 | `:` | The command line: any remote command, Up recalls the last |
 | `?` | The keys, in the panel: five pages (show, editing, output and sound, playing a file, running order), `?` steps on |
 | Q Q | Quit (twice, so one stray key cannot end a show) |
@@ -5309,6 +6405,39 @@ or any language Deckboy has, which Pocket remembers), **HAPTICS** and the
 `MENU → SYNC` follows a Deckboy desk on the same network, and the phone plays in
 step. On the desk, the phone is an output you can point at any playlist, or a
 playlist of its own that the desk runs (see *Following a desk* in chapter 22).
+**BACKUP** makes it the desk's backup instead: it carries the whole show,
+stays dark and silent in step, and takes over if the desk stops.
+
+**A desk show on Pocket** keeps the desk's running order (*new in v0.99.438*; §9a).
+A disarmed cue and a separator are stepped over, a pre-wait holds a cue back
+after GO, and a continue takes the next cue after its post-wait. A memo or a
+WAIT leaves the picture as it is. Cues that send MIDI, DMX, timecode or network
+messages, and fades, do nothing on Pocket.
+### NDI
+
+Pocket can send its picture and sound over NDI, to a switcher, a desk or any
+NDI receiver on the network. NDI's library is NDI's own, so Deckboy does not
+carry it; you add it once, as on the desk. Download NDI's free SDK for Android
+from ndi.video, then in `MENU → OUTPUT → NDI` press **ADD NDI LIBRARY** and pick
+`libndi.so` from the SDK's `arm64-v8a` folder. Pocket checks that the file is a
+64-bit ARM library, keeps a read-only copy in its own private folder and loads
+it from there; **REPLACE NDI LIBRARY** takes a newer one.
+
+**NDI: ON** sends as *Deckboy Pocket (the phone's name)* (`NDI NAME` changes
+it). Pocket reads the picture back from the graphics card only while a receiver
+is connected, so NDI costs nothing until someone watches. **SIZE** sends
+1280x720 (the default, which every phone keeps up with), 1920x1080, or the
+program's own size, at the program's frame rate, with the sound the phone
+plays (48 kHz stereo). NDI's compression runs on a thread of its own, so it
+never holds up a frame. What goes out is what an output shows: black under
+BLACK, and black and silent while the phone is a backup that has not taken
+over. The page and the headline say how many receivers are watching and light
+**ON PROGRAM** when a switcher takes Pocket to air. Picture and sound leave
+NDI as close together as Pocket plays them; `A/V SYNC` corrects both.
+
+Remote: `NDI [STATUS] | ON | OFF | NAME <name> | SIZE 720|1080|NATIVE |
+LIBRARY <path> | REMOVE` (LIBRARY and REMOVE from the phone itself only).
+NDI® is a registered trademark of Vizrt NDI AB.
 
 ### Remote control
 
