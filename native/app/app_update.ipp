@@ -1263,6 +1263,7 @@
       // A camera's motion, for the Motion oscillator shapes (app_motion.ipp).
       serviceMotion();
       serviceBugSwat();
+      serviceKarasoka();
       maybeSuggestHapConversion();
       // A CUE THAT SHOULD HAVE SOUND AND GOT NONE SAYS SO.
       //

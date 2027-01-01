@@ -7448,3 +7448,29 @@ The graphics driver keeps hanging. Clips play without the graphics card now.	ب�
 not from a show: change it in Settings	غير مسموح من ملف العرض: غيّره من الإعدادات
 Files on {1} wait for your answer. Press RELINK.	ملفات على {1} بانتظار جوابك. اضغط RELINK.
 {1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1} يُعرض بـ SDR: هذا الحاسوب لا يستطيع إبقاء HDR مع هذا المؤثر أو الانتقال.
+Card Pocket	جيب البطاقات
+Table	الطاولة
+Rules	القواعد
+Start match	ابدأ المباراة
+Master match	مباراة الماهر
+Practice table	طاولة التدريب
+Master table unlocked	تم فتح طاولة الماهر
+You win	لقد فزت
+Opponent wins	فاز الخصم
+Choose a card, then a square	اختر بطاقة ثم مربعًا
+Opponent is thinking	الخصم يفكر
+End match	إنهاء المباراة
+Back to table	العودة إلى الطاولة
+Undiscovered	غير مكتشف
+New card in Card Pocket	بطاقة جديدة في الجيب
+Select a deck slot first	اختر خانة المجموعة أولًا
+Choose five cards in Card Pocket, then start a match.	اختر خمس بطاقات من الجيب ثم ابدأ المباراة.
+Each player brings five cards. Take turns placing one on the 3 by 3 table.	يحضر كل لاعب خمس بطاقات. ضعوا بطاقة بالتناوب على لوحة 3 في 3.
+When your edge is higher than the adjacent enemy edge, that card flips to your side.	إذا كانت حافتك أعلى من حافة الخصم المجاورة، تنقلب بطاقته إلى صفك.
+Equal edges hold. Flips do not chain. Cards never rotate.	عند التساوي لا يتغير شيء. لا توجد انقلابات متسلسلة. لا تدور البطاقات.
+After nine placements, the player with more cards wins.	بعد تسع وضعيات يفوز من يملك بطاقات أكثر.
+Finish lessons and find discoveries to collect cards. All cards have equal total edge points.	أكمل الدروس واكتشف الأسرار لجمع البطاقات. لكل البطاقات مجموع نقاط متساوٍ.
+Select a deck slot in Card Pocket, then select an owned card to replace it.	اختر خانة في الجيب ثم بطاقة تملكها لاستبدالها.
+You	أنت
+Opponent	الخصم
+Collected	المجموعة

@@ -7342,3 +7342,29 @@ The graphics driver keeps hanging. Clips play without the graphics card now.	ໄ
 not from a show: change it in Settings	ບໍ່ໄດ້ຈາກໂຊ: ປ່ຽນມັນໃນການຕັ້ງຄ່າ
 Files on {1} wait for your answer. Press RELINK.	ໄຟລ໌ຢູ່ {1} ກຳລັງລໍຖ້າຄຳຕອບຂອງເຈົ້າ. ກົດ RELINK.
 {1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1} ຫຼິ້ນເປັນ SDR: ຄອມນີ້ຮັກສາ HDR ໄວ້ບໍ່ໄດ້ກັບເອັບເຟັກ ຫຼື ການປ່ຽນນັ້ນ.
+Card Pocket	ກະເປົາບັດ
+Table	ໂຕະ
+Rules	ກົດກະຕິກາ
+Start match	ເລີ່ມເກມ
+Master match	ເກມລະດັບຊຽນ
+Practice table	ໂຕະຝຶກຊ້ອມ
+Master table unlocked	ເປີດໂຕະຊຽນແລ້ວ
+You win	ເຈົ້າຊະນະ
+Opponent wins	ຄູ່ແຂ່ງຊະນະ
+Choose a card, then a square	ເລືອກບັດ ແລ້ວເລືອກຊ່ອງ
+Opponent is thinking	ຄູ່ແຂ່ງກຳລັງຄິດ
+End match	ຈົບເກມ
+Back to table	ກັບໄປໂຕະ
+Undiscovered	ຍັງບໍ່ພົບ
+New card in Card Pocket	ບັດໃໝ່ໃນກະເປົາ
+Select a deck slot first	ເລືອກຊ່ອງຊຸດບັດກ່ອນ
+Choose five cards in Card Pocket, then start a match.	ເລືອກບັດຫ້າໃບໃນກະເປົາ ແລ້ວເລີ່ມເກມ.
+Each player brings five cards. Take turns placing one on the 3 by 3 table.	ແຕ່ລະຄົນນຳບັດຫ້າໃບມາ. ວາງສະຫຼັບກັນເທື່ອລະໃບໃນກະດານ 3 ຄູນ 3.
+When your edge is higher than the adjacent enemy edge, that card flips to your side.	ຖ້າຂອບຂອງເຈົ້າສູງກວ່າຂອບຄູ່ແຂ່ງທີ່ຢູ່ຂ້າງກັນ ບັດນັ້ນຈະເປັນຂອງເຈົ້າ.
+Equal edges hold. Flips do not chain. Cards never rotate.	ຂອບເທົ່າກັນຈະບໍ່ປ່ຽນ. ບໍ່ມີການພິກຕໍ່ເນື່ອງ. ບັດບໍ່ໝູນ.
+After nine placements, the player with more cards wins.	ຫຼັງຈາກວາງເກົ້າໃບ ຜູ້ມີບັດຫຼາຍກວ່າຊະນະ.
+Finish lessons and find discoveries to collect cards. All cards have equal total edge points.	ຮຽນໃຫ້ຈົບ ແລະຄົ້ນພົບຄວາມລັບເພື່ອເກັບບັດ. ທຸກບັດມີຄະແນນລວມເທົ່າກັນ.
+Select a deck slot in Card Pocket, then select an owned card to replace it.	ເລືອກຊ່ອງໃນກະເປົາ ແລ້ວເລືອກບັດມາແທນ.
+You	ເຈົ້າ
+Opponent	ຄູ່ແຂ່ງ
+Collected	ສະສົມແລ້ວ

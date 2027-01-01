@@ -7440,3 +7440,29 @@ The graphics driver keeps hanging. Clips play without the graphics card now.	В�
 not from a show: change it in Settings	не з шоу: змініть це в налаштуваннях
 Files on {1} wait for your answer. Press RELINK.	Файли на {1} чекають на твою відповідь. Натисни RELINK.
 {1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1} йде в SDR: цей комп'ютер не може зберегти HDR із цим ефектом або переходом.
+Card Pocket	Кишеня карт
+Table	Стіл
+Rules	Правила
+Start match	Почати гру
+Master match	Майстерна партія
+Practice table	Тренувальний стіл
+Master table unlocked	Стіл майстра відкрито
+You win	Ви перемогли
+Opponent wins	Суперник перемагає
+Choose a card, then a square	Виберіть карту, потім клітинку
+Opponent is thinking	Суперник думає
+End match	Завершити гру
+Back to table	Назад до столу
+Undiscovered	Не відкрито
+New card in Card Pocket	Нова карта в кишені
+Select a deck slot first	Спершу виберіть слот колоди
+Choose five cards in Card Pocket, then start a match.	Виберіть п’ять карт у кишені й почніть гру.
+Each player brings five cards. Take turns placing one on the 3 by 3 table.	Кожен бере п’ять карт. По черзі кладіть по одній на поле 3 на 3.
+When your edge is higher than the adjacent enemy edge, that card flips to your side.	Якщо ваше ребро вище за сусіднє ребро суперника, карта переходить до вас.
+Equal edges hold. Flips do not chain. Cards never rotate.	За рівності нічого не змінюється. Ланцюгових переворотів немає. Карти не обертаються.
+After nine placements, the player with more cards wins.	Після дев’яти ходів перемагає той, у кого більше карт.
+Finish lessons and find discoveries to collect cards. All cards have equal total edge points.	Завершуйте уроки й знаходьте таємниці, щоб збирати карти. Усі мають однакову суму очок.
+Select a deck slot in Card Pocket, then select an owned card to replace it.	Виберіть слот у кишені, а потім карту для заміни.
+You	Ви
+Opponent	Суперник
+Collected	Зібрано

@@ -7426,3 +7426,29 @@ The graphics driver keeps hanging. Clips play without the graphics card now.	Gra
 not from a show: change it in Settings	ekki úr sýningu: breyttu því í stillingum
 Files on {1} wait for your answer. Press RELINK.	Skrár á {1} bíða eftir svari þínu. Ýttu á RELINK.
 {1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1} spilast í SDR: þessi tölva getur ekki haldið HDR með þessum brellum eða skiptingu.
+Card Pocket	Kortavasi
+Table	Borð
+Rules	Reglur
+Start match	Hefja leik
+Master match	Meistaraleikur
+Practice table	Æfingaborð
+Master table unlocked	Meistaraborð opnað
+You win	Þú vinnur
+Opponent wins	Andstæðingur vinnur
+Choose a card, then a square	Veldu kort og síðan reit
+Opponent is thinking	Andstæðingurinn hugsar
+End match	Ljúka leik
+Back to table	Aftur að borði
+Undiscovered	Ófundið
+New card in Card Pocket	Nýtt kort í vasanum
+Select a deck slot first	Veldu fyrst sæti í stokknum
+Choose five cards in Card Pocket, then start a match.	Veldu fimm kort í vasanum og byrjaðu leik.
+Each player brings five cards. Take turns placing one on the 3 by 3 table.	Hvor leikmaður hefur fimm kort. Leggið til skiptis eitt á 3 sinnum 3 reiti.
+When your edge is higher than the adjacent enemy edge, that card flips to your side.	Ef brún þín er hærri en aðliggjandi brún andstæðings færist kortið til þín.
+Equal edges hold. Flips do not chain. Cards never rotate.	Jafnar brúnir haldast. Engar keðjuveltingar verða. Kort snúast aldrei.
+After nine placements, the player with more cards wins.	Eftir níu niðurleggingar vinnur sá sem á fleiri kort.
+Finish lessons and find discoveries to collect cards. All cards have equal total edge points.	Ljúktu kennslustundum og finndu leyndarmál til að safna kortum. Öll hafa sömu heildarstig.
+Select a deck slot in Card Pocket, then select an owned card to replace it.	Veldu sæti í vasanum og síðan kort til að setja í staðinn.
+You	Þú
+Opponent	Andstæðingur
+Collected	Safnað

@@ -7437,3 +7437,29 @@ The graphics driver keeps hanging. Clips play without the graphics card now.	그
 not from a show: change it in Settings	쇼에서는 바꿀 수 없습니다. 설정에서 바꾸세요
 Files on {1} wait for your answer. Press RELINK.	{1}의 파일이 네 대답을 기다리고 있어. RELINK를 눌러.
 {1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1}은(는) SDR로 재생돼. 이 컴퓨터는 그 효과나 전환에서 HDR을 유지할 수 없어.
+Card Pocket	카드 주머니
+Table	테이블
+Rules	규칙
+Start match	대전 시작
+Master match	마스터 대전
+Practice table	연습 테이블
+Master table unlocked	마스터 테이블 해금
+You win	승리했습니다
+Opponent wins	상대가 이겼습니다
+Choose a card, then a square	카드를 고른 다음 칸을 고르세요
+Opponent is thinking	상대가 생각 중입니다
+End match	대전 종료
+Back to table	테이블로 돌아가기
+Undiscovered	미발견
+New card in Card Pocket	카드 주머니에 새 카드
+Select a deck slot first	먼저 덱 칸을 선택하세요
+Choose five cards in Card Pocket, then start a match.	주머니에서 카드 다섯 장을 골라 대전을 시작하세요.
+Each player brings five cards. Take turns placing one on the 3 by 3 table.	각자 카드 다섯 장을 가져와 3×3 판에 번갈아 한 장씩 놓습니다.
+When your edge is higher than the adjacent enemy edge, that card flips to your side.	마주한 내 가장자리 숫자가 더 크면 옆 상대 카드가 내 편이 됩니다.
+Equal edges hold. Flips do not chain. Cards never rotate.	숫자가 같으면 그대로입니다. 연쇄 반전은 없고 카드는 회전하지 않습니다.
+After nine placements, the player with more cards wins.	아홉 장을 놓은 뒤 더 많은 카드를 가진 쪽이 이깁니다.
+Finish lessons and find discoveries to collect cards. All cards have equal total edge points.	레슨을 끝내고 비밀을 발견해 카드를 모으세요. 모든 카드의 가장자리 합은 같습니다.
+Select a deck slot in Card Pocket, then select an owned card to replace it.	주머니에서 덱 칸을 고른 뒤 보유 카드를 선택해 교체하세요.
+You	나
+Opponent	상대
+Collected	수집

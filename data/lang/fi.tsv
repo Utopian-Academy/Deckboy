@@ -7432,3 +7432,29 @@ The graphics driver keeps hanging. Clips play without the graphics card now.	Gra
 not from a show: change it in Settings	ei esityksestä käsin: muuta se asetuksissa
 Files on {1} wait for your answer. Press RELINK.	Koneella {1} olevat tiedostot odottavat vastaustasi. Paina RELINK.
 {1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1} näkyy SDR:nä: tämä kone ei pysty säilyttämään HDR:ää tuon tehosteen tai siirtymän kanssa.
+Card Pocket	Korttitasku
+Table	Pöytä
+Rules	Säännöt
+Start match	Aloita peli
+Master match	Mestaripeli
+Practice table	Harjoituspöytä
+Master table unlocked	Mestaripöytä avattu
+You win	Voitit
+Opponent wins	Vastustaja voittaa
+Choose a card, then a square	Valitse kortti ja sitten ruutu
+Opponent is thinking	Vastustaja miettii
+End match	Lopeta peli
+Back to table	Takaisin pöytään
+Undiscovered	Löytämätön
+New card in Card Pocket	Uusi kortti taskussa
+Select a deck slot first	Valitse ensin pakan paikka
+Choose five cards in Card Pocket, then start a match.	Valitse taskusta viisi korttia ja aloita peli.
+Each player brings five cards. Take turns placing one on the 3 by 3 table.	Kumpikin tuo viisi korttia. Asettakaa vuorotellen yksi 3 kertaa 3 -ruudukkoon.
+When your edge is higher than the adjacent enemy edge, that card flips to your side.	Jos reunasi on viereistä vastustajan reunaa suurempi, kortti siirtyy puolellesi.
+Equal edges hold. Flips do not chain. Cards never rotate.	Tasareunat eivät muutu. Käännöt eivät ketjuunnu. Kortteja ei kierretä.
+After nine placements, the player with more cards wins.	Yhdeksän asettelun jälkeen eniten kortteja omistava voittaa.
+Finish lessons and find discoveries to collect cards. All cards have equal total edge points.	Kerää kortteja suorittamalla oppitunteja ja löytämällä salaisuuksia. Kaikkien reunapisteiden summa on sama.
+Select a deck slot in Card Pocket, then select an owned card to replace it.	Valitse taskusta pakan paikka ja sitten korvaava kortti.
+You	Sinä
+Opponent	Vastustaja
+Collected	Kerätty

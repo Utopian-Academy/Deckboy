@@ -78,6 +78,7 @@
 #include "core/quantised_take.hpp"
 #include "core/midi_map.hpp"
 #include "core/bugswat.hpp"
+#include "core/karasoka.hpp"
 #include "core/types.hpp"
 #if defined(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH)
 #include "core/beat_look_morph.hpp"
@@ -3636,7 +3637,11 @@ class App {
   void debugOpenMenu(const std::string& which) {
     showStartupDialog_ = false;
     showSplashOverlay_ = false;
-    if (which == "source") {
+    if (which == "karasoka" || which == "karasoka-table" || which == "karasoka-rules" || which == "karasoka-reveal") {
+      openKarasoka();
+      if (which == "karasoka-table") { karasoka_.tab=1; startKarasoka(); }
+      if (which == "karasoka-rules") karasoka_.tab=2;
+    } else if (which == "source") {
       openSourceTypeMenu();
     } else if (which == "routing") {
       openPlaylistRoutingMenu(project_.focusedDeckIndex, 260, 200);
@@ -4477,6 +4482,7 @@ class App {
 #include "app/app_stage.ipp"
 #include "app/app_bugswat.ipp"
 #include "app/app_lessons.ipp"
+#include "app/app_karasoka.ipp"
 
   // Draw the cue's EFFECTIVE audio fade envelope over a waveform rect: ramp
   // up across the fade-in after the in-point, ramp down into the out-point.

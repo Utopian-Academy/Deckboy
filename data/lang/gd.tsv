@@ -7428,3 +7428,29 @@ The graphics driver keeps hanging. Clips play without the graphics card now.	Tha
 not from a show: change it in Settings	chan ann o thaisbeanadh: atharraich e sna roghainnean
 Files on {1} wait for your answer. Press RELINK.	Tha faidhlichean air {1} a' feitheamh ri do fhreagairt. Brùth RELINK.
 {1} plays in SDR: this computer can't keep HDR with that effect or transition.	Tha {1} a' cluich ann an SDR: chan urrainn dhan choimpiutair seo HDR a chumail leis an èifeachd no an eadar-ghluasad sin.
+Card Pocket	Pòcaid chairtean
+Table	Bòrd
+Rules	Riaghailtean
+Start match	Tòisich geama
+Master match	Geama maighstir
+Practice table	Bòrd cleachdaidh
+Master table unlocked	Bòrd maighstir fosgailte
+You win	Bhuannaich thu
+Opponent wins	Bhuannaich an neach-dùbhlain
+Choose a card, then a square	Tagh cairt agus an uair sin ceàrnag
+Opponent is thinking	Tha an neach-dùbhlain a’ smaoineachadh
+End match	Crìoch air a’ gheama
+Back to table	Air ais chun a’ bhùird
+Undiscovered	Gun lorg
+New card in Card Pocket	Cairt ùr sa phòcaid
+Select a deck slot first	Tagh àite sa deic an toiseach
+Choose five cards in Card Pocket, then start a match.	Tagh còig cairtean sa phòcaid agus tòisich geama.
+Each player brings five cards. Take turns placing one on the 3 by 3 table.	Bheir gach cluicheadair còig cairtean. Cuiribh fear mu seach air a’ bhòrd 3 le 3.
+When your edge is higher than the adjacent enemy edge, that card flips to your side.	Ma tha an oir agad nas àirde na oir an nàmhaid ri a thaobh, gluaisidh a’ chairt thugad.
+Equal edges hold. Flips do not chain. Cards never rotate.	Ma tha na h-oirean co-ionann, cha tig atharrachadh. Chan eil slabhraidh ann. Cha tionndaidh cairtean mun cuairt.
+After nine placements, the player with more cards wins.	An dèidh naoi cairtean a chur sìos, buannaichidh am fear leis na cairtean as motha.
+Finish lessons and find discoveries to collect cards. All cards have equal total edge points.	Crìochnaich leasanan agus lorg dìomhaireachdan gus cairtean a chruinneachadh. Tha an aon suim phuingean aig gach cairt.
+Select a deck slot in Card Pocket, then select an owned card to replace it.	Tagh àite sa phòcaid, agus an uair sin cairt airson a chur na àite.
+You	Thusa
+Opponent	Neach-dùbhlain
+Collected	Air an cruinneachadh

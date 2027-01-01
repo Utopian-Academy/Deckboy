@@ -7421,3 +7421,29 @@ The graphics driver keeps hanging. Clips play without the graphics card now.	Ums
 not from a show: change it in Settings	hhayi kusuka embukisweni: kushintshe kuzilungiselelo
 Files on {1} wait for your answer. Press RELINK.	Amafayela aku-{1} alinde impendulo yakho. Cindezela u-RELINK.
 {1} plays in SDR: this computer can't keep HDR with that effect or transition.	U-{1} udlala nge-SDR: le khompyutha ayikwazi ukugcina i-HDR ngaleso sithonjana noma ukushintsha.
+Card Pocket	Iphakethe lamakhadi
+Table	Itafula
+Rules	Imithetho
+Start match	Qala umdlalo
+Master match	Umdlalo wompetha
+Practice table	Itafula lokuzilolonga
+Master table unlocked	Itafula lompetha livuliwe
+You win	Uwinile
+Opponent wins	Imbangi iwine
+Choose a card, then a square	Khetha ikhadi bese ukhetha isikwele
+Opponent is thinking	Imbangi iyacabanga
+End match	Qeda umdlalo
+Back to table	Buyela etafuleni
+Undiscovered	Akukatholakali
+New card in Card Pocket	Ikhadi elisha ephaketheni
+Select a deck slot first	Khetha indawo yedekhi kuqala
+Choose five cards in Card Pocket, then start a match.	Khetha amakhadi amahlanu ephaketheni bese uqala umdlalo.
+Each player brings five cards. Take turns placing one on the 3 by 3 table.	Umdlali ngamunye uletha amakhadi amahlanu. Beka elilodwa ngokushintshana ebhodini lika-3 ngo-3.
+When your edge is higher than the adjacent enemy edge, that card flips to your side.	Uma unqenqema lwakho lukhulu kunolwembangi oluseduze, ikhadi layo liba ngelakho.
+Equal edges hold. Flips do not chain. Cards never rotate.	Uma kulingana akushintshi lutho. Akukho ukuphenduka okulandelanayo. Amakhadi awajiki.
+After nine placements, the player with more cards wins.	Ngemva kokubeka ayisishiyagalolunye, onamakhadi amaningi uyawina.
+Finish lessons and find discoveries to collect cards. All cards have equal total edge points.	Qedela izifundo uthole izimfihlo ukuze uqoqe amakhadi. Wonke anesamba samaphuzu esifanayo.
+Select a deck slot in Card Pocket, then select an owned card to replace it.	Khetha indawo ephaketheni bese ukhetha ikhadi ozolifaka esikhundleni.
+You	Wena
+Opponent	Imbangi
+Collected	Okuqoqiwe

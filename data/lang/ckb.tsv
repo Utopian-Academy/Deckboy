@@ -7434,3 +7434,29 @@ The graphics driver keeps hanging. Clips play without the graphics card now.	د�
 not from a show: change it in Settings	لە فایلی نمایشەوە ڕێگەپێدراو نییە: لە ڕێکخستنەکاندا بیگۆڕە
 Files on {1} wait for your answer. Press RELINK.	فایلەکانی سەر {1} چاوەڕێی وەڵامی تۆن. RELINK دابگرە.
 {1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1} بە SDR لێدەدرێت: ئەم کۆمپیوتەرە ناتوانێت HDR لەگەڵ ئەو کاریگەری یان گواستنەوەیە بپارێزێت.
+Card Pocket	گیرفانی کارتەکان
+Table	مێز
+Rules	یاساکان
+Start match	دەستپێکردنی یاری
+Master match	یاریی مامۆستا
+Practice table	مێزی ڕاهێنان
+Master table unlocked	مێزی مامۆستا کراوەیە
+You win	تۆ بردتەوە
+Opponent wins	بەرامبەر بردیەوە
+Choose a card, then a square	کارتێک و پاشان خانەیەک هەڵبژێرە
+Opponent is thinking	بەرامبەر بیر دەکاتەوە
+End match	کۆتایی یاری
+Back to table	گەڕانەوە بۆ مێز
+Undiscovered	نەدۆزراوە
+New card in Card Pocket	کارتی نوێ لە گیرفان
+Select a deck slot first	سەرەتا خانەیەکی دەستەکە هەڵبژێرە
+Choose five cards in Card Pocket, then start a match.	پێنج کارت لە گیرفان هەڵبژێرە و یاری دەست پێ بکە.
+Each player brings five cards. Take turns placing one on the 3 by 3 table.	هەر یاریزانێک پێنج کارت دەهێنێت. بە نۆرە یەک کارت لەسەر تەختەی ٣ بە ٣ دابنێن.
+When your edge is higher than the adjacent enemy edge, that card flips to your side.	ئەگەر لێواری تۆ لە لێواری بەرامبەر زیاتر بێت، کارتەكەی دەبێتە هی تۆ.
+Equal edges hold. Flips do not chain. Cards never rotate.	لێواری یەکسان ناگۆڕێت. هەڵگەڕانەوە زنجیرەیی نییە. کارت ناخولێتەوە.
+After nine placements, the player with more cards wins.	دوای نۆ دانان، ئەوەی کارتی زیاتر هەیە دەباتەوە.
+Finish lessons and find discoveries to collect cards. All cards have equal total edge points.	وانەکان تەواو بکە و نهێنییەکان بدۆزەوە بۆ کۆکردنەوەی کارت. کۆی خاڵی هەموو کارتێک یەکسانە.
+Select a deck slot in Card Pocket, then select an owned card to replace it.	خانەیەک لە گیرفان هەڵبژێرە، پاشان کارتێک بۆ جێگرتنەوەی.
+You	تۆ
+Opponent	بەرامبەر
+Collected	کۆکراوە

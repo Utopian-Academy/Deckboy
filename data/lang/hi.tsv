@@ -7440,3 +7440,29 @@ The graphics driver keeps hanging. Clips play without the graphics card now.	ग
 not from a show: change it in Settings	शो से नहीं: इसे सेटिंग्स में बदलें
 Files on {1} wait for your answer. Press RELINK.	{1} की फ़ाइलें तुम्हारे जवाब का इंतज़ार कर रही हैं। RELINK दबाओ।
 {1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1} SDR में चल रहा है: यह कंप्यूटर उस इफ़ेक्ट या ट्रांज़िशन के साथ HDR नहीं रख सकता।
+Card Pocket	कार्ड की जेब
+Table	मेज़
+Rules	नियम
+Start match	खेल शुरू करें
+Master match	मास्टर मैच
+Practice table	अभ्यास की मेज़
+Master table unlocked	मास्टर मेज़ खुल गई
+You win	आप जीते
+Opponent wins	प्रतिद्वंद्वी जीता
+Choose a card, then a square	पहले कार्ड, फिर खाना चुनें
+Opponent is thinking	प्रतिद्वंद्वी सोच रहा है
+End match	खेल समाप्त करें
+Back to table	मेज़ पर लौटें
+Undiscovered	अनखोजा
+New card in Card Pocket	कार्ड की जेब में नया कार्ड
+Select a deck slot first	पहले डेक का स्थान चुनें
+Choose five cards in Card Pocket, then start a match.	जेब में पाँच कार्ड चुनें और खेल शुरू करें।
+Each player brings five cards. Take turns placing one on the 3 by 3 table.	हर खिलाड़ी पाँच कार्ड लाता है। 3 गुणा 3 के बोर्ड पर बारी-बारी से एक कार्ड रखें।
+When your edge is higher than the adjacent enemy edge, that card flips to your side.	यदि आपका किनारा पास वाले विरोधी किनारे से बड़ा है, तो वह कार्ड आपका हो जाता है।
+Equal edges hold. Flips do not chain. Cards never rotate.	बराबर किनारे नहीं बदलते। पलटने की शृंखला नहीं बनती। कार्ड नहीं घूमते।
+After nine placements, the player with more cards wins.	नौ कार्ड रखने के बाद जिसके पास अधिक कार्ड हैं, वह जीतता है।
+Finish lessons and find discoveries to collect cards. All cards have equal total edge points.	पाठ पूरे करके और रहस्य खोजकर कार्ड इकट्ठे करें। सभी कार्डों का कुल अंक बराबर है।
+Select a deck slot in Card Pocket, then select an owned card to replace it.	जेब में डेक का स्थान चुनें, फिर बदलने के लिए अपना कार्ड चुनें।
+You	आप
+Opponent	प्रतिद्वंद्वी
+Collected	एकत्रित

@@ -7378,3 +7378,29 @@ The graphics driver keeps hanging. Clips play without the graphics card now.	Der
 not from a show: change it in Settings	nicht aus einer Show heraus: in den Einstellungen ändern
 Files on {1} wait for your answer. Press RELINK.	Dateien auf {1} warten auf deine Antwort. Drück RELINK.
 {1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1} läuft in SDR: Dieser Rechner kann HDR mit diesem Effekt oder Übergang nicht halten.
+Card Pocket	Kartenfach
+Table	Tisch
+Rules	Regeln
+Start match	Partie starten
+Master match	Meisterpartie
+Practice table	Übungstisch
+Master table unlocked	Meistertisch freigeschaltet
+You win	Du gewinnst
+Opponent wins	Gegner gewinnt
+Choose a card, then a square	Wähle eine Karte, dann ein Feld
+Opponent is thinking	Gegner überlegt
+End match	Partie beenden
+Back to table	Zurück zum Tisch
+Undiscovered	Unentdeckt
+New card in Card Pocket	Neue Karte im Kartenfach
+Select a deck slot first	Wähle zuerst einen Deckplatz
+Choose five cards in Card Pocket, then start a match.	Wähle fünf Karten im Kartenfach und starte dann eine Partie.
+Each player brings five cards. Take turns placing one on the 3 by 3 table.	Jeder bringt fünf Karten mit. Legt abwechselnd eine auf das 3-mal-3-Feld.
+When your edge is higher than the adjacent enemy edge, that card flips to your side.	Ist deine Kante höher als die benachbarte gegnerische Kante, wechselt die Karte auf deine Seite.
+Equal edges hold. Flips do not chain. Cards never rotate.	Gleiche Kanten bleiben. Das Umdrehen setzt sich nicht fort. Karten drehen sich nie.
+After nine placements, the player with more cards wins.	Nach neun Zügen gewinnt, wer mehr Karten besitzt.
+Finish lessons and find discoveries to collect cards. All cards have equal total edge points.	Schließe Lektionen ab und entdecke Geheimnisse, um Karten zu sammeln. Alle Karten haben gleich viele Kantenpunkte.
+Select a deck slot in Card Pocket, then select an owned card to replace it.	Wähle im Kartenfach einen Deckplatz und dann eine deiner Karten als Ersatz.
+You	Du
+Opponent	Gegner
+Collected	Gesammelt

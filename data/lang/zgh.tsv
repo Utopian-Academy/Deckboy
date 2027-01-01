@@ -7317,3 +7317,29 @@ The graphics driver keeps hanging. Clips play without the graphics card now.	ⴰ
 not from a show: change it in Settings	ⵓⵔ ⴷ ⵙⴳ ⵓⵙⴽⴰⵏ: ⵙⵏⴼⵍ ⵜ ⴳ ⵜⵙⵖⴰⵍ
 Files on {1} wait for your answer. Press RELINK.	ⵉⴼⵓⵢⵍⴰ ⵏ {1} ⴰⵔ ⵜⵜⵇⵇⵍⵏ ⵜⴰⵎⵔⴰⵔⵓⵜ ⵏⵏⴽ. ⴰⴷⵔ RELINK.
 {1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1} ⴰⵔ ⵉⵜⵜⵓⵔⴰⵔ ⵙ SDR: ⴰⵙⵍⴽⵉⵎ ⴰⴷ ⵓⵔ ⵉⵥⴹⴰⵔ ⴰⴷ ⵉⵃⴹⵓ HDR ⴰⴽⴷ ⵜⵉⵎⵉⴹⵉⵜ ⵏⵏⴰ ⵏⵖ ⴰⵣⵔⴰⵢ ⵏⵏⴰ.
+Card Pocket	ⵜⴰⵊⵓⴱⵜ ⵏ ⵜⴽⴰⵕⴹⵉⵏ
+Table	ⵜⴰⴱⵍⴰ
+Rules	ⵉⵍⵓⴳⴰⵏ
+Start match	ⴱⴷⵓ ⵓⵔⴰⵔ
+Master match	ⵓⵔⴰⵔ ⵏ ⵓⵎⵙⵍⵎⴰⴷ
+Practice table	ⵜⴰⴱⵍⴰ ⵏ ⵓⵍⵎⵎⵓⴷ
+Master table unlocked	ⵜⴰⴱⵍⴰ ⵏ ⵓⵎⵙⵍⵎⴰⴷ ⵜⵔⵣⵎ
+You win	ⵜⵔⵏⵉⴷ
+Opponent wins	ⵢⵔⵏⴰ ⵓⵏⵎⴳⴰⵍ
+Choose a card, then a square	ⵙⵜⵉ ⵜⴰⴽⴰⵕⴹⴰ, ⴷⴼⴼⵉⵔ ⵢⴰⵏ ⵓⵙⴰⴳⵎ
+Opponent is thinking	ⴰⵔ ⵉⵜⵜⵅⵎⵎⴰⵎ ⵓⵏⵎⴳⴰⵍ
+End match	ⴼⴽ ⵉ ⵓⵔⴰⵔ
+Back to table	ⵓⵖⴰⵍ ⵖⵔ ⵜⴱⵍⴰ
+Undiscovered	ⵓⵔ ⵉⵜⵜⵓⴰⴼ
+New card in Card Pocket	ⵜⴰⴽⴰⵕⴹⴰ ⵜⴰⵎⴰⵢⵏⵓⵜ ⴳ ⵜⵊⵓⴱⵜ
+Select a deck slot first	ⵙⵜⵉ ⴰⴷⵖⴰⵔ ⴷⴰⵜ
+Choose five cards in Card Pocket, then start a match.	ⵙⵜⵉ ⵙⵎⵎⵓⵙⵜ ⵜⴽⴰⵕⴹⵉⵏ ⴳ ⵜⵊⵓⴱⵜ, ⴷⴼⴼⵉⵔ ⴱⴷⵓ ⵓⵔⴰⵔ.
+Each player brings five cards. Take turns placing one on the 3 by 3 table.	ⴽⵓ ⴰⵎⵓⵔⴰⵔ ⵉⵙⴰⵡⵍ ⵙⵎⵎⵓⵙⵜ ⵜⴽⴰⵕⴹⵉⵏ. ⵙⵔⵙⴰⵜ ⵢⴰⵜ ⴽⵓ ⵜⵉⴽⴽⴰⵍⵜ ⴳ ⵜⴱⵍⴰ 3 ⴳ 3.
+When your edge is higher than the adjacent enemy edge, that card flips to your side.	ⵉⵖ ⵉⵍⵍⴰ ⵢⵉⵔⵉ ⵏⵏⴽ ⵉⴼⵓⵍⴽⵉ ⵅⴼ ⵢⵉⵔⵉ ⵏ ⵓⵏⵎⴳⴰⵍ, ⵜⴰⴽⴰⵕⴹⴰ ⴰⴷ ⵜⵓⵖⴰⵍ ⵖⵓⵔⴽ.
+Equal edges hold. Flips do not chain. Cards never rotate.	ⵉⵔⵉⵡⵏ ⵉⵎⵙⴰⵙⴰⵏ ⵓⵔ ⴱⴷⴷⵍⵏ. ⵓⵔ ⵉⵍⵍⵉ ⵓⵣⴷⴰⵢ. ⵜⵉⴽⴰⵕⴹⵉⵏ ⵓⵔ ⴷⵓⵔⵏⵜ.
+After nine placements, the player with more cards wins.	ⴷⴼⴼⵉⵔ ⵜⵥⴰ ⵏ ⵜⵙⵔⵙⵉⵏ, ⵉⵔⵏⵓ ⵡⵉⵏ ⵉⵙⵄⴰⵏ ⵓⴳⴳⴰⵔ ⵏ ⵜⴽⴰⵕⴹⵉⵏ.
+Finish lessons and find discoveries to collect cards. All cards have equal total edge points.	ⴼⴽ ⵉ ⵜⵎⵙⵉⵔⵉⵏ ⵙ ⴷⴼⴼⵉⵔ ⵜⴰⴼⴷ ⵜⵉⴼⵔⴰⵙⵉⵏ ⴰⴼⴰⴷ ⴰⴷ ⵜⴳⵔⴷ ⵜⵉⴽⴰⵕⴹⵉⵏ. ⵉⵎⵙⴰⵙⴰ ⵓⵎⴹⴰⵏ ⵏ ⵜⵏⵇⵇⵉⴹⵉⵏ ⵏ ⵎⴰⵕⵕⴰ.
+Select a deck slot in Card Pocket, then select an owned card to replace it.	ⵙⵜⵉ ⴰⴷⵖⴰⵔ ⴳ ⵜⵊⵓⴱⵜ, ⴷⴼⴼⵉⵔ ⵜⴰⴽⴰⵕⴹⴰ ⵉ ⵓⴱⴷⴷⵍ.
+You	ⴽⵉⵢⵢⵉ
+Opponent	ⴰⵏⵎⴳⴰⵍ
+Collected	ⵉⵜⵜⵓⵎⵓⵏ

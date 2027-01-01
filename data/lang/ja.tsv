@@ -7439,3 +7439,29 @@ The graphics driver keeps hanging. Clips play without the graphics card now.	グ
 not from a show: change it in Settings	ショーからは変更できません。設定で変更してください
 Files on {1} wait for your answer. Press RELINK.	{1} のファイルが返事を待っているよ。RELINK を押して。
 {1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1} は SDR で再生中。このパソコンは、そのエフェクトやトランジションでは HDR を保てないよ。
+Card Pocket	カードポケット
+Table	対戦卓
+Rules	ルール
+Start match	対戦開始
+Master match	達人戦
+Practice table	練習卓
+Master table unlocked	達人卓を解放
+You win	あなたの勝ち
+Opponent wins	相手の勝ち
+Choose a card, then a square	カードを選び、次にマスを選択
+Opponent is thinking	相手が考えています
+End match	対戦終了
+Back to table	卓に戻る
+Undiscovered	未発見
+New card in Card Pocket	カードポケットに新しいカード
+Select a deck slot first	先にデッキの枠を選択
+Choose five cards in Card Pocket, then start a match.	ポケットで5枚選んでから対戦を始めます。
+Each player brings five cards. Take turns placing one on the 3 by 3 table.	各自5枚を用意し、3×3の盤に交互に1枚ずつ置きます。
+When your edge is higher than the adjacent enemy edge, that card flips to your side.	隣の敵カードより向かい合う辺の数字が大きければ、そのカードが裏返ります。
+Equal edges hold. Flips do not chain. Cards never rotate.	同じ数字なら変わりません。連鎖はなく、カードは回転しません。
+After nine placements, the player with more cards wins.	9枚置いた後、所有するカードが多い方の勝ちです。
+Finish lessons and find discoveries to collect cards. All cards have equal total edge points.	レッスンや発見でカードを集めましょう。辺の数字の合計は全カード同じです。
+Select a deck slot in Card Pocket, then select an owned card to replace it.	ポケットでデッキ枠を選び、所持カードを選んで入れ替えます。
+You	あなた
+Opponent	相手
+Collected	収集済み

@@ -7425,3 +7425,29 @@ The graphics driver keeps hanging. Clips play without the graphics card now.	Gra
 not from a show: change it in Settings	bir gösteriden olmaz: ayarlardan değiştirin
 Files on {1} wait for your answer. Press RELINK.	{1} üzerindeki dosyalar cevabını bekliyor. RELINK'e bas.
 {1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1} SDR olarak oynuyor: bu bilgisayar o efekt ya da geçişle HDR'ı koruyamıyor.
+Card Pocket	Kart Cebi
+Table	Masa
+Rules	Kurallar
+Start match	Maçı başlat
+Master match	Usta maçı
+Practice table	Alıştırma masası
+Master table unlocked	Usta masası açıldı
+You win	Kazandınız
+Opponent wins	Rakip kazandı
+Choose a card, then a square	Bir kart, sonra bir kare seçin
+Opponent is thinking	Rakip düşünüyor
+End match	Maçı bitir
+Back to table	Masaya dön
+Undiscovered	Keşfedilmedi
+New card in Card Pocket	Kart cebinde yeni kart
+Select a deck slot first	Önce bir deste yuvası seçin
+Choose five cards in Card Pocket, then start a match.	Cebinizde beş kart seçip maçı başlatın.
+Each player brings five cards. Take turns placing one on the 3 by 3 table.	Her oyuncu beş kart getirir. 3’e 3 tahtaya sırayla birer kart koyun.
+When your edge is higher than the adjacent enemy edge, that card flips to your side.	Kenarı bitişik rakip kenarından yüksek olan kart rakibin kartını sizin tarafınıza çevirir.
+Equal edges hold. Flips do not chain. Cards never rotate.	Eşit kenarlar değişmez. Çevirmeler zincir oluşturmaz. Kartlar dönmez.
+After nine placements, the player with more cards wins.	Dokuz yerleştirmeden sonra daha çok kartı olan kazanır.
+Finish lessons and find discoveries to collect cards. All cards have equal total edge points.	Dersleri bitirip keşifler yaparak kart toplayın. Tüm kartların toplam kenar puanı eşittir.
+Select a deck slot in Card Pocket, then select an owned card to replace it.	Cepte bir deste yuvası, sonra onun yerine koyacağınız kartı seçin.
+You	Sen
+Opponent	Rakip
+Collected	Toplanan

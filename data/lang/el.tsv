@@ -7424,3 +7424,29 @@ The graphics driver keeps hanging. Clips play without the graphics card now.	Τ�
 not from a show: change it in Settings	όχι μέσα από show: άλλαξέ το στις ρυθμίσεις
 Files on {1} wait for your answer. Press RELINK.	Αρχεία στο {1} περιμένουν την απάντησή σου. Πάτα RELINK.
 {1} plays in SDR: this computer can't keep HDR with that effect or transition.	Το {1} παίζει σε SDR: αυτός ο υπολογιστής δεν μπορεί να κρατήσει το HDR με αυτό το εφέ ή τη μετάβαση.
+Card Pocket	Θήκη καρτών
+Table	Τραπέζι
+Rules	Κανόνες
+Start match	Έναρξη αγώνα
+Master match	Αγώνας μαεστρίας
+Practice table	Τραπέζι εξάσκησης
+Master table unlocked	Ξεκλειδώθηκε το τραπέζι μαεστρίας
+You win	Νίκησες
+Opponent wins	Ο αντίπαλος κερδίζει
+Choose a card, then a square	Διάλεξε κάρτα και μετά τετράγωνο
+Opponent is thinking	Ο αντίπαλος σκέφτεται
+End match	Τέλος αγώνα
+Back to table	Πίσω στο τραπέζι
+Undiscovered	Ανεξερεύνητο
+New card in Card Pocket	Νέα κάρτα στη θήκη
+Select a deck slot first	Διάλεξε πρώτα θέση τράπουλας
+Choose five cards in Card Pocket, then start a match.	Διάλεξε πέντε κάρτες στη θήκη και ξεκίνα.
+Each player brings five cards. Take turns placing one on the 3 by 3 table.	Κάθε παίκτης φέρνει πέντε κάρτες. Βάζετε εναλλάξ μία στο πλέγμα 3 επί 3.
+When your edge is higher than the adjacent enemy edge, that card flips to your side.	Αν η πλευρά σου είναι μεγαλύτερη από τη διπλανή αντίπαλη πλευρά, η κάρτα γίνεται δική σου.
+Equal edges hold. Flips do not chain. Cards never rotate.	Στην ισοπαλία τίποτα δεν αλλάζει. Δεν υπάρχουν αλυσιδωτές ανατροπές. Οι κάρτες δεν περιστρέφονται.
+After nine placements, the player with more cards wins.	Μετά από εννέα τοποθετήσεις κερδίζει όποιος έχει περισσότερες κάρτες.
+Finish lessons and find discoveries to collect cards. All cards have equal total edge points.	Ολοκλήρωσε μαθήματα και ανακάλυψε μυστικά για να συλλέξεις κάρτες. Όλες έχουν ίδιο σύνολο πόντων.
+Select a deck slot in Card Pocket, then select an owned card to replace it.	Διάλεξε θέση στη θήκη και μετά μια κάρτα για αντικατάσταση.
+You	Εσύ
+Opponent	Αντίπαλος
+Collected	Συλλογή

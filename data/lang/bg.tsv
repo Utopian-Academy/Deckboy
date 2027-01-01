@@ -7433,3 +7433,29 @@ The graphics driver keeps hanging. Clips play without the graphics card now.	Г�
 not from a show: change it in Settings	не от шоу: променете го в настройките
 Files on {1} wait for your answer. Press RELINK.	Файлове на {1} чакат отговора ти. Натисни RELINK.
 {1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1} върви в SDR: този компютър не може да запази HDR с този ефект или преход.
+Card Pocket	Джоб за карти
+Table	Маса
+Rules	Правила
+Start match	Начало на играта
+Master match	Майсторска игра
+Practice table	Учебна маса
+Master table unlocked	Майсторската маса е отключена
+You win	Печелиш
+Opponent wins	Противникът печели
+Choose a card, then a square	Избери карта, после поле
+Opponent is thinking	Противникът обмисля
+End match	Край на играта
+Back to table	Обратно към масата
+Undiscovered	Неоткрито
+New card in Card Pocket	Нова карта в джоба
+Select a deck slot first	Първо избери място в тестето
+Choose five cards in Card Pocket, then start a match.	Избери пет карти от джоба и започни игра.
+Each player brings five cards. Take turns placing one on the 3 by 3 table.	Всеки носи пет карти. Редувайте се да поставяте по една на дъската 3 на 3.
+When your edge is higher than the adjacent enemy edge, that card flips to your side.	Ако твоята страна е по-висока от съседната противникова, картата става твоя.
+Equal edges hold. Flips do not chain. Cards never rotate.	При равенство нищо не се променя. Няма верижно обръщане. Картите не се въртят.
+After nine placements, the player with more cards wins.	След девет поставяния печели този с повече карти.
+Finish lessons and find discoveries to collect cards. All cards have equal total edge points.	Завършвай уроци и откривай тайни, за да събираш карти. Всички имат еднакъв сбор от точки.
+Select a deck slot in Card Pocket, then select an owned card to replace it.	Избери място в джоба, после карта, с която да го замениш.
+You	Ти
+Opponent	Противник
+Collected	Събрани

@@ -7403,3 +7403,29 @@ The graphics driver keeps hanging. Clips play without the graphics card now.	Ste
 not from a show: change it in Settings	nie z pokazu: zmień to w ustawieniach
 Files on {1} wait for your answer. Press RELINK.	Pliki na {1} czekają na twoją odpowiedź. Naciśnij RELINK.
 {1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1} leci w SDR: ten komputer nie utrzyma HDR z tym efektem lub przejściem.
+Card Pocket	Kieszeń kart
+Table	Stół
+Rules	Zasady
+Start match	Rozpocznij grę
+Master match	Partia mistrzowska
+Practice table	Stół treningowy
+Master table unlocked	Odblokowano stół mistrzowski
+You win	Wygrywasz
+Opponent wins	Przeciwnik wygrywa
+Choose a card, then a square	Wybierz kartę, potem pole
+Opponent is thinking	Przeciwnik myśli
+End match	Zakończ grę
+Back to table	Wróć do stołu
+Undiscovered	Nieodkryte
+New card in Card Pocket	Nowa karta w kieszeni
+Select a deck slot first	Najpierw wybierz miejsce w talii
+Choose five cards in Card Pocket, then start a match.	Wybierz pięć kart z kieszeni i rozpocznij grę.
+Each player brings five cards. Take turns placing one on the 3 by 3 table.	Każdy ma pięć kart. Na zmianę kładźcie po jednej na planszy 3 na 3.
+When your edge is higher than the adjacent enemy edge, that card flips to your side.	Jeśli twój brzeg jest wyższy od sąsiedniego brzegu przeciwnika, jego karta przechodzi do ciebie.
+Equal edges hold. Flips do not chain. Cards never rotate.	Równe brzegi pozostają. Odwracanie nie tworzy łańcucha. Karty nie obracają się.
+After nine placements, the player with more cards wins.	Po dziewięciu ruchach wygrywa ten, kto ma więcej kart.
+Finish lessons and find discoveries to collect cards. All cards have equal total edge points.	Kończ lekcje i odkrywaj tajemnice, by zbierać karty. Wszystkie mają taką samą sumę punktów.
+Select a deck slot in Card Pocket, then select an owned card to replace it.	Wybierz miejsce w kieszeni, a potem kartę na podmianę.
+You	Ty
+Opponent	Przeciwnik
+Collected	Zebrano

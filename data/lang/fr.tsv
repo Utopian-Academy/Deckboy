@@ -7353,3 +7353,28 @@ The graphics driver keeps hanging. Clips play without the graphics card now.	Le 
 not from a show: change it in Settings	pas depuis un spectacle : à changer dans les réglages
 Files on {1} wait for your answer. Press RELINK.	Des fichiers sur {1} attendent ta réponse. Appuie sur RELINK.
 {1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1} passe en SDR : cet ordinateur ne peut pas garder le HDR avec cet effet ou cette transition.
+Card Pocket	Poche à cartes
+Rules	Règles
+Start match	Commencer une partie
+Master match	Partie de maître
+Practice table	Table d’entraînement
+Master table unlocked	Table de maître débloquée
+You win	Vous gagnez
+Opponent wins	L’adversaire gagne
+Choose a card, then a square	Choisissez une carte, puis une case
+Opponent is thinking	L’adversaire réfléchit
+End match	Terminer la partie
+Back to table	Retour à la table
+Undiscovered	Inconnu
+New card in Card Pocket	Nouvelle carte dans la poche
+Select a deck slot first	Sélectionnez d’abord un emplacement du jeu
+Choose five cards in Card Pocket, then start a match.	Choisissez cinq cartes dans la poche, puis commencez une partie.
+Each player brings five cards. Take turns placing one on the 3 by 3 table.	Chaque joueur apporte cinq cartes. Posez-en une à tour de rôle sur la grille 3 par 3.
+When your edge is higher than the adjacent enemy edge, that card flips to your side.	Si votre bord dépasse le bord adverse voisin, sa carte passe de votre côté.
+Equal edges hold. Flips do not chain. Cards never rotate.	En cas d’égalité, rien ne change. Les retournements ne se propagent pas. Les cartes ne tournent jamais.
+After nine placements, the player with more cards wins.	Après neuf placements, celui qui possède le plus de cartes gagne.
+Finish lessons and find discoveries to collect cards. All cards have equal total edge points.	Terminez des leçons et faites des découvertes pour collectionner les cartes. Toutes ont le même total de points.
+Select a deck slot in Card Pocket, then select an owned card to replace it.	Choisissez un emplacement dans la poche, puis une de vos cartes pour le remplacer.
+You	Vous
+Opponent	Adversaire
+Collected	Collection

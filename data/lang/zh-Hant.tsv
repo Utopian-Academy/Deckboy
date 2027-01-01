@@ -7432,3 +7432,29 @@ The graphics driver keeps hanging. Clips play without the graphics card now.	圖
 not from a show: change it in Settings	演出檔案不能更改此項：請在設定中更改
 Files on {1} wait for your answer. Press RELINK.	{1} 上的檔案在等你回答。按 RELINK。
 {1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1} 以 SDR 播放：這台電腦無法在該效果或轉場下保留 HDR。
+Card Pocket	卡牌口袋
+Table	對戰桌
+Rules	規則
+Start match	開始對局
+Master match	大師對局
+Practice table	練習桌
+Master table unlocked	已解鎖大師桌
+You win	你贏了
+Opponent wins	對手獲勝
+Choose a card, then a square	先選卡牌，再選格子
+Opponent is thinking	對手正在思考
+End match	結束對局
+Back to table	返回對戰桌
+Undiscovered	未發現
+New card in Card Pocket	卡牌口袋裡有新卡牌
+Select a deck slot first	請先選擇一個牌組欄位
+Choose five cards in Card Pocket, then start a match.	在口袋中選五張牌，然後開始對局。
+Each player brings five cards. Take turns placing one on the 3 by 3 table.	每人帶五張牌，在三乘三的棋盤上輪流放一張。
+When your edge is higher than the adjacent enemy edge, that card flips to your side.	如果你的相鄰邊數值更高，對方的卡牌就翻到你這邊。
+Equal edges hold. Flips do not chain. Cards never rotate.	數值相等時不變。翻牌不會連鎖，卡牌不能旋轉。
+After nine placements, the player with more cards wins.	放完九張牌後，擁有卡牌較多的一方獲勝。
+Finish lessons and find discoveries to collect cards. All cards have equal total edge points.	完成課程和發現秘密來收集卡牌。所有卡牌的邊數值總和相等。
+Select a deck slot in Card Pocket, then select an owned card to replace it.	先在口袋中選牌組欄位，再選一張已有卡牌替換。
+You	你
+Opponent	對手
+Collected	已收集

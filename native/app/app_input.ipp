@@ -113,6 +113,7 @@
       return;
     }
     // Bug Swat's handheld takes every click while it is up.
+    if (handleKarasokaClick(x, y)) return;
     if (handleBugSwatClick(x, y)) {
       return;
     }
@@ -2082,6 +2083,7 @@
       return;
     }
 
+    if (handleKarasokaKey(key, keyRepeat)) return;
     if (handleBugSwatKey(key, keyRepeat)) {
       return;
     }

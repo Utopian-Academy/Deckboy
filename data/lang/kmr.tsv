@@ -7423,3 +7423,29 @@ The graphics driver keeps hanging. Clips play without the graphics card now.	Ajo
 not from a show: change it in Settings	ne ji pêşandanekê: di mîhengan de biguherîne
 Files on {1} wait for your answer. Press RELINK.	Pelên li ser {1} li benda bersiva te ne. RELINK bitikîne.
 {1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1} bi SDR dilîze: ev komputer nikare HDR bi wê efektê an derbasbûnê re biparêze.
+Card Pocket	Bêrîka qertan
+Table	Mase
+Rules	Rêgez
+Start match	Lîstikê bide destpêkirin
+Master match	Lîstika mamoste
+Practice table	Maseya pratîkê
+Master table unlocked	Maseya mamoste vekirî ye
+You win	Te bi dest xist
+Opponent wins	Hevrik bi dest xist
+Choose a card, then a square	Qertekê û paşê qadekê hilbijêre
+Opponent is thinking	Hevrik difikire
+End match	Lîstikê biqedîne
+Back to table	Vegere masê
+Undiscovered	Nedîtî
+New card in Card Pocket	Qerteke nû di bêrikê de
+Select a deck slot first	Pêşî cihê desteya qertan hilbijêre
+Choose five cards in Card Pocket, then start a match.	Pênc qertan di bêrikê de hilbijêre û lîstikê dest pê bike.
+Each player brings five cards. Take turns placing one on the 3 by 3 table.	Her lîstikvan pênc qertan tîne. Bi dor yekê li ser tabloya 3 bi 3 deyne.
+When your edge is higher than the adjacent enemy edge, that card flips to your side.	Heke keviyê te ji keviyê dijminê tenişt mezintir be, qert li aliyê te dibe.
+Equal edges hold. Flips do not chain. Cards never rotate.	Di wekheviyê de tiştek naguherî. Zencîra zivirandinê tune. Qert nayên zivirandin.
+After nine placements, the player with more cards wins.	Piştî neh danan, yê ku bêtir qert hene wî bi dest xist.
+Finish lessons and find discoveries to collect cards. All cards have equal total edge points.	Dersan biqedîne û razan bibîne da ku qertan berhev bikî. Hemû heman tevahiya xalan hene.
+Select a deck slot in Card Pocket, then select an owned card to replace it.	Cihê bêrikê hilbijêre, paşê qertekê ji bo guherandinê.
+You	Tu
+Opponent	Hevrik
+Collected	Berhevkirî

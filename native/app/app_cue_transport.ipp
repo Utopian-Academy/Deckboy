@@ -5940,6 +5940,7 @@
       const std::string tail = typedCueSearchBuffer_.substr(typedCueSearchBuffer_.size() - 3);
       if (!cueIndexByToken(focusedDeck(), tail) && deckboy::core::seal::opensL(tail)) {
         hiddenSourcesFound_ = true;
+        karasokaSecret(8);
         deckboy::extras::openSeal("l", deckboy::core::seal::keyL(tail));
         std::error_code ec;
         fs::create_directories(Paths::stateDir(), ec);

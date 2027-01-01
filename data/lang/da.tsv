@@ -7357,3 +7357,29 @@ The graphics driver keeps hanging. Clips play without the graphics card now.	Gra
 not from a show: change it in Settings	ikke fra et show: ret det i indstillingerne
 Files on {1} wait for your answer. Press RELINK.	Filer på {1} venter på dit svar. Tryk på RELINK.
 {1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1} afspilles i SDR: denne computer kan ikke beholde HDR med den effekt eller overgang.
+Card Pocket	Kortlomme
+Table	Bord
+Rules	Regler
+Start match	Start kamp
+Master match	Mesterkamp
+Practice table	Øvelsesbord
+Master table unlocked	Mesterbord låst op
+You win	Du vinder
+Opponent wins	Modstanderen vinder
+Choose a card, then a square	Vælg et kort og så et felt
+Opponent is thinking	Modstanderen tænker
+End match	Afslut kamp
+Back to table	Tilbage til bordet
+Undiscovered	Uopdaget
+New card in Card Pocket	Nyt kort i kortlommen
+Select a deck slot first	Vælg først en plads i bunken
+Choose five cards in Card Pocket, then start a match.	Vælg fem kort i lommen, og start en kamp.
+Each player brings five cards. Take turns placing one on the 3 by 3 table.	Hver spiller har fem kort. Læg skiftevis ét på 3 gange 3-feltet.
+When your edge is higher than the adjacent enemy edge, that card flips to your side.	Hvis din kant er højere end den tilstødende modstanders, skifter kortet side.
+Equal edges hold. Flips do not chain. Cards never rotate.	Lige kanter ændres ikke. Der er ingen kæder. Kort drejes aldrig.
+After nine placements, the player with more cards wins.	Efter ni placeringer vinder den med flest kort.
+Finish lessons and find discoveries to collect cards. All cards have equal total edge points.	Gennemfør lektioner og opdag hemmeligheder for at samle kort. Alle har samme samlede kantværdi.
+Select a deck slot in Card Pocket, then select an owned card to replace it.	Vælg en plads i lommen og derefter et kort som erstatning.
+You	Dig
+Opponent	Modstander
+Collected	Samlet

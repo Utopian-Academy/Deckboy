@@ -7451,3 +7451,29 @@ The graphics driver keeps hanging. Clips play without the graphics card now.	د�
 not from a show: change it in Settings	از درون فایل نمایش مجاز نیست: در تنظیمات تغییرش دهید
 Files on {1} wait for your answer. Press RELINK.	فایل‌های روی {1} منتظر پاسخ تو هستند. RELINK را بزن.
 {1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1} با SDR پخش می‌شود: این رایانه نمی‌تواند HDR را با آن جلوه یا گذار نگه دارد.
+Card Pocket	جیب کارت‌ها
+Table	میز
+Rules	قواعد
+Start match	شروع بازی
+Master match	بازی استاد
+Practice table	میز تمرین
+Master table unlocked	میز استاد باز شد
+You win	شما بردید
+Opponent wins	حریف برد
+Choose a card, then a square	یک کارت و سپس یک خانه انتخاب کنید
+Opponent is thinking	حریف در حال فکر است
+End match	پایان بازی
+Back to table	بازگشت به میز
+Undiscovered	کشف‌نشده
+New card in Card Pocket	کارت تازه در جیب
+Select a deck slot first	ابتدا یک جایگاه دسته را انتخاب کنید
+Choose five cards in Card Pocket, then start a match.	پنج کارت از جیب انتخاب کنید و بازی را آغاز کنید.
+Each player brings five cards. Take turns placing one on the 3 by 3 table.	هر بازیکن پنج کارت می‌آورد. نوبتی یک کارت روی صفحه ۳ در ۳ بگذارید.
+When your edge is higher than the adjacent enemy edge, that card flips to your side.	اگر لبه شما از لبه مجاور حریف بیشتر باشد، کارت او به شما تعلق می‌گیرد.
+Equal edges hold. Flips do not chain. Cards never rotate.	لبه‌های برابر تغییری نمی‌کنند. برگرداندن زنجیره‌ای نیست. کارت‌ها نمی‌چرخند.
+After nine placements, the player with more cards wins.	پس از نه جایگذاری، دارنده کارت‌های بیشتر برنده است.
+Finish lessons and find discoveries to collect cards. All cards have equal total edge points.	با پایان درس‌ها و کشف رازها کارت جمع کنید. مجموع امتیاز لبه‌های همه کارت‌ها برابر است.
+Select a deck slot in Card Pocket, then select an owned card to replace it.	یک جایگاه در جیب و سپس کارتی برای جایگزینی انتخاب کنید.
+You	شما
+Opponent	حریف
+Collected	جمع‌آوری‌شده

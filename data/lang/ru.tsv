@@ -7440,3 +7440,29 @@ The graphics driver keeps hanging. Clips play without the graphics card now.	В�
 not from a show: change it in Settings	не из шоу: измените это в настройках
 Files on {1} wait for your answer. Press RELINK.	Файлы на {1} ждут твоего ответа. Нажми RELINK.
 {1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1} идёт в SDR: этот компьютер не может сохранить HDR с этим эффектом или переходом.
+Card Pocket	Карман карт
+Table	Стол
+Rules	Правила
+Start match	Начать игру
+Master match	Мастерская партия
+Practice table	Учебный стол
+Master table unlocked	Стол мастера открыт
+You win	Вы победили
+Opponent wins	Победил соперник
+Choose a card, then a square	Выберите карту, затем клетку
+Opponent is thinking	Соперник думает
+End match	Завершить игру
+Back to table	Вернуться к столу
+Undiscovered	Не открыто
+New card in Card Pocket	Новая карта в кармане
+Select a deck slot first	Сначала выберите слот колоды
+Choose five cards in Card Pocket, then start a match.	Выберите пять карт в кармане и начните игру.
+Each player brings five cards. Take turns placing one on the 3 by 3 table.	Каждый берёт пять карт. По очереди кладите по одной на поле 3 на 3.
+When your edge is higher than the adjacent enemy edge, that card flips to your side.	Если ваше ребро выше соседнего ребра соперника, его карта переходит к вам.
+Equal edges hold. Flips do not chain. Cards never rotate.	При равенстве ничего не меняется. Перевороты не цепляются. Карты не вращаются.
+After nine placements, the player with more cards wins.	После девяти ходов побеждает тот, у кого больше карт.
+Finish lessons and find discoveries to collect cards. All cards have equal total edge points.	Завершайте уроки и находите секреты, чтобы собирать карты. У всех одинаковая сумма очков.
+Select a deck slot in Card Pocket, then select an owned card to replace it.	Выберите слот в кармане, затем карту для замены.
+You	Вы
+Opponent	Соперник
+Collected	Собрано
