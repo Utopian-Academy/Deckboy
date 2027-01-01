@@ -152,7 +152,7 @@ def processor_seconds(app):
     return (times[2].value + times[3].value) / 1.0e7
 
 
-def one_way(args, name, record, extra, no_desk, folder):
+def one_way(args, name, record, extra, no_desk, folder, commands=()):
     root = os.path.join(folder, name)
     os.makedirs(os.path.join(root, "data"))
     deckboy_testroot.populate(root)
@@ -173,7 +173,7 @@ def one_way(args, name, record, extra, no_desk, folder):
                 except OSError:
                     time.sleep(0.5)
             for command in ("OUTPUT ON", "RECFORMAT %dx%d %s" % (seam.WIDTH, seam.HEIGHT, args.rate),
-                            "RECCODEC prores_proxy", "SELECT 1", "TAKE"):
+                            "RECCODEC prores_proxy", "SELECT 1", "TAKE", *commands):
                 seam.send(args.port, command)
             if sys.platform == "win32":
                 import ctypes
@@ -230,6 +230,8 @@ def main():
     parser.add_argument("--rate", default="24")
     parser.add_argument("--port", type=int, default=5621)
     parser.add_argument("--only", default="", help="names, comma separated")
+    parser.add_argument("--way", action="append", default=[], metavar="NAME:SETTINGS:COMMANDS",
+                        help="one more way, as quiet:DECKBOY_X=1,DECKBOY_Y=2:STOP;MUTE (not recorded; +NAME is)")
     args = parser.parse_args()
     args.exe = os.path.abspath(args.exe)
     for line in machine():
@@ -238,8 +240,12 @@ def main():
     seam.build_clip(os.path.join(folder, "numbers.mkv"), args.rate, args.seconds + 15)
     wanted = [n.strip() for n in args.only.split(",") if n.strip()]
     for name, record, extra, no_desk in WAYS:
-        if name in wanted or (not wanted and name not in ON_REQUEST):
+        if name in wanted or (not wanted and not args.way and name not in ON_REQUEST):
             one_way(args, name, record, extra, no_desk, folder)
+    for way in args.way:
+        name, settings, commands = (way + "::").split(":")[:3]
+        one_way(args, name.lstrip("+"), name.startswith("+"), dict(one.split("=", 1) for one in settings.split(",") if one),
+                False, folder, [one for one in commands.split(";") if one])
     print("traces: " + folder)
     return 0
 

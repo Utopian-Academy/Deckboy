@@ -37,11 +37,5 @@ jobs:
           $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
           Write-Host "CPU $($cpu.Name) x $env:NUMBER_OF_PROCESSORS"
           $exe = (Get-ChildItem app -Recurse -Filter Deckboy.exe | Select-Object -First 1).FullName
-          python tools/output_clock_trial.py --exe $exe --rate 30 --seconds 15 --only playing,recording,no-desk,software,output-off
-          $env:DECKBOY_RECORD_OWN_COMPOSITE = '1'
-          Write-Host "=== own composite"
-          python tools/output_clock_trial.py --exe $exe --rate 30 --seconds 15 --only recording
-          $env:DECKBOY_RECORD_OWN_COMPOSITE = $null
-          Get-ChildItem $env:TEMP -Recurse -Filter trace-report.txt | Select-Object -First 2 | ForEach-Object { Write-Host "== $($_.FullName)"; Get-Content $_.FullName }
-          Get-ChildItem $env:TEMP -Recurse -Filter log.txt | Select-Object -First 1 | ForEach-Object { Get-Content $_.FullName -TotalCount 120 }
+          python tools/output_clock_trial.py --exe $exe --rate 30 --seconds 10 --way 'desk-only::STOP;OUTPUT OFF' --way 'output-black::STOP' --way 'output-clip::' --way 'cpu-preview:DECKBOY_CPU_PREVIEW=1:' --way 'cpu-sources:DECKBOY_CPU_SOURCES=1:' --way 'pattern::PATTERN ADD smpte;SELECT 2;TAKE' --way 'one-frame:DECKBOY_OUTPUT_FRAMES=1:' --way '+rec::' --way '+rec-black::STOP' --only no-desk
           exit 0
