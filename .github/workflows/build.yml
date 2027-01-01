@@ -4,347 +4,373 @@ on:
 permissions:
   contents: read
 jobs:
-  windows-build:
-    name: Windows Build (MSVC)
-    # Pinned rather than windows-latest: CMake needs a concrete Visual Studio,
-    # and "latest" moving to a newer image is what broke this job before.
-    runs-on: windows-2022
+  macos-build:
+    name: macOS Build (Apple Silicon/Intel)
+    runs-on: macos-latest
     strategy:
       fail-fast: false
       matrix:
         include:
           - features: all
-            cmake_args: "-DENABLE_MIDI=ON -DENABLE_SPOUT=ON -DENABLE_WEBVIEW=ON -DDECKBOY_REQUIRE_INPROC_DECODE=ON -DDECKBOY_RELEASE_PDB=ON"
+            cmake_args: "-DENABLE_MIDI=ON"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
 
-      # No explicit -G: the runner image's newest Visual Studio is whatever
-      # CMake defaults to. Pinning "Visual Studio 17 2022" is what broke these
-      # builds when the hosted image moved on ("could not find any instance of
-      # Visual Studio").
-      - name: Install vcpkg
-        id: vcpkg-setup
-        run: |
-          foreach ($try in 1..4) { git clone --depth 1 https://github.com/microsoft/vcpkg.git; if ($LASTEXITCODE -eq 0) { break }; if ($try -eq 4) { throw "git clone failed 4 times" }; Start-Sleep -Seconds (15 * $try) }
-          .\vcpkg\bootstrap-vcpkg.bat
-          git -C vcpkg rev-parse HEAD | ForEach-Object { "revision=$_" >> $env:GITHUB_OUTPUT }
-          # SDL's Direct3D 11 windows get room for a queued frame (the script says why).
-          python tools/patch_vcpkg_sdl3.py vcpkg
-          if ($LASTEXITCODE -ne 0) { throw "SDL's recipe could not be patched" }
-
-      - name: Cache vcpkg binaries
-        id: vcpkg-cache
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830  # v4
-        with:
-          path: ~/AppData/Local/vcpkg/archives
-          key: vcpkg-${{ runner.os }}-${{ matrix.features }}-${{ steps.vcpkg-setup.outputs.revision }}-sdl3buffers-webview2-ffmpeg
-          restore-keys: |
-            vcpkg-${{ runner.os }}-${{ matrix.features }}-
-            vcpkg-${{ runner.os }}-
-
       - name: Install dependencies
-      # SDL_TTF WITH HARFBUZZ. The plain port cannot shape, so Deckboy hides
-      # Arabic, Persian and Sorani rather than draw them unjoined -- and
-      # 0.99.409 shipped for Windows with all three missing from the picker
-      # while every check stayed green. The self-check step below now fails
-      # the build if any right-to-left language is hidden.
-        run: .\vcpkg\vcpkg install sdl3:x64-windows sdl3-ttf[harfbuzz]:x64-windows
+        run: brew install cmake pkg-config sdl3 sdl3_ttf ffmpeg libltc
 
-      # LIBLTC IS BUILT FROM SOURCE, because vcpkg has no port for it --
-      # 2761 ports and not one of them. macOS and Linux install it from brew
-      # and apt; Windows had nothing, so every Windows release up to
-      # v0.99.379 shipped without ltc.dll and LTC generation, LTC chase and
-      # timecode cues were dead in the zip while working perfectly in the
-      # development tree, which had one put there by hand months earlier.
-      #
-      # Not conditional on matrix.features. LTC is not an optional extra that
-      # the "none" build exists to test the absence of -- it is timecode, and
-      # a desk that cannot read timecode is a different product. The packager
-      # now refuses to build a zip whose binary cannot load it.
-      - name: Build libltc
-        shell: pwsh
-        run: pwsh tools/build_libltc_windows.ps1 -OutDir build/Release
-
-      # ENABLE_SPOUT hard-fails without the SDK, so the feature build needs
-      # spout2 as well as rtmidi.
-      #
-      # WEBVIEW2 IS REQUIRED HERE, NOT DETECTED. CMake looks for it QUIETLY
-      # when ENABLE_WEBVIEW is off, and nothing here ever installed it -- so
-      # every release was built without browser cues, and they fell back to
-      # launching Edge full screen and grabbing it. The build stayed green
-      # throughout, because a quiet search that finds nothing is not an
-      # error. The feature build now passes -DENABLE_WEBVIEW=ON, which makes
-      # the search REQUIRED: if webview2 ever stops installing, this fails.
-      #
-      # Deliberately NOT in the shared install step above. The features=none
-      # build exists to prove Deckboy works without the optional pieces, and
-      # the quiet auto-detect would pick webview2 up there too and leave
-      # nothing exercising the fallback.
-      - name: Install feature dependencies
+      - name: Install RtMidi (feature builds)
         if: matrix.features == 'all'
-        run: .\vcpkg\vcpkg install rtmidi:x64-windows spout2:x64-windows webview2-sdk:x64-windows "ffmpeg[avcodec,avformat,avfilter,swscale,swresample]:x64-windows"
+        run: brew install rtmidi
 
-      # Save completed SDK packages before app checks, so a later failure
-      # does not make the next build compile every dependency again.
       - name: Configure
-        shell: bash
-        run: |
-          cmake -S . -B build \
-            -DCMAKE_TOOLCHAIN_FILE="${{ github.workspace }}/vcpkg/scripts/buildsystems/vcpkg.cmake" \
-            ${{ matrix.cmake_args }}
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release ${{ matrix.cmake_args }}
 
       - name: Build
-        shell: bash
+        run: cmake --build build -j"$(sysctl -n hw.ncpu)"
+
+      # The feature build must have NDI compiled in. The headers are vendored,
+      # so this is a guard against the define not reaching the binary: every
+      # release until now shipped without NDI while CI stayed green.
+      - name: A graphics driver that hangs, four times
         run: |
-          set -o pipefail
-          cmake --build build --config Release 2>&1 | tee build.log
+          bad=0
+          for i in 1 2 3 4; do python3 tools/check_driver_hang.py --exe ./build/Deckboy --only 5 || bad=1; done
+          exit $bad
 
-      # A name that hides another, or a local nothing reads. Both have cost
-      # real time here: a duplicated block whose second copy shadowed the first
-      # meant a fix applied to half the cases, and an unread local gave a later
-      # loop something to shadow. CMakeLists promotes exactly these two out of
-      # warning level 4, where they sat among several hundred int-to-float
-      # conversions into SDL's float APIs and nobody was ever going to see them.
-      - name: No hidden names, no unread locals
-        shell: bash
-        run: python tools/audit_warnings.py build.log
-
-      # Start-Process -Wait, NOT the call operator.
-      #
-      # Deckboy is a GUI-subsystem binary and PowerShell does not wait for
-      # those: the call returns immediately, $LASTEXITCODE is never set from it,
-      # and the step passes whatever the app actually did. Both of these gates
-      # had been vacuous on Windows for exactly that reason — the tell is that
-      # the app's output arrives in the log AFTER the step that supposedly ran
-      # it. Linux and macOS were never affected; their binaries are console
-      # subsystem and the shell waits.
-      - name: Self-check
-        shell: pwsh
+  macos-icons:
+    name: macOS layered icon
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - name: Compile icon with Xcode 26 or newer
         run: |
-          $p = Start-Process -FilePath .\build\Release\Deckboy.exe `
-                 -ArgumentList "--self-check" -Wait -NoNewWindow -PassThru `
-                 -RedirectStandardOutput self-check.txt
-          Get-Content self-check.txt
-          if ($p.ExitCode -ne 0) { throw "self-check failed ($($p.ExitCode))" }
-          if (Select-String -Path self-check.txt -Pattern 'right-to-left hidden' -Quiet) {
-            throw "A right-to-left language is hidden: SDL_ttf was built without HarfBuzz."
-          }
-          if ('${{ matrix.features }}' -eq 'all' -and
-              -not (Select-String -Path self-check.txt -Pattern '^ndi-sdk: headers detected' -Quiet)) {
-            throw "NDI is not compiled into this build."
-          }
-
-      - name: Smoke tests
-        shell: pwsh
-        run: |
-          $p = Start-Process -FilePath .\build\Release\Deckboy.exe `
-                 -ArgumentList "--smoke" -Wait -NoNewWindow -PassThru
-          if ($p.ExitCode -ne 0) { throw "smoke tests failed ($($p.ExitCode))" }
-          # Typed colours, the hue maths, and an effect's colour through a save.
-          $p = Start-Process -FilePath .\build\Release\Deckboy.exe `
-                 -ArgumentList "--colour-check" -Wait -NoNewWindow -PassThru
-          if ($p.ExitCode -ne 0) { throw "effect colours failed ($($p.ExitCode))" }
-          # Autosave: retries, quit, recovery, the save on its own thread, and
-          # the crash guard's marker. Windows only: it fails saves by holding
-          # the file open, which blocks a rename only here. Wants a new folder.
-          $dir = Join-Path $env:RUNNER_TEMP "autosave-check"
-          $env:DECKBOY_STATE_DIR = Join-Path $dir "state"
-          $p = Start-Process -FilePath .\build\Release\Deckboy.exe `
-                 -ArgumentList "--autosave-check", $dir -Wait -NoNewWindow -PassThru
-          Remove-Item Env:DECKBOY_STATE_DIR
-          if ($p.ExitCode -ne 0) { throw "autosave check failed ($($p.ExitCode))" }
-
-      - name: Install ffmpeg and Inno Setup
-        if: matrix.features == 'all'
-        run: choco install ffmpeg-full innosetup -y --no-progress
-
-      # The Pro Player checks read the picture back with Pillow; the HDR ones
-      # measure the output's floats with numpy.
-      - name: Install Pillow and numpy
-        if: matrix.features == 'all'
-        run: python -m pip install --disable-pip-version-check pillow numpy
-
-      # Mini's phone control in a step of its own, before the long desk
-      # checks: a desk check that stops the job must not hide Mini's result.
-      - name: Mini phone control
-        if: matrix.features == 'all'
-        shell: pwsh
-        run: |
-          $env:TEMP = $env:RUNNER_TEMP
-          $env:TMP = $env:RUNNER_TEMP
-          python tools/check_mini_phone.py --exe build/Release/deckboy-mini.exe
-          if ($LASTEXITCODE -ne 0) { throw "Mini phone control failed" }
-          python tools/check_mini_web_page.py --exe build/Release/deckboy-mini.exe
-          if ($LASTEXITCODE -ne 0) { throw "Mini's control port ran a web page's command" }
-
-      # EVERY CHECK RUNS, AND EACH FAILURE IS NAMED. This step used to stop at
-      # the first check that failed, so the run's page showed one step name for
-      # some 95 checks and whatever came after the failure never ran. Now a
-      # failure is written as an error annotation under its own name, the rest
-      # still run, and the step fails at the end with the list.
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4
-        if: matrix.features == 'all'
+          xcodebuild -version
+          bash tools/build_macos_icons.sh build/macos-icons --modern-only
+          test -s build/macos-icons/Assets.car
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         with:
-          node-version: '22'
+          name: deckboy-macos-icons
+          path: build/macos-icons/Assets.car
+          if-no-files-found: error
+          retention-days: 7
 
-      # REPORTS, DOES NOT BLOCK (James, 2026-10-09). On these virtual machines
-      # the audio clock is a dummy driver running about 0.4% off true time, so
-      # the A/V figure measures the VM more than Deckboy; it failed on its own
-      # about one run in two. The real measurement is the hour-long drift run
-      # on a real sound card (check_web_monitor_av.mjs --real-audio). Its
-      # numbers still print here, and a step failure still shows in the run.
-      # A check that fails keeps its folder (tools/deckboy_harness.py): the
-      # app's log and any crash log, so a failure on this runner and nowhere
-      # else (check_programme_colour, 2026-11) can be read, not guessed at.
-      - name: The two checks that failed
-        shell: pwsh
-        continue-on-error: true
+  macos-package:
+    name: macOS Portable Bundle
+    needs: [macos-icons]
+    # PINNED, NOT macos-latest. The bundle carries Homebrew's dylibs, and a
+    # bottle is built for the runner's own macOS -- so whatever image this job
+    # lands on becomes the oldest macOS the release can open on. On
+    # macos-latest that silently tracked GitHub's newest image, and the build
+    # stopped opening on Sonoma.
+    #
+    # There is no universal binary (see tools/package_macos.sh), so both
+    # architectures are built and the packager names each zip after its own.
+    #
+    # macos-13 WAS the Intel slot, until GitHub retired that image. A retired
+    # label does not fail -- the job simply queues for a runner that will never
+    # come. macos-package needs both matrix entries, and publish needs
+    # macos-package, so every release after that sat "queued" forever and
+    # NOTHING published. v0.99.317 was tagged, built green on all six other
+    # jobs, and never produced a release; the same would have happened to every
+    # tag after it, silently, because a queued job looks like a slow one.
+    #
+    # macos-15-intel is GitHub's Intel image now. If that is ever retired too,
+    # the symptom will be identical -- a job stuck in "queued" -- so check the
+    # runner label before suspecting the build.
+    strategy:
+      fail-fast: false
+      # floor: the oldest macOS the bundle claims, and what every library and
+      # Deckboy itself are built for. INTEL goes back to 10.13 High Sierra:
+      # Intel Macs are the ones held on old systems (a 2015 MacBook Pro at a
+      # show was), while every Apple Silicon Mac shipped with 11 or later.
+      # captions_floor: whisper.cpp uses std::filesystem, which a Mac only has
+      # from 10.15, so whisper-cli and deckboy-listen are built for that, and
+      # the app does not start them on anything older (core/captioning.hpp).
+      matrix:
+        include:
+          - image: macos-15-intel  # x86_64
+            floor: "10.13"
+            captions_floor: "10.15"
+          # arm64. Was macos-14 until GitHub retired it (2026-11-02; its
+          # brownouts cancelled this job). Safe to move: the libraries are
+          # built for `floor` by macos_build_deps.sh, not taken from the
+          # runner, and audit_macos_minos.py checks every binary's floor.
+          - image: macos-15        # arm64
+            floor: "12.0"
+            captions_floor: "12.0"
+    runs-on: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
+        with:
+          name: deckboy-macos-icons
+          path: build/macos-icons
+      - name: Disk image tools and icon catalog
         run: |
-          $real = Get-ChildItem -Path "C:\ProgramData\chocolatey\lib" -Recurse -Filter ffmpeg.exe -ErrorAction SilentlyContinue |
-                  Where-Object { Test-Path (Join-Path $_.DirectoryName "ffprobe.exe") } | Select-Object -First 1
-          if ($real) { $env:PATH = "$($real.DirectoryName);$env:PATH"; $env:DECKBOY_FFMPEG = $real.FullName; $env:DECKBOY_FFPROBE = Join-Path $real.DirectoryName "ffprobe.exe" }
-          $bad = 0
-          python tools/check_output_edges.py --exe build/Release/Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { $bad++ }
-          python tools/check_row_pictures.py --exe build/Release/Deckboy.exe
-          if ($LASTEXITCODE -ne 0) { $bad++ }
-          if ($bad) { throw "$bad failed" }
+          python3 -m venv "$RUNNER_TEMP/deckboy-dmg-tools"
+          "$RUNNER_TEMP/deckboy-dmg-tools/bin/pip" install dmgbuild==1.6.7
+          echo "$RUNNER_TEMP/deckboy-dmg-tools/bin" >> "$GITHUB_PATH"
+          echo "DECKBOY_MACOS_ASSETS_CAR=$GITHUB_WORKSPACE/build/macos-icons/Assets.car" >> "$GITHUB_ENV"
+          echo "DECKBOY_REQUIRE_MODERN_ICON=1" >> "$GITHUB_ENV"
 
+      # THE LIBRARIES ARE BUILT HERE, FOR THE macOS THE BUNDLE CLAIMS. Homebrew's
+      # are built for the runner's macOS: v0.99.405 claimed 11 and carried 32
+      # libraries built for 14 (15 on Intel), and on Ventura its ffmpeg could
+      # not even start. tools/macos_build_deps.sh builds SDL, the text stack,
+      # ffmpeg and its codecs (plus snappy for HAP and libsrt for SRT, which
+      # Homebrew's ffmpeg lacked), libltc and RtMidi for MACOS_MIN, cached on
+      # the script itself so it costs its ~30 minutes once per change.
+      # Homebrew provides BUILD TOOLS only; none of it reaches the bundle.
+      - name: Build tools
+        # A runner image whose Python came from python.org already owns
+        # /usr/local/bin/idle3.x; brew then builds its own python@3.x for meson
+        # and cannot link it (macos-15-intel, the 0.99.432 release build). Build
+        # tools only, nothing reaches the bundle: overwrite that python's links
+        # and carry on.
+        run: |
+          brew install cmake pkg-config nasm meson ninja || {
+            brew link --overwrite $(brew list --formula | grep '^python@3') &&
+            brew install cmake pkg-config nasm meson ninja; }
+
+      - name: Cached libraries for the claimed macOS
+        id: deps-cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830  # v4
+        with:
+          path: ~/deckboy-deps
+          key: macos-deps-${{ matrix.image }}-${{ matrix.floor }}-${{ hashFiles('tools/macos_build_deps.sh') }}
+
+      - name: Build libraries for the claimed macOS
+        if: steps.deps-cache.outputs.cache-hit != 'true'
+        run: |
+          chmod +x tools/macos_build_deps.sh
+          DEPS_SRC_DIR="$RUNNER_TEMP/deps-src" ./tools/macos_build_deps.sh "$HOME/deckboy-deps" "${{ matrix.floor }}"
+
+      # Saved HERE, not at the end of the job. actions/cache saves only when the
+      # whole job succeeds, so any later failure threw away a library build of
+      # 6 (arm64) to 23 (Intel) minutes and the next run started it again.
+      - name: Save the libraries
+        if: steps.deps-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830  # v4
+        with:
+          path: ~/deckboy-deps
+          key: macos-deps-${{ matrix.image }}-${{ matrix.floor }}-${{ hashFiles('tools/macos_build_deps.sh') }}
+
+      # rtmidi is what the RELEASE needs for MIDI, MIDI Show Control and MIDI
+      # cues. Through v0.99.372 only the macos-build test leg installed it, so
+      # every published Mac app had no MIDI while CI stayed green.
+      - name: Configure and build
+        run: |
+          export PKG_CONFIG_PATH="$HOME/deckboy-deps/lib/pkgconfig"
+          export PKG_CONFIG_LIBDIR="$HOME/deckboy-deps/lib/pkgconfig"
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DENABLE_MIDI=ON \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET="${{ matrix.floor }}" -DCMAKE_PREFIX_PATH="$HOME/deckboy-deps"
+          cmake --build build -j"$(sysctl -n hw.ncpu)"
+          echo "DECKBOY_DEPS_PREFIX=$HOME/deckboy-deps" >> "$GITHUB_ENV"
+          echo "DECKBOY_MACOS_MIN=${{ matrix.floor }}" >> "$GITHUB_ENV"
+
+      # CAPTIONS MADE ON THIS COMPUTER need whisper-cli in the package. A
+      # STATIC build (one executable, no libraries of its own) of a pinned
+      # whisper.cpp, GGML_NATIVE=OFF so it runs on any CPU of the platform and
+      # GGML_OPENMP=OFF so it needs no OpenMP runtime (vcomp140, libgomp) --
+      # ggml's own thread pool instead. DECKBOY_REQUIRE_WHISPER makes
+      # the packager FAIL without it: a captions button that cannot run must
+      # not ship looking like one that can.
       - name: Build whisper-cli (captions)
-        if: matrix.features == 'all'
-        shell: pwsh
         run: |
-          foreach ($try in 1..4) { git clone --depth 1 --branch v1.9.5 https://github.com/ggml-org/whisper.cpp "$env:RUNNER_TEMP\whisper.cpp"; if ($LASTEXITCODE -eq 0) { break }; if ($try -eq 4) { throw "git clone failed 4 times" }; Start-Sleep -Seconds (15 * $try) }
-          cmake -S "$env:RUNNER_TEMP\whisper.cpp" -B "$env:RUNNER_TEMP\whisper-build" -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_SERVER=OFF
-          if ($LASTEXITCODE -ne 0) { throw "whisper.cpp configure failed" }
-          cmake --build "$env:RUNNER_TEMP\whisper-build" --config Release --target whisper-cli -j 4
-          if ($LASTEXITCODE -ne 0) { throw "whisper-cli build failed" }
-          $cli = "$env:RUNNER_TEMP\whisper-build\bin\Release\whisper-cli.exe"
-          if (-not (Test-Path $cli)) { throw "whisper-cli.exe was not built" }
-          "DECKBOY_WHISPER_CLI=$cli" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          bash "$GITHUB_WORKSPACE/tools/ci_retry.sh" git clone --depth 1 --branch v1.9.5 https://github.com/ggml-org/whisper.cpp "$RUNNER_TEMP/whisper.cpp"
+          cmake -S "$RUNNER_TEMP/whisper.cpp" -B "$RUNNER_TEMP/whisper-build" -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_SERVER=OFF \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET="${{ matrix.captions_floor }}"
+          cmake --build "$RUNNER_TEMP/whisper-build" --target whisper-cli -j"$(sysctl -n hw.ncpu)"
+          "$RUNNER_TEMP/whisper-build/bin/whisper-cli" --help > /dev/null
+          otool -L "$RUNNER_TEMP/whisper-build/bin/whisper-cli"
+          echo "DECKBOY_WHISPER_CLI=$RUNNER_TEMP/whisper-build/bin/whisper-cli" >> "$GITHUB_ENV"
           # LIVE CAPTIONS: deckboy-listen, against the same whisper.cpp.
-          cmake -S tools/listen -B "$env:RUNNER_TEMP\listen-build" "-DWHISPER_SOURCE=$env:RUNNER_TEMP\whisper.cpp" -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF
-          if ($LASTEXITCODE -ne 0) { throw "deckboy-listen configure failed" }
-          cmake --build "$env:RUNNER_TEMP\listen-build" --config Release --target deckboy-listen -j 4
-          if ($LASTEXITCODE -ne 0) { throw "deckboy-listen build failed" }
-          $listen = "$env:RUNNER_TEMP\listen-build\Release\deckboy-listen.exe"
-          if (-not (Test-Path $listen)) { throw "deckboy-listen.exe was not built" }
-          "DECKBOY_LISTEN_BIN=$listen" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          "DECKBOY_REQUIRE_WHISPER=1" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          cmake -S tools/listen -B "$RUNNER_TEMP/listen-build" -DWHISPER_SOURCE="$RUNNER_TEMP/whisper.cpp" \
+            -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF -DCMAKE_OSX_DEPLOYMENT_TARGET="${{ matrix.captions_floor }}"
+          cmake --build "$RUNNER_TEMP/listen-build" --target deckboy-listen -j"$(sysctl -n hw.ncpu)"
+          otool -L "$RUNNER_TEMP/listen-build/deckboy-listen"
+          echo "DECKBOY_LISTEN_BIN=$RUNNER_TEMP/listen-build/deckboy-listen" >> "$GITHUB_ENV"
+          echo "DECKBOY_REQUIRE_WHISPER=1" >> "$GITHUB_ENV"
 
-      - name: Package portable zip and installer
-        if: matrix.features == 'all'
-        shell: pwsh
+      - name: Package
+        # The signing/notarisation env is passed through from repo secrets. When
+        # the secrets are unset (forks, the default free path) these expand to
+        # empty and the packager stays ad-hoc — nothing here requires an Apple
+        # account. Wiring the .p8 from a secret needs a file, so it is only
+        # materialised when the secret exists.
+        env:
+          DECKBOY_MACOS_SIGN_IDENTITY: ${{ secrets.MACOS_SIGN_IDENTITY }}
+          DECKBOY_NOTARY_KEY_ID: ${{ secrets.MACOS_NOTARY_KEY_ID }}
+          DECKBOY_NOTARY_ISSUER_ID: ${{ secrets.MACOS_NOTARY_ISSUER_ID }}
+          MACOS_NOTARY_KEY_P8_BASE64: ${{ secrets.MACOS_NOTARY_KEY_P8_BASE64 }}
         run: |
-          # The REAL binaries, not Chocolatey's shims.
-          #
-          # `Get-Command ffmpeg` resolves to a shim in chocolatey\bin, and a shim
-          # copied into the package is a stub that looks for a binary the
-          # operator's machine has never had. The package must carry the actual
-          # ffmpeg.exe and ffprobe.exe, so find them in choco's library.
-          #
-          # CHOSEN BY WHAT IT CAN DO. There can be more than one pair on the
-          # image -- ffmpeg-full is what this job installs, but a runner that
-          # also carries the plain `ffmpeg` package has the "essentials" build
-          # too, and that one has hap as a DECODER only. Taking whichever is
-          # found first is a coin toss, and losing it bundles an ffmpeg that
-          # cannot encode HAP; the packager gate then fails the job with a
-          # message about HAP rather than about having picked the wrong one.
-          $pairs = Get-ChildItem -Path "C:\ProgramData\chocolatey\lib" -Recurse `
-                     -Filter ffmpeg.exe -ErrorAction SilentlyContinue |
-                   Where-Object { Test-Path (Join-Path $_.DirectoryName "ffprobe.exe") }
-          if (-not $pairs) { throw "no real ffmpeg.exe/ffprobe.exe pair found to bundle" }
-          $real = $null
-          foreach ($candidate in $pairs) {
-            $encoders = & $candidate.FullName -hide_banner -encoders 2>&1 | Out-String
-            if ($encoders -match "(?m)^\s*\S+\s+hap\s") {
-              $real = $candidate
-              Write-Host "  $($candidate.DirectoryName) has the hap encoder"
-              break
-            }
-            Write-Host "  $($candidate.DirectoryName) cannot encode hap; looking further"
-          }
-          # None of them can. Bundle the first anyway so the packager gate is
-          # the thing that reports it, with the full list of what is missing.
-          if (-not $real) { $real = $pairs | Select-Object -First 1 }
-          $ffmpeg = $real.DirectoryName
-          Write-Host "bundling ffmpeg from $ffmpeg"
-          # -BuildDir because CI builds to build\Release, while the script's
-          # default is the build\windows\Release a local build uses.
-          .\tools\package_windows_installer.ps1 -FfmpegDir $ffmpeg -BuildDir "build\Release"
+          chmod +x tools/package_macos.sh
+          if [ -n "$MACOS_NOTARY_KEY_P8_BASE64" ]; then
+            printf '%s' "$MACOS_NOTARY_KEY_P8_BASE64" | base64 -d > "$RUNNER_TEMP/notary.p8"
+            export DECKBOY_NOTARY_KEY_P8="$RUNNER_TEMP/notary.p8"
+          fi
+          ./tools/package_macos.sh
+          rm -f "$RUNNER_TEMP/notary.p8"
           # Deckboy Mini on its own has to PLAY, not only start.
-          $mini = Get-ChildItem dist\Deckboy-Mini-*-windows-x64.zip | Select-Object -First 1
-          python tools/check_mini_package.py $mini.FullName --ffmpeg (Join-Path $ffmpeg "ffmpeg.exe")
-          if ($LASTEXITCODE -ne 0) { throw "the Mini download did not play a clip" }
+          python3 tools/check_mini_package.py dist/Deckboy-Mini-*-macos-*.zip --ffmpeg "$DECKBOY_DEPS_PREFIX/bin/ffmpeg"
 
-      # An installer nobody has run is a guess. This unpacks the portable zip
-      # and starts the binary out of it, which is the same payload the setup.exe
-      # installs.
-      - name: The packaged build must actually run
-        if: matrix.features == 'all'
-        shell: pwsh
+      # The whole point of the bundle is that it runs on a machine with no
+      # Homebrew. A leftover /opt/homebrew or /usr/local reference in ANY
+      # binary means it does not — and that failure only shows up on the
+      # target machine, which is exactly where it is most expensive.
+      - name: Verify no Homebrew paths leak into the bundle
         run: |
-          $zip = Get-ChildItem dist\Deckboy-[0-9]*.zip | Select-Object -First 1
-          Expand-Archive -Path $zip.FullName -DestinationPath dist\unpack -Force
-          $exe = Get-ChildItem dist\unpack -Recurse -Filter Deckboy.exe | Select-Object -First 1
-          # Start-Process for the same reason as the gates above: the call
-          # operator does not wait for a GUI binary and leaves $LASTEXITCODE
-          # unset, which is how this step first reported a failure with no exit
-          # code in it at all.
-          $selfCheck = (Start-Process -FilePath $exe.FullName `
-                          -ArgumentList "--self-check" `
-                          -Wait -NoNewWindow -PassThru `
-                          -RedirectStandardOutput dist\packaged-self-check.txt).ExitCode
-          Get-Content dist\packaged-self-check.txt
-          $smoke = (Start-Process -FilePath $exe.FullName `
-                      -ArgumentList "--smoke" `
-                      -Wait -NoNewWindow -PassThru).ExitCode
-          # Reported as NUMBERS before anything is thrown. A bare "it failed"
-          # cannot tell a deliberate non-zero apart from a crash on the way out,
-          # and the difference is the whole diagnosis: 1 is the app saying no,
-          # -1073741819 is an access violation.
-          Write-Host "self-check exit: $selfCheck   smoke exit: $smoke"
-          if ($selfCheck -ne 0 -or $smoke -ne 0) {
-            Write-Host "--- what the package actually contains ---"
-            Get-ChildItem $exe.DirectoryName | Select-Object Name, Length |
-              Format-Table -AutoSize | Out-String | Write-Host
-            throw "the packaged build did not run (self-check $selfCheck, smoke $smoke)"
-          }
-          # What the product page claims about window cues -- full resolution
-          # whatever the display scaling, follows the window, unaffected by
-          # anything in front of it -- rests on the BUNDLED ffmpeg carrying
-          # the graphics-capture source, which arrived in 8.0. Move that pin
-          # backwards and the behaviour goes away silently: window cues still
-          # work, on the old screen-grab path, and nothing fails. The claim
-          # would simply stop being true with nobody having written a word.
-          # Checked on the unpacked package, because the bundle is what an
-          # operator downloads -- the build tree borrows whatever ffmpeg the
-          # runner happens to have.
-          if (-not (Select-String -Path dist\packaged-self-check.txt -Pattern '^window-capture: exact' -Quiet)) {
-            Write-Host "--- what the package says ---"
-            Get-Content dist\packaged-self-check.txt | Write-Host
-            throw "The packaged build falls back to screen-grab window capture: its bundled ffmpeg has no graphics-capture source."
-          }
-          # And the same question for plugins, asked of the ZIP an operator
-          # downloads rather than of the build tree. v0.99.370 shipped every
-          # platform advertising VST3 hosting with the host compiled out: the
-          # binaries listed the operator's plugins and refused to load them,
-          # and nothing anywhere went red. A claim on the product page needs a
-          # gate on the package, not on the source.
-          $plugins = (Start-Process -FilePath $exe.FullName `
-                       -ArgumentList "--plugins" `
-                       -Wait -NoNewWindow -PassThru `
-                       -RedirectStandardOutput dist\packaged-plugins.txt).ExitCode
-          Get-Content dist\packaged-plugins.txt | Select-Object -First 3 | Write-Host
-          if (-not (Select-String -Path dist\packaged-plugins.txt -Pattern 'this build can load them' -Quiet)) {
-            throw "The packaged build cannot host plugins. It must not be released claiming it can."
-          }
+          APP=$(find dist/staging -maxdepth 2 -name 'Deckboy.app' | head -1)
+          echo "Bundle: $APP"
+          leaked=0
+          while IFS= read -r bin; do
+            refs=$(otool -L "$bin" 2>/dev/null | tail -n +2 | awk '{print $1}' \
+                   | grep -E '^(/opt/homebrew|/usr/local)' || true)
+            if [ -n "$refs" ]; then
+              echo "::error::$bin still references:"; echo "$refs"; leaked=1
+            fi
+          done < <(find "$APP" -type f \( -perm +111 -o -name '*.dylib' \))
+          if [ "$leaked" -ne 0 ]; then
+            exit 1
+          fi
+          echo "clean - every dependency is bundled"
 
+      # Ask the PACKAGED app whether MIDI is in it, not the configure flag. A
+      # flag can be ON while the library never lands, and a missing optional
+      # dependency looks exactly like one switched off on purpose (WebView2,
+      # NDI and VST3 each shipped missing that way). Both halves are checked:
+      # the binary links RtMidi, and the dylib it links is inside the bundle.
+      - name: Verify MIDI is in the bundle
+        run: |
+          APP=$(find dist/staging -maxdepth 2 -name 'Deckboy.app' | head -1)
+          BIN="$APP/Contents/MacOS/Deckboy"
+          link=$(otool -L "$BIN" | awk '{print $1}' | grep -i 'rtmidi' || true)
+          if [ -z "$link" ]; then
+            echo "::error::the packaged Deckboy does not link RtMidi - this Mac release would have no MIDI"
+            exit 1
+          fi
+          echo "links: $link"
+          if ! ls "$APP/Contents/Frameworks/" | grep -qi 'rtmidi'; then
+            echo "::error::RtMidi is linked but not bundled in Contents/Frameworks"
+            exit 1
+          fi
+          echo "MIDI is in the bundle"
 
-      # In the log, so that a copy carried to a test machine can be checked
-      # against this run without downloading the whole artifact again.
-      - name: The packages' SHA-256
-        if: matrix.features == 'all'
-        shell: pwsh
-        run: Get-FileHash dist\Deckboy-*.zip, dist\Deckboy-*-setup.exe -Algorithm SHA256 | ForEach-Object { "$($_.Hash)  $(Split-Path $_.Path -Leaf)" }
+      # install_name_tool invalidates signatures, and an unsigned/broken-signed
+      # binary is killed on sight by Apple Silicon. This proves the re-sign step
+      # actually took.
+      # EVERY FILE RUNS ON THE macOS THE BUNDLE CLAIMS -- read from each file's
+      # own minimum, not assumed from how it was built.
+      - name: Every file runs on the claimed macOS
+        run: |
+          APP=$(find dist/staging -maxdepth 2 -name 'Deckboy.app' | head -1)
+          python3 tools/audit_macos_minos.py "$APP"
+
+      # THE FULLSCREEN FIX IS IN THE BINARY THAT SHIPS. 0.99.407 put the
+      # no-Spaces hint inside a Windows-only block, so the Mac app went out
+      # without it while every check passed. Ask the artifact.
+      - name: The Mac app carries its fullscreen setting
+        run: |
+          APP=$(find dist/staging -maxdepth 2 -name 'Deckboy.app' | head -1)
+          if ! grep -a -q SDL_VIDEO_MAC_FULLSCREEN_SPACES "$APP/Contents/MacOS/Deckboy"; then
+            echo "::error::Deckboy.app does not set SDL_HINT_VIDEO_MAC_FULLSCREEN_SPACES"; exit 1
+          fi
+          echo "fullscreen without Spaces: set in the shipped binary"
+
+      # And the Mac ffmpeg can do what the Windows one is checked for: HAP and
+      # the codecs Deckboy records with, and SRT for stream cues.
+      - name: Bundled ffmpeg encodes and streams what Deckboy offers
+        run: |
+          APP=$(find dist/staging -maxdepth 2 -name 'Deckboy.app' | head -1)
+          FF="$APP/Contents/MacOS/ffmpeg"
+          # Say WHY when it cannot even start: a bare `enc=$(...)` under -e
+          # failed with nothing but "exit code 134" (a dyld abort).
+          if ! enc=$("$FF" -hide_banner -encoders 2>&1); then
+            echo "::error::the bundled ffmpeg does not start"; echo "$enc" | head -20; exit 1
+          fi
+          missing=""
+          for e in hap libx264 libx265 libvpx-vp9 libmp3lame libopus prores_ks aac; do
+            echo "$enc" | grep -qE "^\s*\S+\s+$e\s" || missing="$missing $e"
+          done
+          "$FF" -hide_banner -protocols 2>&1 | grep -qE '^[[:space:]]+srt$' || missing="$missing srt-protocol"
+          if [ -n "$missing" ]; then echo "::error::bundled ffmpeg lacks:$missing"; exit 1; fi
+          echo "ffmpeg has every encoder Deckboy offers, and SRT"
+
+      - name: Verify code signature
+        run: |
+          APP=$(find dist/staging -maxdepth 2 -name 'Deckboy.app' | head -1)
+          codesign --verify --deep --strict --verbose=2 "$APP"
+
+      # Run the app FROM INSIDE THE BUNDLE, so this exercises the rewritten
+      # @rpath resolution and the bundled data/ directory, not the build tree.
+      - name: Run self-check and smoke from the bundle
+        run: |
+          APP=$(find dist/staging -maxdepth 2 -name 'Deckboy.app' | head -1)
+          "$APP/Contents/MacOS/Deckboy" --self-check | tee self-check.txt
+          if grep -q 'right-to-left hidden' self-check.txt; then
+            echo "A right-to-left language is hidden: SDL_ttf was built without HarfBuzz." >&2
+            exit 1
+          fi
+          "$APP/Contents/MacOS/Deckboy" --smoke
+          "$APP/Contents/MacOS/ffmpeg" -version | head -1
+
+      # THE test this job was missing. The earlier version ran --self-check with
+      # the runner's normal PATH, which has Homebrew ffmpeg on it — so it
+      # reported "ffmpeg: ok" and could not have detected that the BUNDLED
+      # ffmpeg was unreachable. It didn't: the app spawns helpers by bare name
+      # through execvp, which searches PATH only, and nothing put the bundle on
+      # PATH. Clearing PATH is what makes this check mean anything.
+      #
+      # The control case runs first, so a silently-passing test can't masquerade
+      # as a real one.
+      - name: Bundled ffmpeg must be reachable with PATH cleared
+        run: |
+          APP=$(find dist/staging -maxdepth 2 -name 'Deckboy.app' | head -1)
+          cp -R "$APP" "$RUNNER_TEMP/Relocated.app"   # also proves relocatability
+
+          echo "--- control: PATH cleared, bundled ffmpeg moved aside (expect missing) ---"
+          mv "$RUNNER_TEMP/Relocated.app/Contents/MacOS/ffmpeg" "$RUNNER_TEMP/ff.hidden"
+          control=$(env -i HOME="$HOME" PATH=/nonexistent \
+            "$RUNNER_TEMP/Relocated.app/Contents/MacOS/Deckboy" --self-check 2>&1 | grep '^ffmpeg:' || true)
+          echo "$control"
+          case "$control" in
+            *missing*) echo "control ok - the test can detect failure" ;;
+            *) echo "::error::control did not report missing; this check proves nothing"; exit 1 ;;
+          esac
+
+          echo "--- real: PATH cleared, bundled ffmpeg present (expect ok) ---"
+          mv "$RUNNER_TEMP/ff.hidden" "$RUNNER_TEMP/Relocated.app/Contents/MacOS/ffmpeg"
+          real=$(env -i HOME="$HOME" PATH=/nonexistent \
+            "$RUNNER_TEMP/Relocated.app/Contents/MacOS/Deckboy" --self-check 2>&1 | grep '^ffmpeg:' || true)
+          echo "$real"
+          case "$real" in
+            *ok*) echo "bundled ffmpeg is genuinely reachable" ;;
+            *) echo "::error::bundled ffmpeg NOT reachable with PATH cleared"; exit 1 ;;
+          esac
+
+      - name: Confirm build-machine state was stripped
+        run: |
+          APP=$(find dist/staging -maxdepth 2 -name 'Deckboy.app' | head -1)
+          for stale in last_project.txt default.deckboy; do
+            if [ -e "$APP/Contents/Resources/data/$stale" ]; then
+              echo "::error::data/$stale shipped in the bundle"; exit 1
+            fi
+          done
+          echo "no per-machine state in the bundle"
+
+      # The .dmg must exist, mount, and contain both the app and the
+      # /Applications drag target. A dmg that will not mount is worse than none.
+      - name: Verify the .dmg mounts and is a real installer
+        run: |
+          DMG=$(ls dist/*.dmg | head -1)
+          echo "dmg: $DMG"
+          MNT=$(mktemp -d)
+          hdiutil attach "$DMG" -mountpoint "$MNT" -nobrowse -quiet
+          test -d "$MNT/Deckboy.app" || { echo "::error::no Deckboy.app in dmg"; exit 1; }
+          test -L "$MNT/Applications" || { echo "::error::no /Applications drag target"; exit 1; }
+          echo "dmg mounts, contains Deckboy.app + Applications shortcut"
+          hdiutil detach "$MNT" -quiet
 

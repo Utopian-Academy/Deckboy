@@ -529,46 +529,30 @@
                  ToastKind::Warning, kToastReadableMs);
   }
 
-  // A clip that is taken up again starts once its file is open, and in a Deckboy
-  // that has only just started that took a slow Mac two and a half seconds: the
-  // clip was that much late from there on. So when it is seen to play it is
-  // moved to where it should be, and once more, by what that took, if it has to.
+  // The clips it took up again, each until it is where it should be
+  // (core/resume_catch_up.hpp).
   struct ResumedClip {
     int deck;
     std::string cue;
-    double at;        // where it was sent to, at `ms`
-    double speed;
-    double loops;     // its length when it goes round, else 0
-    double sentTo;    // it has started once it is past this
-    Uint64 ms;
-    int moves;
+    deckboy::core::ResumeCatchUp watch;
   };
   std::vector<ResumedClip> resumedClips_;
 
   void catchUpAfterHang() {
-    const Uint64 now = SDL_GetTicks();
     std::erase_if(resumedClips_, [&](ResumedClip& clip) {
+      using Verdict = deckboy::core::ResumeCatchUp::Verdict;
       MediaEngine* const engine = mediaEngineForDeck(clip.deck);
       const Cue* const live = activeCuePtr(clip.deck);
-      const double passed = static_cast<double>(now - clip.ms) / 1000.0;
       // Somebody has taken, paused or stopped it since: theirs.
-      if (!engine || !live || live->id != clip.cue || engine->state() != TransportState::Playing || passed > 20.0) return true;
-      const double length = engine->duration(), is = engine->position();
-      if (is < clip.sentTo || is > clip.sentTo + 5.0) return true;   // moved by hand, or round again
-      if (is < clip.sentTo + 0.1) return false;                      // not started yet
-      double due = clip.at + passed * clip.speed;
-      const double late = due - is;
-      if (late < 0.3 || clip.moves >= 2) return true;
-      if (clip.moves > 0) due += late;   // what the last move cost, this one will
-      if (clip.loops > 0.0) due = std::fmod(due, clip.loops);
-      if (due > length - 0.5) return true;
-      char said[96];
-      std::snprintf(said, sizeof(said), "playlist %d was %.1f s late and was moved up", clip.deck + 1, late);
-      showLog("HANG-RESTART", said);
-      engine->seek(due);
-      clip.sentTo = due;
-      ++clip.moves;
-      return false;
+      if (!engine || !live || live->id != clip.cue || engine->state() != TransportState::Playing) return true;
+      const Verdict verdict = clip.watch.step(SDL_GetTicks(), engine->position(), engine->duration());
+      if (verdict == Verdict::Move) {
+        char said[96];
+        std::snprintf(said, sizeof(said), "playlist %d was %.1f s late and was moved up", clip.deck + 1, clip.watch.late());
+        showLog("HANG-RESTART", said);
+        engine->seek(clip.watch.due());
+      }
+      return verdict == Verdict::Done;
     });
   }
 
@@ -605,7 +589,7 @@
       }
       engine->seek(std::clamp(at, 0.0, std::max(0.0, length - 0.05)));
       if (playing) {
-        resumedClips_.push_back({d, live->id, at, sync.speed > 0 ? sync.speed : 1.0, live->loop ? length : 0.0, at, SDL_GetTicks(), 0});
+        resumedClips_.push_back({d, live->id, {at, sync.speed, live->loop ? length : 0.0, SDL_GetTicks()}});
       }
       break;
     }
