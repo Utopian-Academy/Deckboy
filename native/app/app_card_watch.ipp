@@ -38,7 +38,7 @@
     showLog("DRIVER-HANG", std::to_string(stuck) + " decoder call" + (stuck == 1 ? "" : "s") + " in the graphics driver" +
                              (full ? "; clips decode without the card until Deckboy is started again" : ""));
     if (full) {
-      triggerToast("The graphics driver keeps hanging. Clips play without the card now; start Deckboy again when the show allows",
+      triggerToast("The graphics driver keeps hanging. Clips play without the graphics card now.",
                    ToastKind::Warning, kToastReadableMs);
     }
   }
@@ -204,7 +204,7 @@
       " clip" + (clips == 1 ? "" : "s");
     renderDiagnosticLog("graphics card: " + said);
     showLog("CARD-RESET", said);
-    triggerToast(cardBack ? "The graphics card was reset; the show goes on" : "The graphics card did not come back; drawing without it",
+    triggerToast(cardBack ? "The graphics card was reset. The show goes on." : "The graphics card is gone. Drawing without it.",
                  ToastKind::Warning, kToastReadableMs);
   }
 
@@ -453,6 +453,7 @@
         showLog("HANG-RESTART", line.substr(4));
       }
     }
+    computersMayAsk_ = false;   // nobody opened this one
     resumeLines_ = std::move(lines);
     resumeStep_ = 1;
     // Its newer autosave without the question: that is the show as it was.
@@ -523,7 +524,7 @@
     resumeLines_.clear();
     resumeStep_ = 0;
     showLog("HANG-RESTART", "the show goes on: " + std::to_string(cues) + " playlist" + (cues == 1 ? "" : "s") + " on");
-    triggerToast("The graphics driver hung. Deckboy started again and took the show up where it should be",
+    triggerToast("The graphics driver hung. Deckboy started again and went on with the show.",
                  ToastKind::Warning, kToastReadableMs);
   }
 

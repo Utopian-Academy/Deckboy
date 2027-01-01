@@ -20,6 +20,7 @@
 #include "d3d11_timing.hpp"
 #include "gpu_timing.hpp"
 #include "optical_lab_gpu.hpp"
+#include "deep_effects.hpp"
 #include "engine/isf_audio.hpp"
 #include "isf_cache.hpp"
 
@@ -36,7 +37,11 @@
 #include <mutex>
 #include <string>
 #include <vector>
+#include <functional>
+#include "gpu_effects_deep.hpp"
 #include <deque>
+#include <filesystem>
+#include <fstream>
 
 #include "../core/sdl_compat.hpp"
 #include "../core/music_engine.hpp"
@@ -47,7 +52,6 @@
 #ifdef small
 #undef small
 #endif
-#include "gpu_effects_deep.hpp"
 #endif
 
 namespace deckboy::gpu {
@@ -1194,6 +1198,45 @@ bool gpuEffectsSupportStack(const std::vector<fx::CueEffect>& stack) {
 }
 
 // ---------------------------------------------------------------------------
+// AN HDR PICTURE'S STACK IN PARTS (runGpuEffectsHdr). An effect only the
+// processor draws, and a second one that keeps a picture, end a run on the
+// card; the picture goes from part to part in half floats. Each part is the
+// whole stack with the others' effects bypassed, so an effect keeps its place
+// (and what it remembers) in it.
+namespace {
+struct HdrPart {
+  bool card = false;
+  std::vector<fx::CueEffect> stack;
+};
+[[maybe_unused]] bool hdrParts(const std::vector<fx::CueEffect>& stack, std::vector<HdrPart>& parts) {
+  parts.clear();
+  std::vector<fx::CueEffect> none = stack;
+  for (auto& e : none) e.bypassed = true;
+  for (std::size_t i = 0; i < stack.size(); ++i) {
+    const fx::CueEffect& e = stack[i];
+    if (e.kind == CueEffectKind::None || e.bypassed || e.amount <= 0.0005f) continue;
+    const bool card = !deckboy::deepfx::draws(e.kind);
+    if (!parts.empty() && parts.back().card == card) {
+      parts.back().stack[i].bypassed = false;
+      if (!card || gpuEffectsSupportStack(parts.back().stack)) continue;
+      parts.back().stack[i].bypassed = true;
+    }
+    parts.push_back({card, none});
+    parts.back().stack[i].bypassed = false;
+    if (card && !gpuEffectsSupportStack(parts.back().stack)) return false;
+  }
+  return true;
+}
+// Where a part that is not the last works: a slot of its own beside the
+// stack's (every slot the app names is far below the step).
+[[maybe_unused]] constexpr int kPartStep = 1 << 25, kMostParts = 16;
+[[maybe_unused]] int partSlot(int slot, std::size_t part) { return slot + kPartStep * (static_cast<int>(part) + 1); }
+#ifdef _WIN32
+void releaseHdrPartsFrom(GpuEffects* g, int slot, std::size_t from);
+#endif
+}  // namespace
+
+// ---------------------------------------------------------------------------
 // The backends share this: a slot's buffers and the display texture.
 // A Sutekh Time Tunneller's place in its own buffers, kept per slot: which
 // feedback picture the next frame reads, the frame store's next slot and how
@@ -1261,9 +1304,11 @@ std::atomic<DWORD> gNoCompileThread {0};
 // Times one compile. On the main loop of a live show it is a picture standing
 // still, so it is said whatever it took: no log of a show may hold that line
 // (tools/check_output_opens_mid_clip.py looks for it).
+std::atomic<int> gCompilesRunning {0};
 struct CompileTimer {
-  explicit CompileTimer(const char* n) : name(n), from(std::chrono::steady_clock::now()) {}
+  explicit CompileTimer(const char* n) : name(n), from(std::chrono::steady_clock::now()) { ++gCompilesRunning; }
   ~CompileTimer() {
+    --gCompilesRunning;
     if (gNoCompileThread.load(std::memory_order_relaxed) != GetCurrentThreadId()) return;
     const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - from).count();
     std::fprintf(stderr, "stall: shader %s was compiled on the main loop, %.0f ms\n", name, ms);
@@ -1272,16 +1317,104 @@ struct CompileTimer {
   std::chrono::steady_clock::time_point from;
 };
 
+// COMPILED ONCE A COMPUTER, NOT ONCE A START. The compiler's answer is kept in a
+// file named by everything it depends on: the text, the entry, the flags and
+// the compiler itself. A start then reads them in a few ms, where the HDR
+// effects alone took 20 s on a slow machine. A file that is not whole is
+// compiled again.
+//
+// AND NOT EVEN ONCE: the code comes with Deckboy. Compiled for Direct3D 11 it is
+// the same on every card, so the package has all of its own (makeGpuShaderCode,
+// run by tools/package_windows.ps1) and a first start compiles nothing. Those
+// files are named without the compiler, and a text that has changed since simply
+// isn't found.
+struct KeptCode {
+  dbfs::path folder;   // empty: nothing is kept (a command line check)
+  dbfs::path shipped;  // what came with Deckboy; empty: a build that wasn't packaged
+  std::uint64_t compiler = 0;
+};
+constexpr std::uint64_t kAnyCompiler = 14695981039346656037ull;
+std::atomic<bool> gNeverCompile {false};   // the package's own check: what isn't there is missing
+KeptCode& gKept = *new KeptCode();
+std::uint64_t mixed(std::uint64_t h, const void* data, std::size_t size) {
+  const auto* p = static_cast<const unsigned char*>(data);
+  for (std::size_t i = 0; i < size; ++i) h = (h ^ p[i]) * 1099511628211ull;
+  return h;
+}
+struct KeptHead {
+  char magic[8] = {'D', 'B', 'C', 'O', 'D', 'E', '0', '1'};
+  std::uint64_t key = 0, sum = 0, size = 0;
+};
+struct KeptFile {
+  KeptFile(const char* text, std::size_t size, const char* entry, UINT flags) {
+    const auto named = [&](std::uint64_t compiler, const dbfs::path& folder, dbfs::path& file) {
+      const std::uint64_t k = mixed(mixed(mixed(compiler, text, size), entry, std::strlen(entry) + 1), &flags, sizeof flags);
+      char name[32];
+      std::snprintf(name, sizeof name, "%016llx.cso", static_cast<unsigned long long>(k));
+      file = folder / name;
+      return k;
+    };
+    if (!gKept.shipped.empty()) shippedKey = named(kAnyCompiler, gKept.shipped, shippedPath);
+    if (!gKept.folder.empty()) key = named(gKept.compiler, gKept.folder, path);
+  }
+  std::vector<char> read() const {
+    std::vector<char> code = read(shippedPath, shippedKey);
+    if (!code.empty()) return code;
+    code = read(path, key);
+    std::error_code ec;   // used: the sweep keeps it another while
+    if (!code.empty()) dbfs::last_write_time(path, dbfs::file_time_type::clock::now(), ec);
+    return code;
+  }
+  static std::vector<char> read(const dbfs::path& from, std::uint64_t want) {
+    std::vector<char> code;
+    if (from.empty()) return code;
+    std::ifstream in(from, std::ios::binary);
+    KeptHead head, blank;
+    if (!in.read(reinterpret_cast<char*>(&head), sizeof head) || std::memcmp(head.magic, blank.magic, 8) != 0 ||
+        head.key != want || head.size == 0 || head.size > (32u << 20)) return code;
+    code.resize(static_cast<std::size_t>(head.size));
+    if (!in.read(code.data(), static_cast<std::streamsize>(code.size())) ||
+        mixed(want, code.data(), code.size()) != head.sum) code.clear();
+    return code;
+  }
+  void write(const std::vector<char>& code) const {
+    if (path.empty() || code.empty()) return;
+    KeptHead head;
+    head.key = key;
+    head.size = code.size();
+    head.sum = mixed(key, code.data(), code.size());
+    dbfs::path making = path;
+    making += "." + std::to_string(GetCurrentThreadId());
+    std::error_code ec;
+    {
+      std::ofstream out(making, std::ios::binary | std::ios::trunc);
+      out.write(reinterpret_cast<const char*>(&head), sizeof head);
+      out.write(code.data(), static_cast<std::streamsize>(code.size()));
+      if (!out.flush()) {
+        out.close();
+        dbfs::remove(making, ec);
+        return;
+      }
+    }
+    dbfs::rename(making, path, ec);
+    if (ec) dbfs::remove(making, ec);
+  }
+  std::uint64_t key = 0, shippedKey = 0;
+  dbfs::path path, shippedPath;
+};
+
 std::vector<char> d3d11CompileEntry(const char* entry) {
   const CompileTimer timer(entry);
-  std::vector<char> out;
+  constexpr UINT kOptimise = 1u << 15;   // D3DCOMPILE_OPTIMIZATION_LEVEL3
+  const KeptFile kept(kEffectsHlsl, sizeof(kEffectsHlsl) - 1, entry, kOptimise);
+  std::vector<char> out = kept.read();
+  if (!out.empty() || gNeverCompile.load()) return out;
   static HMODULE compiler = LoadLibraryW(L"d3dcompiler_47.dll");
   if (!compiler) return out;
   auto compile = reinterpret_cast<D3DCompileFn>(GetProcAddress(compiler, "D3DCompile"));
   if (!compile) return out;
   ID3DBlob* code = nullptr;
   ID3DBlob* errors = nullptr;
-  constexpr UINT kOptimise = 1u << 15;   // D3DCOMPILE_OPTIMIZATION_LEVEL3
   // Every entry but the Tunneller's without the Tunneller's code (see the
   // note at DECKBOY_CORE_ONLY in gpu_effects.hlsl). D3D_SHADER_MACRO's layout.
   struct Macro { const char* name; const char* definition; };
@@ -1302,6 +1435,7 @@ std::vector<char> d3d11CompileEntry(const char* entry) {
   const char* bytes = static_cast<const char*>(code->GetBufferPointer());
   out.assign(bytes, bytes + code->GetBufferSize());
   code->Release();
+  kept.write(out);
   return out;
 }
 
@@ -1309,7 +1443,14 @@ std::vector<char> d3d11CompileEntry(const char* entry) {
 // failure, with the compiler's words in `error`.
 std::vector<char> d3d11CompileText(const std::string& hlsl, const char* entry, std::string& error) {
   const CompileTimer timer(entry);
-  std::vector<char> out;
+  constexpr UINT kOptimise = 1u << 15;   // D3DCOMPILE_OPTIMIZATION_LEVEL3
+  const KeptFile kept(hlsl.data(), hlsl.size(), entry, kOptimise);
+  std::vector<char> out = kept.read();
+  if (!out.empty()) return out;
+  if (gNeverCompile.load()) {
+    error = "it did not come with this copy";
+    return out;
+  }
   static HMODULE compiler = LoadLibraryW(L"d3dcompiler_47.dll");
   if (!compiler) {
     error = "d3dcompiler_47.dll is missing";
@@ -1319,7 +1460,7 @@ std::vector<char> d3d11CompileText(const std::string& hlsl, const char* entry, s
   if (!compile) return out;
   ID3DBlob* code = nullptr;
   ID3DBlob* errors = nullptr;
-  const HRESULT hr = compile(hlsl.data(), hlsl.size(), "isf", nullptr, nullptr, entry, "cs_5_0", 1u << 15, 0, &code,
+  const HRESULT hr = compile(hlsl.data(), hlsl.size(), "isf", nullptr, nullptr, entry, "cs_5_0", kOptimise, 0, &code,
                              &errors);
   if (FAILED(hr) || !code) {
     if (errors) error = static_cast<const char*>(errors->GetBufferPointer());
@@ -1331,6 +1472,7 @@ std::vector<char> d3d11CompileText(const std::string& hlsl, const char* entry, s
   out.assign(static_cast<const char*>(code->GetBufferPointer()),
              static_cast<const char*>(code->GetBufferPointer()) + code->GetBufferSize());
   code->Release();
+  kept.write(out);
   return out;
 }
 
@@ -1395,6 +1537,7 @@ struct DeepEntry { int entry; const char* name; };
 constexpr DeepEntry kDeepEntries[] = {
   {E_POINT, "pointMain"}, {E_DOWN, "downMain"}, {E_BOX, "boxMain"}, {E_STREAK, "streakMain"}, {E_TILE, "tileMain"},
   {E_STEREO, "stereoMain"}, {E_TAPE, "tapeMain"}, {E_BEND, "bendMain"},
+  {E_TRANS, "transDeepMain"},
   {E_MELT_INIT, "meltInitMain"}, {E_MELT_STEP, "meltStepMain"}, {E_MELT_SHOW, "meltShowMain"},
   {E_MRIP_INIT, "mripInitMain"}, {E_MRIP_STEP, "mripStepMain"}, {E_MRIP_SHOW, "mripShowMain"},
   {E_MOSH_INIT, "flowMoshInitMain"}, {E_MOSH_STEP, "flowMoshStepMain"}, {E_MOSH_SHOW, "flowMoshShowMain"},
@@ -1405,12 +1548,27 @@ void compileDeep(std::vector<std::vector<char>>& code, const char* text, const c
   code.push_back(d3d11CompileText(text, entry, error));
   if (code.back().empty()) std::cerr << "gpu-effects: the HDR version of " << entry << " did not compile: " << error << std::endl;
 }
+// The same for many of one text, a few at a time: only a build that wasn't
+// packaged gets here, and a clip may be playing.
+void compileDeepAll(std::vector<std::vector<char>>& code, const char* text, const std::vector<const char*>& entries) {
+  std::vector<std::vector<std::vector<char>>> made(entries.size());
+  std::atomic<std::size_t> next {0};
+  const auto work = [&] {
+    SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_LOWEST);
+    for (std::size_t i; (i = next.fetch_add(1)) < entries.size();) compileDeep(made[i], text, entries[i]);
+  };
+  std::vector<std::thread> crew;
+  const unsigned hands = std::clamp(std::thread::hardware_concurrency() / 4, 1u, 4u);
+  for (unsigned i = 0; i < hands; ++i) crew.emplace_back(work);
+  for (std::thread& t : crew) t.join();
+  for (auto& one : made) code.push_back(std::move(one.front()));
+}
 FamilyCode& deepCode() {
   static FamilyCode& family = *new FamilyCode("effects for HDR", [](std::vector<std::vector<char>>& code) {
-    compileDeep(code, deep::kCoreHlsl, "inMain");
-    compileDeep(code, deep::kCoreHlsl, "outMain");
-    compileDeep(code, deep::kCoreHlsl, "gradeMain");
-    for (const auto& e : kDeepEntries) compileDeep(code, deep::kCoreHlsl, e.name);
+    std::vector<const char*> entries {"inMain", "outMain", "gradeMain"};
+    for (const auto& e : kDeepEntries) entries.push_back(e.name);
+    entries.push_back("matteDeepMain");   // last (attachD3dDeep)
+    compileDeepAll(code, deep::kCoreHlsl, entries);
   });
   return family;
 }
@@ -1712,6 +1870,10 @@ struct GpuEffects {
   const std::atomic<bool>* abandoned = nullptr;
   bool buildAbandoned() const { return abandoned && abandoned->load(std::memory_order_relaxed); }
   std::string backend;
+  // An HDR picture while the processor has it (runGpuEffectsHdr), kept so that a
+  // 4K one is not asked for afresh every frame.
+  std::vector<float> deepPixels;
+  std::vector<std::uint16_t> deepHalves;
   bool moshAvailable = false;            // Flow Mosh's kernels are on this device
   bool moshExperimentAvailable = false; // per renderer/device, never global
   // Direct3D 11: the optional families this device has been given, or refused.
@@ -1766,6 +1928,7 @@ struct GpuEffects {
   ID3D11ComputeShader* deepIn = nullptr;
   ID3D11ComputeShader* deepOut = nullptr;
   ID3D11ComputeShader* deepGrade = nullptr;
+  ID3D11ComputeShader* deepMatte = nullptr;
   ID3D11ComputeShader* deepRsmps[4] = {};
   ID3D11ComputeShader* deepTapePhysical[3] = {};
   ID3D11ComputeShader* deepPickup[3] = {};
@@ -1923,8 +2086,21 @@ struct GpuEffects {
     std::uint64_t opticalRetryGeneration = 0, opticalRetryMoment = 0;
     std::uint64_t deskMoment[2] = {};
     int deskNext = 0;
+    std::uint64_t lightStamp = 0;   // the picture putGpuLight left here
   };
   std::map<int, SdlSlot> sdlSlots;
+  // The kernels for an HDR picture (gpu_effects_deep_sdl.ipp), made with the
+  // rest when the renderer is a linear one. `sdlDeep`: the run in hand is one.
+  SDL_GPUComputePipeline* deepPipes[E_COUNT] = {};
+  SDL_GPUComputePipeline* deepInPipe = nullptr;
+  SDL_GPUComputePipeline* deepOutPipe = nullptr;
+  SDL_GPUComputePipeline* deepGradePipe = nullptr;
+  SDL_GPUComputePipeline* deepMattePipe = nullptr;
+  SDL_GPUComputePipeline* deepRsmpsPipes[4] = {};
+  SDL_GPUComputePipeline* deepTapePipes[3] = {};
+  SDL_GPUComputePipeline* deepPickupPipes[3] = {};
+  bool deepPipesReady = false, sdlDeep = false;
+  std::string deepPipesProblem;
   std::deque<std::shared_ptr<SDL_GPUFence>> opticalInFlight;
   std::deque<SDL_GPUFence*> matteInFlight;   // one fence covers the field + matte commands
   bool matteQueueFailed = false;
@@ -2112,6 +2288,7 @@ static void dropTrackerSlot(GpuEffects* g, int slot) {
     if (it->second) SDL_DestroyTexture(it->second);
     g->trackerTargets.erase(it);
   }
+  if (slot >= kPartStep) return;   // a part of an HDR stack: never the tracker's
   // Tiles/memory may exist even when a target allocation failed.
   auto tile = g->trackerTiles.lower_bound(slot * 16);
   while (tile != g->trackerTiles.end() && tile->first < slot * 16 + deckboy::music::kMaxChannels) {
@@ -2487,12 +2664,31 @@ bool attachD3dDeep(GpuEffects* g, const std::vector<fx::CueEffect>& stack, std::
     UINT support = 0;
     constexpr UINT required = D3D11_FORMAT_SUPPORT_SHADER_LOAD | D3D11_FORMAT_SUPPORT_TYPED_UNORDERED_ACCESS_VIEW;
     const auto& code = deepCode().code;
-    bool ok = SUCCEEDED(g->device->CheckFormatSupport(DXGI_FORMAT_R16G16B16A16_FLOAT, &support)) &&
-              (support & required) == required && static_cast<int>(code.size()) == kDeepEntryCount + 3 &&
-              make(code[0], g->deepIn) && make(code[1], g->deepOut) && make(code[2], g->deepGrade);
-    for (int i = 0; ok && i < kDeepEntryCount; ++i) {
-      ok = make(code[static_cast<std::size_t>(i) + 3], g->deepShaders[kDeepEntries[i].entry]);
+    const HRESULT formatHr = g->device->CheckFormatSupport(DXGI_FORMAT_R16G16B16A16_FLOAT, &support);
+    bool ok = SUCCEEDED(formatHr) && (support & required) == required &&
+              static_cast<int>(code.size()) == kDeepEntryCount + 4;
+    if (!ok) {
+      std::fprintf(stderr, "gpu-effects: HDR format/entry check failed: hr=%08lX support=%08X required=%08X entries=%zu\n",
+                   static_cast<unsigned long>(formatHr), support, required, code.size());
     }
+    const auto makeNamed = [&](std::size_t index, const char* name, ID3D11ComputeShader*& into) {
+      if (code[index].empty()) {
+        std::fprintf(stderr, "gpu-effects: HDR %s has no bytecode\n", name);
+        return false;
+      }
+      const HRESULT hr = g->device->CreateComputeShader(code[index].data(), code[index].size(), nullptr, &into);
+      if (FAILED(hr)) {
+        std::fprintf(stderr, "gpu-effects: HDR %s CreateComputeShader failed: hr=%08lX\n",
+                     name, static_cast<unsigned long>(hr));
+      }
+      return SUCCEEDED(hr);
+    };
+    if (ok) ok = makeNamed(0, "inMain", g->deepIn) && makeNamed(1, "outMain", g->deepOut) &&
+                 makeNamed(2, "gradeMain", g->deepGrade);
+    for (int i = 0; ok && i < kDeepEntryCount; ++i) {
+      ok = makeNamed(static_cast<std::size_t>(i) + 3, kDeepEntries[i].name, g->deepShaders[kDeepEntries[i].entry]);
+    }
+    if (ok) ok = makeNamed(code.size() - 1, "matteDeepMain", g->deepMatte);
     g->deepReady = ok;
   }
   if (!g->deepReady) {
@@ -2651,6 +2847,7 @@ void d3d11Destroy(GpuEffects* g) {
   releaseCom(g->deepIn);
   releaseCom(g->deepOut);
   releaseCom(g->deepGrade);
+  releaseCom(g->deepMatte);
 #ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
   for(auto*& sh:g->tapePhysicalShaders)releaseCom(sh);
   releaseCom(g->tapePhysicalSampler);g->tapePhysicalAvailable=false;
@@ -2676,6 +2873,7 @@ SDL_Texture* d3d11Run(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, in
   // An HDR picture (linear light in half floats): the same plan, with the
   // kernels and the buffers that keep it.
   const bool deep = hdrOnCard != nullptr;
+  if (!deep) releaseHdrPartsFrom(g, slotIndex, 0);
   const DXGI_FORMAT format = deep ? DXGI_FORMAT_R16G16B16A16_FLOAT : DXGI_FORMAT_R8G8B8A8_UNORM;
   g->deepNow = deep;
   struct Over { GpuEffects* g; ~Over() { g->deepNow = false; } } over {g};
@@ -2708,6 +2906,16 @@ SDL_Texture* d3d11Run(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, in
   SDL_FlushRenderer(g->renderer);
   timing::D3D11Ring::Scope timingScope(g->passTiming,
     {timing::PassKind::Effects, slotIndex, w, h}, measurePass);
+  // A neutral HDR pass is an identity, not an encode/decode operation.
+  // Preserve the source's exact half-float bits, including near-black
+  // subnormals which compute shaders may flush. Never bypass a tone map,
+  // active grade, or effect. Copy into the owned display texture so callers
+  // retain the usual slot lifetime rather than borrowing the input.
+  if (deep && hdrOnCard && !toSdr && plan.empty() && (!look || !look->active())) {
+    if (hdrOnCard != slot.displayTex) g->context->CopyResource(slot.displayTex, hdrOnCard);
+    timingScope.complete();
+    return display;
+  }
   g->context->CSSetConstantBuffers(0, 1, &g->constants);
   if (nv12 && nv12Params) {
     if (slot.nv12 != nv12) {
@@ -3016,6 +3224,26 @@ bool d3d11Read(GpuEffects* g, int slotIndex, std::vector<std::uint8_t>& rgba, in
 // at present, after it, on the same device, so the draws see the result.
 #if SDL_VERSION_ATLEAST(3, 4, 0)
 namespace {
+// An HDR picture's run reads its textures as storage ones (its kernels are made
+// from the Direct3D text, which has no sampler of its own) and keeps half floats.
+SDL_GPUTextureFormat runFormat(const GpuEffects* g) {
+  return g->sdlDeep ? SDL_GPU_TEXTUREFORMAT_R16G16B16A16_FLOAT : SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
+}
+SDL_GPUTextureUsageFlags readUsage(const GpuEffects* g) {
+  return SDL_GPU_TEXTUREUSAGE_SAMPLER | (g->sdlDeep ? SDL_GPU_TEXTUREUSAGE_COMPUTE_STORAGE_READ : 0u);
+}
+void bindRead(const GpuEffects* g, SDL_GPUComputePass* cp, const SDL_GPUTextureSamplerBinding* views, Uint32 count) {
+  if (!g->sdlDeep) {
+    SDL_BindGPUComputeSamplers(cp, 0, views, count);
+    return;
+  }
+  SDL_GPUTexture* textures[3] = {};
+  for (Uint32 i = 0; i < count && i < 3; ++i) textures[i] = views[i].texture;
+  SDL_BindGPUComputeStorageTextures(cp, 0, textures, count);
+}
+// Where an HDR picture's buffers are: a slot of their own beside the slot's.
+constexpr int kDeepStep = 1 << 30;
+int deepSlot(int slot) { return slot + kDeepStep; }
 #ifdef DECKBOY_EXPERIMENTAL_RSMPS_GPU
 void releaseSdlRsmpsHistory(GpuEffects* g,GpuEffects::SdlSlot& slot){
   for(auto*& t:slot.rsmpsHistory){if(t)SDL_ReleaseGPUTexture(g->gpu,t);t=nullptr;}
@@ -3041,7 +3269,8 @@ void createSdlRsmps(GpuEffects* g,SDL_GPUShaderFormat formats){
   std::cerr<<"gpu-rsmps: SDL_GPU "<<(ok?"ready":"unavailable; effects stay dry")<<'\n';
 }
 bool executeSdlRsmps(GpuEffects* g,GpuEffects::SdlSlot& slot,SDL_GPUCommandBuffer* cmd,int w,int h,int cur,int alt,const rg::RuntimeRequest& r){
-  if(!g->rsmpsAvailable)return false;
+  if(!g->rsmpsAvailable||(g->sdlDeep&&!g->deepPipesReady))return false;
+  SDL_GPUComputePipeline* const* pipes=g->sdlDeep?g->deepRsmpsPipes:g->rsmpsPipelines;
   if(r.mode==rg::RuntimeRequest::Mode::Droste){
     const auto other=g->rsmpsHistoryBytes-std::min(g->rsmpsHistoryBytes,slot.rsmpsReserved);
     const auto want=rg::reservation(w,h,rg::RuntimeHistoryBudget-std::min(other,rg::RuntimeHistoryBudget),r.droste.delay);
@@ -3050,8 +3279,8 @@ bool executeSdlRsmps(GpuEffects* g,GpuEffects::SdlSlot& slot,SDL_GPUCommandBuffe
       releaseSdlRsmpsHistory(g,slot);
       if(want){
         const int cap=static_cast<int>(want/bytes);bool ok=true;
-        SDL_GPUTextureCreateInfo info{};info.type=SDL_GPU_TEXTURETYPE_2D;info.format=SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
-        info.usage=SDL_GPU_TEXTUREUSAGE_SAMPLER;info.width=static_cast<Uint32>(w);info.height=static_cast<Uint32>(h);
+        SDL_GPUTextureCreateInfo info{};info.type=SDL_GPU_TEXTURETYPE_2D;info.format=runFormat(g);
+        info.usage=readUsage(g);info.width=static_cast<Uint32>(w);info.height=static_cast<Uint32>(h);
         info.layer_count_or_depth=1;info.num_levels=1;
         for(int i=0;i<cap;++i){slot.rsmpsHistory[i]=SDL_CreateGPUTexture(g->gpu,&info);if(!slot.rsmpsHistory[i]){ok=false;break;}}
         if(ok){slot.rsmpsReserved=want;slot.rsmpsW=w;slot.rsmpsH=h;g->rsmpsHistoryBytes+=want;}
@@ -3083,12 +3312,12 @@ bool executeSdlRsmps(GpuEffects* g,GpuEffects::SdlSlot& slot,SDL_GPUCommandBuffe
   for(const auto& pass:plan.passes){
     const int index=static_cast<int>(pass.stage),count=rg::samplerCount(pass.stage);
     auto* src=resource(pass.source);auto* aux=resource(pass.aux);auto* dst=resource(pass.destination);
-    if(index<0||index>=kRsmpsEntries||!g->rsmpsPipelines[index]||!src||!dst||src==dst||(count==2&&(!aux||aux==dst))){slot.rsmpsCursor={};return false;}
+    if(index<0||index>=kRsmpsEntries||!pipes[index]||!src||!dst||src==dst||(count==2&&(!aux||aux==dst))){slot.rsmpsCursor={};return false;}
     SDL_GPUStorageTextureReadWriteBinding out{};out.texture=dst;out.cycle=false;
     auto* cp=SDL_BeginGPUComputePass(cmd,&out,1,nullptr,0);if(!cp){slot.rsmpsCursor={};return false;}
-    SDL_BindGPUComputePipeline(cp,g->rsmpsPipelines[index]);
+    SDL_BindGPUComputePipeline(cp,pipes[index]);
     const SDL_GPUTextureSamplerBinding views[2]={{src,g->sampler},{aux,g->sampler}};
-    SDL_BindGPUComputeSamplers(cp,0,views,static_cast<Uint32>(count));
+    bindRead(g,cp,views,static_cast<Uint32>(count));
     SDL_PushGPUComputeUniformData(cmd,0,&pass.params,sizeof(rg::Params));
     SDL_DispatchGPUCompute(cp,static_cast<Uint32>(pass.groupsX),static_cast<Uint32>(pass.groupsY),1);
     SDL_EndGPUComputePass(cp);
@@ -3119,12 +3348,13 @@ void createSdlTapePhysical(GpuEffects* g,SDL_GPUShaderFormat formats){
   g->tapePhysicalAvailable=ok;
 }
 bool executeSdlTapePhysical(GpuEffects* g,GpuEffects::SdlSlot& slot,SDL_GPUCommandBuffer* cmd,int w,int h,int cur,int alt,const tg::Request& r){
+  SDL_GPUComputePipeline* const* pipes=g->sdlDeep?g->deepTapePipes:g->tapePhysicalPipelines;
   const auto plan=tg::makePlan(w,h,r,g->tapePhysicalAvailable);if(!plan.admitted)return false;
   if(!slot.tapePhysicalReserved||slot.tapePhysicalW!=plan.work.w||slot.tapePhysicalH!=plan.work.h){
     if(!tg::canReserve(g->tapePhysicalBytes,slot.tapePhysicalReserved,plan.bytes))return false;
     releaseSdlTapePhysical(g,slot);
     SDL_GPUTextureCreateInfo info{};info.type=SDL_GPU_TEXTURETYPE_2D;
-    info.format=SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;info.usage=SDL_GPU_TEXTUREUSAGE_SAMPLER|SDL_GPU_TEXTUREUSAGE_COMPUTE_STORAGE_WRITE;
+    info.format=runFormat(g);info.usage=readUsage(g)|SDL_GPU_TEXTUREUSAGE_COMPUTE_STORAGE_WRITE;
     info.width=static_cast<Uint32>(plan.work.w);info.height=static_cast<Uint32>(plan.work.h);info.layer_count_or_depth=1;info.num_levels=1;
     for(auto*& t:slot.tapePhysicalScratch){t=SDL_CreateGPUTexture(g->gpu,&info);if(!t){releaseSdlTapePhysical(g,slot);return false;}}
     slot.tapePhysicalReserved=plan.bytes;slot.tapePhysicalW=plan.work.w;slot.tapePhysicalH=plan.work.h;g->tapePhysicalBytes+=plan.bytes;
@@ -3138,12 +3368,12 @@ bool executeSdlTapePhysical(GpuEffects* g,GpuEffects::SdlSlot& slot,SDL_GPUComma
   for(unsigned i=0;i<plan.count;++i){
     const auto& pass=plan.passes[i];const int index=static_cast<int>(pass.stage),count=tg::samplerCount(pass.stage);
     auto* src=resource(pass.source);auto* aux=resource(pass.aux);auto* dst=resource(pass.destination);
-    if(index<0||index>=kTapePhysicalEntries||!g->tapePhysicalPipelines[index]||!src||!dst||src==dst||(count==2&&(!aux||aux==dst)))return false;
+    if(index<0||index>=kTapePhysicalEntries||!pipes[index]||!src||!dst||src==dst||(count==2&&(!aux||aux==dst)))return false;
     SDL_GPUStorageTextureReadWriteBinding out{};out.texture=dst;out.cycle=false;
     auto* cp=SDL_BeginGPUComputePass(cmd,&out,1,nullptr,0);if(!cp)return false;
-    SDL_BindGPUComputePipeline(cp,g->tapePhysicalPipelines[index]);
+    SDL_BindGPUComputePipeline(cp,pipes[index]);
     const SDL_GPUTextureSamplerBinding views[2]={{src,g->sampler},{aux,g->sampler}};
-    SDL_BindGPUComputeSamplers(cp,0,views,static_cast<Uint32>(count));
+    bindRead(g,cp,views,static_cast<Uint32>(count));
     SDL_PushGPUComputeUniformData(cmd,0,&pass.params,sizeof(tg::Params));
     SDL_DispatchGPUCompute(cp,static_cast<Uint32>(pass.gx),static_cast<Uint32>(pass.gy),1);
     SDL_EndGPUComputePass(cp);
@@ -3162,9 +3392,9 @@ void collectSdlPickupFences(GpuEffects* g,bool destroying){
 }
 void collectSdlPickup(GpuEffects* g,bool destroying=false){for(auto it=g->pickupSdlRetired.begin();it!=g->pickupSdlRetired.end();){if(!destroying&&(!it->fence||!SDL_QueryGPUFence(g->gpu,it->fence.get()))){++it;continue;}if(it->texture)SDL_ReleaseGPUTexture(g->gpu,it->texture);(void)g->pickupBudget.collect(it->bytes);it=g->pickupSdlRetired.erase(it);}collectSdlPickupFences(g,destroying);}
 struct SdlPickupBackend {GpuEffects* g;GpuEffects::SdlSlot& slot;SDL_GPUCommandBuffer* cmd;
- SDL_GPUTexture* allocate(pg::Extent e,pg::TextureFormat f){if(f!=pg::TextureFormat::Rgba16Float)return nullptr;SDL_GPUTextureCreateInfo it{};it.type=SDL_GPU_TEXTURETYPE_2D;it.format=SDL_GPU_TEXTUREFORMAT_R16G16B16A16_FLOAT;it.usage=SDL_GPU_TEXTUREUSAGE_SAMPLER|SDL_GPU_TEXTUREUSAGE_COMPUTE_STORAGE_WRITE;it.width=e.w;it.height=e.h;it.layer_count_or_depth=1;it.num_levels=1;return SDL_CreateGPUTexture(g->gpu,&it);}
+ SDL_GPUTexture* allocate(pg::Extent e,pg::TextureFormat f){if(f!=pg::TextureFormat::Rgba16Float)return nullptr;SDL_GPUTextureCreateInfo it{};it.type=SDL_GPU_TEXTURETYPE_2D;it.format=SDL_GPU_TEXTUREFORMAT_R16G16B16A16_FLOAT;it.usage=readUsage(g)|SDL_GPU_TEXTUREUSAGE_COMPUTE_STORAGE_WRITE;it.width=e.w;it.height=e.h;it.layer_count_or_depth=1;it.num_levels=1;return SDL_CreateGPUTexture(g->gpu,&it);}
  bool retire(SDL_GPUTexture* t,std::size_t bytes){g->pickupSdlRetired.push_back({t,slot.pickupLastFence,bytes});return false;}
- bool encode(pg::Stage stage,SDL_GPUTexture* a,SDL_GPUTexture* b,SDL_GPUTexture* d,pg::Extent e,const pg::Uniforms& u){const int i=static_cast<int>(stage);if(!cmd||i<0||i>=kPickupEntries||!g->pickupPipelines[i])return false;SDL_GPUStorageTextureReadWriteBinding out{};out.texture=d;out.cycle=false;auto* cp=SDL_BeginGPUComputePass(cmd,&out,1,nullptr,0);if(!cp)return false;SDL_BindGPUComputePipeline(cp,g->pickupPipelines[i]);const SDL_GPUTextureSamplerBinding views[2]={{a,g->pickupSdlSampler},{b,g->pickupSdlSampler}};SDL_BindGPUComputeSamplers(cp,0,views,2);SDL_PushGPUComputeUniformData(cmd,0,&u,sizeof u);SDL_DispatchGPUCompute(cp,(e.w+7)/8,(e.h+7)/8,1);SDL_EndGPUComputePass(cp);return true;}
+ bool encode(pg::Stage stage,SDL_GPUTexture* a,SDL_GPUTexture* b,SDL_GPUTexture* d,pg::Extent e,const pg::Uniforms& u){const int i=static_cast<int>(stage);if(!cmd||i<0||i>=kPickupEntries||!(g->sdlDeep?g->deepPickupPipes:g->pickupPipelines)[i])return false;SDL_GPUStorageTextureReadWriteBinding out{};out.texture=d;out.cycle=false;auto* cp=SDL_BeginGPUComputePass(cmd,&out,1,nullptr,0);if(!cp)return false;SDL_BindGPUComputePipeline(cp,(g->sdlDeep?g->deepPickupPipes:g->pickupPipelines)[i]);const SDL_GPUTextureSamplerBinding views[2]={{a,g->pickupSdlSampler},{b,g->pickupSdlSampler}};bindRead(g,cp,views,2);SDL_PushGPUComputeUniformData(cmd,0,&u,sizeof u);SDL_DispatchGPUCompute(cp,(e.w+7)/8,(e.h+7)/8,1);SDL_EndGPUComputePass(cp);return true;}
 };
 void createSdlPickup(GpuEffects* g,SDL_GPUShaderFormat formats){const auto usage=SDL_GPU_TEXTUREUSAGE_SAMPLER|SDL_GPU_TEXTUREUSAGE_COMPUTE_STORAGE_WRITE;if(!SDL_GPUTextureSupportsFormat(g->gpu,SDL_GPU_TEXTUREFORMAT_R16G16B16A16_FLOAT,SDL_GPU_TEXTURETYPE_2D,usage)||!SDL_GPUTextureSupportsFormat(g->gpu,SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM,SDL_GPU_TEXTURETYPE_2D,usage))return;bool ok=true;for(int i=0;i<kPickupEntries;++i){const auto& blob=kPickupBlobs[i];SDL_GPUComputePipelineCreateInfo info{};info.entrypoint=blob.entry;if(formats&SDL_GPU_SHADERFORMAT_MSL){info.format=SDL_GPU_SHADERFORMAT_MSL;info.code=reinterpret_cast<const Uint8*>(kPickupMsl);info.code_size=sizeof(kPickupMsl)-1;}else if(formats&SDL_GPU_SHADERFORMAT_SPIRV){info.format=SDL_GPU_SHADERFORMAT_SPIRV;info.code=blob.spirv;info.code_size=blob.spirvSize;}else if(formats&SDL_GPU_SHADERFORMAT_DXIL){info.format=SDL_GPU_SHADERFORMAT_DXIL;info.code=blob.dxil;info.code_size=blob.dxilSize;}else{ok=false;break;}info.num_samplers=2;info.num_readwrite_storage_textures=1;info.num_uniform_buffers=1;info.threadcount_x=info.threadcount_y=8;info.threadcount_z=1;g->pickupPipelines[i]=SDL_CreateGPUComputePipeline(g->gpu,&info);if(!g->pickupPipelines[i]){ok=false;break;}}if(ok){SDL_GPUSamplerCreateInfo info{};info.min_filter=info.mag_filter=SDL_GPU_FILTER_LINEAR;info.mipmap_mode=SDL_GPU_SAMPLERMIPMAPMODE_NEAREST;info.address_mode_u=info.address_mode_v=info.address_mode_w=SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE;g->pickupSdlSampler=SDL_CreateGPUSampler(g->gpu,&info);ok=g->pickupSdlSampler!=nullptr;}if(!ok){for(auto*& q:g->pickupPipelines){if(q)SDL_ReleaseGPUComputePipeline(g->gpu,q);q=nullptr;}if(g->pickupSdlSampler)SDL_ReleaseGPUSampler(g->gpu,g->pickupSdlSampler);g->pickupSdlSampler=nullptr;}g->pickupAvailable=ok;}
 void releaseSdlPickup(GpuEffects* g,GpuEffects::SdlSlot& slot){SdlPickupBackend b{g,slot,nullptr};pg::retire(slot.pickupSlot,g->pickupBudget,b);slot.pickupLastFence.reset();}
@@ -3191,6 +3421,8 @@ void createSdlLiquid(GpuEffects* g,SDL_GPUShaderFormat formats){
 #endif
 }
 #endif
+void createSdlDeep(GpuEffects* g, SDL_GPUShaderFormat formats);
+void releaseSdlDeep(GpuEffects* g);
 bool sdlCreate(GpuEffects* g) {
   g->gpu = static_cast<SDL_GPUDevice*>(
     SDL_GetPointerProperty(SDL_GetRendererProperties(g->renderer), SDL_PROP_RENDERER_GPU_DEVICE_POINTER, nullptr));
@@ -3324,6 +3556,11 @@ bool sdlCreate(GpuEffects* g) {
 #ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
   if(!g->buildAbandoned())createSdlLiquid(g,formats);
 #endif
+  if (!g->buildAbandoned() &&
+      SDL_GetNumberProperty(SDL_GetRendererProperties(g->renderer), SDL_PROP_RENDERER_OUTPUT_COLORSPACE_NUMBER,
+                            SDL_COLORSPACE_SRGB) == SDL_COLORSPACE_SRGB_LINEAR) {
+    createSdlDeep(g, formats);
+  }
   return !g->buildAbandoned();
 }
 
@@ -3490,6 +3727,7 @@ void sdlDestroy(GpuEffects* g) {
     if (p) SDL_ReleaseGPUComputePipeline(g->gpu, p);
     p = nullptr;
   }
+  releaseSdlDeep(g);
 #ifdef DECKBOY_EXPERIMENTAL_RSMPS_GPU
   for(auto*& pipe:g->rsmpsPipelines){if(pipe)SDL_ReleaseGPUComputePipeline(g->gpu,pipe);pipe=nullptr;}
   g->rsmpsAvailable=false;
@@ -3504,9 +3742,18 @@ void sdlDestroy(GpuEffects* g) {
   g->isfSampler = nullptr;
 }
 
+void releaseDeepSlots(GpuEffects* g, int slot);
 SDL_Texture* sdlRun(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, int w, int h,
-                    const std::vector<Pass>& plan) {
-  GpuEffects::SdlSlot& slot = g->sdlSlots[slotIndex];
+                    const std::vector<Pass>& plan, const std::uint16_t* light = nullptr, SDL_GPUTexture* lightOnCard = nullptr,
+                    const HdrLook* look = nullptr, bool toSdr = false) {
+  // An HDR picture (linear light in half floats, in memory or on the card): the
+  // same plan, with the kernels and the buffers that keep it.
+  const bool deep = light || lightOnCard;
+  if (!deep) releaseDeepSlots(g, slotIndex);
+  GpuEffects::SdlSlot& slot = g->sdlSlots[deep ? deepSlot(slotIndex) : slotIndex];
+  g->sdlDeep = deep;
+  struct Over { GpuEffects* g; ~Over() { g->sdlDeep = false; } } over {g};
+  SDL_GPUComputePipeline* const* pipes = deep ? g->deepPipes : g->pipelines;
   forgetOpticalResult(slot);
 #ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
   collectSdlPickup(g);SdlPickupTxn pickupTxn{g,slot};if(slot.pickupSlot.reserved&&!std::any_of(plan.begin(),plan.end(),[](const Pass& p){return p.pickup.owner!=0;}))releaseSdlPickup(g,slot);
@@ -3529,8 +3776,8 @@ SDL_Texture* sdlRun(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, int 
     if (slot.buf[b]) SDL_ReleaseGPUTexture(g->gpu, slot.buf[b]);
     SDL_GPUTextureCreateInfo info {};
     info.type = SDL_GPU_TEXTURETYPE_2D;
-    info.format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
-    info.usage = SDL_GPU_TEXTUREUSAGE_SAMPLER | SDL_GPU_TEXTUREUSAGE_COMPUTE_STORAGE_WRITE;
+    info.format = runFormat(g);
+    info.usage = readUsage(g) | SDL_GPU_TEXTUREUSAGE_COMPUTE_STORAGE_WRITE;
     info.width = static_cast<Uint32>(bw);
     info.height = static_cast<Uint32>(bh);
     info.layer_count_or_depth = 1;
@@ -3540,13 +3787,13 @@ SDL_Texture* sdlRun(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, int 
     slot.bw[b] = bw;
     slot.bh[b] = bh;
   }
-  SDL_Texture* display = ensureDisplay(g, slot, w, h);
+  SDL_Texture* display = ensureDisplay(g, slot, w, h, deep);
   if (!display) return nullptr;
   auto* displayTex = static_cast<SDL_GPUTexture*>(
     SDL_GetPointerProperty(SDL_GetTextureProperties(display), SDL_PROP_TEXTURE_GPU_TEXTURE_POINTER, nullptr));
   if (!displayTex) return nullptr;
-  const std::size_t bytes = static_cast<std::size_t>(w) * h * 4;
-  if (!slot.upload || slot.uploadBytes != bytes) {
+  const std::size_t bytes = static_cast<std::size_t>(w) * h * (deep ? 8 : 4);
+  if (!lightOnCard && (!slot.upload || slot.uploadBytes != bytes)) {
     if (slot.upload) SDL_ReleaseGPUTransferBuffer(g->gpu, slot.upload);
     SDL_GPUTransferBufferCreateInfo info {};
     info.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
@@ -3555,20 +3802,29 @@ SDL_Texture* sdlRun(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, int 
     slot.uploadBytes = slot.upload ? bytes : 0;
     if (!slot.upload) return nullptr;
   }
-  void* mapped = SDL_MapGPUTransferBuffer(g->gpu, slot.upload, true);   // cycle: the last one may be in flight
-  if (!mapped) return nullptr;
-  std::memcpy(mapped, rgba, bytes);
-  SDL_UnmapGPUTransferBuffer(g->gpu, slot.upload);
+  if (!lightOnCard) {
+    void* mapped = SDL_MapGPUTransferBuffer(g->gpu, slot.upload, true);   // cycle: the last one may be in flight
+    if (!mapped) return nullptr;
+    std::memcpy(mapped, deep ? static_cast<const void*>(light) : rgba, bytes);
+    SDL_UnmapGPUTransferBuffer(g->gpu, slot.upload);
+  }
   SDL_GPUCommandBuffer* cmd = SDL_AcquireGPUCommandBuffer(g->gpu);
   if (!cmd) return nullptr;
   SDL_GPUCopyPass* copy = SDL_BeginGPUCopyPass(cmd);
   SDL_GPUTextureTransferInfo from {slot.upload, 0, static_cast<Uint32>(w), static_cast<Uint32>(h)};
   SDL_GPUTextureRegion to {};
-  to.texture = slot.buf[CUR];
+  to.texture = slot.buf[deep ? ALT : CUR];
   to.w = static_cast<Uint32>(w);
   to.h = static_cast<Uint32>(h);
   to.d = 1;
-  SDL_UploadToGPUTexture(copy, &from, &to, false);
+  if (lightOnCard) {
+    SDL_GPUTextureLocation there {}, here {};
+    there.texture = lightOnCard;
+    here.texture = slot.buf[ALT];
+    SDL_CopyGPUTextureToTexture(copy, &there, &here, to.w, to.h, 1, false);
+  } else {
+    SDL_UploadToGPUTexture(copy, &from, &to, false);
+  }
   // A plan's float table (Mega Ripple's water), in the same copy pass.
   bool tableReady = false;
   for (const Pass& pass : plan) {
@@ -3578,7 +3834,7 @@ SDL_Texture* sdlRun(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, int 
       SDL_GPUTextureCreateInfo info {};
       info.type = SDL_GPU_TEXTURETYPE_2D;
       info.format = SDL_GPU_TEXTUREFORMAT_R32G32B32A32_FLOAT;
-      info.usage = SDL_GPU_TEXTUREUSAGE_SAMPLER;
+      info.usage = readUsage(g);
       info.width = static_cast<Uint32>(pass.tableW);
       info.height = static_cast<Uint32>(pass.tableH);
       info.layer_count_or_depth = 1;
@@ -3614,8 +3870,8 @@ SDL_Texture* sdlRun(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, int 
   }
   SDL_EndGPUCopyPass(copy);
   for (const Pass& pass : plan) {
-    if ((pass.table && (!tableReady || !g->pipelines[pass.entry] || (pass.kept == 1 && !g->pipelines[pass.init]))) ||
-        (pass.moshOwner && (!g->pipelines[pass.entry] || (pass.kept==1 && !g->pipelines[pass.init])))) {
+    if ((pass.table && (!tableReady || !pipes[pass.entry] || (pass.kept == 1 && !pipes[pass.init]))) ||
+        (pass.moshOwner && (!pipes[pass.entry] || (pass.kept==1 && !pipes[pass.init])))) {
       SDL_CancelGPUCommandBuffer(cmd);   // nothing drawn: the caller takes the CPU path
       return nullptr;
     }
@@ -3627,15 +3883,42 @@ SDL_Texture* sdlRun(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, int 
     out.texture = slot.buf[dst];
     out.cycle = false;
     SDL_GPUComputePass* cp = SDL_BeginGPUComputePass(cmd, &out, 1, nullptr, 0);
-    SDL_BindGPUComputePipeline(cp, g->pipelines[entry]);
+    SDL_BindGPUComputePipeline(cp, pipes[entry]);
     // Two samplers, exactly as before, unless the pass reads a table as well.
     const SDL_GPUTextureSamplerBinding views[3] = {{slot.buf[src], g->sampler}, {slot.buf[aux], g->sampler},
                                                    {slot.tableTex, g->sampler}};
-    SDL_BindGPUComputeSamplers(cp, 0, views, withTable ? 3 : 2);
+    bindRead(g, cp, views, withTable ? 3 : 2);
     SDL_PushGPUComputeUniformData(cmd, 0, &params, sizeof(Params));
     SDL_DispatchGPUCompute(cp, static_cast<Uint32>(gx), static_cast<Uint32>(gy), 1);
     SDL_EndGPUComputePass(cp);
   };
+  // An HDR picture in and out: linear light to the effects' scale, and back.
+  const auto carry = [&](SDL_GPUComputePipeline* pipe, int from1, int into, const HdrLook* graded, int rolled = 0) {
+    Params params;
+    params.width = params.srcW = static_cast<std::uint32_t>(w);
+    params.height = params.srcH = static_cast<std::uint32_t>(h);
+    params.i0 = rolled;
+    if (graded) gradeParams(*graded, params);
+    SDL_GPUStorageTextureReadWriteBinding out {};
+    out.texture = slot.buf[into];
+    SDL_GPUComputePass* cp = SDL_BeginGPUComputePass(cmd, &out, 1, nullptr, 0);
+    SDL_BindGPUComputePipeline(cp, pipe);
+    const SDL_GPUTextureSamplerBinding views[2] = {{slot.buf[from1], g->sampler}, {slot.buf[from1], g->sampler}};
+    bindRead(g, cp, views, 2);
+    SDL_PushGPUComputeUniformData(cmd, 0, &params, sizeof(Params));
+    SDL_DispatchGPUCompute(cp, static_cast<Uint32>((w + 7) / 8), static_cast<Uint32>((h + 7) / 8), 1);
+    SDL_EndGPUComputePass(cp);
+  };
+  // Nothing to do to it: its own bits (Diver, as the Direct3D run).
+  const bool asItIs = deep && !toSdr && plan.empty() && (!look || !look->active());
+  if (asItIs) swapped = true;
+  if (deep && !asItIs) {
+    carry(g->deepInPipe, ALT, CUR, nullptr, toSdr ? 1 : 0);
+    if (look && look->active()) {
+      carry(g->deepGradePipe, CUR, ALT, look);
+      swapped = true;
+    }
+  }
   for (const Pass& pass : plan) {
     const int gx = pass.groupsX > 0 ? pass.groupsX : (pass.w + 7) / 8;
     const int gy = pass.groupsY > 0 ? pass.groupsY : (pass.h + 7) / 8;
@@ -3693,6 +3976,10 @@ SDL_Texture* sdlRun(GpuEffects* g, int slotIndex, const std::uint8_t* rgba, int 
     } else dispatch(pass.entry,pass.params,physical(pass.src,swapped),aux,physical(pass.dst,swapped),gx,gy,
                     pass.table != nullptr);
     if (pass.dst == ALT) swapped = !swapped;
+  }
+  if (deep && !asItIs) {
+    carry(g->deepOutPipe, physical(CUR, swapped), physical(ALT, swapped), nullptr);
+    swapped = !swapped;
   }
   copy = SDL_BeginGPUCopyPass(cmd);
   SDL_GPUTextureLocation src {};
@@ -4013,39 +4300,184 @@ SDL_Texture* runGpuEffectsDrawn(GpuEffects* g, int slot, SDL_Texture* picture, i
 #endif
 }
 
+bool gpuEffectsHdrSupportStackFor(GpuEffects* g, const std::vector<fx::CueEffect>& stack) {
+#ifdef _WIN32
+  std::vector<HdrPart> parts;
+  if (!g || !g->device || !hdrParts(stack, parts)) return false;
+  return std::all_of(parts.begin(), parts.end(), [&](const HdrPart& part) {
+    return !part.card || gpuEffectsSupportStackFor(g, part.stack);
+  });
+#else
+  std::vector<HdrPart> parts;
+  if (!gpuEffectsTakeLight(g) || !hdrParts(stack, parts)) return false;
+  return std::all_of(parts.begin(), parts.end(), [&](const HdrPart& part) {
+    return !part.card || gpuEffectsSupportStackFor(g, part.stack);
+  });
+#endif
+}
+bool gpuEffectsTakeLight([[maybe_unused]] const GpuEffects* g) {
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+  return g && g->gpu && g->deepPipesReady;
+#else
+  return false;
+#endif
+}
+const char* gpuEffectsNoLight([[maybe_unused]] const GpuEffects* g) {
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+  if (g && g->gpu && !g->deepPipesProblem.empty()) return g->deepPipesProblem.c_str();
+#endif
+  return "";
+}
+bool gpuEffectsHdrBeginOnProcessor(const std::vector<fx::CueEffect>& stack, const HdrLook& look) {
+  const auto first = std::find_if(stack.begin(), stack.end(), [](const fx::CueEffect& e) {
+    return e.kind != CueEffectKind::None && !e.bypassed && e.amount > 0.0005f;
+  });
+  return !look.active() && first != stack.end() && deckboy::deepfx::draws(first->kind);
+}
+bool gpuEffectsHdrOnProcessor(const std::vector<fx::CueEffect>& stack) {
+  return std::any_of(stack.begin(), stack.end(), [](const fx::CueEffect& e) {
+    return !e.bypassed && e.amount > 0.0005f && deckboy::deepfx::draws(e.kind);
+  });
+}
+
+#ifdef _WIN32
+namespace {
+ID3D11Texture2D* d3dTextureOf(SDL_Texture* t) {
+  return t ? static_cast<ID3D11Texture2D*>(SDL_GetPointerProperty(SDL_GetTextureProperties(t),
+                                                                  SDL_PROP_TEXTURE_D3D11_TEXTURE_POINTER, nullptr))
+           : nullptr;
+}
+// A half-float picture on the card into deep bytes. Waits for the card.
+bool d3d11ReadDeep(GpuEffects* g, int slotIndex, ID3D11Texture2D* from, int w, int h, std::vector<float>& deep) {
+  if (!from) return false;
+  D3DSlot& slot = g->d3dSlots[slotIndex];
+  D3D11_TEXTURE2D_DESC desc {};
+  from->GetDesc(&desc);
+  if (slot.staging) {
+    D3D11_TEXTURE2D_DESC have {};
+    slot.staging->GetDesc(&have);
+    if (have.Width != desc.Width || have.Height != desc.Height || have.Format != desc.Format) releaseCom(slot.staging);
+  }
+  if (!slot.staging) {
+    desc.Usage = D3D11_USAGE_STAGING;
+    desc.BindFlags = 0;
+    desc.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
+    desc.MiscFlags = 0;
+    if (FAILED(g->device->CreateTexture2D(&desc, nullptr, &slot.staging))) return false;
+  }
+  SDL_FlushRenderer(g->renderer);
+  g->context->CopyResource(slot.staging, from);
+  D3D11_MAPPED_SUBRESOURCE mapped {};
+  if (FAILED(g->context->Map(slot.staging, 0, D3D11_MAP_READ, 0, &mapped))) return false;
+  deckboy::deepfx::fromLight(static_cast<const std::uint16_t*>(mapped.pData), w, h, mapped.RowPitch / 2, deep);
+  g->context->Unmap(slot.staging, 0);
+  return true;
+}
+// Deep bytes onto the card, as `slot`'s picture and its last result.
+SDL_Texture* d3d11PutDeep(GpuEffects* g, int slotIndex, int w, int h, const std::vector<float>& deep) {
+  D3DSlot& slot = g->d3dSlots[slotIndex];
+  if (!makeBuf(g->device, slot.buf[CUR], w, h, DXGI_FORMAT_R16G16B16A16_FLOAT)) return nullptr;
+  SDL_Texture* const display = ensureDisplay(g, slot, w, h, true);
+  slot.displayTex = d3dTextureOf(display);
+  if (!slot.displayTex) return nullptr;
+  deckboy::deepfx::toLight(deep, g->deepHalves);
+  SDL_FlushRenderer(g->renderer);
+  g->context->UpdateSubresource(slot.buf[CUR].tex, 0, nullptr, g->deepHalves.data(), static_cast<UINT>(w * 8), 0);
+  g->context->CopyResource(slot.displayTex, slot.buf[CUR].tex);
+  slot.result = CUR;
+  return display;
+}
+void releaseHdrPartsFrom(GpuEffects* g, int slot, std::size_t from) {
+  if (slot >= kPartStep) return;
+  for (std::size_t i = from; i < static_cast<std::size_t>(kMostParts); ++i) {
+    if (g->d3dSlots.count(partSlot(slot, i))) releaseGpuEffectsSlot(g, partSlot(slot, i));
+  }
+}
+}  // namespace
+#endif
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+#include "engine/gpu_effects_deep_sdl.ipp"
+#else
+SDL_Texture* putGpuLight(GpuEffects*, int, const std::uint16_t*, int, int, std::uint64_t) { return nullptr; }
+SDL_Texture* putGpuLightOfBytes(GpuEffects*, int, SDL_Texture*, const std::uint8_t*, int, int, std::uint64_t) { return nullptr; }
+#endif
+
 SDL_Texture* runGpuEffectsHdr(GpuEffects* g, int slot, SDL_Texture* picture, int w, int h, bool toSdr,
                               const std::vector<fx::CueEffect>& stack, const fx::CueEffectContext& ctx,
-                              const HdrLook& look, std::string* whyNot) {
+                              const HdrLook& look, std::string* whyNot, const std::uint16_t* inMemory) {
   std::string why;
   SDL_Texture* made = nullptr;
 #ifdef _WIN32
-  auto* texture = picture && gpuEffectsTakeNv12(g)
-                    ? static_cast<ID3D11Texture2D*>(SDL_GetPointerProperty(
-                        SDL_GetTextureProperties(picture), SDL_PROP_TEXTURE_D3D11_TEXTURE_POINTER, nullptr))
-                    : nullptr;
+  ID3D11Texture2D* const texture = gpuEffectsTakeNv12(g) ? d3dTextureOf(picture) : nullptr;
   D3D11_TEXTURE2D_DESC desc {};
   if (texture) texture->GetDesc(&desc);
-  if (!texture || w < 2 || h < 2 || desc.Width != static_cast<UINT>(w) || desc.Height != static_cast<UINT>(h) ||
-      desc.Format != DXGI_FORMAT_R16G16B16A16_FLOAT) {
+  const bool onCard = texture && desc.Width == static_cast<UINT>(w) && desc.Height == static_cast<UINT>(h) &&
+                      desc.Format == DXGI_FORMAT_R16G16B16A16_FLOAT;
+  std::vector<HdrPart> parts;
+  const bool possible = hdrParts(stack, parts);
+  // The tone map, the grade and the key are the card's, and come first.
+  if (toSdr || look.active() || parts.empty()) {
+    if (parts.empty() || !parts.front().card) {
+      HdrPart first {true, stack};
+      for (auto& e : first.stack) e.bypassed = true;
+      parts.insert(parts.begin(), std::move(first));
+    }
+  }
+  const bool anyCard = std::any_of(parts.begin(), parts.end(), [](const HdrPart& p) { return p.card; });
+  if (w < 2 || h < 2 || !gpuEffectsTakeNv12(g) || (!onCard && !(inMemory && !parts.front().card))) {
     why = "there is no high-precision picture to work on";
+  } else if (!possible || parts.size() > static_cast<std::size_t>(kMostParts)) {
+    why = "this card can't take one of them";
   } else if (!familiesOnDevice(g, stack)) {
     why = "Flow Mosh is still being made ready";
-  } else if (attachD3dDeep(g, stack, why)) {
+  } else if (!anyCard || attachD3dDeep(g, stack, why)) {
     releaseGpuLiquidSource(g, slot);
     dropTrackerSlot(g, slot);
     dropIsfSlot(g, slot);
-    bool ok = false;
     fx::CueEffectContext sized = ctx;
     sized.width = w;
     sized.height = h;
-    const std::vector<Pass> plan = makePlan(stack, w, h, sized, ok, g->moshExperimentAvailable, g->rsmpsAvailable,
-                                            g->tapePhysicalAvailable, g->pickupAvailable, true);
-    if (ok) made = d3d11Run(g, slot, nullptr, w, h, plan, nullptr, nullptr, nullptr, true, texture, toSdr, &look);
-    if (!made) why = ok ? "a pass of theirs would not run on this card" : "the card can't take these effects together";
+    releaseHdrPartsFrom(g, slot, parts.size() - 1);   // what a longer stack used
+    SDL_Texture* at = picture;       // the picture so far: on the card, or
+    bool here = false;               // in g->deepPixels
+    for (std::size_t i = 0; i < parts.size() && why.empty(); ++i) {
+      const HdrPart& part = parts[i];
+      const int into = i + 1 == parts.size() ? slot : partSlot(slot, i);
+      if (part.card) {
+        if (here) at = d3d11PutDeep(g, into, w, h, g->deepPixels);
+        here = false;
+        bool ok = false;
+        const std::vector<Pass> plan = makePlan(part.stack, w, h, sized, ok, g->moshExperimentAvailable, g->rsmpsAvailable,
+                                                g->tapePhysicalAvailable, g->pickupAvailable, true);
+        const HdrLook plain;
+        if (ok && at) at = d3d11Run(g, into, nullptr, w, h, plan, nullptr, nullptr, nullptr, true, d3dTextureOf(at),
+                                    i == 0 && toSdr, i == 0 ? &look : &plain);
+        if (!ok || !at) why = ok ? "a pass of theirs would not run on this card" : "the card can't take these effects together";
+        continue;
+      }
+      if (!here) {
+        if (i == 0 && inMemory) {
+          deckboy::deepfx::fromLight(inMemory, w, h, static_cast<std::size_t>(w) * 4, g->deepPixels);
+        } else if (!d3d11ReadDeep(g, into, d3dTextureOf(at), w, h, g->deepPixels)) {
+          why = "the picture would not come back from the card";
+          break;
+        }
+        here = true;
+      }
+      for (std::size_t k = 0; k < part.stack.size(); ++k) {
+        if (part.stack[k].bypassed) continue;
+        deckboy::deepfx::apply(g->deepPixels, part.stack[k], sized,
+                               ctx.effectState && k < ctx.effectState->size() ? &(*ctx.effectState)[k] : nullptr);
+      }
+    }
+    if (why.empty()) made = here ? d3d11PutDeep(g, slot, w, h, g->deepPixels) : at;
+    if (!made && why.empty()) why = "this card won't take the picture back";
   }
+#elif SDL_VERSION_ATLEAST(3, 4, 0)
+  made = sdlEffectsHdr(g, slot, picture, w, h, toSdr, stack, ctx, look, inMemory, why);
 #else
-  (void) g; (void) slot; (void) picture; (void) w; (void) h; (void) toSdr; (void) stack; (void) ctx; (void) look;
-  why = "only Direct3D 11 has their high-precision shaders";
+  (void) g; (void) slot; (void) picture; (void) w; (void) h; (void) toSdr; (void) stack; (void) ctx; (void) look; (void) inMemory;
+  why = "this build has no high-precision shaders";
 #endif
   if (whyNot) *whyNot = why;
   return made;
@@ -4847,6 +5279,79 @@ SDL_Texture* d3d11MatteTransition(GpuEffects* g,int slotIndex,const TransitionSo
   return display;
 }
 
+SDL_Texture* d3d11MatteTransitionHdr(GpuEffects* g,int slotIndex,const TransitionSource& source,const TransitionPlan& plan,std::string& why) {
+  if(!g || !g->device || !source.texture || !attachD3dDeep(g,{},why) || !g->deepMatte) return nullptr;
+  const bool builtin=(plan.i[3]&8)!=0;
+  const int sw=plan.matteSourceWidth,sh=plan.matteSourceHeight;
+  D3DSlot& slot=g->d3dSlots[slotIndex];slot.matteGeneration=0;
+  ID3D11Texture2D* textures[2]={};
+  auto textureFor=[&](SDL_Texture* t,int w,int h)->ID3D11Texture2D* {
+    if(!matteTextureFits(g,t,w,h))return nullptr;
+    auto* tex=static_cast<ID3D11Texture2D*>(SDL_GetPointerProperty(SDL_GetTextureProperties(t),SDL_PROP_TEXTURE_D3D11_TEXTURE_POINTER,nullptr));
+    if(!tex)return nullptr;
+    ID3D11Device* device=nullptr;tex->GetDevice(&device);
+    const bool same=device==g->device;releaseCom(device);
+    return same?tex:nullptr;
+  };
+  // The source is already a linear half-float picture on this device.
+  if(SDL_GetRendererFromTexture(source.texture)!=g->renderer)return nullptr;
+  auto* linear=static_cast<ID3D11Texture2D*>(SDL_GetPointerProperty(
+    SDL_GetTextureProperties(source.texture),SDL_PROP_TEXTURE_D3D11_TEXTURE_POINTER,nullptr));
+  if(!linear)return nullptr;
+  D3D11_TEXTURE2D_DESC ld{};linear->GetDesc(&ld);
+  ID3D11Device* dev=nullptr;linear->GetDevice(&dev);
+  const bool same=dev==g->device;releaseCom(dev);
+  if(!same || ld.Format!=DXGI_FORMAT_R16G16B16A16_FLOAT || ld.ArraySize!=1 ||
+     ld.SampleDesc.Count!=1 || ld.Width!=UINT(sw) || ld.Height!=UINT(sh))return nullptr;
+  textures[0]=linear;
+  if(!textures[0])return nullptr;
+  if(builtin)textures[1]=textures[0];
+  else if(source.matteTexture)textures[1]=textureFor(source.matteTexture,plan.matteWidth,plan.matteHeight);
+  else if(source.matteRgba) {
+    if(slot.matteStill.w!=plan.matteWidth||slot.matteStill.h!=plan.matteHeight)slot.matteStamp=0;
+    if(!makeBuf(g->device,slot.matteStill,plan.matteWidth,plan.matteHeight))return nullptr;
+    if(!source.matteStamp||source.matteStamp!=slot.matteStamp) {
+      g->context->UpdateSubresource(slot.matteStill.tex,0,nullptr,source.matteRgba,UINT(plan.matteWidth*4),0);
+      slot.matteStamp=source.matteStamp;
+    }
+    textures[1]=slot.matteStill.tex;
+  }
+  if(!textures[1])return nullptr;
+  for(int i=0;i<2;++i) {
+    auto* tex=textures[i];
+    if(tex!=slot.matteInputs[i]||!slot.matteViews[i]) {
+      releaseCom(slot.matteViews[i]);slot.matteInputs[i]=nullptr;
+      if(FAILED(g->device->CreateShaderResourceView(tex,nullptr,&slot.matteViews[i])))return nullptr;
+      slot.matteInputs[i]=tex;
+    }
+  }
+  const int w=plan.width,h=plan.height;
+  if(!makeBuf(g->device,slot.buf[ALT],w,h,DXGI_FORMAT_R16G16B16A16_FLOAT)) return nullptr;
+  if(slot.matteInputs[0]==slot.buf[ALT].tex || slot.matteInputs[1]==slot.buf[ALT].tex) return nullptr;
+  SDL_Texture* display=ensureDisplay(g,slot,w,h,true);
+  if(!display) return nullptr;
+  slot.displayTex=static_cast<ID3D11Texture2D*>(SDL_GetPointerProperty(SDL_GetTextureProperties(display),SDL_PROP_TEXTURE_D3D11_TEXTURE_POINTER,nullptr));
+  if(!slot.displayTex || !SDL_FlushRenderer(g->renderer)) return nullptr;
+  timing::D3D11Ring::Scope timingScope(g->passTiming,{timing::PassKind::Transition,slotIndex,w,h});
+  const Params params=transitionParams(plan,0);
+  D3D11_MAPPED_SUBRESOURCE map{};
+  if(FAILED(g->context->Map(g->constants,0,D3D11_MAP_WRITE_DISCARD,0,&map))) return nullptr;
+  std::memcpy(map.pData,&params,sizeof(params)); g->context->Unmap(g->constants,0);
+  g->context->CSSetConstantBuffers(0,1,&g->constants);
+  ID3D11UnorderedAccessView* out=slot.buf[ALT].uav;
+  g->context->CSSetShader(g->deepMatte,nullptr,0);
+  g->context->CSSetShaderResources(0,2,slot.matteViews);
+  g->context->CSSetUnorderedAccessViews(0,1,&out,nullptr);
+  g->context->Dispatch(static_cast<UINT>((w+7)/8),static_cast<UINT>((h+7)/8),1);
+  ID3D11ShaderResourceView* noViews[2]={}; ID3D11UnorderedAccessView* noOut=nullptr;
+  g->context->CSSetShaderResources(0,2,noViews);
+  g->context->CSSetUnorderedAccessViews(0,1,&noOut,nullptr);
+  g->context->CSSetShader(nullptr,nullptr,0);
+  slot.result=ALT; g->context->CopyResource(slot.displayTex,slot.buf[ALT].tex);
+  slot.matteGeneration=source.matteGeneration; why.clear(); timingScope.complete();
+  return display;
+}
+
 SDL_Texture* d3d11Transition(GpuEffects* g, int slotIndex, const TransitionSource& source, const TransitionPlan& plan) {
   const int w = plan.width;
   const int h = plan.height;
@@ -4943,6 +5448,99 @@ SDL_Texture* d3d11Transition(GpuEffects* g, int slotIndex, const TransitionSourc
   timingScope.complete();
   return display;
 }
+// High-precision outgoing layer. Input MUST already be linear RGBA16F on this
+// renderer's D3D11 device; never download or coerce it to an SDR texture.
+// This is intentionally separate from the SDR and matte paths.
+SDL_Texture* d3d11TransitionHdr(GpuEffects* g, int slotIndex, SDL_Texture* picture,
+                                const TransitionPlan& plan, std::string& why) {
+  auto fail = [&](const char* reason) -> SDL_Texture* { why = reason; return nullptr; };
+  if (!g || !g->device || !g->context || !picture ||
+      SDL_GetRendererFromTexture(picture) != g->renderer)
+    return fail("HDR transition requires a picture on this renderer");
+  const int w = plan.width, h = plan.height;
+  if (plan.style < TransitionPlan::Portal || plan.style > TransitionPlan::Ghastly ||
+      w < 2 || h < 2 || w > 16384 || h > 16384 || plan.aux.empty())
+    return fail("HDR transition style or dimensions unsupported");
+  auto* input = static_cast<ID3D11Texture2D*>(SDL_GetPointerProperty(
+    SDL_GetTextureProperties(picture), SDL_PROP_TEXTURE_D3D11_TEXTURE_POINTER, nullptr));
+  if (!input) return fail("HDR picture has no D3D11 texture");
+  D3D11_TEXTURE2D_DESC desc{}; input->GetDesc(&desc);
+  ID3D11Device* device = nullptr; input->GetDevice(&device);
+  const bool sameDevice = device == g->device; releaseCom(device);
+  if (!sameDevice || desc.Width != static_cast<UINT>(w) || desc.Height != static_cast<UINT>(h) ||
+      desc.Format != DXGI_FORMAT_R16G16B16A16_FLOAT || desc.ArraySize != 1 || desc.SampleDesc.Count != 1)
+    return fail("HDR picture has incompatible device, size or format");
+  if (!attachD3dDeep(g, {}, why) || !g->deepIn || !g->deepOut || !g->deepShaders[E_TRANS])
+    return fail("HDR transition shaders are not ready");
+  D3DSlot& slot = g->d3dSlots[slotIndex];
+  slot.matteGeneration = 0; slot.srcStamp = 0;
+  constexpr DXGI_FORMAT fmt = DXGI_FORMAT_R16G16B16A16_FLOAT;
+  if (!makeBuf(g->device, slot.buf[CUR], w, h, fmt) ||
+      !makeBuf(g->device, slot.buf[ALT], w, h, fmt) ||
+      !makeBuf(g->device, slot.buf[F1], w, h, fmt))
+    return fail("HDR transition buffers unavailable");
+  SDL_Texture* display = ensureDisplay(g, slot, w, h, true);
+  if (!display) return fail("HDR transition display unavailable");
+  auto* displayTex = static_cast<ID3D11Texture2D*>(SDL_GetPointerProperty(
+    SDL_GetTextureProperties(display), SDL_PROP_TEXTURE_D3D11_TEXTURE_POINTER, nullptr));
+  if (!displayTex || !SDL_FlushRenderer(g->renderer)) return fail("HDR display or renderer unavailable");
+  int tw = 0, th = 0; auxShape(plan.aux.size(), tw, th);
+  if (tw < 1 || th < 1 || th > 16384) return fail("HDR transition auxiliary table too large");
+  if (!slot.auxTex || slot.auxW != tw || slot.auxH != th) {
+    releaseCom(slot.auxSrv); releaseCom(slot.auxTex); slot.auxW = slot.auxH = 0;
+    D3D11_TEXTURE2D_DESC a{};
+    a.Width = static_cast<UINT>(tw); a.Height = static_cast<UINT>(th);
+    a.MipLevels = a.ArraySize = a.SampleDesc.Count = 1;
+    a.Format = DXGI_FORMAT_R32G32B32A32_FLOAT;
+    a.Usage = D3D11_USAGE_DEFAULT; a.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+    if (FAILED(g->device->CreateTexture2D(&a, nullptr, &slot.auxTex)) ||
+        FAILED(g->device->CreateShaderResourceView(slot.auxTex, nullptr, &slot.auxSrv))) {
+      releaseCom(slot.auxSrv); releaseCom(slot.auxTex);
+      return fail("HDR transition auxiliary texture unavailable");
+    }
+    slot.auxW = tw; slot.auxH = th;
+  }
+  const float* data = auxPadded(plan.aux, tw, th, slot.auxPad);
+  g->context->UpdateSubresource(slot.auxTex, 0, nullptr, data, static_cast<UINT>(tw * 16), 0);
+  ID3D11ShaderResourceView* inputView = nullptr;
+  if (FAILED(g->device->CreateShaderResourceView(input, nullptr, &inputView)))
+    return fail("HDR picture cannot be sampled");
+  // Every dispatch unbinds both SRVs and UAV before a subsequent write.
+  auto dispatch = [&](ID3D11ComputeShader* shader, const Params& p,
+                      ID3D11ShaderResourceView* from, ID3D11ShaderResourceView* aux,
+                      ID3D11UnorderedAccessView* to) {
+    D3D11_MAPPED_SUBRESOURCE map{};
+    if (!shader || !from || !to ||
+        FAILED(g->context->Map(g->constants, 0, D3D11_MAP_WRITE_DISCARD, 0, &map))) return false;
+    std::memcpy(map.pData, &p, sizeof(p)); g->context->Unmap(g->constants, 0);
+    ID3D11ShaderResourceView* views[2] = {from, aux};
+    g->context->CSSetShader(shader, nullptr, 0);
+    g->context->CSSetConstantBuffers(0, 1, &g->constants);
+    g->context->CSSetShaderResources(0, 2, views);
+    g->context->CSSetUnorderedAccessViews(0, 1, &to, nullptr);
+    g->context->Dispatch(static_cast<UINT>((w+7)/8), static_cast<UINT>((h+7)/8), 1);
+    ID3D11ShaderResourceView* noViews[2] = {};
+    ID3D11UnorderedAccessView* noOut = nullptr;
+    g->context->CSSetUnorderedAccessViews(0, 1, &noOut, nullptr);
+    g->context->CSSetShaderResources(0, 2, noViews);
+    g->context->CSSetShader(nullptr, nullptr, 0);
+    return true;
+  };
+  Params convert;
+  convert.width = convert.srcW = static_cast<std::uint32_t>(w);
+  convert.height = convert.srcH = static_cast<std::uint32_t>(h);
+  // i0=0: do not tone-map the input. The transition's own i0 is separate.
+  const Params transition = transitionParams(plan, tw);
+  const bool ok = dispatch(g->deepIn, convert, inputView, nullptr, slot.buf[CUR].uav) &&
+    dispatch(g->deepShaders[E_TRANS], transition, slot.buf[CUR].srv, slot.auxSrv, slot.buf[ALT].uav) &&
+    dispatch(g->deepOut, convert, slot.buf[ALT].srv, nullptr, slot.buf[F1].uav);
+  releaseCom(inputView);
+  if (!ok) return fail("HDR transition dispatch failed");
+  g->context->CopyResource(displayTex, slot.buf[F1].tex);
+  slot.result = F1; why.clear();
+  return display;
+}
+
 #endif
 
 #if SDL_VERSION_ATLEAST(3, 4, 0)
@@ -7189,6 +7787,45 @@ SDL_Texture* lastGpuMatte(GpuEffects* g,int slot,std::uint64_t generation,int w,
 #endif
   return nullptr;
 }
+SDL_Texture* runGpuMatteTransitionHdr(GpuEffects* g, int slot, const TransitionSource& source,
+                                      const TransitionPlan& p, std::string* whyNot) {
+  std::string why = "HDR matte requires a supported renderer and valid plan";
+  SDL_Texture* result = nullptr;
+#ifdef _WIN32
+  const bool valid = g && p.style == TransitionPlan::Matte && source.texture && source.matteGeneration &&
+    p.width > 0 && p.height > 0 && p.width <= 16384 && p.height <= 16384 &&
+    p.matteWidth > 0 && p.matteHeight > 0 && p.matteWidth <= 16384 && p.matteHeight <= 16384 &&
+    p.matteSourceWidth > 0 && p.matteSourceHeight > 0 && p.matteSourceWidth <= 16384 && p.matteSourceHeight <= 16384 &&
+    p.i[1] >= 0 && p.i[1] <= 32768 && p.i[0] >= -32768 && p.i[0] <= 98303 &&
+    p.i[2] >= 0 && p.i[2] <= 2 && p.i[3] >= 0 && p.i[3] <= 255 && ((p.i[3]>>1)&3) <= 2 &&
+    std::all_of(std::begin(p.matteGeometry),std::end(p.matteGeometry),[](float v){return std::isfinite(v);}) &&
+    p.matteGeometry[2] > 0 && p.matteGeometry[3] > 0 && p.matteGeometry[6] > 0 && p.matteGeometry[7] > 0;
+  if (valid) result = d3d11MatteTransitionHdr(g, slot, source, p, why);
+#elif SDL_VERSION_ATLEAST(3, 4, 0)
+  result = sdlMatteTransitionHdr(g, slot, source, p, why);
+#else
+  (void)g; (void)slot; (void)source; (void)p;
+#endif
+  if (whyNot) *whyNot = why;
+  return result;
+}
+
+SDL_Texture* runGpuTransitionHdr(GpuEffects* g, int slot, SDL_Texture* linearPicture,
+                                 const TransitionPlan& plan, std::string* whyNot) {
+  std::string why;
+  SDL_Texture* result = nullptr;
+#ifdef _WIN32
+  result = d3d11TransitionHdr(g, slot, linearPicture, plan, why);
+#elif SDL_VERSION_ATLEAST(3, 4, 0)
+  result = sdlTransitionHdr(g, slot, linearPicture, plan, why);
+#else
+  (void)g; (void)slot; (void)linearPicture; (void)plan;
+  why = "this build has no high-precision shaders";
+#endif
+  if (whyNot) *whyNot = why;
+  return result;
+}
+
 SDL_Texture* runGpuTransition(GpuEffects* g, int slot, const TransitionSource& source, const TransitionPlan& plan) {
   releaseGpuLiquidSource(g,slot);
   if(g && plan.style==TransitionPlan::Matte) {
@@ -7314,7 +7951,8 @@ SDL_Texture* copyGpuEffectsResult(GpuEffects* g, int slot) {
 #endif
 #if SDL_VERSION_ATLEAST(3, 4, 0)
   if (!display && g->gpu) {
-    auto it = g->sdlSlots.find(slot);
+    auto it = g->sdlSlots.find(deepSlot(slot));   // only one of the two is there
+    if (it == g->sdlSlots.end()) it = g->sdlSlots.find(slot);
     if (it == g->sdlSlots.end() || !it->second.display) return nullptr;
     display = it->second.display;
     w = it->second.w;
@@ -7446,7 +8084,7 @@ bool moveGpuEffectsSlot(GpuEffects* g, int from, int to) {
   exists = exists || g->d3dSlots.count(from);
 #endif
 #if SDL_VERSION_ATLEAST(3, 4, 0)
-  exists = exists || g->sdlSlots.count(from);
+  exists = exists || g->sdlSlots.count(from) || g->sdlSlots.count(deepSlot(from));
 #endif
 #ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
   exists=exists||g->liquidPool.activeIndex(from)>=0;
@@ -7462,7 +8100,11 @@ void pruneGpuPickupHistory(GpuEffects* g,int slot,const std::vector<fx::CueEffec
  if(g->context){if(!active){if(auto it=g->d3dSlots.find(slot);it!=g->d3dSlots.end()&&it->second.pickupSlot.reserved)releaseD3dPickup(g,it->second);}collectD3dPickup(g);}
 #endif
 #if SDL_VERSION_ATLEAST(3,4,0)
- if(g->gpu){if(!active){if(auto it=g->sdlSlots.find(slot);it!=g->sdlSlots.end()&&it->second.pickupSlot.reserved)releaseSdlPickup(g,it->second);}collectSdlPickup(g);}
+ if(g->gpu){
+  const auto let=[&](int s){if(auto it=g->sdlSlots.find(s);it!=g->sdlSlots.end()&&it->second.pickupSlot.reserved)releaseSdlPickup(g,it->second);};
+  if(!active){let(slot);if(slot<kPartStep){let(deepSlot(slot));for(std::size_t i=0;i<static_cast<std::size_t>(kMostParts);++i)let(deepSlot(partSlot(slot,i)));}}
+  collectSdlPickup(g);
+ }
 #endif
 #else
  (void)g;(void)slot;(void)stack;
@@ -7470,6 +8112,9 @@ void pruneGpuPickupHistory(GpuEffects* g,int slot,const std::vector<fx::CueEffec
 }
 static void releaseGpuEffectsSlotImpl(GpuEffects* g, int slot, bool wait) {
   if (!g) return;
+#ifdef _WIN32
+  releaseHdrPartsFrom(g, slot, 0);
+#endif
   releaseGpuLiquidSource(g,slot);
   dropIsfSlot(g, slot);
   dropTrackerSlot(g, slot);
@@ -7507,6 +8152,7 @@ static void releaseGpuEffectsSlotImpl(GpuEffects* g, int slot, bool wait) {
   }
 #endif
 #if SDL_VERSION_ATLEAST(3, 4, 0)
+  releaseDeepSlots(g, slot);
   if (auto it = g->sdlSlots.find(slot); it != g->sdlSlots.end()) {
     if (wait) {
       SDL_WaitForGPUIdle(g->gpu);
@@ -7524,9 +8170,31 @@ static void releaseGpuEffectsSlotImpl(GpuEffects* g, int slot, bool wait) {
 void releaseGpuEffectsSlot(GpuEffects* g, int slot) { releaseGpuEffectsSlotImpl(g, slot, true); }
 void releaseGpuMatteSlot(GpuEffects* g,int slot) { releaseGpuEffectsSlotImpl(g,slot,false); }
 
-bool remapGpuEffectsSlots(GpuEffects* g, const std::map<int, int>& slots) {
+bool remapGpuEffectsSlots(GpuEffects* g, const std::map<int, int>& asked) {
   if (!g) return true;
   using namespace deckboy::core::outputcache;
+  std::map<int, int> slots = asked;
+#ifdef _WIN32
+  // An HDR stack's parts go where their slot goes (runGpuEffectsHdr).
+  for (const auto& [old, next] : asked) {
+    for (std::size_t i = 0; i < static_cast<std::size_t>(kMostParts); ++i) {
+      if (g->d3dSlots.count(partSlot(old, i)) || (next >= 0 && g->d3dSlots.count(partSlot(next, i)))) {
+        slots[partSlot(old, i)] = next < 0 ? -1 : partSlot(next, i);
+      }
+    }
+  }
+#endif
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+  for (const auto& [old, next] : asked) {
+    if (old >= kPartStep) continue;
+    for (int i = -1; i < kMostParts; ++i) {
+      const auto place = [&](int s) { return deepSlot(i < 0 ? s : partSlot(s, static_cast<std::size_t>(i))); };
+      if (g->sdlSlots.count(place(old)) || (next >= 0 && g->sdlSlots.count(place(next)))) {
+        slots[place(old)] = next < 0 ? -1 : place(next);
+      }
+    }
+  }
+#endif
   std::set<int> keys;
   const auto collect = [&](const auto& bySlot) { for (const auto& entry : bySlot) keys.insert(entry.first); };
   collect(g->trackerTargets);
@@ -7681,6 +8349,124 @@ void prepareGpuShaderCueCode(const isf::Shader& shader) {
   if (!cpuForced() && shader.ok() && !shader.hlsl.empty()) isfBytecode(shader);
 #else
   (void) shader;
+#endif
+}
+
+void keepGpuShaderCode([[maybe_unused]] const dbfs::path& folder) {
+#ifdef _WIN32
+  std::error_code ec;
+  dbfs::create_directories(folder, ec);
+  if (ec) return;
+  wchar_t file[MAX_PATH] = {};
+  const HMODULE compiler = LoadLibraryW(L"d3dcompiler_47.dll");
+  if (!compiler || GetModuleFileNameW(compiler, file, MAX_PATH) == 0) return;
+  const auto size = dbfs::file_size(file, ec);
+  const auto made = dbfs::last_write_time(file, ec).time_since_epoch().count();
+  if (ec) return;
+  gKept.compiler = mixed(mixed(14695981039346656037ull, &size, sizeof size), &made, sizeof made);
+  // What no start has read for two months goes.
+  const auto old = dbfs::file_time_type::clock::now() - std::chrono::hours(24 * 60);
+  for (dbfs::directory_iterator it(folder, ec), end; !ec && it != end; it.increment(ec)) {
+    std::error_code each;
+    if (it->is_regular_file(each) && it->last_write_time(each) < old && !each) dbfs::remove(it->path(), each);
+  }
+  gKept.folder = folder;
+#endif
+}
+
+void useShippedGpuShaderCode([[maybe_unused]] const dbfs::path& folder) {
+#ifdef _WIN32
+  std::error_code ec;
+  if (dbfs::is_directory(folder, ec)) gKept.shipped = folder;
+#endif
+}
+
+bool gpuShadersCompiling() {
+#ifdef _WIN32
+  return gCompilesRunning.load(std::memory_order_relaxed) > 0;
+#else
+  return false;
+#endif
+}
+
+int gpuShaderCode([[maybe_unused]] const dbfs::path& folder, [[maybe_unused]] bool make) {
+#ifdef _WIN32
+  std::error_code ec;
+  if (make) dbfs::create_directories(folder, ec);
+  if (!dbfs::is_directory(folder, ec)) {
+    std::printf("shader code: there is no folder for it\n");
+    return 1;
+  }
+  gKept = {};
+  if (make) {
+    gKept.folder = folder;
+    gKept.compiler = kAnyCompiler;
+  } else {
+    gKept.shipped = folder;
+    gNeverCompile.store(true);
+  }
+  deckboy::optical::warmGpuShader();
+  std::vector<FamilyCode*> families {&deepCode(), &deepRsmpsCode(), &deepTapePhysicalCode(), &deepPickupCode()};
+#ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
+  families.push_back(&tapePhysicalCode());
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU
+  families.push_back(&pickupCode());
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_RSMPS_GPU
+  families.push_back(&rsmpsCode());
+#endif
+#ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU
+  families.push_back(&liquidCode());
+#ifdef DECKBOY_EXPERIMENTAL_FILAMENT_GPU
+  families.push_back(&filamentCode());
+#endif
+#endif
+  const auto optical = deckboy::optical::readyGpuShader();
+  std::vector<std::function<void()>> jobs;
+  for (FamilyCode* family : families) jobs.push_back([family] { family->compile(); });
+  if (optical) jobs.push_back([&] { warmOpticalDx11(*optical); });
+  for (int e = E_COUNT - 1; e >= 0; --e) jobs.push_back([e] { d3d11Bytecode(kEntryNames[e]); });
+  std::atomic<std::size_t> next {0};
+  std::vector<std::thread> crew;
+  for (unsigned i = 0; i < std::max(1u, std::thread::hardware_concurrency()); ++i) {
+    crew.emplace_back([&] {
+      for (std::size_t j; (j = next.fetch_add(1)) < jobs.size();) jobs[j]();
+    });
+  }
+  for (std::thread& t : crew) t.join();
+  int there = 0, missing = 0;
+  const auto count = [&](const std::string& name, const std::vector<char>& code) {
+    ++(code.empty() ? missing : there);
+    if (code.empty()) std::printf("shader code: %s is MISSING\n", name.c_str());
+  };
+  for (int e = 0; e < E_COUNT; ++e) count(kEntryNames[e], d3d11Bytecode(kEntryNames[e]));
+  for (FamilyCode* family : families) {
+    if (family->code.empty()) count(family->name, {});
+    for (std::size_t i = 0; i < family->code.size(); ++i) count(std::string(family->name) + " " + std::to_string(i + 1), family->code[i]);
+  }
+  if (optical) count("the optical lab", opticalDx11Code);
+  std::printf("shader code: %d kernels %s, %d missing\n", there, make ? "made" : "came with this copy", missing);
+  return missing == 0 ? 0 : 1;
+#else
+  std::printf("shader code: Direct3D 11 only\n");
+  return 3;
+#endif
+}
+
+bool gpuEffectsHdrPending([[maybe_unused]] const std::vector<fx::CueEffect>& stack) {
+#ifdef _WIN32
+  if (cpuForced() || !gCompileInBackground.load(std::memory_order_relaxed)) return false;
+  // Every one is asked, so what is missing is under way together and nothing
+  // waits for its turn.
+  bool pending = !deepCode().ready();
+  const unsigned wanted = familiesFor(stack, true);
+  if (wanted & kFamilyRsmps) pending = !deepRsmpsCode().ready() || pending;
+  if (wanted & kFamilyTapePhysical) pending = !deepTapePhysicalCode().ready() || pending;
+  if (wanted & kFamilyPickup) pending = !deepPickupCode().ready() || pending;
+  return gpuEffectsCodePending(stack) || pending;
+#else
+  return false;
 #endif
 }
 

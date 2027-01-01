@@ -7416,3 +7416,10 @@ No routed parameter	Parametreya girêdayî tune
 tracker	şopîner
 Same for every cue	Ji bo her cue heman
 PROJECTION CALIBRATION (SIMULATOR)	KALÎBRASYONA PROJEKSIYONÊ (SIMULATOR)
+The graphics card was reset. The show goes on.	Karta grafîkê hat nûkirin. Pêşandan berdewam dike.
+The graphics card is gone. Drawing without it.	Karta grafîkê çû. Bêyî wê tê xêzkirin.
+The graphics driver hung. Deckboy started again and went on with the show.	Ajokera grafîkê asê ma. Deckboy ji nû ve dest pê kir û pêşandan domand.
+The graphics driver keeps hanging. Clips play without the graphics card now.	Ajokera grafîkê her asê dimîne. Klîp niha bêyî karta grafîkê dilîzin.
+not from a show: change it in Settings	ne ji pêşandanekê: di mîhengan de biguherîne
+Files on {1} wait for your answer. Press RELINK.	Pelên li ser {1} li benda bersiva te ne. RELINK bitikîne.
+{1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1} bi SDR dilîze: ev komputer nikare HDR bi wê efektê an derbasbûnê re biparêze.

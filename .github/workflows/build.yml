@@ -1,32 +1,125 @@
 name: Build
 on:
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
-  hdr-effects:
+  windows-build:
+    name: Windows Build (MSVC)
+    # Pinned rather than windows-latest: CMake needs a concrete Visual Studio,
+    # and "latest" moving to a newer image is what broke this job before.
     runs-on: windows-2022
-    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - features: all
+            fix: "no"
+            cmake_args: "-DENABLE_MIDI=ON -DENABLE_SPOUT=ON -DENABLE_WEBVIEW=ON -DDECKBOY_REQUIRE_INPROC_DECODE=ON"
+          - features: all
+            fix: "yes"
+            cmake_args: "-DENABLE_MIDI=ON -DENABLE_SPOUT=ON -DENABLE_WEBVIEW=ON -DDECKBOY_REQUIRE_INPROC_DECODE=ON"
     steps:
-      - uses: actions/checkout@v4
-      - name: SDL
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+
+      # No explicit -G: the runner image's newest Visual Studio is whatever
+      # CMake defaults to. Pinning "Visual Studio 17 2022" is what broke these
+      # builds when the hosted image moved on ("could not find any instance of
+      # Visual Studio").
+      - name: The fix
+        if: matrix.fix == 'yes'
+        shell: bash
+        run: git apply --ignore-whitespace diag_fix.patch && git diff --stat
+      - name: Install vcpkg
+        id: vcpkg-setup
+        run: |
+          foreach ($try in 1..4) { git clone --depth 1 https://github.com/microsoft/vcpkg.git; if ($LASTEXITCODE -eq 0) { break }; if ($try -eq 4) { throw "git clone failed 4 times" }; Start-Sleep -Seconds (15 * $try) }
+          .\vcpkg\bootstrap-vcpkg.bat
+          git -C vcpkg rev-parse HEAD | ForEach-Object { "revision=$_" >> $env:GITHUB_OUTPUT }
+          # SDL's Direct3D 11 windows get room for a queued frame (the script says why).
+          python tools/patch_vcpkg_sdl3.py vcpkg
+          if ($LASTEXITCODE -ne 0) { throw "SDL's recipe could not be patched" }
+
+      - name: Cache vcpkg binaries
+        id: vcpkg-cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830  # v4
+        with:
+          path: ~/AppData/Local/vcpkg/archives
+          key: vcpkg-${{ runner.os }}-${{ matrix.features }}-${{ steps.vcpkg-setup.outputs.revision }}-sdl3buffers-webview2-ffmpeg
+          restore-keys: |
+            vcpkg-${{ runner.os }}-${{ matrix.features }}-
+            vcpkg-${{ runner.os }}-
+
+      - name: Install dependencies
+      # SDL_TTF WITH HARFBUZZ. The plain port cannot shape, so Deckboy hides
+      # Arabic, Persian and Sorani rather than draw them unjoined -- and
+      # 0.99.409 shipped for Windows with all three missing from the picker
+      # while every check stayed green. The self-check step below now fails
+      # the build if any right-to-left language is hidden.
+        run: .\vcpkg\vcpkg install sdl3:x64-windows sdl3-ttf[harfbuzz]:x64-windows
+
+      # LIBLTC IS BUILT FROM SOURCE, because vcpkg has no port for it --
+      # 2761 ports and not one of them. macOS and Linux install it from brew
+      # and apt; Windows had nothing, so every Windows release up to
+      # v0.99.379 shipped without ltc.dll and LTC generation, LTC chase and
+      # timecode cues were dead in the zip while working perfectly in the
+      # development tree, which had one put there by hand months earlier.
+      #
+      # Not conditional on matrix.features. LTC is not an optional extra that
+      # the "none" build exists to test the absence of -- it is timecode, and
+      # a desk that cannot read timecode is a different product. The packager
+      # now refuses to build a zip whose binary cannot load it.
+      - name: Build libltc
         shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
+        run: pwsh tools/build_libltc_windows.ps1 -OutDir build/Release
+
+      # ENABLE_SPOUT hard-fails without the SDK, so the feature build needs
+      # spout2 as well as rtmidi.
+      #
+      # WEBVIEW2 IS REQUIRED HERE, NOT DETECTED. CMake looks for it QUIETLY
+      # when ENABLE_WEBVIEW is off, and nothing here ever installed it -- so
+      # every release was built without browser cues, and they fell back to
+      # launching Edge full screen and grabbing it. The build stayed green
+      # throughout, because a quiet search that finds nothing is not an
+      # error. The feature build now passes -DENABLE_WEBVIEW=ON, which makes
+      # the search REQUIRED: if webview2 ever stops installing, this fails.
+      #
+      # Deliberately NOT in the shared install step above. The features=none
+      # build exists to prove Deckboy works without the optional pieces, and
+      # the quiet auto-detect would pick webview2 up there too and leave
+      # nothing exercising the fallback.
+      - name: Install feature dependencies
+        if: matrix.features == 'all'
+        run: .\vcpkg\vcpkg install rtmidi:x64-windows spout2:x64-windows webview2-sdk:x64-windows "ffmpeg[avcodec,avformat,avfilter,swscale,swresample]:x64-windows"
+
+      # FFMPEG IS INSTALLED ON THE FEATURE BUILD, and REQUIRED there
+      # (-DDECKBOY_REQUIRE_INPROC_DECODE=ON in the matrix). It used to be left
+      # out because the vcpkg port builds from source and dominated CI time --
+      # so every Windows release up to v0.99.398 shipped with the ffmpeg-CLI
+      # decode path only: no GPU zero-copy decode, and no SRT sound, while
+      # macOS and Linux had both. The binary cache above pays the build once.
+      # The packager also asks the staged exe (--self-check inproc-decode).
+      # bash + an absolute, quoted toolchain path. The folded-scalar form under
+      # PowerShell split the argument and dropped the ".cmake" suffix
+      # ("Could not find toolchain file: .../vcpkg" + "Ignoring extra path .cmake").
+      - name: Configure
+        shell: bash
         run: |
-          gh release download release-3.4.18 --repo libsdl-org/SDL --pattern 'SDL3-devel-*-VC.zip'
-          Expand-Archive SDL3-devel-*-VC.zip -DestinationPath sdl
-          Get-ChildItem sdl
-      - name: Build and run
-        shell: cmd
+          cmake -S . -B build \
+            -DCMAKE_TOOLCHAIN_FILE="${{ github.workspace }}/vcpkg/scripts/buildsystems/vcpkg.cmake" \
+            ${{ matrix.cmake_args }}
+
+      - name: Build
+        shell: bash
         run: |
-          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
-          for /d %%d in (sdl\SDL3-*) do set S=%%d
-          cl /nologo /std:c++20 /EHsc /O2 /MP /bigobj /utf-8 /Zc:__cplusplus /DNOMINMAX /DWIN32_LEAN_AND_MEAN /D_CRT_SECURE_NO_WARNINGS /DDECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH=1 /DDECKBOY_EXPERIMENTAL_FILAMENT_GPU=1 /DDECKBOY_EXPERIMENTAL_LIQUID_GENERATORS=1 /DDECKBOY_EXPERIMENTAL_LIQUID_GPU=1 /DDECKBOY_EXPERIMENTAL_LIQUID_LIGHT=1 /DDECKBOY_EXPERIMENTAL_MCP_LOOK_APP=1 /DDECKBOY_EXPERIMENTAL_MUSICAL_BUS=1 /DDECKBOY_EXPERIMENTAL_PICKUP_TUBE=1 /DDECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU=1 /DDECKBOY_EXPERIMENTAL_PROJECTION_CALIBRATION=1 /DDECKBOY_EXPERIMENTAL_REGION_MASKS=1 /DDECKBOY_EXPERIMENTAL_REGION_MASK_UI=1 /DDECKBOY_EXPERIMENTAL_RSMPS=1 /DDECKBOY_EXPERIMENTAL_RSMPS_CPU_FILE=1 /DDECKBOY_EXPERIMENTAL_RSMPS_GPU=1 /DDECKBOY_EXPERIMENTAL_STATIC_RENDER_BAKE=1 /DDECKBOY_EXPERIMENTAL_TAPE_PHYSICAL=1 /DDECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU=1 /DDECKBOY_EXPERIMENTAL_VOLUMETRIC_FIRESIDE=1  /Inative /I%S%\include diag_main.cpp native\engine\hdr_effects_check.cpp native\engine\card_picture_check.cpp native\engine\gpu_effects.cpp native\engine\isf.cpp native\core\utils.cpp /Fe:check.exe /link /LIBPATH:%S%\lib\x64 SDL3.lib d3d11.lib dxgi.lib d3dcompiler.lib advapi32.lib user32.lib shell32.lib ole32.lib ws2_32.lib || exit /b 1
-          copy %S%\lib\x64\SDL3.dll .
-          check.exe card
-          echo card %errorlevel%
-          check.exe views
-          echo views %errorlevel%
-          check.exe check
-          echo check %errorlevel%
-          check.exe cost
-          echo cost %errorlevel%
+          set -o pipefail
+          cmake --build build --config Release --target deckboy-native 2>&1 | tee build.log
+
+      - name: HDR on the card
+        shell: bash
+        run: |
+          python -m pip install numpy pillow
+          choco install ffmpeg-full -y --no-progress > /dev/null 2>&1 || true
+          cp -r vcpkg/installed/x64-windows/bin/*.dll build/Release/ || true
+          ls build/Release | head -40
+          python tools/check_hdr_effects.py --exe build/Release/Deckboy.exe --card

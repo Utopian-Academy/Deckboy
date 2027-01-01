@@ -14,7 +14,9 @@ The biggest Deckboy yet.
 
 **Check your old shows once:** pictures now scale smoothly. If a cue needs its hard pixels, set its scaling row to hard pixels.
 
-**Not tried on the real thing yet:** Pocket as a backup or over NDI on a phone, a control record on a turntable, touch, jog wheels and DJ controllers, sound placed in a room with real speakers, a venue's scoreboard, Syphon in from a real app, live upscale on an Intel card, an HDR screen on macOS or Linux, and two screens at different refresh rates. If you have any of these, [tell us how it went](https://github.com/Utopian-Academy/Deckboy/discussions).
+**A new show machine:** open your show on it once by hand before you leave it to start by itself. If the show uses files on a server, Windows Deckboy asks once whether to look there. A portable copy unpacked into a new folder counts as a new machine. One that already runs your shows keeps going after the update without a question.
+
+**Not tried on the real thing yet:** a graphics driver that really hangs (a pretend one, on purpose, is what it was tested with), Pocket as a backup or over NDI on a phone, a control record on a turntable, touch, jog wheels and DJ controllers, sound placed in a room with real speakers, a venue's scoreboard, Syphon in from a real app, live upscale on an Intel card, an HDR screen on macOS or Linux, and two screens at different refresh rates. If you have any of these, [tell us how it went](https://github.com/Utopian-Academy/Deckboy/discussions).
 
 ### Tracker
 - New: **RENDER shows how far it is**, in percent on its button and in the `MUSIC` answer. A long song at full size takes minutes, and the button only lit up.
@@ -83,6 +85,13 @@ The biggest Deckboy yet.
 - Fixed (Windows): **an HLG clip or one filmed upright no longer holds up the output as it opens.** The processor makes those pictures, but the clip was opened on the graphics connection the output draws with, so a TAKE could freeze the picture for a moment.
 - Fixed: **a rotated HDR clip** (a phone's portrait HDR10 or HLG video) is no longer dim and grey. The desk decodes it through the ffmpeg program, which turns it upright, and it arrived as 8-bit with the HDR curve still in it, on every output. It is now converted like any HDR clip: right on an SDR output, highlights kept on an HDR one.
 - Better: 4K HDR clips play at more of their frame rate where they are turned into SDR on the processor (every phone HLG clip): the next frame is decoded and brought off the graphics card while the one before it is converted, instead of in turn, and the big buffers are used again rather than made new for each frame.
+- Fixed: **an HDR clip keeps its HDR with an effect or a transition on it, on Windows, macOS and Linux.** Any effect, and the cue's own brightness, contrast, saturation, hue or key, used to be worked out on an ordinary 8-bit SDR copy of the clip: highlights of 4,000 nits left at about 160, and a smooth ramp in steps. Every effect now has a high-precision version for HDR clips: those drawn by the graphics card, those drawn by the processor, and the experiments. On an SDR output the highlights are rolled off once, softly, and an SDR clip looks exactly as it did. Portal, Shatter, Clouds, Ghastly and the mattes keep it too, and so does a take in the middle of another transition. Where a graphics card can't do it the clip plays in SDR, and the desk and the show log say so. (With Diver.)
+- Fixed: **after a cut, the picture that waits for the next cue keeps its own look.** When a camera, a window or a slow clip took a moment to send its first picture, the one before it stayed up, as it should, but in the next cue's effects and geometry: with Invert on a camera's cue, a red slide went out blue for up to a second.
+- Fixed: a take soon after a cut no longer freezes the clip it leaves. With a transition time set on the playlist, a second take within that time of a cut started from a still of the clip instead of the clip playing on.
+- Fixed (Windows): **an HDR clip keeps its HDR on its way out, whatever the transition.** Dissolves, dips, wipes, Portal, Shatter, Clouds, Ghastly and the luminance mattes all carry it, with its look on. The last five showed the leaving clip in SDR, mattes fell back to a dissolve on an HDR output, and some HDR clips dropped to SDR, or stood still, in every transition. (The shaders for those five are Diver's.)
+- Better (Windows): HDR phone clips, HLG and upright ones, are turned into their picture on the graphics card, where Deckboy has seen the card do it right. It tries that once for each graphics driver, in a program of its own, so a driver that falls over takes no show with it.
+- Better (Windows): **the graphics card's effects are ready sooner.** They used to be made on your computer, which took many seconds on a slow one and could push a 60 fps HDR clip down to half its frames meanwhile. They now come ready-made with Deckboy, so nothing waits for them, from the first start on. (With Diver.)
+- Fixed: an HDR clip that had to drop to every second frame goes back to all of them when the computer has time again. It stayed at half until the next TAKE, and after an output opened it could lose its even pace.
 - Better: a 60 fps HDR clip that the computer cannot convert whole settles on every second frame, an even 30, instead of whichever frames were ready. On a 30 Hz output nothing is lost by it.
 - Better: portrait HDR clips from a phone are turned upright inside Deckboy, as they are converted, and play as smoothly as landscape ones. A second program used to turn every frame first, which left a 4K 60 fps clip short of an even 30. A mirrored clip, or one that is not a plain quarter turn, still goes through it.
 
@@ -91,8 +100,9 @@ The biggest Deckboy yet.
 - Changed: **video and pictures drawn bigger or smaller than their own size are scaled smoothly.** They were drawn with hard pixels: a 640x360 clip on a 1080p output showed 3x3 blocks, and a 4K clip on a 1080p output shimmered. A picture shown at its own size is unchanged. **A look that changes in shows you already have:** a cue that relied on the blocks (pixel art) needs its new **scaling** row set to **hard pixels**. Remote: `SCALING SMOOTH|HARD|STATUS`.
 - Fixed: reversed, bounced and scratched clips keep their colours. The copy Deckboy makes to play a clip backwards gave an HD clip slightly wrong greens and reds, and an SD clip lost its darkest levels.
 - Fixed: **ProRes, 10-bit, 4:2:2 and 4:4:4 clips keep their finest detail across the whole picture.** At its own size, such a clip slid by half a pixel from the left edge to the right as the processor changed its format, so one-pixel lines were sharp on the left and grey in the middle and on the right. Ordinary 8-bit 4:2:0 clips were never touched by it.
+- Fixed: **Crystallise and Reaction Bloom draw the same pattern on every computer.** Linux and Mac could place the crystals differently from Windows.
 - Fixed: **a still picture has the scaling row too** (smooth or hard pixels). Pixel art is mostly stills, and only videos had it.
-- New: **Luminance matte**, a transition that wipes through a picture's brightness: the light parts change first, or the dark ones. Use the moving field that comes with it, a PNG or JPEG of your own, or a shader. Its edge can be hard or soft, and the matte can fit, fill or stretch. It needs an output drawn by the graphics card; where it can't run you get an ordinary dissolve. It isn't in RENDER or on HDR outputs yet. Remote: `MATTE`.
+- New: **Luminance matte**, a transition that wipes through a picture's brightness: the light parts change first, or the dark ones. Use the moving field that comes with it, a PNG or JPEG of your own, or a shader. Its edge can be hard or soft, and the matte can fit, fill or stretch. It needs an output drawn by the graphics card; where it can't run you get an ordinary dissolve. It isn't in RENDER yet. Remote: `MATTE`.
 - New effect: **Flow Mosh**, a datamosh you can steer live: the held picture is carried along by the movement in the clip, until you let the clip back in. It runs on the graphics card, and is marked experimental. Its operator is off at first: *Confidence Fracture* breaks the picture where the movement is hard to follow, and *Chromatic Slip* pulls the colours apart along it, each with a strength and a shape that can move by themselves (**~**). Remote: `FX ADD flow_mosh`, `FX MOSHOP`, `FX MOSHLFO`.
 
 ### AI upscale
@@ -155,6 +165,11 @@ The biggest Deckboy yet.
 - Fixed: **Deckboy no longer stands still while the graphics card's programs are made.** The first effect, generator or shader on an output could hold the desk and every output for a moment, on some computers for seconds. They are made in the background now, ahead of the TAKE when the cue is already in the show.
 - Fixed (Windows): `missed` in STATUS, and the warning about missing frames, count only refreshes that had no new picture. A pass that was late but covered by the frame already waiting counts as `hitches` alone.
 - Fixed (Linux, Raspberry Pi): a 10-bit clip no longer freezes the output on its last picture.
+- Fixed (Windows): **an output has room for a frame that waits.** The library Deckboy opens its windows with gave each one two pictures, one on the screen and one being drawn, so a frame that was ready early had nowhere to stand and 4K60 clips lost one now and then. An output has four now, and the desk three.
+- New: **a graphics driver that stops answering no longer takes the show with it.** Each clip has its own way to the graphics card. If the driver never comes back from one, the desk, the other clips, TAKE, STOP and quitting go on, and the clip starts again where it should be. A graphics card that Windows resets is set up again in place. If it hangs in an output's own drawing, on Windows, Deckboy waits ten seconds for it and then starts itself again with the same show, the outputs open and the clips where they would be by then: the room sees the last picture, then a few seconds of black. The third time in half an hour it goes on without the graphics card. A driver that takes Windows down with it still ends the show.
+- Fixed (Windows): **the screen saver stays away while an output is on.** Deckboy asked only for the screens to stay on, and a screen saver could still come up over the show.
+- Fixed: the first moments of an output opened later in the evening no longer count the time it was closed as one long missed frame.
+- New: the log names the graphics card and its driver, and what each output, decoder and encoder took to start.
 - Fixed (Windows): **an output that Windows draws together with the desktop keeps two frames on their way to the screen**, as the desk does. With one, a frame that was ready a moment too late waited a whole extra refresh, and 60 fps HDR clips played at about 58.
 - Fixed: removing or moving a playlist, or undoing that, no longer leaves another playlist's picture or effects on an output.
 - New: `CHECK DISPLAYS` lists every output, the screen it was saved for and the screen it would use now, and says when two screens share a name. It changes nothing.
@@ -181,7 +196,7 @@ The biggest Deckboy yet.
 - Fixed: a loop that has played its repeats, or was let out by Devamp, goes on to the next cue when its hold is off, as it would with no loop. It used to go to black and stop the playlist.
 - Fixed: **repeats** works on pictures, patterns, live sources and composites, where the row did nothing, and `LOOPCOUNT` works on sounds and those too. On a cue with no repeats it now answers with an error. A number turns loop on; with loop off the row reads *once*.
 - Fixed: **STOPALL stops a group that plays in layers.** STOPALL, a Stop all target cue and Ctrl+Shift+Space passed over a playlist whose group plays as layers, a mosaic or a timeline, or whose only cue plays on an output of its own. PAUSEALL and RESUMEALL did too. The playlist's own STOP worked.
-- New: **a clip whose decoder stops giving pictures picks itself up** (all but a graphics driver that never returns). It starts again where it should be by now, and if it stops once more, in software. If that fails too, the playlist goes on to its next cue, and a loop is tried again every five seconds. It used to stop there, dark, until somebody came.
+- New: **a clip whose decoder stops giving pictures picks itself up.** It starts again where it should be by now, and if it stops once more, in software. If that fails too, the playlist goes on to its next cue, and a loop is tried again every five seconds. It used to stop there, dark, until somebody came.
 - Fixed: a computer that stood still for a few seconds no longer has its clip taken for dead and stopped.
 - Fixed: **a TAKE no longer waits for a clip that is still being opened**, from a slow drive for example.
 - Better: `--soak` ends with `SOAK FAILED`, and exit code 1, when a clip stalled or nothing played for ten seconds. A show with one cue goes round.
@@ -189,6 +204,7 @@ The biggest Deckboy yet.
 - Changed: **DEVAMP lets the loop finish cleanly**, to the end of the clip or its out point, also when the next pass is already prepared.
 
 ### The desk
+- New (Windows): **Deckboy asks before it looks for a show's files on a computer it doesn't know**, once, when you open the show. NO leaves out only those cues, and RELINK asks again. It never asks mid-show, about a mapped drive, or about shows this computer already had open. A show that starts by itself plays everything else and marks those cues WAITING. Remote, from the desk itself: `COMPUTERS`. See MANUAL, *Files on another computer*.
 - Fixed: **a helper program that hangs no longer holds up the desk.** Its time limit and Cancel stop it, and anything it started, even when it has closed its own output.
 - Fixed: the tails of letters such as g and y were cut off by a pixel in many labels.
 - Fixed: a message no longer covers the X that closes Settings.
@@ -200,6 +216,7 @@ The biggest Deckboy yet.
 - Recordings no longer stall at the start with ffmpeg 6.1, the version Ubuntu 24.04 installs: every take there was an empty file.
 - Fixed: **the recording stays put if its post-take rewrite cannot be installed.** The finished copy is renamed over the original without deleting it first, keeps every picture and sound track and the recording timecode, and stays beside the recording if the original changed or is locked. Rapid take restarts get distinct names and refuse to overwrite existing files.
 - A clip in Motion JPEG converts its colours with one scaler for the whole clip, not a new one for every frame.
+- Fixed: **New Show and Open Show ask before they empty a desk that is playing or not saved.** A double click on NEW was enough to end a show. Enter and Escape both answer Cancel. New Show no longer holds the desk still for a second or two either.
 - Fixed: **Undo leaves the faders where they are.** Ctrl+Z after renaming a cue also put the crossfader, the decks' EQ and KILLs, a playlist's level, the master volume and the dimmer back where they stood at the rename, on air. Moving a fader is not an edit, and Undo no longer touches one.
 - Fixed: in Lao, Persian and Sorani, IMPORT, SOURCE, PATTERN and CLEAR in the bottom bar were cut to English letters ("I...", "P..."). They read whole, in the desk's language.
 - Fixed: buttons in capitals stay in capitals in every language with capital letters. A row could read "BEARBEITEN folgen Laden".
@@ -213,6 +230,11 @@ The biggest Deckboy yet.
 - Fixed: FIND, FINDNEXT and FINDTAKE go by the list as it is now. After an edit they could take a different cue; with no match, FINDTAKE answers with an error.
 - Fixed: a watched folder stays with its own playlist when another one is removed, and a clip you undid does not come back.
 - Fixed: recordings of broadcast streams (`.ts`) obey their in point, loop and jumps in picture and sound alike.
+- Fixed: **picture-in-picture cues in shows from before 0.99.397 are on the output again.** They loaded and played, and nothing drew them.
+- Fixed: **a recording holds every picture once.** When two pictures came close together one was lost, and the one after was written twice: beside a 4K60 output that was 14 doubled and 7 left out in 390 frames, and a 24, 25 or 50 fps clip played on a 60 Hz output was worse. They now wait their turn, two deep at 50 and 60, and the sound waits with them. The log says at the end of a take how many were doubled or left out.
+- Fixed: the sound of an **HDR recording** was up to a quarter of a second out of step with its picture. It is now within a frame, as it is for the others.
+- Fixed: when the encoder could not keep up for a moment, the sound of the pictures it refused was lost.
+- New: **a recording says when the disk is running out, and stops in time.** It warns once with ten minutes of room left at the rate it is growing, or under 2 GB, and stops just before the disk is full, so the file is closed whole. Before, the encoder failed on its last write and Deckboy started a new, empty take every second and a half. The rewrite after a take is skipped when there is no room for a second copy.
 - Fixed: choosing a clip's first sound track plays the first track, also when the file marks another language as its default; and a clip with several tracks shows the channels and sample rate of the one that plays.
 - Fixed: STOP pressed at the moment a clip opens always stops it.
 - Fixed: a network drive that has gone silent holds up nothing but itself: clips on other drives still open.
@@ -235,6 +257,8 @@ The biggest Deckboy yet.
 - Fixed: **a TAKE held for the beat takes the cue you asked for**, even when you look at another one, move the playlist or delete it in the meantime. STOP cancels it.
 
 ### Lighting desks and show control
+- Changed: **ATEM and NDI triggers, and trusted controllers, run a tighter list of commands.** A trigger runs transport and playlist commands only, with or without `DECK n` in front. The settings for who may control the desk, the passphrases, and commands that read or write a file they name (a watch folder's too) stay with this computer. With a Companion passphrase set, plain lines over UDP from other machines are refused. The vMix and HyperDeck ports answer panels, not web pages. So do they for a show: a script cue, dashboard button or MIDI row can't change who controls the computer or fake a click.
+- Fixed: **Deckboy quits with a HyperDeck controller connected.** A switcher that stayed connected and said nothing kept it from closing.
 - New: a DMX cue's **CHECK** looks at where it would send, without sending, and says when the address can't work.
 - Fixed (Linux): MIDI Show Control and MIDI Machine Control are read by the same code as on Windows and macOS: cue numbers with a point keep it, only commands for this device number count, and a locate uses its own frame rate.
 
@@ -263,6 +287,7 @@ Each of these does nothing until you pick it, and an old show looks as it did. T
 - Changed: an effect that only the graphics card can draw says so in the inspector when it is left out, and RENDER refuses a cue with flow mosh instead of leaving the effect out.
 
 ### Audio
+- Changed: **plugins open from this computer's plugin folders only**: the ones the picker lists, `DECKBOY_VST3_PATH` included. A plugin kept anywhere else counts as not installed until its folder is in that list.
 - New: **up to 24 channels from one file.** A multichannel track kept whole, or a file's mono tracks played as one source, can now bring in up to 24 channels (it was eight), each routable on its own row of the cue's matrix: a 24-track recording, a 22.2 or 7.1.4 mix. Remote: `MATRIX SET <source 1-24> <dest> <0-100>`.
 - Fixed: **the matrix's cells show their level** in the default colours. A full cell was filled with the same colour as an empty one, so a routed crosspoint looked unrouted.
 - New: `deckboy --encode-capacity-check record h264 1920x1080 60 12000` makes two short test encodes and says how fast this computer does them. It is a test of the encoder alone, not of a whole show.
@@ -286,6 +311,7 @@ Each of these does nothing until you pick it, and an old show looks as it did. T
 - Fixed: **animated patterns move in Mini.** Swirl, Neon Drift and the other moving patterns showed one still picture for the length of each take. They are now drawn on their own thread, as in Pocket, so a pattern a slow machine cannot keep up with changes less often and the remote and the keys stay live.
 
 ### Installers
+- Changed: Deckboy for Mac plays with FFmpeg 8.1.4, and encryption uses Mbed TLS 3.6.6. A downloaded update is checked against the digest GitHub publishes for it, besides its size.
 - New: **the installers share one look**: Dr. Pixel, Deckboy and Prof. Video on a dot-matrix screen, on Windows, Mac and Linux.
 - Fixed: Prof. Video has his moustache in every picture. The site and the Pocket zine showed him without it.
 - New: Windows setup follows the system's dark setting, and shows the three of them while it downloads and installs. That part of the window was empty.

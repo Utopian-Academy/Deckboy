@@ -2364,6 +2364,7 @@
                          if (!files.empty()) {
                            pushUndoSnapshotForShowReplace();
                            openProjectFromPath(normalizeProjectPath(fs::path(files[0])));
+                           computersMayAsk_ = true;
                          }
                        });
   }

@@ -289,7 +289,7 @@
   // reachable in the inspector, and the four here are the ones worth having
   // on a fader.
   std::function<void(std::uint8_t*, int, int)> textModeRendererFor(
-      int deckIndex, const Cue& cue) {
+      int deckIndex, const Cue& cue, VideoSynthSettings* settings = nullptr) {
     bool wanted = false;
     deckboy::effects::CueEffect chosen;
     for (const auto& fx : cue.effects) {
@@ -317,6 +317,7 @@
     // these were written out twice the two drifted, and every control in the
     // TEXT MODE section was dead against a picture that ignored it.
     applyTextModeParams(chosen, vs);
+    if (settings) *settings = vs;
     const std::uint64_t serial = motionDriverFrameCounter_;
     const double seconds = static_cast<double>(animationNow_) / 1000.0;
     return [engine, vs, serial, seconds](std::uint8_t* pixels, int w, int h) {
@@ -324,6 +325,17 @@
       // which the renderer supports because it reads a cell's worth of source
       // before it writes that cell.
       engine->renderTextMode(pixels, w, h, pixels, w, h, vs, serial, seconds);
+    };
+  }
+
+  // The same on an HDR picture: the letters it draws, in the picture's own
+  // light (deepfx::textMode).
+  std::function<void(float*, int, int)> textModeDeepFor(int deckIndex, const Cue& cue) {
+    VideoSynthSettings vs;
+    auto draw = textModeRendererFor(deckIndex, cue, &vs);
+    if (!draw) return {};
+    return [draw = std::move(draw), cols = vs.asciiCols, own = vs.asciiInk < 1 || vs.asciiInk > 5](float* deep, int w, int h) {
+      deckboy::deepfx::textMode(deep, w, h, cols, own, draw);
     };
   }
 

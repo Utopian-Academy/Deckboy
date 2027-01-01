@@ -33,7 +33,11 @@ inline constexpr int kAsyncReadbackDepth = 3;
 // halfFloat: the source is RGBA half floats (an HDR output's compositor,
 // SDL_PIXELFORMAT_RGBA64_FLOAT), read back 8 bytes a pixel as they are.
 // Otherwise BGRA, 4 bytes a pixel.
-void* createStagingReadback(SDL_Renderer* renderer, int width, int height, bool halfFloat = false);
+// everyFrame: for a recording, which wants every picture and in order. The
+// ordinary ring gives up a picture the GPU was late with; this one is deeper,
+// keeps it, and hands the ones that piled up over through stagingReadbackAgain.
+void* createStagingReadback(SDL_Renderer* renderer, int width, int height, bool halfFloat = false,
+                            bool everyFrame = false);
 void destroyStagingReadback(void* handle);
 
 // False when no frame was ready this tick (ring priming, or the GPU is still
@@ -52,6 +56,11 @@ bool stagingReadbackFrame(void* handle, SDL_Texture* source,
                           int width, int height,
                           std::uint64_t submittedAtNs = 0,
                           std::uint64_t* sourceAtNs = nullptr);
+
+// Call after stagingReadbackFrame, until it says false: the next picture of an
+// everyFrame ring that has fallen behind, so its lag goes back to what it was.
+// False on any other ring, and as soon as the ring is no longer behind.
+bool stagingReadbackAgain(void* handle, std::uint8_t* out, std::size_t outBytes);
 
 // A VIDEO FRAME UP TO SDL'S GPU RENDERER, WITHOUT A NEW BUFFER EACH TIME.
 // SDL_UpdateTexture there creates a transfer buffer, maps it, records the
@@ -90,10 +99,12 @@ void forgetRenderer(SDL_Renderer* renderer);
 // of 4:2:0. `out` is then twice the luma plane's size.
 // Compile its shader now, on any thread (the app does at launch, on a worker).
 void warmGpuReadbackShaders();
-void* createHdrP010Readback(SDL_Renderer* renderer, int width, int height, bool chroma422 = false);
+void* createHdrP010Readback(SDL_Renderer* renderer, int width, int height, bool chroma422 = false,
+                            bool everyFrame = false);
 void destroyHdrP010Readback(void* handle);
 bool hdrP010ReadbackFrame(void* handle, SDL_Texture* source, float whiteNits, bool hlg,
                           std::uint8_t* out, std::size_t outBytes);
+bool hdrP010ReadbackAgain(void* handle, std::uint8_t* out, std::size_t outBytes);   // as stagingReadbackAgain
 
 }  // namespace deckboy::gpu
 

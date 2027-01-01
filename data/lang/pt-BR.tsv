@@ -7374,3 +7374,10 @@ No routed parameter	Nenhum parâmetro roteado
 tracker	rastreador
 Same for every cue	Igual para todos os cues
 PROJECTION CALIBRATION (SIMULATOR)	CALIBRAÇÃO DE PROJEÇÃO (SIMULADOR)
+The graphics card was reset. The show goes on.	A placa de vídeo foi reiniciada. O show continua.
+The graphics card is gone. Drawing without it.	A placa de vídeo sumiu. Desenhando sem ela.
+The graphics driver hung. Deckboy started again and went on with the show.	O driver de vídeo travou. O Deckboy reiniciou e continuou o show.
+The graphics driver keeps hanging. Clips play without the graphics card now.	O driver de vídeo continua travando. Os clipes agora tocam sem a placa de vídeo.
+not from a show: change it in Settings	não a partir de um show: mude nos ajustes
+Files on {1} wait for your answer. Press RELINK.	Arquivos em {1} esperam sua resposta. Aperte RELINK.
+{1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1} está em SDR: este computador não consegue manter o HDR com esse efeito ou transição.

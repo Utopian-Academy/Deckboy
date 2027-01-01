@@ -7443,3 +7443,10 @@ No routed parameter	Ne param numa
 tracker	vekamira
 Same for every cue	Sama ka tota kora
 PROJECTION CALIBRATION (SIMULATOR)	VEKASENA RANO SETA (TESTOJANA)
+The graphics card was reset. The show goes on.	Gravekaku novtok. Vekarana go.
+The graphics card is gone. Drawing without it.	Gravekaku kara. Piktu so kara.
+The graphics driver hung. Deckboy started again and went on with the show.	Gravekaku korawia muna. Deckboy novtok, vekarana go.
+The graphics driver keeps hanging. Clips play without the graphics card now.	Gravekaku korawia muna, muna. Klip tiri kara gravekaku.
+not from a show: change it in Settings	vekarana vapel: seta una SETAKU
+Files on {1} wait for your answer. Press RELINK.	Kara na {1} tari vela tu. Piki RELINK.
+{1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1} miri na SDR: karajana si ne kasa HDR va efeka ir vela so.

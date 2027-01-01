@@ -1555,6 +1555,13 @@ std::string zipRead(const std::vector<unsigned char>& buf, const ZipEntry& entry
   }
   if (entry.method != 8) return {};              // only deflate, which is what Office writes
 
+  // The size is the file's own claim, up to 4 GB for a slide of a few bytes, and
+  // it was taken from memory before a byte was read. A slide's text or a notes
+  // page is kilobytes; deflate cannot make more than 1032 bytes out of one.
+  constexpr std::uint32_t kLargestPart = 64u * 1024u * 1024u;
+  if (entry.uncompressedSize > kLargestPart ||
+      entry.uncompressedSize / 1032u > entry.compressedSize) return {};
+
   std::string out;
   out.resize(entry.uncompressedSize);
   z_stream zs {};

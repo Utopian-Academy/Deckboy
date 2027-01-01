@@ -7350,3 +7350,10 @@ No routed parameter	Ingen rutet parameter
 tracker	sporing
 Same for every cue	Ens for alle cues
 PROJECTION CALIBRATION (SIMULATOR)	PROJEKTIONSKALIBRERING (SIMULATOR)
+The graphics card was reset. The show goes on.	Grafikkortet blev nulstillet. Showet fortsætter.
+The graphics card is gone. Drawing without it.	Grafikkortet er væk. Der tegnes uden det.
+The graphics driver hung. Deckboy started again and went on with the show.	Grafikdriveren hang. Deckboy startede igen og fortsatte showet.
+The graphics driver keeps hanging. Clips play without the graphics card now.	Grafikdriveren bliver ved med at hænge. Klip afspilles nu uden grafikkortet.
+not from a show: change it in Settings	ikke fra et show: ret det i indstillingerne
+Files on {1} wait for your answer. Press RELINK.	Filer på {1} venter på dit svar. Tryk på RELINK.
+{1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1} afspilles i SDR: denne computer kan ikke beholde HDR med den effekt eller overgang.

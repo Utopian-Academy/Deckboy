@@ -1487,7 +1487,7 @@
          [this] { return focusedDeck().activeIndex == lessonCount_; },
          [this, presetSlot] {
            const int at = presetSlot();
-           if (at >= 0) handleRemoteCommand(project_.dashboard[static_cast<std::size_t>(at)].command);
+           if (at >= 0) handleShowCommand(project_.dashboard[static_cast<std::size_t>(at)].command);
          },
          [this, presetSlot, dashRect] {
            if (!dashboardOverlayOpen_) return tutorialButtonRect("DASH");

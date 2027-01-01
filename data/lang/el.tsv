@@ -7417,3 +7417,10 @@ No routed parameter	Καμία δρομολογημένη παράμετρος
 tracker	παρακολούθηση
 Same for every cue	Ίδιο για όλα τα cue
 PROJECTION CALIBRATION (SIMULATOR)	ΒΑΘΜΟΝΌΜΗΣΗ ΠΡΟΒΟΛΉΣ (ΠΡΟΣΟΜΟΙΩΤΉΣ)
+The graphics card was reset. The show goes on.	Έγινε επαναφορά της κάρτας γραφικών. Το σόου συνεχίζεται.
+The graphics card is gone. Drawing without it.	Η κάρτα γραφικών χάθηκε. Η σχεδίαση γίνεται χωρίς αυτήν.
+The graphics driver hung. Deckboy started again and went on with the show.	Το πρόγραμμα οδήγησης γραφικών κόλλησε. Το Deckboy ξεκίνησε ξανά και συνέχισε το σόου.
+The graphics driver keeps hanging. Clips play without the graphics card now.	Το πρόγραμμα οδήγησης γραφικών κολλάει συνεχώς. Τα κλιπ παίζουν τώρα χωρίς την κάρτα γραφικών.
+not from a show: change it in Settings	όχι μέσα από show: άλλαξέ το στις ρυθμίσεις
+Files on {1} wait for your answer. Press RELINK.	Αρχεία στο {1} περιμένουν την απάντησή σου. Πάτα RELINK.
+{1} plays in SDR: this computer can't keep HDR with that effect or transition.	Το {1} παίζει σε SDR: αυτός ο υπολογιστής δεν μπορεί να κρατήσει το HDR με αυτό το εφέ ή τη μετάβαση.

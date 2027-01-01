@@ -135,6 +135,8 @@ class MediaEngine {
   // An HDR output is open: an HDR clip decoded on the CPU carries its
   // linear-light copy (DecodedFrame::hdrLinear) for it. Told every tick.
   void setHdrLinearWanted(bool on);
+  // And no other kind is.
+  void setEveryOutputHdr(bool on) { everyOutputHdr_ = on; }
   // The fastest rate any output shows this at; 0 when it is not known. Told
   // every tick, before update().
   void setShownRate(double hz) { shownRateHz_ = hz; }
@@ -962,6 +964,10 @@ class MediaEngine {
   bool isBrowserCapturing() const { return isBrowserCapturing_; }
   bool isSourceCapturing() const { return isSourceCapturing_; }
   const DecodedFrame* currentFrame() const; // pointer to the currently displayed frame
+  // Which picture that is: changes with every new one. 0 while there is none.
+  std::uint64_t displayedPicture() const {
+    return displayFrame_ ? static_cast<std::uint64_t>(displayFrame_->index) + 1 : 0;
+  }
 #if defined(DECKBOY_EXPERIMENTAL_REGION_MASKS)
   const DecodedFrame* visualRegionFrame() const {
     return visualRegionReady_ && displayFrame_ ? &*displayFrame_ : nullptr;
@@ -1239,6 +1245,8 @@ class MediaEngine {
   // output's placement code can read. The OUTPUT draws transitions itself, and
   // drew the outgoing picture stretched to the whole raster -- so a cue fitted
   // with letterbox bars snapped to full frame the moment a transition began.
+  // The picture held until a decoder is running again is this cue's own.
+  bool holdsItsOwnPicture() const { return heldForRestart_; }
   Cue outgoingGeometryCue() const {
     // Live edits update the owned cue even when the legacy texture-render
     // geometry fields have not been used. The compositor must hold that look.
@@ -2637,7 +2645,8 @@ private:
   std::atomic<bool> liveRgbaBridge_ {false};
   static void bridgeFrameToRgba(DecodedFrame& frame);
   void bridgeLook(DecodedFrame& frame) const;
-  bool gradeOnCardForHdr(const Cue& cue) const;
+  bool gradeOnCardForHdr(const Cue& cue, bool live) const;
+  bool everyOutputHdr_ = false;
   std::atomic<bool> hdrGradeOnCard_ {false};   // for the decode thread; see bridgeLook
   void* activeDecodeDevice_ = nullptr;       // device zero-copy frames live on (null = CPU)
   std::atomic<Uint64> lastFramePushMs_ {0};  // decode watchdog: last frame produced

@@ -2066,6 +2066,7 @@
     missingMediaCount_ = stillMissing;
 
     if (relinked > 0) {
+      dropUnusedHeldComputers();
       markProjectDirty();
     }
     std::ostringstream message;
@@ -2075,6 +2076,179 @@
     }
     triggerToast(message.str());
     return relinked;
+  }
+
+  // ── FILES ON A COMPUTER THIS DESK DOESN'T KNOW ─────────────────────────
+  //
+  // core/known_computers.hpp holds their paths while a show is read. Here is
+  // the question, and what an answer does. Nothing waits for it: the show is
+  // open, and everything else in it plays.
+  void startKnownComputers() {
+    // A SHOW MACHINE THAT IS UPDATED STARTS AS IT DID BEFORE. The first start of
+    // a Deckboy that keeps this list finds the shows the older one had open, and
+    // their computers are known: no question, and nothing waiting, on a machine
+    // that has been running them all along. Later starts read the list instead.
+    std::vector<fs::path> before = loadRecentProjects(false);
+    std::ifstream last(lastOpenedProjectPointerFile(), std::ios::binary);
+    std::string line;
+    if (last && std::getline(last, line) && !trim(line).empty()) before.push_back(normalizeProjectPath(trim(line)));
+    // The show it is told to start with (a shortcut in the Startup folder, a
+    // scheduled task), which needn't be among the last eight. Only where
+    // Deckboy has run shows before: on a new machine somebody is asked.
+    if (!before.empty() && !commandLineShow_.empty()) before.push_back(commandLineShow_);
+    before.push_back(defaultProjectFile());   // or DECKBOY_PROJECT
+    before.push_back(showDefaultsFile());     // what NEW starts from: a recording folder on a server
+    std::vector<std::string> names;
+    for (const fs::path& show : before) names.push_back(show.string());
+    auto& known = deckboy::computers::Known::get();
+    if (!known.start(Paths::stateDir() / "known_computers.txt", names, deckboy::platform::ownOrBehindANetworkDrive)) return;
+    // Read now, so another show on the same server is known too, and an autosave
+    // newer than its show. One that is itself on a server is read when it opens:
+    // a server that is off would hold the start.
+    for (const fs::path& show : before) {
+      if (!deckboy::computers::computersIn(show.string()).empty()) continue;
+      known.allow(computersInShowFile(show));
+      const fs::path recovery = newerProjectRecoveryFile(show);
+      if (!recovery.empty()) known.allow(computersInShowFile(recovery));
+    }
+  }
+
+  // Held and not answered yet, as opposed to refused.
+  std::vector<std::string> computersWaiting() const {
+    std::vector<std::string> waiting;
+    for (const std::string& name : project_.heldComputers) {
+      if (!deckboy::computers::Known::get().refused(currentProjectFile_.string(), name)) waiting.push_back(name);
+    }
+    return waiting;
+  }
+
+  static std::string computerNames(const std::vector<std::string>& names) {
+    std::string text;
+    for (std::size_t i = 0; i < names.size() && i < 3; ++i) {
+      if (i > 0) text += ", ";
+      text += names[i].size() > 60 ? names[i].substr(0, 60) + "..." : names[i];
+    }
+    if (names.size() > 3) text += " +" + std::to_string(names.size() - 3);
+    return text;
+  }
+
+  // On the desk without a question: a show that started by itself.
+  void sayComputersWait() {
+    const auto waiting = computersWaiting();
+    if (waiting.empty()) return;
+    showLog("COMPUTERS-WAIT", computerNames(waiting));
+    triggerToast(deckboy::core::i18n::format("Files on {1} wait for your answer. Press RELINK.", {computerNames(waiting)}),
+                 ToastKind::Warning, kToastReadableMs);
+  }
+
+  // Every tick. Asked once, of the person who opened the show, and never while
+  // something is on: a show that goes on air first takes the question away.
+  // Where nobody opened it, the desk says so and asks nothing.
+  void offerComputerQuestion() {
+    if (project_.heldComputers.empty()) return;
+    const bool up = depPrompt_.active && depPrompt_.aboutComputers;
+    if (up && (depPrompt_.asked || !showIsLive())) return;
+    if (up) depPrompt_ = DependencyPromptState{};
+    if (showSplashOverlay_ || showStartupDialog_ || depPrompt_.active || !pendingProjectRecoveryFile_.empty()) return;
+    const bool ask = computersMayAsk_ && !up && !showIsLive();
+    computersMayAsk_ = false;
+    if (ask && !computersWaiting().empty()) {
+      computersSaid_ = true;
+      askAboutComputers(false);
+    } else if (up || !computersSaid_) {
+      computersSaid_ = true;
+      sayComputersWait();
+    }
+  }
+
+  // The names nothing in the show uses any more, after RELINK found the files
+  // elsewhere.
+  void dropUnusedHeldComputers() {
+    std::vector<std::string> used;
+    for (const Deck& deck : project_.decks) {
+      for (const Cue& cue : deck.cues) {
+        const std::size_t at = cue.path.find(deckboy::computers::kHeld);
+        if (at != std::string::npos) used.push_back(deckboy::computers::nameAfterMark(cue.path, at));
+      }
+    }
+    auto& held = project_.heldComputers;
+    held.erase(std::remove_if(held.begin(), held.end(), [&](const std::string& name) {
+      return std::find(used.begin(), used.end(), name) == used.end();
+    }), held.end());
+  }
+
+  // `pressed`: RELINK asked for it, so it comes up mid-show too, and again
+  // after a NO.
+  void askAboutComputers(bool pressed) {
+    if (projectRecoveryPromptShown_) return;
+    const auto waiting = computersWaiting();
+    const std::vector<std::string> names = waiting.empty() ? project_.heldComputers : waiting;
+    if (names.empty()) return;
+    const bool again = waiting.empty();
+    showDependencyPrompt("Look for files on another computer?",
+      "This show has files on " + computerNames(names) + ", which this computer hasn't used before.\n\n"
+      "Windows signs in there with your user name, so say yes only if you know whose it is.\n\n"
+      "Without it, only those cues are missing. The rest of the show plays.", "", "YES, LOOK THERE");
+    depPrompt_.closeLabel = again ? "FIND THE FILES HERE" : "NO";
+    depPrompt_.asks = true;
+    depPrompt_.asked = pressed;
+    depPrompt_.aboutComputers = true;
+    depPrompt_.askedMs = SDL_GetTicks();
+    depPrompt_.onCta = [this, names] { allowComputers(names); };
+    depPrompt_.onDismiss = [this, names, again] {
+      if (again) relinkMediaFromPicker();
+      else refuseComputers(names);
+    };
+    playUiSound(UiSoundEffect::Toggle);
+  }
+
+  void refuseComputers(const std::vector<std::string>& names) {
+    deckboy::computers::Known::get().refuse(currentProjectFile_.string(), names);
+    showLog("COMPUTERS-REFUSED", computerNames(names));
+  }
+
+  void allowComputers(const std::vector<std::string>& names) {
+    deckboy::computers::Known::get().allow(names);
+    showLog("COMPUTERS-ALLOWED", computerNames(names));
+    if (project_.heldComputers.empty()) return;
+    // Just opened and untouched: read it again, whole. Otherwise the cues'
+    // files are let go where they are, and what is on air goes on.
+    if (!projectDirty_ && !showIsLive()) {
+      openProjectFromPath(currentProjectFile_);
+      return;
+    }
+    Project now = project_;
+    releaseKnownComputers(now);
+    restoreUndoStep(std::move(now), currentProjectFile_, false);
+    startMediaPresenceScanAsync(true);
+    queueAudioMetadataRepairProbes();
+  }
+
+  // The fields a cue, a playlist or an output names a file with. Anything held
+  // beside them (a path inside a script line) is let go when the show is next
+  // opened.
+  static void releaseKnownComputers(Project& show) {
+    if (show.heldComputers.empty()) return;
+    const auto& known = deckboy::computers::Known::get();
+    const auto cueFiles = [&](Cue& cue) {
+      for (std::string* text : {&cue.path, &cue.thumbnailPath, &cue.subtitlePath, &cue.motionDriverPath, &cue.originalPath,
+                                &cue.moshPath, &cue.directionPath, &cue.matteWipe.path, &cue.scriptText}) known.releaseKnown(*text);
+    };
+    for (Deck& deck : show.decks) {
+      known.releaseKnown(deck.watchFolder);
+      for (Cue& cue : deck.cues) cueFiles(cue);
+    }
+    for (Cue& cue : show.trackerSteps) cueFiles(cue);
+    for (auto& output : show.outputs) known.releaseKnown(output.overlayImagePath);
+    for (auto& slot : show.dashboard) known.releaseKnown(slot.command);
+    show.heldComputers.erase(std::remove_if(show.heldComputers.begin(), show.heldComputers.end(),
+                                            [&](const std::string& name) { return known.knows(name); }),
+                             show.heldComputers.end());
+  }
+
+  // A cue whose file is on a computer nobody has answered about.
+  bool cueWaitsForAnswer(const Cue& cue) const {
+    return cue.mediaMissing && !project_.heldComputers.empty() && deckboy::computers::isHeld(cue.path) && !computersWaiting().empty();
   }
 
   void relinkMediaFromPicker() {
@@ -2564,6 +2738,9 @@
     projectSaveFailed_ = false;
     projectSaveRetryAt_ = {};
     pendingProjectRecoveryFile_ = newerProjectRecoveryFile(file);
+    computersMayAsk_ = false;
+    computersSaid_ = false;
+    if (depPrompt_.aboutComputers) depPrompt_ = DependencyPromptState{};
   }
 
   bool readProjectRecovery() {
@@ -2899,6 +3076,7 @@
   // replaced it, so the next autosave wrote the old show over the one just
   // opened, and with that show's outputs still armed by id.
   void restoreUndoStep(Project restored, const fs::path& file, bool showSwap) {
+    releaseKnownComputers(restored);   // taken before the question was answered, perhaps
 #if defined(DECKBOY_EXPERIMENTAL_PROJECTION_CALIBRATION)
     projectionCalibration_.cancel(deckboy::projection::Phase::Idle);
 #endif

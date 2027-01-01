@@ -703,11 +703,11 @@
       // RELINK — only exists while media is missing; red so it reads as a
       // warning, not another file action.
       fileRelinkBtnRect_ = SDL_Rect {};
-      if (missingMediaCount_ > 0) {
+      if (missingMediaCount_ > 0 || !computersWaiting().empty()) {
         // Measured like its neighbours: 104 raw pixels held "RELINK 3" at 1x
         // and showed "RELI..." at Pocket scale. The count makes the label a
         // variable width, so guessing was never right for long.
-        const std::string relinkLabel = "RELINK " + std::to_string(missingMediaCount_);
+        const std::string relinkLabel = missingMediaCount_ > 0 ? "RELINK " + std::to_string(missingMediaCount_) : std::string("RELINK");
         const int relinkW = autoW(relinkLabel.c_str(), 104);
         fileRelinkBtnRect_ = {ax, ty, relinkW, kTBtnH}; ax += relinkW + kTGrpGap;
         drawUIPanel(fileRelinkBtnRect_, SDL_Color {160, 18, 18, 255}, pal.deep, pal.mid);
@@ -2544,7 +2544,7 @@
       SDL_Rect missRect {nameX + nameW - uiScaled(66), row.y + uiScaled(4),
                          uiScaled(62), lineH};
       Primitives::fillRect(controlRenderer_, missRect, SDL_Color {160, 18, 18, 255});
-      drawCenteredTextSafe(controlRenderer_, fontSmall_, missRect, "MISSING",
+      drawCenteredTextSafe(controlRenderer_, fontSmall_, missRect, cueWaitsForAnswer(cue) ? "WAITING" : "MISSING",
                            SDL_Color {255, 210, 210, 255});
     }
 

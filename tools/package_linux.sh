@@ -184,13 +184,13 @@ if [ -d "$REPO_ROOT/data" ]; then
   # packager's webcam cue).
   # recent_projects.txt (v0.99.331) is the splash's recent-shows list: one
   # absolute path per show opened on this machine. Same class as the rest.
-  for stale in last_project.txt opening_show.txt recent_projects.txt encoder-settings.deckboy default.deckboy defaults.deckboy \
-               deckboy-first-run found-sources plinth effect-chains logs deckboy-crash.log deckboy-soak.log \
+  for stale in last_project.txt opening_show.txt recent_projects.txt known_computers.txt encoder-settings.deckboy default.deckboy defaults.deckboy \
+               deckboy-first-run found-sources plinth effect-chains card-pictures.txt resume.txt logs deckboy-crash.log deckboy-soak.log \
                deckboy-render.log deckboy-show.log deckboy-live-frame.bmp paired-phones.txt \
                web-https-cert.pem web-https-key.pem web-https-given.txt \
                mini-paired-phones.txt mini-phone-control.txt mini-forget-phones-seen deckboy-forget-phones \
                tutorial-practice.deckboy tutorial-progress.txt lessons.txt midi_map.tsv \
-               lesson-road lesson-road-bundle bugswat-highscore.txt bugswat-practice.deckboy sealed cache \
+               lesson-road lesson-road-bundle bugswat-highscore.txt bugswat-practice.deckboy sealed cache shader-cache \
                desk-id desk-settings.deckboy spoken-countdown.txt control_records.tsv encoder-settings.deckboy; do
     if [ -e "$STAGE_DIR/data/$stale" ]; then
       rm -rf "$STAGE_DIR/data/$stale"   # some are folders (plinth, lesson-road)

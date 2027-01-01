@@ -719,9 +719,11 @@
     cache::remapPairs(overlayShownAtMs_, slots);
     cache::remapPairs(overlayLeavingAtMs_, slots);
     cache::remap(effectStateBuffers_, slots);
+    cache::remap(hdrEffectStateBuffers_, slots);
     cache::remap(previewEffectStateBuffers_, slots);
     cache::remap(effectChainCostMs_, slots);
     cache::remap(feedbackAdvancedFrame_, slots);
+    cache::remap(hdrFeedbackAdvancedFrame_, slots);
     cache::remap(deckAudioTraceBuffers_, slots);
     cache::remap(layerFxShrink_, slots);
     cache::remap(layerFxShrinkFrame_, slots);
@@ -3443,6 +3445,16 @@
       if (runtime.hdr && runtime.outputRenderer) return true;
     }
     return false;
+  }
+
+  bool everyOutputRunsHdr() const {
+    bool any = false;
+    for (std::size_t i = 0; i < outputRuntimes_.size(); ++i) {
+      if (!outputRuntimes_[i].outputRenderer || i >= project_.outputs.size() || !project_.outputs[i].enabled) continue;
+      if (!outputRuntimes_[i].hdr) return false;
+      any = true;
+    }
+    return any;
   }
 
   // The fastest rate anyone sees an output at (0: not known, or no output is

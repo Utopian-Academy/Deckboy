@@ -7408,3 +7408,10 @@ No routed parameter	Không có tham số được định tuyến
 tracker	theo dõi
 Same for every cue	Giống nhau cho mọi cue
 PROJECTION CALIBRATION (SIMULATOR)	HIỆU CHUẨN CHIẾU (BỘ MÔ PHỎNG)
+The graphics card was reset. The show goes on.	Card đồ họa đã được đặt lại. Buổi diễn tiếp tục.
+The graphics card is gone. Drawing without it.	Card đồ họa không còn. Đang vẽ mà không có nó.
+The graphics driver hung. Deckboy started again and went on with the show.	Trình điều khiển đồ họa bị treo. Deckboy đã khởi động lại và tiếp tục buổi diễn.
+The graphics driver keeps hanging. Clips play without the graphics card now.	Trình điều khiển đồ họa liên tục bị treo. Các clip giờ phát mà không dùng card đồ họa.
+not from a show: change it in Settings	không được từ show: hãy đổi trong phần cài đặt
+Files on {1} wait for your answer. Press RELINK.	Các tệp trên {1} đang chờ bạn trả lời. Nhấn RELINK.
+{1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1} phát ở SDR: máy này không giữ được HDR với hiệu ứng hay chuyển cảnh đó.

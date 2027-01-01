@@ -212,6 +212,19 @@
     }
   }
 
+  // A COMMAND THE SHOW BROUGHT WITH IT: a script cue's line, a dashboard
+  // button, a MIDI row. The show may be somebody else's, so it runs like the
+  // operator's own command except for the verbs that decide who may control
+  // this computer (showVerbNeedsTheDesk). Those stay in the operator's hands.
+  void handleShowCommand(const std::string& command) {
+    struct Depth {
+      int& depth;
+      explicit Depth(int& d) : depth(d) { ++depth; }
+      ~Depth() { --depth; }
+    } fromShow(showCommandDepth_);
+    handleRemoteCommand(command);
+  }
+
   void dispatchRemoteCommand(const std::string& rawCommand) {
     // Cleared only by falling off the end of this function (see the note
     // there); processRemoteCommands reads it to answer the caller OK or ERR.
@@ -241,6 +254,12 @@
                                  (words.empty() ? std::string() : toUpper(words[0])));
       return;
     }
+    if (showCommandDepth_ > 0 && showVerbNeedsTheDesk(rawCommand)) {
+      failRemoteCommand("not from a show: change it in Settings");
+      const auto words = splitWhitespace(rawCommand);
+      showLog("CONTROL-REFUSED", "access command stored in the show: " + (words.empty() ? std::string() : toUpper(words[0])));
+      return;
+    }
     const bool operatorPeer = remoteCallerIsNetwork_ || remoteOperatorPeer_;
     if (deckboy::operator_lock::denied(networkOperatorLock_.load(), operatorPeer, rawCommand)) {
       // Reuse the fully translated local-only warning; the control protocol
@@ -255,6 +274,33 @@
     }
 
     std::string command = toUpper(parts[0]);
+    if (command == "COMPUTERS") {
+      // Which other computers shows may look for files on. The question's own
+      // answers, for a desk with nobody in front of it.
+      auto& known = deckboy::computers::Known::get();
+      const std::string action = parts.size() > 1 ? toUpper(parts[1]) : std::string();
+      const std::string name = parts.size() > 2 ? deckboy::computers::lower(parts[2]) : std::string();
+      if (parts.size() == 3 && action == "ALLOW") allowComputers({name});
+      else if (parts.size() == 3 && action == "REFUSE") refuseComputers({name});
+      else if (parts.size() == 3 && action == "FORGET") {
+        if (!known.forget(name)) { failRemoteCommand("COMPUTERS: " + name + " isn't on the list"); return; }
+      } else if (parts.size() != 1) {
+        failRemoteCommand("COMPUTERS: expected COMPUTERS, or ALLOW, REFUSE or FORGET and a computer's name");
+        return;
+      }
+      const auto list = [](const std::vector<std::string>& names) {
+        std::string text;
+        for (const std::string& each : names) text += (text.empty() ? "" : ",") + each;
+        return text.empty() ? std::string("none") : text;
+      };
+      const auto waiting = computersWaiting();
+      std::vector<std::string> refused;
+      for (const std::string& each : project_.heldComputers) {
+        if (std::find(waiting.begin(), waiting.end(), each) == waiting.end()) refused.push_back(each);
+      }
+      remoteCommandDetail_ = "waiting=" + list(waiting) + " refused=" + list(refused) + " allowed=" + list(known.allowedNames());
+      return;
+    }
     if (command == "SHOWLOCK") {
       const auto action = parts.size() == 2 ? toUpper(parts[1]) : std::string();
       if (parts.size() == 1 || action == "STATUS") {
@@ -12697,7 +12743,7 @@
           return;
         }
         sequenceOwnerHint_ = at;          // a SEQ on this tile belongs to it
-        handleRemoteCommand(slot.command);
+        handleShowCommand(slot.command);
         sequenceOwnerHint_ = -1;
         if (!remoteCommandRecognized_) {
           failRemoteCommand("DASH: unknown command in slot " + std::to_string(at + 1));

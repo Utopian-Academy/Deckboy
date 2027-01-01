@@ -831,6 +831,26 @@
     vmixSendLine(client, "ER Unknown command: " + verb);
   }
 
+  // A WEB PAGE IS NOT A PANEL. Any page open in a browser on this computer (or
+  // on a trusted one) can ask for /api?Function=FadeToBlack, in an <img>, and
+  // it arrives as this computer. A browser says so with Origin, Sec-Fetch-Site
+  // or a Referer; panels send none of them.
+  static bool vmixFromWebPage(const std::string& request) {
+    std::istringstream lines(request);
+    std::string line;
+    std::getline(lines, line);
+    while (std::getline(lines, line)) {
+      const std::size_t colon = line.find(':');
+      if (colon == std::string::npos) continue;
+      const std::string key = toLower(trim(line.substr(0, colon)));
+      const std::string value = toLower(trim(line.substr(colon + 1)));
+      if (key == "origin" || key == "referer") return true;
+      // "none" is an address typed by the person at the browser.
+      if (key == "sec-fetch-site" && value != "none") return true;
+    }
+    return false;
+  }
+
   void vmixHandleHttpClient(SocketHandle client, bool operatorPeer) {
     std::string request;
     std::array<char, 2048> buffer {};
@@ -876,6 +896,10 @@
     if (lowered != "/api" && lowered != "/api/") {
       sendHttpResponse(client, "404 Not Found", "text/plain; charset=utf-8",
                        "Deckboy answers the vMix API at /api\n");
+      return;
+    }
+    if (vmixFromWebPage(request)) {
+      sendHttpResponse(client, "403 Forbidden", "text/plain; charset=utf-8", "Not from a web page\n");
       return;
     }
     const std::map<std::string, std::string> args = vmixParseQuery(query);
@@ -1016,6 +1040,12 @@
           if (nl == std::string::npos) break;
           const std::string line = pending.substr(at, nl - at);
           at = nl + 1;
+          // A web page posting here: its body would be commands (see
+          // looksLikeHttpRequestLine).
+          if (looksLikeHttpRequestLine(line)) {
+            disconnect = true;
+            break;
+          }
           vmixHandleTcpCommand(client, line, disconnect, operatorPeers.count(client) == 0 || operatorPeers.at(client));
           if (vmixSendFailed_.count(client)) disconnect = true;
           if (disconnect) break;
@@ -1531,6 +1561,10 @@
     return false;
   }
 
+  // Plain lines over UDP while a passphrase is set: logged and listed, with no
+  // toast, because the sender is trusted already and TRUST is not the answer.
+  static constexpr const char* kUdpWantsPassphrase = "UDP-NEEDS-AUTH-OVER-TCP";
+
   // Main thread, every tick: keep the rules current and say who was turned away.
   void reportRefusedControllers() {
     refreshControlTrust();
@@ -1553,13 +1587,16 @@
         entry.from = address;
         entry.message = "connection on " + port;
         entry.outcome = 'R';
-        entry.what = address + " is not a trusted controller (TRUST " + address + ")";
+        entry.what = port == kUdpWantsPassphrase
+          ? std::string("AUTH")
+          : address + " is not a trusted controller (TRUST " + address + ")";
         recordInputMonitor(std::move(entry));
       }
       Uint64& told = controlRefusedToldMs_[address + " " + port];
       if (told != 0 && now - told < 30000) continue;  // once in 30 s, not per packet
       told = now;
       showLog("CONTROL-REFUSED", address + " on " + port);
+      if (port == kUdpWantsPassphrase) continue;
       triggerToast("refused " + port + " control from " + address +
                      " - trust it in Settings > Control (TRUST " + address + ")",
                    ToastKind::Warning, kToastReadableMs);
@@ -1593,6 +1630,41 @@
     return s == "SHARE" || s == "PIN" || s == "CONTROL" || s == "HTTPS";
   }
 
+  // The settings that say who may control or watch this computer, and where it
+  // records. `change` false asks which may not even be read: the passphrases.
+  static bool settingGuardsAccess(const std::string& key, bool change) {
+    if (key == "companion_passphrase" || key == "web_monitor_pin") return true;
+    static const std::set<std::string> kGuarded {
+      "allow_remote_network", "trusted_controllers", "web_remote_enabled", "web_remote_level", "crew_pages",
+      "web_monitor_enabled", "web_monitor_port", "web_monitor_share", "web_https", "web_https_port",
+      "osc_query_enabled", "vmix_api_enabled", "nmos_enabled", "hyperdeck_enabled",
+      "integration_atem_trigger", "integration_ndi_trigger", "integration_nmc_sync", "integration_dmx_artnet",
+      "recording_dir", "browse_folder"};
+    return change && kGuarded.count(key) != 0;
+  }
+
+  // WHAT A COMMAND STORED IN A SHOW MAY NOT DO. Opening somebody else's show
+  // never changes who may control this computer (those settings stay with the
+  // desk), and playing it must not either. The verbs that fake a click or a
+  // key are here too: they reach the same settings through the window. DECK
+  // and SEQ come back through the dispatcher, so their inner commands are
+  // judged there.
+  static bool showVerbNeedsTheDesk(const std::string& text) {
+    const auto parts = splitWhitespace(text);
+    if (parts.empty()) return false;
+    const std::string verb = toUpper(parts[0]);
+    static const std::set<std::string> kDeskOnly {
+      "TRUST", "COMPANIONPASS", "PHONE", "CREW",
+      "CLICK", "HOVER", "PRESS", "KEY", "TYPE", "SCROLL", "SCROLLBAR", "DROPTEST"};
+    if (kDeskOnly.count(verb)) return parts.size() > 1;
+    if (verb == "SHOWLOCK") return parts.size() > 1 && toUpper(parts[1]) == "OFF";   // a show may lock, not unlock
+    if (verb == "COMPUTERS") return parts.size() > 1;   // the person at the desk answers
+    if ((verb == "SET" || verb == "GET") && parts.size() > 1)
+      return settingGuardsAccess(toLower(parts[1]), verb == "SET");
+    if (verb == "WEBMONITOR" && parts.size() > 1) return webMonitorSubWidensAccess(parts[1]);
+    return false;
+  }
+
   // Verbs another machine may never use: they write files at a path it names,
   // fake the operator's own mouse, or change who is trusted.
   static bool remoteVerbIsLocalOnly(const std::string& text, int depth = 0) {
@@ -1606,6 +1678,28 @@
       // Pairing a phone or raising what phones may do widens access.
       "PHONE", "CREW", "INCIDENT"};
     if (kLocalOnly.count(verb)) return true;
+    // SET reaches every setting by its file name, the trusted list and the
+    // passphrases among them, and GET reads them back: TRUST, COMPANIONPASS
+    // and WEBMONITOR PIN by another road.
+    if ((verb == "SET" || verb == "GET") && parts.size() > 1 && settingGuardsAccess(toLower(parts[1]), verb == "SET"))
+      return true;
+    // A sequence runs its steps later: each is judged as if it were sent now.
+    if (verb == "SEQ") {
+      for (const std::string& step : splitSequenceSteps(joinParts(parts, 1))) {
+        if (remoteVerbIsLocalOnly(step, depth + 1)) return true;
+      }
+    }
+    // More that read or write a file or folder the caller names.
+    if (verb == "WATCH" && parts.size() > 2 && toUpper(parts[2]) != "OFF") return true;
+    if (verb == "BROWSE" && parts.size() > 1) return true;
+    if (parts.size() > 2) {
+      const std::string sub = toUpper(parts[1]);
+      if (verb == "MUSIC" && (sub == "IMPORT" || sub == "RENDER" || (sub == "INST" && toUpper(parts[2]) == "ADD"))) return true;
+      if ((verb == "SHORTCUTS" || verb == "KEYS") && (sub == "EXPORT" || sub == "IMPORT")) return true;
+      if ((verb == "CUEPICTURE" || verb == "SCOREFEED") && sub == "FILE") return true;
+    }
+    // Which computers this one signs in to is asked and answered at the desk.
+    if (verb == "COMPUTERS" && parts.size() > 1) return true;
     if (verb == "SHOWLOCK" && parts.size() > 1 &&
         !(parts.size() == 2 && toUpper(parts[1]) == "STATUS")) return true;
     if (verb == "ARTNET" && parts.size() > 1 && toUpper(parts[1]) == "PIXELS" &&
@@ -3771,7 +3865,7 @@ html,body{width:100%;height:100%;overflow:hidden}
     // without something saying so.
     if (upper == "HELP ALL" || upper == "HELP FULL" || upper == "?? ") {
       sendSnapshot(
-        "DECKBOY_0.01 every verb (457)\n"
+        "DECKBOY_0.01 every verb (458)\n"
         "ADDTIMER ALLGO ALLPAUSE ALLPLAY ALLSTOP ALLTAKE ANIM ANIMATION ARM AUDITION\n"
         "ARTNET ARTNETEVENT ARTNETPORT ART_NET_PORT ASCII ATEM ATEMEVENT\n"
         "ATEMTRIGGER AUDIO AUDIOCUE AUDIOENABLED AUDIOFX AUDIOGAIN AUDIOMONO\n"
@@ -3817,7 +3911,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "TRANSITION TRANSITIONSTYLE TRANSITIONTONEXT TRIM TRIMIN TRIMOUT\n"
         "TUTORIAL TRACKER SEQUENCE MUSIC GEOLFO UNDO REDO TRIGGER MIDINOTE MIDIMAP MIDIIN OSCTRIGGER MEMOCUE MEMO DEVAMP CAPTIONS MEDIAMTX SCOREFEED AUDIOTRACK MIC FIXTURE VIDEODIP\n"
         "TEMPO UPDATE VIDEO VIEW VJ VMIX VOICE VOLUME WARP WATCH WEBMONITOR WHEEL WIDTH WIGGLE WINDOWSOURCE XFADE UPSCALE FACE\n"
-        "SHOWLOCK INCIDENT\n"
+        "SHOWLOCK INCIDENT COMPUTERS\n"
         "cue indices are 1-based; every command answers OK or ERR.\n"
       );
       return true;
@@ -4092,6 +4186,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "        RECCODEC <h264|hevc|prores_lt|prores_422|prores_hq|prores_4444|dnxhr_lb|dnxhr_sq|dnxhr_hq|dnxhr_hqx>\n"
         "        RECTC <hh:mm:ss:ff|timeofday> [df|ndf|auto]   RECSEGMENT <minutes> [megabytes]\n"
         "network operator lock: SHOWLOCK [STATUS|ON|OFF] (only local machine changes it)\n"
+        "files on other computers (Windows): COMPUTERS | COMPUTERS ALLOW <name> | COMPUTERS REFUSE <name> | COMPUTERS FORGET <name> (only local machine changes it)\n"
         "incident:  INCIDENT ON|OFF|STATUS|MARK|CLEAR|READ [after-seq] [1-64] (direct loopback TCP only, RAM only)\n"
         "cue indices are 1-based; every command answers 'OK <VERB>' or 'ERR unknown command: <VERB>'\n");
       return true;
@@ -4965,6 +5060,7 @@ html,body{width:100%;height:100%;overflow:hidden}
     std::string assetName;
     std::string assetUrl;
     std::uintmax_t assetSize = 0;
+    std::string assetSha256;    // GitHub's own digest of the file, lower-case hex; empty when it gave none
   };
 
   // Declared here rather than with the rest of the app's state, because
@@ -5042,6 +5138,18 @@ html,body{width:100%;height:100%;overflow:hidden}
       out += json[at++];
     }
     return out;
+  }
+
+  // Read in pieces: an update is a few hundred megabytes. Empty when it could not be read.
+  static std::string fileSha256(const fs::path& path) {
+    std::ifstream in(path, std::ios::binary);
+    if (!in) return "";
+    deckboy::core::Sha256 sum;
+    std::vector<char> piece(1 << 20);
+    while (in.read(piece.data(), static_cast<std::streamsize>(piece.size())) || in.gcount() > 0) {
+      sum.update(piece.data(), static_cast<std::size_t>(in.gcount()));
+    }
+    return in.bad() ? "" : deckboy::core::Sha256::hex(sum.digest());
   }
 
   // Which artefact this build should be offered.
@@ -5181,6 +5289,13 @@ html,body{width:100%;height:100%;overflow:hidden}
           info.assetSize = static_cast<std::uintmax_t>(
             std::strtoull(body->c_str() + body->find(':', sizeAt) + 1, nullptr, 10));
         }
+        // "digest":"sha256:<64 hex>", only if it is this asset's: it comes
+        // before the asset's own download address.
+        const std::size_t digestAt = body->find("\"digest\"", at);
+        if (digestAt != std::string::npos && digestAt < body->find("\"browser_download_url\"", at)) {
+          const std::string digest = jsonStringField(*body, "digest", digestAt);
+          if (digest.size() == 71 && digest.compare(0, 7, "sha256:") == 0) info.assetSha256 = digest.substr(7);
+        }
         break;
       }
       at += 6;
@@ -5315,11 +5430,12 @@ html,body{width:100%;height:100%;overflow:hidden}
         got = fs::file_size(target, ec);
         if (ec) got = 0;
       }
-      // SIZE IS THE CHECK. The release carries no digest to compare against, so
-      // this proves only that the whole file arrived -- which is the failure
-      // that actually happens on a venue connection. A partial installer that
-      // ran anyway would be far worse than one that refuses.
-      const bool complete = fetched && info.assetSize > 0 && got == info.assetSize;
+      // THE SIZE, THEN THE FILE'S OWN FINGERPRINT. The size catches what goes
+      // wrong on a venue connection; the digest GitHub publishes for the file
+      // catches anything else that is not the file that was released. A release
+      // with no digest is judged on its size, as before.
+      const bool complete = fetched && info.assetSize > 0 && got == info.assetSize &&
+                            (info.assetSha256.empty() || fileSha256(target) == info.assetSha256);
       std::lock_guard<std::mutex> lock(updateMutex_);
       if (!complete) {
         std::error_code cleanEc;
@@ -5565,7 +5681,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         std::string escaped;
         for (char ch : value) {
           if (ch == '\'') {
-            escaped += "'\''";
+            escaped += "'\\''";   // close, an escaped quote, open again
           } else {
             escaped.push_back(ch);
           }
@@ -5655,7 +5771,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         std::string escaped;
         for (char ch : value) {
           if (ch == '\'') {
-            escaped += "'\''";
+            escaped += "'\\''";   // close, an escaped quote, open again
           } else {
             escaped.push_back(ch);
           }
@@ -6149,8 +6265,16 @@ html,body{width:100%;height:100%;overflow:hidden}
       send(clientFd, greeting, static_cast<int>(strlen(greeting)), kSocketSendFlags);
       // Handle client
       std::string buf;
+      bool webPage = false;
       constexpr size_t kHyperDeckMaxBuf = 65536;  // 64KB max pending data per client
-      while (hyperDeckRunning_.load()) {
+      while (hyperDeckRunning_.load() && !webPage) {
+        // Looked at in turns, not waited on: a switcher that stays connected
+        // and says nothing held this thread in recv, and quitting with it.
+        fd_set clientFds;
+        FD_ZERO(&clientFds);
+        watchFd(clientFd, &clientFds);
+        timeval clientTv {0, 100000};
+        if (select(selectNfds(clientFd), &clientFds, nullptr, nullptr, &clientTv) <= 0) continue;
         char tmp[256];
         int n = recv(clientFd, tmp, static_cast<int>(sizeof(tmp) - 1), 0);
         if (n <= 0) break;
@@ -6168,6 +6292,12 @@ html,body{width:100%;height:100%;overflow:hidden}
           // Trim trailing \r if any
           while (!line.empty() && (line.back() == '\r' || line.back() == '\n')) line.pop_back();
           if (line.empty()) continue;
+          // A web page posting here: its body would be commands (see
+          // looksLikeHttpRequestLine). On by default, so any page could.
+          if (looksLikeHttpRequestLine(line)) {
+            webPage = true;
+            break;
+          }
 
           std::string resp = hyperDeckHandleCommand(line, !peerIsLoopback(clientAddr));
           if (!resp.empty()) {
@@ -6497,7 +6627,17 @@ bool looksLikeHttpRequestLine(const std::string& line) {
           } else if (payload.find('\0') != std::string::npos) {
             continue;
           } else {
-            enqueueRemoteCommandBatch(payload, '\n', udpFromPeer, socketAddressToString(sender));
+            // Plain lines are Companion's, and a datagram cannot say the
+            // passphrase (nor prove its sender): with one set, they are TCP's.
+            bool wantsPassphrase = false;
+            if (udpFromPeer) {
+              std::lock_guard<std::mutex> lock(controlTrustMutex_);
+              wantsPassphrase = !controlPassphrase_.empty();
+              if (wantsPassphrase && controlRefused_.size() < 64)
+                controlRefused_.push_back({socketAddressToString(sender), kUdpWantsPassphrase});
+            }
+            if (!wantsPassphrase)
+              enqueueRemoteCommandBatch(payload, '\n', udpFromPeer, socketAddressToString(sender));
           }
         }
       }
@@ -7056,9 +7196,7 @@ bool looksLikeHttpRequestLine(const std::string& line) {
     }
     carriedWriting_ = true;
     carriedWriter_ = std::thread([this, carried, previous] {
-      std::ostringstream text;
-      writeProjectRecords(text, *carried);
-      const std::string body = text.str();
+      const std::string body = showText(*carried);
       char rev[24];
       std::snprintf(rev, sizeof rev, "%016llx", static_cast<unsigned long long>(std::hash<std::string> {}(body)));
       int files = 0;
@@ -8388,7 +8526,7 @@ bool looksLikeHttpRequestLine(const std::string& line) {
       "CLICK", "MOUSE", "WHEEL", "SCROLL", "RECORD", "REC", "AVSYNC", "TALLY", "AUTH", "FOLLOW",
       "TIME", "SYNC", "TESTAUDIOSTALL", "INPUTMONITOR", "LESSON", "TOUR", "SAVE", "OPEN", "NEW",
       "PROPLAYER", "AUDITION", "PRELOAD", "SHUFFLE", "MONITOR", "UIASSETS", "DEVICES", "COMPANIONPASS",
-      "TRUST", "FIND", "SFX", "LOCATE", "IDENTIFY", "INCIDENT", "SHOWLOCK"};
+      "TRUST", "FIND", "SFX", "LOCATE", "IDENTIFY", "INCIDENT", "SHOWLOCK", "COMPUTERS"};
     if (kNotEdits.count(verb)) return {};
     // Raw show-control input only changes transport/selection, never a show
     // parameter. Unlike generic MIDIIN mappings it needs no undo snapshot.

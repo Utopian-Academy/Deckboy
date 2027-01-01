@@ -3,7 +3,7 @@
 #include <iostream>
 #include <cstdlib>
 using namespace deckboy::mcp_look;
-int n=0;void ck(bool b,const char*m){++n;if(!b){std::cerr<<"FAIL "<<m<<"\n";std::exit(1);}}
+int checksMade=0;void ck(bool b,const char*m){++checksMade;if(!b){std::cerr<<"FAIL "<<m<<"\n";std::exit(1);}}
 int main(int argc,char**argv){
  if(argc!=2)return 2;dbfs::path root(argv[1]);dbfs::create_directory(root);
  Session s;s.ownerPolicy({true,true,true,true});ck(s.append(s.revision(),"glow",.4).ok,"append native");
@@ -29,5 +29,5 @@ int main(int argc,char**argv){
 #endif
  different.name="../outside";ck(!createOwnerPreset(root,different,"glow:0.4"),"invalid traversal");
  different.name="inject";ck(!createOwnerPreset(root,different,"glow\nname\tbad"),"record injection denied");
- std::cout<<"PASS "<<n<<" local-owner create-exclusive and undo checks\n";
+ std::cout<<"PASS "<<checksMade<<" local-owner create-exclusive and undo checks\n";
 }

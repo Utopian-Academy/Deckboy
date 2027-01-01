@@ -3,7 +3,7 @@
 #
 # Mini only DECODES, so the general-purpose ffmpeg the desk ships -- every
 # encoder, every external library, libavcodec alone 83 MB -- made "Mini" a
-# 166 MB folder. This builds the same release (n8.1, the one the desk's build
+# 166 MB folder. This builds the same release (n8.1.4, the one the desk's build
 # and Mini were compiled against, so the libraries are drop-in) with only what
 # Mini uses: ffmpeg's own decoders, demuxers, filters and bitstream helpers
 # (all built-in code, so they cost little; trimming them broke playback), the Linux hardware decoders
@@ -37,7 +37,7 @@ if [ "$(uname -m)" = aarch64 ]; then
   sed -i 's|#include <linux/videodev2.h>|#include <linux/videodev2.h>\n#ifndef V4L2_PIX_FMT_P010\n#define V4L2_PIX_FMT_P010 v4l2_fourcc('"'"'P'"'"', '"'"'0'"'"', '"'"'1'"'"', '"'"'0'"'"')\n#endif|' "$SRC/libavcodec/v4l2_fmt.c"
   grep -q "define V4L2_PIX_FMT_P010" "$SRC/libavcodec/v4l2_fmt.c"
 else
-  git clone --depth 1 --branch n8.1 https://github.com/FFmpeg/FFmpeg.git "$SRC"
+  git clone --depth 1 --branch n8.1.4 https://github.com/FFmpeg/FFmpeg.git "$SRC"
 fi
 cd "$SRC"
 ./configure --prefix="$PREFIX" --enable-shared --disable-static \

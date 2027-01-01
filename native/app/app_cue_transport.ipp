@@ -2884,7 +2884,9 @@
     if (!frame) return false;
     if (frame->format == FramePixelFormat::RGBA32) return frame->isGpu() || !frame->pixels.empty();
 #if DECKBOY_INPROC_DECODE
-    if (frame->format == FramePixelFormat::NV12 && frame->isGpu()) return true;
+    // On the card, ten bits too: an HDR clip with a look froze for the length
+    // of every transition out of it (until 2026-12-31).
+    if (frame->isGpu()) return true;
 #endif
     return frame->format == FramePixelFormat::NV12 && !frame->pixels.empty() && !frame->isGpu();
   }
@@ -2897,6 +2899,7 @@
   // memory it had on air (moved at the take, see takeSelected). Every
   // transition style then draws it as it draws any held picture.
   std::vector<std::vector<std::uint8_t>> pendingTailEffectState_;   // the outgoing cue's, between the take's reset and the hand-off
+  std::vector<std::vector<std::uint8_t>> pendingTailHdrState_;      // and what they kept of its HDR picture
   static constexpr int kTailIndexBase = 1 << 19;   // clear of playlists, lanes and kGpuTransitionSlotBase
   static int tailIndexFor(int ownerIndex) { return kTailIndexBase + ownerIndex; }
   // The runtime a take in this playlist is taking for: the playlist, or the
@@ -3006,6 +3009,8 @@
     double dueAtSeconds = 0.0;   // nowSeconds() when the next step may run
     bool waitingForGo = false;   // held at a WAIT GO until pressed again
     bool operatorPeer = false;  // retain origin across WAIT and later frames
+    bool networkPeer = false;   // the same, for the verbs only this computer may use
+    bool fromShow = false;      // the same, for the verbs a show may not use
   };
 
   static std::vector<std::string> splitSequenceSteps(const std::string& text) {
@@ -3045,6 +3050,8 @@
       if (running.owner != owner) continue;
       if (running.waitingForGo) {
         running.operatorPeer = running.operatorPeer || remoteCallerIsNetwork_ || remoteOperatorPeer_;
+        running.networkPeer = running.networkPeer || remoteCallerIsNetwork_;
+        running.fromShow = running.fromShow || showCommandDepth_ > 0;
         running.waitingForGo = false;
         running.dueAtSeconds = nowSeconds();
         reply = "GO";
@@ -3078,6 +3085,8 @@
     SequenceRun run;
     run.owner = owner;
     run.operatorPeer = remoteCallerIsNetwork_ || remoteOperatorPeer_;
+    run.networkPeer = remoteCallerIsNetwork_;
+    run.fromShow = showCommandDepth_ > 0;
     run.steps = std::move(steps);
     run.dueAtSeconds = nowSeconds();
     reply = std::to_string(run.steps.size()) + " steps";
@@ -3119,8 +3128,12 @@
         sequenceOwnerHint_ = -1;
         const std::size_t before = sequenceRuns_.size();
         const bool priorPeer = remoteOperatorPeer_;
+        const bool priorNetwork = remoteCallerIsNetwork_;
         remoteOperatorPeer_ = priorPeer || run.operatorPeer;
-        handleRemoteCommand(step);
+        remoteCallerIsNetwork_ = priorNetwork || run.networkPeer;
+        if (run.fromShow) handleShowCommand(step);
+        else handleRemoteCommand(step);
+        remoteCallerIsNetwork_ = priorNetwork;
         remoteOperatorPeer_ = priorPeer;
         sequenceOwnerHint_ = keepOwner;
         if (sequenceRuns_.size() != before) break;   // the step changed the list
@@ -3158,29 +3171,42 @@
     if (project_.decks[static_cast<std::size_t>(deckIndex)].playlistOpacity < 0.999f) {
       return false;
     }
+    // An HDR output's first: its copy keeps the light, and has SDR pixels too.
+    std::vector<int> outputs;
     for (int o = 0; o < static_cast<int>(project_.outputs.size()); ++o) {
-      if (project_.outputs[static_cast<std::size_t>(o)].hostDeckIndex != deckIndex) continue;
-      OutputRuntime* output = runtimeForOutput(o);
-      if (!output || !output->outputRenderer) continue;
+      const OutputRuntime* output = runtimeForOutput(o);
+      if (project_.outputs[static_cast<std::size_t>(o)].hostDeckIndex != deckIndex || !output || !output->outputRenderer) continue;
+      outputs.insert(output->hdr ? outputs.begin() : outputs.end(), o);
+    }
+    for (const int o : outputs) {
+      OutputRuntime* const output = runtimeForOutput(o);
       const int w = output->compositorWidth, h = output->compositorHeight;
-      if (w <= 0 || h <= 0) continue;
-      SDL_Renderer* renderer = output->outputRenderer;
-      SDL_Texture* canvas = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA32,
-                                              SDL_TEXTUREACCESS_TARGET, w, h);
-      if (!canvas) continue;
-      SDL_Texture* previous = SDL_GetRenderTarget(renderer);
-      SDL_Rect previousClip {};
-      const bool hadClip = SDL_RenderClipEnabled(renderer);
-      if (hadClip) SDL_GetRenderClipRect(renderer, &previousClip);
-      SDL_SetRenderTarget(renderer, canvas);
-      SDL_SetRenderClipRect(renderer, nullptr);
-      SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
-      SDL_RenderClear(renderer);
-      renderDeckWithTransitionIntoOutput(o, deckIndex, SDL_Rect {0, 0, w, h});
-      SDL_Surface* read = SDL_RenderReadPixels(renderer, nullptr);
-      SDL_SetRenderTarget(renderer, previous);
-      SDL_SetRenderClipRect(renderer, hadClip ? &previousClip : nullptr);
-      SDL_DestroyTexture(canvas);
+      // After a cut there is no mix on screen: the clip goes on playing into
+      // the next transition. (Until 2026-12-31 it froze, when it was taken out
+      // within the length the cut's transition would have had.)
+      if (w <= 0 || h <= 0 || !outputTransitionView(o, deckIndex, engine).active) continue;
+      // The mix as the output draws it, read back: `light` in half floats.
+      const auto drawn = [&](bool light) -> SDL_Surface* {
+        SDL_Renderer* renderer = output->outputRenderer;
+        SDL_Texture* canvas = light ? drawnPicture(renderer, w, h, true)
+                                    : SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_TARGET, w, h);
+        if (!canvas) return nullptr;
+        SDL_Texture* previous = SDL_GetRenderTarget(renderer);
+        SDL_Rect previousClip {};
+        const bool hadClip = SDL_RenderClipEnabled(renderer);
+        if (hadClip) SDL_GetRenderClipRect(renderer, &previousClip);
+        SDL_SetRenderTarget(renderer, canvas);
+        SDL_SetRenderClipRect(renderer, nullptr);
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
+        SDL_RenderClear(renderer);
+        renderDeckWithTransitionIntoOutput(o, deckIndex, SDL_Rect {0, 0, w, h});
+        SDL_Surface* read = SDL_RenderReadPixels(renderer, nullptr);
+        SDL_SetRenderTarget(renderer, previous);
+        SDL_SetRenderClipRect(renderer, hadClip ? &previousClip : nullptr);
+        SDL_DestroyTexture(canvas);
+        return read;
+      };
+      SDL_Surface* read = drawn(false);
       if (!read) return false;
       SDL_Surface* rgba = SDL_ConvertSurface(read, SDL_PIXELFORMAT_RGBA32);
       SDL_DestroySurface(read);
@@ -3192,13 +3218,31 @@
       out.colorspace = SDL_COLORSPACE_SRGB;
       static std::uint64_t frozenSerial = 0;
       out.index = (std::uint64_t {1} << 62) + ++frozenSerial;
-      out.pixels.resize(static_cast<std::size_t>(rgba->w) * static_cast<std::size_t>(rgba->h) * 4u);
+      const std::size_t row = static_cast<std::size_t>(rgba->w) * 4u;
+      out.pixels.resize(row * static_cast<std::size_t>(rgba->h));
       for (int y = 0; y < rgba->h; ++y) {
-        std::memcpy(out.pixels.data() + static_cast<std::size_t>(y) * rgba->w * 4u,
-                    static_cast<const std::uint8_t*>(rgba->pixels) + static_cast<std::size_t>(y) * rgba->pitch,
-                    static_cast<std::size_t>(rgba->w) * 4u);
+        std::memcpy(out.pixels.data() + static_cast<std::size_t>(y) * row,
+                    static_cast<const std::uint8_t*>(rgba->pixels) + static_cast<std::size_t>(y) * rgba->pitch, row);
       }
       SDL_DestroySurface(rgba);
+      const DecodedFrame* const arriving = engine.currentFrame();
+      const auto keptLook = output->heldGpuLookTextures.find(deckIndex);
+      const bool anyHdr = frameIsHdr(*engine.outgoingFrame()) || (arriving && frameIsHdr(*arriving)) ||
+                          (keptLook != output->heldGpuLookTextures.end() && keptLook->second);
+      if (output->hdr && anyHdr) {
+        SDL_Surface* const light = drawn(true);
+        if (light && light->format == SDL_PIXELFORMAT_RGBA64_FLOAT && light->w == out.width && light->h == out.height) {
+          auto halves = std::make_shared<std::vector<std::uint16_t>>(row * static_cast<std::size_t>(out.height));
+          for (int y = 0; y < out.height; ++y) {
+            std::memcpy(halves->data() + static_cast<std::size_t>(y) * row,
+                        static_cast<const std::uint8_t*>(light->pixels) + static_cast<std::size_t>(y) * light->pitch, row * 2u);
+          }
+          out.hdrLinear = std::move(halves);
+        }
+        SDL_DestroySurface(light);
+        if (!out.hdrLinear) std::cerr << "transition on HDR: output " << (o + 1) << ", a take during a transition: SDR, 8 BITS, because "
+                                      << "the mix would not come back in half floats" << std::endl;
+      }
       return true;
     }
     return false;
@@ -3220,12 +3264,15 @@
     if (!outgoingCueShouldKeepPlaying(deckIndex, pictureSeconds,
                                       cueBlends ? style : TransitionStyle::Crossfade)) {
       pendingTailEffectState_.clear();
+      pendingTailHdrState_.clear();
       return nullptr;
     }
     // Its effects' memory, held aside at the take (takeSelected), goes with it.
     const int owner = takeOwnerIndex(deckIndex);
     effectStateBuffers_[tailIndexFor(owner)] = std::move(pendingTailEffectState_);
     pendingTailEffectState_.clear();
+    hdrEffectStateBuffers_[tailIndexFor(owner)] = std::move(pendingTailHdrState_);
+    pendingTailHdrState_.clear();
 
     DeckRuntime* rt = runtimeForDeck(deckIndex);
     DeckRuntime::OutgoingTail& tail = rt->outgoingTail;
@@ -3261,19 +3308,22 @@
     // it, and the playlist's slot starts clean for the incoming cue. The tail
     // then runs the same stack in the same place (serviceOutgoingTail), so
     // nothing about the picture changes at the take. Only when no output drew
-    // it on the CPU; then the CPU makes it for all (tailLookFrame).
+    // it on the CPU; then the CPU makes it for all (tailLookFrame) but an HDR
+    // output's, which stays HDR beside an SDR one.
     tail.gpuOutputs.clear();
-    tail.gpuSource = false;
+    tail.gpuSource = tail.cpuToo = false;
     if (const Cue* outCue = tail.engine->activeCue(); outCue && tailNeedsLook(*outCue)) {
       bool cpuSomewhere = false;
       for (const auto& output : outputRuntimes_) cpuSomewhere = cpuSomewhere || output.layerLookFrames.count(owner) != 0;
-      for (int o = 0; !cpuSomewhere && o < static_cast<int>(outputRuntimes_.size()); ++o) {
+      for (int o = 0; o < static_cast<int>(outputRuntimes_.size()); ++o) {
         OutputRuntime& output = outputRuntimes_[static_cast<std::size_t>(o)];
         if (output.layerGpuLooks.count(owner) == 0 || !output.gpuEffects) continue;
+        if (cpuSomewhere && !output.hdr) continue;
         if (!deckboy::gpu::moveGpuEffectsSlot(output.gpuEffects, owner, tailIndexFor(owner))) continue;
         output.layerGpuLooks.erase(owner);   // the held look is the tail's now, not a copy of the slot's last
         tail.gpuOutputs.push_back(o);
       }
+      tail.cpuToo = cpuSomewhere && !tail.gpuOutputs.empty();
     } else if (const DecodedFrame* made = tail.engine->currentFrame(); made && made->gpuSource) {
       // A SOURCE MADE ON THE CARD (Lumia, Illusion) goes on being made there,
       // in the tail's own slot: on the CPU at 4K it costs ~48 ms a frame.
@@ -3415,7 +3465,15 @@
       return;
     }
     if (!tail.gpuOutputs.empty()) {
-      if (tailGpuLook(ownerIndex, *deckEngine, tail, *cue, *frame, (std::uint64_t {1} << 61) + ++tailLookSerial)) return;
+      const std::uint64_t serial = (std::uint64_t {1} << 61) + ++tailLookSerial;
+      if (tailGpuLook(ownerIndex, *deckEngine, tail, *cue, *frame, serial)) {
+        // The outputs beside them that draw it from memory, under the same number.
+        if (tail.cpuToo && tailLookFrame(ownerIndex, *tail.engine, *cue, *frame, tail.look, true)) {
+          tail.look.index = serial;
+          deckEngine->feedLiveOutgoingFrame(tail.look);
+        }
+        return;
+      }
       // The card failed: the CPU from here on, for every output.
       for (const int o : tail.gpuOutputs) {
         if (OutputRuntime* output = runtimeForOutput(o)) {
@@ -3474,22 +3532,41 @@
     // the decoder's own picture: in SDR its highlights would drop at the take.
     const bool hdr = frame.isGpu() ? SDL_COLORSPACETRANSFER(frameColorspace(frame)) == SDL_TRANSFER_CHARACTERISTICS_PQ
                                    : frame.hdrLinear != nullptr;
-    if (!hdr && !tailLookFrame(ownerIndex, *tail.engine, cue, frame, tail.look, false)) return false;
+    const bool onProcessor = hdr && deckboy::gpu::gpuEffectsHdrOnProcessor(cue.effects);
+    // From memory, whole, on SDL's GPU renderer (runLayerEffectsFromNv12). An SDR
+    // output beside it drew the 8-bit effects there, and goes on with those.
+    const auto takesLight = [&](int o) {
+      const OutputRuntime* output = runtimeForOutput(o);
+      return output && deckboy::gpu::gpuEffectsTakeLight(output->gpuEffects);
+    };
+    const bool light = hdr && !frame.isGpu() && std::any_of(tail.gpuOutputs.begin(), tail.gpuOutputs.end(), takesLight);
+    const bool bytesToo = light && !std::all_of(tail.gpuOutputs.begin(), tail.gpuOutputs.end(), takesLight);
+    if (light && frame.hdrLinear->size() < static_cast<std::size_t>(frame.width) * frame.height * 4) return false;
+    if ((!hdr || bytesToo) && !tailLookFrame(ownerIndex, *tail.engine, cue, frame, tail.look, false)) return false;
     const auto& graded = tail.look;
     deckboy::effects::CueEffectContext fxCtx;
     int hdrShrink = 1;
-    if (auto it = layerFxShrink_.find(ownerIndex); hdr && it != layerFxShrink_.end()) hdrShrink = std::clamp(it->second, 1, 8);
-    const int hdrW = std::max(2, (frame.width & ~1) / hdrShrink), hdrH = std::max(2, (frame.height & ~1) / hdrShrink);
-    fxCtx.width = hdr ? hdrW : graded.width;
-    fxCtx.height = hdr ? hdrH : graded.height;
-    fxCtx.pixelScale = hdr ? 1.0 / hdrShrink
-                       : graded.logicalWidth > 0 ? static_cast<double>(graded.width) / graded.logicalWidth : 1.0;
+    if (auto it = layerFxShrink_.find(ownerIndex); hdr && !light && it != layerFxShrink_.end()) hdrShrink = std::clamp(it->second, 1, 8);
+    const int hdrW = light ? frame.width : std::max(2, (frame.width & ~1) / hdrShrink);
+    const int hdrH = light ? frame.height : std::max(2, (frame.height & ~1) / hdrShrink);
+    const auto sizeFor = [&](bool inHdr) {
+      fxCtx.width = inHdr ? hdrW : graded.width;
+      fxCtx.height = inHdr ? hdrH : graded.height;
+      fxCtx.pixelScale = inHdr ? 1.0 / hdrShrink
+                         : graded.logicalWidth > 0 ? static_cast<double>(graded.width) / graded.logicalWidth : 1.0;
+    };
     fxCtx.frameIndex = (tailLookAnimates(cue) && isDefaultStillDurationCueKind(cue.kind))
                          ? motionDriverFrameCounter_ : frame.index;
     fxCtx.seconds = lfoSeconds_;
     fxCtx.pickupLive=true;fxCtx.pickupOwner=std::hash<std::string>{}(cue.id);
     if(cue.kind==CueKind::Video)fxCtx.pickupSourceSeconds=tail.engine->position();
-    fxCtx.effectState = effectStateForDeck(tailIndexFor(ownerIndex), cue.effects.size());
+    fxCtx.effectState = effectStateForDeck(tailIndexFor(ownerIndex), cue.effects.size(), onProcessor);
+    if (onProcessor && deckboy::effects::cueEffectStackDrawsWithAudio(cue.effects)) {
+      std::vector<float>& trace = deckAudioTraceScratch(tailIndexFor(ownerIndex));
+      tail.engine->copyRecentProgramAudio(trace);
+      fxCtx.audioSamples = trace.empty() ? nullptr : trace.data();
+      fxCtx.audioSampleCount = trace.size();
+    }
     std::vector<deckboy::effects::CueEffect> modulated;
     const deckboy::effects::LfoTakeScope onceFrom(cue.id);
     const bool moving = deckboy::effects::modulateCueEffectStack(cue.effects, lfoSeconds_, lfoBeats_, modulated,
@@ -3501,12 +3578,15 @@
       OutputRuntime* output = runtimeForOutput(o);
       if (!output || !output->gpuEffects) continue;
       fxCtx.stateHold = !first;   // stepped once a frame, as two outputs of one deck are
-      if (hdr) {
+      const bool inHdr = hdr && (!light || takesLight(o));
+      sizeFor(inHdr);
+      if (inHdr) {
         const int slot = tailIndexFor(ownerIndex);
-        SDL_Texture* from = frame.isGpu() ? cardTextureOf(*output, slot, frame) : hdrLinearTexture(*output, slot, cue, frame);
-        SDL_Texture* light = from ? pictureForEffects(*output, slot, from, hdrW, hdrH, true) : nullptr;
-        if (!light || !deckboy::gpu::runGpuEffectsHdr(output->gpuEffects, slot, light, hdrW, hdrH, !output->hdr, stack,
-                                                      fxCtx, hdrLookOf(cue))) {
+        SDL_Texture* from = light ? nullptr : frame.isGpu() ? cardTextureOf(*output, slot, frame) : hdrLinearTexture(*output, slot, cue, frame);
+        SDL_Texture* picture = from ? pictureForEffects(*output, slot, from, hdrW, hdrH, true) : nullptr;
+        if ((!picture && !light) ||
+            !deckboy::gpu::runGpuEffectsHdr(output->gpuEffects, slot, picture, hdrW, hdrH, !output->hdr, stack, fxCtx,
+                                            hdrLookOf(cue), nullptr, light ? frame.hdrLinear->data() : nullptr)) {
           continue;
         }
       } else if (!deckboy::gpu::runGpuEffects(output->gpuEffects, tailIndexFor(ownerIndex), graded.pixels.data(),
@@ -3624,6 +3704,7 @@
       const int owner = rt.slot->load(std::memory_order_relaxed);
       if (owner >= 0) {
         effectStateBuffers_.erase(tailIndexFor(owner));
+        hdrEffectStateBuffers_.erase(tailIndexFor(owner));
         deckAudioTraceBuffers_.erase(tailIndexFor(owner));
         if (releaseOutputGpu) for (const int o : tail.gpuOutputs) {
           if (OutputRuntime* output = runtimeForOutput(o); output && output->gpuEffects) {
@@ -3858,6 +3939,10 @@
       pendingTailEffectState_.clear();
       if (auto it = effectStateBuffers_.find(owner); it != effectStateBuffers_.end()) {
         pendingTailEffectState_ = std::move(it->second);
+      }
+      pendingTailHdrState_.clear();
+      if (auto it = hdrEffectStateBuffers_.find(owner); it != hdrEffectStateBuffers_.end()) {
+        pendingTailHdrState_ = std::move(it->second);
       }
       resetDeckFeedback(owner);
     }

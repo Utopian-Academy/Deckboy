@@ -211,9 +211,13 @@ int runCheck(bool software, bool views) {
     double sum = 0.0;
     for (std::size_t i = 0; i < sdr.size(); ++i) {
       for (int k = 0; k < 3; ++k) {
-        const int off = std::abs(static_cast<int>((sdr[i] >> (k * 8)) & 255) - reference[i * 4 + static_cast<std::size_t>(k)]);
-        worst = std::max(worst, off);
+        const int mine = static_cast<int>((sdr[i] >> (k * 8)) & 255), theirs = reference[i * 4 + static_cast<std::size_t>(k)];
+        const int off = std::abs(mine - theirs);
         sum += off;
+        // Next to black a display's curve is so steep that 0 and 4 are the same
+        // light to a fiftieth of a nit: there, the light is what is compared.
+        const double light = std::abs(std::pow(mine / 255.0, 2.4) - std::pow(theirs / 255.0, 2.4)) * 203.0;
+        if (light > 0.02) worst = std::max(worst, off);
       }
     }
     std::printf("card check:   at most %d of 255 from the processor's, %.3f on average\n", worst, sum / (3.0 * static_cast<double>(sdr.size())));

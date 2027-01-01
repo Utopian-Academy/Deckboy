@@ -799,8 +799,8 @@ Syphon/Spout Source	ⴰⵙⴰⴳⵎ Syphon/Spout
 Live stream cue	cue ⵏ ⵓⵙⵎⵉⴳⵍ ⵓⵙⵔⵉⴷ
 Composite	ⴰⵙⵎⵓⵏ
 Composite scene cue	cue ⵏ ⵓⵙⵎⵓⵏ
-Lower Third	ⴰⵣⵡⵍ ⵏ ⵡⴰⴷⴷⴰⵢ
-Lower Third overlay cue	cue ⵏ ⵓⵣⵡⵍ ⵏ ⵡⴰⴷⴷⴰⵢ
+Lower Third	Lower Third
+Lower Third overlay cue	cue ⵏ Lower Third
 PIP overlay cue	cue ⵏ PIP
 MIDI File	ⴰⴼⴰⵢⵍⵓ MIDI
 Master	Master
@@ -1192,7 +1192,7 @@ Phone access	ⴰⵏⵎⵎⴰⴽ ⵏ ⵓⵟⵉⵍⵉⴼⵓⵏ
 RACKED, WARM	ⵉⵡⵊⴷ, ⵉⵣⵣⵓⵖ
 render width	ⵜⵉⵀⵔⵉ ⵏ ⵓⵙⴼⵔⵓ
 SELECTED CUE	cue ⵉⵜⵜⵓⵙⵜⴰⵢⵏ
-Space — play	ⵜⴰⵍⵍⵓⵏⵜ — ⵖⵔ
+Space — play	Space — ⵖⵔ
 Spout Output	ⵜⵓⴼⴼⵖⴰ Spout
 ST 2110: OFF	ST 2110: ⵉⵅⵙⴰ
 WATCH FOLDER	ⴰⵙⵎⵙⵎⵏ ⵏ ⵓⴽⴰⵔⴰⵎ
@@ -1223,7 +1223,7 @@ REMOVE OUTPUT	ⴽⴽⵙ ⵜⵓⴼⴼⵖⴰ
 render height	ⵜⴰⵜⵜⵓⵢⵜ ⵏ ⵓⵙⴼⵔⵓ
 set a port...	ⵙⴱⴷⴷ ⵜⴰⵡⵡⵓⵔⵜ...
 Sound effects	ⵉⵙⴳⵯⴷⴰⵏ ⵏ ⵉⵎⵙⵍⵉ
-Space — pause	ⵜⴰⵍⵍⵓⵏⵜ — ⵙⴳⵓⵏⴼⵓ
+Space — pause	Space — ⵙⴳⵓⵏⴼⵓ
 Speech models	ⵉⵎⵓⴷⵉⵍⵏ ⵏ ⵡⴰⵡⴰⵍ
 Tally address	ⵜⴰⵏⵙⴰ ⵏ Tally
 THIS COMPUTER	ⴰⵙⵍⴽⵉⵎ ⴰⴷ
@@ -7310,3 +7310,10 @@ Brightness of the generated light	ⵜⵉⵣⵎⵔⵜ ⵏ ⵜⴼⴰⵡⵜ ⵉⵜ�
 tracker	ⴰⵎⴹⴼⴰⵔ
 Same for every cue	ⵢⴰⵏ ⵉ ⴽⵓ cue
 PROJECTION CALIBRATION (SIMULATOR)	ⴰⵙⵖⵓⴷ ⵏ ⵓⵙⵏⵖⵙ (ⴰⵎⴷⵢⴰ)
+The graphics card was reset. The show goes on.	ⵜⵓⴷⴷⵙ ⵜⴽⴰⵔⴹⴰ ⵏ ⵜⵉⵡⵍⴰⴼⵉⵏ ⴷⴰⵖ. ⴰⵙⵙⴽⴰⵏ ⴰⵔ ⵉⵜⵜⴽⵎⵎⴰⵍ.
+The graphics card is gone. Drawing without it.	ⵓⵔ ⵜⵍⵍⵉ ⵜⴽⴰⵔⴹⴰ ⵏ ⵜⵉⵡⵍⴰⴼⵉⵏ. ⴰⵙⵓⵏⵖ ⴱⵍⴰ ⵏⵜⵜⴰⵜ.
+The graphics driver hung. Deckboy started again and went on with the show.	ⵉⴱⴷⴷ ⵓⵎⵏⴰⵢ ⵏ ⵜⵉⵡⵍⴰⴼⵉⵏ. ⵉⴱⴷⴰ Deckboy ⴷⴰⵖ, ⵉⴽⵎⵎⵍ ⴰⵙⵙⴽⴰⵏ.
+The graphics driver keeps hanging. Clips play without the graphics card now.	ⴰⵔ ⵉⵜⴱⴷⴷⴰ ⵓⵎⵏⴰⵢ ⵏ ⵜⵉⵡⵍⴰⴼⵉⵏ ⴽⵓ ⵜⵉⴽⴽⵍⵜ. ⵖⵉⵍⴰ ⴰⵔ ⵜⵜⵓⵔⴰⵔⵏ ⵉⴽⵍⵉⴱⵏ ⴱⵍⴰ ⵜⴰⴽⴰⵔⴹⴰ ⵏ ⵜⵉⵡⵍⴰⴼⵉⵏ.
+not from a show: change it in Settings	ⵓⵔ ⴷ ⵙⴳ ⵓⵙⴽⴰⵏ: ⵙⵏⴼⵍ ⵜ ⴳ ⵜⵙⵖⴰⵍ
+Files on {1} wait for your answer. Press RELINK.	ⵉⴼⵓⵢⵍⴰ ⵏ {1} ⴰⵔ ⵜⵜⵇⵇⵍⵏ ⵜⴰⵎⵔⴰⵔⵓⵜ ⵏⵏⴽ. ⴰⴷⵔ RELINK.
+{1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1} ⴰⵔ ⵉⵜⵜⵓⵔⴰⵔ ⵙ SDR: ⴰⵙⵍⴽⵉⵎ ⴰⴷ ⵓⵔ ⵉⵥⴹⴰⵔ ⴰⴷ ⵉⵃⴹⵓ HDR ⴰⴽⴷ ⵜⵉⵎⵉⴹⵉⵜ ⵏⵏⴰ ⵏⵖ ⴰⵣⵔⴰⵢ ⵏⵏⴰ.

@@ -7419,3 +7419,10 @@ No routed parameter	Engin tengd færibreyta
 tracker	rakning
 Same for every cue	Eins fyrir öll cue
 PROJECTION CALIBRATION (SIMULATOR)	KVÖRÐUN VARPS (HERMIR)
+The graphics card was reset. The show goes on.	Grafíkkortið var endurstillt. Sýningin heldur áfram.
+The graphics card is gone. Drawing without it.	Grafíkkortið er horfið. Teiknað er án þess.
+The graphics driver hung. Deckboy started again and went on with the show.	Grafíkrekillinn fraus. Deckboy ræsti sig aftur og hélt sýningunni áfram.
+The graphics driver keeps hanging. Clips play without the graphics card now.	Grafíkrekillinn frýs aftur og aftur. Klippur spilast nú án grafíkkortsins.
+not from a show: change it in Settings	ekki úr sýningu: breyttu því í stillingum
+Files on {1} wait for your answer. Press RELINK.	Skrár á {1} bíða eftir svari þínu. Ýttu á RELINK.
+{1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1} spilast í SDR: þessi tölva getur ekki haldið HDR með þessum brellum eða skiptingu.

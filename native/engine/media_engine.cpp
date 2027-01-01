@@ -766,7 +766,7 @@ void MediaEngine::syncActiveCueSnapshot(const Cue& cue) {
   // Every editor reaches this path, including remote and batch edits. A new
   // CPU effect must reach queued and paused frames without another TAKE.
   const bool bridge = cueDecodesAsRgba(cue);
-  hdrGradeOnCard_.store(gradeOnCardForHdr(cue));
+  hdrGradeOnCard_.store(gradeOnCardForHdr(cue, true));
   const bool wasBridge = liveRgbaBridge_.exchange(bridge);
   if (bridge && !wasBridge) {
     // The two frames on screen now; the queued ones as each comes off the
@@ -839,12 +839,17 @@ bool MediaEngine::adoptLookWithoutRestart(const Cue& cue) {
 // Whether a cue is RGBA for its grade or key alone, and the outputs' card does
 // those to an HDR picture itself (gpu::HdrLook): an HDR clip then stays on the
 // card with every one of its steps. Any other reason for pixels still wins.
-bool MediaEngine::gradeOnCardForHdr(const Cue& cue) const {
+// So does a stack with the processor's effects (gpu::runGpuEffectsHdr reads the
+// picture back at the size it is drawn) when every output is HDR; and on air
+// (`live`) when any is, because a frame turned into pixels late has lost its
+// light. An SDR output then turns its own.
+bool MediaEngine::gradeOnCardForHdr(const Cue& cue, bool live) const {
   if (!effectsOnGpu_) return false;
   Cue plain = cue;
   plain.chromaKeyEnabled = false;
   plain.brightness = plain.contrast = plain.saturation = 1.0f;
   plain.hueShift = 0.0f;
+  if (everyOutputHdr_ || (live && hdrLinearWanted_.load())) plain.effects.clear();
   return !cueDecodesAsRgba(plain) && cueDecodesAsRgba(cue);
 }
 
@@ -2210,7 +2215,9 @@ void MediaEngine::update() {
   }
   if (state_ == TransportState::Playing && decodersRunning_ && !videoPrimePending_ && !hdrHalfRate_.load() &&
       !decoderEof_.load() && displayFrame_ && frameRate_ >= 45.0) {
-    bool behind = displayFrame_->index + 3 < targetFrame;
+    // Not while a shader is being compiled: that takes the processor for a
+    // moment, and a clip would run at half its rate for it (2026-12-31).
+    bool behind = displayFrame_->index + 3 < targetFrame && !deckboy::gpu::gpuShadersCompiling();
     if (behind) {
       std::lock_guard<std::mutex> lock(frameMutex_);
       behind = frameQueue_.empty();
@@ -9237,7 +9244,7 @@ void MediaEngine::startDecoderThreads(const Cue& cue, double mediaStartSeconds, 
   activeDecodeDatamosh_ = datamoshActiveForCue(cue);
   activeDecodeDirection_ = directionCopy;
   liveRgbaBridge_.store(false);
-  hdrGradeOnCard_.store(gradeOnCardForHdr(cue));
+  hdrGradeOnCard_.store(gradeOnCardForHdr(cue, false));
 
 #if DECKBOY_INPROC_DECODE
   // In-process libav decode for file-backed cues (GPU_DECODE_PLAN §11
@@ -11079,7 +11086,7 @@ bool MediaEngine::startInprocDecoders(const Cue& cue, const std::string& mediaPa
     pending->videoParams.targetWidth = decodeW;
     pending->videoParams.targetHeight = decodeH;
     pending->videoParams.format = decodeFormat;
-    pending->videoParams.hdrGradeOnCard = decodeFormat != FramePixelFormat::NV12 && gradeOnCardForHdr(cue);
+    pending->videoParams.hdrGradeOnCard = decodeFormat != FramePixelFormat::NV12 && gradeOnCardForHdr(cue, false);
     // Withhold keyframes at decode; also forces software decode (see
     // VideoOpenParams::datamosh).
     pending->videoParams.datamosh = datamoshActiveForCue(cue);

@@ -805,6 +805,94 @@ bool compileShader(Shader& sh) {
 #endif
 }
 
+// A Direct3D compute kernel for SDL's GPU renderer: SPIR-V, and Metal's language
+// too when it is asked for. Its textures are read as storage ones, in the order
+// SDL wants them: t0.. in set 0, the output in set 1, the constants in set 2.
+std::shared_ptr<const Kernel> compiledKernel(const char* text, const char* entry, int textures, bool metal) {
+  static std::mutex& keptLock = *new std::mutex();
+  static auto& kept = *new std::map<std::string, std::shared_ptr<const Kernel>>();
+  const std::string name = std::string(entry) + (metal ? " metal" : "");
+  {
+    std::lock_guard<std::mutex> hold(keptLock);
+    if (const auto it = kept.find(name); it != kept.end()) return it->second;
+  }
+  const auto made = std::make_shared<Kernel>();
+#ifndef DECKBOY_ISF
+  (void) text; (void) textures;
+  made->problem = "this build was made without a shader compiler (DECKBOY_ISF is off)";
+#else
+  {
+    // glslang turns HLSL's fmod into one whose sign is the divisor's; Direct3D's
+    // is the dividend's.
+    std::string hlsl =
+      "#define LOADS_ONLY 1\n"
+      "float fmodAsDirect3D(float a, float b) { return a - b * trunc(a / b); }\n"
+      "#define fmod fmodAsDirect3D\n";
+    std::istringstream lines(text);
+    for (std::string line; std::getline(lines, line);) {
+      if (line.rfind("SamplerState ", 0) == 0) continue;
+      if (line.rfind("RWTexture2D<float4> ", 0) == 0) hlsl += "[[spv::format_rgba16f]] ";
+      hlsl += line + "\n";
+    }
+    std::lock_guard<std::mutex> hold(gCompileLock);
+    if (!gInit) {
+      glslang::InitializeProcess();
+      gInit = true;
+    }
+#if defined(DECKBOY_ISF_RESOURCE_LIMITS)
+    const TBuiltInResource* limits = GetDefaultResources();
+#else
+    static const TBuiltInResource limitsValue = makeLimits();
+    const TBuiltInResource* limits = &limitsValue;
+#endif
+    constexpr auto messages = static_cast<EShMessages>(EShMsgSpvRules | EShMsgVulkanRules | EShMsgReadHlsl | EShMsgHlslOffsets);
+    glslang::TShader shader(EShLangCompute);
+    const char* source = hlsl.c_str();
+    shader.setStrings(&source, 1);
+    shader.setEntryPoint(entry);
+    shader.setSourceEntryPoint(entry);
+    shader.setEnvInput(glslang::EShSourceHlsl, EShLangCompute, glslang::EShClientVulkan, 100);
+    shader.setEnvClient(glslang::EShClientVulkan, glslang::EShTargetVulkan_1_0);
+    shader.setEnvTarget(glslang::EShTargetSpv, glslang::EShTargetSpv_1_0);
+    shader.setResourceSetBinding({"t0", "0", "0", "t1", "0", "1", "t2", "0", "2", "u0", "1", "0", "b0", "2", "0"});
+    glslang::TProgram program;
+    if (!shader.parse(limits, 500, false, messages)) {
+      made->problem = std::string("compile error, ") + shader.getInfoLog();
+    } else {
+      program.addShader(&shader);
+      if (!program.link(messages) || !program.mapIO()) made->problem = std::string("link error, ") + program.getInfoLog();
+      else glslang::GlslangToSpv(*program.getIntermediate(EShLangCompute), made->spirv);
+    }
+    if (made->problem.empty() && made->spirv.empty()) made->problem = "no SPIR-V came out";
+    if (made->problem.empty() && metal) {
+      try {
+        spirv_cross::CompilerMSL msl(made->spirv);
+        spirv_cross::CompilerMSL::Options mo;
+        mo.set_msl_version(2, 0);
+        msl.set_msl_options(mo);
+        const auto place = [&](unsigned set, unsigned binding, unsigned slot) {
+          spirv_cross::MSLResourceBinding b {};
+          b.stage = spv::ExecutionModelGLCompute;
+          b.desc_set = set;
+          b.binding = binding;
+          b.msl_texture = b.msl_buffer = b.msl_sampler = slot;
+          msl.add_msl_resource_binding(b);
+        };
+        for (int i = 0; i < textures; ++i) place(0, static_cast<unsigned>(i), static_cast<unsigned>(i));
+        place(1, 0, static_cast<unsigned>(textures));
+        place(2, 0, 0);
+        made->msl = msl.compile();
+      } catch (const std::exception& e) {
+        made->problem = std::string("cross-compile error, ") + e.what();
+      }
+    }
+    if (made->problem.size() > 300) made->problem.resize(300);
+  }
+#endif
+  std::lock_guard<std::mutex> hold(keptLock);
+  return kept.emplace(name, made).first->second;
+}
+
 bool loadImportedImages(Shader& sh) {
   if (!sh.problem.empty()) return false;
   if (sh.imported.empty()) { sh.assetsReady = true; return true; }

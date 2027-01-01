@@ -1831,6 +1831,46 @@ struct VideoPipeline::Impl {
   }
 #endif
 
+#ifdef _WIN32
+  // The HDR half of bridgeForTest: a 10-bit picture decoded on the processor,
+  // put on the card as P010, as a hardware decoder hands HDR10 over.
+  bool hdrOnCardForTest(DecodedFrame& out, double seconds) {
+    if (!bridgeForTest() || !params.d3dDevice || params.softwareOnly || datamosh.load() || quarterTurns != 0 ||
+        params.format != FramePixelFormat::NV12 || frame->format != AV_PIX_FMT_YUV420P10LE) {
+      return false;
+    }
+    if (!ownDevice) ownDevice = decodeDevices().take(params.d3dDevice);
+    if (!ownDevice) return false;
+    const int w = frame->width & ~1, h = frame->height & ~1;
+    const std::size_t luma = static_cast<std::size_t>(w) * h;
+    std::vector<std::uint16_t> p010(luma + luma / 2);
+    for (int y = 0; y < h; ++y) {
+      const auto* from = reinterpret_cast<const std::uint16_t*>(frame->data[0] + static_cast<std::ptrdiff_t>(y) * frame->linesize[0]);
+      for (int x = 0; x < w; ++x) p010[static_cast<std::size_t>(y) * w + x] = static_cast<std::uint16_t>(from[x] << 6);
+    }
+    for (int y = 0; y < h / 2; ++y) {
+      std::uint16_t* const to = p010.data() + luma + static_cast<std::size_t>(y) * w;
+      for (int plane = 0; plane < 2; ++plane) {
+        const auto* from = reinterpret_cast<const std::uint16_t*>(
+          frame->data[plane + 1] + static_cast<std::ptrdiff_t>(y) * frame->linesize[plane + 1]);
+        for (int x = 0; x < w / 2; ++x) to[x * 2 + plane] = static_cast<std::uint16_t>(from[x] << 6);
+      }
+    }
+    D3D11_TEXTURE2D_DESC of {};
+    of.Width = static_cast<UINT>(w);
+    of.Height = static_cast<UINT>(h);
+    of.Format = DXGI_FORMAT_P010;
+    if (!share(out, of, FramePixelFormat::P010, seconds, [&](ID3D11DeviceContext* ctx, SharedPictures::Picture& to) {
+          ctx->UpdateSubresource(to.decoderSide, 0, nullptr, p010.data(), of.Width * 2, 0);
+        })) {
+      if (!interrupt.load()) std::fprintf(stderr, "test: the shared HDR picture could not be made\n");
+      return false;
+    }
+    zeroCopy = true;
+    return true;
+  }
+#endif
+
   bool convertFrame(DecodedFrame& out) {
     const bool ok = convertPicture(out);
 #ifdef _WIN32
@@ -1923,6 +1963,7 @@ struct VideoPipeline::Impl {
       if (madeOnCard(out, ptsSeconds)) return true;
       if (interrupt.load() || wontShare || cardLost) return false;
     }
+    if (sdlHandlesHdr && hdrOnCardForTest(out, ptsSeconds)) return true;
     if ((!hdrSource || sdlHandlesHdr) && quarterTurns == 0 && frame->format == AV_PIX_FMT_D3D11 && zeroCopy && frame->hw_frames_ctx) {
       auto* framesCtx = reinterpret_cast<AVHWFramesContext*>(frame->hw_frames_ctx->data);
       const bool wrappable = framesCtx &&
@@ -2518,7 +2559,7 @@ bool VideoPipeline::Worker::next(DecodedFrame& out) {
     // No decoder to pump: one packet in, one frame out.
     return !impl.finished && impl.readHapFrame(out);
   }
-  const auto started = std::chrono::steady_clock::now();
+  const auto asked = std::chrono::steady_clock::now();
   auto& ahead = impl.ahead;
   while (!impl.interrupt.load()) {
     if (ahead.size() >= 2 || (impl.finished && !ahead.empty())) {
@@ -2526,7 +2567,7 @@ bool VideoPipeline::Worker::next(DecodedFrame& out) {
       ahead.pop_front();
       StageTimings& t = stageTimings();
       t.decodeNs += static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
-        std::chrono::steady_clock::now() - started).count());
+        std::chrono::steady_clock::now() - asked).count());
       t.decoded += 1;
       return true;
     }
@@ -2544,7 +2585,7 @@ bool VideoPipeline::Worker::next(DecodedFrame& out) {
     if (produced > 0) {
       StageTimings& t = stageTimings();
       t.decodeNs += static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
-        std::chrono::steady_clock::now() - started).count());
+        std::chrono::steady_clock::now() - asked).count());
       t.decoded += 1;
       return true;
     }

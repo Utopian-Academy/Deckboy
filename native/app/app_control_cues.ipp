@@ -266,7 +266,7 @@
       remoteCommandRecognized_ = true;
       remoteCommandDetail_.clear();
       remoteCommandError_.clear();
-      handleRemoteCommand(trimmed);
+      handleShowCommand(trimmed);
       if (!remoteCommandRecognized_ || !remoteCommandError_.empty()) {
         ++failed;
         if (firstError.empty()) {

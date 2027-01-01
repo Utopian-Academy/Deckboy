@@ -7421,3 +7421,10 @@ No routed parameter	Gun pharamadair ceangailte
 tracker	tracadh
 Same for every cue	An aon rud airson gach cue
 PROJECTION CALIBRATION (SIMULATOR)	CALABRACHADH TILGEADH (SAMHLAICHE)
+The graphics card was reset. The show goes on.	Chaidh a' chairt grafaigs ath-shuidheachadh. Tha an taisbeanadh a' dol air adhart.
+The graphics card is gone. Drawing without it.	Tha a' chairt grafaigs air falbh. A' tarraing às a h-aonais.
+The graphics driver hung. Deckboy started again and went on with the show.	Chroch draibhear nan grafaigs. Thòisich Deckboy a-rithist is lean e air an taisbeanadh.
+The graphics driver keeps hanging. Clips play without the graphics card now.	Tha draibhear nan grafaigs a' crochadh a-rithist is a-rithist. Tha cliopaichean a' cluich às aonais na cairt grafaigs a-nis.
+not from a show: change it in Settings	chan ann o thaisbeanadh: atharraich e sna roghainnean
+Files on {1} wait for your answer. Press RELINK.	Tha faidhlichean air {1} a' feitheamh ri do fhreagairt. Brùth RELINK.
+{1} plays in SDR: this computer can't keep HDR with that effect or transition.	Tha {1} a' cluich ann an SDR: chan urrainn dhan choimpiutair seo HDR a chumail leis an èifeachd no an eadar-ghluasad sin.

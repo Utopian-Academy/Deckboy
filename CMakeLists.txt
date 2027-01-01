@@ -648,6 +648,8 @@ add_executable(deckboy-native
   # Mirrored-vs-extended detection: OS display APIs only (DisplayConfig,
   # CoreGraphics, XRandR loaded at runtime), so no new dependency anywhere.
   native/platform/display_topology.cpp
+  # Notices a drawing call that never comes back (a hung graphics driver).
+  native/platform/draw_watch.cpp
   # Pick a colour from anywhere on screen. Windows and Linux (libX11 and
   # libdbus opened at run time); the Mac's half is screen_colour_mac.mm.
   native/platform/screen_colour.cpp
@@ -675,6 +677,8 @@ add_executable(deckboy-native
   # Picture effects as compute shaders (D3D11 and SDL_GPU); the CPU effects
   # stay the reference and the fallback.
   native/engine/gpu_effects.cpp
+  native/engine/hdr_effects_check.cpp
+  native/engine/deep_effects.cpp
   # Shaders as a source (ISF): the header parser and the GLSL wrapper always
   # compile; the compiler half (glslang + SPIRV-Cross) is behind DECKBOY_ISF.
   native/engine/isf.cpp
@@ -1095,7 +1099,7 @@ if(ENABLE_SIPHON OR ENABLE_SPOUT)
 endif()
 
 if(DECKBOY_INPROC_DECODE_ACTIVE)
-  target_sources(deckboy-native PRIVATE native/engine/libav_decoder.cpp native/engine/direction_remux.cpp
+  target_sources(deckboy-native PRIVATE native/engine/libav_decoder.cpp native/engine/card_picture_check.cpp native/engine/direction_remux.cpp
                  native/engine/direction_inproc.cpp native/engine/scratch_copy.cpp)
   target_include_directories(deckboy-native PRIVATE ${DECKBOY_AVCODEC_INCLUDE_DIR})
   target_link_libraries(deckboy-native PRIVATE
@@ -1367,7 +1371,8 @@ if(DECKBOY_ISF)
   set(ENABLE_SPVREMAPPER OFF CACHE BOOL "" FORCE)
   set(ENABLE_GLSLANG_BINARIES OFF CACHE BOOL "" FORCE)
   set(ENABLE_GLSLANG_JS OFF CACHE BOOL "" FORCE)
-  set(ENABLE_HLSL OFF CACHE BOOL "" FORCE)
+  # On: the HDR effects' kernels are Direct3D text (gpu_effects_deep.hpp).
+  set(ENABLE_HLSL ON CACHE BOOL "" FORCE)
   set(ENABLE_CTEST OFF CACHE BOOL "" FORCE)
   set(GLSLANG_TESTS OFF CACHE BOOL "" FORCE)
   set(GLSLANG_ENABLE_INSTALL OFF CACHE BOOL "" FORCE)
@@ -1462,8 +1467,8 @@ if(DECKBOY_HTTPS)
   # tools/flatpak's manifest carries this at the same release, because a
   # Flatpak build has no network. Change both places together.
   FetchContent_Declare(mbedtls
-    URL https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-3.6.5/mbedtls-3.6.5.tar.bz2
-    URL_HASH SHA256=4a11f1777bb95bf4ad96721cac945a26e04bf19f57d905f241fe77ebeddf46d8
+    URL https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-3.6.6/mbedtls-3.6.6.tar.bz2
+    URL_HASH SHA256=8fb65fae8dcae5840f793c0a334860a411f884cc537ea290ce1c52bb64ca007a
     ${_deckboy_archive_times})
   FetchContent_MakeAvailable(mbedtls)
   foreach(_tls_target mbedtls mbedx509 mbedcrypto everest p256m)
@@ -2228,6 +2233,34 @@ if(BUILD_TESTING)
     target_compile_options(deckboy-midi-map-check PRIVATE -Wall -Wextra -Wshadow -Werror)
   endif()
   add_test(NAME midi_map COMMAND deckboy-midi-map-check)
+  # What an ATEM or NDI trigger may run, DECK's inner command included.
+  add_executable(deckboy-integration-command-check tools/integration_command_check.cpp)
+  target_include_directories(deckboy-integration-command-check PRIVATE native)
+  if(MSVC)
+    target_compile_options(deckboy-integration-command-check PRIVATE /W4 /WX)
+  else()
+    target_compile_options(deckboy-integration-command-check PRIVATE -Wall -Wextra -Wshadow -Werror)
+  endif()
+  add_test(NAME integration_command COMMAND deckboy-integration-command-check)
+  # Which plugin files a show may name.
+  add_executable(deckboy-plugin-path-check tools/plugin_path_check.cpp)
+  target_include_directories(deckboy-plugin-path-check PRIVATE native)
+  if(MSVC)
+    target_compile_options(deckboy-plugin-path-check PRIVATE /W4 /WX)
+  else()
+    target_compile_options(deckboy-plugin-path-check PRIVATE -Wall -Wextra -Wshadow -Werror)
+  endif()
+  add_test(NAME plugin_path COMMAND deckboy-plugin-path-check)
+  # Which paths in a show name another computer, and what is done with them.
+  add_executable(deckboy-known-computers-check tools/known_computers_check.cpp)
+  target_include_directories(deckboy-known-computers-check PRIVATE native)
+  if(MSVC)
+    target_compile_options(deckboy-known-computers-check PRIVATE /W4 /WX)
+    target_compile_definitions(deckboy-known-computers-check PRIVATE _CRT_SECURE_NO_WARNINGS)
+  else()
+    target_compile_options(deckboy-known-computers-check PRIVATE -Wall -Wextra -Wshadow -Werror)
+  endif()
+  add_test(NAME known_computers COMMAND deckboy-known-computers-check)
   add_executable(deckboy-operator-lock-check tools/operator_lock_check.cpp)
   target_include_directories(deckboy-operator-lock-check PRIVATE native)
   target_link_libraries(deckboy-operator-lock-check PRIVATE Threads::Threads)
@@ -2791,6 +2824,10 @@ if(BUILD_TESTING)
   add_executable(deckboy-loop-region-check tools/loop_region_check.cpp)
   target_include_directories(deckboy-loop-region-check PRIVATE native)
   add_test(NAME loop-region COMMAND deckboy-loop-region-check)
+  # Every picture once, in order, from an output into a recording.
+  add_executable(deckboy-record-frame-queue-check tools/record_frame_queue_check.cpp)
+  target_include_directories(deckboy-record-frame-queue-check PRIVATE native)
+  add_test(NAME record-frame-queue COMMAND deckboy-record-frame-queue-check)
   add_executable(deckboy-loop-seam-commit-check tools/loop_seam_commit_check.cpp)
   target_include_directories(deckboy-loop-seam-commit-check PRIVATE native)
   target_link_libraries(deckboy-loop-seam-commit-check PRIVATE Threads::Threads)

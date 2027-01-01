@@ -3495,6 +3495,9 @@ struct Project {
   // like. The unattended auto-save refuses to write over a file in that state;
   // an explicit Save still does, because that is the operator deciding.
   bool loadedCleanly = true;
+  // The computers this show has files on that this desk may not look at yet
+  // (core/known_computers.hpp). Not part of the file.
+  std::vector<std::string> heldComputers;
   bool vatOpen = false;
   bool plinthOpen = false;
   bool surfCrossed = false;

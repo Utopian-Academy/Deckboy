@@ -7433,3 +7433,10 @@ No routed parameter	Нет привязанного параметра
 tracker	трекер
 Same for every cue	Одинаково для всех кью
 PROJECTION CALIBRATION (SIMULATOR)	КАЛИБРОВКА ПРОЕКЦИИ (СИМУЛЯТОР)
+The graphics card was reset. The show goes on.	Видеокарта была сброшена. Шоу продолжается.
+The graphics card is gone. Drawing without it.	Видеокарты больше нет. Рисуем без неё.
+The graphics driver hung. Deckboy started again and went on with the show.	Видеодрайвер завис. Deckboy перезапустился и продолжил шоу.
+The graphics driver keeps hanging. Clips play without the graphics card now.	Видеодрайвер снова и снова зависает. Клипы теперь идут без видеокарты.
+not from a show: change it in Settings	не из шоу: измените это в настройках
+Files on {1} wait for your answer. Press RELINK.	Файлы на {1} ждут твоего ответа. Нажми RELINK.
+{1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1} идёт в SDR: этот компьютер не может сохранить HDR с этим эффектом или переходом.

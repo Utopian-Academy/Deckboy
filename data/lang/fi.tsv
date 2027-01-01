@@ -7425,3 +7425,10 @@ No routed parameter	Ei reititettyä parametria
 tracker	seuranta
 Same for every cue	Sama kaikille cueille
 PROJECTION CALIBRATION (SIMULATOR)	PROJEKTION KALIBROINTI (SIMULAATTORI)
+The graphics card was reset. The show goes on.	Grafiikkakortti nollattiin. Esitys jatkuu.
+The graphics card is gone. Drawing without it.	Grafiikkakortti on poissa. Kuva piirretään ilman sitä.
+The graphics driver hung. Deckboy started again and went on with the show.	Grafiikka-ajuri jumiutui. Deckboy käynnistyi uudelleen ja jatkoi esitystä.
+The graphics driver keeps hanging. Clips play without the graphics card now.	Grafiikka-ajuri jumiutuu toistuvasti. Klipit toistetaan nyt ilman grafiikkakorttia.
+not from a show: change it in Settings	ei esityksestä käsin: muuta se asetuksissa
+Files on {1} wait for your answer. Press RELINK.	Koneella {1} olevat tiedostot odottavat vastaustasi. Paina RELINK.
+{1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1} näkyy SDR:nä: tämä kone ei pysty säilyttämään HDR:ää tuon tehosteen tai siirtymän kanssa.
