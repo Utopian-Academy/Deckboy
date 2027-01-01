@@ -3,8 +3,8 @@
 #include <cstdlib>
 #include <limits>
 using namespace deckboy::look_morph;
-static int n=0;
-static void check(bool v,const char* what){++n;if(!v){std::fprintf(stderr,"FAIL %s\n",what);std::exit(1);}}
+static int checksMade=0;
+static void check(bool v,const char* what){++checksMade;if(!v){std::fprintf(stderr,"FAIL %s\n",what);std::exit(1);}}
 int main(){
   for(int len:{4,8,16}) for(double bpm:{20.,60.,103.,120.,300.}) {
     Clock c;check(c.arm(100,4.25,bpm,len),"arm");
@@ -90,5 +90,5 @@ int main(){
   for(std::size_t i=0;i<maxEffects;++i)
     check(live[i].musicalRouteToken==before[i].musicalRouteToken,"temporary probe rollback exact owner");
 #endif
-  std::printf("beat look morph %d checks PASS\n",n);
+  std::printf("beat look morph %d checks PASS\n",checksMade);
 }

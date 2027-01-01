@@ -22,25 +22,13 @@
 
 namespace deckboy::hdreffects {
 
-#ifndef _WIN32
-
-int runCheck(const std::vector<std::string>& only) {
-  std::printf("hdr effects: on this computer the processor's\n");
-  return checkAll(nullptr, only);
-}
-int runCost(int, int, const std::vector<std::string>&) {
-  std::printf("effect cost: Direct3D 11 only\n");
-  return 3;
-}
-
-#else
-
 namespace {
 
 using deepfx::floatOf;
 using deepfx::halfOf;
 
-// A hidden window's renderer, as an HDR output's.
+// A renderer as an HDR output's: Direct3D 11 on Windows, SDL's GPU one (Metal,
+// Vulkan) elsewhere, where the picture goes in from memory as the app's does.
 struct Card final : Runner {
   SDL_Window* window = nullptr;
   SDL_Renderer* renderer = nullptr;
@@ -48,21 +36,28 @@ struct Card final : Runner {
   SDL_Texture* light = nullptr;
   SDL_Texture* bytes = nullptr;
   int lightW = 0, lightH = 0, bytesW = 0, bytesH = 0;
+#ifdef _WIN32
   ID3D11Device* device = nullptr;
   ID3D11DeviceContext* context = nullptr;
+#else
+  SDL_GPUDevice* device = nullptr;
+#endif
   std::string adapter;
 
   ~Card() override {
     if (g) gpu::destroyGpuEffects(g);
     if (light) SDL_DestroyTexture(light);
     if (bytes) SDL_DestroyTexture(bytes);
+#ifdef _WIN32
     if (context) context->Release();
+#endif
     if (renderer) SDL_DestroyRenderer(renderer);
     if (window) SDL_DestroyWindow(window);
   }
 
   bool open() {
     if (!SDL_Init(SDL_INIT_VIDEO)) return false;
+#ifdef _WIN32
     window = SDL_CreateWindow("hdr-effects-check", 64, 64, SDL_WINDOW_HIDDEN);
     if (!window) return false;
     const SDL_PropertiesID props = SDL_CreateProperties();
@@ -91,6 +86,19 @@ struct Card final : Runner {
       }
       dxgi->Release();
     }
+#else
+    const SDL_PropertiesID props = SDL_CreateProperties();
+    SDL_SetStringProperty(props, SDL_PROP_RENDERER_CREATE_NAME_STRING, "gpu");
+    SDL_SetNumberProperty(props, SDL_PROP_RENDERER_CREATE_OUTPUT_COLORSPACE_NUMBER, SDL_COLORSPACE_SRGB_LINEAR);
+    renderer = SDL_CreateRendererWithProperties(props);
+    SDL_DestroyProperties(props);
+    if (!renderer) return false;
+    device = static_cast<SDL_GPUDevice*>(
+      SDL_GetPointerProperty(SDL_GetRendererProperties(renderer), SDL_PROP_RENDERER_GPU_DEVICE_POINTER, nullptr));
+    if (!device) return false;
+    const char* const driver = SDL_GetGPUDeviceDriver(device);
+    adapter = std::string("SDL GPU, ") + (driver ? driver : "?");
+#endif
     g = gpu::createGpuEffects(renderer);
     return g != nullptr;
   }
@@ -111,6 +119,7 @@ struct Card final : Runner {
     return t;
   }
 
+#ifdef _WIN32
   static ID3D11Texture2D* textureOf(SDL_Texture* t) {
     return t ? static_cast<ID3D11Texture2D*>(
                  SDL_GetPointerProperty(SDL_GetTextureProperties(t), SDL_PROP_TEXTURE_D3D11_TEXTURE_POINTER, nullptr))
@@ -153,6 +162,48 @@ struct Card final : Runner {
     staging->Release();
     return ok;
   }
+
+#else
+  bool readHalf(SDL_Texture* t, int w, int h, Light& out) {
+    auto* const from = static_cast<SDL_GPUTexture*>(
+      SDL_GetPointerProperty(SDL_GetTextureProperties(t), SDL_PROP_TEXTURE_GPU_TEXTURE_POINTER, nullptr));
+    float tw = 0.0f, th = 0.0f;
+    if (!from || !SDL_GetTextureSize(t, &tw, &th) || static_cast<int>(tw) != w || static_cast<int>(th) != h ||
+        SDL_GetNumberProperty(SDL_GetTextureProperties(t), SDL_PROP_TEXTURE_FORMAT_NUMBER, 0) != SDL_PIXELFORMAT_RGBA64_FLOAT) {
+      return false;
+    }
+    SDL_GPUTransferBufferCreateInfo info {};
+    info.usage = SDL_GPU_TRANSFERBUFFERUSAGE_DOWNLOAD;
+    info.size = static_cast<Uint32>(w * h * 8);
+    SDL_GPUTransferBuffer* const down = SDL_CreateGPUTransferBuffer(device, &info);
+    SDL_GPUCommandBuffer* const cmd = down ? SDL_AcquireGPUCommandBuffer(device) : nullptr;
+    bool ok = false;
+    if (cmd) {
+      SDL_GPUCopyPass* const copy = SDL_BeginGPUCopyPass(cmd);
+      SDL_GPUTextureRegion region {};
+      region.texture = from;
+      region.w = static_cast<Uint32>(w);
+      region.h = static_cast<Uint32>(h);
+      region.d = 1;
+      SDL_GPUTextureTransferInfo to {};
+      to.transfer_buffer = down;
+      SDL_DownloadFromGPUTexture(copy, &region, &to);
+      SDL_EndGPUCopyPass(copy);
+      if (SDL_GPUFence* fence = SDL_SubmitGPUCommandBufferAndAcquireFence(cmd)) {
+        SDL_WaitForGPUFences(device, true, &fence, 1);
+        SDL_ReleaseGPUFence(device, fence);
+        if (const auto* got = static_cast<const std::uint16_t*>(SDL_MapGPUTransferBuffer(device, down, false))) {
+          out.resize(static_cast<std::size_t>(w) * h * 4);
+          for (std::size_t i = 0; i < out.size(); ++i) out[i] = floatOf(got[i]);
+          SDL_UnmapGPUTransferBuffer(device, down);
+          ok = true;
+        }
+      }
+    }
+    if (down) SDL_ReleaseGPUTransferBuffer(device, down);
+    return ok;
+  }
+#endif
 
   // The shaders of an experiment and of the HDR versions are made on a worker,
   // so that a show never waits for them. A test does.
@@ -205,12 +256,16 @@ struct Card final : Runner {
     }
     std::vector<std::uint16_t> half(in.size());
     for (std::size_t i = 0; i < in.size(); ++i) half[i] = halfOf(in[i]);
+#ifdef _WIN32
     SDL_Texture* const from = picture(light, lightW, lightH, w, h, true);
     if (!from || !put(from, half.data(), w * 8)) {
       why = "there is no half-float texture on this card";
       return false;
     }
     SDL_Texture* const made = waited([&] { return gpu::runGpuEffectsHdr(g, 1, from, w, h, toSdr, stack, ctx, look, &why); }, &why);
+#else
+    SDL_Texture* const made = gpu::runGpuEffectsHdr(g, 1, nullptr, w, h, toSdr, stack, ctx, look, &why, half.data());
+#endif
     if (!made) return false;
     if (readHalf(made, w, h, out)) return true;
     why = "the result is not a half-float picture";
@@ -231,8 +286,8 @@ struct Card final : Runner {
                             {"clouds", ::TransitionStyle::Clouds}, {"ghastly", ::TransitionStyle::Ghastly},
                             {"matte", ::TransitionStyle::Matte}};
     Bytes bytes;
-    Light small, bright;
-    sdrPicture(w, h, 0, bytes, small);
+    Light plain, bright;
+    sdrPicture(w, h, 0, bytes, plain);
     hdrPicture(w, h, bright);
     const float inTop = look(bright, w, h).top;
     std::vector<std::uint8_t> field(static_cast<std::size_t>(w) * h * 4, 255);
@@ -242,8 +297,14 @@ struct Card final : Runner {
     const auto leave = [&](const Light& from, gpu::TransitionSource source, const gpu::TransitionPlan& plan, Light& out, std::string& why) {
       std::vector<std::uint16_t> half(from.size());
       for (std::size_t i = 0; i < from.size(); ++i) half[i] = halfOf(from[i]);
+#ifdef _WIN32
       SDL_Texture* const t = picture(light, lightW, lightH, w, h, true);
-      if (!t || !put(t, half.data(), w * 8)) {
+      const bool there = t && put(t, half.data(), w * 8);
+#else
+      SDL_Texture* const t = gpu::putGpuLight(g, 5, half.data(), w, h);
+      const bool there = t != nullptr;
+#endif
+      if (!there) {
         why = "there is no half-float texture on this card";
         return false;
       }
@@ -292,7 +353,7 @@ struct Card final : Runner {
         std::string why = "it could not be planned";
         bool ran = planned && gpu::runGpuTransition(g, 3, source, plan) && gpu::readGpuEffectsResult(g, 3, sdrOut, rw, rh) && rw == w && rh == h;
         if (planned && !ran) why = "its 8-bit version did not run";
-        ran = ran && leave(small, source, plan, hdrOut, why) && leave(bright, source, plan, brightOut, why);
+        ran = ran && leave(plain, source, plan, hdrOut, why) && leave(bright, source, plan, brightOut, why);
         double worst = 0.0;
         float top = 0.0f;
         std::size_t off = 0;
@@ -315,6 +376,7 @@ struct Card final : Runner {
     }
     gpu::releaseGpuEffectsSlot(g, 3);
     gpu::releaseGpuEffectsSlot(g, 4);
+    gpu::releaseGpuEffectsSlot(g, 5);
     return right;
   }
   void fresh() override {
@@ -323,6 +385,7 @@ struct Card final : Runner {
   }
 };
 
+#ifdef _WIN32
 // The card's own clock around a frame's work.
 struct Clock {
   ID3D11DeviceContext* context = nullptr;
@@ -355,18 +418,34 @@ struct Clock {
   }
 };
 
+#endif
 }  // namespace
 
 int runCheck(const std::vector<std::string>& only) {
   Card card;
   if (!card.open()) {
+#ifdef _WIN32
     std::printf("hdr effects: no Direct3D 11 renderer here: %s\n", SDL_GetError());
     return 2;
+#else
+    std::printf("hdr effects: no renderer on a graphics card here (%s), so the processor's\n", SDL_GetError());
+    return checkAll(nullptr, only);
+#endif
+  }
+  if (!gpu::gpuEffectsTakeNv12(card.g) && !gpu::gpuEffectsTakeLight(card.g)) {
+    std::printf("hdr effects: %s can't keep HDR in effects: %s\n", card.adapter.c_str(), gpu::gpuEffectsNoLight(card.g));
+    return 1;
   }
   std::printf("hdr effects: on %s\n", card.adapter.c_str());
   return checkAll(&card, only);
 }
 
+#ifndef _WIN32
+int runCost(int, int, const std::vector<std::string>&) {
+  std::printf("effect cost: Direct3D 11 only\n");
+  return 3;
+}
+#else
 int runCost(int w, int h, const std::vector<std::string>& only) {
   Card card;
   Clock clock;

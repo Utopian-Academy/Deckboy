@@ -20,7 +20,8 @@ to .f32, scRGB: 1.0 = 80 nits):
   - on an SDR output the same clip and blur end at SDR white and keep the order
     of the highlights
 
-Windows, Direct3D 11. Elsewhere an HDR clip's effects run in SDR: it says so.
+Windows (Direct3D 11), and a Mac or Linux on SDL's GPU renderer (Metal, Vulkan),
+where the picture comes from memory and an SDR output has SDR pixels to start with.
 
   python tools/check_hdr_effects.py --exe build/Release/Deckboy.exe
 """
@@ -95,9 +96,7 @@ def main():
     ap.add_argument("--exe", default=str(ROOT / "build/windows/Release/Deckboy.exe"))
     ap.add_argument("--keep", action="store_true")
     args = ap.parse_args()
-    if sys.platform != "win32":
-        print("an HDR clip's effects run in SDR here: only Direct3D 11 has them in high precision")
-        return 0
+    windows = sys.platform == "win32"
     ffmpeg = os.environ.get("DECKBOY_FFMPEG") or shutil.which("ffmpeg")
     work = Path(tempfile.mkdtemp(prefix="hdr-effects-"))
     clip = work / "ladder.mov"
@@ -110,10 +109,12 @@ def main():
     show.write_text("update_check\t0\nui_sounds\t0\n", encoding="utf-8")
     port = c.free_port()
     env = dict(os.environ, DECKBOY_ROOT=str(root), DECKBOY_STATE_DIR=str(work / "state"), DECKBOY_PROJECT=str(show),
-               DECKBOY_COMPANION_PORT=str(port), DECKBOY_HIDE_WINDOWS="1", DECKBOY_OUTPUT_RENDERER="direct3d11",
+               DECKBOY_COMPANION_PORT=str(port), DECKBOY_OUTPUT_RENDERER="direct3d11" if windows else "gpu",
                SDL_AUDIO_DRIVER="dummy")
     env.pop("DECKBOY_EGRESS_READBACK", None)
     log_path = work / "app.log"
+    if windows:
+        env["DECKBOY_HIDE_WINDOWS"] = "1"
     log = log_path.open("w", encoding="utf-8")
     app = subprocess.Popen([str(Path(args.exe).resolve()), "--allow-multi-instance", str(show)], env=env, cwd=ROOT,
                            stdout=log, stderr=log)
@@ -131,7 +132,10 @@ def main():
             time.sleep(1.5)
             cmd("PAUSE")
             time.sleep(0.7)
-        path = work / (name + ".f32")
+        # A test machine's screen takes no HDR on SDL's GPU renderer, so there the
+        # picture is the compositor's own (1.0 = 203 nits), one step before it.
+        path = work / (name + (".f32" if windows else ".light.f32"))
+        unit = 80.0 if windows else 203.0
         reply = cmd(f"OUTSNAP {path} 1")
         until = time.monotonic() + 20
         while time.monotonic() < until:
@@ -139,7 +143,7 @@ def main():
             if len(raw) > 8:
                 w, h = np.frombuffer(raw[:8], "<i4")
                 if len(raw) == 8 + int(w) * int(h) * 16:
-                    return np.frombuffer(raw, "<f4", offset=8).reshape(h, w, 4)[:, :, :3].astype(float) * 80.0
+                    return np.frombuffer(raw, "<f4", offset=8).reshape(h, w, 4)[:, :, :3].astype(float) * unit
             time.sleep(0.1)
         raise RuntimeError(f"no float picture from the output: {reply}")
 
@@ -223,16 +227,38 @@ def main():
             cmd("TRANSITIONSTYLE " + style)
             cmd("TAKE 2")
             time.sleep(3)
-            leaving = seen("leave-" + name.replace(" ", "-"), still=False)
-            h, w, _ = leaving.shape
-            last = leaving[:h // 2, 7 * w // 8:, 1]
-            top = float(np.percentile(last, 97))
-            arrived = float(np.mean(np.abs(leaving[:, :, 1] - 20.0) < 1.0))
+            # A software renderer under load is late with the first of the next clip.
+            for late in range(7):
+                leaving = seen(f"leave-{name.replace(' ', '-')}-{late}", still=False)
+                h, w, _ = leaving.shape
+                last = leaving[:h // 2, 7 * w // 8:, 1]
+                top = float(np.percentile(last, 97))
+                arrived = float(np.mean(np.abs(leaving[:, :, 1] - 20.0) < 1.0))
+                if arrived > 0.002 or style in ("crossfade", "ghastly"):
+                    break
+                time.sleep(0.7)
             # A dissolve's share of 4,000 nits, and the ghost's as it thins; the others still hold some of it whole.
             expect(top > (1200 if style in ("crossfade", "ghastly") else 3600), f"{name}: the 4,000 nits leave at {top:.0f} (SDR white is 203)")
             expect(style == "crossfade" or arrived > 0.002 or style == "ghastly", f"{name}: and the next clip shows ({arrived * 100:.1f}% of the picture)")
             if style != "crossfade":
                 expect(f"{style}: half floats" in said(), f"{name}: the log says it leaves in half floats")
+        # A TAKE DURING A TRANSITION leaves from the mix on screen, highlights and all.
+        cmd("SELECT 1")
+        cmd("FX CLEAR")
+        cmd("TRANSITIONSTYLE cut")
+        cmd("TAKE 1")
+        time.sleep(3)
+        cmd("TRANSITIONSTYLE wipe-left")
+        cmd("TAKE 2")
+        time.sleep(1.5)
+        cmd("TRANSITIONSTYLE portal")
+        cmd("TAKE 2")
+        time.sleep(1.5)
+        leaving = seen("leave-interrupted", still=False)
+        h, w, _ = leaving.shape
+        top = float(np.percentile(leaving[:h // 2, 7 * w // 8:, 1], 97))
+        expect(top > 3600, f"a take during a transition: the 4,000 nits leave at {top:.0f}")
+
         cmd("TRANSITIONSTYLE cut")
         cmd("SELECT 1")
         cmd("FX CLEAR")
@@ -243,11 +269,14 @@ def main():
         time.sleep(4)
         cmd("FX ADD blur 1")
         cmd("FX PARAM 1 A 0.6")
-        until = time.monotonic() + 60
-        while "SDR for this output, once" not in said() and time.monotonic() < until:
-            cmd("PLAY")
-            time.sleep(1)
-        expect("SDR for this output, once" in said(), "on an SDR output the log says the highlights are rolled off once")
+        # Only a clip that is on the card: one decoded in memory (a machine with
+        # no HDR video decoder, a Mac, Linux) has SDR pixels for this output.
+        if "HDR10 from the decoder" in said() or "HDR10 made on the card" in said():
+            until = time.monotonic() + 60
+            while "SDR for this output, once" not in said() and time.monotonic() < until:
+                cmd("PLAY")
+                time.sleep(1)
+            expect("SDR for this output, once" in said(), "on an SDR output the log says the highlights are rolled off once")
         sdr = work / "sdr.bmp"
         cmd("PLAY")
         time.sleep(1.5)
@@ -263,8 +292,9 @@ def main():
         # Not while the shaders were still being made either: the output kept its
         # last picture then (holdForHdrShaders).
         expect("8 BITS" not in said(), "nothing was ever drawn in 8 bits")
-        kept = list((work / "state/shader-cache").glob("*.cso"))
-        expect(len(kept) >= 21, f"the shaders are kept for the next start ({len(kept)})")
+        if windows:
+            kept = list((work / "state/shader-cache").glob("*.cso"))
+            expect(len(kept) >= 21, f"the shaders are kept for the next start ({len(kept)})")
     except Exception as wrong:  # a check that could not be made is a failure
         expect(False, f"could not finish: {wrong}")
     finally:

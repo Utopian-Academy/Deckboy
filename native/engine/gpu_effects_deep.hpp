@@ -54,8 +54,15 @@ cbuffer Params : register(b0) {
 
 #define PEAK 1400.0   // 10000 nits, where SDR white (203) is 255
 float tabAt(uint i) { return tab[i >> 2][i & 3]; }
-float4 texel(int x, int y) { return src.Load(int3(x, y, 0)) * 255.0; }
-float4 auxTexel(int x, int y) { return aux.Load(int3(x, y, 0)) * 255.0; }
+#ifdef LOADS_ONLY   // outside a picture is nothing, which only Direct3D promises
+float4 loadSrc(int x, int y) { uint w, h; src.GetDimensions(w, h); return uint(x) < w && uint(y) < h ? src.Load(int3(x, y, 0)) : float4(0, 0, 0, 0); }
+float4 loadAux(int x, int y) { uint w, h; aux.GetDimensions(w, h); return uint(x) < w && uint(y) < h ? aux.Load(int3(x, y, 0)) : float4(0, 0, 0, 0); }
+#else
+float4 loadSrc(int x, int y) { return src.Load(int3(x, y, 0)); }
+float4 loadAux(int x, int y) { return aux.Load(int3(x, y, 0)); }
+#endif
+float4 texel(int x, int y) { return loadSrc(x, y) * 255.0; }
+float4 auxTexel(int x, int y) { return loadAux(x, y) * 255.0; }
 void put(uint2 at, float4 bytes) { dst[at] = float4(clamp(bytes.rgb, -PEAK, PEAK), clamp(bytes.a, 0.0, 255.0)) / 255.0; }
 // What the SDR kernels' clamp to 0..255 is here: nothing is cut at SDR white,
 // and nothing goes below black except a colour outside BT.709 that already was.
@@ -111,7 +118,7 @@ int lroundf(float v) { return int(sign(v) * floor(abs(v) + 0.5)); }
 // Matte is a separate path. Input uses deep encoded bytes, aux is float data.
 float auxAt(int i) {
   const int t = i >> 2;
-  const float4 v = aux.Load(int3(t % int(auxW), t / int(auxW), 0));
+  const float4 v = loadAux(t % int(auxW), t / int(auxW));
   const int c = i & 3;
   return c == 0 ? v.x : (c == 1 ? v.y : (c == 2 ? v.z : v.w));
 }
@@ -218,7 +225,8 @@ void transDeepMain(uint3 id : SV_DispatchThreadID) {
     }
   } else if (kind == 4) {
     // GHASTLY. aux: the wisp line per column. f0 the lift, f1 the drain,
-    // f2 the thinning, f3 the wisp's soft edge.
+)deep"
+R"deep(    // f2 the thinning, f3 the wisp's soft edge.
     const float wisp = auxAt(x);
     const float keep = clamp((wisp - float(y)) / f3, 0.0, 1.0);
     const int sy = lroundf(float(y) + f0);
@@ -273,7 +281,7 @@ void matteDeepMain(uint3 id : SV_DispatchThreadID) {
         if (wide) my=clamp((mh*W-mw*H+mw*(2*y+1))/(2*W),0,mh-1);
         else mx=clamp((mw*H-mh*W+mh*(2*x+1))/(2*H),0,mw-1);
       }
-      if (inside) m=uint4(round(aux.Load(int3(mx,my,0))*255.0));
+      if (inside) m=uint4(round(loadAux(mx,my)*255.0));
     }
     const uint luma=(13933u*m.r+46871u*m.g+4731u*m.b+127u)/255u;
     const uint black=(luma*m.a+127u)/255u;
@@ -416,7 +424,8 @@ void pointMain(uint3 id : SV_DispatchThreadID) {
   } else if (kind == K_THRESHOLD) {
     const float luma = p.r * 0.299 + p.g * 0.587 + p.b * 0.114;
     const float3 v = p.rgb;
-    const float3 lit = v * (1.0 - amt) + 255.0 * amt;
+)deep"
+R"deep(    const float3 lit = v * (1.0 - amt) + 255.0 * amt;
     const float3 dark = v * (1.0 - amt);
     if (f1 <= 0.5) {
       if (luma >= f0) o.rgb = lit; else o.rgb = dark;
@@ -438,8 +447,7 @@ void pointMain(uint3 id : SV_DispatchThreadID) {
     }
     o.rgb = bound((c0 + (c - c0) * amt) * 255.0, p.rgb);
   } else if (kind == K_COLOUR_REPLACE) {
-)deep"
-R"deep(    const float r = p.r, g = p.g, b = p.b;
+    const float r = p.r, g = p.g, b = p.b;
     const float mx = max(r, max(g, b));
     const float mn = min(r, min(g, b));
     const float c = mx - mn;
@@ -610,7 +618,8 @@ R"deep(    const float r = p.r, g = p.g, b = p.b;
     // BREATH (cue_effects.hpp, line for line): f0/f1 the swell's centre, f2
     // swell, f3 flow, f5 kx, f6 ky, f7 d1, f8 d2. Read bilinearly in 1/256
     // steps, as the CPU effect reads, alpha included.
-    const float rA = sin(f6 * y - f8), rB = cos(f6 * 0.8 * y + f7);
+)deep"
+R"deep(    const float rA = sin(f6 * y - f8), rB = cos(f6 * 0.8 * y + f7);
     const float cA = sin(f5 * x + f7), cB = cos(f5 * 0.7 * x - f8);
     const float sxf = clamp(f0 + (x - f0) * (1.0 - f2) + f3 * rA * cB, 0.0, width - 1.001);
     const float syf = clamp(f1 + (y - f1) * (1.0 - f2) + f3 * cA * rB, 0.0, height - 1.001);
@@ -626,8 +635,7 @@ R"deep(    const float r = p.r, g = p.g, b = p.b;
       const float u = x - tx * i0, v = y - ty * i0;
       const float qx = abs(u + 0.5 - i0 * 0.5) - (f0 - f1);
       const float qy = abs(v + 0.5 - i0 * 0.5) - (f0 - f1);
-)deep"
-R"deep(      const float outside = sqrt(max(qx, 0.0) * max(qx, 0.0) + max(qy, 0.0) * max(qy, 0.0));
+      const float outside = sqrt(max(qx, 0.0) * max(qx, 0.0) + max(qy, 0.0) * max(qy, 0.0));
       const float sd = outside + min(max(qx, qy), 0.0) - f1;
       c = clamp(0.5 - sd, 0.0, 1.0);
     }
@@ -763,7 +771,7 @@ void stereoMain(uint3 group : SV_GroupID, uint3 local : SV_GroupThreadID) {
   const int W = int(width);
   const int lane = int(local.x);
   for (int x = lane; x < W; x += STEREO_THREADS) {
-    sCol[x] = uint(min(255.0, lumaOf(texel(x, y).rgb)));   // the depth: SDR white is the nearest
+    sCol[x] = uint(clamp(lumaOf(texel(x, y).rgb), 0.0, 255.0));   // the depth: SDR white is the nearest
     sLink[x] = uint(x);
   }
   for (int b = lane; b < STEREO_MAX / 32; b += STEREO_THREADS) sHidden[b] = 0;
@@ -776,7 +784,8 @@ void stereoMain(uint3 group : SV_GroupID, uint3 local : SV_GroupThreadID) {
       bool visible = true;
       float zt = v + rise;
       for (int t = 1; visible && zt < 255.0; ++t) {
-        visible = (x - t < 0 || float(sCol[x - t]) < zt) && (x + t >= W || float(sCol[x + t]) < zt);
+        // Both sides are read whatever the first test says: never outside the line.
+        visible = (x - t < 0 || float(sCol[max(0, x - t)]) < zt) && (x + t >= W || float(sCol[min(W - 1, x + t)]) < zt);
         zt += rise;
       }
       if (!visible) InterlockedOr(sHidden[x >> 5], 1u << uint(x & 31));
@@ -819,7 +828,8 @@ void stereoMain(uint3 group : SV_GroupID, uint3 local : SV_GroupThreadID) {
       h ^= h >> 15;
       const float grey = (h & 1u) != 0 ? 235.0 : 20.0;
       const float3 c = floor(grey + (float3(float((h >> 8) & 255u), float((h >> 16) & 255u), float((h >> 24) & 255u)) - grey) * f2);
-      sCol[x] = uint(c.r) | (uint(c.g) << 8) | (uint(c.b) << 16);
+)deep"
+R"deep(      sCol[x] = uint(c.r) | (uint(c.g) << 8) | (uint(c.b) << 16);
     }
   }
   GroupMemoryBarrierWithGroupSync();
@@ -840,8 +850,7 @@ void stereoMain(uint3 group : SV_GroupID, uint3 local : SV_GroupThreadID) {
 // f5 bandH, f6 hum, f7 t, f8 scale, f9 deck, f10 wear, f11 speedK, f12 age,
 // f13 gen, f14 track; tab[0] = gens, interference, noiseCell, noiseCell2.
 float tapeHash(uint n) {
-)deep"
-R"deep(  n = (n ^ 61u) ^ (n >> 16); n = n + (n << 3); n = n ^ (n >> 4); n *= 0x27d4eb2du; n = n ^ (n >> 15);
+  n = (n ^ 61u) ^ (n >> 16); n = n + (n << 3); n = n ^ (n >> 4); n *= 0x27d4eb2du; n = n ^ (n >> 15);
   return float(n) / 4294967296.0;
 }
 float tapeLuma(int x, int y) {
@@ -991,7 +1000,7 @@ float3 meltShrunk(int kx, int ky) {   // the picture now, at the kept size, in b
 }
 float3 meltKeptLoad(int a, int b) {
   const int2 at = meltXY(clamp(a, 0, i2 - 1), clamp(b, 0, i3 - 1));
-  return aux.Load(int3(at, 0)).rgb * 255.0;
+  return loadAux(at.x, at.y).rgb * 255.0;
 }
 float3 meltKeptAt(float a, float b) {
   a = clamp(a, 0.0, float(i2) - 1.001);
@@ -1002,7 +1011,8 @@ float3 meltKeptAt(float a, float b) {
          (meltKeptLoad(ia + 1, ib) * (1.0 - fb) + meltKeptLoad(ia + 1, ib + 1) * fb) * fa;
 }
 [numthreads(8, 8, 1)]
-void meltInitMain(uint3 id : SV_DispatchThreadID) {
+)deep"
+R"deep(void meltInitMain(uint3 id : SV_DispatchThreadID) {
   if (id.x >= width || id.y >= height) return;
   put(id.xy, float4(meltShrunk(int(id.x), int(id.y)), 255.0));
 }
@@ -1022,8 +1032,7 @@ void meltStepMain(uint3 id : SV_DispatchThreadID) {
   float3 next;
   if (i1 == 2) {
     // Liquid: a smooth flow field, then reform towards the live picture.
-)deep"
-R"deep(    const float fa = float(a), fb = float(b);
+    const float fa = float(a), fb = float(b);
     const float flowN = 0.5 + 0.5 * (sin(fb * f3 * 0.35 + fa * f3 * 0.2 + f1 * 0.4) * 0.6 +
                                      sin(fb * f3 * 0.9 - fa * f3 * 0.15 - f1 * 0.3) * 0.4);
     const float lv = pA * (0.12 + 0.8 * flowN) * (0.4 + 0.6 * min(1.0, m * 2.0));
@@ -1159,7 +1168,8 @@ void mripShowMain(uint3 id : SV_DispatchThreadID) {
   if (id.x >= width || id.y >= height) return;
   const int x = int(id.x), y = int(id.y);
   const float W = float(width), H = float(height);
-  const float gyf = clamp((y + 0.5) * i3 / H - 0.5, 0.0, i3 - 1.001);
+)deep"
+R"deep(  const float gyf = clamp((y + 0.5) * i3 / H - 0.5, 0.0, i3 - 1.001);
   const float gxf = clamp((x + 0.5) * i2 / W - 0.5, 0.0, i2 - 1.001);
   const float4 g = mripGrid(gxf, gyf);
   const float sx = clamp(x + g.r * f0, 0.0, W - 1.001), sy = clamp(y + g.g * f0, 0.0, H - 1.001);
@@ -1178,8 +1188,7 @@ void mripShowMain(uint3 id : SV_DispatchThreadID) {
     const float all = max(0.0, (0.3 * c.r + 0.55 * c.g + 0.15 * c.b) / 255.0);
     const float lum = min(1.0, all), over = max(1.0, all);
     if (i0 == 1) {
-)deep"
-R"deep(      const float v = lum * lum * (3.0 - 2.0 * lum) * 255.0;
+      const float v = lum * lum * (3.0 - 2.0 * lum) * 255.0;
       c = float3(v * 0.82, v * 0.88, v);
     } else {
       const float a = clamp(lum / 0.6, 0.0, 1.0), b = clamp((lum - 0.6) / 0.4, 0.0, 1.0);
@@ -1338,7 +1347,8 @@ void flowMoshExperimentStepMain(uint3 id:SV_DispatchThreadID,uint3 tid:SV_GroupT
     fmExperimentParity=(tile.x*1664525u ^ tile.y*1013904223u)&1u;
   }
   // No thread leaves before the barrier, including incomplete edge groups.
-  GroupMemoryBarrierWithGroupSync();
+)deep"
+R"deep(  GroupMemoryBarrierWithGroupSync();
   if(id.x>=width || id.y>=height) return;
   float4 sample=flowMoshInput(int2(id.xy));
   float3 now=sample.rgb;
@@ -1359,8 +1369,7 @@ void flowMoshExperimentStepMain(uint3 id:SV_DispatchThreadID,uint3 tid:SV_GroupT
     float edge=0.015+0.10*saturate(f3);
     float residualGate=smoothstep(edge,edge+0.10,fmExperimentResidual);
     float2 crossVector=float2(-mv.y,mv.x)/max(length(mv),1.0);
-)deep"
-R"deep(    float signTile=fmExperimentParity==0u ? -1.0 : 1.0;
+    float signTile=fmExperimentParity==0u ? -1.0 : 1.0;
     // At most four half-resolution pixels; coherent per original tile.
     fracture=crossVector*(signTile*4.0*strength*residualGate*moving);
   }
@@ -1407,8 +1416,13 @@ cbuffer Params : register(b0) {
  uint4 lut[48];
  float4 tab[64];
 };
+#ifdef LOADS_ONLY   // no samplers (SDL's GPU renderer): every one of these is a texel's own middle
+float4 sampleSrc(int2 p){uint w,h;src.GetDimensions(w,h);return src.Load(int3(clamp(p,int2(0,0),int2(w,h)-1),0));}
+float4 sampleAux(int2 p){uint w,h;aux.GetDimensions(w,h);return aux.Load(int3(clamp(p,int2(0,0),int2(w,h)-1),0));}
+#else
 float4 sampleSrc(int2 p){uint w,h;src.GetDimensions(w,h);return src.SampleLevel(srcSampler,(float2(p)+.5)/float2(w,h),0.);}
 float4 sampleAux(int2 p){uint w,h;aux.GetDimensions(w,h);return aux.SampleLevel(auxSampler,(float2(p)+.5)/float2(w,h),0.);}
+#endif
 #define PEAK 1400.0
 float4 bytesAt(int2 p){float4 c=sampleSrc(p);return float4(clamp(c.rgb*255.0,-PEAK,PEAK),saturate(c.a));}
 // The SDR kernel's summed-area table, in floats: the sums of a 36x36 tile of
@@ -1564,8 +1578,13 @@ cbuffer Params : register(b0) {
  uint4 lut[48]; float4 tab[64];
 };
 #define PEAK 1400.0
+#ifdef LOADS_ONLY
+float4 bytesSrc(int2 p){p=clamp(p,int2(0,0),int2(srcW-1,srcH-1));return src.Load(int3(p,0))*255.;}
+float4 bytesAux(int2 p){p=clamp(p,int2(0,0),int2(auxW-1,auxH-1));return aux.Load(int3(p,0))*255.;}
+#else
 float4 bytesSrc(int2 p){p=clamp(p,int2(0,0),int2(srcW-1,srcH-1));return src.SampleLevel(srcSampler,(float2(p)+.5)/float2(srcW,srcH),0)*255.;}
 float4 bytesAux(int2 p){p=clamp(p,int2(0,0),int2(auxW-1,auxH-1));return aux.SampleLevel(auxSampler,(float2(p)+.5)/float2(auxW,auxH),0)*255.;}
+#endif
 uint hashTape(uint n){n^=n>>16;n*=0x7feb352du;n^=n>>15;n*=0x846ca68bu;n^=n>>16;return n;}
 float tapeNoise(uint n){return float(hashTape(n)>>8)*(1./16777216.);}
 float ramp(float x){x=saturate(x);return x*x*(3.-2.*x);}
@@ -1647,15 +1666,23 @@ Texture2D<float4> auxiliary : register(t1);
 SamplerState auxiliarySampler : register(s1);
 RWTexture2D<float4> result : register(u0);
 cbuffer Params : register(b0) {uint width,height,gridW,gridH;uint seed,padding0,padding1,padding2;float amount,lag,exposure,bloom;float temperature,dt,padding3,padding4;};
+#ifdef LOADS_ONLY
+float4 sourceAt(uint2 xy){return source.Load(int3(xy,0));}
+float4 correctionAt(float2 uv){uint w,h;auxiliary.GetDimensions(w,h);float2 at=uv*float2(w,h)-.5;int2 a=int2(floor(at));float2 f=at-float2(a);int2 top=int2(w,h)-1;
+ float4 p=auxiliary.Load(int3(clamp(a,int2(0,0),top),0)),q=auxiliary.Load(int3(clamp(a+int2(1,0),int2(0,0),top),0));
+ float4 r=auxiliary.Load(int3(clamp(a+int2(0,1),int2(0,0),top),0)),s=auxiliary.Load(int3(clamp(a+int2(1,1),int2(0,0),top),0));return lerp(lerp(p,q,f.x),lerp(r,s,f.x),f.y);}
+#else
 float4 sourceAt(uint2 xy){return source.SampleLevel(sourceSampler,(float2(xy)+.5)/float2(width,height),0);}
+float4 correctionAt(float2 uv){return auxiliary.SampleLevel(auxiliarySampler,uv,0);}
+#endif
 float3 chargeAt(uint2 xy){float4 p=sourceAt(xy);float3 e=max(p.rgb,0.)*p.a;return saturate(e*e*(.55+1.45*exposure));}
 float3 targetAt(uint2 q){uint2 dims=uint2(width,height),grid=uint2(gridW,gridH);uint2 lo=((q*4+1)*dims)/(grid*4),hi=((q*4+3)*dims)/(grid*4);float3 a=chargeAt(lo),b=chargeAt(uint2(hi.x,lo.y)),c=chargeAt(uint2(lo.x,hi.y)),d=chargeAt(hi);return .18*(a+b+c+d)+.28*max(max(a,b),max(c,d));}
-float3 historyAt(int2 xy){int2 c=clamp(xy,int2(0,0),int2(gridW,gridH)-1);return auxiliary.SampleLevel(auxiliarySampler,(float2(c)+.5)/float2(gridW,gridH),0).rgb;}
+float3 historyAt(int2 xy){int2 c=clamp(xy,int2(0,0),int2(gridW,gridH)-1);return correctionAt((float2(c)+.5)/float2(gridW,gridH)).rgb;}
 #ifndef PICKUP_COMPOSITE
 [numthreads(8,8,1)] void pickupUpdateMain(uint3 id:SV_DispatchThreadID){if(id.x>=gridW||id.y>=gridH)return;float3 target=targetAt(id.xy);if(seed!=0){result[id.xy]=float4(target,1);return;}float3 old=historyAt(int2(id.xy));float base=.025+1.10*lag*lag;float3 mult=clamp(1.+1.35*(temperature-.5)*float3(1,-.1,-1),.32,1.68);float3 fall=max(.012,base*(.24+1.22*old)*mult),rise=max(.009,base*.17*mult);float3 tau=float3(target.r>=old.r?rise.r:fall.r,target.g>=old.g?rise.g:fall.g,target.b>=old.b?rise.b:fall.b);float3 q=saturate(target+(old-target)*exp(-dt/tau));result[id.xy]=float4(q,1);}
 [numthreads(8,8,1)] void pickupCorrectionMain(uint3 id:SV_DispatchThreadID){if(id.x>=gridW||id.y>=gridH)return;int2 p=int2(id.xy);float3 q=historyAt(p),target=targetAt(id.xy);float3 a=historyAt(p+int2(-1,0)),b=historyAt(p+int2(1,0)),c=historyAt(p+int2(0,-1)),d=historyAt(p+int2(0,1));float3 edge=.65*max(max(a,b),max(c,d))+.35*(a+b+c+d)*.25;float3 spill=saturate((max(q,edge)-.58)/.42);float3 lagSignal=sqrt(saturate(q))-sqrt(saturate(target));float3 beam=bloom*.18*spill*spill*(1.-sqrt(saturate(target)));result[id.xy]=float4(lagSignal+beam,0);}
 #else
-[numthreads(8,8,1)] void pickupCompositeMain(uint3 id:SV_DispatchThreadID){if(id.x>=width||id.y>=height)return;float4 p=sourceAt(id.xy);float3 correction=auxiliary.SampleLevel(auxiliarySampler,(float2(id.xy)+.5)/float2(width,height),0).rgb;result[id.xy]=float4(clamp(p.rgb+amount*p.a*correction,min(p.rgb,0.),5.5),p.a);}
+[numthreads(8,8,1)] void pickupCompositeMain(uint3 id:SV_DispatchThreadID){if(id.x>=width||id.y>=height)return;float4 p=sourceAt(id.xy);float3 correction=correctionAt((float2(id.xy)+.5)/float2(width,height)).rgb;result[id.xy]=float4(clamp(p.rgb+amount*p.a*correction,min(p.rgb,0.),5.5),p.a);}
 #endif
 
 )deep";

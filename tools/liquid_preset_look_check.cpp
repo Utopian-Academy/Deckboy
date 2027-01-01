@@ -7,7 +7,7 @@
 namespace lp=deckboy::liquid::preset;
 namespace liquid=deckboy::liquid;
 namespace bm=deckboy::look_morph;
-int n=0;void ck(bool v,const char* m){++n;if(!v){std::cerr<<"FAIL "<<m<<"\n";std::exit(1);}}
+int checksMade=0;void ck(bool v,const char* m){++checksMade;if(!v){std::cerr<<"FAIL "<<m<<"\n";std::exit(1);}}
 std::vector<std::string> split(const std::string& s) {
   std::vector<std::string> r;std::size_t start=0;
   for(;;){auto pos=s.find('\t',start);r.push_back(s.substr(start,pos-start));if(pos==std::string::npos)return r;start=pos+1;}
@@ -59,5 +59,5 @@ int main() {
   }
   liquid::PhaseClock clock;clock.tick(0,.3f);double prior=clock.tick(.1,.3f);
   double now=clock.tick(.2,.9f);ck(now>prior&&now-prior<.14,"existing source speed integrates, no clock reset");
-  std::cout<<"PASS "<<n<<" typed source-preset schema/identity/actual native pixel and phase checks\n";
+  std::cout<<"PASS "<<checksMade<<" typed source-preset schema/identity/actual native pixel and phase checks\n";
 }

@@ -330,6 +330,31 @@ def compare(a, b):
     return sum(1 for x, y in zip(*raw) if abs(x - y) > 40) / size
 
 
+def where(a, b):
+    """Which ninths of the desk (left to right, top down) two pictures differ in, and by how much of each."""
+    raw = [subprocess.run(["ffmpeg", "-v", "error", "-i", str(p), "-vf", "scale=480:270", "-f", "rawvideo", "-pix_fmt", "gray",
+                           "-"], capture_output=True).stdout for p in (a, b)]
+    if any(len(r) != 480 * 270 for r in raw):
+        return "no picture"
+    parts = [0] * 9
+    for i, (x, y) in enumerate(zip(*raw)):
+        parts[i // 480 // 90 * 3 + i % 480 // 160] += abs(x - y) > 40
+    return " ".join(f"{p / 14400:.2f}" for p in parts)
+
+
+def settled(db, name):
+    """A picture of the desk once nothing on it moves any more: row pictures and the
+    strip come from workers, which take their time on a loaded machine."""
+    last = db.snapshot(work / f"{name}-0.bmp")
+    for i in range(1, 25):
+        time.sleep(1.0)
+        now = db.snapshot(work / f"{name}-{i}.bmp")
+        if compare(last, now) < 0.001:
+            return now
+        last = now
+    return last
+
+
 if not only or "4" in only:
     print("check: the card is reset under a playing show")
     with run("reset", [long1, long2], env={"DECKBOY_TEST_CARD_RESET": "14,20"}) as db:
@@ -337,7 +362,7 @@ if not only or "4" in only:
         db.send("SEEK 5")
         db.send("PAUSE")
         time.sleep(3.0)   # row pictures, the strip
-        before = db.snapshot(work / "desk-before.bmp")
+        before = settled(db, "desk-before")
         db.send("PLAY")
         report("reset once", until(lambda: show_log(db).count("drawing again") >= 1, 40), show_log(db)[-400:])
         ok, still, seen = goes_on(db)
@@ -351,9 +376,9 @@ if not only or "4" in only:
         # The desk says "The graphics card was reset." for six and a half
         # seconds, over its picture: longer than that.
         time.sleep(8.0)
-        after = db.snapshot(work / "desk-after.bmp")
+        after = settled(db, "desk-after")
         differs = compare(before, after)
-        report("the desk is the same picture as before", differs < 0.02, f"{differs:.3f} differs")
+        report("the desk is the same picture as before", differs < 0.02, f"{differs:.3f} differs, by ninths: {where(before, after)}")
         picture = db.snapshot(work / "output-after.bmp", output=True)
         report("the output has its picture", picture.stat().st_size > 1000 and compare(picture, before) > 0.05)
         times = [int(t) for t in re.findall(r"rebuilt in (\d+) ms", show_log(db))]

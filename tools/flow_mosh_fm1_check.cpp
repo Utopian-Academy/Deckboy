@@ -2,8 +2,8 @@
 #include <iostream>
 #include <cstdlib>
 using namespace deckboy::effects;
-int n=0;
-void ck(bool b,const char* s){++n;if(!b){std::cerr<<"FAIL "<<s<<'\n';std::exit(1);}}
+int checksMade=0;
+void ck(bool b,const char* s){++checksMade;if(!b){std::cerr<<"FAIL "<<s<<'\n';std::exit(1);}}
 int main(){
  CueEffect fx;fx.kind=CueEffectKind::FlowMosh;fx.amount=.9f;fx.paramA=.96f;fx.paramB=.3f;fx.paramC=.035f;fx.paramD=.55f;fx.paramE=.08f;
  for(int which=0;which<kCueEffectParamSlots;++which){
@@ -38,6 +38,6 @@ int main(){
  auto replace=[&](std::string bad){auto s=ext;auto at=s.find("FM1,");auto e=s.find(':',at);s.replace(at,e-at,bad);return parseCueEffects(s+"|invert:1:0:0:0:0:0");};
  for(auto bad:{"FM2,1,.5,.5","FM1,3,.5,.5","FM1,1,nan,.5","FM1,1,.5junk,.5","FM1,1,.5,.5,extra","FM1,1,.5"}){auto a=replace(bad);ck(a.size()==2&&a[0]==fx&&a[1].kind==CueEffectKind::Invert,"malformed extension inert");}
  auto z=replace("FM1,2,4,-1");ck(z[0].flowMoshOperator.strength==1&&z[0].flowMoshOperator.shape==0,"load clamps");
- ck(!modulateCueEffectStack({fx},1,0,out),"legacy no copy");std::cout<<"PASS "<<n<<"\n";
+ ck(!modulateCueEffectStack({fx},1,0,out),"legacy no copy");std::cout<<"PASS "<<checksMade<<"\n";
 #endif
 }

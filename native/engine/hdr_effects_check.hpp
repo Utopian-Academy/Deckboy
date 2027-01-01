@@ -459,13 +459,13 @@ inline bool checkEffect(Runner* card, const Case& c, int w, int h) {
   Runner& run = card && !deepfx::draws(e.kind) ? *card : processor;
   const std::vector<effects::CueEffect> stack {e};
   std::vector<std::vector<std::uint8_t>> a(1), b(1), s(1);
-  Bytes bytes, small;
+  Bytes bytes, inBytes;
   Light light, large, hdr, shown;
   std::string why;
   run.fresh();
   for (int f = 0; f < frames; ++f) {
     sdrPicture(w, h, f, bytes, light);
-    if (!run.sdr(bytes, w, h, stack, contextAt(w, h, f, a), small)) {
+    if (!run.sdr(bytes, w, h, stack, contextAt(w, h, f, a), inBytes)) {
       std::printf("  %-50s its 8-bit version did not run\n", c.spec.c_str());
       return false;
     }
@@ -474,7 +474,7 @@ inline bool checkEffect(Runner* card, const Case& c, int w, int h) {
       return false;
     }
   }
-  const Difference d = compare(small, large);
+  const Difference d = compare(inBytes, large);
   run.fresh();
   hdrPicture(w, h, hdr);
   const Seen in = look(hdr, w, h);
@@ -510,7 +510,10 @@ inline bool checkParts(Runner& card, int w, int h) {
     {{"shatter:0.7", "relight:0.5", "blur:0.5", ""}, 1},
     {{"scotopic:0.8", "invert:0.3", "feedback_bloom:0.7:0.4:0.6", ""}, 6},
     {{"melt:0.5:0.4:0.5", "melt:0.8:0.7:0.2", "", ""}, 1},
-    {{"glow:0.5", "melt:0.5:0.4:0.5", "wavefront:0.6", "melt:0.8:0.7:0.2"}, 1},
+    {{"melt:0.5:0.4:0.5", "wavefront:0.6", "melt:0.8:0.7:0.2", ""}, 1},
+    // Not wavefront after the glow: it jumps at a brightness, so the half step
+    // the glow is rounded by on its way through the chain moves a whole line.
+    {{"glow:0.5", "melt:0.5:0.4:0.5", "relight:0.6", "melt:0.8:0.7:0.2"}, 1},
   };
   bool right = true;
   for (const Stack& s : list) {

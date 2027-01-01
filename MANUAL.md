@@ -2413,9 +2413,9 @@ HDR** (or `OUTPUT HDR ON` for the focused output) gives a window output a linear
   file is 1000 nits sent. The display shows what it can and clips the rest.
   That holds wherever the video is decoded: on the graphics card (HDR10 on
   Windows) or by the processor (macOS and Linux, and on Windows HLG video and
-  any clip the card does not decode). On Windows that holds with a grade, a
-  key, any effect and any transition on it too. On macOS and Linux an HDR clip
-  with one of those shows its SDR picture, and the show log says so.
+  any clip the card does not decode). It holds with a grade, a key, any effect
+  and any transition on it too. Where the graphics card can't do one of those
+  in HDR, the clip plays in SDR, and the desk and the show log say so.
 - **ST 2110** from an HDR output carries HDR: 10-bit 4:2:2 in the output's
   signal, declared in the SDP as `TCS=PQ` or `TCS=HLG`, `colorimetry=BT2100`.
 - **SDI** (a DeckLink on a 10-bit route) carries HDR too, tagged Rec.2020 and

@@ -92,6 +92,14 @@ std::shared_ptr<Shader> parseShader(const std::string& text, const std::string& 
 // Compile a parsed shader (SPIR-V, HLSL, MSL) and read the block's offsets.
 // Returns false and sets `problem` on failure. Thread-safe.
 bool compileShader(Shader& shader);
+// A Direct3D compute kernel's text (gpu_effects_deep.hpp) for SDL's GPU
+// renderer, compiled once a run. `problem` says why there is none.
+struct Kernel {
+  std::vector<std::uint32_t> spirv;
+  std::string msl;
+  std::string problem;
+};
+std::shared_ptr<const Kernel> compiledKernel(const char* text, const char* entry, int textures, bool metal);
 // Decode and validate this parsed shader's immutable file-local assets.
 bool loadImportedImages(Shader& shader);
 // Read, parse and compile a file; cached by path, size and modified time.

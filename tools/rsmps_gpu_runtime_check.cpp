@@ -4,8 +4,8 @@
 #include <stdexcept>
 using namespace deckboy::rsmps::gpu;
 using namespace deckboy::effects;
-static int n=0;
-static void check(bool b,const char* m){if(!b)throw std::runtime_error(m);++n;}
+static int checksMade=0;
+static void check(bool b,const char* m){if(!b)throw std::runtime_error(m);++checksMade;}
 int main(){
  try{
   check(static_cast<int>(CueEffectKind::FlowMosh)==62&&static_cast<int>(CueEffectKind::Kuwahara)==63&&static_cast<int>(CueEffectKind::Droste)==64,"stable appended effect IDs");
@@ -50,6 +50,6 @@ int main(){
   std::vector<std::uint8_t> pix(32*32*4,123),original=pix;
   CueEffectContext ctx;ctx.width=ctx.height=32;ctx.seconds=1;applyCueEffectStack(pix,{a,b},ctx);
   check(pix==original,"no experimental CPU fallback in default or GPU build");
-  std::cout<<"PASS "<<n<<" native runtime policy/binding/persistence/dry checks\n";
+  std::cout<<"PASS "<<checksMade<<" native runtime policy/binding/persistence/dry checks\n";
  }catch(const std::exception& e){std::cerr<<"FAIL "<<e.what()<<'\n';return 1;}
 }

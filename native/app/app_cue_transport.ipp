@@ -3171,29 +3171,42 @@
     if (project_.decks[static_cast<std::size_t>(deckIndex)].playlistOpacity < 0.999f) {
       return false;
     }
+    // An HDR output's first: its copy keeps the light, and has SDR pixels too.
+    std::vector<int> outputs;
     for (int o = 0; o < static_cast<int>(project_.outputs.size()); ++o) {
-      if (project_.outputs[static_cast<std::size_t>(o)].hostDeckIndex != deckIndex) continue;
-      OutputRuntime* output = runtimeForOutput(o);
-      if (!output || !output->outputRenderer) continue;
+      const OutputRuntime* output = runtimeForOutput(o);
+      if (project_.outputs[static_cast<std::size_t>(o)].hostDeckIndex != deckIndex || !output || !output->outputRenderer) continue;
+      outputs.insert(output->hdr ? outputs.begin() : outputs.end(), o);
+    }
+    for (const int o : outputs) {
+      OutputRuntime* const output = runtimeForOutput(o);
       const int w = output->compositorWidth, h = output->compositorHeight;
-      if (w <= 0 || h <= 0) continue;
-      SDL_Renderer* renderer = output->outputRenderer;
-      SDL_Texture* canvas = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA32,
-                                              SDL_TEXTUREACCESS_TARGET, w, h);
-      if (!canvas) continue;
-      SDL_Texture* previous = SDL_GetRenderTarget(renderer);
-      SDL_Rect previousClip {};
-      const bool hadClip = SDL_RenderClipEnabled(renderer);
-      if (hadClip) SDL_GetRenderClipRect(renderer, &previousClip);
-      SDL_SetRenderTarget(renderer, canvas);
-      SDL_SetRenderClipRect(renderer, nullptr);
-      SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
-      SDL_RenderClear(renderer);
-      renderDeckWithTransitionIntoOutput(o, deckIndex, SDL_Rect {0, 0, w, h});
-      SDL_Surface* read = SDL_RenderReadPixels(renderer, nullptr);
-      SDL_SetRenderTarget(renderer, previous);
-      SDL_SetRenderClipRect(renderer, hadClip ? &previousClip : nullptr);
-      SDL_DestroyTexture(canvas);
+      // After a cut there is no mix on screen: the clip goes on playing into
+      // the next transition. (Until 2026-12-31 it froze, when it was taken out
+      // within the length the cut's transition would have had.)
+      if (w <= 0 || h <= 0 || !outputTransitionView(o, deckIndex, engine).active) continue;
+      // The mix as the output draws it, read back: `light` in half floats.
+      const auto drawn = [&](bool light) -> SDL_Surface* {
+        SDL_Renderer* renderer = output->outputRenderer;
+        SDL_Texture* canvas = light ? drawnPicture(renderer, w, h, true)
+                                    : SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_TARGET, w, h);
+        if (!canvas) return nullptr;
+        SDL_Texture* previous = SDL_GetRenderTarget(renderer);
+        SDL_Rect previousClip {};
+        const bool hadClip = SDL_RenderClipEnabled(renderer);
+        if (hadClip) SDL_GetRenderClipRect(renderer, &previousClip);
+        SDL_SetRenderTarget(renderer, canvas);
+        SDL_SetRenderClipRect(renderer, nullptr);
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
+        SDL_RenderClear(renderer);
+        renderDeckWithTransitionIntoOutput(o, deckIndex, SDL_Rect {0, 0, w, h});
+        SDL_Surface* read = SDL_RenderReadPixels(renderer, nullptr);
+        SDL_SetRenderTarget(renderer, previous);
+        SDL_SetRenderClipRect(renderer, hadClip ? &previousClip : nullptr);
+        SDL_DestroyTexture(canvas);
+        return read;
+      };
+      SDL_Surface* read = drawn(false);
       if (!read) return false;
       SDL_Surface* rgba = SDL_ConvertSurface(read, SDL_PIXELFORMAT_RGBA32);
       SDL_DestroySurface(read);
@@ -3205,13 +3218,31 @@
       out.colorspace = SDL_COLORSPACE_SRGB;
       static std::uint64_t frozenSerial = 0;
       out.index = (std::uint64_t {1} << 62) + ++frozenSerial;
-      out.pixels.resize(static_cast<std::size_t>(rgba->w) * static_cast<std::size_t>(rgba->h) * 4u);
+      const std::size_t row = static_cast<std::size_t>(rgba->w) * 4u;
+      out.pixels.resize(row * static_cast<std::size_t>(rgba->h));
       for (int y = 0; y < rgba->h; ++y) {
-        std::memcpy(out.pixels.data() + static_cast<std::size_t>(y) * rgba->w * 4u,
-                    static_cast<const std::uint8_t*>(rgba->pixels) + static_cast<std::size_t>(y) * rgba->pitch,
-                    static_cast<std::size_t>(rgba->w) * 4u);
+        std::memcpy(out.pixels.data() + static_cast<std::size_t>(y) * row,
+                    static_cast<const std::uint8_t*>(rgba->pixels) + static_cast<std::size_t>(y) * rgba->pitch, row);
       }
       SDL_DestroySurface(rgba);
+      const DecodedFrame* const arriving = engine.currentFrame();
+      const auto keptLook = output->heldGpuLookTextures.find(deckIndex);
+      const bool anyHdr = frameIsHdr(*engine.outgoingFrame()) || (arriving && frameIsHdr(*arriving)) ||
+                          (keptLook != output->heldGpuLookTextures.end() && keptLook->second);
+      if (output->hdr && anyHdr) {
+        SDL_Surface* const light = drawn(true);
+        if (light && light->format == SDL_PIXELFORMAT_RGBA64_FLOAT && light->w == out.width && light->h == out.height) {
+          auto halves = std::make_shared<std::vector<std::uint16_t>>(row * static_cast<std::size_t>(out.height));
+          for (int y = 0; y < out.height; ++y) {
+            std::memcpy(halves->data() + static_cast<std::size_t>(y) * row,
+                        static_cast<const std::uint8_t*>(light->pixels) + static_cast<std::size_t>(y) * light->pitch, row * 2u);
+          }
+          out.hdrLinear = std::move(halves);
+        }
+        SDL_DestroySurface(light);
+        if (!out.hdrLinear) std::cerr << "transition on HDR: output " << (o + 1) << ", a take during a transition: SDR, 8 BITS, because "
+                                      << "the mix would not come back in half floats" << std::endl;
+      }
       return true;
     }
     return false;
@@ -3502,16 +3533,28 @@
     const bool hdr = frame.isGpu() ? SDL_COLORSPACETRANSFER(frameColorspace(frame)) == SDL_TRANSFER_CHARACTERISTICS_PQ
                                    : frame.hdrLinear != nullptr;
     const bool onProcessor = hdr && deckboy::gpu::gpuEffectsHdrOnProcessor(cue.effects);
-    if (!hdr && !tailLookFrame(ownerIndex, *tail.engine, cue, frame, tail.look, false)) return false;
+    // From memory, whole, on SDL's GPU renderer (runLayerEffectsFromNv12). An SDR
+    // output beside it drew the 8-bit effects there, and goes on with those.
+    const auto takesLight = [&](int o) {
+      const OutputRuntime* output = runtimeForOutput(o);
+      return output && deckboy::gpu::gpuEffectsTakeLight(output->gpuEffects);
+    };
+    const bool light = hdr && !frame.isGpu() && std::any_of(tail.gpuOutputs.begin(), tail.gpuOutputs.end(), takesLight);
+    const bool bytesToo = light && !std::all_of(tail.gpuOutputs.begin(), tail.gpuOutputs.end(), takesLight);
+    if (light && frame.hdrLinear->size() < static_cast<std::size_t>(frame.width) * frame.height * 4) return false;
+    if ((!hdr || bytesToo) && !tailLookFrame(ownerIndex, *tail.engine, cue, frame, tail.look, false)) return false;
     const auto& graded = tail.look;
     deckboy::effects::CueEffectContext fxCtx;
     int hdrShrink = 1;
-    if (auto it = layerFxShrink_.find(ownerIndex); hdr && it != layerFxShrink_.end()) hdrShrink = std::clamp(it->second, 1, 8);
-    const int hdrW = std::max(2, (frame.width & ~1) / hdrShrink), hdrH = std::max(2, (frame.height & ~1) / hdrShrink);
-    fxCtx.width = hdr ? hdrW : graded.width;
-    fxCtx.height = hdr ? hdrH : graded.height;
-    fxCtx.pixelScale = hdr ? 1.0 / hdrShrink
-                       : graded.logicalWidth > 0 ? static_cast<double>(graded.width) / graded.logicalWidth : 1.0;
+    if (auto it = layerFxShrink_.find(ownerIndex); hdr && !light && it != layerFxShrink_.end()) hdrShrink = std::clamp(it->second, 1, 8);
+    const int hdrW = light ? frame.width : std::max(2, (frame.width & ~1) / hdrShrink);
+    const int hdrH = light ? frame.height : std::max(2, (frame.height & ~1) / hdrShrink);
+    const auto sizeFor = [&](bool inHdr) {
+      fxCtx.width = inHdr ? hdrW : graded.width;
+      fxCtx.height = inHdr ? hdrH : graded.height;
+      fxCtx.pixelScale = inHdr ? 1.0 / hdrShrink
+                         : graded.logicalWidth > 0 ? static_cast<double>(graded.width) / graded.logicalWidth : 1.0;
+    };
     fxCtx.frameIndex = (tailLookAnimates(cue) && isDefaultStillDurationCueKind(cue.kind))
                          ? motionDriverFrameCounter_ : frame.index;
     fxCtx.seconds = lfoSeconds_;
@@ -3535,12 +3578,15 @@
       OutputRuntime* output = runtimeForOutput(o);
       if (!output || !output->gpuEffects) continue;
       fxCtx.stateHold = !first;   // stepped once a frame, as two outputs of one deck are
-      if (hdr) {
+      const bool inHdr = hdr && (!light || takesLight(o));
+      sizeFor(inHdr);
+      if (inHdr) {
         const int slot = tailIndexFor(ownerIndex);
-        SDL_Texture* from = frame.isGpu() ? cardTextureOf(*output, slot, frame) : hdrLinearTexture(*output, slot, cue, frame);
-        SDL_Texture* light = from ? pictureForEffects(*output, slot, from, hdrW, hdrH, true) : nullptr;
-        if (!light || !deckboy::gpu::runGpuEffectsHdr(output->gpuEffects, slot, light, hdrW, hdrH, !output->hdr, stack,
-                                                      fxCtx, hdrLookOf(cue))) {
+        SDL_Texture* from = light ? nullptr : frame.isGpu() ? cardTextureOf(*output, slot, frame) : hdrLinearTexture(*output, slot, cue, frame);
+        SDL_Texture* picture = from ? pictureForEffects(*output, slot, from, hdrW, hdrH, true) : nullptr;
+        if ((!picture && !light) ||
+            !deckboy::gpu::runGpuEffectsHdr(output->gpuEffects, slot, picture, hdrW, hdrH, !output->hdr, stack, fxCtx,
+                                            hdrLookOf(cue), nullptr, light ? frame.hdrLinear->data() : nullptr)) {
           continue;
         }
       } else if (!deckboy::gpu::runGpuEffects(output->gpuEffects, tailIndexFor(ownerIndex), graded.pixels.data(),

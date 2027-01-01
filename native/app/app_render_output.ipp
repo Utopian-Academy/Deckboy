@@ -1357,6 +1357,18 @@
   // between two sizes (and reset that memory) at the boundary.
   // The GPU effects for this output's renderer, made the first time a layer
   // wants them. False where they do not run (the CPU path then).
+  // Whether the HDR versions of `stack` (empty: of the transitions) are still
+  // being made for this output: nothing of it is drawn in SDR for them.
+  bool hdrShadersPending(OutputRuntime& runtime, const std::vector<deckboy::effects::CueEffect>& stack) {
+    if (deckboy::gpu::gpuEffectsHdrPending(stack)) return true;
+#ifndef _WIN32
+    // On SDL's GPU renderer they come with the output's effects, in one piece.
+    return !ensureGpuEffects(runtime) && !runtime.gpuEffectsTried;
+#else
+    (void) runtime;
+    return false;
+#endif
+  }
   bool ensureGpuEffects(OutputRuntime& runtime) {
     if (!runtime.gpuEffectsTried) {
       if (!deckboy::gpu::gpuEffectsShadersReady(runtime.outputRenderer)) {
@@ -1530,11 +1542,20 @@
                                 : deckboy::gpu::gpuEffectsSupportStack(stack) &&
                                     deckboy::gpu::gpuEffectsSupportStackFor(runtime.gpuEffects, stack);
     };
-    if (!ensureGpuEffects(runtime) || !deckboy::gpu::gpuEffectsTakeNv12(runtime.gpuEffects) ||
+    // SDL's GPU renderer (Metal, Vulkan) has an HDR picture from memory alone,
+    // for an HDR output, and always whole.
+    const bool ready = ensureGpuEffects(runtime);
+    const bool lightHere = ready && fromLight && runtime.hdr && deckboy::gpu::gpuEffectsTakeLight(runtime.gpuEffects);
+    if (!ready || !(lightHere || deckboy::gpu::gpuEffectsTakeNv12(runtime.gpuEffects)) ||
         (stackHere && !drawnHere()) || (!stackHere && !cueHasPixelEffects(cue))) {
-      if (hdr) noteHdrEffects(runtime, deckIndex, cue, frame, "", stackHere && !runtime.hdr && !deckboy::gpu::gpuEffectsSupportStack(stack)
-                                ? "one of them, or two of them together, only the processor draws"
-                                : "this card's effects are not ready, or can't take them");
+      if (hdr) {
+        const char* const noLight = ready && !lightHere && fromLight ? deckboy::gpu::gpuEffectsNoLight(runtime.gpuEffects) : "";
+        noteHdrEffects(runtime, deckIndex, cue, frame, "",
+                       !ready && !runtime.gpuEffectsTried ? "this output's effects are still being made"
+                       : stackHere && !runtime.hdr && !deckboy::gpu::gpuEffectsSupportStack(stack)
+                         ? "one of them, or two of them together, only the processor draws"
+                       : *noLight ? noLight : "this card's effects are not ready, or can't take them");
+      }
       return nullptr;
     }
     // Never reuse an SDR result for a half-float pass (or vice versa)
@@ -1547,7 +1568,7 @@
         ran.first == frame.index && ran.second == key) {
       return cached->second;
     }
-    const int shrink = layerFxShrinkFor(deckIndex, frame, cue, target, layerWarp, true);
+    const int shrink = lightHere ? 1 : layerFxShrinkFor(deckIndex, frame, cue, target, layerWarp, true);
     deckboy::effects::CueEffectContext ctx;
     // (a still's own number never moves; its animated look goes by the app's)
     ctx.frameIndex = animates && isDefaultStillDurationCueKind(cue.kind) ? motionDriverFrameCounter_ : frame.index;
@@ -1565,7 +1586,8 @@
       ctx.textModeDeep = textModeDeepFor(deckIndex, cue);
     }
     const auto began = std::chrono::steady_clock::now();
-    const int fxW = std::max(2, (frame.width & ~1) / shrink), fxH = std::max(2, (frame.height & ~1) / shrink);
+    const int fxW = lightHere ? frame.width : std::max(2, (frame.width & ~1) / shrink);
+    const int fxH = lightHere ? frame.height : std::max(2, (frame.height & ~1) / shrink);
     SDL_Texture* done = nullptr;
     bool heldForShaders = false, inHdr = false;
     if (hdr) {
@@ -1575,10 +1597,10 @@
       const deckboy::gpu::HdrLook look = hdrLookOf(cue);
       static const std::vector<deckboy::effects::CueEffect> none;
       // From memory as it is when the processor has it first and at full size.
-      const bool straight = fromLight && onProcessor && fxW == frame.width && fxH == frame.height &&
+      const bool straight = fromLight && fxW == frame.width && fxH == frame.height &&
                             frame.hdrLinear->size() >= static_cast<std::size_t>(fxW) * fxH * 4 &&
-                            deckboy::gpu::gpuEffectsHdrBeginOnProcessor(stack, look);
-      SDL_Texture* const from = straight ? nullptr : fromLight ? hdrLinearTexture(runtime, deckIndex, cue, frame) : nv12;
+                            (lightHere || (onProcessor && deckboy::gpu::gpuEffectsHdrBeginOnProcessor(stack, look)));
+      SDL_Texture* const from = straight || lightHere ? nullptr : fromLight ? hdrLinearTexture(runtime, deckIndex, cue, frame) : nv12;
       SDL_Texture* const light = from ? pictureForEffects(runtime, deckIndex, from, fxW, fxH, true) : nullptr;
       if (light || straight) {
         done = deckboy::gpu::runGpuEffectsHdr(runtime.gpuEffects, deckIndex, light, fxW, fxH, !runtime.hdr,
@@ -1593,7 +1615,7 @@
       // place and nothing is kept, so the next draw tries again (Diver,
       // 2026-12-31: a still clip kept its 8-bit picture for good). Where they
       // can't be had at all, the look goes on in SDR and it is said.
-      heldForShaders = !done && runtime.hdr && deckboy::gpu::gpuEffectsHdrPending(stackHere ? stack : none);
+      heldForShaders = !done && runtime.hdr && hdrShadersPending(runtime, stackHere ? stack : none);
       // Nor for what comes from memory, whose SDR pixels are there for it.
       if (!done && (heldForShaders || cueHasPixelEffects(cue) || fromLight || onProcessor)) {
         noteEffectChainCost(deckIndex, 0.0);
@@ -1760,6 +1782,23 @@
 #endif
   }
 
+  // A picture to draw into: linear light in half floats, or SDR bytes.
+  static SDL_Texture* drawnPicture(SDL_Renderer* renderer, int w, int h, bool light) {
+    const SDL_PropertiesID props = SDL_CreateProperties();
+    SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_FORMAT_NUMBER, light ? SDL_PIXELFORMAT_RGBA64_FLOAT : SDL_PIXELFORMAT_RGBA32);
+    SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_ACCESS_NUMBER, SDL_TEXTUREACCESS_TARGET);
+    SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_WIDTH_NUMBER, w);
+    SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_HEIGHT_NUMBER, h);
+    SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_COLORSPACE_NUMBER, light ? SDL_COLORSPACE_SRGB_LINEAR : SDL_COLORSPACE_SRGB);
+    if (light) {   // as an HDR output's compositor (ensureOutputCompositor)
+      SDL_SetFloatProperty(props, SDL_PROP_TEXTURE_CREATE_SDR_WHITE_POINT_FLOAT, 1.0f);
+      SDL_SetFloatProperty(props, SDL_PROP_TEXTURE_CREATE_HDR_HEADROOM_FLOAT, 1.0f);
+    }
+    SDL_Texture* const made = SDL_CreateTextureWithProperties(renderer, props);
+    SDL_DestroyProperties(props);
+    return made;
+  }
+
   // `hdr` drawn at w x h into a picture of this output's renderer for its
   // effects: linear light in half floats (`light`), nothing cut and nothing
   // tone mapped, or plain SDR bytes.
@@ -1771,19 +1810,7 @@
     if (!picture || static_cast<int>(haveW) != w || static_cast<int>(haveH) != h ||
         SDL_GetNumberProperty(SDL_GetTextureProperties(picture), SDL_PROP_TEXTURE_FORMAT_NUMBER, 0) != format) {
       if (picture) SDL_DestroyTexture(picture);
-      const SDL_PropertiesID props = SDL_CreateProperties();
-      SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_FORMAT_NUMBER, format);
-      SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_ACCESS_NUMBER, SDL_TEXTUREACCESS_TARGET);
-      SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_WIDTH_NUMBER, w);
-      SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_HEIGHT_NUMBER, h);
-      SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_COLORSPACE_NUMBER,
-                            light ? SDL_COLORSPACE_SRGB_LINEAR : SDL_COLORSPACE_SRGB);
-      if (light) {   // as an HDR output's compositor (ensureOutputCompositor)
-        SDL_SetFloatProperty(props, SDL_PROP_TEXTURE_CREATE_SDR_WHITE_POINT_FLOAT, 1.0f);
-        SDL_SetFloatProperty(props, SDL_PROP_TEXTURE_CREATE_HDR_HEADROOM_FLOAT, 1.0f);
-      }
-      picture = SDL_CreateTextureWithProperties(runtime.outputRenderer, props);
-      SDL_DestroyProperties(props);
+      picture = drawnPicture(runtime.outputRenderer, w, h, light);
       if (!picture) return nullptr;
       SDL_SetTextureBlendMode(picture, SDL_BLENDMODE_NONE);
     }
@@ -2196,8 +2223,28 @@
     // Until the incoming cue has a frame, currentFrame returns the outgoing
     // hold. The transition draws that hold once; blending it as both pictures
     // raises the opacity and briefly restores the wrong cue's look/geometry.
-    if (sourceFrame == sourceRuntime->mediaEngine->outgoingFrame() &&
-        outputTransitionView(outputIndex, sourceDeckIndex, *sourceRuntime->mediaEngine).active) return;
+    if (sourceFrame && sourceFrame == sourceRuntime->mediaEngine->outgoingFrame()) {
+      const MediaEngine& engine = *sourceRuntime->mediaEngine;
+      if (outputTransitionView(outputIndex, sourceDeckIndex, engine).active) return;
+      // After a cut it stays up as it was, in its own look and geometry. Until
+      // 2026-12-31 it went through the next cue's: a red picture waiting for a
+      // camera with an invert on it turned blue, and an effect with a memory
+      // (Slit Scan) began with the clip before it.
+      if (!engine.holdsItsOwnPicture() &&
+          cuePreviewCacheKey(engine.outgoingGeometryCue()) != cuePreviewCacheKey(*sourceCue)) {
+        if (const DecodedFrame* out = cpuFrameForTransition(*outputRuntime, sourceFrame, sourceDeckIndex, "out", true);
+            out && out->width > 0 && out->height > 0) {
+          SDL_BlendMode blend = SDL_BLENDMODE_BLEND;
+          const float gain = layerOpacity(sourceDeckIndex) * engine.outgoingSourceGain() *
+                             static_cast<float>(outputCrossfadeGain(stackOutputIndex, stackIndex, blend));
+          noteLayerVisibility(*outputRuntime, outputIndex, sourceDeckIndex, true, "");
+          outputRuntime->gpuTransitionSlots[sourceDeckIndex];   // what it takes on the card is swept with a transition's
+          renderTransitionFrame(*outputRuntime, *out, sourceDeckIndex, target,
+                                static_cast<Uint8>(std::lround(255.0f * std::clamp(gain, 0.0f, 1.0f))), "transition", layerWarp, blend);
+        }
+        return;
+      }
+    }
     if (outputRuntime->gpuEffects && (!sourceFrame || !sourceFrame->gpuSource ||
         sourceFrame->gpuSource->kind != deckboy::gpu::SourcePlan::Isf)) {
       deckboy::gpu::releaseGpuSourceImports(outputRuntime->gpuEffects, sourceDeckIndex);
@@ -2473,7 +2520,7 @@
       }
       // Still being made: the next draw tries again (Diver). Falling through
       // would keep the SDR copy in its place.
-      if (deckboy::gpu::gpuEffectsHdrPending(sourceCue->effects)) return;
+      if (hdrShadersPending(*outputRuntime, sourceCue->effects)) return;
     }
     if (outputRuntime->hdr && sourceFrame->hdrLinear && !cueHasPixelEffects(*sourceCue) &&
         !deckboy::effects::cueEffectStackActive(sourceCue->effects)) {
@@ -3262,6 +3309,7 @@
   static constexpr int kGpuMatteSlotBase = 1 << 21;
   static constexpr int kGpuMatteFieldSlotBase = 1 << 22;
   static constexpr int kGpuTransitionSlotBase = 1 << 20;   // clear of the playlists' own slots
+  static constexpr int kGpuLightSlotBase = 3 << 20;        // what one of those begins with (outgoingLight)
 
   // A decoded frame still on this output's device that the video processor
   // can convert: NV12, or 10-bit SDR (an HDR frame's tone mapping is SDL's).
@@ -3446,8 +3494,8 @@
     int sw=out.width,sh=out.height;std::uint64_t stamp=0;
     // Kept SDL render-target looks need compositor ordering that SDL GPU
     // cannot expose without a present/readback. Preserve them via dissolve.
-    // An HDR output (Direct3D 11, whose copies run in order) takes any of them
-    // in linear light, SDR pictures too: its compositor is linear.
+    // An HDR output takes any of them in linear light, SDR pictures too: its
+    // compositor is linear (outgoingLight sees to the order on each renderer).
     if(rt.hdr) {
       source.texture=outgoingLight(rt,deck,geometry,out,true,sw,sh);
       if(!source.texture)return fail("the outgoing picture has no linear light here");
@@ -3536,6 +3584,7 @@
         continue;
       }
       deckboy::gpu::releaseGpuEffectsSlot(rt.gpuEffects, kGpuTransitionSlotBase + it->first);
+      deckboy::gpu::releaseGpuEffectsSlot(rt.gpuEffects, kGpuLightSlotBase + it->first);
       dropCardTexturesOf(rt, kGpuTransitionSlotBase + it->first);
       it = rt.gpuTransitionSlots.erase(it);
     }
@@ -3741,6 +3790,11 @@
 #endif
   }
 
+  static bool frameIsHdr(const DecodedFrame& frame) {
+    const SDL_TransferCharacteristics t = SDL_COLORSPACETRANSFER(frameColorspace(frame));
+    return frame.hdrLinear || t == SDL_TRANSFER_CHARACTERISTICS_PQ || t == SDL_TRANSFER_CHARACTERISTICS_HLG;
+  }
+
   // THE OUTGOING PICTURE IN LINEAR LIGHT AND HALF FLOATS, for the transitions an
   // HDR output's card draws itself (portal, shatter, clouds, ghastly and the
   // mattes): a look kept from its effects, a frame still on the card, or one in
@@ -3748,11 +3802,14 @@
   SDL_Texture* outgoingLight(OutputRuntime& rt, int deckIndex, const Cue& geometry, const DecodedFrame& out, bool any,
                              int& w, int& h) {
     const int slot = kGpuTransitionSlotBase + deckIndex;
-    const auto isHdr = [](const DecodedFrame& f) {
-      const SDL_TransferCharacteristics t = SDL_COLORSPACETRANSFER(frameColorspace(f));
-      return f.hdrLinear || t == SDL_TRANSFER_CHARACTERISTICS_PQ || t == SDL_TRANSFER_CHARACTERISTICS_HLG;
-    };
     SDL_Texture* from = nullptr;
+    // On SDL's GPU renderer nothing SDL has only just drawn can be read: the
+    // picture goes to the card from memory, or from a result of the effects'.
+    const bool lightHere = deckboy::gpu::gpuEffectsTakeLight(rt.gpuEffects);
+    const int lightSlot = kGpuLightSlotBase + deckIndex;
+    const auto stampOf = [&](const void* pixels) {
+      return (reinterpret_cast<std::uintptr_t>(pixels) ^ (static_cast<std::uint64_t>(out.index) * 0x9E3779B97F4A7C15ull)) | 1;
+    };
     if (SDL_Texture* kept = heldGpuLookFor(rt, deckIndex, out)) {
       float kw = 0.0f, kh = 0.0f;
       if (!SDL_GetTextureSize(kept, &kw, &kh)) return nullptr;
@@ -3762,8 +3819,12 @@
           SDL_PIXELFORMAT_RGBA64_FLOAT) {
         return kept;
       }
+      if (any && lightHere) {
+        rt.gpuTransitionSlots[deckIndex];
+        return deckboy::gpu::putGpuLightOfBytes(rt.gpuEffects, lightSlot, kept, nullptr, w, h);
+      }
       if (any) from = kept;
-    } else if (!any && !isHdr(out)) {
+    } else if (!any && !frameIsHdr(out)) {
       return nullptr;
     } else if (out.isGpu()) {
       w = out.width & ~1;
@@ -3772,10 +3833,25 @@
     } else if (out.width > 1 && out.height > 1 && out.hdrLinear) {
       w = out.width;
       h = out.height;
+      if (lightHere) {
+        rt.gpuTransitionSlots[deckIndex];   // swept with the transition
+        return out.hdrLinear->size() < static_cast<std::size_t>(w) * h * 4
+                 ? nullptr
+                 : deckboy::gpu::putGpuLight(rt.gpuEffects, lightSlot, out.hdrLinear->data(), w, h, stampOf(out.hdrLinear->data()));
+      }
       from = hdrLinearTexture(rt, slot, geometry, out);
     } else if (out.width > 1 && out.height > 1 && !out.pixels.empty()) {
       w = out.width;
       h = out.height;
+      if (lightHere) {
+        rt.gpuTransitionSlots[deckIndex];
+        const std::size_t bytes = static_cast<std::size_t>(w) * h * 4;
+        const auto converted = out.format == FramePixelFormat::RGBA32 ? nullptr : MediaEngine::outgoingRgbaPixels(out);
+        const std::uint8_t* const rgba = converted ? (converted->size() >= bytes ? converted->data() : nullptr)
+                                         : out.format == FramePixelFormat::RGBA32 && out.pixels.size() >= bytes ? out.pixels.data()
+                                                                                                               : nullptr;
+        return rgba ? deckboy::gpu::putGpuLightOfBytes(rt.gpuEffects, lightSlot, nullptr, rgba, w, h, stampOf(out.pixels.data())) : nullptr;
+      }
       from = uploadForTransition(rt, out, "transition:" + std::to_string(deckIndex));
     }
     rt.gpuTransitionSlots[deckIndex];   // swept with the transition
@@ -4090,15 +4166,16 @@
         viewType == "scopes" || viewType == "presenter") {
       return false;
     }
+#ifndef _WIN32
+    // Made as soon as an HDR output draws, in the background, so that they are
+    // there before the first cue that wants them.
+    ensureGpuEffects(runtime);
+#endif
     for (const auto& entry : outputSourceEntries(compositionOutputIndex)) {
       if (deckIsHeldOffOutput(entry.second)) continue;
       const MediaEngine* engine = mediaEngineForDeck(entry.second);
       const Cue* cue = engine ? engine->activeCue() : nullptr;
       const DecodedFrame* frame = cue ? engine->currentFrame() : nullptr;
-      const auto isHdr = [](const DecodedFrame& f) {
-        const SDL_TransferCharacteristics t = SDL_COLORSPACETRANSFER(frameColorspace(f));
-        return f.hdrLinear || t == SDL_TRANSFER_CHARACTERISTICS_PQ || t == SDL_TRANSFER_CHARACTERISTICS_HLG;
-      };
       // A transition with shaders of its own, out of an HDR picture; a matte's
       // are wanted for any picture here (outgoingLight).
       if (engine) {
@@ -4107,13 +4184,13 @@
         const bool ownShaders = view.style == TransitionStyle::Portal || view.style == TransitionStyle::Shatter ||
                                 view.style == TransitionStyle::Clouds || view.style == TransitionStyle::Ghastly;
         if (leaving && (view.style == TransitionStyle::Matte ||
-                        (ownShaders && (isHdr(*leaving) || runtime.heldGpuLookTextures.count(entry.second) != 0))) &&
-            deckboy::gpu::gpuEffectsHdrPending({})) {
+                        (ownShaders && (frameIsHdr(*leaving) || runtime.heldGpuLookTextures.count(entry.second) != 0))) &&
+            hdrShadersPending(runtime, {})) {
           return heldForHdrShaders(outputIndex, runtime, transitionStyleToken(view.style));
         }
       }
       if (!frame || !(deckboy::effects::cueEffectStackActive(cue->effects) || cueHasPixelEffects(*cue))) continue;
-      if (!isHdr(*frame) || !deckboy::gpu::gpuEffectsHdrPending(cue->effects)) continue;
+      if (!frameIsHdr(*frame) || !hdrShadersPending(runtime, cue->effects)) continue;
       return heldForHdrShaders(outputIndex, runtime, cue->name);
     }
     if (runtime.hdrHeldSince != 0) {
@@ -4672,9 +4749,18 @@
     loopSteps_.done("the monitor's picture and the sends");
     if (!monitorOnly) recordOutputBudgetWall(*runtime, renderW, renderH, outputPassStartNs, afterTapNs);
     if (!outputSnapPath_.empty() && outputIndex == outputSnapIndex_ && !screenless && !monitorOnly) {
-      if (SDL_Surface* shot = SDL_RenderReadPixels(runtime->outputRenderer, nullptr)) {
+      // name.light.f32: the float compositor itself (1.0 = 203 nits), which is
+      // there also where this screen takes no HDR.
+      const auto endsWith = [&](const std::string& end) {
+        return outputSnapPath_.size() > end.size() && outputSnapPath_.compare(outputSnapPath_.size() - end.size(), end.size(), end) == 0;
+      };
+      SDL_Texture* const light = usingCompositor && runtime->hdr && endsWith(".light.f32") ? runtime->compositorTexture : nullptr;
+      if (light) SDL_SetRenderTarget(runtime->outputRenderer, light);
+      SDL_Surface* const shot = SDL_RenderReadPixels(runtime->outputRenderer, nullptr);
+      if (light) SDL_SetRenderTarget(runtime->outputRenderer, nullptr);
+      if (shot) {
         const std::string& path = outputSnapPath_;
-        if (path.size() > 4 && path.compare(path.size() - 4, 4, ".f32") == 0) {
+        if (endsWith(".f32")) {
           // What an HDR window actually sends the display, as numbers: a float
           // RGBA dump (width, height as int32, then RGBA float32 per pixel). In
           // scRGB, 1.0 is 80 nits. A BMP of it means nothing: SDL tonemaps it.

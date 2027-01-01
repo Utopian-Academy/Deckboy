@@ -25,6 +25,7 @@
 #include <memory>
 
 #include "../core/cue_effects.hpp"
+#include "../core/fs.hpp"
 #include "isf.hpp"
 
 struct SDL_Renderer;
@@ -126,6 +127,18 @@ bool gpuEffectsHdrOnProcessor(const std::vector<deckboy::effects::CueEffect>& st
 bool gpuEffectsHdrBeginOnProcessor(const std::vector<deckboy::effects::CueEffect>& stack, const HdrLook& look);
 // Whether runGpuEffectsNv12 can run on this one.
 bool gpuEffectsTakeNv12(const GpuEffects* g);
+// Whether an HDR picture in memory (linear light in half floats) keeps its HDR
+// through effects and transitions on SDL's GPU renderer here, and why not.
+bool gpuEffectsTakeLight(const GpuEffects* g);
+const char* gpuEffectsNoLight(const GpuEffects* g);
+// One put on the card as `slot`'s picture, for runGpuTransitionHdr and
+// runGpuMatteTransitionHdr there. Null where gpuEffectsTakeLight is false.
+// `stamp`: the same one again is the same picture, and is not sent twice (0: send it).
+SDL_Texture* putGpuLight(GpuEffects* g, int slot, const std::uint16_t* halves, int w, int h, std::uint64_t stamp = 0);
+// The same from an SDR picture: RGBA in memory, or a texture of this renderer
+// (one that SDL draws into is handed to the card first, which waits for it).
+SDL_Texture* putGpuLightOfBytes(GpuEffects* g, int slot, SDL_Texture* texture, const std::uint8_t* rgba, int w, int h,
+                                std::uint64_t stamp = 0);
 
 // ---------------------------------------------------------------------------
 // LIVE UPSCALE (Cue::liveUpscale): the graphics card's own video super
@@ -384,13 +397,13 @@ bool gpuEffectsCodePending(const std::vector<deckboy::effects::CueEffect>& stack
 bool gpuEffectsHdrPending(const std::vector<deckboy::effects::CueEffect>& stack);
 // Where compiled shaders are kept between starts (Direct3D 11). Before
 // warmGpuEffectsShaders.
-void keepGpuShaderCode(const std::filesystem::path& folder);
+void keepGpuShaderCode(const dbfs::path& folder);
 // The code that came with Deckboy, so a first start compiles nothing of its own.
 // Before keepGpuShaderCode's.
-void useShippedGpuShaderCode(const std::filesystem::path& folder);
+void useShippedGpuShaderCode(const dbfs::path& folder);
 // Make those files (the package does), or check with no compiler that every one
 // is there. 0 = all of them.
-int gpuShaderCode(const std::filesystem::path& folder, bool make);
+int gpuShaderCode(const dbfs::path& folder, bool make);
 // True while any shader is being compiled: the processor is busy with that, and
 // says nothing about what a clip costs.
 bool gpuShadersCompiling();

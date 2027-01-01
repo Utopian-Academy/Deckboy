@@ -1241,6 +1241,8 @@ class MediaEngine {
   // output's placement code can read. The OUTPUT draws transitions itself, and
   // drew the outgoing picture stretched to the whole raster -- so a cue fitted
   // with letterbox bars snapped to full frame the moment a transition began.
+  // The picture held until a decoder is running again is this cue's own.
+  bool holdsItsOwnPicture() const { return heldForRestart_; }
   Cue outgoingGeometryCue() const {
     // Live edits update the owned cue even when the legacy texture-render
     // geometry fields have not been used. The compositor must hold that look.

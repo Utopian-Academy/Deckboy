@@ -68,6 +68,10 @@ def main():
         check(got == "red", "the red pattern is on the output", got)
 
         send(port, "SELECT 2")
+        # With a look of its own, which must not go on the picture it waits
+        # under (found 2026-12-31: the red went out inverted).
+        reply = send(port, "FX ADD invert 1")
+        check(not reply.startswith("ERR"), "the camera's cue has an invert on it", reply)
         send(port, "TAKE")
         # The hold lasts until the camera's first frame or its no-picture card
         # (since 12-17; before, the transition and a second more, then black
