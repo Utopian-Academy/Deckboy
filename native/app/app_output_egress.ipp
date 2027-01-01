@@ -3582,9 +3582,9 @@
   }
   std::array<std::shared_ptr<const deckboy::core::hdr::HdrEncoder>, 2> hdrRecordEncoders_;   // PQ, HLG
   deckboy::core::FrameBuffers hdrFrameBuffers_;   // readHdrCompositorSignal
-  // How much memory a recording's pictures may take while its encoder starts.
+  // How much memory the pictures waiting for a recording's encoder may take.
   static std::size_t egressWaitingBudget() {
-    static const std::size_t bytes = deckboy::core::RecordStartRoom::budget(SDL_GetSystemRAM());
+    static const std::size_t bytes = deckboy::core::record_room::budget(SDL_GetSystemRAM());
     return bytes;
   }
   std::array<int, 2> hdrRecordEncoderWhite_ {};
@@ -4551,8 +4551,7 @@
       const auto& startupWriter = runtime->streamWriter;
       {
         std::lock_guard<std::mutex> lock(startupWriter->mutex);
-        startupWriter->maxQueued = startupWriter->startRoom.room(
-          startupWriter->packetsWritten, startupWriter->queue.size(), frame->bytes(), rate, egressWaitingBudget());
+        startupWriter->maxQueued = deckboy::core::record_room::pictures(frame->bytes(), rate, egressWaitingBudget());
       }
       if (startupWriter && deckboy::core::record_file_audio::waiting(startupWriter->realFileAudio,
               startupWriter->audioPipeFd.load(std::memory_order_acquire) >= 0)) {

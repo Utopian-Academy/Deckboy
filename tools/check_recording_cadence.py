@@ -15,8 +15,9 @@ the clip's own rate and reads the numbers back.
         [--slow-encoder 1.5]  [--hdr]  [--pre "COMMAND"]...
 
 --slow-encoder stops the encoder for that many seconds just after it has opened,
-as a busy machine, a cold disk or a virus scanner does: the pictures wait for it
-(core/record_start_room.hpp). Not on Windows, where it needs no help.
+and again eight seconds into the take, as a busy machine, a slow disk or a virus
+scanner does: the pictures wait for it (core/record_room.hpp). Not on Windows,
+where it needs no help.
 
 --allow is how many pictures in a hundred may be doubled, and as many left out,
 for a machine that cannot draw at the rate at all (a CI runner's software
@@ -72,7 +73,8 @@ def one_rate(args, rate, root):
         os.makedirs(os.path.join(root, "slow"))
         slow = os.path.join(root, "slow", "ffmpeg")   # found first: only Windows reads DECKBOY_FFMPEG
         with open(slow, "w") as script:
-            script.write('#!/bin/sh\ncase "$*" in *prores*) (sleep 0.6; kill -STOP $$; sleep %s; kill -CONT $$) &;; esac\n'
+            script.write('#!/bin/sh\ncase "$*" in *prores*) (for after in 0.6 6; do sleep $after; kill -STOP $$;'
+                         ' sleep %s; kill -CONT $$; done) 2>/dev/null &;; esac\n'
                          'exec "%s" "$@"\n' % (args.slow_encoder, real))
         os.chmod(slow, 0o755)
         env["PATH"] = os.path.dirname(slow) + os.pathsep + env.get("PATH", "")
@@ -125,7 +127,11 @@ def one_rate(args, rate, root):
         slow_enough = bool(behind) and int(behind[-1]) > float(rate) * args.slow_encoder * 0.5
         print("%s the encoder was at most %s pictures behind" % ("ok  " if slow_enough else "FAIL", behind[-1] if behind else "?"))
         right = right and slow_enough
-    print("LOG", open(log_path, errors="replace").read())
+    print('LOG', open(log_path, errors='replace').read())
+    if not right:
+        for line in open(log_path, errors="replace").read().splitlines():
+            if re.search(r"record|encoder|decoder moved", line):
+                print("     | " + line[:200])
     return right
 
 

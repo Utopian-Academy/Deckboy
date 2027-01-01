@@ -120,12 +120,10 @@ jobs:
           $env:DECKBOY_FFMPEG = $real.FullName
           $env:DECKBOY_FFPROBE = Join-Path $real.DirectoryName 'ffprobe.exe'
           Write-Host "CPUS $env:NUMBER_OF_PROCESSORS"
-          Write-Host "=== A as the check runs it"
-          python tools/check_recording_cadence.py --exe build\Release\Deckboy.exe --rates 24,30 --allow 12
-          Write-Host "=== B again"
-          python tools/check_recording_cadence.py --exe build\Release\Deckboy.exe --rates 30 --allow 12
-          Write-Host "=== B2 again"
-          python tools/check_recording_cadence.py --exe build\Release\Deckboy.exe --rates 24,30 --allow 12
+          foreach ($n in 1..4) {
+            Write-Host "=== A$n as the check runs it"
+            python tools/check_recording_cadence.py --exe build\Release\Deckboy.exe --rates 24,30 --allow 12
+          }
           Write-Host "=== T a take stopped while its encoder starts"
           python tools/check_recording_cadence.py --exe build\Release\Deckboy.exe --rates 30 --allow 30 --seconds 1.0
           Write-Host "=== S lip sync"

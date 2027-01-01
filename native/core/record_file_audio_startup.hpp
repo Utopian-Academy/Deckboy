@@ -7,8 +7,8 @@ namespace deckboy::core::record_file_audio {
 // Existing writer audio backlog bound / POSIX connector timeout. No new
 // timing tolerance; the descriptor may be published asynchronously.
 inline constexpr std::size_t pendingLimit = 48000 * 2 * 2;
-// A recording's sound waits beside its pictures while the encoder starts, three
-// seconds of them at most (core/record_start_room.hpp), and a second to spare:
+// A recording's sound waits beside its pictures for the encoder, three seconds
+// of them at most (core/record_room.hpp), and a second to spare:
 // with less, sound was thrown away that its pictures still had to go with.
 inline constexpr std::size_t filePendingLimit = 48000 * 2 * 4;
 inline constexpr auto connectTimeout = std::chrono::seconds(15);

@@ -7,7 +7,7 @@
 // encoder has written them. A 4K picture is 25 to 33 MB that has never been
 // touched, and making one where the picture is drawn costs a good part of a
 // frame. So a worker makes them, several at once and before the last is out, and
-// a worker gives back what a slow start needed and nothing uses any more.
+// a worker gives back what a slow moment needed and nothing uses any more.
 #pragma once
 
 #include <algorithm>
@@ -26,7 +26,7 @@ class FrameBuffers {
   using Buffer = std::shared_ptr<std::vector<std::uint8_t>>;
 
   // One nobody holds, or null while none is ready. `keep`: how many there are
-  // while all is well. `most`: how many there may be while an encoder starts.
+  // while all is well. `most`: how many there may be while an encoder is behind.
   Buffer get(std::size_t bytes, std::size_t keep, std::size_t most) {
     collect();
     std::size_t ofSize = 0, idle = 0;

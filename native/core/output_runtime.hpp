@@ -50,7 +50,7 @@ struct SourcePlan;
 #include "core/sdl_compat.hpp"
 #include "core/record_file_audio_startup.hpp"
 #include "core/frame_buffers.hpp"
-#include "core/record_start_room.hpp"
+#include "core/record_room.hpp"
 #include "core/subprocess.hpp"
 #include "core/types.hpp"
 #include "core/render_budget.hpp"
@@ -138,8 +138,7 @@ struct OutputStreamWriterState {
   // small: at 4K a frame is 33MB, and a deep queue would mean a recording that
   // lags seconds behind the programme before anyone notices.
   static constexpr std::size_t kMaxQueuedPackets = 8;
-  // A RECORDING's may wait longer while its encoder starts: core/record_start_room.hpp.
-  deckboy::core::RecordStartRoom startRoom;
+  // A RECORDING has more, within a share of the memory: core/record_room.hpp.
   std::size_t maxQueued = kMaxQueuedPackets;
   std::deque<OutputStreamPacket> queue;
   std::uint64_t packetsDropped = 0;  // queue was full: a REAL lost frame
