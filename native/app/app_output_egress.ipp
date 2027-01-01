@@ -1888,6 +1888,15 @@
   }
 
   void stopOutputStreamRuntime(OutputRuntime& runtime, bool rollingSegment = false) {
+    if (runtime.encoderStart) {
+      // Stopped while its encoder was still starting: that one is let finish its
+      // start, and ended, behind the desk's back.
+      launchStreamFinalizer([start = std::move(runtime.encoderStart)]() mutable {
+        while (!start->done.load(std::memory_order_acquire)) deckboyDelay(5);
+        start.reset();
+      });
+      runtime.encoderStart.reset();
+    }
     runtime.streamUsedHardware = false;
     flushOutputStreamAudioTail(runtime);
     runtime.streamLockedFps = 0.0;
@@ -2169,7 +2178,7 @@
       return;
     }
     const bool egressAlive =
-      runtime->streamWriter != nullptr
+      runtime->streamWriter != nullptr || runtime->encoderStart
 #ifdef _WIN32
       || runtime->streamProcess.running();
 #else
@@ -2310,22 +2319,18 @@
     }).detach();
   }
 
-  bool spawnOutputStreamProcess(OutputRuntime& runtime,
-                                const std::vector<std::string>& args) {
-    if (args.empty()) {
+  // Runs beside the drawing (EncoderStart). Nothing of the app is touched.
+  static bool spawnEncoder(EncoderStart& start) {
+    if (start.args.empty()) {
       return false;
     }
-    runtime.streamProcess.stop();
     SpawnOptions options = SpawnOptions::pipedStdin();
     options.stdinBufferBytes = std::size_t {1} << 20;
-    if (!runtime.streamLogPath.empty()) {   // what the encoder says, kept (streamEncoderSaid)
+    if (!start.logPath.empty()) {   // what the encoder says, kept (streamEncoderSaid)
       options.stderrMode = StdioMode::File;
-      options.stderrPath = runtime.streamLogPath;
+      options.stderrPath = start.logPath;
     }
-    if (!spawnProcess(runtime.streamProcess, args, options)) {
-      return false;
-    }
-    return runtime.streamProcess.writeFd >= 0;
+    return spawnProcess(start.process, start.args, options) && start.process.writeFd >= 0;
   }
 #else
   // ffmpeg opens its inputs in order and reads the video one before it opens
@@ -2367,83 +2372,60 @@
     }).detach();
   }
 
-  bool spawnOutputStreamProcess(OutputRuntime& runtime,
-                                const std::vector<std::string>& args,
-                                const std::string& videoInputPath) {
-    if (args.empty() || videoInputPath.empty()) {
+  // Runs beside the drawing (EncoderStart). Nothing of the app is touched.
+  static bool spawnEncoder(EncoderStart& start) {
+    if (start.args.empty() || start.videoPath.empty()) {
       return false;
     }
-
-    unlink(videoInputPath.c_str());
-    if (mkfifo(videoInputPath.c_str(), 0600) != 0) {
+    unlink(start.videoPath.c_str());
+    if (mkfifo(start.videoPath.c_str(), 0600) != 0) {
       return false;
     }
-
-    const std::string logPath = runtime.streamLogPath;   // read before the fork
-    pid_t pid = fork();
-    if (pid < 0) {
-      unlink(videoInputPath.c_str());
+    std::vector<char*> argv;
+    argv.reserve(start.args.size() + 1);
+    for (const auto& arg : start.args) {
+      argv.push_back(const_cast<char*>(arg.c_str()));
+    }
+    argv.push_back(nullptr);
+    // posix_spawn, not fork: a fork copies this program's page tables, and with a
+    // show's pictures in memory every thread stood still for 50 ms of it.
+    posix_spawn_file_actions_t files;
+    posix_spawn_file_actions_init(&files);
+    posix_spawn_file_actions_addopen(&files, STDIN_FILENO, "/dev/null", O_RDONLY, 0);
+    posix_spawn_file_actions_addopen(&files, STDOUT_FILENO, "/dev/null", O_WRONLY, 0);
+    if (!start.logPath.empty()) {   // what the encoder says, kept (streamEncoderSaid)
+      posix_spawn_file_actions_addopen(&files, STDERR_FILENO, start.logPath.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    }
+    pid_t pid = -1;
+    const int refused = posix_spawnp(&pid, argv[0], &files, nullptr, argv.data(), environ);
+    posix_spawn_file_actions_destroy(&files);
+    if (refused != 0) {
       return false;
     }
+    start.pid = pid;
 
-    if (pid == 0) {
-      if (!logPath.empty()) {   // what the encoder says, kept (streamEncoderSaid)
-        int errFd = open(logPath.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
-        if (errFd >= 0) {
-          dup2(errFd, STDERR_FILENO);
-          close(errFd);
-        }
-      }
-      int stdinFd = open("/dev/null", O_RDONLY);
-      if (stdinFd >= 0) {
-        dup2(stdinFd, STDIN_FILENO);
-        close(stdinFd);
-      }
-      int stdoutFd = open("/dev/null", O_WRONLY);
-      if (stdoutFd >= 0) {
-        dup2(stdoutFd, STDOUT_FILENO);
-        close(stdoutFd);
-      }
-
-      std::vector<char*> argv;
-      argv.reserve(args.size() + 1);
-      for (const auto& arg : args) {
-        argv.push_back(const_cast<char*>(arg.c_str()));
-      }
-      argv.push_back(nullptr);
-      execvp(argv[0], argv.data());
-      _exit(127);
-    }
-
+    // It opens its picture once it is up, which takes a tenth of a second.
     int videoFd = -1;
-    Uint64 deadline = SDL_GetTicks() + 1000;
+    Uint64 deadline = SDL_GetTicks() + 3000;
     while (videoFd < 0 && SDL_GetTicks() < deadline) {
-      videoFd = open(videoInputPath.c_str(), O_WRONLY | O_NONBLOCK);
+      videoFd = open(start.videoPath.c_str(), O_WRONLY | O_NONBLOCK);
       if (videoFd >= 0) {
         break;
       }
       if (errno != ENXIO && errno != ENOENT && errno != EINTR) {
         break;
       }
-      deckboyDelay(10);
+      deckboyDelay(5);
     }
     if (videoFd < 0) {
-      kill(pid, SIGTERM);
-      int status = 0;
-      waitpid(pid, &status, 0);
-      unlink(videoInputPath.c_str());
-      return false;
+      return false;   // ~EncoderStart ends it
     }
-
-    runtime.streamPid = pid;
-    runtime.streamVideoPipePath = videoInputPath;
-    runtime.streamPipeFd = videoFd;
-    runtime.streamAudioPipeFd = -1;
-    setCloseOnExec(runtime.streamPipeFd);
-    setFdBlockingMode(runtime.streamPipeFd, true);
+    setCloseOnExec(videoFd);
+    setFdBlockingMode(videoFd, true);
 #ifdef F_SETPIPE_SZ
-    (void) fcntl(runtime.streamPipeFd, F_SETPIPE_SZ, 1 << 20);   // 64 KB otherwise: a 4K picture was 500 waits
+    (void) fcntl(videoFd, F_SETPIPE_SZ, 1 << 20);   // 64 KB otherwise: a 4K picture was 500 waits
 #endif
+    start.fd = videoFd;
     return true;
   }
 #endif
@@ -2650,6 +2632,13 @@
                                              : "stream retrying: " + runtime->streamFailureReason);
       return false;
     }
+    if (runtime->encoderStart) {
+      if (!runtime->encoderStart->done.load(std::memory_order_acquire)) {
+        setOutputHealthState(outputIndex, OutputHealthState::Recovering, "starting stream");
+        return false;
+      }
+      return takeStartedEncoder(outputIndex, *runtime);
+    }
     width = std::max(1, width);
     height = std::max(1, height);
     output.streamProtocol = normalizeOutputStreamProtocol(output.streamProtocol);
@@ -2756,11 +2745,38 @@
       return false;
     }
     runtime->streamLogPath = outputStreamLogPath(outputIndex);
-#ifdef _WIN32
-    if (!spawnOutputStreamProcess(*runtime, args)) {
+    // STARTED BESIDE THE DRAWING. Here and now it held every output's picture: 90 ms
+    // on Linux, 40 to 60 on a Windows laptop, two or three refreshes of the audience's
+    // screen at every RECORD and at every step to the next file (found 2027-01-01).
+    auto start = std::make_shared<EncoderStart>();
+    start->args = std::move(args);
+    start->logPath = runtime->streamLogPath;
+#ifndef _WIN32
+    start->videoPath = videoInputPath;
+    start->realAudioPipe = !audioInputPath.empty();
 #else
-    if (!spawnOutputStreamProcess(*runtime, args, videoInputPath)) {
+    start->realAudioPipe = !audioPipeName.empty();
 #endif
+    start->spec = desiredSpec;
+    start->width = width;
+    start->height = height;
+    start->fpsHint = fpsHint;
+    runtime->encoderStart = start;
+    std::thread([start]() {
+      deckboyReleaseSdlStateAtThreadExit();
+      start->ok = spawnEncoder(*start);
+      start->done.store(true, std::memory_order_release);
+    }).detach();
+    return false;
+  }
+
+  // The encoder ensureOutputStreamRunning asked for is up, or would not start.
+  bool takeStartedEncoder(int outputIndex, OutputRuntime& started) {
+    OutputRuntime* const runtime = &started;
+    const std::shared_ptr<EncoderStart> start = std::move(runtime->encoderStart);
+    runtime->encoderStart.reset();
+    const OutputTarget& output = project_.outputs[static_cast<std::size_t>(outputIndex)];
+    if (!start->ok) {
       stopOutputStreamRuntime(*runtime);
       if (!runtime->streamStartFailed && outputIndex == project_.focusedOutputIndex) {
         triggerToast("stream failed");
@@ -2770,7 +2786,17 @@
       setOutputHealthState(outputIndex, OutputHealthState::Error, "stream process failed");
       return false;
     }
-    runtime->streamSpec = desiredSpec;
+    const std::vector<std::string>& args = start->args;
+    const double fpsHint = start->fpsHint;
+#ifdef _WIN32
+    runtime->streamProcess = std::move(start->process);
+#else
+    runtime->streamPid = std::exchange(start->pid, -1);
+    runtime->streamPipeFd = std::exchange(start->fd, -1);
+    runtime->streamVideoPipePath = std::exchange(start->videoPath, {});
+    runtime->streamAudioPipeFd = -1;
+#endif
+    runtime->streamSpec = start->spec;
     runtime->streamToFile = outputStreamProtocolIsFile(
       normalizeOutputStreamProtocol(project_.outputs[outputIndex].streamProtocol));
     // A LIVE STREAM KEEPS THE RATE IT DIALLED WITH.
@@ -2814,20 +2840,15 @@
                             (runtime->streamUsedHardware ? " (graphics card)" : ""));
       }
     }
-    runtime->streamFrameWidth = width;
-    runtime->streamFrameHeight = height;
+    runtime->streamFrameWidth = start->width;
+    runtime->streamFrameHeight = start->height;
     runtime->streamAudioSampleRemainder = 0.0;
     primeOutputStreamAudioReadPositions(outputIndex, *runtime);
     runtime->streamStartFailed = false;
     runtime->streamRestartBlockedUntilMs = 0;
-#ifdef _WIN32
-    const bool realAudioPipe = !audioPipeName.empty();
-#else
-    const bool realAudioPipe = !audioInputPath.empty();
-#endif
     startOutputStreamWriter(*runtime, outputStreamProtocolIsWeb(
       normalizeOutputStreamProtocol(output.streamProtocol)),
-      deckboy::core::record_file_audio::configured(runtime->streamToFile, realAudioPipe));
+      deckboy::core::record_file_audio::configured(runtime->streamToFile, start->realAudioPipe));
     // Must come AFTER the writer exists: the connect thread publishes the fd
     // into it once ffmpeg opens the pipe.
     connectOutputAudioPipeAsync(*runtime);
@@ -4289,7 +4310,24 @@
       return;
     }
 
-    if (!ensureOutputStreamRunning(outputIndex, frame->width, frame->height, fpsHint)) {
+    loopSteps_.begin();
+    const bool encoderRuns = ensureOutputStreamRunning(outputIndex, frame->width, frame->height, fpsHint);
+    loopSteps_.done("the encoder's start");
+    // The black placeholder above is not a picture: it stands in only when
+    // none comes at all.
+    const auto placeholder = [&](const OutputRuntime& one) {
+      return !one.streamHdr && !one.latestCapturedFrame.shared && one.egressScaleTexture &&
+             frame == &one.latestCapturedFrame && one.egressReadback && !one.egressReadbackUnavailable;
+    };
+    if (!encoderRuns) {
+      // A take's pictures gather while its encoder starts, so it begins with them.
+      OutputRuntime& waiting = outputRuntimes_[static_cast<std::size_t>(outputIndex)];
+      if (waiting.encoderStart && !placeholder(waiting) &&
+          (!waiting.streamHdr || frame == &waiting.hdrRecordFrame) &&
+          outputStreamProtocolIsFile(normalizeOutputStreamProtocol(project_.outputs[static_cast<std::size_t>(outputIndex)].streamProtocol))) {
+        waiting.recordFrames.setRate(std::max(1.0, recordingFps(fpsHint)));
+        queueNewRecordingFrames(outputIndex, waiting, *frame);
+      }
       return;
     }
     runtime = runtimeForOutput(outputIndex);
@@ -4372,18 +4410,13 @@
       const Uint64 nowMs = SDL_GetTicks();
       auto& queue = runtime->recordFrames;
       queue.setRate(std::max(1.0, recordingFps(fpsHint)));
-      // The black placeholder above is not a picture: it stands in only when
-      // none comes at all.
-      const bool placeholder = !runtime->streamHdr && !runtime->latestCapturedFrame.shared &&
-                               runtime->egressScaleTexture && frame == &runtime->latestCapturedFrame &&
-                               runtime->egressReadback && !runtime->egressReadbackUnavailable;
-      if (!placeholder) queueNewRecordingFrames(outputIndex, *runtime, *frame);
+      if (!placeholder(*runtime)) queueNewRecordingFrames(outputIndex, *runtime, *frame);
       if (runtime->recordPacerStartMs == 0) {
         // The clock starts once the queue holds what it is meant to: a start
         // on an empty one wrote the first picture over and over. And once they
         // come evenly: the encoder and the readback have only just opened, and
-        // a take began with the pictures that held up. Half a second at most; a
-        // quarter for an output that draws nothing yet.
+        // a take began with the pictures that held up. A quarter of a second at
+        // most, whatever comes: what is pressed is what is recorded.
         // Ones still there from a moment ago are as good (an encoder that was
         // refused and started again); older ones belong to an earlier take.
         queue.keepOnly([&](const OutputRuntime::CapturedFrame& one) {
@@ -4391,8 +4424,7 @@
         });
         if (runtime->recordPrimingSinceMs == 0) runtime->recordPrimingSinceMs = nowMs;
         const Uint64 waited = nowMs - runtime->recordPrimingSinceMs;
-        if (!queue.ready() && waited < 250) return;
-        if (queue.ready() && !runtime->recordSteady.steady(recordingFps(fpsHint)) && waited < 500) return;
+        if (waited < 250 && !(queue.ready() && runtime->recordSteady.steady(recordingFps(fpsHint)))) return;
         queue.startWith(queue.cushion() + 1);
         runtime->egressCadence.forgetCounts();
         for (OutputRuntime& one : outputRuntimes_) one.recordGapLinesLeft = 8;

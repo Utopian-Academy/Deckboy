@@ -7432,3 +7432,4 @@ The graphics driver keeps hanging. Clips play without the graphics card now.	圖
 not from a show: change it in Settings	演出檔案不能更改此項：請在設定中更改
 Files on {1} wait for your answer. Press RELINK.	{1} 上的檔案在等你回答。按 RELINK。
 {1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1} 以 SDR 播放：這台電腦無法在該效果或轉場下保留 HDR。
+{1} uses {2} of the graphics card	{1} 佔用了圖形卡的 {2}

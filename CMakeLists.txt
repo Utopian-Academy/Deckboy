@@ -648,6 +648,9 @@ add_executable(deckboy-native
   # Mirrored-vs-extended detection: OS display APIs only (DisplayConfig,
   # CoreGraphics, XRandR loaded at runtime), so no new dependency anywhere.
   native/platform/display_topology.cpp
+  # Which other program is busy on the graphics card, to name it when an output
+  # misses frames (Windows' own counters, pdh.dll).
+  native/platform/card_users.cpp
   # Notices a drawing call that never comes back (a hung graphics driver).
   native/platform/draw_watch.cpp
   # Pick a colour from anywhere on screen. Windows and Linux (libX11 and
@@ -1541,7 +1544,7 @@ else()
 endif()
 
 if(WIN32)
-  target_link_libraries(deckboy-native PRIVATE ws2_32 shell32 iphlpapi)
+  target_link_libraries(deckboy-native PRIVATE ws2_32 shell32 iphlpapi pdh)
 endif()
 
 # ── Deckboy Mini ─────────────────────────────────────────────────────────────
@@ -2471,11 +2474,13 @@ if(BUILD_TESTING)
   endif()
   # Which way of putting a full-screen output on a second screen gets its
   # frames shown on that screen's own clock (tools/output_flip_lab.cpp). It
-  # takes a screen over for about two minutes, so it is run by hand, never by
-  # CI. Windows only; elsewhere the file is an empty main.
+  # takes a screen over for a few minutes, so it is run by hand, never by
+  # CI. Windows only; elsewhere the file is an empty main. With SDL it also
+  # runs the output exactly as Deckboy makes it (the sdl* variants).
   if(WIN32)
-    add_executable(deckboy-output-flip-lab tools/output_flip_lab.cpp)
-    target_link_libraries(deckboy-output-flip-lab PRIVATE d3d11 dxgi dwmapi ole32 uuid gdi32)
+    add_executable(deckboy-output-flip-lab tools/output_flip_lab.cpp native/platform/card_users.cpp)
+    target_include_directories(deckboy-output-flip-lab PRIVATE native)
+    target_link_libraries(deckboy-output-flip-lab PRIVATE d3d11 dxgi dwmapi ole32 uuid gdi32 pdh)
     if(DECKBOY_SDL_TARGET)
       target_link_libraries(deckboy-output-flip-lab PRIVATE ${DECKBOY_SDL_TARGET})
       target_compile_definitions(deckboy-output-flip-lab PRIVATE DECKBOY_FLIP_LAB_SDL=1)

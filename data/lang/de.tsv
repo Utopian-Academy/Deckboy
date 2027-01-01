@@ -7378,3 +7378,4 @@ The graphics driver keeps hanging. Clips play without the graphics card now.	Der
 not from a show: change it in Settings	nicht aus einer Show heraus: in den Einstellungen ändern
 Files on {1} wait for your answer. Press RELINK.	Dateien auf {1} warten auf deine Antwort. Drück RELINK.
 {1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1} läuft in SDR: Dieser Rechner kann HDR mit diesem Effekt oder Übergang nicht halten.
+{1} uses {2} of the graphics card	{1} belegt {2} der Grafikkarte

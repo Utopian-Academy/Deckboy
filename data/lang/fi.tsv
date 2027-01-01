@@ -7432,3 +7432,4 @@ The graphics driver keeps hanging. Clips play without the graphics card now.	Gra
 not from a show: change it in Settings	ei esityksestä käsin: muuta se asetuksissa
 Files on {1} wait for your answer. Press RELINK.	Koneella {1} olevat tiedostot odottavat vastaustasi. Paina RELINK.
 {1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1} näkyy SDR:nä: tämä kone ei pysty säilyttämään HDR:ää tuon tehosteen tai siirtymän kanssa.
+{1} uses {2} of the graphics card	{1} käyttää {2} grafiikkakortista

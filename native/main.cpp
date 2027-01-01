@@ -194,6 +194,7 @@ const bool paramsShaderLookupInstalled = [] {
 #include "engine/sutekh_tunneller.hpp"
 #include "engine/neon_drift.hpp"
 #include "platform/capture_backend.hpp"
+#include "platform/card_users.hpp"
 #include "platform/display_topology.hpp"
 #include "platform/audio_plugin.hpp"
 #include "platform/dynamic_library.hpp"
@@ -305,6 +306,9 @@ const bool paramsShaderLookupInstalled = [] {
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <sys/wait.h>
+#include <spawn.h>
+#include <unistd.h>
+extern char** environ;
 #include <unistd.h>
 #else
 #include <io.h>
@@ -2887,6 +2891,9 @@ class App {
     }
     // While nobody is watching: what the first RECORD would otherwise build.
     prepareSpareStreamRenderer();
+    // And what it would otherwise ask ffmpeg first, 40 ms of it with every output
+    // standing still. The answer is kept for the session.
+    std::thread([] { (void) ffmpegTakesInputThreadQueue(); }).detach();
 #if defined(DECKBOY_EXPERIMENTAL_REGION_MASKS)
     initializeVisualRegionMask();
 #endif
@@ -3107,16 +3114,21 @@ class App {
       tickSoak();
       auto afterUpdate = std::chrono::steady_clock::now();
       loopUpdateNs_ += SDL_GetTicksNS() - loopT1;
+      loopSteps_.begin();
       keepResumeText();
+      loopSteps_.done("the note of what plays");
       if (serviceCardReset()) {
         deckboyDelay(5);   // no card to draw with: the clips and their sound go on
       } else {
         restoreDeskTextures();
+        loopSteps_.done("the desk's pictures put back");
         render();
         drawWatch_.clear();
       }
+      loopSteps_.begin();
       tickUiDump();
       tickContrastCheck();
+      loopSteps_.done("after the drawing");
       auto afterRender = std::chrono::steady_clock::now();
       // A FRAME OVER A SECOND, always said, with where the time went: the
       // finer phases are under DECKBOY_UI_PROFILE, this is the alarm.

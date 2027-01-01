@@ -7448,3 +7448,4 @@ The graphics driver keeps hanging. Clips play without the graphics card now.	ب�
 not from a show: change it in Settings	غير مسموح من ملف العرض: غيّره من الإعدادات
 Files on {1} wait for your answer. Press RELINK.	ملفات على {1} بانتظار جوابك. اضغط RELINK.
 {1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1} يُعرض بـ SDR: هذا الحاسوب لا يستطيع إبقاء HDR مع هذا المؤثر أو الانتقال.
+{1} uses {2} of the graphics card	يستخدم {1} نسبة {2} من بطاقة الرسوميات

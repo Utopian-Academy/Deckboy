@@ -127,7 +127,7 @@ class RecordFrameQueue {
 };
 
 // WHEN A TAKE BEGINS. Once a run of pictures has come, each in its time: a tenth of a
-// second of them, five at least.
+// second of them, three at least.
 struct SteadyStart {
   std::uint64_t lastMs = 0;
   int inTime = 0;
@@ -137,7 +137,7 @@ struct SteadyStart {
     inTime = lastMs != 0 && gap <= 1.6 * 1000.0 / std::max(1.0, rate) ? inTime + 1 : 0;
     lastMs = atMs;
   }
-  bool steady(double rate) const { return inTime >= std::max(5, static_cast<int>(rate * 0.1)); }
+  bool steady(double rate) const { return inTime >= std::max(3, static_cast<int>(rate * 0.1)); }
   void restart() { lastMs = 0; inTime = 0; }
 };
 

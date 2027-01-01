@@ -7440,3 +7440,4 @@ The graphics driver keeps hanging. Clips play without the graphics card now.	ग
 not from a show: change it in Settings	शो से नहीं: इसे सेटिंग्स में बदलें
 Files on {1} wait for your answer. Press RELINK.	{1} की फ़ाइलें तुम्हारे जवाब का इंतज़ार कर रही हैं। RELINK दबाओ।
 {1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1} SDR में चल रहा है: यह कंप्यूटर उस इफ़ेक्ट या ट्रांज़िशन के साथ HDR नहीं रख सकता।
+{1} uses {2} of the graphics card	{1} ग्राफ़िक्स कार्ड का {2} इस्तेमाल कर रहा है

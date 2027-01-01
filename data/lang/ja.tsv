@@ -7439,3 +7439,4 @@ The graphics driver keeps hanging. Clips play without the graphics card now.	グ
 not from a show: change it in Settings	ショーからは変更できません。設定で変更してください
 Files on {1} wait for your answer. Press RELINK.	{1} のファイルが返事を待っているよ。RELINK を押して。
 {1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1} は SDR で再生中。このパソコンは、そのエフェクトやトランジションでは HDR を保てないよ。
+{1} uses {2} of the graphics card	{1} がグラフィックスカードの {2} を使っています

@@ -523,6 +523,7 @@
     serviceTailnetWatch(SDL_GetTicks());
     loopSteps_.done("network watch");
     serviceMediaToolsCheck();
+    sayWhoIsOnTheCard();
     loopSteps_.done("tools");
     serviceResume();
     serviceScreensForShow();
@@ -2066,12 +2067,14 @@
     // the programme's own vsync paces the loop and the desk, capped to 60 by
     // the clock below, never makes the programme wait for the desk's screen.
     // The desk does not tear for it: Windows and macOS compose windows.
+    loopSteps_.begin();
     const bool egressActive = anyOutputEgressActive();
     const int wantControlVsync = (egressActive || anyOutputWindowPresenting()) ? 0 : 1;
     if (wantControlVsync != controlVsyncApplied_) {
       SDL_SetRenderVSync(controlRenderer_, wantControlVsync);
       controlVsyncApplied_ = wantControlVsync;
     }
+    loopSteps_.done("the desk's pacing");
     // With vsync off the UI would otherwise redraw at whatever the loop runs
     // at, which is pure waste: nothing in this interface benefits from more
     // than 60 redraws a second.
@@ -2102,7 +2105,9 @@
       loopDeskNs_ += SDL_GetTicksNS() - deskT0;
     }
 
+    loopSteps_.begin();
     ensureOutputRuntimesSynced();
+    loopSteps_.done("outputs kept in step");
 
     // THE MONITOR WITH EVERY OUTPUT OFF. The monitor is the programme, taken
     // from an output's finished composite -- but only while that output is
@@ -2126,10 +2131,12 @@
       if (!project_.outputs[outputIndex].enabled) {
         // Disabling an output must also stop its EGRESS, not just black its
         // window — this is the path STOP RECORDING takes.
+        loopSteps_.begin();
         stopEgressForDisabledOutput(outputIndex);
         clearDisabledOutputWindow(outputIndex);
         if (OutputRuntime* off = runtimeForOutput(outputIndex)) outputNotShowing(*off);
         if (OutputRuntime* off = runtimeForOutput(outputIndex); off && off->fillsScreen) serviceOutputOnTop(outputIndex, *off);
+        loopSteps_.done("an output that is off");
         if (outputIndex == monitorOnly) {
           renderOutputWindow(outputIndex, /*monitorOnly=*/true);
         } else if (OutputRuntime* idle = runtimeForOutput(outputIndex); idle && idle->previewTapSerial != 0) {
@@ -2168,10 +2175,13 @@
       renderOutputWindow(outputIndex);
       drawWatch_.clear();
     }
+    loopSteps_.begin();
     waitForReadyOutputs(anyOutputWaiting);
+    loopSteps_.done("waiting for a screen");
 
     renderDisplayIdentify();
     // A pass in which the pacing window drew nothing (the desk skipping a
     // frame under its 60 Hz cap, with no output window up) still waits.
     paceBeforePresent(pacingWindow_);
+    loopSteps_.done("pacing");
   }

@@ -1042,6 +1042,49 @@
 #endif
   }
 
+  // Candidate fixes for an output Windows composes instead of flipping straight
+  // to its screen (see "Who paces a present" in CLAUDE.md). Run after every
+  // successful SDL_SetWindowFullscreen, because SDL sets the window up again on
+  // each one. Off unless DECKBOY_OUTPUT_FLIP_FIX names them, comma separated:
+  //   dwm    the DWM corner and border attributes SDL sets, back to defaults
+  //   frame  SetWindowPos(SWP_FRAMECHANGED) after SDL's style swap
+  // tools/output_flip_lab.cpp tries the same two (sdl-dwm, sdl-frame) on the
+  // real screens; whichever keeps the screen's own clock there becomes the
+  // default here.
+  void applyOutputFlipFixes(int outputIndex, OutputRuntime& runtime) {
+#ifdef _WIN32
+    static const std::string fixes = [] {
+      const char* env = std::getenv("DECKBOY_OUTPUT_FLIP_FIX");
+      return std::string(env ? env : "");
+    }();
+    if (fixes.empty() || !runtime.outputWindow) {
+      return;
+    }
+    void* hwnd = SDL_GetPointerProperty(SDL_GetWindowProperties(runtime.outputWindow),
+                                        SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
+    if (!hwnd) {
+      return;
+    }
+    std::string applied;
+    if (fixes.find("dwm") != std::string::npos) {
+      deckboy::platform::resetFullscreenDwmAttributes(hwnd);
+      applied += " dwm";
+    }
+    if (fixes.find("frame") != std::string::npos) {
+      deckboy::platform::refreshWindowFrame(hwnd);
+      applied += " frame";
+    }
+    if (!applied.empty()) {
+      const std::string line = "output " + std::to_string(outputIndex + 1) + " flip fixes:" + applied;
+      renderDiagnosticLog(line);
+      tracePresentInfo(line);
+    }
+#else
+    (void) outputIndex;
+    (void) runtime;
+#endif
+  }
+
   // THE DESK QUEUES TWO FRAMES (Windows, Direct3D 11). SDL gives every device
   // one frame in flight, so the desk's present waited for the compositor to
   // take its last frame -- with vsync off too -- and a pass that presented
@@ -1089,6 +1132,36 @@
     deckboy::platform::setDeviceFrameLatency(
       SDL_GetPointerProperty(SDL_GetRendererProperties(renderer), SDL_PROP_RENDERER_D3D11_DEVICE_POINTER, nullptr),
       frames);
+    putOutputFirst(renderer);
+#else
+    (void) renderer;
+#endif
+  }
+
+  // BEFORE OTHER PROGRAMS ON THE CARD (Windows). An output Windows composes
+  // takes turns with whatever else draws: a laptop with a minimized Terminal on
+  // a quarter of its card showed about two pictures a second twice on
+  // 2027-01-01. Two things a program may ask for without rights or settings,
+  // off until a real card says which helps (tools/card_share_trial.py), named
+  // in DECKBOY_OUTPUT_FIRST, comma separated:
+  //   card        this output's drawing before others' (GPU thread priority 7)
+  //   compositor  Windows' compositor at multimedia priority while Deckboy runs
+  void putOutputFirst(SDL_Renderer* renderer) const {
+#ifdef _WIN32
+    static const std::string asked = [] {
+      const char* env = std::getenv("DECKBOY_OUTPUT_FIRST");
+      return std::string(env ? env : "");
+    }();
+    if (asked.empty()) return;
+    if (asked.find("card") != std::string::npos) {
+      const bool ok = deckboy::platform::setDeviceCardPriority(
+        SDL_GetPointerProperty(SDL_GetRendererProperties(renderer), SDL_PROP_RENDERER_D3D11_DEVICE_POINTER, nullptr), 7);
+      SDL_Log("output first on the card: %s", ok ? "yes" : "refused");
+    }
+    if (asked.find("compositor") != std::string::npos) {
+      static const bool ok = deckboy::platform::askCompositorFirst(true);
+      SDL_Log("compositor at multimedia priority: %s", ok ? "yes" : "refused");
+    }
 #else
     (void) renderer;
 #endif
@@ -1210,9 +1283,48 @@
     runtime.lastWarnedMissed = runtime.missedInWindow;
     char rate[32];
     std::snprintf(rate, sizeof(rate), "%.2f", runtime.presentTargetHz);
-    triggerToast("Output " + std::to_string(outputIndex + 1) + " is missing frames: " +
-                   std::to_string(runtime.missedInWindow) + " in 5 s on a " + rate + " Hz screen",
-                 ToastKind::Warning, kToastReadableMs);
+    std::string said = "Output " + std::to_string(outputIndex + 1) + " is missing frames: " +
+                       std::to_string(runtime.missedInWindow) + " in 5 s on a " + rate + " Hz screen";
+#ifdef _WIN32
+    // WHICH PROGRAM IS IN THE WAY. It is the one thing the operator can do
+    // something about, so the card is watched for a second first and the
+    // warning names it (sayWhoIsOnTheCard).
+    if (!cardAsked_) {
+      cardAsked_ = std::make_shared<CardAsked>();
+      cardAsked_->said = std::move(said);
+      std::thread([asked = cardAsked_] {
+        asked->other = deckboy::platform::busiestOtherProgram(1.0, 8.0);
+        asked->done.store(true, std::memory_order_release);
+      }).detach();
+      return;
+    }
+#endif
+    triggerToast(said, ToastKind::Warning, kToastReadableMs);
+  }
+
+  struct CardAsked {
+    std::string said;                     // the warning that waits for the answer
+    deckboy::platform::CardUser other;    // the thread's, until done
+    std::atomic<bool> done {false};
+  };
+  std::shared_ptr<CardAsked> cardAsked_;
+  std::string cardInTheWay_;              // for INFO
+  Uint64 cardInTheWayMs_ = 0;
+
+  void sayWhoIsOnTheCard() {
+    if (!cardAsked_ || !cardAsked_->done.load(std::memory_order_acquire)) return;
+    const std::shared_ptr<CardAsked> asked = std::move(cardAsked_);
+    cardAsked_.reset();
+    cardInTheWay_.clear();
+    std::string said = asked->said;
+    if (!asked->other.program.empty()) {
+      cardInTheWay_ = deckboy::core::i18n::format("{1} uses {2} of the graphics card",
+                             {asked->other.program, std::to_string(static_cast<int>(asked->other.percent + 0.5)) + "%"});
+      cardInTheWayMs_ = SDL_GetTicks();
+      said += ". " + cardInTheWay_;
+    }
+    SDL_Log("%s%s", said.c_str(), asked->other.program.empty() ? " (no other program is busy on the graphics card)" : "");
+    triggerToast(said, ToastKind::Warning, kToastReadableMs);
   }
 
   void resetOutputStreamFpsTelemetry(OutputRuntime& runtime) {

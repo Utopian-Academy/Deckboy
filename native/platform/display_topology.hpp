@@ -139,6 +139,15 @@ bool taskbarOverWindow(void* hwnd);
 // Back to the top of the topmost band, without taking the focus.
 void raiseOutputWindow(void* hwnd);
 
+// Candidate fixes for an output Windows composes (DECKBOY_OUTPUT_FLIP_FIX,
+// tools/output_flip_lab.cpp's sdl-dwm and sdl-frame). SDL 3.4 sets a
+// window's DWM corner preference to DONOTROUND and its border colour to NONE
+// when it goes full screen on Windows 11; the first puts both back to the
+// defaults. SDL swaps the captioned style for WS_POPUP with SetWindowPos but
+// without SWP_FRAMECHANGED; the second asks Windows to recompute the frame.
+void resetFullscreenDwmAttributes(void* hwnd);
+void refreshWindowFrame(void* hwnd);
+
 // ITaskbarList2::MarkFullscreenWindow: the shell treats the window as full
 // screen and keeps the taskbar on its screen under it.
 void markFullscreenWindow(void* hwnd, bool on);
@@ -146,6 +155,15 @@ void markFullscreenWindow(void* hwnd, bool on);
 // IDXGIDevice1::SetMaximumFrameLatency on a Direct3D 11 device (SDL's
 // SDL_PROP_RENDERER_D3D11_DEVICE_POINTER). False where there is none.
 bool setDeviceFrameLatency(void* d3d11Device, unsigned frames);
+
+// This device's drawing before other programs' on the card
+// (IDXGIDevice::SetGPUThreadPriority, 7 being the most; 0 is Windows' own).
+// Needs no rights. False where it was refused or there is no such device.
+bool setDeviceCardPriority(void* d3d11Device, int priority);
+
+// Asks Windows' compositor to run with multimedia priority while this program
+// does (DwmEnableMMCSS). It ends with the program and changes no setting.
+bool askCompositorFirst(bool on);
 
 // How many pictures a window's swap chain holds, the one on the screen
 // included; 0 when it has none (tools/patch_vcpkg_sdl3.py says why it matters).

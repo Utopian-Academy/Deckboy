@@ -24,12 +24,16 @@ and, on request (--only):
 
     python tools/output_clock_trial.py --exe Deckboy.exe [--seconds 30] [--only a,b]
 
+CLOSE EVERY PROGRAM THAT ISN'T NEEDED FIRST: a browser with a video in it takes
+turns with the output. What else is on the card is printed at the top.
+
 It takes the output's screen for about five minutes, makes no sound, needs
 nothing pressed, and changes no setting of the machine. The traces stay in the
 folder it names. It prints the class names of the windows over the output,
 never their titles.
 """
 import argparse
+import json
 import os
 import re
 import subprocess
@@ -108,6 +112,30 @@ def machine():
     return lines
 
 
+def nvidia(*query):
+    """What NVIDIA's own tool says, or nothing where there is none."""
+    try:
+        said = subprocess.run(["nvidia-smi", *query], capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+    return [line.strip() for line in said.stdout.splitlines() if line.strip()] if said.returncode == 0 else []
+
+
+def also_drawing():
+    """The other programs on the graphics card now, by name only: whatever else
+    draws takes turns with the output."""
+    if sys.platform != "win32":
+        return []
+    names = set()
+    for line in nvidia("--query-compute-apps=process_name", "--format=csv,noheader"):
+        names.add(line.replace("/", "\\").split("\\")[-1])
+    for line in nvidia():   # the table names the ones that only draw
+        found = re.search(r"\bC?\+?[CG]\b\s+(\S.*?\.exe)", line)
+        if found:
+            names.add(found.group(1).split("\\")[-1])
+    return sorted(n for n in names if n.lower() != "deckboy.exe")
+
+
 def windows_of(pid):
     """(output window, desk window, class names of what is over the output)."""
     import ctypes
@@ -162,6 +190,7 @@ def one_way(args, name, record, extra, no_desk, folder, commands=()):
                SDL_AUDIO_DRIVER="dummy", **extra)
     log_path = os.path.join(root, "log.txt")
     over = []
+    on_card = None
     with open(log_path, "w") as log:
         app = subprocess.Popen([args.exe, "--import", clip], env=env, cwd=os.path.dirname(args.exe) or ".",
                                stdout=log, stderr=subprocess.STDOUT)
@@ -191,11 +220,22 @@ def one_way(args, name, record, extra, no_desk, folder, commands=()):
                 seam.send(args.port, "RECORD on")
             used = processor_seconds(app)
             began = time.monotonic()
-            time.sleep(args.seconds)
+            clocks = []
+            watch = subprocess.Popen([args.card, "--watch", "%.1f" % max(1.0, args.seconds - 1.0)],
+                                     stdout=subprocess.PIPE, text=True) if args.card else None
+            while time.monotonic() - began < args.seconds:
+                time.sleep(min(5.0, max(0.1, args.seconds - (time.monotonic() - began))))
+                if sys.platform == "win32":
+                    clocks += nvidia("--query-gpu=pstate,clocks.gr,utilization.gpu", "--format=csv,noheader")[:1]
             busy = (processor_seconds(app) - used) / (time.monotonic() - began) if used is not None else None
             if record:
                 seam.send(args.port, "RECORD off")
                 time.sleep(3)
+            if watch:
+                try:
+                    on_card = json.loads(watch.communicate(timeout=10)[0] or "{}")
+                except (ValueError, subprocess.TimeoutExpired):
+                    watch.kill()
         finally:
             app.terminate()
             try:
@@ -224,7 +264,27 @@ def one_way(args, name, record, extra, no_desk, folder, commands=()):
     print("              the output kept %s a second, the desk drew %d%s"
           % ("%.1f" % output["steady_hz"] if output.get("steady_hz") else "?", desk.get("presents", 0),
              "; Deckboy used %.1f processors" % busy if busy is not None else ""))
+    if on_card is not None:
+        print("              on the card: " + (", ".join("%s %.0f%%" % pair for pair in on_card.items())
+                                               or "nothing counted"))
+    for line in re.findall(r"(output first on the card.*|compositor at multimedia.*|Output \d+ is missing frames.*)", says):
+        print("              it said: " + line.strip())
+    if clocks:
+        print("              the card: " + " | ".join(clocks))
     sys.stdout.flush()
+
+
+def settings_of(text):
+    """A=1,B=card,compositor: a part with no = belongs to the one before."""
+    found = {}
+    last = None
+    for part in text.split(","):
+        if "=" in part:
+            last, value = part.split("=", 1)
+            found[last] = value
+        elif part and last:
+            found[last] += "," + part
+    return found
 
 
 def main():
@@ -237,10 +297,12 @@ def main():
     parser.add_argument("--way", action="append", default=[], metavar="NAME:SETTINGS:COMMANDS",
                         help="one more way, as quiet:DECKBOY_X=1,DECKBOY_Y=2:STOP;MUTE (not recorded; +NAME is;"
                         " PROCESSORS=2 keeps Deckboy to two)")
+    parser.add_argument("--card", default="", metavar="LAB", help="deckboy-output-flip-lab, to say who was on the card")
     args = parser.parse_args()
     args.exe = os.path.abspath(args.exe)
     for line in machine():
         print("     | " + line)
+    print("     | also drawing on the card: " + (", ".join(also_drawing()) or "nothing that it names"))
     folder = tempfile.mkdtemp(prefix="deckboy-output-clock-")
     seam.build_clip(os.path.join(folder, "numbers.mkv"), args.rate, args.seconds + 15)
     wanted = [n.strip() for n in args.only.split(",") if n.strip()]
@@ -249,7 +311,7 @@ def main():
             one_way(args, name, record, extra, no_desk, folder)
     for way in args.way:
         name, settings, commands = (way + "::").split(":")[:3]
-        one_way(args, name.lstrip("+"), name.startswith("+"), dict(one.split("=", 1) for one in settings.split(",") if one),
+        one_way(args, name.lstrip("+"), name.startswith("+"), settings_of(settings),
                 False, folder, [one for one in commands.split(";") if one])
     print("traces: " + folder)
     return 0

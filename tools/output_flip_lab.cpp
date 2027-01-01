@@ -70,6 +70,27 @@
 // whenever a window is over it), marked (ITaskbarList2::MarkFullscreenWindow),
 // marked-held, exclusive (IDXGISwapChain::SetFullscreenState).
 //
+// WHO ELSE IS ON THE CARD (2027-01-01). On a laptop every one of these lost four
+// or five refreshes a second on an output Windows composed, with a minimized
+// Terminal using a quarter of the card. So each take now prints what every
+// program used of the card WHILE it ran, and these, all topmost so nothing lies
+// over them, ask what another program costs and what keeps the output's place:
+//
+//   load         a second copy of this lab keeps the card about a quarter busy,
+//                drawing where nobody sees it, as another program would
+//   mmcss        Windows' compositor asked to run with multimedia priority
+//                (DwmEnableMMCSS, which ends with this program)
+//   first        this program's drawing before others' on the card
+//                (IDXGIDevice::SetGPUThreadPriority 7, and the process's own
+//                class on the card one step up where Windows allows it)
+//   three        three frames on their way instead of one, in four pictures
+//   all          mmcss, first and three
+//   load-all     all of them beside the load: does the cure hold?
+//
+// --watch S prints what every program used of the card over S seconds.
+// --takes FILE adds one line of JSON for each take, with its times, so a script
+// can put the card's clocks beside it (tools/card_share_trial.py).
+//
 // THE PATH Windows took is printed beside the clock: the swap chain's
 // presentation mode (IDXGISwapChainMedia), most frequent first -- "overlay"
 // is a plane of its own, flipped on the screen's clock; "composed" is DWM.
@@ -106,16 +127,20 @@ int main() { return 0; }
 #include <dxgi1_5.h>
 #include <shobjidl.h>
 
+#include "platform/card_users.hpp"
+
 #if DECKBOY_FLIP_LAB_SDL
 #include <SDL3/SDL.h>
 #endif
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <cwctype>
+#include <fstream>
 #include <string>
 #include <utility>
 #include <vector>
@@ -302,6 +327,11 @@ struct Variant {
   bool sdlOwnChain = false;        // SDL's window, the lab's own chain on it
   bool plainSdlRenderer = false;   // the lab's window, SDL's renderer on it
   bool sdlFull = false;            // sdl, plus an SDL desk and hidden deck renderers
+  // Beside another program on the card.
+  bool load = false;
+  bool mmcss = false;
+  bool first = false;
+  bool three = false;
 };
 
 bool makeVariant(const std::string& name, Variant& v) {
@@ -309,6 +339,12 @@ bool makeVariant(const std::string& name, Variant& v) {
   v.name = name;
   if (name == "plain") return true;
   if (name == "topmost") { v.topmost = true; return true; }
+  if (name == "load") { v.topmost = v.load = true; return true; }
+  if (name == "mmcss") { v.topmost = v.mmcss = true; return true; }
+  if (name == "first") { v.topmost = v.first = true; return true; }
+  if (name == "three") { v.topmost = v.three = true; return true; }
+  if (name == "all") { v.topmost = v.mmcss = v.first = v.three = true; return true; }
+  if (name == "load-all") { v.topmost = v.load = v.mmcss = v.first = v.three = true; return true; }
   if (name == "held") { v.topmost = v.hold = true; return true; }
   if (name == "marked") { v.marked = true; return true; }
   if (name == "marked-held") { v.marked = v.topmost = v.hold = true; return true; }
@@ -374,7 +410,7 @@ bool pickAdapter(HMONITOR monitor, IDXGIFactory2* factory, IDXGIAdapter1** adapt
 }
 
 // `monitor` null: adapter 0 and no output (the desk's chain).
-bool createChain(Chain& c, HMONITOR monitor, UINT latency, bool colorSpace) {
+bool createChain(Chain& c, HMONITOR monitor, UINT latency, bool colorSpace, UINT buffers = 2) {
   IDXGIFactory2* factory = nullptr;
   if (FAILED(CreateDXGIFactory1(__uuidof(IDXGIFactory2), reinterpret_cast<void**>(&factory)))) return false;
   IDXGIAdapter1* adapter = nullptr;
@@ -413,7 +449,7 @@ bool createChain(Chain& c, HMONITOR monitor, UINT latency, bool colorSpace) {
   desc.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
   desc.SampleDesc.Count = 1;
   desc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
-  desc.BufferCount = 2;
+  desc.BufferCount = buffers;
   desc.Scaling = DXGI_SCALING_NONE;
   desc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_SEQUENTIAL;
   desc.Flags = c.chainFlags;
@@ -464,6 +500,129 @@ HRESULT drawAndPresent(Chain& c, unsigned frame, UINT syncInterval, UINT flags) 
   return c.chain->Present(syncInterval, flags);
 }
 
+// ── beside another program on the card ───────────────────────────────────────
+
+// Before others on the card. The thread's priority needs no rights; the
+// process's class on the card does for "high", so one step up is asked for.
+std::string goFirstOnCard(ID3D11Device* device, bool on) {
+  std::string said;
+  IDXGIDevice* dxgiDevice = nullptr;
+  if (device && SUCCEEDED(device->QueryInterface(__uuidof(IDXGIDevice), reinterpret_cast<void**>(&dxgiDevice)))) {
+    const HRESULT hr = dxgiDevice->SetGPUThreadPriority(on ? 7 : 0);
+    INT now = 0;
+    dxgiDevice->GetGPUThreadPriority(&now);
+    release(dxgiDevice);
+    said = SUCCEEDED(hr) ? "thread priority " + std::to_string(now) : std::string("thread priority refused");
+  }
+  using SetClass = LONG(WINAPI*)(HANDLE, int);   // D3DKMT_SCHEDULINGPRIORITYCLASS: 2 normal, 3 above normal
+  const HMODULE gdi = GetModuleHandleW(L"gdi32.dll");
+  const auto setClass =
+    gdi ? reinterpret_cast<SetClass>(reinterpret_cast<void*>(GetProcAddress(gdi, "D3DKMTSetProcessSchedulingPriorityClass")))
+        : nullptr;
+  if (setClass) {
+    const LONG status = setClass(GetCurrentProcess(), on ? 3 : 2);
+    said += status == 0 ? ", class above normal" : ", class refused";
+  }
+  return said;
+}
+
+// --load P S: keeps about P percent of the card's 3D engine busy for S seconds,
+// in a texture nobody sees. A batch is timed with the card's own query and made
+// longer or shorter until it fits.
+int keepCardBusy(double percent, double seconds) {
+  ID3D11Device* device = nullptr;
+  ID3D11DeviceContext* context = nullptr;
+  if (FAILED(D3D11CreateDevice(nullptr, D3D_DRIVER_TYPE_HARDWARE, nullptr, 0, nullptr, 0, D3D11_SDK_VERSION, &device,
+                               nullptr, &context))) {
+    return 2;
+  }
+  D3D11_TEXTURE2D_DESC desc {};
+  desc.Width = 3840;
+  desc.Height = 2160;
+  desc.MipLevels = desc.ArraySize = 1;
+  desc.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
+  desc.SampleDesc.Count = 1;
+  desc.BindFlags = D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE;
+  ID3D11Texture2D* a = nullptr;
+  ID3D11Texture2D* b = nullptr;
+  ID3D11Query* done = nullptr;
+  const D3D11_QUERY_DESC query {D3D11_QUERY_EVENT, 0};
+  if (FAILED(device->CreateTexture2D(&desc, nullptr, &a)) || FAILED(device->CreateTexture2D(&desc, nullptr, &b)) ||
+      FAILED(device->CreateQuery(&query, &done))) {
+    return 2;
+  }
+  const double period = 1.0 / 60.0, wanted = period * percent / 100.0;
+  double copies = 4.0;
+  const double end = qpcSeconds() + seconds;
+  while (qpcSeconds() < end) {
+    const double began = qpcSeconds();
+    for (int i = 0; i < static_cast<int>(copies); ++i) context->CopyResource(i % 2 ? a : b, i % 2 ? b : a);
+    context->End(done);
+    context->Flush();
+    BOOL finished = FALSE;
+    while (context->GetData(done, &finished, sizeof(finished), 0) != S_OK && qpcSeconds() < end) Sleep(0);
+    const double took = std::max(1e-5, qpcSeconds() - began);
+    copies = std::clamp(copies * std::clamp(wanted / took, 0.8, 1.25), 1.0, 4000.0);
+    const double left = period - took;
+    if (left > 0.001) Sleep(static_cast<DWORD>(left * 1000.0));
+  }
+  release(done);
+  release(b);
+  release(a);
+  release(context);
+  release(device);
+  return 0;
+}
+
+// A second copy of this lab as the other program. It ends with this one.
+struct OtherProgram {
+  HANDLE job = nullptr;
+  PROCESS_INFORMATION info {};
+  explicit OtherProgram(bool wanted, double seconds) {
+    if (!wanted) return;
+    wchar_t self[MAX_PATH] {};
+    GetModuleFileNameW(nullptr, self, MAX_PATH);
+    std::wstring line = L"\"" + std::wstring(self) + L"\" --load 25 " + std::to_wstring(static_cast<int>(seconds));
+    job = CreateJobObjectW(nullptr, nullptr);
+    JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits {};
+    limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+    if (job) SetInformationJobObject(job, JobObjectExtendedLimitInformation, &limits, sizeof(limits));
+    STARTUPINFOW startup {};
+    startup.cb = sizeof(startup);
+    if (CreateProcessW(self, line.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW | CREATE_SUSPENDED, nullptr,
+                       nullptr, &startup, &info)) {
+      if (job) AssignProcessToJobObject(job, info.hProcess);
+      ResumeThread(info.hThread);
+    }
+  }
+  ~OtherProgram() {
+    if (info.hProcess) {
+      TerminateProcess(info.hProcess, 0);
+      CloseHandle(info.hThread);
+      CloseHandle(info.hProcess);
+    }
+    if (job) CloseHandle(job);
+  }
+  OtherProgram(const OtherProgram&) = delete;
+  OtherProgram& operator=(const OtherProgram&) = delete;
+};
+
+std::string cardJson(const std::vector<deckboy::platform::CardUser>& users) {
+  std::string out = "{";
+  for (const auto& user : users) {
+    if (user.percent < 0.1) break;
+    char one[200];
+    std::snprintf(one, sizeof(one), "%s\"%s %lu %s\":%.1f", out.size() > 1 ? "," : "", user.program.c_str(), user.pid,
+                  user.engine.c_str(), user.percent);
+    out += one;
+  }
+  return out + "}";
+}
+
+double unixNow() {
+  return std::chrono::duration<double>(std::chrono::system_clock::now().time_since_epoch()).count();
+}
+
 // ── the output and the desk ─────────────────────────────────────────────────
 
 const wchar_t* outputClass(bool ownDc) {
@@ -497,7 +656,7 @@ bool createOutput(const Variant& v, const Screen& screen, const Screen& deskScre
                              start.left, start.top, out.width, out.height, nullptr, nullptr,
                              GetModuleHandleW(nullptr), nullptr);
   if (!out.hwnd) return false;
-  if (!createChain(out, screen.monitor, 1, v.colorSpace)) return false;
+  if (!createChain(out, screen.monitor, v.three ? 3 : 1, v.colorSpace, v.three ? 4 : 2)) return false;
   if (v.moved) {
     out.width = fullW;
     out.height = fullH;
@@ -869,12 +1028,20 @@ struct Result {
   int reasserts = 0;
   std::string modes;        // the presentation modes its frames took
   std::string note;
+  // The refreshes that showed the picture before once more, by the swap chain's
+  // own count: what the room sees. -1 where it has none.
+  int repeated = -1;
+  int oursLate = 0;         // hitches where this program came late to its present
+  double startedAt = 0.0, endedAt = 0.0;   // the clock on the wall
+  std::vector<deckboy::platform::CardUser> cardUsers;
 };
 
 Result runVariant(const Variant& v, const Screen& screen, const Screen& deskScreen, HWND desk, double seconds,
                   double screenHz) {
   Result result;
   result.name = v.name;
+  const OtherProgram other(v.load, seconds + 10.0);
+  if (v.mmcss) DwmEnableMMCSS(TRUE);
   Chain out;
   HWND outHwnd = nullptr;
   IDXGISwapChain1* outChain = nullptr;
@@ -911,6 +1078,7 @@ Result runVariant(const Variant& v, const Screen& screen, const Screen& deskScre
     if (!createChain(deskChain, nullptr, 2, v.colorSpace)) result.note = "no desk chain; ";
   }
   if (v.topmost) raiseTopmost(outHwnd);
+  if (v.first) result.note += goFirstOnCard(out.device, true) + "; ";
   if (v.marked) markFullscreen(outHwnd, TRUE);
   if (v.exclusive && out.chain) {
     SetForegroundWindow(out.hwnd);
@@ -952,17 +1120,22 @@ Result runVariant(const Variant& v, const Screen& screen, const Screen& deskScre
   const double framePeriod = screenHz > 1.0 ? 1.0 / screenHz : 1.0 / 60.0;
   std::vector<std::pair<double, double>> syncs;
   double last = qpcSeconds(), regularSum = 0.0, nextCheck = last + 0.25;
+  deckboy::platform::CardWatch card;   // watched over the take, read once at its end
+  last = qpcSeconds();
+  result.startedAt = unixNow();
+  long long firstShown = -1, firstRefresh = -1, lastShown = -1, lastRefresh = -1;
   const double begin = last, end = last + seconds;
   int regularCount = 0, presents = 0;
   bool afterHitch = false;
   while (last < end) {
+    const double cameAt = qpcSeconds();
     pass();
     ++presents;
     const double now = qpcSeconds();
     const double gap = now - last;
-    last = now;
     if (gap > framePeriod * 1.5) {
       ++result.hitches;
+      if (cameAt - last > framePeriod * 0.5) ++result.oursLate;
       afterHitch = true;
     } else if (afterHitch) {
       afterHitch = false;   // the catch-up present after a stall returns at once
@@ -970,11 +1143,20 @@ Result runVariant(const Variant& v, const Screen& screen, const Screen& deskScre
       regularSum += gap;
       ++regularCount;
     }
+    last = now;
     DXGI_FRAME_STATISTICS stats {};
     if (SUCCEEDED(outChain->GetFrameStatistics(&stats)) && stats.SyncRefreshCount > 0 &&
         stats.SyncQPCTime.QuadPart > 0) {
       syncs.emplace_back(static_cast<double>(stats.SyncRefreshCount),
                          static_cast<double>(stats.SyncQPCTime.QuadPart) / qpcFrequency());
+      if (stats.PresentCount > 0 && stats.PresentRefreshCount > 0) {
+        if (firstShown < 0) {
+          firstShown = stats.PresentCount;
+          firstRefresh = stats.PresentRefreshCount;
+        }
+        lastShown = stats.PresentCount;
+        lastRefresh = stats.PresentRefreshCount;
+      }
     }
     modes.add(outChain);
     pumpMessages();
@@ -986,6 +1168,13 @@ Result runVariant(const Variant& v, const Screen& screen, const Screen& deskScre
       }
     }
   }
+  result.endedAt = unixNow();
+  result.cardUsers = card.sinceLast();
+  if (lastShown > firstShown && firstShown >= 0) {
+    result.repeated = static_cast<int>((lastRefresh - firstRefresh) - (lastShown - firstShown));
+  }
+  if (v.mmcss) DwmEnableMMCSS(FALSE);
+  if (v.first) goFirstOnCard(out.device, false);
   result.modes = modes.text();
   result.statsHz = fitClock(std::move(syncs));
   result.pacedHz = regularSum > 0.0 ? regularCount / regularSum : 0.0;
@@ -1018,7 +1207,18 @@ bool sameClock(double a, double b) {
 }  // namespace
 
 int main(int argc, char** argv) {
+  if (argc == 4 && std::strcmp(argv[1], "--load") == 0) {
+    return keepCardBusy(std::clamp(std::atof(argv[2]), 1.0, 90.0), std::clamp(std::atof(argv[3]), 1.0, 600.0));
+  }
+  if (argc == 3 && std::strcmp(argv[1], "--watch") == 0) {
+    // What each program uses of the card over S seconds, one line of JSON.
+    deckboy::platform::CardWatch card;
+    Sleep(static_cast<DWORD>(std::clamp(std::atof(argv[2]), 0.5, 600.0) * 1000.0));
+    std::printf("%s\n", cardJson(card.sinceLast()).c_str());
+    return 0;
+  }
   int wanted = 0;
+  std::string takesPath;
   double seconds = 12.0;
   std::vector<std::string> names = {"plain",      "topmost", "sdl-attrs",  "owndc",
                                     "colorspace", "moved",   "desk-chain", "deckboy"};
@@ -1034,6 +1234,8 @@ int main(int argc, char** argv) {
       wanted = std::atoi(argv[++i]);
     } else if (arg == "--seconds" && i + 1 < argc) {
       seconds = std::max(3.0, std::atof(argv[++i]));
+    } else if (arg == "--takes" && i + 1 < argc) {
+      takesPath = argv[++i];
     } else if (arg == "--only" && i + 1 < argc) {
       names.clear();
       std::string list = argv[++i];
@@ -1045,7 +1247,7 @@ int main(int argc, char** argv) {
         start = comma + 1;
       }
     } else {
-      std::printf("usage: deckboy-output-flip-lab [--monitor N] [--seconds S] [--only plain,deckboy,...]\n");
+      std::printf("usage: deckboy-output-flip-lab [--monitor N] [--seconds S] [--only plain,deckboy,...] [--takes FILE]\n");
       return 2;
     }
   }
@@ -1115,6 +1317,18 @@ int main(int argc, char** argv) {
     std::printf("running %-12s ...\n", v.name.c_str());
     std::fflush(stdout);
     results.push_back(runVariant(v, *target, *deskScreen, desk, seconds, screenHz));
+    if (!takesPath.empty()) {
+      const Result& take = results.back();
+      std::ofstream out(takesPath, std::ios::app);
+      char text[320];
+      std::snprintf(text, sizeof(text),
+                    "{\"take\":\"%s\",\"start\":%.3f,\"end\":%.3f,\"hitches\":%d,\"repeated\":%d,\"ours_late\":%d,"
+                    "\"above\":%d,\"card\":",
+                    take.name.c_str(), take.startedAt, take.endedAt, take.hitches, take.repeated, take.oursLate,
+                    take.above);
+      out << text << cardJson(take.cardUsers);
+      out << ",\"path\":\"" << take.modes << "\",\"note\":\"" << take.note << "\"}\n";
+    }
   }
   DestroyWindow(desk);
 #if DECKBOY_FLIP_LAB_SDL
@@ -1133,6 +1347,16 @@ int main(int argc, char** argv) {
     std::printf("%-12s %9.3f %9.3f %9.3f %8d %6d %8d  %s%s\n", r.name.c_str(), r.statsHz, r.pacedHz, r.longRunHz,
                 r.hitches, r.above, r.reasserts, verdict, r.statsHz > 0.0 ? "" : " (no frame statistics)");
     std::printf("%14s path: %s\n", "", r.modes.c_str());
+    std::printf("%14s refreshes that showed the picture before again: %d; late by this program's own doing: %d\n", "",
+                r.repeated, r.oursLate);
+    std::string card;
+    for (const auto& user : r.cardUsers) {
+      if (user.percent < 0.5) break;
+      char one[160];
+      std::snprintf(one, sizeof(one), " %s %.0f%% (%s)", user.program.c_str(), user.percent, user.engine.c_str());
+      card += one;
+    }
+    std::printf("%14s on the card meanwhile:%s\n", "", card.empty() ? " nothing that Windows counts" : card.c_str());
     if (!r.aboveNames.empty()) std::printf("%14s over it: %s\n", "", r.aboveNames.c_str());
     if (!r.note.empty()) std::printf("%14s %s\n", "", r.note.c_str());
   }

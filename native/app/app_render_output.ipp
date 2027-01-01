@@ -4308,6 +4308,8 @@
       if (programme >= 0) {
         renderEgressFromProgramme(outputIndex, *runtime, compositionOutputIndex, backendRoute, width, height,
                                   outputPassStartNs);
+        loopSteps_.last = outputPassStartNs;
+        loopSteps_.done("a recording's pass");
         return;
       }
     }
@@ -4737,8 +4739,17 @@
     if (usingCompositor && ((tapOutput && *tapOutput == outputIndex) || outputTileWanted(outputIndex))) {
       // The window's size too: while the warp editor is open the tap is drawn
       // as the window presents it. Nothing presents a stream-only output.
-      captureOutputPreviewTap(*runtime, egressRect, outputIndex,
-                              screenless ? 0 : width, screenless ? 0 : height);
+      //
+      // WHERE THE PROCESSOR DRAWS, reading this picture waits for everything drawn
+      // before it: nine tenths of the time of a recording without a card went there
+      // (GitHub's Windows machines, 2027-01-01), for a desk that is drawn fifteen times a
+      // second then. So it is taken as often as that, and the output goes on.
+      if (!processorDraws_ || runtime->previewTapSerial == 0 || !anyOutputEgressActive() ||
+          beforeTapNs - runtime->previewTapAtNs >= 62000000ULL) {
+        runtime->previewTapAtNs = beforeTapNs;
+        captureOutputPreviewTap(*runtime, egressRect, outputIndex,
+                                screenless ? 0 : width, screenless ? 0 : height);
+      }
     } else if (runtime->previewTapSerial != 0) {
       releaseOutputPreviewTap(*runtime);
     }

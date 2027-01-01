@@ -45,6 +45,11 @@ struct GpuEffectsBuild;
 struct SourcePlan;
 }
 #include <vector>
+#ifndef _WIN32
+#include <csignal>
+#include <sys/wait.h>
+#include <unistd.h>
+#endif
 
 #include "record_frame_queue.hpp"
 #include "core/sdl_compat.hpp"
@@ -279,6 +284,38 @@ struct RecordClockSteer {
     sounding = false;
     trim = 0.0;
   }
+};
+
+// AN ENCODER BEING STARTED, on a thread of its own: a program takes 40 to 90 ms to
+// come up, and the thread that draws the outputs must not stand still for it. What
+// the start needs is here, and so is what the drawing thread goes on with after.
+// One that nobody took (STOP came first) ends with this.
+struct EncoderStart {
+  std::vector<std::string> args;
+  std::string logPath;
+  std::string spec;
+  int width = 0;
+  int height = 0;
+  double fpsHint = 0.0;
+  bool realAudioPipe = false;
+  std::atomic<bool> done {false};
+  bool ok = false;              // read only once it is done
+#ifdef _WIN32
+  ChildProcess process;
+#else
+  std::string videoPath;        // the FIFO it reads its picture from
+  pid_t pid = -1;
+  int fd = -1;
+  ~EncoderStart() {
+    if (fd >= 0) ::close(fd);
+    if (pid > 0) {
+      ::kill(pid, SIGKILL);
+      int status = 0;
+      ::waitpid(pid, &status, 0);
+    }
+    if (!videoPath.empty()) ::unlink(videoPath.c_str());
+  }
+#endif
 };
 
 struct OutputRuntime {
@@ -602,6 +639,7 @@ struct OutputRuntime {
   DecodedFrame gpuDownloadScratch;                   // device-mismatch fallback
   int gpuDownloadScratchDeck = -1;                   // deck the scratch holds
 #endif
+  std::shared_ptr<EncoderStart> encoderStart;   // one being started; null once it is up
 #ifdef _WIN32
   ChildProcess streamProcess;         // Windows: ffmpeg subprocess with stdin pipe
 #else
@@ -774,6 +812,7 @@ struct OutputRuntime {
   void* previewTapReadback = nullptr;
   bool previewTapReadbackUnavailable = false;
   int previewTapReadbackMisses = 0;
+  Uint64 previewTapAtNs = 0;   // when it was last taken
   std::vector<std::uint8_t> previewTapScratch;  // BGRA32 as the ring hands it over
   bool recoveryPausedByEscape = false;
   bool fullscreenIntended = false;  // user explicitly wants fullscreen — re-assert if dropped

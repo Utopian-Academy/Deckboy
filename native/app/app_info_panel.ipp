@@ -152,6 +152,9 @@
           level = InfoWarn;
           why = rt->missedInWindow > 0 ? "a frame missed in the last seconds" : "slower than its screen";
         }
+        if (level != InfoOk && !cardInTheWay_.empty() && SDL_GetTicks() - cardInTheWayMs_ < 60000) {
+          why = cardInTheWay_;
+        }
       } else if (state == OutputHealthState::Live) {
         std::snprintf(text, sizeof(text), "live");
       }

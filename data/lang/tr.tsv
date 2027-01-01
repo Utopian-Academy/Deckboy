@@ -7425,3 +7425,4 @@ The graphics driver keeps hanging. Clips play without the graphics card now.	Gra
 not from a show: change it in Settings	bir gösteriden olmaz: ayarlardan değiştirin
 Files on {1} wait for your answer. Press RELINK.	{1} üzerindeki dosyalar cevabını bekliyor. RELINK'e bas.
 {1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1} SDR olarak oynuyor: bu bilgisayar o efekt ya da geçişle HDR'ı koruyamıyor.
+{1} uses {2} of the graphics card	{1} grafik kartının {2} kadarını kullanıyor

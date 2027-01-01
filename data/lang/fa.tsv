@@ -7451,3 +7451,4 @@ The graphics driver keeps hanging. Clips play without the graphics card now.	د�
 not from a show: change it in Settings	از درون فایل نمایش مجاز نیست: در تنظیمات تغییرش دهید
 Files on {1} wait for your answer. Press RELINK.	فایل‌های روی {1} منتظر پاسخ تو هستند. RELINK را بزن.
 {1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1} با SDR پخش می‌شود: این رایانه نمی‌تواند HDR را با آن جلوه یا گذار نگه دارد.
+{1} uses {2} of the graphics card	{1} از {2} کارت گرافیک استفاده می‌کند

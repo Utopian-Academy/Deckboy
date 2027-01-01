@@ -3165,6 +3165,7 @@
       // SDL3: exclusive fullscreen = set an explicit mode, then fullscreen.
       SDL_SetWindowFullscreenMode(runtime->outputWindow, &choice.mode);
       if (SDL_SetWindowFullscreen(runtime->outputWindow, true)) {
+        applyOutputFlipFixes(outputIndex, *runtime);
         runtime->lastRecoveryAttemptMs = runtime->lastFullscreenRequestMs;
         setOutputHealthState(outputIndex, OutputHealthState::Live);
         if (withToast) {
@@ -3190,6 +3191,7 @@
     // a mode of its own, the screen changes back.
     SDL_SetWindowFullscreenMode(runtime->outputWindow, nullptr);
     if (SDL_SetWindowFullscreen(runtime->outputWindow, true)) {
+      applyOutputFlipFixes(outputIndex, *runtime);
       runtime->lastRecoveryAttemptMs = runtime->lastFullscreenRequestMs;
       setOutputHealthState(outputIndex, OutputHealthState::Live);
       if (withToast) {
@@ -3317,7 +3319,11 @@
   bool createOutputRuntime(int outputIndex) {
     OutputTarget& output = project_.outputs[outputIndex];
     OutputRuntime& runtime = outputRuntimes_[outputIndex];
+    // Named step by step: a RECORD makes one of these while an output is on,
+    // and the log then says what held that output's picture.
+    loopSteps_.begin();
     destroyOutputRuntime(runtime);
+    loopSteps_.done("an old output closed");
     output.outputType = normalizeOutputType(output.outputType);
     auto [targetW, targetH] = outputRequestedRenderSize(outputIndex);
     targetW = std::max(1, targetW);
@@ -3361,6 +3367,7 @@
     // uses real display bounds coordinates. The window starts hidden so no
     // display assignment has been committed by the OS yet.
     applyDeckboyWindowIcon(runtime.outputWindow);
+    loopSteps_.done("a new output's window");
 
     if (!runtime.outputRenderer) {
       runtime.outputRenderer = screenless ? createOffscreenGpuRenderer(wantHdr) : nullptr;
@@ -3399,6 +3406,7 @@
       destroyOutputRuntime(runtime);
       return false;
     }
+    loopSteps_.done("a new output's renderer");
 #if DECKBOY_INPROC_DECODE
     // Cache the renderer's D3D11 device for zero-copy decode targeting and
     // per-frame device-match checks (null for the software renderer).
@@ -3415,9 +3423,11 @@
       destroyOutputRuntime(runtime);
       return false;
     }
+    loopSteps_.done("a new output's picture");
 
     applyOutputDisplaySelection(outputIndex);
     applyOutputNdiSettings(outputIndex, false);
+    loopSteps_.done("a new output's place");
     if (output.enabled && !screenless) {
       // Defer fullscreen by one event loop tick. On macOS, SDL_SetWindowFullscreen
       // goes fullscreen on NSWindow.screen, which is only committed after the run
