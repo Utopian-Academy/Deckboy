@@ -23,6 +23,7 @@
 #include <condition_variable>
 #include <cstdint>
 #include <list>
+#include <deque>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -117,7 +118,11 @@ class ScratchDeck {
   std::atomic<double> takenAt_ {0.0};      // when the desk last asked for a picture
   std::atomic<double> takenEvery_ {0.0};   // and how often it does
   std::mutex freshMutex_;
-  DecodedFramePtr fresh_;
+  struct Fresh {
+    double due;                            // the desk's round it was fetched for (steady clock, s)
+    DecodedFramePtr picture;
+  };
+  std::deque<Fresh> fresh_;
   std::atomic<double> slowestMs_ {0.0};
 };
 
