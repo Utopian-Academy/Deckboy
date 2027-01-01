@@ -1428,6 +1428,10 @@
   // version, and every live output runs GPU effects. The engine then hands
   // the outputs a plan and the desk a small picture; DECKBOY_CPU_SOURCES=1
   // keeps every source on the CPU. Asked every tick.
+  static bool& gpuSourceFxFailed() {
+    static bool failed = false;
+    return failed;
+  }
   bool deckSourcesCanStayOnGpu(int deckIndex) {
     static const bool cpuOnly = [] {
       const char* v = std::getenv("DECKBOY_CPU_SOURCES");
@@ -1462,6 +1466,38 @@
       any = true;
     }
     return any;
+  }
+
+  // Separately admit the generated-source/effects handoff only when every
+  // live output can execute it on its own SDR D3D11 device. Other backends,
+  // HDR, unsupported stacks and a failed device retain the established path.
+  bool deckSourceFxCanStayOnGpu(int deckIndex) {
+#ifdef _WIN32
+    static const bool disabled = [] {
+      const char* v = std::getenv("DECKBOY_GPU_SOURCE_FX");
+      return v && *v == '0';
+    }();
+    if (disabled || gpuSourceFxFailed() || laneParentDeck(deckIndex) < 0 ||
+        laneParentDeck(deckIndex) >= static_cast<int>(project_.decks.size())) return false;
+    const auto& cues = deckData(deckIndex).cues;
+    if (std::none_of(cues.begin(), cues.end(), MediaEngine::cueGpuSourceFxEligible)) return false;
+    bool any = false;
+    for (int i = 0; i < static_cast<int>(project_.outputs.size()); ++i) {
+      OutputRuntime* rt = runtimeForOutput(i);
+      if (!project_.outputs[static_cast<std::size_t>(i)].enabled || !rt || !rt->outputRenderer) continue;
+      if (rt->hdr || !ensureGpuEffects(*rt) ||
+          deckboy::gpu::gpuEffectsBackend(rt->gpuEffects) != "direct3d11") return false;
+      for (const auto& c : cues) {
+        if (MediaEngine::cueGpuSourceFxEligible(c) &&
+            !deckboy::gpu::gpuEffectsSupportStackFor(rt->gpuEffects, c.effects)) return false;
+      }
+      any = true;
+    }
+    return any;
+#else
+    (void)deckIndex;
+    return false;
+#endif
   }
 
   // The words for an effect that only the graphics card draws at a live size,
@@ -2637,10 +2673,35 @@
                      ? deckboy::gpu::runGpuSource(outputRuntime->gpuEffects, sourceDeckIndex, *sourceFrame->gpuSource)
                      : nullptr;
                  made) {
-        // A SOURCE MADE ON THE CARD (MediaEngine::planGpuSource): drawn at
-        // full size from its plan, never filled or uploaded. The engine only
-        // makes a plan for a cue with no look of its own to run, so there is
-        // nothing to apply here. On failure the small picture below stands in.
+        // A source drawn on this device. Lumia's supported stateless
+        // effects stay on that same device instead of uploading a full
+        // raster every frame. HDR, keys, grades, audio-picture readers and
+        // LFOs retain the established path.
+        const bool hasSourceFx = deckboy::effects::cueEffectStackActive(sourceCue->effects);
+        const bool eligibleSourceFx = MediaEngine::cueGpuSourceFxEligible(*sourceCue);
+        // A cue or output can change between the engine's plan and this draw.
+        // Never send an unprocessed source while the full CPU frame catches up.
+        if (hasSourceFx && (!eligibleSourceFx || outputRuntime->hdr || gpuSourceFxFailed() ||
+            deckboy::gpu::gpuEffectsBackend(outputRuntime->gpuEffects) != "direct3d11")) return;
+        if (eligibleSourceFx) {
+          deckboy::effects::CueEffectContext ctx;
+          ctx.width = sourceFrame->gpuSource->width;
+          ctx.height = sourceFrame->gpuSource->height;
+          ctx.frameIndex = sourceFrame->index;
+          ctx.seconds = lfoSeconds_;
+          ctx.pixelScale = 1.0;
+          SDL_Texture* effected = deckboy::gpu::runGpuEffectsDrawn(
+              outputRuntime->gpuEffects, sourceDeckIndex, made, ctx.width, ctx.height,
+              sourceCue->effects, ctx);
+          if (!effected) {
+            // Never put an unprocessed source on air. Next update forces the
+            // established full CPU source/effects path for this process.
+            gpuSourceFxFailed() = true;
+            std::cerr << "gpu source/effects handoff declined; using CPU source next frame\n";
+            return;
+          }
+          made = effected;
+        }
         outputRuntime->layerGpuFxTextures[sourceDeckIndex] = made;
         drewOnGpu = true;
         // Its desk copy, when one has come back: the desk's picture, with no
@@ -2652,6 +2713,15 @@
         if (!opticalReadback && sourceFrame->gpuSource->deskW > 0 && sourceRuntime && sourceRuntime->mediaEngine &&
             deckboy::gpu::readGpuSourceDesk(outputRuntime->gpuEffects, sourceDeckIndex, outputRuntime->gpuSourceDesk,
                                             deskW, deskH, deskMoment)) {
+          if (MediaEngine::cueGpuSourceFxEligible(*sourceCue)) {
+            deckboy::effects::CueEffectContext deskCtx;
+            deskCtx.width = deskW;
+            deskCtx.height = deskH;
+            deskCtx.frameIndex = sourceFrame->index;
+            deskCtx.seconds = lfoSeconds_;
+            deskCtx.pixelScale = static_cast<double>(deskW) / sourceFrame->gpuSource->width;
+            deckboy::effects::applyCueEffectStack(outputRuntime->gpuSourceDesk, sourceCue->effects, deskCtx);
+          }
           sourceRuntime->mediaEngine->offerGpuSourceDesk(outputRuntime->gpuSourceDesk, deskW, deskH, deskMoment);
         }
         outputRuntime->layerLookFrames.erase(sourceDeckIndex);

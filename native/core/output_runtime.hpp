@@ -50,7 +50,7 @@ struct SourcePlan;
 #include "core/sdl_compat.hpp"
 #include "core/record_file_audio_startup.hpp"
 #include "core/frame_buffers.hpp"
-#include "core/record_start_room.hpp"
+#include "core/record_room.hpp"
 #include "core/subprocess.hpp"
 #include "core/types.hpp"
 #include "core/render_budget.hpp"
@@ -138,9 +138,10 @@ struct OutputStreamWriterState {
   // small: at 4K a frame is 33MB, and a deep queue would mean a recording that
   // lags seconds behind the programme before anyone notices.
   static constexpr std::size_t kMaxQueuedPackets = 8;
-  // A RECORDING's may wait longer while its encoder starts: core/record_start_room.hpp.
-  deckboy::core::RecordStartRoom startRoom;
+  // A RECORDING has more, within a share of the memory: core/record_room.hpp.
   std::size_t maxQueued = kMaxQueuedPackets;
+  deckboy::core::record_room::EncoderFirst encoderFirst;   // where the processor draws
+  bool encoderIsFirst = false;
   std::deque<OutputStreamPacket> queue;
   std::uint64_t packetsDropped = 0;  // queue was full: a REAL lost frame
   std::size_t mostQueued = 0;        // the furthest the encoder has been behind, in frames
@@ -689,6 +690,7 @@ struct OutputRuntime {
   deckboy::core::RecordFrameQueue<CapturedFrame> recordFrames;
   Uint64 recordQueuedAtMs = 0;
   CapturedFrame recordLastWritten;
+  deckboy::core::SteadyStart recordSteady;   // a take begins once its pictures come evenly
   Uint64 recordPrimingSinceMs = 0;
   Uint64 lastStreamCaptureSentAtMs = 0;
   // House overlay: the still laid over this output's picture. Cached against
@@ -838,6 +840,7 @@ struct OutputRuntime {
   std::array<float, 3> modeSeen {};           // (App::noteOutputScreenMode)
   Uint64 gapLinesForTakeNs = 0;   // the small gaps after a take that the log names: whose take, and how many more
   int gapLinesLeft = 0;
+  int recordGapLinesLeft = 0;     // and the same while a recording of it runs
   std::uint64_t presentsInSwitch = 0;
   Uint64 loopEventsSeen = 0;      // the loop's clocks at its last present (App::loopEventsNs_)
   Uint64 loopUpdateSeen = 0;

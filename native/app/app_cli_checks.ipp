@@ -649,6 +649,51 @@
       }
       at = t;
       const bool ok = run();
+      // Opt-in integration witness for the Lumia -> D3D11 effects handoff.
+      // Compare against the CPU effects on the *same* GPU-generated pixels,
+      // not a different source frame. This catches slot aliasing and a missing
+      // effect that independent shader tests cannot detect.
+      if (ok && id == "lumia" && std::getenv("DECKBOY_SOURCE_FX_VERIFY")) {
+        using namespace deckboy::effects;
+        CueEffect ripple, glow;
+        ripple.kind = CueEffectKind::Ripple;
+        ripple.amount = 1.0f;
+        applyCueEffectArrivalDefaults(ripple);
+        glow.kind = CueEffectKind::Glow;
+        glow.amount = 0.8f;
+        applyCueEffectArrivalDefaults(glow);
+        const std::vector<CueEffect> stack{ripple, glow};
+        CueEffectContext ctx;
+        ctx.width = rw; ctx.height = rh; ctx.frameIndex = 12; ctx.seconds = t;
+        auto expected = made.pixels;
+        applyCueEffectStack(expected, stack, ctx);
+        SDL_Texture* source = deckboy::gpu::runGpuSource(g, 0, plan);
+        SDL_Texture* result = source ? deckboy::gpu::runGpuEffectsDrawn(g, 0, source, rw, rh, stack, ctx) : nullptr;
+        std::vector<std::uint8_t> actual;
+        int aw = 0, ah = 0;
+        bool good = result && deckboy::gpu::readGpuEffectsResult(g, 0, actual, aw, ah) &&
+                    aw == rw && ah == rh && actual.size() == expected.size();
+        double mean = 0.0;
+        std::size_t off = 0;
+        if (good) {
+          for (std::size_t i = 0; i < actual.size(); ++i) {
+            const int d = std::abs(int(actual[i]) - int(expected[i]));
+            mean += d;
+            if (d > 2) ++off;
+          }
+          mean /= actual.size();
+          good = mean <= 0.6 && double(off) / actual.size() <= 0.01;
+          made.pixels = std::move(actual);
+        }
+        std::printf("source-fx-verify: %s %dx%d mean %.5f off %zu %s\n",
+                    id.c_str(), rw, rh, mean, off, good ? "PASS" : "FAIL");
+        if (!good) {
+          deckboy::gpu::destroyGpuEffects(g);
+          SDL_DestroyRenderer(renderer);
+          SDL_DestroyWindow(window);
+          return 8;
+        }
+      }
       made.width = rw;
       made.height = rh;
       // DECKBOY_SOURCE_BENCH=<n>: n more frames, a 60th of a second apart (so

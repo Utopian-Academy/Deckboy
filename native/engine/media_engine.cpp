@@ -5479,7 +5479,7 @@ void MediaEngine::rebuildPatternFrame(const Cue& cue, double wallSeconds, bool l
   // sound that reads the picture) keeps the whole CPU frame, as before.
   const bool lookOnCpu = cue.chromaKeyEnabled ||
                          colorControlsActive(cue.brightness, cue.contrast, cue.saturation, cue.hueShift) ||
-                         deckboy::effects::cueEffectStackActive(cue.effects) ||
+                         (deckboy::effects::cueEffectStackActive(cue.effects) && !(sourceFxAllowed_ && cueGpuSourceFxEligible(cue))) ||
                          deckboy::audiofx::audioChainNeedsPicture(cue.audioEffects) || forcePixelFrames_ ||
                          trackerPixelFrames_;
   // One bounded source Settings value, after refresh admission. CPU fallback

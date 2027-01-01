@@ -2876,6 +2876,23 @@ bool MediaEngine::patternMadeOnGpu(const std::string& patternPath) {
          base == "neondrift" || base == "optical-lab";
 }
 
+bool MediaEngine::cueGpuSourceFxEligible(const Cue& cue) {
+#ifdef _WIN32
+  if (cue.kind != CueKind::Pattern || !deckboy::effects::cueEffectStackActive(cue.effects) ||
+      stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) != "lumia") return false;
+  for (const auto& fx : cue.effects) {
+    if (fx.bypassed) continue;
+    if (fx.kind != deckboy::effects::CueEffectKind::Ripple &&
+        fx.kind != deckboy::effects::CueEffectKind::Glow) return false;
+    for (const auto& lfo : fx.lfo) if (lfo.on) return false;
+  }
+  return true;
+#else
+  (void)cue;
+  return false;
+#endif
+}
+
 bool MediaEngine::cueMadeOnGpu(const Cue& cue) {
   if (patternMadeOnGpu(cue.path)) return true;
   // Swirl's Strata, Paint and Echo; the original Swirl stays on the CPU.

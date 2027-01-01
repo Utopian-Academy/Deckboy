@@ -18,6 +18,10 @@ The biggest Deckboy yet.
 
 **Not tried on the real thing yet:** a graphics driver that really hangs (a pretend one, on purpose, is what it was tested with), Pocket as a backup or over NDI on a phone, a control record on a turntable, touch, jog wheels and DJ controllers, sound placed in a room with real speakers, a venue's scoreboard, Syphon in from a real app, live upscale on an Intel card, an HDR screen on macOS or Linux, and two screens at different refresh rates. If you have any of these, [tell us how it went](https://github.com/Utopian-Academy/Deckboy/discussions).
 
+### Playback and recording handoff
+- Recording keeps the opening pictures while the encoder starts and drains the last pictures after STOP.
+- Lumia with Ripple and Glow can stay on the graphics card on SDR Direct3D 11, including during a beat-look morph.
+
 ### Tracker
 - New: **RENDER shows how far it is**, in percent on its button and in the `MUSIC` answer. A long song at full size takes minutes, and the button only lit up.
 - New: **the music tracker's clip editor.** Pressing an instrument's **REGION** opens its whole file: a waveform with a strip of pictures, where its start, hit, end and loop are dragged and heard, and the tile's framing is dragged on the picture (with keys, to move as it plays). **FIND** finds every note or hit in a long take, each cut from just before its hit to before the next, and **MAKE** turns them into instruments, tuned. **LEVEL** and **LEVEL ALL** bring instruments to one loudness, to the ear. Remote: `MUSIC CLIP`. See MANUAL §11a, The clip editor.

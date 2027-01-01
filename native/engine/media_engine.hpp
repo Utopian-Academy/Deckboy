@@ -146,15 +146,18 @@ class MediaEngine {
   // when every live output can draw them (the app asks each tick, as for the
   // effects): rebuildPatternFrame then makes a small picture for the desk and
   // a plan the outputs draw at full size (DecodedFrame::gpuSource).
-  void setSourcesOnGpu(bool on) {
+  void setSourcesOnGpu(bool on, bool sourceFxAllowed = false) {
     if (sourcesOnGpu_ && !on) isfClock_.reset();
     sourcesOnGpu_ = on;
+    sourceFxAllowed_ = on && sourceFxAllowed;
   }
   bool sourcesOnGpu() const { return sourcesOnGpu_; }
   static bool patternMadeOnGpu(const std::string& patternPath);
   // The same for one cue, which also knows its settings: a Swirl is made on
   // the card in its Echo mode only (the other modes stay on the CPU).
   static bool cueMadeOnGpu(const Cue& cue);
+  // SDR/D3D11 generated Lumia followed by stateless Ripple/Glow.
+  static bool cueGpuSourceFxEligible(const Cue& cue);
   // One frame's small inputs for runGpuSource, from the code the CPU builder
   // runs, for a picture `width` x `height`. False for a source with no GPU
   // version.
@@ -2702,6 +2705,7 @@ private:
   bool trackerPixelFrames_ = false;
   bool effectsOnGpu_ = false;
   bool sourcesOnGpu_ = false;
+  bool sourceFxAllowed_ = false;
   std::atomic<bool> hdrLinearWanted_ {false};   // setHdrLinearWanted; read by the stream thread too
   std::mutex gpuDeskMutex_;
   std::vector<std::uint8_t> gpuDeskPixels_;

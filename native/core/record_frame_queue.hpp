@@ -17,6 +17,10 @@
 // So the pictures wait their turn here, a couple deep. The recording is that
 // much further behind the output, and its sound waits with it.
 //
+// A take starts once its pictures come evenly (SteadyStart): opening an encoder and
+// the card's readback holds the loop for a moment, and the take's first pictures were
+// the ones it doubled.
+//
 // Nothing here knows what a picture is, so tools/record_frame_queue_check.cpp
 // can run it without a card, a window or a clock.
 // ============================================================================
@@ -95,6 +99,12 @@ class RecordFrameQueue {
                    waiting_.end());
   }
 
+  // The newest ones a take starts with; what gathered before it is no loss.
+  void startWith(std::size_t newest) {
+    while (waiting_.size() > newest) waiting_.pop_front();
+    forgetCounts();
+  }
+
   void clear() {
     waiting_.clear();
     taken_ = 0;
@@ -116,6 +126,21 @@ class RecordFrameQueue {
   std::uint64_t skipped_ = 0;
 };
 
+// WHEN A TAKE BEGINS. Once a run of pictures has come, each in its time: a tenth of a
+// second of them, five at least.
+struct SteadyStart {
+  std::uint64_t lastMs = 0;
+  int inTime = 0;
+
+  void arrived(std::uint64_t atMs, double rate) {
+    const double gap = lastMs != 0 && atMs > lastMs ? static_cast<double>(atMs - lastMs) : 0.0;
+    inTime = lastMs != 0 && gap <= 1.6 * 1000.0 / std::max(1.0, rate) ? inTime + 1 : 0;
+    lastMs = atMs;
+  }
+  bool steady(double rate) const { return inTime >= std::max(5, static_cast<int>(rate * 0.1)); }
+  void restart() { lastMs = 0; inTime = 0; }
+};
+
 // WHICH OF AN OUTPUT'S PICTURES A SINK TAKES. The output draws at its own
 // rate, the sink runs at another, and the loop only looks once a picture.
 //
@@ -132,6 +157,11 @@ struct EgressCadence {
   double clipChangedMs = 0.0;      // ...when it came...
   double clipGapMs = 0.0;          // ...and how far apart they come, smoothed
   int clipChanges = 0;
+  // What the file has to show for it, beside the queue's own counts: pictures of
+  // the clip the output never showed (it was late, or it caught up with the clock),
+  // and ones taken a second time because the output still showed them.
+  std::uint64_t neverShown = 0, shownAgain = 0;
+  std::uint64_t takenPicture = 0;
 
   // `recording`: its pictures go through a RecordFrameQueue, so it can have
   // every one of an output that draws no faster than it writes, whenever they
@@ -145,6 +175,21 @@ struct EgressCadence {
   // one once. So a recording at the clip's own rate takes each picture as it
   // arrives. (That is the usual recording: its rate follows the clip's.)
   bool take(double nowMs, double intervalMs, bool haveOne, bool recording, std::uint64_t picture = 0) {
+    const bool taken = choose(nowMs, intervalMs, haveOne, recording, picture);
+    if (!taken) return false;
+    if (picture != 0 && takenPicture != 0) {
+      // A loop or a jump starts the numbers elsewhere: that is no loss.
+      // A clip that stands still is no loss either.
+      if (picture == takenPicture) shownAgain += nowMs - clipChangedMs < intervalMs * 4.0 ? 1 : 0;
+      else if (picture > takenPicture && picture - takenPicture <= 30) neverShown += picture - takenPicture - 1;
+    }
+    takenPicture = picture;
+    return true;
+  }
+  void forgetCounts() { neverShown = shownAgain = 0; }
+
+ private:
+  bool choose(double nowMs, double intervalMs, bool haveOne, bool recording, std::uint64_t picture) {
     if (lastLookMs > 0.0) {
       const double gap = std::clamp(nowMs - lastLookMs, 0.0, 250.0);
       looks = std::min(looks + 1, 40);

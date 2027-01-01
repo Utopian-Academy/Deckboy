@@ -2714,6 +2714,8 @@ class App {
     if (deckboy::platform::deviceOnGraphicsCard(SDL_GetPointerProperty(
           SDL_GetRendererProperties(controlRenderer_), SDL_PROP_RENDERER_D3D11_DEVICE_POINTER, nullptr), &adapter)) {
       SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_ABOVE_NORMAL);
+    } else {
+      processorDraws_ = true;   // what then goes first: core/record_room.hpp
     }
     checkCardPictures(adapter);
     const int rank = GetThreadPriority(GetCurrentThread());
@@ -11498,6 +11500,7 @@ class App {
   // UI vsync is dropped while anything is being recorded or streamed, so the
   // programme output alone paces the loop (see App::render).
   int controlVsyncApplied_ = 1;
+  bool processorDraws_ = false;      // Windows, with no graphics card
   int monitorOnlyLogged_ = -2;   // the monitor-only output last logged (render loop)
   int monitorOnlyOutput_ = -1;   // the switched-off output drawing the monitor, or -1
   Uint64 lastControlDrawMs_ = 0;
