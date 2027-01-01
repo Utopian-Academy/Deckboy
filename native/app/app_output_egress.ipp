@@ -2310,16 +2310,13 @@
     }
     runtime.streamProcess.stop();
     SpawnOptions options = SpawnOptions::pipedStdin();
+    options.stdinBufferBytes = std::getenv("DECKBOY_TEST_NO_PIPE") ? 0 : std::size_t {1} << 20;
     if (!runtime.streamLogPath.empty()) {   // what the encoder says, kept (streamEncoderSaid)
       options.stderrMode = StdioMode::File;
       options.stderrPath = runtime.streamLogPath;
     }
     if (!spawnProcess(runtime.streamProcess, args, options)) {
       return false;
-    }
-    if (const char* rank = std::getenv("DECKBOY_TEST_ENCODER_RANK"); rank && std::string(rank) == "above") {
-      const BOOL ok = SetPriorityClass(runtime.streamProcess.hProcess, ABOVE_NORMAL_PRIORITY_CLASS);
-      std::cerr << "TEST encoder above normal " << ok << std::endl;
     }
     return runtime.streamProcess.writeFd >= 0;
   }
@@ -4548,6 +4545,21 @@
         std::lock_guard<std::mutex> lock(startupWriter->mutex);
         startupWriter->maxQueued = deckboy::core::record_room::pictures(frame->bytes(), rate, egressWaitingBudget());
       }
+#ifdef _WIN32
+      if (processorDraws_ && !std::getenv("DECKBOY_TEST_NO_FIRST")) {
+        std::size_t queued = 0;
+        {
+          std::lock_guard<std::mutex> lock(startupWriter->mutex);
+          queued = startupWriter->queue.size();
+        }
+        const bool first = startupWriter->encoderFirst.update(queued, rate, static_cast<double>(SDL_GetTicks()) / 1000.0);
+        if (first != startupWriter->encoderIsFirst) {
+          startupWriter->encoderIsFirst = first;
+          runtime->streamProcess.goFirst(first);
+          std::cerr << "TEST encoder " << (first ? "first" : "in line") << " at " << SDL_GetTicks() << " behind " << queued << std::endl;
+        }
+      }
+#endif
       if (startupWriter && deckboy::core::record_file_audio::waiting(startupWriter->realFileAudio,
               startupWriter->audioPipeFd.load(std::memory_order_acquire) >= 0)) {
         // The sole producer reserves a bounded prefix BEFORE consuming PCM.

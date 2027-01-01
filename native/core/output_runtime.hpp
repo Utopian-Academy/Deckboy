@@ -140,6 +140,8 @@ struct OutputStreamWriterState {
   static constexpr std::size_t kMaxQueuedPackets = 8;
   // A RECORDING has more, within a share of the memory: core/record_room.hpp.
   std::size_t maxQueued = kMaxQueuedPackets;
+  deckboy::core::record_room::EncoderFirst encoderFirst;   // where the processor draws
+  bool encoderIsFirst = false;
   std::deque<OutputStreamPacket> queue;
   std::uint64_t packetsDropped = 0;  // queue was full: a REAL lost frame
   std::size_t mostQueued = 0;        // the furthest the encoder has been behind, in frames

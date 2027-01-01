@@ -5,49 +5,6 @@ permissions:
   contents: read
   actions: read
 jobs:
-  before:
-    name: Who takes the processor, a packaged build (${{ matrix.n }})
-    runs-on: windows-2022
-    strategy:
-      fail-fast: false
-      matrix:
-        n: [1, 2, 3, 4]
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
-      - name: ffmpeg
-        shell: pwsh
-        run: choco install ffmpeg-full -y --no-progress
-      - name: The build
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh run download 52925886429 --repo $env:GITHUB_REPOSITORY --name deckboy-windows-packages --dir dl
-          if ($LASTEXITCODE -ne 0) { throw "no artifact" }
-          $zip = Get-ChildItem dl -Recurse -Filter "Deckboy-0*windows-x64.zip" | Select-Object -First 1
-          Expand-Archive $zip.FullName app
-      - name: Watch
-        shell: pwsh
-        run: |
-          $env:TEMP = $env:RUNNER_TEMP
-          $env:TMP = $env:RUNNER_TEMP
-          $real = Get-ChildItem -Path 'C:\ProgramData\chocolatey\lib\ffmpeg-full' -Recurse -Filter ffmpeg.exe |
-                  Where-Object { Test-Path (Join-Path $_.DirectoryName 'ffprobe.exe') } | Select-Object -First 1
-          $env:PATH = "$($real.DirectoryName);$env:PATH"
-          $env:DECKBOY_FFMPEG = $real.FullName
-          $env:DECKBOY_FFPROBE = Join-Path $real.DirectoryName 'ffprobe.exe'
-          $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
-          Write-Host "CPU $($cpu.Name) x $env:NUMBER_OF_PROCESSORS"
-          g++ -std=c++20 -O1 -static -o who.exe tools/who.cpp -ldbghelp -lwinmm
-          $exe = (Get-ChildItem app -Recurse -Filter Deckboy.exe | Select-Object -First 1).FullName
-          foreach ($n in 1..3) {
-            Write-Host "=== packaged f491616e round $n"
-            if ($n -lt 3) { $spy = Start-Process .\who.exe -ArgumentList 6500,8000 -PassThru -NoNewWindow -RedirectStandardOutput "who$n.txt" }
-            python tools/check_recording_cadence.py --exe $exe --rates 30 --allow 12
-            if ($n -lt 3) { $spy.WaitForExit(40000) | Out-Null; Get-Content "who$n.txt" }
-          }
-          exit 0
-
   windows-build:
     name: Windows Build (MSVC)
     # Pinned rather than windows-latest: CMake needs a concrete Visual Studio,
@@ -165,7 +122,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        n: [1, 2, 3, 4]
+        n: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
       - name: ffmpeg
@@ -192,12 +149,20 @@ jobs:
           Write-Host "CPU $($cpu.Name) x $env:NUMBER_OF_PROCESSORS"
           g++ -std=c++20 -O1 -static -o who.exe tools/who.cpp -ldbghelp -lwinmm
           $exe = (Get-ChildItem app -Recurse -Filter Deckboy.exe | Select-Object -First 1).FullName
-          foreach ($n in 1..6) {
-            $env:DECKBOY_TEST_ENCODER_RANK = @('normal', 'above')[$n % 2]
-            Write-Host "=== new code round $n, encoder $env:DECKBOY_TEST_ENCODER_RANK"
-            if ($n -lt 3) { $spy = Start-Process .\who.exe -ArgumentList 6500,8000 -PassThru -NoNewWindow -RedirectStandardOutput "who$n.txt" }
-            python tools/check_recording_cadence.py --exe $exe --rates 30 --allow 12
-            if ($n -lt 3) { $spy.WaitForExit(40000) | Out-Null; Get-Content "who$n.txt" }
+          $tries = @(@('all three', ''), @('all three', ''), @('encoder never first', 'DECKBOY_TEST_NO_FIRST'), @('the desk as often', 'DECKBOY_TEST_NO_DESK'),
+                     @('a small pipe', 'DECKBOY_TEST_NO_PIPE'), @('all three', ''))
+          $n = 0
+          foreach ($t in $tries) {
+            $n++
+            foreach ($v in 'DECKBOY_TEST_NO_FIRST', 'DECKBOY_TEST_NO_DESK', 'DECKBOY_TEST_NO_PIPE') { [Environment]::SetEnvironmentVariable($v, $null) }
+            if ($t[1]) { [Environment]::SetEnvironmentVariable($t[1], '1') }
+            Write-Host "=== $n $($t[0])"
+            $rates = if ($t[1]) { '30' } else { '24,30' }
+            if ($n -eq 2) { $spy = Start-Process .\who.exe -ArgumentList 6500,8000 -PassThru -NoNewWindow -RedirectStandardOutput "who$n.txt"; $rates = '30' }
+            python tools/check_recording_cadence.py --exe $exe --rates $rates --allow 12
+            if ($n -eq 2) { $spy.WaitForExit(40000) | Out-Null; Get-Content "who$n.txt" }
           }
+          Write-Host "=== a short take"
+          python tools/check_recording_cadence.py --exe $exe --rates 30 --allow 30 --seconds 1.5
           exit 0
 

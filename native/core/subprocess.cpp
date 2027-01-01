@@ -180,6 +180,23 @@ bool ChildProcess::finish(int timeoutMs) {
   return clean;
 }
 
+void ChildProcess::goFirst(bool first) {
+#if defined(_WIN32)
+  if (hProcess == INVALID_HANDLE_VALUE) return;
+  // Its own rank is ours, whatever Deckboy was started with.
+  const DWORD ours = GetPriorityClass(GetCurrentProcess());
+  DWORD want = ours;
+  if (first) {
+    want = ours == IDLE_PRIORITY_CLASS ? BELOW_NORMAL_PRIORITY_CLASS
+         : ours == BELOW_NORMAL_PRIORITY_CLASS ? NORMAL_PRIORITY_CLASS
+         : ours == NORMAL_PRIORITY_CLASS ? ABOVE_NORMAL_PRIORITY_CLASS : ours;
+  }
+  if (want != 0) SetPriorityClass(hProcess, want);
+#else
+  (void) first;
+#endif
+}
+
 void ChildProcess::makeRoom(bool room) {
 #if defined(_WIN32)
   DWORD_PTR now = 0, all = 0;
@@ -502,7 +519,7 @@ bool spawnProcess(ChildProcess& process,
     SECURITY_ATTRIBUTES sa {};
     sa.nLength = sizeof(sa);
     sa.bInheritHandle = TRUE;  // read end is inherited by child
-    if (!CreatePipe(&hStdinReadPipe, &hStdinWritePipe, &sa, 0)) {
+    if (!CreatePipe(&hStdinReadPipe, &hStdinWritePipe, &sa, static_cast<DWORD>(options.stdinBufferBytes))) {
       if (hReadPipe != INVALID_HANDLE_VALUE) CloseHandle(hReadPipe);
       if (hWritePipe != INVALID_HANDLE_VALUE) CloseHandle(hWritePipe);
       return false;

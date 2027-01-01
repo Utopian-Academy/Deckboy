@@ -53,6 +53,33 @@ int main() {
   check("its memory: a sixteenth, between 256 MB and 1 GB",
         room::budget(2048) == gb / 4 && room::budget(8192) == gb / 2 && room::budget(65536) == gb);
   {
+    // An encoder beside a processor that draws: it takes `slow` a second in line with
+    // it and `fast` ahead of it.
+    const auto play = [](double slow, double fast, double seconds, double* ahead) {
+      room::EncoderFirst first;
+      std::size_t queued = 0, most = 0;
+      double credit = 0.0, in = 0.0;
+      bool now = false;
+      for (int i = 0; i < static_cast<int>(seconds * 30); ++i) {
+        credit += (now ? fast : slow) / 30;
+        while (credit >= 1.0 && queued > 0) { credit -= 1.0; --queued; }
+        if (queued == 0) credit = 0.0;
+        if (queued < 90) ++queued;
+        most = std::max(most, queued);
+        now = first.update(queued, 30, i / 30.0);
+        in += now ? 1.0 / 30 : 0.0;
+      }
+      if (ahead) *ahead = in / seconds;
+      return most;
+    };
+    double ahead = 0.0;
+    check("an encoder the drawing starves goes first, and is never far behind", play(3, 90, 30, &ahead) <= 6);
+    check("...and only as long as it takes", ahead > 0.05 && ahead < 0.6);
+    check("one that keeps up in line stays in line", play(60, 90, 30, &ahead) <= 3 && ahead == 0.0);
+    play(3, 15, 60, &ahead);
+    check("one that never can does not take the show with it", ahead < 0.35);
+  }
+  {
     deckboy::core::FrameBuffers pool;
     std::vector<deckboy::core::FrameBuffers::Buffer> held;
     check("buffers: none at first, a worker makes them", !pool.get(1000, 12, 40));

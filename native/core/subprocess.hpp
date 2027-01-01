@@ -90,6 +90,11 @@ struct ChildProcess {
   /// threads that started since the last call are moved too.
   void makeRoom(bool room);
 
+  /// One step ahead of this program for the processor, or level with it again. For a
+  /// recording's encoder on a computer whose processor also draws the picture
+  /// (core/record_room.hpp). Windows only: elsewhere a program may not ask.
+  void goFirst(bool first);
+
   /// LET THE CHILD GO ON WITHOUT US.
   ///
   /// Forget the process without killing it: close our pipe ends, drop our
@@ -197,6 +202,10 @@ struct SpawnOptions {
   // StdioMode::File: where stderr goes (a stream encoder's own log, so the
   // reason it stopped can be read and shown).
   std::string stderrPath;
+
+  // How much its stdin holds before a write waits; 0: the system's own, which on
+  // Windows is 4 KB. (A Windows pipe; elsewhere it is set by the writer.)
+  std::size_t stdinBufferBytes = 0;
 
   // If true, child is placed in its own process group / session so it
   // survives if the parent dies (and can be killed as a group).

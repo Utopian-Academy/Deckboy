@@ -2086,7 +2086,11 @@
     // than 60 redraws a second.
     bool drawControl = true;
     if (!wantControlVsync) {
-      constexpr Uint64 kControlFrameMs = 16;
+      // Where the processor draws, every desk drawn is a part of a picture not
+      // recorded: fifteen a second while a take or a stream runs, thirty under
+      // the operator's hand.
+      const Uint64 kControlFrameMs = !(processorDraws_ && egressActive && !std::getenv("DECKBOY_TEST_NO_DESK")) ? 16
+                                   : lastPointerMoveMs_ != 0 && SDL_GetTicks() - lastPointerMoveMs_ < 1000 ? 33 : 66;
       if (animationNow_ - lastControlDrawMs_ < kControlFrameMs) {
         drawControl = false;
       } else {
