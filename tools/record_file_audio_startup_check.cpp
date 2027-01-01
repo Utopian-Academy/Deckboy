@@ -14,8 +14,8 @@ int main(){
  ok &= check(f::waiting(true,false) && !f::waiting(false,false) && !f::waiting(true,true),"only FILE pending startup");
  ok &= check(f::reserveStartupSlots(4,0,8)==4 && f::reserveStartupSlots(4,7,8)==1,"bounded admitted prefix");
  ok &= check(f::reserveStartupSlots(4,8,8)==0 && f::reserveStartupSlots(4,9,8)==0 && f::reserveStartupSlots(0,0,8)==0,"full queue defers pull");
- ok &= check(!f::exceedsPending(0,f::pendingLimit) && f::exceedsPending(0,f::pendingLimit+1),"queue exact bound");
- ok &= check(!f::exceedsPending(f::pendingLimit-3200,3200) && f::exceedsPending(f::pendingLimit-3200,3201),"bounded append");
+ ok &= check(!f::exceedsPending(0,f::filePendingLimit) && f::exceedsPending(0,f::filePendingLimit+1),"queue exact bound");
+ ok &= check(!f::exceedsPending(f::filePendingLimit-3200,3200) && f::exceedsPending(f::filePendingLimit-3200,3201),"bounded append");
  ok &= check(f::exceedsPending(std::numeric_limits<std::size_t>::max(),1),"overflow safe");
  using A=f::Action;
  ok &= check(f::next(false,false,false,0)==A::Wait && f::next(false,false,false,3200)==A::Wait,"missing fd waits, retains early PCM");

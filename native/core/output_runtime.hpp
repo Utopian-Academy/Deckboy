@@ -49,6 +49,8 @@ struct SourcePlan;
 #include "record_frame_queue.hpp"
 #include "core/sdl_compat.hpp"
 #include "core/record_file_audio_startup.hpp"
+#include "core/frame_buffers.hpp"
+#include "core/record_start_room.hpp"
 #include "core/subprocess.hpp"
 #include "core/types.hpp"
 #include "core/render_budget.hpp"
@@ -133,6 +135,9 @@ struct OutputStreamWriterState {
   // small: at 4K a frame is 33MB, and a deep queue would mean a recording that
   // lags seconds behind the programme before anyone notices.
   static constexpr std::size_t kMaxQueuedPackets = 8;
+  // A RECORDING's may wait longer while its encoder starts: core/record_start_room.hpp.
+  deckboy::core::RecordStartRoom startRoom;
+  std::size_t maxQueued = kMaxQueuedPackets;
   std::deque<OutputStreamPacket> queue;
   std::uint64_t packetsDropped = 0;  // queue was full: a REAL lost frame
   std::size_t mostQueued = 0;        // the furthest the encoder has been behind, in frames
@@ -304,7 +309,7 @@ struct OutputRuntime {
   // Buffers an SDR recording's asynchronous readback writes into and its
   // writer reads from (pooledEgressBuffer), so a frame is copied once on the
   // render thread instead of twice.
-  std::vector<std::shared_ptr<std::vector<std::uint8_t>>> egressFramePool;
+  deckboy::core::FrameBuffers egressFrames;
 
   // SDL output window and renderer (one per output destination)
   SDL_Window* outputWindow = nullptr;

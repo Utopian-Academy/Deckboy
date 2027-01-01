@@ -1482,7 +1482,8 @@
     }
     {
       std::lock_guard<std::mutex> lock(writer->audioMutex);
-      constexpr std::size_t kMaxPendingSamples = deckboy::core::record_file_audio::pendingLimit;
+      const std::size_t kMaxPendingSamples = writer->realFileAudio ? deckboy::core::record_file_audio::filePendingLimit
+                                                                   : deckboy::core::record_file_audio::pendingLimit;
       if (deckboy::core::record_file_audio::waiting(writer->realFileAudio,
               writer->audioPipeFd.load(std::memory_order_acquire) >= 0) &&
           deckboy::core::record_file_audio::exceedsPending(writer->pendingAudio.size(), samples.size())) {
@@ -1638,7 +1639,10 @@
           inFlightHold = packet.videoBytes;
           const int fd = writer->videoPipeFd;
           inFlight = std::async(std::launch::async, [writer, fd, bytes]() {
-            return writeOutputStreamBytesBlocking(writer, fd, bytes->data(), bytes->size(), "stream video stopped");
+            const Uint64 w0 = SDL_GetTicks();
+            const bool okd = writeOutputStreamBytesBlocking(writer, fd, bytes->data(), bytes->size(), "stream video stopped");
+            if (SDL_GetTicks() - w0 > 40) std::cerr << "SLOWWRITE " << w0 << " took " << SDL_GetTicks() - w0 << "\n";
+            return okd;
           });
         }
       }
@@ -3331,37 +3335,15 @@
         project_.hdrSdrWhiteNits, hlg ? deckboy::core::hdr::Transfer::Hlg : deckboy::core::hdr::Transfer::Pq);
       white = project_.hdrSdrWhiteNits;
     }
-    // A pooled buffer nobody else holds any more (the writer has written it).
-    // They are made ALL AT ONCE, by a worker: a 4K one is 25 MB of memory that
-    // has never been touched, and making them here cost a frame each time, for
-    // the first dozen of every recording. Null while they are being made, and
-    // when the writer is a dozen frames behind: this frame is then not taken,
-    // and the one before it stands, as it does while the card is still busy.
-    auto pooledBuffer = [this](std::size_t bytes) -> std::shared_ptr<std::vector<std::uint8_t>> {
+    // A buffer nobody else holds any more (core/frame_buffers.hpp). Null while
+    // they are being made, and when the writer is as far behind as it may be:
+    // this frame is then not taken, and the one before it stands, as it does
+    // while the card is still busy.
+    auto pooledBuffer = [this](std::size_t bytes) {
       // What a recording can have out at once: five waiting in its queue, one
       // held, and the writer's. Half floats are three times the size.
-      const std::size_t kFrames = bytes <= (std::size_t {32} << 20) ? 16 : 12;
-      if (hdrFramesMaking_.valid()) {
-        if (hdrFramesMaking_.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return nullptr;
-        for (auto& one : hdrFramesMaking_.get()) hdrFramePool_.push_back(std::move(one));
-        // Two sizes at once at most (a recording and a stream): the oldest goes.
-        if (hdrFramePool_.size() > 2 * kFrames) {
-          hdrFramePool_.erase(hdrFramePool_.begin(), hdrFramePool_.begin() + static_cast<std::ptrdiff_t>(kFrames));
-        }
-      }
-      bool theirSize = false;
-      for (auto& pooled : hdrFramePool_) {
-        if (pooled->size() != bytes) continue;
-        theirSize = true;
-        if (pooled.use_count() == 1) return pooled;
-      }
-      if (theirSize) return nullptr;
-      hdrFramesMaking_ = std::async(std::launch::async, [bytes, kFrames] {
-        std::vector<std::shared_ptr<std::vector<std::uint8_t>>> made;
-        for (std::size_t i = 0; i < kFrames; ++i) made.push_back(std::make_shared<std::vector<std::uint8_t>>(bytes));
-        return made;
-      });
-      return nullptr;
+      const std::size_t keep = bytes <= (std::size_t {32} << 20) ? 16 : 12;
+      return hdrFrameBuffers_.get(bytes, keep, std::max(keep, egressWaitingBudget() / std::max<std::size_t>(1, bytes) + 8));
     };
     // GPU P010 FIRST (Direct3D 11): the shader does what the writer's CPU
     // conversion would, and the frame goes down the pipe as it comes back.
@@ -3535,8 +3517,12 @@
     return true;
   }
   std::array<std::shared_ptr<const deckboy::core::hdr::HdrEncoder>, 2> hdrRecordEncoders_;   // PQ, HLG
-  std::vector<std::shared_ptr<std::vector<std::uint8_t>>> hdrFramePool_;   // readHdrCompositorSignal
-  std::future<std::vector<std::shared_ptr<std::vector<std::uint8_t>>>> hdrFramesMaking_;   // and the ones on their way
+  deckboy::core::FrameBuffers hdrFrameBuffers_;   // readHdrCompositorSignal
+  // How much memory a recording's pictures may take while its encoder starts.
+  static std::size_t egressWaitingBudget() {
+    static const std::size_t bytes = deckboy::core::RecordStartRoom::budget(SDL_GetSystemRAM());
+    return bytes;
+  }
   std::array<int, 2> hdrRecordEncoderWhite_ {};
 
   // ---- A recording that reads the programme instead of drawing it ---------
@@ -4114,16 +4100,8 @@
   // publication still points at it), or a new one. A handful at most, since
   // the writer's queue is bounded.
   std::shared_ptr<std::vector<std::uint8_t>> pooledEgressBuffer(OutputRuntime& runtime, std::size_t bytes) {
-    for (auto& pooled : runtime.egressFramePool) {
-      if (pooled.use_count() == 1 && pooled->size() == bytes) return pooled;
-    }
-    auto& pool = runtime.egressFramePool;
-    pool.erase(std::remove_if(pool.begin(), pool.end(),
-                              [&](const auto& b) { return b.use_count() == 1 && b->size() != bytes; }),
-               pool.end());
-    auto fresh = std::make_shared<std::vector<std::uint8_t>>(bytes);
-    if (pool.size() < 12) pool.push_back(fresh);
-    return fresh;
+    auto buffer = runtime.egressFrames.get(bytes, 12, std::max<std::size_t>(12, egressWaitingBudget() / std::max<std::size_t>(1, bytes) + 8));
+    return buffer ? buffer : std::make_shared<std::vector<std::uint8_t>>(bytes);   // none made yet: this picture still counts
   }
 
   const OutputRuntime::CapturedFrame* outputFrameForEgress(int outputIndex, OutputRuntime& runtime) const {
@@ -4481,6 +4459,12 @@
         }
         runtime->recordDroppedFrames = behind;
       }
+      {
+        std::size_t wq = 0;
+        if (runtime->streamWriter) { std::lock_guard<std::mutex> l(runtime->streamWriter->mutex); wq = runtime->streamWriter->queue.size(); }
+        std::cerr << "RT " << SDL_GetTicks() << " owed " << owed << " wrote " << runtime->recordFramesWritten
+                  << " waiting " << queue.waiting() << " wq " << wq << " rep " << queue.repeated() << " skip " << queue.skipped() << "\n";
+      }
       if (runtime->recordFramesWritten >= owed) {
         return;   // ahead of schedule; nothing is due yet
       }
@@ -4501,6 +4485,11 @@
       const std::uint64_t behindNow = owed - runtime->recordFramesWritten;
       pacerRepeats = static_cast<int>(std::min<std::uint64_t>(behindNow, 4u));
       const auto& startupWriter = runtime->streamWriter;
+      {
+        std::lock_guard<std::mutex> lock(startupWriter->mutex);
+        startupWriter->maxQueued = startupWriter->startRoom.room(
+          startupWriter->packetsWritten, startupWriter->queue.size(), frame->bytes(), rate, egressWaitingBudget());
+      }
       if (startupWriter && deckboy::core::record_file_audio::waiting(startupWriter->realFileAudio,
               startupWriter->audioPipeFd.load(std::memory_order_acquire) >= 0)) {
         // The sole producer reserves a bounded prefix BEFORE consuming PCM.
@@ -4508,14 +4497,13 @@
         std::lock_guard<std::mutex> lock(startupWriter->mutex);
         if (startupWriter->stop || startupWriter->failed) return;
         pacerRepeats = deckboy::core::record_file_audio::reserveStartupSlots(pacerRepeats,
-          startupWriter->queue.size(), OutputStreamWriterState::kMaxQueuedPackets);
+          startupWriter->queue.size(), startupWriter->maxQueued);
         if (pacerRepeats == 0) return;
       } else {
         // No more than the writer has room for, asked BEFORE a picture or its
         // sound is taken: what it refused was gone, sound and all.
         std::lock_guard<std::mutex> lock(startupWriter->mutex);
-        const std::size_t room = OutputStreamWriterState::kMaxQueuedPackets -
-          std::min(startupWriter->queue.size(), OutputStreamWriterState::kMaxQueuedPackets);
+        const std::size_t room = startupWriter->maxQueued - std::min(startupWriter->queue.size(), startupWriter->maxQueued);
         pacerRepeats = static_cast<int>(std::min(static_cast<std::size_t>(pacerRepeats), room));
         if (pacerRepeats == 0) {
           startupWriter->packetsDropped += 1;   // the encoder is not draining
@@ -4760,7 +4748,7 @@
     {
       std::lock_guard<std::mutex> lock(writer->mutex);
       for (int repeat = 0; repeat < pacerRepeats; ++repeat) {
-        if (writer->queue.size() >= OutputStreamWriterState::kMaxQueuedPackets) {
+        if (writer->queue.size() >= writer->maxQueued) {
           // Genuinely lost: the encoder is not draining. Counted so the pacer's
           // accounting stays honest -- it used to increment regardless, so a
           // file that ran short still reported every frame delivered.
