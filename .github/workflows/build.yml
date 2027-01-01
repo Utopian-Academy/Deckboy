@@ -14,10 +14,6 @@ jobs:
       matrix:
         include:
           - features: all
-            fix: "no"
-            cmake_args: "-DENABLE_MIDI=ON -DENABLE_SPOUT=ON -DENABLE_WEBVIEW=ON -DDECKBOY_REQUIRE_INPROC_DECODE=ON"
-          - features: all
-            fix: "yes"
             cmake_args: "-DENABLE_MIDI=ON -DENABLE_SPOUT=ON -DENABLE_WEBVIEW=ON -DDECKBOY_REQUIRE_INPROC_DECODE=ON"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
@@ -26,10 +22,6 @@ jobs:
       # CMake defaults to. Pinning "Visual Studio 17 2022" is what broke these
       # builds when the hosted image moved on ("could not find any instance of
       # Visual Studio").
-      - name: The fix
-        if: matrix.fix == 'yes'
-        shell: bash
-        run: git apply --ignore-whitespace diag_fix.patch && git diff --stat
       - name: Install vcpkg
         id: vcpkg-setup
         run: |
@@ -122,4 +114,12 @@ jobs:
           choco install ffmpeg-full -y --no-progress > /dev/null 2>&1 || true
           cp -r vcpkg/installed/x64-windows/bin/*.dll build/Release/ || true
           ls build/Release | head -40
-          python tools/check_hdr_effects.py --exe build/Release/Deckboy.exe --card
+          failed=0
+          python tools/check_hdr_effects.py --exe build/Release/Deckboy.exe || failed=1
+          python tools/check_hdr_effects.py --exe build/Release/Deckboy.exe --card || failed=1
+          exit $failed
+
+      - name: No new warnings
+        if: always()
+        shell: bash
+        run: python tools/audit_warnings.py build.log

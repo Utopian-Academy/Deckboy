@@ -202,7 +202,7 @@ def main():
         blurred = seen("blur")
         exact("a blur", blurred, plain)
         if args.card:
-            expect("HDR10 from the decoder" in said(), "the clip's pictures are on the card")
+            expect("HDR10 from the decoder" in said() or "HDR10 made on the card" in said(), "the clip's pictures are on the card")
         expect(edge(blurred) < 0.7 * edge(plain), f"the blur is there (the last edge steps {edge(plain):.0f} nits without, {edge(blurred):.0f} with)")
         cmd("FX CLEAR")
         exact("the blur taken off", seen("restored"), plain)
@@ -310,7 +310,7 @@ def main():
         log.close()
     if failures:
         for line in said().splitlines():
-            if "effects" in line.lower() or "hdr" in line.lower():
+            if "effects" in line.lower() or "hdr" in line.lower() or line.startswith("test:"):
                 print("    log: " + line[:300])
     print(f"hdr effects on an output: {len(failures)} wrong" if failures else "hdr effects on an output: all right")
     if args.keep or failures:

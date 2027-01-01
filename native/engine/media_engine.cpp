@@ -729,9 +729,17 @@ void MediaEngine::setHdrLinearWanted(bool on) {
   if (hdrLinearWanted_.load() == on) return;
   hdrLinearWanted_.store(on);
 #if DECKBOY_INPROC_DECODE
-  std::lock_guard<std::mutex> hold(videoPipelineMutex_);
-  if (videoPipeline_) videoPipeline_->setHdrLinear(on);
+  {
+    std::lock_guard<std::mutex> hold(videoPipelineMutex_);
+    if (videoPipeline_) videoPipeline_->setHdrLinear(on);
+  }
 #endif
+  // Whether the clip on air may still be turned into SDR pixels for its look
+  // (bridgeLook) has just changed with it, as in setEffectsOnGpu.
+  if (activeCueSnapshot_) {
+    const Cue same = *activeCueSnapshot_;
+    syncActiveCueSnapshot(same);
+  }
 }
 
 void MediaEngine::setEffectsOnGpu(bool on) {
@@ -766,8 +774,12 @@ void MediaEngine::syncActiveCueSnapshot(const Cue& cue) {
   // Every editor reaches this path, including remote and batch edits. A new
   // CPU effect must reach queued and paused frames without another TAKE.
   const bool bridge = cueDecodesAsRgba(cue);
-  hdrGradeOnCard_.store(gradeOnCardForHdr(cue, true));
+  // The decode thread reads the two one after the other (bridgeLook): never
+  // the bridge still on with the card's share of it already taken back.
+  const bool onCard = gradeOnCardForHdr(cue, true);
+  if (bridge) hdrGradeOnCard_.store(onCard);
   const bool wasBridge = liveRgbaBridge_.exchange(bridge);
+  if (!bridge) hdrGradeOnCard_.store(onCard);
   if (bridge && !wasBridge) {
     // The two frames on screen now; the queued ones as each comes off the
     // queue (update()). Converting the whole queue here -- six GPU downloads
@@ -842,9 +854,12 @@ bool MediaEngine::adoptLookWithoutRestart(const Cue& cue) {
 // So does a stack with the processor's effects (gpu::runGpuEffectsHdr reads the
 // picture back at the size it is drawn) when every output is HDR; and on air
 // (`live`) when any is, because a frame turned into pixels late has lost its
-// light. An SDR output then turns its own.
+// light. An SDR output then turns its own. On air that holds also while the
+// card is not yet drawing this playlist's effects: for the moment after its
+// first effect was added it isn't, and the picture on screen and those queued
+// behind it were turned into SDR for good (Diver, 2026-12-31, on an RTX 4070).
 bool MediaEngine::gradeOnCardForHdr(const Cue& cue, bool live) const {
-  if (!effectsOnGpu_) return false;
+  if (!effectsOnGpu_ && !(live && hdrLinearWanted_.load())) return false;
   Cue plain = cue;
   plain.chromaKeyEnabled = false;
   plain.brightness = plain.contrast = plain.saturation = 1.0f;
@@ -1958,7 +1973,8 @@ void MediaEngine::update() {
   // advances by the clip's frames per screen refresh every tick, that ratio
   // snapped to the nearest simple fraction (1, 1/2, 2/5, 5/12, 5/6 ...) so the
   // pattern repeats exactly. The clock only corrects it: more than 0.6 of a
-  // frame behind and one frame is skipped, as far ahead and one is held. A
+  // frame behind for four ticks and one frame is skipped, as far ahead and one
+  // is held (core/cadence_correction.hpp says why not at the first). A
   // correction moves a whole frame, landing well inside the window, so it
   // cannot dither -- 60 fps on a 59.94 Hz screen loses one frame every 17
   // seconds at a steady point -- and the picture stays within 0.6 of a frame
@@ -2040,6 +2056,7 @@ void MediaEngine::update() {
         // jitter left to tip it either way.
         cadencePhase_ = clockFrames - ratio;
         cadenceActive_ = true;
+        cadenceCorrection_.reset();
       }
       if (std::abs(ratio - cadenceRatio_) > cadenceRatio_ * 0.02) {
         resetScreenLock();                         // a new screen: find its trim afresh
@@ -2053,12 +2070,14 @@ void MediaEngine::update() {
       if (!cadenceSnapped_ && std::abs(error) <= 4.0) {
         cadenceRatio_ += error * 0.0005;
       }
+      const int correction = cadenceCorrection_.step(error);
       if (std::abs(error) > 4.0) {
         cadencePhase_ = clockFrames;               // a stall: back to the clock
-      } else if (error > 0.6) {
+        cadenceCorrection_.reset();
+      } else if (correction > 0) {
         cadencePhase_ += 1.0;                      // behind: skip one frame
         ++cadenceSkips_;
-      } else if (error < -0.6) {
+      } else if (correction < 0) {
         cadencePhase_ -= 1.0;                      // ahead: hold one frame
         ++cadenceHolds_;
       }
