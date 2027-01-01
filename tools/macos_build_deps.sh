@@ -142,7 +142,7 @@ cmake --build "$SRC/srt/build" && cmake --install "$SRC/srt/build"
 
 # ── ffmpeg ──────────────────────────────────────────────────────────────────
 step "ffmpeg"
-clone ffmpeg https://git.ffmpeg.org/ffmpeg.git n8.1
+clone ffmpeg https://git.ffmpeg.org/ffmpeg.git n8.1.4
 ( cd "$SRC/ffmpeg" && ./configure --prefix="$PREFIX" --enable-shared --disable-static \
     --enable-gpl --enable-version3 --disable-doc --disable-debug \
     --enable-videotoolbox --enable-audiotoolbox \

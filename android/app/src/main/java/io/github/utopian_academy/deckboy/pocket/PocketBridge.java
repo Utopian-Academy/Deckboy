@@ -8,6 +8,8 @@ import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.pdf.PdfRenderer;
 import android.net.Uri;
+import android.net.nsd.NsdManager;
+import android.net.wifi.WifiManager;
 import android.content.ContentValues;
 import android.os.BatteryManager;
 import android.os.Environment;
@@ -102,6 +104,37 @@ public final class PocketBridge {
         } catch (Exception e) {
             // Not every provider offers lasting access; the file still plays now.
             return false;
+        }
+    }
+
+    // NDI (pocket_ndi.ipp): while Pocket sends over NDI it holds the network
+    // service discovery manager, which NDI for Android needs running to
+    // announce the source, and a Wi-Fi multicast lock, without which a phone
+    // drops the discovery packets receivers send to find it. "on" or "off".
+    private static WifiManager.MulticastLock ndiLock;
+    private static NsdManager ndiNsd;
+
+    public static String ndiNetwork(Context context, String state) {
+        try {
+            if ("on".equals(state)) {
+                if (ndiNsd == null) ndiNsd = (NsdManager) context.getSystemService(Context.NSD_SERVICE);
+                if (ndiLock == null) {
+                    WifiManager wifi = (WifiManager) context.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+                    if (wifi != null) {
+                        ndiLock = wifi.createMulticastLock("DeckboyPocketNDI");
+                        ndiLock.setReferenceCounted(false);
+                        ndiLock.acquire();
+                    }
+                }
+            } else {
+                if (ndiLock != null && ndiLock.isHeld()) ndiLock.release();
+                ndiLock = null;
+                ndiNsd = null;
+            }
+            return "ok";
+        } catch (Exception e) {
+            Log.w("DeckboyPocket", "NDI network: " + e);
+            return "";
         }
     }
 

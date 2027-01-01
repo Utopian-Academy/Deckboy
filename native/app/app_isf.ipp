@@ -25,8 +25,53 @@
   }
 
   static std::shared_ptr<const deckboy::isf::Shader> shaderOfCue(const Cue& cue) {
-    return deckboy::isf::loadShader(deckboy::isf::pathFromCuePath(cue.path));
+    return deckboy::isf::project_assets::loadBoundShader(cue.path, cue.isfProjectBinding);
   }
+
+  // THE SHOW'S SHADERS, READY BEFORE THEIR TAKE.
+  //
+  // A cue that needs code the launch did not compile (Flow Mosh, an experiment,
+  // a shader file) has it compiled as soon as the cue is in the show, by
+  // workers, so nothing is left to do at its TAKE. Twice a second is soon
+  // enough, and asking again for what is ready costs a flag test. A shader file
+  // is read and translated on a worker too (its cache then answers the TAKE).
+  void prepareShowShaders(Uint64 now) {
+    // An output's own set, as soon as the output is there: dissolves use it too,
+    // so the first TAKE of any show would find it missing. Off as well as on,
+    // since an output that is off goes on by a click (startGpuEffects; null, and
+    // nothing to do, where the set is quick to make in place).
+    for (OutputRuntime& runtime : outputRuntimes_) {
+      if (runtime.outputRenderer && !runtime.gpuEffectsTried && !runtime.gpuEffectsBuild) {
+        runtime.gpuEffectsBuild = deckboy::gpu::startGpuEffects(runtime.outputRenderer);
+      }
+    }
+    if (now < nextShaderPrepareMs_) return;
+    nextShaderPrepareMs_ = now + 500;
+    shaderPreparing_.erase(std::remove_if(shaderPreparing_.begin(), shaderPreparing_.end(),
+                                          [](std::future<void>& f) {
+                                            return f.wait_for(std::chrono::seconds(0)) == std::future_status::ready;
+                                          }),
+                           shaderPreparing_.end());
+    for (const auto& deck : project_.decks) {
+      for (const Cue& cue : deck.cues) {
+        if (!cue.effects.empty()) deckboy::gpu::prepareGpuEffectsCode(cue.effects);
+        if (cue.kind != CueKind::Pattern) continue;
+        const std::string type = normalizePatternTypeId(cue.path);
+        if (deckboy::liquid::enabled(type)) {
+          deckboy::gpu::prepareGpuLiquidCode(type == "filament-trails");
+        } else if (type == "isf" && shaderPreparing_.size() < 2 && shaderPrepared_.insert(cue.path).second) {
+          if (shaderPrepared_.size() > 512) shaderPrepared_.clear();
+          shaderPreparing_.push_back(std::async(std::launch::async, [path = cue.path, binding = cue.isfProjectBinding] {
+            const auto shader = deckboy::isf::project_assets::loadBoundShader(path, binding);
+            if (shader) deckboy::gpu::prepareGpuShaderCueCode(*shader);
+          }));
+        }
+      }
+    }
+  }
+  Uint64 nextShaderPrepareMs_ = 0;
+  std::set<std::string> shaderPrepared_;
+  std::vector<std::future<void>> shaderPreparing_;
 
   // Shaders shipped with Deckboy, and the folder the operator's own live in.
   static dbfs::path shippedShaderFolder() { return Paths::dataDir() / "shaders"; }
@@ -45,7 +90,9 @@
     for (const dbfs::path& folder : {shippedShaderFolder(), userShaderFolder()}) {
       std::error_code ec;
       for (dbfs::directory_iterator it(folder, ec), end; !ec && it != end; it.increment(ec)) {
-        if (!it->is_regular_file(ec) || it->path().extension() != ".fs") continue;
+        if (!it->is_regular_file(ec)) continue;
+        const std::string ext = toLower(it->path().extension().string());
+        if (ext != ".fs" && ext != ".frag" && ext != ".glsl") continue;
         out.push_back({it->path().stem().string(), it->path().string()});
       }
     }
@@ -66,7 +113,7 @@
     markProjectDirty();
     const auto shader = shaderOfCue(cue);
     if (shader && !shader->problem.empty()) {
-      triggerToast("shader: " + shader->problem, ToastKind::Warning, kToastReadableMs);
+      assetProblemToast("shader: {1}", "shader: ", shader->problem);
     }
   }
 
@@ -74,12 +121,14 @@
   bool loadShaderFile(const std::string& file) {
     std::error_code ec;
     if (!dbfs::is_regular_file(dbfs::u8path(file), ec)) return false;
+    deckboy::isf::forgetShader(file);   // explicit LOAD refreshes this file's imported assets, too
     Cue* cue = selectedCueMutable();
     if (cue && isShaderCue(*cue)) {
       // A name the cue got from its old file follows the new one; a name
       // the operator typed stays.
       const std::string oldStem = dbfs::u8path(deckboy::isf::pathFromCuePath(cue->path)).stem().string();
       cue->path = deckboy::isf::cuePathFor(file);
+      cue->isfProjectBinding.reset();
       if (cue->name.empty() || cue->name == "Shader" || cue->name == oldStem) {
         cue->name = dbfs::path(file).stem().string();
       }
@@ -92,7 +141,7 @@
 
   void chooseShaderFile() {
     static const std::vector<SDL_DialogFileFilter> kFilters = {
-      {"ISF shaders", "fs;vs;frag"},
+      {"ISF shaders", "fs;vs;frag;glsl"},
       {"All files", "*"},
     };
     showOpenFileDialog(kFilters, /*allowMany=*/false, [this](std::vector<std::string> files) {
@@ -109,13 +158,18 @@
   void editShaderFile() {
     const Cue* cue = selectedCueMutable();
     if (!cue || !isShaderCue(*cue)) return;
-    const std::string file = deckboy::isf::pathFromCuePath(cue->path);
-    deckboy::isf::forgetShaders();   // the next look reads what the editor saved
+    const std::string file = deckboy::isf::project_assets::boundPath(cue->path, cue->isfProjectBinding);
+    if (file.empty()) {
+      triggerToast("shader: reopen the show after restoring its shader file", ToastKind::Warning, kToastReadableMs);
+      return;
+    }
+    deckboy::isf::forgetShader(file);   // only this shader is reloaded
     if (!deckboy::platform::openExternalUrl(file)) deckboy::platform::revealFileInFileManager(file);
   }
 
   // Word wrap to a pixel width, for a message under a row.
-  std::vector<std::string> wrapForWidth(TTF_Font* font, const std::string& text, int width) {
+  std::vector<std::string> wrapForWidth(TTF_Font* font, const std::string& text, int width,
+                                        bool alreadyLocalized = false) {
     std::vector<std::string> lines;
     std::string line;
     std::size_t pos = 0;
@@ -124,7 +178,8 @@
       const std::string word = text.substr(pos, space == std::string::npos ? std::string::npos : space - pos);
       const std::string trial = line.empty() ? word : line + " " + word;
       int tw = 0;
-      textSizeShown(font, trial.c_str(), 0, &tw, nullptr);
+      if (alreadyLocalized) deckboy::render::shaping::textSize(font,trial.c_str(),trial.size(),&tw,nullptr);
+      else textSizeShown(font, trial.c_str(), 0, &tw, nullptr);
       if (tw > width && !line.empty()) {
         lines.push_back(line);
         line = word;
@@ -277,7 +332,9 @@
       return;
     }
     if (!shader || !shader->ok()) {
-      failRemoteCommand("this shader cannot run: " + (shader ? shader->problem : std::string("not loaded")));
+      const auto raw=shader ? shader->problem : std::string("not loaded");
+      remoteCommandError_="this shader cannot run: "+raw;
+      assetProblemToast("this shader cannot run: {1}", "this shader cannot run: ", raw);
       return;
     }
     if ((sub != "SET" && sub != "LFO") || parts.size() < 3) {
@@ -314,7 +371,7 @@
     const std::size_t count = parts.size() - 3;
     auto number = [&](std::size_t at, float& out) {
       char* end = nullptr;
-      const double v = std::strtod(parts[at].c_str(), &end);
+      const double v = deckboy::core::utils::finiteStrtod(parts[at].c_str(), &end);
       if (end == parts[at].c_str() || *end != '\0' || !std::isfinite(v)) return false;
       out = static_cast<float>(v);
       return true;

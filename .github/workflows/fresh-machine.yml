@@ -19,22 +19,27 @@ on:
       tag:
         description: "A published release, e.g. v0.99.435"
         type: string
-        required: true
+        required: false
+      run_id:
+        description: "Or the id of a finished build run, to try the installer it made"
+        type: string
+        required: false
 
 jobs:
   fresh-windows:
     name: Fresh Windows machine, first 15 minutes
+    if: inputs.run_id == '' || inputs.run_id == null
     runs-on: windows-2022
     timeout-minutes: 45
     steps:
       # The check script only: nothing is built here.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
         with:
           sparse-checkout: tools
 
       - name: The package from this run
         if: inputs.artifact != ''
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
         with:
           name: ${{ inputs.artifact }}
           path: package
@@ -85,8 +90,58 @@ jobs:
 
       - name: What the new user saw
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         with:
           name: fresh-machine-shots
           path: fresh-machine-shots
+          if-no-files-found: ignore
+
+  # The setup.exe itself, on a machine to itself: from nothing, over the last
+  # published release with a show in it, as a repair, for one user, and away
+  # again (tools/check_windows_installer.py).
+  installer:
+    name: Windows installer, upgrade and uninstall
+    if: inputs.artifact != '' || (inputs.run_id != '' && inputs.run_id != null)
+    permissions:
+      contents: read
+      actions: read
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          sparse-checkout: tools
+
+      - name: The package from this run
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
+        with:
+          name: ${{ inputs.artifact || 'deckboy-windows-packages' }}
+          path: package
+          run-id: ${{ inputs.run_id || github.run_id }}
+          github-token: ${{ github.token }}
+
+      - name: The last published release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          New-Item -ItemType Directory -Force last | Out-Null
+          gh release download --repo "${{ github.repository }}" --pattern "Deckboy-*-windows-x64-setup.exe" --dir last
+          Get-ChildItem last
+
+      - name: Install, upgrade, repair, uninstall
+        shell: pwsh
+        run: |
+          $new = Get-ChildItem package -Recurse -Filter "Deckboy-*-windows-x64-setup.exe" | Select-Object -First 1
+          $old = Get-ChildItem last -Filter "Deckboy-*-windows-x64-setup.exe" | Select-Object -First 1
+          if (-not $new -or -not $old) { throw "a setup.exe is missing" }
+          python tools/check_windows_installer.py --new $new.FullName --old $old.FullName --logs installer-logs
+          if ($LASTEXITCODE -ne 0) { throw "the installer check failed" }
+
+      - name: What setup wrote
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        with:
+          name: installer-logs
+          path: installer-logs
           if-no-files-found: ignore

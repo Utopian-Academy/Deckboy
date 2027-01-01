@@ -8,7 +8,7 @@
 # A line left out falls through to FRENCH (#fallback fr), not English: it is
 # the language Kabyle readers already work in.
 #
-# PART OF THE INTERFACE, ON PURPOSE: only the words its writer was sure of.
+# The interface is now translated in full.
 # NOT YET REVIEWED BY A KABYLE SPEAKER, so the picker says so. Additions and
 # corrections are very welcome.
 NEW	AMAYNUT
@@ -682,6 +682,71 @@ The song is selected. In its AUDIO EFFECTS section, + adds one. Try the delay.	T
 Select the timer and TAKE it, then press START in its section. I have cleared its backdrop, so the rocket shows behind the numbers.	Fren amakud, TAKE-itt, sakin sit ɣef START deg tama-s. Ssefḍeɣ agilal-is, ihi aṛakit ad d-yeban deffir yiṭṭunen.
 Something's loose! Press STOP. The clock says HELD.	Yella wayen yeffɣen! Sit ɣef SEḤBES. Asrag yenna YEṬṬEF.
 A hold keeps its place. START again, and it carries on from where it was.	Aṭṭaf yeḥrez amkan-is. START tikkelt nniḍen, ad yekkemmel seg wanda yella.
+The tracker	Ameḍfar
+Prof. Video's own invention, the music tracker: play a song of clips, swap a player, write a note, hear the difference.	Asnulfu n Prof. Video s yiman-is, ameḍfar n uẓawan: urar tizlit yettwaxedmen s ifmizen, beddel ameẓlay, aru tanut, sel i umgired.
+The found orchestra, with Madame Hex	Tarbaɛt n uẓawan yettwafen, d Madame Hex
+The mixer	Amsemlil
+The music tracker's mixer: an effect on one player, a knob the pattern turns, and an effect on the picture.	Amsemlil n umeḍfar n uẓawan: yiwen n usemdu ɣef yiwen n umeẓlay, taqeffalt i yesnezgay pattern, d yiwen n usemdu ɣef tugna.
+The found orchestra, at the mixing desk	Tarbaɛt n uẓawan yettwafen, ɣer ṭṭabla n usemlili
+THE FOUND ORCHESTRA	TARBAƐT N UẒAWAN YETTWAFEN
+An orchestra of strangers, skapi, on a tracker Prof. Video invented himself. He has talked of nothing else all week. Press START.	Tarbaɛt n yiberraniyen, skapi, ɣef umeḍfar i d-yesnulfa Prof. Video s yiman-is. Ddurt akk ur d-yehdir ɣef wayeḍ. Sit ɣef START.
+My tracker! I built it, and I am so glad you are here. Notes go down a page, and every note plays a clip: its sound and its picture, together.	Ameḍfar-iw! Nekk i t-yebnan, yerna feṛḥeɣ aṭas imi telliḍ da. Tinutin ttadrent deg usebter, yal tanut tesselɣay afmiz: ameslaw-is d tugna-s, akk.
+Yes, Professor, we know you invented it. Players! The page, please. From zero-zero.	Ih, a Lustad, neẓra d kečč i t-id-yesnulfan. Imeẓlayen! Asebter, ma ulac aɣilif. Seg ilem-ilem.
+THE TRACKER	AMEḌFAR
+Press DASH, then the TRACKER tab, then MUSIC.	Sit ɣef DASH, syin ɣef ugalis AMEḌFAR, syin ɣef MUSIC.
+SHOW is the tracker that fires cues. MUSIC is my pride and joy: it plays them like instruments.	SHOW d ameḍfar i yesseddayen cue. MUSIC d tamɣart-iw: yesselɣay-iten am yiɣawasen n uẓawan.
+Music. At last. The cues can wait in the corridor.	Aẓawan. Tagara. Cue zemren ad rjun deg tefrit.
+FROM THE TOP	SEG TAZWARA
+Press > SONG. Each column is a channel, each line a row, and each player comes in when a note reaches them.	Sit ɣef > SONG. Yal tagejdit d abadu, yal izirig d aleqqam, yal ameẓlay ad yekcem mi ara t-tawweḍ tanut.
+Every tile is a channel, all playing at once: a marimba, a reed, a brass grandfather of the tuba, drums from three continents. Listen to them go!	Yal tafirt d abadu, akk ttirarent ɣef tikkelt: tamarimba, aɣanim, jeddi n ttuba n nnḥas, tbel n tlata n tmura tiɣeffaliyin. Sel-asen!
+Listen to the marimba. On the beat. Always on the beat.	Slet i tmarimba. Ɣef tikti. Yal tikkelt ɣef tikti.
+SWAP A PLAYER	BEDDEL AMEẒLAY
+Press EDIT. Click row 00 under Tune, move onto the 1 of 01 with the arrow keys, and type 5.	Sit ɣef EDIT. Sit ɣef ujerriḍ 00 ddaw Tune, ddu ɣer 1 n 01 s tneccabin, sakin aru 5.
+The two digits after a note name its instrument. Left empty, the channel keeps the last one, so one digit swaps the whole tune. Isn't that beautiful?	Sin n wuṭṭunen deffir tanut qqaren-d allal-is. Ma qqimen d ilmawen, abadu ad yeṭṭef aneggaru, ihi yiwen n wuṭṭun ad ibeddel akk taɣuct. Ur ycebbeḥ ara?
+A new soloist! The log xylophone. The marimba may sit. Quietly.	Ameẓlay asuf amaynut! Aksilufun n yiseɣran. Tamarimba tezmer ad teqqim. S ttawil.
+A NOTE OF YOUR OWN	TANUT-IK
+Go to row 3B under Tune, onto the note, and press a key on the bottom two rows of your keyboard. They are a piano.	Ddu ɣer ujerriḍ 3B ddaw Tune, ɣef tanut, sakin sit ɣef tsarut deg sin n yizirigen n wadda n unasiw-ik. D apyanu.
+Z is C, S is C sharp, X is D, and on up. I picked your soloist in the instrument list for you. Go on, write something new!	Z d C, S d C uɣlif, X d D, akka ɣer d asawen. Fernaɣ-ak ameẓlay-ik deg tebdart n yiɣawasen. Yya, aru kra n umaynut!
+A different ending. Bold. I like bold.	Tagara niḍen. S tebɣest. Ḥemmleɣ tabɣest.
+HEAR IT	SEL-AS
+Press > PATTERN to hear it again, with your soloist and your ending.	Sit ɣef > PATTERN akken ad t-tesleḍ tikkelt niḍen, d umeẓlay-ik d tagara-k.
+Same song, different players! The clips follow whatever you write. This is exactly what I dreamed it would do.	Yiwet n tizlit, imeẓlayen niḍen! Ifmizen ḍefren ayen akk ara tariḍ. D ayagi i ttargugeɣ.
+Again! From row zero-zero! With feeling!	Tikkelt niḍen! Seg ujerriḍ ilem-ilem! S wul!
+A tracker, a new soloist and a note of your own, skapi. The players are real musicians on film; their names are in CREDITS.txt, beside the clips.	Ameḍfar, ameẓlay amaynut d tanut-ik, skapi. Imeẓlayen d imeẓlayen n tidet deg usaru; ismawen-nsen deg CREDITS.txt, rrif n yifmizen.
+OPEN takes any PoopTracker song, and a clip dropped on the page becomes an instrument. Your whole show can be a band. I could not be prouder.	OPEN yeldi yal tizlit n PoopTracker, afmiz i yeɣlin ɣef usebter yuɣal d allal. Askan-ik akk yezmer ad yili d tarbaɛt. Ur zmireɣ ara ad sebbḥeɣ ugar.
+Players, bow. You too. Everyone bow. Not the metronome.	Imeẓlayen, knut. Kečč daɣen. Yal yiwen ad yeknu. Mačči amesṭaf n tikti.
+That is not the xylophone. ...But it is brave. Keep it.	Wagi mačči d aksilufun. ...Maca d aḥeṛṛaṛ. Eǧǧ-it.
+THE MIXING DESK	ṬṬABLA N USEMLILI
+The same orchestra, skapi, and now the desk their sound goes through. Prof. Video has been looking forward to this one. Press START.	Yiwet n tarbaɛt, skapi, tura ṭṭabla i yettɛeddi seg-s ameslaw-nsen. Prof. Video yettraju tamsirt-agi seg zik. Sit ɣef START.
+The desk! Every channel in my tracker has a strip: a fader, sends, effects for its sound, and effects for its picture.	Ṭṭabla! Yal abadu deg umeḍfar-iw ɣur-s tafeggagt: afader, tuzna, isemdan i umeslaw-is d isemdan i tugna-s.
+The players play. The desk decides how they sound. Both are music.	Imeẓlayen ttirarent. Ṭṭabla tettgen amek ad slen. Akk d aẓawan.
+THE MIXER	AMSEMLIL
+Press DASH, then the TRACKER tab, then MUSIC, then MIX.	Sit ɣef DASH, syin ɣef ugalis AMEḌFAR, syin ɣef MUSIC, syin ɣef MIX.
+MIX swaps the page for a whole mixing desk, and PATTERN, at its top, brings the page back. I drew every strip of it myself.	MIX ibeddel asebter s ṭṭabla n usemlili meṛṛa, PATTERN deg ufella yerra-d asebter. Yal tafeggagt d nekk i tt-isunuɣen.
+Six strips, one for each player. Mind the faders. They are shy.	Sḍis n tfeggagin, yiwet i yal ameẓlay. Ḥader ifaderen. Ttnuzun.
+A LOW PASS ON THE BASS	ASFAY N WADDA ƔEF BASS
+Click the Bass strip, then + EFFECT under it, and pick Low pass.	Sit ɣef tfeggagt Bass, syin ɣef + EFFECT ddaw-s, sakin fren Asfay n wadda.
+A low pass lets the low notes through and takes the top off. Turned right down, the bass sounds as if it plays next door. Marvellous.	Asfay n wadda yeǧǧa tinutin n wadda ad ɛeddint, yekkes asawen. Mi ara yenqes akk, bass ad yesla am wakken yettirar deg texxamt n tama. D lɛali.
+The ophicleide. A big brass serpent. Let us put a blanket over him.	Ofiklayd. Azrem ameqqran n nnḥas. Ad as-nesseɣ abeṭṭan.
+A LETTER FOR THE KNOB	ASEKKIL I TQEFFALT
+Right-click the low pass's frequency and pick J.	Sit s tqeffalt tayeffust ɣef asnagar n usfay, sakin fren J.
+Now my favourite part: J in the Bass's effect column turns that knob. 00 all the way down, FF all the way up.	Tura amur i ḥemmleɣ aṭas: J deg tgejdit n yisemdan n Bass yesnezgay taqeffalt-nni. 00 ɣer wadda akk, FF ɣer ufella akk.
+J. The old tracker effects never used it, so now it is ours.	J. Isemdan iqburen n yimeḍfaren ur t-sqedcen ara, ihi tura d ayla-nneɣ.
+A PICTURE EFFECT	ASEMDU N TUGNA
+Press PICTURE on the Bass strip, then + EFFECT, and pick Kaleidoscope.	Sit ɣef PICTURE deg tfeggagt Bass, syin ɣef + EFFECT, sakin fren tisit n yiniten.
+PICTURE holds effects for the channel's tile: any of Deckboy's picture effects, on this player alone. Sound and picture side by side, as I always meant them to be.	PICTURE yeṭṭef isemdan n tfirt n ubadu: yal asemdu n tugna n Deckboy, ɣef umeẓlay-agi kan. Ameslaw d tugna rrif ɣer rrif, akken i t-bɣiɣ yal tikkelt.
+Now he is seen from every side. An ophicleide deserves it.	Tura yettwaẓra seg yal tama. Ofiklayd yuklal-it.
+THE PATTERN TURNS IT	PATTERN YESNEZGAY-ITT
+Press PATTERN, then EDIT. In the Bass column type J20 at the end of row 00, then JFF at the end of row 20.	Sit ɣef PATTERN, syin ɣef EDIT. Deg tgejdit Bass aru J20 di taggara n ujerriḍ 00, syin JFF di taggara n ujerriḍ 20.
+Watch this: the filter starts nearly shut and opens wide on row 20. Mark the rows between two and press Ctrl+I, and it slides open instead.	Muqel: asfay yebda qrib yemdel, yeldi meṛṛa deg ujerriḍ 20. Creḍ ijerriḍen gar sin, sit ɣef Ctrl+I, ad yeldi s ttawil.
+Closed... closed... closed... and then, the sun.	Imdel... imdel... imdel... sakin, iṭij.
+Press > PATTERN. The bass is muffled until row 20, then it opens, in a kaleidoscope.	Sit ɣef > PATTERN. Bass yeɣmez armi d ajerriḍ 20, sakin ad yeldi, deg tisit n yiniten.
+There it is! The effects belong to the channel, so they follow it into every pattern, and into RENDER.	Ha-t-an! Isemdan n ubadu, ihi ḍefren-t ɣer yal pattern, d RENDER.
+From the dark, the brass! Again!	Seg tillas, nnḥas! Tikkelt niḍen!
+A low pass, a letter, a kaleidoscope, and a pattern that turns a knob, skapi.	Asfay n wadda, asekkil, tisit n yiniten d pattern i yesnezgayen taqeffalt, skapi.
++ SEND makes an echo or a room any channel can feed, and + EFFECT also lists the VST3 plugins on this computer. I cannot wait to hear what you make.	+ SEND ixeddem tamesla neɣ taxxamt i yezmer yal abadu ad yazen ɣer-s, + EFFECT yesskan daɣen izegrar VST3 n uselkim-agi. Ur zmireɣ ara ad rǧuɣ ad sleɣ ayen ara txedmeḍ.
+The sound person takes a bow. So does the professor. He will take two.	Bab n umeslaw yeknu. Lustad daɣen. Ad yeknu snat n tikkal.
+That letter works too. But the pattern I wrote says J. Humour me.	Asekkil-nni yelha daɣen. Maca pattern i uriɣ yeqqar J. Eg-iyi lxir-agi.
 # --- end of tutorials ---
 in	anekcum
 NO	ALA
@@ -1197,6 +1262,17 @@ full screen	agdil ačuran
 gain (each)	asegmi (yal yiwen)
 glitch down	glitch d akessar
 goto target	iswi n uneggez
+goto	ddu ɣer
+end: goto. Now set its goto target	taggara: ddu ɣer. Tura sbadu iswi n uneggez
+goto target: {1}. To go there at the end, set end action to goto	iswi n uneggez: {1}. I wakken ad iddu ɣer din di taggara, err tigawt n taggara ɣer "ddu ɣer"
+goto: no cue "{1}", so the playlist stopped here	ddu ɣer: ulac cue "{1}", ihi playlist teḥbes dagi
+goto: no target set, so the playlist stopped here	ddu ɣer: ulac iswi yettusbadun, ihi playlist teḥbes dagi
+{1}: not at the end	{1}: mačči di taggara
+{1}: no such cue	{1}: ulac cue am wagi
+click to choose a cue	sit i ufran n cue
+Cue to go to: its number, id or name (blank = none)	Cue i wumi ara teddu: uṭṭun, asulay neɣ isem (d ilem = ulac)
+ENDACTION: expected INHERIT, STOP, LOOP, HOLD, NEXT or GOTO	ENDACTION: ilaq INHERIT, STOP, LOOP, HOLD, NEXT neɣ GOTO
+ENDACTION: this kind of cue has no end action	ENDACTION: anaw-agi n cue ur yesɛi ara tigawt n taggara
 link aspect	qqen tuɣzint
 LOW LATENCY	AƐETTEB AMEẒẒYAN
 Mirror rate	Asnerni n lemri
@@ -1277,7 +1353,7 @@ render width	tehri n tuɣalin
 rounded rect	amkuz yezzin
 SCAN TO PAIR	SEKYED I USEMLILI
 SELECTED CUE	CUE YETTWAFERNEN
-Space — play	Tallunt — urar
+Space — play	Space — urar
 Spout Output	Tuffɣa Spout
 ST 2110: OFF	ST 2110: YENSA
 TEST CARD ON	TAKARḌA N USEKYED TERMED
@@ -1317,7 +1393,7 @@ REMOVE OUTPUT	KKES TUFFƔA
 render height	teɣzi n tuɣalin
 Run the clock	Snekker tamrilt
 Sound effects	Isemda n yimesli
-Space — pause	Tallunt — asteɛfu
+Space — pause	Space — asteɛfu
 Speech models	Timudmin n wawal
 starting xvfb	asenker n xvfb
 THIS COMPUTER	ASELKIM-AGI
@@ -1639,6 +1715,15 @@ over budget - video will drop frames	ugar n ufus - tavidyut ad tesseɣli tugniwi
 Add slot sources in the cue inspector	Rnu iɣbula deg umsenqed n cue
 Ask GitHub; never installs on its own	Steqsi GitHub; ur yessebdad ara iman-is
 Fixed repeat count — 0 = loop forever	Amḍan n tikkal — 0 = tineḍt war taggara
+fading out	yettsader
+{1} is disarmed	{1} yettwakkes
+{1} starts in {2} s	{1} ad yebdu deg {2} s
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: cue-a ur yesɛi ara allus
+skip to start	ɣer tazwara
+skip back 10s	10s ɣer deffir
+skip forward 10s	10s ɣer zdat
+Settings > Control: Listen on ALL INTERFACES,	Iɣewwaren > Asenqed: Sefli ɣef AKK IGRUDMIWEN,
+once	tikkelt
 Import or click a cue in the playlist	Kter neɣ sit ɣef cue deg tbdart
 Keep counting past zero, or stop dead	Kemmel amḍan deffir n ulac, neɣ ḥbes
 LISTENS: the figure follows the sound	ISEFLI: talɣa teḍfer imesli
@@ -2185,6 +2270,7 @@ plugin	asiɣzef
 signal	asɣal
 ticket	tikiṭ
 TRACKER	AMEḌFAR
+PATTERN@tracker	PATTERN
 capsule	tasefsit
 circuit	abrid n tzunin
 dossier	afaylu
@@ -2290,7 +2376,8 @@ clear the cell	sfeḍ taxxamt
 companion ping	ping n Companion
 fire this row	senker izirig-a
 insert a row	sekcem izirig
-live lane  |  I/O set trim  |  click or drag to seek	abrid usrid  |  I/O yesbadu tigzemt  |  sit neɣ zuɣer akken ad tnadiḍ
+live lane  |  {1} / {2} set trim  |  click or drag to seek	abrid usrid  |  {1} / {2} yesbadu tigzemt  |  sit neɣ zuɣer akken ad tnadiḍ
+live lane  |  click or drag to seek	abrid usrid  |  sit neɣ zuɣer akken ad tnadiḍ
 media in	imidyaten s daxel
 move the cursor	smutti taḥnaccaṭ
 mute / solo a column	ssusem / solo n tgejdit
@@ -3085,7 +3172,7 @@ FX PARAM: slot must be A-F	FX PARAM: slot ilaq ad yili seg A ɣer F
 FX LFO: slot must be A-D, E for the amount, or F/G for the fifth and sixth sliders	FX LFO: slot ilaq ad yili seg A ɣer D, E i tanecta, neɣ F/G i wis-semmus d wis-sdis n yisemlalen
 playlist 2 is ready: you built one in the magic show	tabdart 2 tewjed: tesnulfaḍ yiwet deg uskan n tesḥart
 FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | LFO <n> <A-G> ... | COPY | PASTE | CLEAR	FX: seqdec LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | LFO <n> <A-G> ... | COPY | PASTE | CLEAR
-BLACK	aberkan
+BLACK	ABERKAN
 COACH MARV	COACH MARV
 JUNE O'NEIL	JUNE O'NEIL
 TURNIP TOP	TURNIP TOP
@@ -5557,7 +5644,7 @@ Keep source channels ({1})	Eǧǧ ibaduten n uɣbalu ({1})
 All mono tracks ({1} channels)	Akk ibriden n yiwen ubadu ({1} ibaduten)
 MATRIX SET: source channel is out of range	MATRIX SET: abadu n uɣbalu berra n uzilal
 AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: abrid neɣ askar n ubadu ulac-it
-MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: yettṛaǧǧu <source 1-8> <dest> <0-100>
+MATRIX SET: expected <source 1-24> <dest> <0-100>	MATRIX SET: yettṛaǧǧu <source 1-24> <dest> <0-100>
 Choose a sound track, all mono tracks, or the selected track's source channels	Fren abrid n yimesli, akk ibriden n yiwen ubadu, neɣ ibaduten n uɣbalu n ubrid yettwafernen
 Click to open the matrix, starting from exactly this routing	Sit i ulday n tmatrist, bdu seg ubrid-agi s tidet
 PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: asefrek s tiliɣri yensa
@@ -6456,10 +6543,27 @@ nothing could be read from it	ur d-yettwaɣer kra segs
 pingpong: start to end to start	ping-pong: si tazwara ɣer taggara syin ɣer tazwara
 that would leave C-0 to B-7	ad iffeɣ i C-0 ar B-7
 the instrument's file is still being read	afaylu n yimeẓli mazal yettwaɣer
+REGION	TAMNAḌT
+no notes found here: try a higher sensitivity	ulac tinutin yettwafen da: ɛreḍ aḥulfu yugaren
+reading the whole file...	tiɣri n ufaylu akk...
+stop the song to hear a note on its own	seḥbes tizlit akken ad tesleḍ i yiwet n tnut weḥd-s
+this instrument has no file yet	ameẓli-agi mazal ulac ɣur-s afaylu
 the tracker source fills its output's shape	aɣbalu n uḍfar yeččur talɣa n tuffɣa-s
 the tracker source is 9:16, as PoopTracker's video	aɣbalu n uḍfar d 9:16, am tvidyut n PoopTracker
 there is no {1}xx effect here	ulac asemdu {1}xx da
 the demo song is not in this download	ccna n usekni ulac-itt deg usader-agi
+This playlist's EQ, 3 dB a step; click the level for KILL and again to bring it back	EQ n tebdart-a, 3 dB i yal tikli; sit ɣef wazal i KILL, tikkelt-nniḍen i tuɣalin
+mid	alemmas
+treble	asawen
+deck bass	bass n udek
+deck mid	alemmas n udek
+deck treble	asawen n udek
+SOUND: off	IMESLI: yensa
+SOUND: smooth	IMESLI: d aleggaɣ
+SOUND: cut	IMESLI: agzam
+What the crossfader does to the sound: off leaves both decks at full, smooth fades with even loudness, cut cuts at the very ends	D acu ixeddem crossfader i yimesli: yensa yeǧǧa sin yidekken ččuren, aleggaɣ yesdukkul s yiwet n tɣect, agzam yegzem kan deg yixfawen
+bass	bass
+KILL	KILL
 Colours	Initen
 Objects	Tiɣawsiwin
 Picture on	Tugna ɣef
@@ -6473,6 +6577,767 @@ your colours	initen-ik
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Agraw n yiniten: kelleb, adfel, tafukt teɣli, asid, yiwen n yini, tikarmusin, neɣ inek, yettwafernen yiwen yiwen ddaw-a
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Acu i yettafgen: kullec, talɣiwin, tafatin, imsuraren, neɣ ala tugna-k, ulugu-k d yimudam-ik
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Anida i d-tettban tugna-k: ɣef yigalisen-ines, syin ɣef yigdilen n yigumbas, iẓuran n lfenarat akked tiseɣwan
+sum	timernit
+logic	tameẓla
+orbit	tuzzya
+trace	ameḍfar
+echoes	tiɛiwdin
+figure	talɣa
+sprites	sprite
+echo gap	tallunt n tɛiwdin
+echo hue	ini n tɛiwdin
+multiply	sgem
+tint red	tira n yini azeggaɣ
+beam turn	tuzzya n tfawt
+key level	aswir n tsarut
+tint blue	tira n yini amidadi
+difference	amgired
+line count	amḍan n yizirigen
 line width	tehri n yizirig
+monochrome	yiwen n yini
+scan lines	izirigen n tɣuri
+tint green	tira n yini azegzaw
+figure size	tiddi n talɣa
+pattern A x	amudel A x
+pattern A y	amudel A y
+pattern B x	amudel B x
+pattern B y	amudel B y
+sprite grid	aferrug n sprite
+twist speed	arured n uzleg
+wobble size	tiddi n usenkez
+beam ratio A	assaɣ n tfawt A
+beam ratio B	assaɣ n tfawt B
+colour cycle	tuzzya n yini
+colour steps	isurifen n yini
+feedback hue	ini n tuɣalin
+figure sides	idisan n talɣa
+key softness	talmayt n tsarut
+screen lines	izirigen n ugdil
+wobble speed	arured n usenkez
+colour spread	awsaɛ n yini
+feedback turn	zzi n tuɣalin
+pattern A size	tiddi n umudel A
+pattern B size	tiddi n umudel B
+composite smear	ssemmeḍ n usuddem
+pattern A drift	amuti n umudel A
+pattern A rings	tiwnisin n umudel A
+pattern A shape	talɣa n umudel A
+pattern B drift	amuti n umudel B
+pattern B rings	tiwnisin n umudel B
+pattern B shape	talɣa n umudel B
+cross-modulation	asnifel n ukrus
+mirror left/right	lemri azelmaḍ/ayeffus
+mirror top/bottom	lemri afella/adda
+{1} crashed: the song plays on without it	{1} yeɣli: taɣect tettkemmil war-s
+{1} is too slow here: the song plays on without it	{1} ẓẓay aṭas dagi: taɣect tettkemmil war-s
+this build has no plugin host	lqem-agi ulac deg-s amezdaɣ n yisiɣzaf
+at most 16 characters	16 n yisekkilen d afellay
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: tazrart tččur (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: ulamek ad yettwasali usiɣzef-nni
+effect stack full (6)	tagrumma n yisemda teččur (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: ur yesɛi ara akliip-is
+that plugin is an effect: add it to a channel	azegrir-nni d asemdu: rnu-t ɣer ubadu
+to slide, the first and the last row need the same effect	i ucṛuḍu, izirig amezwaru d uneggaru ilaq ad sɛun yiwen n usemdu
+to {1} BPM	ɣer {1} BPM
+tempo: {1} BPM	arured: {1} BPM
+synced to {1} BPM: {2}x	yemtawa d {1} BPM: {2}x
+no steady beat found	ulac arured yerkden
+find its tempo first	af arured-is uqbel
+select a clip or a sound to find its tempo	fren tamsekla neɣ ameslaw akken ad tafeḍ arured-is
+The track's tempo, found from its sound. Click to find it; - and + halve and double it	Arured n tezlit, yettwaf seg umeslaw-is. Sit akken ad t-tafeḍ; - d + bḍun-t ɣef sin, sennin-t
+Set the speed so it plays at the VJ tempo; the pitch stays	Sbadu arured akken ad yeddu s urured n VJ; taɣect teqqim
+tempo	arured
+sync	mtawi
+find	af
+finding...	anadi...
+Encryption	Awgelhen
+HTTPS port	Tawwurt HTTPS
+HTTPS port: invalid	tawwurt HTTPS: ur tṣeḥḥ ara
+encryption off	awgelhen yensa
+port number (default 8443)	uṭṭun n tewwurt (amezwer 8443)
+general	amatu
+animation	asmussu
+{1} (upscaled x{2})	{1} (yettwasimɣer x{2})
+could not make the upscaled copy	ur izmir ara ad yexdem anɣel yettwasimɣren
+upscaled copy ready, after the original	anɣel yettwasimɣren iheyya, deffir n uneṣli
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: tamudemt d GENERAL neɣ ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] neɣ STATUS
+the frames need about {1} GB free beside the show	tugniwin ḥwaǧent azal n {1} GB ilelli ɣer yidis n uskan
+TURNTABLE	TASEBZIT
+PICTURE	TUGNA
+VINYL	AḌEBSI
+LABEL	TABZIMT
+MARBLE	ARṚXAM
+SPLATTER	TIQQIT
+SPLIT	SIN YIḤRICEN
+SMOKE	ABBU
+YOUR PICTURE	TUGNA-IK
+THE CLIP	AFMIZ
+NAME	ISEM
+RINGS	TIXUTAM
+TARGET	ISWI
+getting ready	la yettwaheggay
+getting ready {1}%	la yettwaheggay {1}%
+nothing on the platter	ulac acemma ɣef uḍebsi
+only clips and sounds can be scratched	ala ifmizen d yimesla i izemren ad ttwaḥekken
+this clip cannot be scratched	afmiz-a ur yezmir ara ad yettwaḥekk
+longer than 20 minutes	yugar 20 n tisdatin
+the disk is full	aḍebsi yeččur
+the deck is dark; play it first	adeck d abruk; urar-it qbel
+jog wheel	taṛṛwida jog
+turns	tettezzi
+Vinyl colour	Ini n uḍebsi
+Label colour	Ini n tebzimt
+NEEDLE	TISSEGNIT
+INTERNAL	AGENSAN
+SET UP	SBADU
+CHOOSE AN INPUT	FREN ANEKCUM
+listening	isell
+play the record at 33	sezzi aḍebsi ɣef 33
+held still	yettwaṭṭef
+needle up: playing on	tissegnit tuli: ikemmel
+nothing heard	ulac ayen i yettwaslen
+no input chosen	ulac anekcum yettwafernen
+that input is not there	anekcum-nni ulac-it
+too loud: turn it down	ɛlay aṭas: senɣes-it
+very quiet: use a phono input	yudder aṭas: seqdec anekcum phono
+one channel is missing	yiwen ubadu ixuṣṣ
+only decks A and B take a turntable	ala ideck A d B i yettaṭṭafen tasebzit
+the turntable's input is gone; the deck plays on by itself	anekcum n tsebzit iruḥ; adeck ad ikemmel weḥd-s
+FACE	UDEM
+Deckboy's little companion, your way	Amdakel amecṭuḥ n Deckboy, akken tebɣiḍ
+Eyes	Allen
+Mouth	Imi
+Colour	Ini
+Stars	Itran
+Movement	Amussu
+Moods	Tikta
+Pokes	Tiqqesin
+Talks about	Yettmeslay ɣef
+Your lines	Tafyirin-ik
+Clear your lines	Sfeḍ tafyirin-ik
+Start again	Ales seg tazwara
+BARS	IZRIRREN
+DOTS	TINQIḌIN
+WIDE	IMEQQRANEN
+SLEEPY	S TNAFA
+SMILE	TAḌSA
+GRIN	TAḌSA TAMEQQRANT
+FLAT	USRID
+OH	AH
+THEME	ASENTEL
+STILL	WEN IḤEBBSEN
+CALM	S LEƐQEL
+NORMAL	AMAGNU
+LIVELY	S TUDERT
+TIPS	IWELLIHEN
+YOUR LINES	TAFYIRIN-IK
+QUIET	SUSEM
+Add a line	Rnu tafyirt
+what Deckboy says, one line at a time	ayen d-yeqqar Deckboy, tafyirt yiwet yiwet
+making {1}%	la yettwaxdam {1}%
+no upscaler	ulac amsimɣer
+upscale copy	simɣer anɣel
+upscale queued: the copy arrives as a new cue after this one	asimɣer deg uraǧu: anɣel ad d-yas d cue amaynut deffir n wayagi
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Anɣel ibanen ugar, yemɣer ugar, i yexdem Real-ESRGAN deg uraǧu n usettengal. Ad d-yas d cue amaynut deffir n wayagi, ara yeḥrezen afaylu-ines
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Asimɣer yesra Real-ESRGAN: seg github.com/xinntao/Real-ESRGAN, Releases, awi zip realesrgan-ncnn-vulkan i uselkim-agi, sers ahil d ukaram-is models deg {1}
+{1}: loading	{1}: asali
+opening the plugin...	alday n usiɣzef...
+{1} is still loading: it may be waiting on a window of its own	{1} mazal yettali: ahat yettraǧu asfaylu-ines
+{1} has not opened: the render goes on without it	{1} ur yeldi ara: asuffeɣ yettkemmil war-s
+live upscale	asemɣer s tidet
+Live upscale: {1}	Asemɣer s tidet: {1}
+the driver refused {1}	amenhal yugi {1}
+ON, OFF, STATUS or PROBE	ON, OFF, STATUS neɣ PROBE
+Intel video super resolution	Tabadut tameqqrant n tvidyut n Intel
+needs the Direct3D 11 renderer	yeḥwaǧ amaswaɣ n tugna Direct3D 11
+live upscale: video file cues only	asemɣer s tidet: kan cue n ufaylu n tvidyut
+no output is open to ask its graphics card	ulac tuffɣa yeldin akken ad nesteqsi takarḍa-ines n tugniwin
+the picture did not change: Intel's upscaler needs Xe graphics or later	tugna ur tbeddel ara: amsemɣer n Intel yeḥwaǧ tugniwin Xe neɣ tid d-yusan sakin
+not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Windows	ur yettwasumer ara deg uselkim-agi: Deckboy yesteqsay tikarḍiwin n tugniwin NVIDIA d Intel deg Windows
+this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	takarḍa-agi n tugniwin ur d-tettak ara amsemɣer i yezmer ad yessuter Deckboy (yesteqsay tikarḍiwin NVIDIA d Intel)
+the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	tugna ur tbeddel ara: rmed Video Super Resolution deg usnas NVIDIA (Anagraw > Tavidyut). Yeḥwaǧ takarḍa n tugniwin RTX
+Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Ma tettwasuneɣ ugar n tiddi-ines, tugna tɛeddi s umsemɣer n tkarḍa n tugniwin mi ara tettwaurar: RTX Video Super Resolution n NVIDIA neɣ win n Intel, deg Windows. Tavidyut 8-bit SDR war isemda
+spread	tehri
+lay out speakers	sbadu imsenṭaq
+0 a point; 100 fills a side of the room	0 d tanqiḍt; 100 teččur yiwen n tama n texxamt
+Place this cue in the room the named outputs make, and move it across it	Sers cue-agi deg texxamt i xeddmen yimuffaɣen s yisem, u smutti-t deg-s
+cue audio: placed in the room	imesli n cue: yettwasers deg texxamt
+cue audio: the patch's own pairs	imesli n cue: tiyuga n patch s yiman-is
+no speakers placed	ulac imsenṭaq yettwasersen
+speakers: laid out round the room	imsenṭaq: ttwasbedden i tezzi n texxamt
+Put every named output round the room: the first pair in front, the rest behind	Sbadu akk imuffaɣen s yisem i tezzi n texxamt: tayuga tamezwarut sdat, wiyaḍ deffir
+Where this cue stands in the room, the stage at the top: drag to move it	Anda yella cue-agi deg texxamt, asayes s ufella: zuɣer akken ad t-tesmuttiḍ
+this build receives neither Syphon nor Spout	lqem-a ur yettermas ara Syphon wala Spout
+the encoder's settings could not be saved	iɣewwaren n usettengal ur ttwaskelsen ara
+ffmpeg stopped without saying why	ffmpeg yeḥbes war ma yenna-d ayɣer
+The copy was thrown away: {1}	Anɣel yettwaḍeqqer: {1}
+{1} was not converted: {2}	{1} ur yettuselket ara: {2}
+{1} by {2}, {3} to {4}, checked	{1} s {2}, {3} ɣer {4}, yettwasenqed
+{1} is ready and checked	{1} yewjed yerna yettwasenqed
+{1} (converted)	{1} (yettuselket)
+this cue plays its original file	cue-a yettɣer afaylu-ines aneṣli
+the original file is not there any more	afaylu aneṣli ur yelli ara dinna
+the cue is on air: try again when it has stopped	cue atan deg wannaw: ɛreḍ tikkelt nniḍen mi ara yeḥbes
+back to the original file; the copy is kept	yuɣal ɣer ufaylu aneṣli; anɣel yettwaḥrez
+"{1}" may not play smoothly here: see Settings > Encoder	"{1}" ahat ur yetteddu ara akken iwata da: wali Iɣewwaren > Asettengal
+not in the show	ulac-it deg show
+that is in the queue already	aya yella yakan deg tesertit
+All files	Akk ifuyla
+set by the format	yesbadu-t umasal
+Automatic	Awurman
+type a number...	aru amḍan...
+Quality	Taɣara
+0 to 100, or a bitrate like 12 Mbps	0 ɣer 100, neɣ taktut n ibiten am 12 Mbps
+this output's: {1}	tin n tuffɣa-a: {1}
+type a size...	aru teɣzi...
+like 1920x1080	am 1920x1080
+The job picks	Axeddim ad ifren
+this ffmpeg cannot make that format	ffmpeg-a ur yezmir ara ad d-yexdem amasal-nni
+save these settings...	sekles iɣewwaren-a...
+delete {1}	kkes {1}
+Preset	Asbadu uzwir
+a name for these settings	isem i yiɣewwaren-a
+watch a folder...	ɛass akaram...
+stop watching {1}	ḥbes aɛassi n {1}
+What lands in the folder is converted by itself	Ayen i d-yekcmen s akaram yettuselkat i yiman-is
+Pick what you need. Every copy is checked against the original before a cue uses it.	Fren ayen tesriḍ. Yal anɣel yettwasemgired akked uneṣli uqbel ad t-yesseqdec cue.
+NEEDS IT	YEḤWAǦ
+ALL CLIPS	AKK IKLIPEN
+QUEUE	TASERTIT
+pick a clip	fren aklip
+waits for the queue	yettraju tasertit
+trying a few seconds of it...	aɛraḍ n kra n tasinin...
+BEFORE	UQBEL
+AFTER	DEFFIR
+WHOLE PICTURE	TUGNA MERRA
+CLOSE UP	S UQERREB
+about {1}	azal n {1}
+about {1} to make, by {2}; {3} free on the drive	azal n {1} i uxdam, s {2}; {3} d ilem deg uḍebsi
+No output here is HDR: "HDR to SDR" makes an easier file	Ulac tuffɣa HDR da: "HDR ɣer SDR" yettak-d afaylu ifessusen
+Format	Amasal
+Whole picture, no bars	Tugna merra, war tifeggagin
+Whole picture, black bars	Tugna merra, tifeggagin tiberkanin
+Fill it, cut the edges	Ččar, gzem iri
+Stretch it	Ssiɣzef
+Keep HDR and 10-bit	Eǧǧ HDR akked 10-bit
+HDR to SDR	HDR ɣer SDR
+Always 10-bit	Yal tikkelt 10-bit
+The cue plays the copy	Cue ad yeɣreḍ anɣel
+A new cue after it	Cue amaynut deffir-s
+Only make the file	Xdem kan afaylu
+Shape	Talɣa
+Frame rate	Tugniwin/tsn
+Color	Ini
+Graphics card	Takarḍa n udlif
+Made by	Yexdem-it
+Then	Syin
+Save in	Sekles deg
+Beside the show	Ɣer yidis n show
+choose a folder...	fren akaram...
+Settings for	Iɣewwaren i
+EVERY CLIP	YAL AKLIP
+ONLY THIS CLIP	ALA AKLIP-A
+CONVERT THIS CLIP	SELKET AKLIP-A
+CONVERT ALL THAT NEED IT ({1})	SELKET AYEN YEḤWAǦEN ({1})
+ADD FILES...	RNU...
+WATCH A FOLDER	ƐASS AKARAM
+RESUME	KEMMEL
+PAUSE	SGUNFU
+{1} left	qqim-d {1}
+Every clip plays well here.	Yal aklip yetteddu akken iwata da.
+Nothing is waiting.	Ulac ayen yettrajun.
+Nothing has been made yet.	Ulac ayen yettwaxedmen ar tura.
+No video clips yet: ADD FILES, or import some.	Ulac iklipen n uvidyu ar tura: RNU, neɣ kter kra.
+starting	ibeddu
+held	yettwaṭṭef
+waiting	yettraju
+checking it against the original	yettwasemgired akked uneṣli
+take it off the list	kkes-it seg tebdart
+release this job	serreḥ i uxeddim-a
+hold this job	ṭṭef axeddim-a
+move earlier in the queue	awi-t ɣer zdat deg tesertit
+RETRY	ƐREḌ TIKKELT NNIḌEN
+USE ORIGINAL	SEQDEC ANEṢLI
+The cue goes back to its first file; the copy is kept	Cue ad yuɣal ɣer ufaylu-ines amezwaru; anɣel yettwaḥrez
+USE COPY	SEQDEC ANƔEL
+ready; the cue changes when it leaves the air	yewjed; cue ad ibeddel mi ara yeffeɣ seg wannaw
+plays its copy	yettɣer anɣel-ines
+in the queue	deg tesertit
+ffmpeg cannot read this file	ffmpeg ur yezmir ara ad iɣer afaylu-a
+there is no picture in this file	ulac tugna deg ufaylu-a
+there is no sound in this file	ulac imesli deg ufaylu-a
+This format has no transparency: see-through parts turn black.	Amasal-a ur yesɛi ara tafrawant: ayen ifrawen ad yuɣal d aberkan.
+HDR becomes SDR, the way Deckboy shows it on an SDR screen.	HDR ad yuɣal d SDR, akken i t-id-yeskan Deckboy deg ugdil SDR.
+This format cannot hold HDR: it becomes SDR.	Amasal-a ur yettaṭṭaf ara HDR: ad yuɣal d SDR.
+the folder cannot be written to	ur nezmir ara ad naru deg ukaram
+This format is 8-bit: smooth gradients may show steps.	Amasal-a d 8-bit: deg yiniten ileqqaqen zemrent ad d-banent tseddarin.
+The clip is interlaced: the two fields are joined into whole frames.	Aklip yettwazḍa: sin n wurtan ttwasduklen d tugniwin ummidin.
+The clip's frame rate wanders, as a phone's does: the copy's is steady.	Taktut n tugniwin n uklip tettbeddil, am tiliɣri: tin n unɣel tezga.
+Bigger than the original: this adds size, not detail.	Meqqer ɣef uneṣli: yerennu teɣzi, mačči d talqayt.
+DNxHR needs a picture of at least 256x120	DNxHR yesra tugna n 256x120 ma drus
+Only the first sound track goes into this format.	Ala abrid n yimesli amezwaru i yettkecmen deg umasal-a.
+This format holds two sound channels: the others are mixed into them.	Amasal-a yesɛa sin n yibuda n yimesli: wiyaḍ ttwasemsaden deg-sen.
+No graphics card here can encode this: the CPU does it.	Ulac takarḍa n udlif da i yezmren i waya: d CPU i t-ixeddmen.
+the new file cannot be read	afaylu amaynut ur yezmir ara ad yettwaɣer
+the picture is {1}, not {2}	tugna d {1}, mačči d {2}
+it is {1} long, and the original is {2}	yesɛa {1}, aneṣli {2}
+it has {1} frames, and {2} were expected	yesɛa {1} n tugniwin, nettraju {2}
+it runs at {1} fps, not {2}	yetteddu s {1} fps, mačči {2}
+the transparency was lost	tafrawant truḥ
+the ten-bit picture came out as eight	tugna 10-bit teffeɣ-d d 8
+the HDR was lost	HDR iruḥ
+the sound is missing	imesli ixuṣ
+it has {1} sound tracks, not {2}	yesɛa {1} n yiberdan n yimesli, mačči {2}
+sound track {1} has {2} channels, not {3}	abrid n yimesli {1} yesɛa {2} n yibuda, mačči {3}
+the sound is {1} long, and the original's is {2}	imesli yesɛa {1}, win n uneṣli {2}
+the picture does not match the original	tugna ur temṣada ara d uneṣli
+the drive is full	aḍebsi yeččur
+Deckboy is not allowed to write there, or to read the clip	Deckboy ur yettusireg ara ad yaru dinna, neɣ ad iɣer aklip
+the clip is incomplete: it is still being copied, or its recording was cut off	aklip ur yemmid ara: mazal-it yettwanɣal, neɣ asekles yettwagzem
+the clip is not there any more	aklip ur yelli ara dinna
+the clip is damaged, or ffmpeg does not know its codec	aklip yexṣer, neɣ ffmpeg ur yessin ara akudak-ines
+the computer ran out of memory	tekfa tkatut n uselkim
+the drive stopped answering	aḍebsi yeḥbes ur d-yettarra ara
+no fields in the file yet	ulac urtan deg ufaylu akka ar tura
+no fields in what the address sent	ulac urtan deg wayen i d-tuzen tansa
+no such file	ulac afaylu am wagi
+the address did not answer	tansa ur d-terri ara
+the graphics card would not encode it	takarḍa n udlif tugi ad t-tsettengel
+ffmpeg said: {1}	ffmpeg yenna-d: {1}
+the drive has {1} free, and this needs about {2}	aḍebsi yesɛa {1} d ilem, nesra azal n {2}
+PLAY SMOOTHLY	TIƔRI TALEGGWAƔT
+The easiest file for any computer to play	Afaylu isehlen akk i yal aselkim
+KEEP TRANSPARENCY	EǦǦ TAFRAWANT
+See-through parts stay see-through	Ayen ifrawen ad yeqqim akken
+JUMP AND REVERSE	NEGGEZ, UƔAL
+Every frame whole: instant seeks, reverse	Yal tugna temmed: aneggez imir-n, tiɣri ɣer deffir
+SEND TO AN EDITOR	I UMONTAJ
+ProRes, full quality, all sound tracks	ProRes, taɣara tummidt, akk iberdan n yimesli
+SMALL FILE	AFAYLU AMECṬUḤ
+To send or post: 1080p at most	I tuzna neɣ asuffeɣ: 1080p ma ɛlay
+SOUND ONLY	ALA IMESLI
+A 24-bit WAV of the clip's sound	WAV 24-bit n yimesli n uklip
+ORIGINAL	ANEṢLI
+decodes at {1}x here, and needs 2x	yesnaray s {1}x da, yesra 2x
+As it is	Akken yella
+on: {1} x{2}	yermed: {1} x{2}
+on: not offered	yermed: ulac-it
+on: not needed	yermed: ur yettwasra ara
+on: see NVIDIA app	yermed: wali asnas NVIDIA
+on: not with effects	yermed: mačči akked yisemda
+on: 8-bit SDR only	yermed: 8-bit SDR kan
+on: failed	yermed: yecceḍ
+on: too slow here	yermed: ẓẓay aṭas dagi
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} yetturar war asemɣer s tidet alamma yettwasenker tikkelt-nniḍen: ẓẓay aṭas i tkarḍa-a n udlif
+plays at {1}x now, {2}x after; 2x is smooth	yetteddu s {1}x tura, s {2}x sakin; 2x d aleggwaɣ
+plays at {1}x here	yetteddu s {1}x da
+Made smaller, so this computer plays it smoothly.	Yettwasemẓi, akken aselkim-a ad t-yeɣr s tleggwaɣt.
+Still slow here: pick a smaller size.	Mazal ẓẓay da: fren teɣzi tamecṭuḥt.
+SIDE BY SIDE	IDIS ƔER YIDIS
+BACKUP LIVE	AḤRAZ S TIDET
+BACKUP LIVE: {1}. This phone has the show.	AḤRAZ S TIDET: {1}. Tiliɣri-agi tesɛa askan.
+BACKUP, dark	AḤRAZ, d aberkan
+BACKUP: CARRYING {1} OF {2}	AḤRAZ: YEṬṬEF {1} SEG {2}
+BACKUP: carrying {1} of {2} files	AḤRAZ: yeṭṭef {1} seg {2} n yifuyla
+Carrying the whole show: {1} files	Yeṭṭef askan akk: {1} n yifuyla
+Carrying {1} of {2} files	Yeṭṭef {1} seg {2} n yifuyla
+Dark and silent	D aberkan d asusam
+Dark and silent, in step	D aberkan d asusam, deg tizzi
+FOLLOW the desk to carry its show.	ḌFER ṭṭabla akken ad teṭṭfeḍ askan-is.
+Fetching the desk's show {1}%	Asebded n uskan n ṭṭabla {1}%
+GO and BACK run this phone's copy.	GO d BACK urarent anɣel n tiliɣri-agi.
+PLAY ALONG	URAR AKKED
+Re-armed: dark again, following the desk	Iheggi daɣen: d aberkan daɣen, yeṭṭafar ṭṭabla
+TAKE OVER	ṬṬEF
+TAKE OVER AFTER {1} S QUIET	ṬṬEF SEFFIR {1} N TSINT N USUSEM
+Taken over by hand	Yettwaṭṭef s ufus
+The desk is not leading yet: this phone stays live	Ṭṭabla ur tenheddar ara yakan: tiliɣri-agi ad teqqim s tidet
+The desk stopped leading on purpose. This backup will not take over.	Ṭṭabla teḥbes anhaddar s lebɣi. Aḥraz-agi ur yettaṭṭaf ara.
+This backup is live: RE-ARM first	Aḥraz-agi s tidet: ALES HEGGI qbel
+Waiting for the desk's show	Arraǧu n uskan n ṭṭabla
+The desk was silent for {1} s	Ṭṭabla tessusem {1} n tsint
+A backup fetches the media itself.	Aḥraz yettawi imidyaten s yiman-is.
+BACKUP: DARK, {1} FRAMES OFF	AḤRAZ: D ABERKAN, {1} N TUGNIWIN N UMGIRED
+Dark and silent, {1} frames from the desk	D aberkan d asusam, {1} n tugniwin seg ṭṭabla
+RE-ARM puts this phone back to dark, following the desk.	ALES HEGGI ad yerr tiliɣri-agi d taberkant, ad teḍfer ṭṭabla.
+RE-ARM waits for the desk to lead again.	ALES HEGGI yettraǧu ad tales ṭṭabla anhaddar.
+hard pixels	ipiksilen iqquranen
+SMOOTH, HARD or STATUS	LEQQAQ, IQQUR neɣ ADDAD
+Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	Leqqaq i tvidyut d tewlafin. Ipiksilen iqquranen ttaǧǧan yal ipiksil d amkuẓ mi ara tettwasuneɣ tugna d tameqqrant neɣ d tamecṭuḥt: i taẓuri n yipiksilen
+Library: {1}	Tamkarḍit: {1}
+NDI library added ({1})	Tamkarḍit NDI tettwarna ({1})
+{1} watching	{1} ttwalin
+{1} watching, ON PROGRAM	{1} ttwalin, DEG TUFFƔA
+{1} watching, on preview	{1} ttwalin, deg tiskant
+Send the picture and sound over NDI. Add NDI's library once: get NDI's free SDK for Android from ndi.video, then pick libndi.so from its arm64-v8a folder.	Azen tugna d imesli s NDI. Rnu tamkarḍit n NDI tikkelt: sader SDK n baṭel n NDI i Android seg ndi.video, syin fren libndi.so seg ukaram-is arm64-v8a.
+ADD NDI LIBRARY	RNU TAMKARḌIT NDI
+REPLACE NDI LIBRARY	BEDDEL TAMKARḌIT NDI
+NDI: ON	NDI: YERMED
+NDI: OFF	NDI: YENSA
+SIZE 1280x720	TEƔZI 1280x720
+SIZE 1920x1080	TEƔZI 1920x1080
+SIZE AS PROGRAM	TEƔZI AM USAHIL
+Sending as "{1}"	Yettazen s yisem "{1}"
+No receiver yet: nothing is read back until one connects.	Ulac ameṭṭaf yakan: ulac ayen ara d-yettwaɣren alamma yeqqen yiwen.
+added	yettwarna
+This Pocket was built without NDI.	Pocket-a yettwabna war NDI.
+no NDI library on this phone	ulac tamkarḍit NDI deg tiliɣri-agi
+That file is not a library.	Afaylu-a mačči d tamkarḍit.
+That library is 32-bit: pick the one in arm64-v8a.	Tamkarḍit-a d 32-bit: fren tin yellan deg arm64-v8a.
+That library is not for this phone: pick the one in arm64-v8a.	Tamkarḍit-a mačči i tiliɣri-agi: fren tin yellan deg arm64-v8a.
+Could not read that file.	Ur yezmir ara ad yeɣri afaylu.
+That file is too big to be NDI's library.	Afaylu meqqer aṭas ad yili d tamkarḍit n NDI.
+Could not keep the library.	Ur tezmir ara ad tettwaḥrez tmkarḍit.
+That is not NDI's library ({1}).	Tagi mačči d tamkarḍit n NDI ({1}).
+NDI could not make the sender	NDI ur yezmir ara ad d-yesnulfu amazan
+NDI ON PROGRAM	NDI DEG TUFFƔA
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Raster uhlis s usmutti aglawan d ubdid, yal yiwen iman-is, azzi, aselken, tafat d sin n yiniyen. Err arured d 0 akken ad teṭṭfeḍ annar.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Izirigen n raster yettfeǧǧiǧen, yettwasenɣen ɣef wannar n teɣzi yettwarnan s ukala. Seɣti tazurt, taẓayt n uselken, tehri n yizirig, amussu d tanayt.
+SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> neɣ APPLY
+unknown	arussin
+Seed	Zerriɛa
+Thickness	Tuzert
+Wavelength	Teɣzi n umuǧ
+Art-Net Pixels	Ipiksilen Art-Net
+Invalid Art-Net pixel mapping	Tiɣimit n ipiksilen Art-Net ur teṣḥiḥ ara
+GPU required	GPU ilaq
+Blend vector warp from along-motion to perpendicular	Sdukkel asemẓi n umsegri seg tnila n umussu ar tnila i d-yusan s teɣzi 90°
+Chromatic Slip	Azlu n yiniten
+Confidence Fracture	Aẓẓag n laman
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON neɣ OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: Yetturaǧu ON/OFF neɣ yiwet n tulmist n umseḍfer d wazal-is
+FX MOSHLFO: expected a finite number	FX MOSHLFO: yetturaǧu uṭṭun yettwasbadden
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: Yetturaǧu uṭṭun n usemda d STRENGTH neɣ SHAPE
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: Flow Mosh kan i yesɛan amahal n umussu
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP tazmert talɣa (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: Yetturaǧu uṭṭun n usemda
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: Flow Mosh kan i yesɛan amahal n umussu
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: seqdec LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	Amseḍfer n talɣa n umahal
+Operator strength oscillator	Amseḍfer n tezmert n umahal
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	Amahal n umsegri s wakud ilaw, d afrayan. Tamsirt n umeslay d amsiɣ amezwaru. Aẓẓag iseqdac azamul n wayen i d-yeqqimen, Azlu ibeddel tanila n umsegri n yiniten. Tikariḍin ur nettusefrak ara ad ḥerzen amsiɣ amezwaru.
+Reference	Tamsirt n umeslay
+Residual sensitivity, not measured optical-flow confidence	Tiḥuṭ i wayen i d-yeqqimen, mačči d laman yettwaḍsan n umussu amezran
+Strength of the optional operator; 0 is the original shader	Tazmert n umahal afrayan; 0 d amsiɣ amezwaru
+operator	Amahal n umsegri
+Operator shape	Talɣa n umahal
+Operator strength	Tazmert n umahal
+Separates colour channels across motion.	Yebḍa iberdan n yiniten ilmend n umussu.
+Darkens the retained image over time.	Yesburruy tugna yettwaḥerzen s wakud.
+Suppresses low-luminance areas.	Yessefsex tineḍqin ideg drus n tafat.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	Aprizam n uspektram — sin izerẓuren stereo n ufusfur akked taferrunt n usekyed tasusamt. Isell i unekcum urmid n Deckboy, neɣ i tebdart n tɣuri i yetturar yerna yettwafernen.
+record audio pipe connection failed	Tuqqna n ubadu n yimesli n usekles ur teddi ara
+record audio pipe connection timed out	Immut wakud n tuqqna n ubadu n yimesli n usekles
+record audio pipe startup backlog exceeded	Aḍfar n tneɣruft n usekker n ubadu n yimesli n usekles iɛedda tilisa
+LUMINANCE MATTE	TAƔMIST N TAFAT
+Luminance matte	Taɣmist n tafat
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <afaylu adigan>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	Sken d amezwaru ipiksilen i yesɛan tafat
+Softness in normalized luminance, 0 is hard	Talqayt n yiran s tafat tettwaslugen, 0 d iran iquran
+Stretch, fit with transparent-black bars, or fill with a centred crop	Ẓuɣer, snemmes s tefyar tiberkanin tifrawanin, neɣ ččar s ugzam di tlemmast
+cue paste: matte asset unavailable in this show	Senṭeḍ cue: aɣbalu n tɣmist ulac deg uskan-a
+matte asset budget exceeded	Iɛedda tilist n yiɣbula n tɣmist
+matte asset memory budget exceeded	Iɛedda tilist n tkatut n yiɣbula n tɣmist
+matte feather: 0..0.5	Talqayt n yiran n tɣmist: 0..0.5
+matte file path cannot be resolved	Ur yezmir ara ad d-yaf abrid n ufaylu n tɣmist
+matte invert: ON or OFF	Berred taɣmist: ON neɣ OFF
+matte layout: FIT, FILL or STRETCH	Asuddes n tɣmist: FIT, FILL neɣ STRETCH
+matte: select an incoming cue first	Taɣmist: fren d amezwaru cue ara d-yasen
+select an incoming cue first	Fren d amezwaru cue ara d-yasen
+unknown MATTE command	Anezḍay MATTE ur nettwassen ara
+AMBER WINS - R RESET	UṚEẒ YERBEḤ - R ALLUS
+Broad patterns at 0, fine and closely spaced at 100	Tineɣrufin timeqqranin ɣer 0, timecṭuḥin yemqaraben ɣer 100
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	ASEGGEM: zuɣer 4 tiɣmar | F2 amezwaru | C ffeɣ | F5 sekles taxxamt
+Change the initial shape and phase of the field	Beddel talɣa d tmerniwt timenza n yiger
+Close every Deckboy instance (including legacy/default builds), then run:	Mdel meṛṛa isfuyla n Deckboy (ula d iqbuṛen), syin selkem:
+Collapse/expand the optical laboratory's controls	Mdel/ldi isenqaden n usarag n tafat
+Colour of the monochromatic light; violet to red	Ini n tafat s yiwen n yini; seg uzuẓwan ɣer uzeggaɣ
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	Cue {1}: matte n tafat tesra tuffɣa usrid n GPU; asenfel war srid ur yettwasefrak ara
+DRAW - R RESET	ƔEDLEN - R ALLUS
+Detail raster	Agdil s telqi
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Agdil s telqi yeḍfer aɣewwar n telqi; agdil anaṣli yeǧǧa agdil aqbuṛ n GPU
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 taneɣruft tamezwarut | Esc sefsex arewway | uguren izurar: 12 n tneqqiḍin ma ɣezzifet
+F5 save room | F6 reload room	F5 sekles taxxamt | F6 sali-d taxxamt i tikkelt nniḍen
+FIELD	IGER
+Film thickness changes its interference colours	Tuzert n trisi tettbeddel initen-is n uzemmem
+Invalid / folded corner pin rejected	Asentel n teɣmert araɣbal / yennefḍen yettwagi
+Invalid command line.	Izirig n tladna d araɣbal.
+Invalid geometry or room file action rejected.	Tanzeggit d tarameɣtut neɣ tigawt ɣef ufaylu n texxamt tettwagi.
+Invalid room file; no state changed.	Afaylu n texxamt d arameɣtu; ulac addad ibeddlen.
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	TAKARḌA: asiti azelmaḍ aget-idis / Enter sekkeṛ / zuɣer s uyeffus taqacuct / Backspace kkes
+Move the game projection window onto a separate display before fullscreen.	Awi asfaylu n uḍerreg n wurar ɣer ugdil nniḍen uqbel agdil aččuran.
+Native raster	Agdil anaṣli
+Not yet: {1}	Mazal: {1}
+Optical path difference changes the polarizer colours	Amgerrad n ubrid n tafat yettbeddel initen n upularizeṛ
+Overall light intensity before display encoding	Tiɣzi n tafat s umata uqbel asettengel n ugdil
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	Pixellandia ur tezmir ara ad tebdu mi ara tili tɣimit deg ufus n Deckboy, neɣ tawwurt-is ulac-itt
+Play the repeating motion forwards, backwards or back and forth	Urar amussu yettɛawaden ɣer sdat, ɣer deffir neɣ sin yid-s
+Polarizer	Apularizeṛ
+Raster	Agdil n tneqqiḍin
+Room saved / loaded	Taxxamt tettwasekles / tuli-d
+Rotate the direction of the interference fringes	Zzi tanila n yijerriḍen n uzemmem
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	ACUDDU N TNIGAWIN: 3 n tnigawin timenza / A,D,W d yineccaben / d-pad n pad neɣ stick + South
+Seconds for one full cycle of motion	Tisinin i yiwen n tezzi yemden n umussu
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	Fren PNG/JPEG adigan neɣ amsiɣ ISF; matte tettwaheyya uqbel TAKE
+Separate preview unavailable	Taskant yebḍan ulac-itt
+TEAL WINS - R RESET	AZEGZAW YERBEḤ - R ALLUS
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab takarḍa | C seggem | F9 tuffɣa | F10 agdil aččuran | P asteɛfu | R allus
+Test only:	I usekyed kan:
+The Shifting Realms	Tigeldiwin yettbeddilen
+Thin film	Trisi tarqaqt
+Thin-film colours, two-beam fringes or polarizer colour patterns	Initen n trisi tarqaqt, ijerriḍen n sin yizenziren neɣ tineɣrufin n yini n upularizeṛ
+Turn the analyser relative to the first polarizer	Zzi amesleḍ ɣef leḥsab n upularizeṛ amezwaru
+Two beams	Sin yizenziren
+Unable to initialize Pixellandia	Ur yezmir ara ad yebdu Pixellandia
+Unable to load interface font	Ur yezmir ara ad d-yessali tasefsit n ugrudem
+Unable to load interface language	Ur yezmir ara ad d-yessali tutlayt n ugrudem
+Use --room FILE.pixroom to enable explicit map saving.	Seqdec --room FILE.pixroom akken ad tizmireḍ ad teskelseḍ takarḍa.
+Use the built-in animated luminance field	Seqdec iger n tafat yettḥerriken yellan deg wesnas
+animated built-in	yettḥerriken, yella deg wesnas
+asset belongs to another project or has a stale URI binding	aɣbalu n usenfar nniḍen neɣ URI-ines d aqbuṛ
+asset changed while reading	aɣbalu ibeddel deg tɣuri
+asset could not be read	aɣbalu ur yettwaɣri ara
+asset destination collision	sin yiɣbula s yiwen n yiswi
+asset folder unavailable	akaram n yiɣbula ulac-it
+asset is not a regular file	aɣbalu mačči d afaylu amagnu
+asset path cannot be made absolute	abrid n uɣbalu ur yezmir ara ad yili d amagdaz
+bundle asset stage already used	aḥric n uheyyi n ukemmus yettwaseqdec yakan
+bundle destination folder is unavailable	akaram n yiswi n ukemmus ulac-it
+bundle destination has too many sibling entries	akaram n yiswi n ukemmus yeččur aṭas
+bundle destination is the live show	iswi n ukemmus d askan i yettwaldin tura
+bundle: {1}	akemmus: {1}
+cannot inspect bundle destination folder	ur yezmir ara ad iwali akaram n yiswi n ukemmus
+cannot locate per-user LocalAppData	ur yufi ara LocalAppData n useqdac
+cannot open session gate	ur yezmir ara ad yeldi tawwurt n tɣimit
+cannot read shader	ur yezmir ara ad yeɣer amsiɣ
+cannot read staged shader	ur yezmir ara ad yeɣer amsiɣ i yettwaheyyan
+cannot resolve project folder	ur yezmir ara ad yaf akaram n usenfar
+cannot resolve project-relative shader	ur yezmir ara ad yaf amsiɣ n usenfar
+cannot resolve shader folder	ur yezmir ara ad yaf akaram n umsiɣ
+case-insensitive asset destination collision: {1}	sin yismawen mgerraden kan s usekkil ameqqran: {1}
+change matte file	beddel afaylu n matte
+could not create asset folder	akaram n yiɣbula ur d-yettwarna ara
+could not create staged asset	aɣbalu i yettwaheyyan ur d-yettwarna ara
+could not inspect shader assets	iɣbula n umsiɣ ur ttwawalin ara
+could not reserve asset group	agraw n yiɣbula ur yettwaḥrez ara
+could not reserve bundle asset directory	akaram n yiɣbula n ukemmus ur yettwaḥrez ara
+could not stage shader/matte bundle assets	iɣbula n umsiɣ/matte n ukemmus ur ttwaheyyan ara
+cue has no shader path	cue ur tesɛi ara abrid n umsiɣ
+imported image collides with shader filename	tugna i d-yettwaktren tesɛa isem n ufaylu n umsiɣ
+imported image escapes shader folder: {1}	tugna i d-yettwaktren teffeɣ i ukaram n umsiɣ: {1}
+imported image path is not portable: {1}	abrid n tugna i d-yettwaktren ur yettawi ara ɣer yimacinen nniḍen: {1}
+invalid project-relative shader path	abrid n umsiɣ n usenfar d arameɣtu
+isolated projection preview (F9 closes)	taskant n uḍerreg iman-is (F9 ad tmedlel)
+live matte asset budget exceeded (including undo and held TAKEs)	talast n yiɣbula n matte tezri (ula d asefsex d TAKE yettwaṭṭfen)
+load image or shader	sali-d tugna neɣ amsiɣ
+matte asset count budget exceeded	talast n umḍan n yiɣbula n matte tezri
+matte file could not be prepared	afaylu n matte ur yettwaheyya ara
+matte file is missing	afaylu n matte ulac-it
+matte filename is not portable	isem n ufaylu n matte ur yettawi ara ɣer yimacinen nniḍen
+matte is not prepared for this source; reload before bundling	matte ur tettwaheyya ara i uɣbalu-a; sali-tt-id i tikkelt nniḍen uqbel akemmus
+matte must be PNG/JPEG or an ISF shader	matte ilaq ad tili d PNG/JPEG neɣ d amsiɣ ISF
+matte path cannot be resolved	abrid n matte ur yettwaf ara
+matte shader cannot use audioFFT yet	amsiɣ n matte ur yezmir ara ad yesseqdec audioFFT akka tura
+matte shader exceeds 32 MiB asset budget	amsiɣ n matte yezri talast n 32 MiB
+matte: {1}	matte n tafat: {1}
+no unused bundle asset directory	ulac akaram ilelli i yiɣbula n ukemmus
+prepared matte differs from disk; reload before bundling	matte i yettwaheyyan temgarad ɣef tin n uḍebsi; sali-tt-id uqbel akemmus
+private preview	taskant tusligt
+project shader is missing or outside project folder	amsiɣ n usenfar ulac-it neɣ yeffeɣ i ukaram n usenfar
+project shader's asset folder is outside project folder	akaram n yiɣbula n umsiɣ yeffeɣ i ukaram n usenfar
+project-relative shader must be resolved by opening its show	ldi askan n umsiɣ-a akken ad t-yaf Deckboy
+raster	agdil n tneqqiḍin
+session gate already owned	tawwurt n tɣimit teṭṭef yakan
+session gate is not a plain file	tawwurt n tɣimit mačči d afaylu aḥerfi
+session gate lock refused	tasekkurt n tewwurt n tɣimit tettwagi
+session gate not a regular file owned by this user	tawwurt n tɣimit mačči d afaylu amagnu n useqdac-a
+shader bundle decoded asset budget exceeded	talast n yiɣbula yettwasekkeslen n umsiɣ tezri
+shader changed while reading	amsiɣ ibeddel deg tɣuri
+shader filename is not portable	isem n ufaylu n umsiɣ ur yettawi ara ɣer yimacinen nniḍen
+shader is not a regular file	amsiɣ mačči d afaylu amagnu
+shader is unreadable or exceeds the source limit	amsiɣ ur yettwaɣri ara neɣ yezri talast n uɣbalu
+shader or matte asset path cannot be resolved	abrid n umsiɣ neɣ n matte ur yettwaf ara
+shader unavailable	amsiɣ ulac-it
+shader/matte bundle asset count budget exceeded	talast n umḍan n yiɣbula n umsiɣ/matte tezri
+shader/matte bundle byte budget exceeded or file unreadable	talast n tiddi n umsiɣ/matte tezri neɣ afaylu ur yettwaɣri ara
+shader: {1}	amsiɣ: {1}
+staged asset URI is not portable	URI n uɣbalu i yettwaheyyan ur yettawi ara ɣer yimacinen nniḍen
+staged asset failed destination binding	aɣbalu i yettwaheyyan ur yeqqin ara ɣer yiswi-s
+staged asset write failed	tira n uɣbalu i yettwaheyyan ur teddi ara
+staged shader changed while reading	amsiɣ i yettwaheyyan ibeddel deg tɣuri
+staged shader could not compile	amsiɣ i yettwaheyyan ur yettwasefti ara
+staged shader imports changed	tugniwin i d-yettwaktren n umsiɣ i yettwaheyyan beddlent
+staged shader source exceeds limit	aɣbalu n umsiɣ i yettwaheyyan yezri talast
+staged shader/import manifest differs	tabdart n umsiɣ d tugniwin i yettwaheyyan temgarad
+this shader cannot run: {1}	amsiɣ-a ur yezmir ara ad yeddu: {1}
+Other machines may	Imacinen nniḍen zemren
+RUN THE SHOW ONLY	AD SEDDUN ASKAN KAN
+RUN AND EDIT	AD SEDDUN, AD BEDDLEN
+Phones, panels and other machines can run the show, not change it	Tiliɣriwin, tifelwiyin d yimacinen nniḍen zemren ad seddun askan, maca ur t-ttbeddilen ara
+Phones, panels and other machines can run and change the show	Tiliɣriwin, tifelwiyin d yimacinen nniḍen zemren ad seddun askan u ad t-beddlen
+Calibration requires an inactive fixed-raster window output	Aṣeggem yesra asfaylu n tuffɣa yensan s tiddi yettwaḥerzen
+Calibration rejected: output or show changed	Aṣeggem yettwagi: tuffɣa neɣ asihar yettubeddel
+Simulated mask unavailable	taɣmist n umedya ulac-itt
+Existing output mask preserved	taɣmist n tuffɣa yellan tettwaḥrez
+look morph cancelled	abeddel n tmuɣli yettwasefsex
+look morph unavailable	abeddel n tmuɣli ulac-it
+look morph source identity or topology differs	aɣbalu n tmuɣli yemgarad
+look morph source oscillator active	amsenkez n uɣbalu n tmuɣli yermed
+look morph changes render path	abeddel n tmuɣli yettbeddil abrid n usuneɣ
+look morph armed	abeddel n tmuɣli yeheggi
+look morph complete	abeddel n tmuɣli yemmed
+source look unchanged - incompatible layout or oscillator	aɣbalu ur yettubeddel ara - talɣa neɣ amsenkez ur msaḍan ara
+Musical modulation	Abeddel s uẓawan
+Bind route	Qqen abrid
+Remove route	Kkes abrid
+Live route	Abrid s tidet
+Musical signal	Tamacayt n uẓawan
+Waiting for audio	Yettraju ameslaw
+Focused parameter value	Azal n uɣewwaṛ yettwafernen
+Focused effect value	Azal n usemdu yettwafernen
+No routed parameter	Ulac aɣewwaṛ yettwaqqnen
+No matching effect	Ulac asemdu imsaḍan
+Base {1}% / live {2}%	Adda {1}% / s tidet {2}%
+MCP pending look	Tamuɣli MCP yettrajun
+Projection calibration (simulator)	Aṣeggem n usenɣes (d amedya)
+Arm offline simulation	Heggi amedya berra n uẓeṭṭa
+Undo calibration	Sefsex aṣeggem
+Preview next stripe	Taskant n uzarig i d-iteddun
+Capture simulated scan	Ṭṭef aẓeḍḍi n umedya
+Preview warp grid	Taskant n uferrug n warp
+Apply simulated warp and mask	Snes warp d taɣmist n umedya
+Apply to inactive output	Snes ɣef tuffɣa yensan
+Preview next simulated object	Taskant n tɣawsa n umedya i d-iteddun
+Exclude simulated mask	Kkes taɣmist n umedya
+Include simulated mask	Rnu taɣmist n umedya
+Preview relative depth sweep	Taskant n tikli deg telqayt
+Relative disparity: {1} projector pixels	Amgarad: {1} n ipiksilen n usenɣas
+Simulated object B	Taɣawsa n umedya B
+Simulated object A	Taɣawsa n umedya A
+Cancel calibration	Sefsex aṣeggem-agi
+Simulator only: not metric depth	D amedya kan: mačči d talqayt s lmitra
+launcher configuration	tawila n usenker
+red markers	ticraḍ tizeggaɣin
+green markers	ticraḍ tizegzawin
+blue markers	ticraḍ timidadiyin
+bright regions	timnaḍin yefsusen
+visual tracking armed on another deck or output	aḍfar s yiẓri yeheggi ɣef deck neɣ tuffɣa nniḍen
+visual tracking armed; waiting for frame	aḍfar s yiẓri yeheggi; yettraju tugna
+visual tracking active	aḍfar s yiẓri yermed
+visual tracking: no fresh region; picture unchanged	aḍfar s yiẓri: ulac tamnaḍt tamaynut; tugna ur tettubeddel ara
+visual tracking unsupported here; picture unchanged	aḍfar s yiẓri ur yettwasefrak ara dagi; tugna ur tettubeddel ara
+visual tracking source changed; disable and re-arm	aɣbalu n uḍfar s yiẓri yettubeddel; sens-it syen heggi-t tikkelt nniḍen
+visual tracking worker unavailable	axeddam n uḍfar s yiẓri ulac-it
+visual tracking off	aḍfar s yiẓri yensa
+QUICK: visual tracker requires local inspector control	QUICK: ameḍfar s yiẓri yesra asefrek seg uselkim-agi
+Musical route unavailable	Abrid n uẓawan ulac-it
+No eligible parameter	Ulac aɣewwaṛ yezmren
+No routes on selected cue	Ulac iberdan ɣef cue yettwafernen
+Musical route set	Abrid n uẓawan yettwasbadu
+Musical route removed	Abrid n uẓawan yettwakkes
+tracking mode	askar n uḍfar
+Choose a detector preset; changing it disables tracking until you arm again	Fren tarrayt n uḍfar; abeddel-is ad yessens aḍfar alamma theggaḍ-t tikkelt nniḍen
+visual tracker (experimental)	ameḍfar s yiẓri (d arim)
+disable visual tracking	sens aḍfar s yiẓri
+arm for selected live cue	heggi i cue yettwafernen s tidet
+Session only: cut the selected live video on the focused output using detected regions. A new cue or seek requires re-arming	I tɣimit-agi kan: gzem tavidyut s tidet yettwafernen ɣef tuffɣa yettwafernen s temnaḍin yettwafen. Cue amaynut neɣ seek yesra aheggi tikkelt nniḍen
+MCP look requires an offline desk	Tamuɣli MCP tesra ṭṭabla berra n uẓeṭṭa
+No MCP preset to undo	Ulac asbadu uzwir MCP i usefsex
+MCP undo refused: preset changed	Asefsex MCP yettwagi: asbadu uzwir yettubeddel
+MCP preset reverted	Asbadu uzwir MCP yuɣal-d
+MCP client disconnected	Amsaɣ MCP yeffeɣ
+MCP proposal cancelled	Asumer MCP yettwasefsex
+No MCP save proposal	Ulac asumer n usekles MCP
+MCP preset saved	Asbadu uzwir MCP yettwasekles
+MCP save refused: name or show changed	Asekles MCP yettwagi: isem neɣ asihar yettubeddel
+Enable MCP look read access first	Rmed qbel tiɣri n tmuɣli MCP
+Enable MCP draft edits first	Rmed qbel aẓreg n urewway MCP
+morph visual look - 4 beats	beddel tamuɣli - 4 n beats
+morph visual look - 8 beats	beddel tamuɣli - 8 n beats
+morph visual look - 16 beats	beddel tamuɣli - 16 n beats
+cancel look morph	sefsex abeddel n tmuɣli
+Volumetric Fireside	Kanun s telqayt
+look - grade, key, source controls	tamuɣli - initen, key, isefrak n uɣbalu
+tape physical	tasfift tameẓlayt
+kuwahara	tuzzya n kuwahara
+infinite zoom	asimɣur war tilist
+pickup tube	tubu n tkamirat
+tube lag	azray n utubu
+tube exposure	tafat n utubu
+beam bloom	afsar n uferrug
+tube temperature	azɣal n utubu
+oxide loss	asṛuḥu n useɣẓen
+head spacing	amkan gar tesfift d uqerru
+timebase error	tuccḍa n wakud
+chroma drift	aberrez n yini
+tracking error	tuccḍa n uḍfar n tesfift
+copy generations	tasutwin n unɣel
+copy scale	tiddi n unɣel
+zoom speed	arured n usimɣur
+turn per level	tuzzya i yal aswir
+delay per level	azray i yal aswir
+How long bright charge remains after the scene moves.	Acḥal i d-yettɣimi lcaṛj yefsusen mi yembeddel usayes.
+How easily light saturates the pickup tube's charge well.	Amek i tettaččar tafat atubu n tkamirat s sshala.
+Soft beam spill from overexposed parts of the picture.	Tafat leqqaqen i d-yettffeɣen seg yimuḍan yefsusen aṭas n tugna.
+Shifts the relative decay time of the red and blue tubes.	Yesmuti akud n usenqes n itubuten izeggaɣen d imidadiyen.
+Missing magnetic material causes clustered horizontal dropouts and previous-line concealment.	Lexṣaṣ n useɣẓen ɣef tesfift yettak izirigen yettwakksen d izirigen i d-yettuɣalen.
+A gap between the tape and head reduces short-wavelength detail and adds playback noise.	Amkan gar tesfift d uqerru yessenqas talqayt tamecṭuḥt yerna yettarra-d aseɣru.
+Correlated timing errors bend lines, including the head-switch region near the bottom.	Tuccḍiwin n wakud sseknawen izirigen, ula d wid yellan ɣer wadda n tugna.
+Low-bandwidth colour arrives late and its phase drifts independently from brightness.	Ini yettaweḍ-d s uzray yerna yettḥerrik weḥd-s, war tafat.
+Misaligned tracks cause a moving noise band and neighbouring-line leakage.	Iberdan ur nsebbek ara ttaken-d aferrug n useɣru yettḥerriken d yizirigen i d-ixelḍen.
+Additional analogue generations reduce detail and colour fidelity.	Tasutwin nniḍen n unɣel ssenqasent talqayt d ṣṣeḥ n yini.
+Radius of four painterly smoothing quadrants, up to twelve pixels on the experimental GPU.	Azgen n uqdiam n ukkuẓ n yiḥricen n usilẓeɣ, alamma d mraw d sin n ipiksilen ɣef GPU n urim.
+Size of each nested copy.	Tiddi n yal anɣel deg wayeḍ.
+Horizontal centre of each nested copy.	Alemmas aglawan n yal anɣel deg wayeḍ.
+Vertical centre of each nested copy.	Alemmas ubdid n yal anɣel deg wayeḍ.
+Up to two earlier frames per level, bounded by the device memory budget.	Alamma d snat n tugniwin yezrin i yal aswir, s wakken i tettaǧǧa tkatut n yibenk.
+static image bake is not supported for this cue	aheggi n tugna ur nettḥerrik ara ur yettwasefrak ara i cue-agi
+static image bake failed	aheggi n tugna ur nettḥerrik ara yecceḍ
+static image bake requires one image cue	aheggi n tugna ur nettḥerrik ara yesra yiwen n cue n tugna
+Turbulence	Ahuddu
+Intensity	Lǧehd
+How quickly the shapes move; 0 holds	Acḥal n uzerbel s ttḥerriken talɣiwin; 0 yeṭṭef-itent
+Overall extent of the shapes	Tiddi akk n talɣiwin
+Number or spacing of visible forms	Amḍan neɣ amkan gar talɣiwin i d-yettbanen
+How strongly the field bends and deforms	Acḥal i yettkennu d wacḥal i yettbeddil wurti
+Phase of the colours	Amkan n yiniten deg tuzzya
+Brightness of the generated light	Tafat n tafat i d-yettwarnan
+0 uses the cue identity; other numbers repeat the same layout	0 yesseqdac asulay n cue; uṭṭunen nniḍen ttarran-d yiwet n talɣa
+{1} needs the graphics card: here the picture goes out without it	{1} yesra takarḍa n tugniwin: dagi tugna tteffeɣ war-s
+tracker	ameḍfar
+Same for every cue	Yiwen i yal cue
+PROJECTION CALIBRATION (SIMULATOR)	AṢEGGEM N USENƔES (D AMEDYA)
+The graphics card was reset. The show goes on.	Takarḍa n tugniwin tettwawennez i tikelt-nniḍen. Askan yettkemmil.
+The graphics card is gone. Drawing without it.	Takarḍa n tugniwin ulac-itt. Asuneɣ war-as.
+The graphics driver hung. Deckboy started again and went on with the show.	Anuḍaf n tugniwin yeḥbes. Deckboy yebda i tikelt-nniḍen, ikemmel askan.
+The graphics driver keeps hanging. Clips play without the graphics card now.	Anuḍaf n tugniwin yettḥebbis yal tikelt. Tura tigezmin tturarent war takarḍa n tugniwin.
+not from a show: change it in Settings	mačči seg uskan: beddel-it deg yiɣewwaren
+Files on {1} wait for your answer. Press RELINK.	Ifuyla n {1} ttraǧun tiririt-ik. Ssed RELINK.
+{1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1} yetturar s SDR: aselkim-a ur yezmir ara ad yeǧǧ HDR s usemdu-nni neɣ s usifeḍ-nni.
+Card Pocket	Aḥraz n tkarḍiwin
+Table	Ttabla
+Rules	Ilugan
+Start match	Bdu urar
+Master match	Urar n umezzwar
+Practice table	Ttabla n ujerreb
+Master table unlocked	Ttabla n umezzwar teldi
+You win	Terbeḥeḍ
+Opponent wins	Amerbaḥ d unanermas
+Choose a card, then a square	Fren takarḍa, sakin tiɣmert
+Opponent is thinking	Anermas yettḥemmil
+End match	Fakk urar
+Back to table	Uɣal ɣer ttabla
+Undiscovered	Ur yettwafham ara
+New card in Card Pocket	Takarḍa tamaynut deg uḥraz
+Select a deck slot first	Fren amḍiq n tkarḍiwin di tazwara
+Choose five cards in Card Pocket, then start a match.	Fren semmus tkarḍiwin deg uḥraz, sakin bdu urar.
+Each player brings five cards. Take turns placing one on the 3 by 3 table.	Yal anermas yesɛa semmus n tkarḍiwin. Serset yiwet tikkelt yal yiwen ɣef ttabla 3 ɣef 3.
+When your edge is higher than the adjacent enemy edge, that card flips to your side.	Ma yella yiri-k meqqer ɣef yiri n unermas yezdan ɣer-s, takarḍa ad tuɣal ɣur-k.
+Equal edges hold. Flips do not chain. Cards never rotate.	Iryen yemṣadan qqimen. Ulac aseḍru n izirig. Takarḍiwin ur ttazzalent ara.
+After nine placements, the player with more cards wins.	Deffir tẓa n tɣuriwin, win yesɛan ugar n tkarḍiwin ad yarbeḥ.
+Finish lessons and find discoveries to collect cards. All cards have equal total edge points.	Fakk timsirin u af-d tuffra akken ad teskelseḍ tikarḍiwin. Akk sɛant yiwen umḍan n tniqiḍin.
+Select a deck slot in Card Pocket, then select an owned card to replace it.	Fren amḍiq deg uḥraz, sakin takarḍa ara t-ibeddlen.
+You	Kečč
+Opponent	Anermas
+Collected	Yettwaskelsen

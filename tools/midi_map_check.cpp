@@ -331,6 +331,43 @@ int main() {
            "a row claims a TRIGGERS note; the built-in note row does not");
   }
 
+  // A JOG WHEEL: its steps add up within a frame, a hand on or off the platter
+  // keeps its place among them, and a wheel spun hard is read the way its first
+  // slow steps showed.
+  {
+    Row turn;
+    turn.source = Source::Cc;
+    turn.number = 34;
+    turn.read = Read::Jog;
+    turn.command = "TURNTABLE JOG {value} 720";
+    Row touch;
+    touch.source = Source::Note;
+    touch.number = 54;
+    touch.read = Read::PressRelease;
+    touch.command = "TURNTABLE HOLD";
+    touch.releaseCommand = "TURNTABLE RELEASE";
+    auto cc = [](int v) { Message m; m.source = Source::Cc; m.number = 34; m.value = v; return m; };
+    auto hand = [](bool on) { Message m; m.source = Source::Note; m.number = 54; m.value = on ? 127 : 0; m.on = on; return m; };
+    auto run = [](Engine& e, const std::vector<Message>& in) {
+      std::string all;
+      for (const auto& a : e.process(in, 0.0)) all += a.command + "; ";
+      return all;
+    };
+    Engine e;
+    e.setRows({}, {turn, touch});
+    expect(run(e, {cc(65), cc(66), cc(63), cc(64)}) == "TURNTABLE JOG 2 720; ", "a wheel's steps add up in a frame");
+    expect(run(e, {cc(24), cc(110)}) == "TURNTABLE JOG 6 720; ", "a wheel spun hard is read as its slow steps were");
+    expect(run(e, {hand(true), cc(60), cc(61), hand(false), cc(66)}) ==
+               "TURNTABLE HOLD; TURNTABLE JOG -7 720; TURNTABLE RELEASE; TURNTABLE JOG 2 720; ",
+           "a hand on and off keeps its place among the steps: " +
+               run(e, {hand(true), cc(60), cc(61), hand(false), cc(66)}));
+    Engine twos;
+    twos.setRows({}, {turn});
+    expect(run(twos, {cc(1), cc(127), cc(3), cc(40), cc(90)}) == "TURNTABLE JOG 5 720; ", "a two's complement wheel");
+    const auto back = rowFromLine(rowToLine(turn));
+    expect(back && back->read == Read::Jog && rowToLine(*back) == rowToLine(turn), "a jog row survives saving");
+  }
+
   // The saved form: every field, a command holding a tab, and an old reader
   // ignoring a key it does not know.
   {

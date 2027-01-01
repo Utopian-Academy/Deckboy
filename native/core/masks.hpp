@@ -31,6 +31,10 @@
 #pragma once
 
 #include "cue_effects.hpp"
+#if defined(DECKBOY_EXPERIMENTAL_REGION_MASKS)
+#include "region_masks.hpp"
+#include "visual_region_runtime.hpp"
+#endif
 
 #include "core/finite_number.hpp"
 #include <algorithm>

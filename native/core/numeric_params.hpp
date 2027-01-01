@@ -4,6 +4,7 @@
 #include "types.hpp"
 #include "pattern_helpers.hpp"
 #include "isf_cue.hpp"
+#include "engine/isf_project_assets.hpp"
 #include "cue_helpers.hpp"
 #include "../engine/sutekh_tunneller.hpp"   // each machine's own controls (sutekh::knobs)
 #include <cstdio>
@@ -226,6 +227,9 @@ enum class NumericParam : int {
   NeonMixCubes, NeonMixFrames, NeonMixTriangles, NeonMixLanterns, NeonMixDiscs, NeonMixBalls,
   NeonMixArrows, NeonMixLamps, NeonMixRings, NeonMixCrystals, NeonMixCages, NeonMixPills,
   NeonMixStars, NeonMixDrums, NeonMixPictures, NeonMixLogos, NeonMixModels,
+  OpticalMode, OpticalMotion, OpticalPeriod, OpticalSeed, OpticalDensity, OpticalThickness, OpticalLambda, OpticalAngle, OpticalBrightness,
+  NeonRaster, // append only: saved numeric parameter IDs must not move
+  LiquidSpeed, LiquidScale, LiquidDensity, LiquidTurbulence, LiquidColour, LiquidIntensity, LiquidSeed,
 };
 static_assert(static_cast<int>(NumericParam::NeonMixModels) - static_cast<int>(NumericParam::NeonMixCubes) + 1 ==
               kNeonDriftMixKinds, "one MIX row a kind");
@@ -318,10 +322,10 @@ inline bool isShaderCue(const Cue& cue) {
   return cue.kind == CueKind::Pattern && normalizePatternTypeId(cue.path) == "isf";
 }
 inline std::shared_ptr<const deckboy::isf::Shader> shaderOfCue(const Cue& cue) {
-  // Keep path parsing local: metadata consumers need not link the engine.
-  auto path = cue.path;
-  if (path.rfind("pattern://", 0) == 0) path.erase(0, 10);
-  return shaderLookup ? shaderLookup(path.substr(4)) : nullptr;
+  // The metadata lookup is supplied by the host, but uses the exact same
+  // runtime binding as the renderer. An invalid URI cannot reach the loader.
+  const auto path = deckboy::isf::project_assets::boundPath(cue.path, cue.isfProjectBinding);
+  return shaderLookup && !path.empty() ? shaderLookup(path) : nullptr;
 }
 inline bool cueIsCodeSource(const Cue& cue) {
   return cue.kind == CueKind::Pattern && stripPatternMotionSuffix(normalizePatternTypeId(cue.path)) == "code";
@@ -690,6 +694,70 @@ inline const NumericParamSpec* numericParamSpec(NumericParam id, const Cue* cue 
       static const NumericParamSpec s {"illusion.hue2", "Colour 2", "Degrees round the colour wheel, 0-360", 0, 360, 0, false, 5};
       return &s;
     }
+    case NumericParam::LiquidSpeed: {
+      static const NumericParamSpec s {"liquid.speed", "Speed", "0-100%", 0, 100, 0, false, 2};
+      return &s;
+    }
+    case NumericParam::LiquidScale: {
+      static const NumericParamSpec s {"liquid.scale", "Scale", "0-100%", 0, 100, 0, false, 2};
+      return &s;
+    }
+    case NumericParam::LiquidDensity: {
+      static const NumericParamSpec s {"liquid.density", "Density", "0-100%", 0, 100, 0, false, 2};
+      return &s;
+    }
+    case NumericParam::LiquidTurbulence: {
+      static const NumericParamSpec s {"liquid.turbulence", "Turbulence", "0-100%", 0, 100, 0, false, 2};
+      return &s;
+    }
+    case NumericParam::LiquidColour: {
+      static const NumericParamSpec s {"liquid.colour", "Colour", "0-100%", 0, 100, 0, false, 2};
+      return &s;
+    }
+    case NumericParam::LiquidIntensity: {
+      static const NumericParamSpec s {"liquid.intensity", "Intensity", "0-100%", 0, 100, 0, false, 2};
+      return &s;
+    }
+    case NumericParam::LiquidSeed: {
+      static const NumericParamSpec s {"liquid.seed", "Seed", "0 = automatic, 1-4294967295", 0, 4294967295.0, 0, true, 1};
+      return &s;
+    }
+    case NumericParam::OpticalMode: {
+      static const NumericParamSpec s {"optical.mode", "Mode", "0-2", 0, 2, 0, true, 1};
+      return &s;
+    }
+    case NumericParam::OpticalMotion: {
+      static const NumericParamSpec s {"optical.motion", "Direction", "0-2", 0, 2, 0, true, 1};
+      return &s;
+    }
+    case NumericParam::OpticalPeriod: {
+      static const NumericParamSpec s {"optical.period", "Period", "1-120 s", 1, 120, 0, true, 1};
+      return &s;
+    }
+    case NumericParam::OpticalSeed: {
+      static const NumericParamSpec s {"optical.seed", "Seed", "0-65535", 0, 65535, 0, true, 1};
+      return &s;
+    }
+    case NumericParam::OpticalDensity: {
+      static const NumericParamSpec s {"optical.density", "Density", "0-100%", 0, 100, 1, false, 5};
+      return &s;
+    }
+    case NumericParam::OpticalThickness: {
+      static const NumericParamSpec s {"optical.thickness", "Thickness", "0-1500 nm", 0, 1500, 1, false, 25};
+      return &s;
+    }
+    case NumericParam::OpticalLambda: {
+      static const NumericParamSpec s {"optical.wavelength", "Wavelength", "400-700 nm", 400, 700, 1, false, 5};
+      return &s;
+    }
+    case NumericParam::OpticalAngle: {
+      static const NumericParamSpec s {"optical.angle", "angle", "0-180°", 0, 180, 1, false, 5};
+      return &s;
+    }
+    case NumericParam::OpticalBrightness: {
+      static const NumericParamSpec s {"optical.brightness", "brightness", "0-100%", 0, 100, 1, false, 5};
+      return &s;
+    }
     case NumericParam::LumiaPalette: {
       static const NumericParamSpec s {"lumia.palette", "Lasers", "0 rgb, 1 rainbow, 2 floyd, 3 warm, 4 cool, 5 green", 0, 5, 0, true, 1};
       return &s;
@@ -879,6 +947,10 @@ inline const NumericParamSpec* numericParamSpec(NumericParam id, const Cue* cue 
     }
     case NumericParam::NeonDetail: {
       static const NumericParamSpec s {"neon.detail", "Detail", "0 coarse, 1 normal, 2 fine; finer costs more of the graphics card", 0, 2, 0, true, 1};
+      return &s;
+    }
+    case NumericParam::NeonRaster: {
+      static const NumericParamSpec s {"neon.raster", "Raster", "Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster", 0, 1, 0, true, 1};
       return &s;
     }
     case NumericParam::NeonPalette: {
@@ -1279,6 +1351,54 @@ inline bool readNumericParam(const Cue& cue, NumericParam id, double& out) {
       }
       return true;
     }
+    case NumericParam::LiquidSpeed:
+      if (cue.kind != CueKind::Pattern || !deckboy::liquid::known(normalizePatternTypeId(cue.path))) return false;
+      out = cue.liquid.speed*100.0; return true;
+    case NumericParam::LiquidScale:
+      if (cue.kind != CueKind::Pattern || !deckboy::liquid::known(normalizePatternTypeId(cue.path))) return false;
+      out = cue.liquid.scale*100.0; return true;
+    case NumericParam::LiquidDensity:
+      if (cue.kind != CueKind::Pattern || !deckboy::liquid::known(normalizePatternTypeId(cue.path))) return false;
+      out = cue.liquid.density*100.0; return true;
+    case NumericParam::LiquidTurbulence:
+      if (cue.kind != CueKind::Pattern || !deckboy::liquid::known(normalizePatternTypeId(cue.path))) return false;
+      out = cue.liquid.turbulence*100.0; return true;
+    case NumericParam::LiquidColour:
+      if (cue.kind != CueKind::Pattern || !deckboy::liquid::known(normalizePatternTypeId(cue.path))) return false;
+      out = cue.liquid.colour*100.0; return true;
+    case NumericParam::LiquidIntensity:
+      if (cue.kind != CueKind::Pattern || !deckboy::liquid::known(normalizePatternTypeId(cue.path))) return false;
+      out = cue.liquid.intensity*100.0; return true;
+    case NumericParam::LiquidSeed:
+      if (cue.kind != CueKind::Pattern || !deckboy::liquid::known(normalizePatternTypeId(cue.path))) return false;
+      out = cue.liquid.seed; return true;
+    case NumericParam::OpticalMode:
+      if (cue.kind != CueKind::Pattern || normalizePatternTypeId(cue.path) != "optical-lab") return false;
+      out = cue.opticalLab.mode; return true;
+    case NumericParam::OpticalMotion:
+      if (cue.kind != CueKind::Pattern || normalizePatternTypeId(cue.path) != "optical-lab") return false;
+      out = cue.opticalLab.motion; return true;
+    case NumericParam::OpticalPeriod:
+      if (cue.kind != CueKind::Pattern || normalizePatternTypeId(cue.path) != "optical-lab") return false;
+      out = cue.opticalLab.period; return true;
+    case NumericParam::OpticalSeed:
+      if (cue.kind != CueKind::Pattern || normalizePatternTypeId(cue.path) != "optical-lab") return false;
+      out = cue.opticalLab.seed; return true;
+    case NumericParam::OpticalDensity:
+      if (cue.kind != CueKind::Pattern || normalizePatternTypeId(cue.path) != "optical-lab") return false;
+      out = cue.opticalLab.density; return true;
+    case NumericParam::OpticalThickness:
+      if (cue.kind != CueKind::Pattern || normalizePatternTypeId(cue.path) != "optical-lab") return false;
+      out = cue.opticalLab.thickness; return true;
+    case NumericParam::OpticalLambda:
+      if (cue.kind != CueKind::Pattern || normalizePatternTypeId(cue.path) != "optical-lab") return false;
+      out = cue.opticalLab.wavelength; return true;
+    case NumericParam::OpticalAngle:
+      if (cue.kind != CueKind::Pattern || normalizePatternTypeId(cue.path) != "optical-lab") return false;
+      out = cue.opticalLab.angle; return true;
+    case NumericParam::OpticalBrightness:
+      if (cue.kind != CueKind::Pattern || normalizePatternTypeId(cue.path) != "optical-lab") return false;
+      out = cue.opticalLab.brightness; return true;
     case NumericParam::LumiaPalette:
     case NumericParam::LumiaMode:
     case NumericParam::LumiaTopBottom:
@@ -1373,6 +1493,7 @@ inline bool readNumericParam(const Cue& cue, NumericParam id, double& out) {
     case NumericParam::NeonColour:
     case NumericParam::NeonBright:
     case NumericParam::NeonDetail:
+    case NumericParam::NeonRaster:
     case NumericParam::NeonPalette:
     case NumericParam::NeonObjects:
     case NumericParam::NeonPictureOn: {
@@ -1393,6 +1514,7 @@ inline bool readNumericParam(const Cue& cue, NumericParam id, double& out) {
         case NumericParam::NeonColour: out = n.colour * 100.0; break;
         case NumericParam::NeonBright: out = n.bright * 100.0; break;
         case NumericParam::NeonDetail: out = n.detail; break;
+        case NumericParam::NeonRaster: out = n.nativeRaster ? 1.0 : 0.0; break;
         case NumericParam::NeonPalette: out = n.palette; break;
         case NumericParam::NeonObjects: out = n.objects; break;
         case NumericParam::NeonPictureOn: out = n.pictureOn; break;
@@ -1569,6 +1691,70 @@ inline void writeNumericParam(Cue& cue, NumericParam id, double value) {
     case NumericParam::IllusionHue1: cue.illusion.hue1 = std::clamp(value / 360.0, 0.0, 1.0); break;
     case NumericParam::IllusionHue2: cue.illusion.hue2 = std::clamp(value / 360.0, 0.0, 1.0); break;
     case NumericParam::IllusionAngle: cue.illusion.angle = std::clamp(value, 0.0, 360.0) / 360.0; break;
+    case NumericParam::LiquidSpeed:
+      if (cue.kind == CueKind::Pattern && deckboy::liquid::known(normalizePatternTypeId(cue.path)) && std::isfinite(value))
+        cue.liquid.speed = static_cast<float>(std::clamp(value/100.0,0.0,1.0));
+      break;
+    case NumericParam::LiquidScale:
+      if (cue.kind == CueKind::Pattern && deckboy::liquid::known(normalizePatternTypeId(cue.path)) && std::isfinite(value))
+        cue.liquid.scale = static_cast<float>(std::clamp(value/100.0,0.0,1.0));
+      break;
+    case NumericParam::LiquidDensity:
+      if (cue.kind == CueKind::Pattern && deckboy::liquid::known(normalizePatternTypeId(cue.path)) && std::isfinite(value))
+        cue.liquid.density = static_cast<float>(std::clamp(value/100.0,0.0,1.0));
+      break;
+    case NumericParam::LiquidTurbulence:
+      if (cue.kind == CueKind::Pattern && deckboy::liquid::known(normalizePatternTypeId(cue.path)) && std::isfinite(value))
+        cue.liquid.turbulence = static_cast<float>(std::clamp(value/100.0,0.0,1.0));
+      break;
+    case NumericParam::LiquidColour:
+      if (cue.kind == CueKind::Pattern && deckboy::liquid::known(normalizePatternTypeId(cue.path)) && std::isfinite(value))
+        cue.liquid.colour = static_cast<float>(std::clamp(value/100.0,0.0,1.0));
+      break;
+    case NumericParam::LiquidIntensity:
+      if (cue.kind == CueKind::Pattern && deckboy::liquid::known(normalizePatternTypeId(cue.path)) && std::isfinite(value))
+        cue.liquid.intensity = static_cast<float>(std::clamp(value/100.0,0.0,1.0));
+      break;
+    case NumericParam::LiquidSeed:
+      if (cue.kind == CueKind::Pattern && deckboy::liquid::known(normalizePatternTypeId(cue.path)) && std::isfinite(value))
+        cue.liquid.seed = static_cast<std::uint32_t>(std::llround(std::clamp(value,0.0,4294967295.0)));
+      break;
+    case NumericParam::OpticalMode:
+      if (cue.kind == CueKind::Pattern && normalizePatternTypeId(cue.path) == "optical-lab" && std::isfinite(value))
+        cue.opticalLab.mode = static_cast<int>(std::lround(std::clamp(value, 0.0, 2.0)));
+      break;
+    case NumericParam::OpticalMotion:
+      if (cue.kind == CueKind::Pattern && normalizePatternTypeId(cue.path) == "optical-lab" && std::isfinite(value))
+        cue.opticalLab.motion = static_cast<int>(std::lround(std::clamp(value, 0.0, 2.0)));
+      break;
+    case NumericParam::OpticalPeriod:
+      if (cue.kind == CueKind::Pattern && normalizePatternTypeId(cue.path) == "optical-lab" && std::isfinite(value))
+        cue.opticalLab.period = std::clamp(value, 1.0, 120.0);
+      break;
+    case NumericParam::OpticalSeed:
+      if (cue.kind == CueKind::Pattern && normalizePatternTypeId(cue.path) == "optical-lab" && std::isfinite(value))
+        cue.opticalLab.seed = static_cast<unsigned>(std::lround(std::clamp(value, 0.0, 65535.0)));
+      break;
+    case NumericParam::OpticalDensity:
+      if (cue.kind == CueKind::Pattern && normalizePatternTypeId(cue.path) == "optical-lab" && std::isfinite(value))
+        cue.opticalLab.density = std::clamp(value, 0.0, 100.0);
+      break;
+    case NumericParam::OpticalThickness:
+      if (cue.kind == CueKind::Pattern && normalizePatternTypeId(cue.path) == "optical-lab" && std::isfinite(value))
+        cue.opticalLab.thickness = std::clamp(value, 0.0, 1500.0);
+      break;
+    case NumericParam::OpticalLambda:
+      if (cue.kind == CueKind::Pattern && normalizePatternTypeId(cue.path) == "optical-lab" && std::isfinite(value))
+        cue.opticalLab.wavelength = std::clamp(value, 400.0, 700.0);
+      break;
+    case NumericParam::OpticalAngle:
+      if (cue.kind == CueKind::Pattern && normalizePatternTypeId(cue.path) == "optical-lab" && std::isfinite(value))
+        cue.opticalLab.angle = std::clamp(value, 0.0, 180.0);
+      break;
+    case NumericParam::OpticalBrightness:
+      if (cue.kind == CueKind::Pattern && normalizePatternTypeId(cue.path) == "optical-lab" && std::isfinite(value))
+        cue.opticalLab.brightness = std::clamp(value, 0.0, 100.0);
+      break;
     case NumericParam::LumiaPalette: cue.lumia.palette = std::clamp(static_cast<int>(std::lround(value)), 0, kLumiaPaletteCount - 1); break;
     case NumericParam::LumiaMode: cue.lumia.mode = std::clamp(static_cast<int>(std::lround(value)), 0, kLumiaModeCount - 1); break;
     case NumericParam::LumiaTopBottom: cue.lumia.topBottom = value >= 0.5; break;
@@ -1616,6 +1802,7 @@ inline void writeNumericParam(Cue& cue, NumericParam id, double value) {
     case NumericParam::NeonColour: cue.neonDrift.colour = std::clamp(value / 100.0, 0.0, 1.0); break;
     case NumericParam::NeonBright: cue.neonDrift.bright = std::clamp(value / 100.0, 0.0, 1.0); break;
     case NumericParam::NeonDetail: cue.neonDrift.detail = std::clamp(static_cast<int>(std::lround(value)), 0, 2); break;
+    case NumericParam::NeonRaster: cue.neonDrift.nativeRaster = std::lround(value) != 0; break;
     case NumericParam::NeonPalette: cue.neonDrift.palette = std::clamp(static_cast<int>(std::lround(value)), 0, kNeonDriftPalettes - 1); break;
     case NumericParam::NeonObjects: cue.neonDrift.objects = std::clamp(static_cast<int>(std::lround(value)), 0, kNeonDriftObjectSets - 1); break;
     case NumericParam::NeonPictureOn: cue.neonDrift.pictureOn = std::clamp(static_cast<int>(std::lround(value)), 0, kNeonDriftPictureOns - 1); break;
@@ -1675,7 +1862,7 @@ inline std::vector<ParamRow> paramRowsForCue(const Cue& cue, bool includeHeading
     rows.push_back({"red at", NumericParam::TimerRed, "Seconds REMAINING when the clock turns red"});
     return rows;
   }
-  if (cue.kind == CueKind::Pattern && type == "fireside") {
+  if (cue.kind == CueKind::Pattern && isFiresideType(type)) {
     rows.push_back({"burns", NumericParam::FireIntensity, "Embers to roaring. It still surges and settles at any setting -- a fire that does not move reads as a photo"});
     rows.push_back({"sparks", NumericParam::FireSparks, "How much it throws off; 0 is a clean burn"});
     return rows;
@@ -1717,6 +1904,7 @@ inline std::vector<ParamRow> paramRowsForCue(const Cue& cue, bool includeHeading
       {"colour", NumericParam::NeonColour, "Turns every colour round the wheel"},
       {"brightness", NumericParam::NeonBright, "Overall brightness"},
       {"detail", NumericParam::NeonDetail, "0 coarse, 1 normal, 2 fine. Finer looks further and costs more"},
+      {"raster", NumericParam::NeonRaster, "Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster"},
       {"colours", NumericParam::NeonPalette, "The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below"},
       {"objects", NumericParam::NeonObjects, "Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models"},
       {"picture on", NumericParam::NeonPictureOn, "Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons"},
@@ -1838,6 +2026,41 @@ inline std::vector<ParamRow> paramRowsForCue(const Cue& cue, bool includeHeading
             rows.push_back({il.shape == 0 ? "ground colour" : il.shape == 3 ? "cross colour" : "colour 2",
                             NumericParam::IllusionHue2, "The second colour, round the colour wheel"});
           }
+    return rows;
+  }
+  if (cue.kind == CueKind::Pattern && deckboy::liquid::enabled(type)) {
+    rows.push_back({"Speed", NumericParam::LiquidSpeed, "How quickly the shapes move; 0 holds"});
+    rows.push_back({"Scale", NumericParam::LiquidScale, "Overall extent of the shapes"});
+    rows.push_back({"Density", NumericParam::LiquidDensity, "Number or spacing of visible forms"});
+    rows.push_back({"Turbulence", NumericParam::LiquidTurbulence, "How strongly the field bends and deforms"});
+    rows.push_back({"Colour", NumericParam::LiquidColour, "Phase of the colours"});
+    rows.push_back({"Intensity", NumericParam::LiquidIntensity, "Brightness of the generated light"});
+    rows.push_back({"Seed", NumericParam::LiquidSeed, "0 uses the cue identity; other numbers repeat the same layout"});
+    return rows;
+  }
+  if (cue.kind == CueKind::Pattern && type == "optical-lab") {
+    const int mode = std::clamp(cue.opticalLab.mode, 0, 2);
+    rows.push_back({"Mode", NumericParam::OpticalMode, "Thin-film colours, two-beam fringes or polarizer colour patterns"});
+    if (includeHeadings) rows.push_back({"MOTION", NumericParam::None, ""});
+    rows.push_back({"Direction", NumericParam::OpticalMotion, "Play the repeating motion forwards, backwards or back and forth"});
+    rows.push_back({"Period", NumericParam::OpticalPeriod, "Seconds for one full cycle of motion"});
+    rows.push_back({"Seed", NumericParam::OpticalSeed, "Change the initial shape and phase of the field"});
+    if (includeHeadings) rows.push_back({"FIELD", NumericParam::None, ""});
+    rows.push_back({"Density", NumericParam::OpticalDensity, "Broad patterns at 0, fine and closely spaced at 100"});
+    // Preserve every saved value for a later mode change, but never put a
+    // control on the inspector that this optical model does not read.
+    if (mode == 0)
+      rows.push_back({"Thickness", NumericParam::OpticalThickness, "Film thickness changes its interference colours"});
+    else if (mode == 2)
+      rows.push_back({"Thickness", NumericParam::OpticalThickness, "Optical path difference changes the polarizer colours"});
+    if (mode == 1)
+      rows.push_back({"Wavelength", NumericParam::OpticalLambda, "Colour of the monochromatic light; violet to red"});
+    if (mode == 1)
+      rows.push_back({"angle", NumericParam::OpticalAngle, "Rotate the direction of the interference fringes"});
+    else if (mode == 2)
+      rows.push_back({"angle", NumericParam::OpticalAngle, "Turn the analyser relative to the first polarizer"});
+    if (includeHeadings) rows.push_back({"LIGHT", NumericParam::None, ""});
+    rows.push_back({"brightness", NumericParam::OpticalBrightness, "Overall light intensity before display encoding"});
     return rows;
   }
   if (cue.kind == CueKind::Pattern && type == "lumia") {
@@ -1989,6 +2212,15 @@ inline std::vector<ParamRow> paramRowsForCue(const Cue& cue, bool includeHeading
   }
   return rows;
 }
+// These existing continuous optical controls can use the generic Cue LFO.
+// Period is deliberately not included: fmod(time, period) is not phase-safe
+// when the period itself changes every frame. Choices/seed are discrete.
+inline bool opticalLfoControl(NumericParam id) {
+  return id == NumericParam::OpticalDensity || id == NumericParam::OpticalThickness ||
+         id == NumericParam::OpticalLambda || id == NumericParam::OpticalAngle ||
+         id == NumericParam::OpticalBrightness;
+}
+
 // Which oscillator slot a Moire row's ~ drives, or -1 for the two pickers.
 inline int moireLfoSlotFor(NumericParam id) {
   switch (id) {
@@ -2055,6 +2287,8 @@ inline bool generalParamLfoKind(const Cue& cue) {
 }
 
 inline deckboy::effects::ParamLfo* paramLfoFor(Cue& cue, NumericParam id, bool create = true) {
+  if (id == NumericParam::LiquidSeed) return nullptr;  // a seed is a layout identity, never modulate per frame
+  if (id == NumericParam::NeonRaster) return nullptr; // never reallocate the raster on an oscillator
   if (cue.kind == CueKind::Pattern) {
     const std::string type = normalizePatternTypeId(cue.path);
     if (type == "moire-field") {
@@ -2094,6 +2328,8 @@ inline void applyParamLfos(Cue& cue, double seconds, double beats, double audio0
     const deckboy::effects::ParamLfo& lfo = kv.second;
     if (!lfo.on) continue;
     const NumericParam id = static_cast<NumericParam>(kv.first);
+    if (id == NumericParam::LiquidSeed) continue;
+    if (id == NumericParam::NeonRaster) continue; // also refuse a hand-edited/saved oscillator
     const NumericParamSpec* spec = numericParamSpec(id, &cue);
     double value = 0;
     if (!spec || !readNumericParam(cue, id, value)) continue;
@@ -2352,7 +2588,7 @@ inline std::vector<ChoiceRow> choiceRowsForCue(const Cue& cue) {
         if (c.surf.music) c.hasAudio = c.audioEnabled = true;
       }});
   }
-  if (cue.kind == CueKind::Pattern && normalizePatternTypeId(cue.path) == "fireside") {
+  if (cue.kind == CueKind::Pattern && isFiresideType(normalizePatternTypeId(cue.path))) {
     std::vector<std::string> options;
     for (int i = 0; i < kFiresideViewCount; ++i) options.push_back(firesideViewLabel(i));
     rows.push_back({"window", std::move(options), [](const Cue& c) { return c.firesideView; },
@@ -2400,6 +2636,7 @@ inline std::vector<ChoiceRow> choiceRowsForCue(const Cue& cue) {
       case NumericParam::SwirlPalette: count = 5; name = swirlPaletteName; break;
       case NumericParam::SwirlMode: count = kSwirlModeCount; name = swirlModeName; break;
       case NumericParam::NeonView: count = kNeonDriftViewCount; name = neonDriftViewName; break;
+      case NumericParam::NeonRaster: count = kNeonDriftRasterCount; name = neonDriftRasterName; break;
       case NumericParam::NeonPalette: count = kNeonDriftPalettes; name = neonDriftPaletteName; break;
       case NumericParam::NeonObjects: count = kNeonDriftObjectSets; name = neonDriftObjectsName; break;
       case NumericParam::NeonPictureOn: count = kNeonDriftPictureOns; name = neonDriftPictureOnName; break;
@@ -2407,6 +2644,8 @@ inline std::vector<ChoiceRow> choiceRowsForCue(const Cue& cue) {
       case NumericParam::MoirePalette: count = kMoirePaletteCount; name = moirePaletteName; break;
       case NumericParam::LumiaPalette: count = kLumiaPaletteCount; name = lumiaPaletteName; break;
       case NumericParam::LumiaMode: count = kLumiaModeCount; name = lumiaModeName; break;
+      case NumericParam::OpticalMode: count = 3; name = deckboy::optical::modeName; break;
+      case NumericParam::OpticalMotion: count = 3; name = deckboy::optical::motionName; break;
       case NumericParam::IllusionShape: count = kIllusionShapeCount; name = illusionShapeName; break;
       case NumericParam::IllusionForm: count = kIllusionFormCount; name = illusionFormName; break;
       case NumericParam::IllusionFlow: count = kIllusionFlowCount; name = illusionFlowName; break;

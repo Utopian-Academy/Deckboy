@@ -41,3 +41,14 @@ The Sound lesson's song, "Around the Mix" by the robot DJs: an original house gr
 121 BPM that travels through gamelan bells, an Afrobeat guitar cell, a Balkan reed, Andean
 flutes, a Punjabi tumbi and dhol and a Colombian cumbia, while the robots chant "around the
 mix". Made for Deckboy with Deckboy's own synth (`--synth-render`) and its Experimental voice.
+
+## The tracker lesson
+
+The tracker lesson's practice show is the *Deckboy Collage* demo song
+(`data/demos/tracker-collage.poop`): the Deckboy theme played by musicians on
+film. Its clips are public domain, CC0 and CC BY; every one is credited, with
+its source, author and licence, in `data/demos/collage-clean/CREDITS.txt` and
+`data/demos/collage-colour/CREDITS.txt`. The same credits travel inside the
+`.poop` as `CREDITS.txt`, and Deckboy writes them beside the clips when it
+unpacks the song. Madame Hex, the lesson's bandleader, is an original
+character.

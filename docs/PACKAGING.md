@@ -40,7 +40,7 @@ MSVC runtime DLLs, and `data\`. It **strips** `last_project.txt` and
 `default.deckboy` — per-machine state that must never ship (a release once
 carried the packager's own webcam cue).
 
-**Build the installer** (needs [Inno Setup 6](https://jrsoftware.org/isdl.php)):
+**Build the installer** (needs [Inno Setup](https://jrsoftware.org/isdl.php) 6.7 or later):
 ```
 iscc /DDeckboyVersion=<ver> tools\deckboy.iss
 ```
@@ -174,15 +174,14 @@ when present, so forks and unconfigured builds stay on the free ad-hoc path.
 
 ## Platform art
 
-The source cartridge remains in `art/windows/icons/deckboy_app_master.png`.
-Regenerate the checked-in PNG, BMP, ICO and SVG variants on Windows with
-`powershell -ExecutionPolicy Bypass -File tools/generate_platform_art.ps1`.
-This also writes review PNGs into `codex-previews/`. Other platforms consume
-the checked-in assets; packaging does not require System.Drawing.
+`python3 tools/generate_platform_art.py` draws every icon and installer picture
+from Deckboy's own art, on any computer (it needs Pillow and numpy). Commit what
+it writes; packaging needs no image tools. What goes where: `art/PLATFORM_ART.md`.
 
 Windows embeds the multi-size cartridge in both executables. Inno Setup uses
-the wizard BMP variants in `art/windows/installer/` and installs a separate
-show-file icon when the file-association task is selected.
+the pictures in `art/windows/installer/`, one for each display scale, follows
+Windows' light or dark setting, and installs a separate show-file icon when the
+file-association task is selected.
 
 For macOS, install the headless disk-image tool before packaging:
 
@@ -207,7 +206,8 @@ and dmgbuild's Finder layout records; no Finder GUI or AppleScript is needed.
 Deckboy Mini currently ships as a standalone executable, not a second .app.
 
 Linux tarballs contain desktop entries, the existing AppStream metainfo, hicolor
-16/24/32/48/64/128/256/512 PNGs, scalable SVGs and a show-file MIME definition.
+16/24/32/48/64/128/256/512 PNGs and a show-file MIME definition. The metainfo's
+version and date are written in as it is packaged, from `VERSION` and CHANGES.md.
 AppImage and the Flatpak draft use the same staging helper. From an extracted
 portable folder, `python3 ./install-desktop.py` installs these resources for
 the current user and points the menu entry at that folder. Run it again after

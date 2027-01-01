@@ -62,6 +62,9 @@
     } else if (label == "BLACK" || label == "BLACKOUT") {   // old label still accepted
       // Instant and reversible: kills the picture without touching playback,
       // so the show keeps running underneath and one press brings it back.
+#if defined(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH)
+      cancelBeatLookMorph(false);
+#endif
       const bool dark = masterDimmerTarget_ < 0.5;
       masterDimmerTarget_ = dark ? 1.0 : 0.0;
       triggerToast(dark ? "blackout off" : "BLACKOUT");
@@ -89,24 +92,45 @@
     }
   }
 
+  // Where a cue's goto target points on its deck. Nothing when it has none,
+  // when no cue answers to it, or when it names an overlay (a lower third or a
+  // PIP), which a playlist never moves to.
+  std::optional<int> gotoTargetIndex(const Deck& deck, const Cue& cue) const {
+    const auto found = cueIndexByTokenInOverlayRole(deck, cue.gotoTarget, false);
+    if (!found || *found < 0 || *found >= static_cast<int>(deck.cues.size()) ||
+        cueIsOverlayOnly(deck.cues[static_cast<std::size_t>(*found)])) {
+      return std::nullopt;
+    }
+    return found;
+  }
+
+  // END ACTION GOTO WITH NOWHERE TO GO. Playing whatever comes next would put
+  // a cue nobody chose on air, and going to black looks like a fault, so the
+  // last picture stays up and the desk says what is missing. CHECK finds the
+  // same thing before the show.
+  void warnGotoHasNoCue(int deckIndex, int cueIndex, const Cue& cue) {
+    const std::string target = trim(cue.gotoTarget);
+    showLog("GOTO MISSED", showLogCueRef(deckIndex, cueIndex) + " target \"" + target + "\"");
+    triggerToast(target.empty()
+      ? std::string("goto: no target set, so the playlist stopped here")
+      : deckboy::core::i18n::format("goto: no cue \"{1}\", so the playlist stopped here", {target}),
+      ToastKind::Warning, kToastReadableMs);
+  }
+
   // Resolve where a deck's playback naturally goes after activeCue: goto
   // target first, then shuffle (when advancing), then the adjacent playable
-  // cue; finally a bounded walk past missing-media cues so one dead drive
-  // doesn't stop the show. Shared by end-of-cue auto-advance and manual SKIP.
+  // cue; finally a bounded walk past disarmed and missing-media cues so one of
+  // them doesn't stop the show. Shared by end-of-cue auto-advance and manual SKIP.
   int resolveAutoAdvanceIndex(Deck& deck, const Cue& activeCue, bool shouldAdvance) {
-    int nextIndex = -1;
-    if (!trim(activeCue.gotoTarget).empty()) {
-      if (auto resolved = cueIndexByTokenInOverlayRole(deck, activeCue.gotoTarget, false); resolved) {
-        if (!cueIsOverlayOnly(deck.cues[*resolved])) {
-          nextIndex = *resolved;
-        }
-      }
-    }
+    int nextIndex = gotoTargetIndex(deck, activeCue).value_or(-1);
     if (nextIndex < 0) {
       auto playableIndices = cueIndicesForOverlayRole(deck, false);
-      // A heading is never shuffled to (cueIsSeparator).
+      // A heading is never shuffled to (cueIsSeparator), nor a disarmed cue.
       playableIndices.erase(std::remove_if(playableIndices.begin(), playableIndices.end(),
-                                           [&deck](int i) { return cueIsSeparator(deck.cues[static_cast<std::size_t>(i)]); }),
+                                           [&deck](int i) {
+                                             const Cue& c = deck.cues[static_cast<std::size_t>(i)];
+                                             return cueIsSeparator(c) || !c.armed;
+                                           }),
                             playableIndices.end());
       if (deck.shuffle && shouldAdvance && !playableIndices.empty()) {
         std::vector<int> shuffleChoices;
@@ -127,13 +151,15 @@
         nextIndex = adjacentCueIndexForOverlayRole(deck, runningOrderIndex(deck), 1, false, deck.playlistLoop);
       }
     }
+    nextIndex = armedCueIndexFrom(deck, nextIndex, 1, deck.playlistLoop);
     if (nextIndex >= 0 && shouldAdvance) {
       int hops = 0;
       const int hopLimit = static_cast<int>(deck.cues.size());
       while (nextIndex >= 0 && hops < hopLimit &&
              !cueMediaAvailableForTake(deck.cues[nextIndex])) {
         triggerToast("skipped missing: " + deck.cues[nextIndex].name);
-        int following = adjacentCueIndexForOverlayRole(deck, nextIndex, 1, false, deck.playlistLoop);
+        const int following = armedCueIndexFrom(
+          deck, adjacentCueIndexForOverlayRole(deck, nextIndex, 1, false, deck.playlistLoop), 1, deck.playlistLoop);
         nextIndex = (following == nextIndex) ? -1 : following;
         ++hops;
       }
@@ -175,7 +201,7 @@
       useTransition = asTake || activeCue.transitionToNext;
     } else {
       // Nothing live: skip just takes whatever is queued next.
-      nextIndex = nextCueIndexForDeck(deckIndex);
+      nextIndex = armedCueIndexFrom(deck, nextCueIndexForDeck(deckIndex), 1, deck.playlistLoop);
     }
     if (nextIndex < 0 || nextIndex >= static_cast<int>(deck.cues.size())) {
       triggerToast("skip: nothing queued");
@@ -191,7 +217,7 @@
   }
 
   // Manual SKIP BACK: take the previous playable cue (playlist-loop aware,
-  // walks past missing media). Deliberately ignores goto/shuffle — "back"
+  // walks past disarmed cues and missing media). Deliberately ignores goto/shuffle — "back"
   // means the cue physically above this one. "," key / <| button / remote
   // SKIPBACK.
   void skipToPrevCue(bool asTake = false) {
@@ -214,13 +240,15 @@
       return;
     }
     int fromIndex = deck.activeIndex >= 0 ? deck.activeIndex : deck.selectedIndex;
-    int prevIndex = adjacentCueIndexForOverlayRole(deck, fromIndex, -1, false, deck.playlistLoop);
+    int prevIndex = armedCueIndexFrom(
+      deck, adjacentCueIndexForOverlayRole(deck, fromIndex, -1, false, deck.playlistLoop), -1, deck.playlistLoop);
     int hops = 0;
     const int hopLimit = static_cast<int>(deck.cues.size());
     while (prevIndex >= 0 && hops < hopLimit &&
            !cueMediaAvailableForTake(deck.cues[prevIndex])) {
       triggerToast("skipped missing: " + deck.cues[prevIndex].name);
-      int preceding = adjacentCueIndexForOverlayRole(deck, prevIndex, -1, false, deck.playlistLoop);
+      const int preceding = armedCueIndexFrom(
+        deck, adjacentCueIndexForOverlayRole(deck, prevIndex, -1, false, deck.playlistLoop), -1, deck.playlistLoop);
       prevIndex = (preceding == prevIndex) ? -1 : preceding;
       ++hops;
     }
@@ -307,6 +335,7 @@
       }
       return;
     }
+    engine->endStopFade();   // PLAY while STOP is fading it out: it stays up
     engine->play();
     pauseLanesOfDeck(project_.focusedDeckIndex, false);   // every output of the playlist
     triggerToast("rolling");
@@ -336,21 +365,30 @@
     playUiSound(UiSoundEffect::Toggle);
   }
 
-  void stopTransport() {
+  // STOP on a cue with a fade-out fades it over that time, picture and sound,
+  // and then stops it; a second STOP cuts. `fade` false is a stop with no fade:
+  // the end of a cue that has already been faded away.
+  void stopTransport(bool fade = true) {
+#if defined(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH)
+    cancelBeatLookMorph();
+#endif
+    // STOP kills the pre-wait, continue, or beat-held TAKE, even for a phone.
+    cancelPendingTake(project_.focusedDeckIndex);
     if (deckIsPhone(project_.focusedDeckIndex)) {
       sendToPhoneDeck(project_.focusedDeckIndex, "STOP");
       return;
     }
+    noteIncident(deckboy::incident::Kind::StopRequested, project_.focusedDeckIndex + 1,
+                 focusedDeck().activeIndex + 1);
     showLog("STOP", showLogCueRef(project_.focusedDeckIndex, focusedDeck().activeIndex));
-    endLanesOfDeck(project_.focusedDeckIndex);   // STOP is every output of the playlist
-    // STOP is a decision. Anything this deck was about to take -- a pre-wait
-    // counting down, a continue waiting -- dies with it, or it fires seconds
-    // later on top of an operator who thought they had stopped the show.
-    cancelPendingTake(project_.focusedDeckIndex);
-    // And anything this deck was fading. A fade that lands seconds after the
+    // An audition or a preload is not on any output: nothing to fade.
+    fade = fade && !deckIsAuditioning(project_.focusedDeckIndex) && !deckIsPreloading(project_.focusedDeckIndex);
+    endLanesOfDeck(project_.focusedDeckIndex, 0.0, fade);   // STOP is every output of the playlist
+    // Cancel anything this deck was fading. A fade that lands seconds after the
     // operator stopped the show is the same fault as a pending take that
-    // fires after it -- see cancelPendingTake, directly above.
+    // fires after it -- see cancelPendingTake at entry.
     cancelFadesForDeck(project_.focusedDeckIndex);
+    stalledLoops_.erase(project_.focusedDeckIndex);   // and a stalled loop is no longer tried again
     // And the audition, if this was the deck being auditioned. Stopping is how
     // an operator finishes looking at something; leaving the deck held off the
     // outputs after it would silently black their screen for the next cue.
@@ -362,6 +400,11 @@
     DeckRuntime* runtime = focusedRuntime();
     const Cue* activeCue = activeCuePtr();
     if (!engine) {
+      return;
+    }
+    if (fade && activeCue && beginStopFade(*engine, *activeCue)) {
+      triggerToast("fading out");
+      playUiSound(UiSoundEffect::Stop);
       return;
     }
     if (activeCue && runtime && activeCue->kind == CueKind::Browser) {
@@ -390,6 +433,38 @@
     engine->stop(true);
     triggerToast("stopped - deck dark, reracked");
     playUiSound(UiSoundEffect::Stop);
+  }
+
+  // Whether STOP fades this cue, and if so the fade begun. False: cut. That is
+  // a cue with no fade-out, one already fading (the second STOP) and one with
+  // nothing up to fade. A Mic has its own (releaseMic).
+  bool beginStopFade(MediaEngine& engine, const Cue& cue) {
+    // A text cue's picture has its own way out and no fade-out row.
+    if (cue.kind == CueKind::Mic || cue.kind == CueKind::Text || engine.stopFading()) return false;
+    const bool up = engine.state() == TransportState::Playing ||
+                    (engine.state() == TransportState::Paused && engine.currentFrame() != nullptr);
+    if (!up) return false;
+    const double picture = cue.fadeOutSeconds;
+    const double sound = cue.audioFadeOutSeconds >= 0.0f ? static_cast<double>(cue.audioFadeOutSeconds)
+                                                         : cue.fadeOutSeconds;
+    if (std::max(picture, sound) <= 0.01) return false;
+    engine.beginStopFade(picture, sound);
+    return true;
+  }
+
+  // Each tick, for a deck STOP is fading out: stopped at the end of the fade,
+  // or at the end of the cue if that comes first. STOP has the last word, so
+  // the cue's end action does not play. True while this deck is one of those.
+  bool serviceStopFade(int deckIndex, MediaEngine& engine) {
+    if (!engine.stopFading()) return false;
+    const bool ended = engine.reachedEnd();
+    if (ended || engine.stopFadeFinished()) {
+      if (const Cue* cue = activeCuePtr(deckIndex); cue && cue->kind == CueKind::Browser) {
+        stopBrowserCue(deckIndex);
+      }
+      engine.stop(true);
+    }
+    return true;
   }
 
   // ── STANDBY ───────────────────────────────────────────────────────────
@@ -551,6 +626,9 @@
   }
 
   void clearOutput() {
+#if defined(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH)
+    cancelBeatLookMorph();
+#endif
     finishClearOutput();
     triggerToast("cleared: all decks stopped, outputs off");
     playUiSound(UiSoundEffect::Clear);
@@ -577,6 +655,9 @@
     showLog("RERACK", showLogCueRef(project_.focusedDeckIndex, focusedDeck().activeIndex));
     MediaEngine* engine = focusedMediaEngine();
     if (!engine) return;
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+    musicalRuntime_.invalidate(deckboy::experimental::musical::Feed::Playlist);
+#endif
     engine->seek(0.0);
     engine->pause();
     triggerToast("reracked - holding first frame");
@@ -639,6 +720,114 @@
   // the toolbar RELINK count in BOTH directions: a re-mounted drive clears the
   // badge on the next take, a vanished one raises it without waiting for a
   // project reload. Non-file cues (patterns, browsers, streams) always pass.
+  // A CLIP WHOSE DECODER STOPPED (MediaEngine's watchdog, app_update.ipp).
+  //
+  // It used to be stopped there and left, with a line in the log, and a channel
+  // nobody was watching went dark until somebody came (Lil-King-II, 2026-12-30:
+  // two ten-minute runs, both dark after ten seconds). In order now:
+  //   1. the clip starts again where it should be by now, twice at most, and
+  //      by a different road each time (MediaEngine::recoverDecode)
+  //   2. it is over: the playlist goes on to its next cue, if this cue does that
+  //   3. a cue that loops is taken again from its start, every five seconds,
+  //      for as long as nobody takes anything else (retryStalledLoop)
+  //   4. the playlist stops, as before, and says so.
+  // A lane (per-cue output) has no next cue of its own: 1, then 4.
+  void handleDecodeStall(int deckIndex, MediaEngine& engine) {
+    const int parent = laneParentDeck(deckIndex);
+    if (parent < 0 || parent >= static_cast<int>(project_.decks.size())) {
+      engine.stop(true);
+      return;
+    }
+    const bool lane = parent != deckIndex;
+    Deck& deck = project_.decks[static_cast<std::size_t>(parent)];
+    const Cue* playing = engine.activeCue();
+    const std::string name = playing ? playing->name : std::string();
+    const std::string id = playing ? playing->id : std::string();
+    int index = lane ? -1 : deck.activeIndex;
+    for (int i = 0; index < 0 && i < static_cast<int>(deck.cues.size()); ++i) {
+      if (deck.cues[static_cast<std::size_t>(i)].id == id) index = i;
+    }
+    ++decodeStallTotal_;
+    hapStallSeen_ = true;   // the machine is struggling to decode: the honest trigger for suggesting HAP
+    const bool known = index >= 0 && index < static_cast<int>(deck.cues.size());
+    const bool mediaLost = known && !cueMediaAvailableForTake(deck.cues[static_cast<std::size_t>(index)]);
+    char at[32];
+    std::snprintf(at, sizeof(at), "%.1fs", engine.position());
+    const std::string what = "deck" + std::to_string(parent + 1) + " \"" + name + "\" at " + at +
+                             " decoder=" + engine.activeDecodeName();
+    noteIncident(deckboy::incident::Kind::DecodeStall, parent + 1, index + 1, mediaLost ? 1 : 0);
+    if (!mediaLost && engine.recoverDecode()) {
+      ++decodeStallsRecovered_;
+      showLog("DECODE-STALL", what + ": started again there");
+      triggerToast("DECODE STALLED: deck " + deckDefaultName(parent) + " started its clip again", ToastKind::Warning);
+      return;
+    }
+    const bool goesOn = known && !lane && [&] {
+      const Cue& cue = deck.cues[static_cast<std::size_t>(index)];
+      return sequenceNextChild(deck, index) >= 0 || cueAdvancesWhenFinished(cue) ||
+             cue.continueMode == CueContinueMode::AutoFollow;
+    }();
+    if (goesOn) {
+      ++decodeStallsPassed_;
+      showLog("DECODE-STALL", what + (mediaLost ? ": its file is gone, going on" : ": going on to the next cue"));
+      engine.endCueAfterStall();
+      triggerToast((mediaLost ? "MEDIA LOST: deck " : "DECODE STALLED: deck ") + deckDefaultName(parent) +
+                     " went on to its next cue", ToastKind::Warning);
+      return;
+    }
+    const bool loops = known && !lane && resolvedCueEndAction(deck.cues[static_cast<std::size_t>(index)]) == CueEndAction::Loop;
+    showLog("DECODE-STALL", what + (mediaLost ? ": its file is gone" : "") + (loops ? ", trying again" : ", stopped"));
+    engine.stop(true);
+    if (loops) {
+      stalledLoops_[parent] = {id, SDL_GetTicks() + 5000};
+      triggerToast((mediaLost ? "MEDIA LOST: deck " : "DECODE STALLED: deck ") + deckDefaultName(parent) +
+                     " tries its loop again every five seconds", ToastKind::Warning);
+      return;
+    }
+    triggerToast(mediaLost
+      ? "MEDIA LOST — deck " + deckDefaultName(parent) + " reracked (RELINK when restored)"
+      : "DECODE STALLED — deck " + deckDefaultName(parent) + " reracked");
+  }
+
+  struct StalledLoop {
+    std::string cueId;
+    Uint64 nextMs = 0;
+  };
+  std::map<int, StalledLoop> stalledLoops_;   // by playlist
+  int decodeStallsRecovered_ = 0;
+  int decodeStallsPassed_ = 0;
+
+  // Step 3 above. Anything the operator does with the playlist ends it: another
+  // cue on air, this one taken by hand, a STOP, PANIC.
+  void retryStalledLoop(int deckIndex, MediaEngine& engine, Uint64 now) {
+    const auto it = stalledLoops_.find(deckIndex);
+    if (it == stalledLoops_.end()) return;
+    Deck& deck = project_.decks[static_cast<std::size_t>(deckIndex)];
+    if (deck.activeIndex < 0 || deck.activeIndex >= static_cast<int>(deck.cues.size()) ||
+        deck.cues[static_cast<std::size_t>(deck.activeIndex)].id != it->second.cueId ||
+        engine.state() == TransportState::Playing) {
+      stalledLoops_.erase(it);
+      return;
+    }
+    if (now < it->second.nextMs) return;
+    it->second.nextMs = now + 5000;
+    Cue& cue = deck.cues[static_cast<std::size_t>(deck.activeIndex)];
+    if (!cueMediaAvailableForTake(cue)) return;
+    showLog("DECODE-STALL", "deck" + std::to_string(deckIndex + 1) + " \"" + cue.name + "\": taking the loop again");
+    const std::string id = it->second.cueId;
+    const int focus = project_.focusedDeckIndex;
+    const int selected = deck.selectedIndex;
+    const std::vector<int> selection = deck.selectedIndices;
+    project_.focusedDeckIndex = deckIndex;
+    deck.selectedIndex = deck.activeIndex;
+    takeSelected(true, true, false, false);
+    if (selected >= 0 && selected < static_cast<int>(deck.cues.size())) {
+      deck.selectedIndex = selected;
+      deck.selectedIndices = selection;
+    }
+    project_.focusedDeckIndex = focus;
+  }
+
   bool cueMediaAvailableForTake(Cue& cue) {
     if (!cueUsesFilesystemMedia(cue)) {
       return true;
@@ -647,8 +836,14 @@
     if (!resolved || resolved->empty()) {
       return true;  // nothing checkable (URI etc.) — let the engine try
     }
-    std::error_code ec;
-    bool available = fs::exists(*resolved, ec);
+    // Asked now, and not for longer than a quarter of a second: a share that
+    // dropped out does not say no, it says nothing, and the desk and whatever
+    // is on air must not stand still with it (core/file_look.hpp). A drive that
+    // is only slow gets the benefit of the doubt.
+    const std::string file = resolved->string();
+    fileLook_.refresh({file}, nowSeconds(), 0.25);
+    const FileLook::Answer answer = fileLook_.look(file, nowSeconds());
+    const bool available = answer == FileLook::Answer::There || answer == FileLook::Answer::Waiting;
     if (cue.mediaMissing == available) {
       cue.mediaMissing = !available;
       missingMediaCount_ = std::max(0, missingMediaCount_ + (available ? -1 : 1));
@@ -750,7 +945,8 @@
     // below it found itself as "next" and its continue never fired.
     if (cueKindNeverOnAir(cue.kind) && trim(cue.gotoTarget).empty() && !deck.shuffle &&
         deck.activeIndex != cueIndex) {
-      next = adjacentCueIndexForOverlayRole(deck, cueIndex, 1, false, deck.playlistLoop);
+      next = armedCueIndexFrom(deck, adjacentCueIndexForOverlayRole(deck, cueIndex, 1, false, deck.playlistLoop),
+                               1, deck.playlistLoop);
     }
     if (next < 0 || next == cueIndex) {
       return;                            // nowhere to go, or it would re-fire itself
@@ -840,7 +1036,12 @@
     return deckPendingTakes_[deckIndex];
   }
 
-  void cancelPendingTake(int deckIndex, const char* why = nullptr) {
+  void cancelPendingTake(int deckIndex, const char* why = nullptr, bool cancelBeat = true) {
+    // STOP and other manual decisions cancel a beat-held take as well as a
+    // pre-wait/continue. The latter cannot be a proxy for the former.
+    if (cancelBeat && deckIndex >= 0 && deckIndex < static_cast<int>(project_.decks.size())) {
+      vjTake_.cancelDeck(project_.decks[static_cast<std::size_t>(deckIndex)].runtimeKey);
+    }
     if (deckIndex < 0 || deckIndex >= static_cast<int>(deckPendingTakes_.size())) {
       return;
     }
@@ -855,6 +1056,8 @@
   }
 
   void cancelAllPendingTakes() {
+    vjTake_.clear();
+    stalledLoops_.clear();
     for (auto& p : deckPendingTakes_) {
       p = PendingTake {};
     }
@@ -2360,7 +2563,7 @@
     }
     const int savedFocus = project_.focusedDeckIndex;
     project_.focusedDeckIndex = deckIndex;
-    stopTransport();
+    stopTransport(false);   // the fade cue has just faded it
     project_.focusedDeckIndex = savedFocus;
   }
 
@@ -2433,17 +2636,44 @@
     return out.str();
   }
 
+  // What a deck is doing, over everything it has on: its own cue, a group's
+  // layers and the cues on outputs of their own. Playing if anything plays.
+  // The last two leave the deck with no cue of its own (activeIndex -1), and
+  // STOPALL used to pass over it. `leaving` counts those already fading out.
+  TransportState deckPlayState(int deckIndex, bool leaving) const {
+    bool playing = false;
+    bool paused = false;
+    const auto add = [&](const MediaEngine* engine) {
+      if (!engine) return;
+      playing = playing || engine->state() == TransportState::Playing;
+      paused = paused || engine->state() == TransportState::Paused;
+    };
+    if (project_.decks[static_cast<std::size_t>(deckIndex)].activeIndex >= 0) add(mediaEngineForDeck(deckIndex));
+    if (deckIndex < static_cast<int>(deckRuntimes_.size())) {
+      const DeckRuntime& runtime = deckRuntimes_[static_cast<std::size_t>(deckIndex)];
+      for (const auto& [key, lane] : runtime.lanes) {
+        if (lane.rt && (leaving || !lane.leaving)) add(lane.rt->mediaEngine.get());
+      }
+      // A timeline group with cues still to start.
+      if (!runtime.timelinePending.empty()) (lanesPaused(deckIndex) ? paused : playing) = true;
+    }
+    return playing ? TransportState::Playing : paused ? TransportState::Paused : TransportState::Stopped;
+  }
+
   // STOP / PAUSE / RESUME EVERY DECK. Each deck is stopped the way its own
   // STOP stops it (a cue with a fade-out fades), so "all" is nothing more
   // than the per-deck action applied to every deck that has something on.
   // Returns how many decks it acted on.
   int transportAllDecks(CueTargetVerb verb) {
+    // A deck can be stopped but still have a TAKE waiting for a beat/pre-wait.
+    // STOP ALL cancels those even though the engine loop below skips it.
+    if (verb == CueTargetVerb::StopAll) {
+      cancelAllPendingTakes();
+    }
     const int savedFocus = project_.focusedDeckIndex;
     int acted = 0;
     for (int d = 0; d < static_cast<int>(project_.decks.size()); ++d) {
-      const MediaEngine* engine = mediaEngineForDeck(d);
-      if (!engine || project_.decks[static_cast<std::size_t>(d)].activeIndex < 0) continue;
-      const TransportState state = engine->state();
+      const TransportState state = deckPlayState(d, verb == CueTargetVerb::StopAll);
       const bool playing = state == TransportState::Playing;
       const bool paused = state == TransportState::Paused;
       if (verb == CueTargetVerb::PauseAll && !playing) continue;
@@ -2452,7 +2682,8 @@
       project_.focusedDeckIndex = d;
       if (verb == CueTargetVerb::StopAll) stopTransport();
       else if (verb == CueTargetVerb::PauseAll) pauseTransport();
-      else playTransport();
+      else if (project_.decks[static_cast<std::size_t>(d)].activeIndex >= 0) playTransport();
+      else pauseLanesOfDeck(d, false);   // PLAY with no cue of its own could take the selected one
       ++acted;
     }
     project_.focusedDeckIndex = savedFocus;
@@ -2653,7 +2884,9 @@
     if (!frame) return false;
     if (frame->format == FramePixelFormat::RGBA32) return frame->isGpu() || !frame->pixels.empty();
 #if DECKBOY_INPROC_DECODE
-    if (frame->format == FramePixelFormat::NV12 && frame->isGpu()) return true;
+    // On the card, ten bits too: an HDR clip with a look froze for the length
+    // of every transition out of it (until 2026-12-31).
+    if (frame->isGpu()) return true;
 #endif
     return frame->format == FramePixelFormat::NV12 && !frame->pixels.empty() && !frame->isGpu();
   }
@@ -2666,6 +2899,7 @@
   // memory it had on air (moved at the take, see takeSelected). Every
   // transition style then draws it as it draws any held picture.
   std::vector<std::vector<std::uint8_t>> pendingTailEffectState_;   // the outgoing cue's, between the take's reset and the hand-off
+  std::vector<std::vector<std::uint8_t>> pendingTailHdrState_;      // and what they kept of its HDR picture
   static constexpr int kTailIndexBase = 1 << 19;   // clear of playlists, lanes and kGpuTransitionSlotBase
   static int tailIndexFor(int ownerIndex) { return kTailIndexBase + ownerIndex; }
   // The runtime a take in this playlist is taking for: the playlist, or the
@@ -2731,6 +2965,8 @@
       fxCtx.frameIndex = (tailLookAnimates(cue) && isDefaultStillDurationCueKind(cue.kind))
                            ? motionDriverFrameCounter_ : frame.index;
       fxCtx.seconds = lfoSeconds_;
+      fxCtx.pickupLive=true;fxCtx.pickupOwner=std::hash<std::string>{}(cue.id);
+      if(cue.kind==CueKind::Video)fxCtx.pickupSourceSeconds=tailEngine.position();
       fxCtx.effectState = effectStateForDeck(tailIndexFor(ownerIndex), cue.effects.size());
       fxCtx.stateHold = false;   // the tail's one consumer
       std::vector<float>& trace = deckAudioTraceScratch(tailIndexFor(ownerIndex));
@@ -2772,6 +3008,9 @@
     std::size_t next = 0;        // the step to run next
     double dueAtSeconds = 0.0;   // nowSeconds() when the next step may run
     bool waitingForGo = false;   // held at a WAIT GO until pressed again
+    bool operatorPeer = false;  // retain origin across WAIT and later frames
+    bool networkPeer = false;   // the same, for the verbs only this computer may use
+    bool fromShow = false;      // the same, for the verbs a show may not use
   };
 
   static std::vector<std::string> splitSequenceSteps(const std::string& text) {
@@ -2810,6 +3049,9 @@
       SequenceRun& running = sequenceRuns_[r];
       if (running.owner != owner) continue;
       if (running.waitingForGo) {
+        running.operatorPeer = running.operatorPeer || remoteCallerIsNetwork_ || remoteOperatorPeer_;
+        running.networkPeer = running.networkPeer || remoteCallerIsNetwork_;
+        running.fromShow = running.fromShow || showCommandDepth_ > 0;
         running.waitingForGo = false;
         running.dueAtSeconds = nowSeconds();
         reply = "GO";
@@ -2842,6 +3084,9 @@
     }
     SequenceRun run;
     run.owner = owner;
+    run.operatorPeer = remoteCallerIsNetwork_ || remoteOperatorPeer_;
+    run.networkPeer = remoteCallerIsNetwork_;
+    run.fromShow = showCommandDepth_ > 0;
     run.steps = std::move(steps);
     run.dueAtSeconds = nowSeconds();
     reply = std::to_string(run.steps.size()) + " steps";
@@ -2875,14 +3120,21 @@
             run.waitingForGo = true;
             triggerToast("sequence waiting - press it again for GO");
           } else {
-            run.dueAtSeconds = now + std::atof(arg.c_str());
+            run.dueAtSeconds = now + deckboy::core::utils::finiteAtofD(arg.c_str());
           }
           continue;
         }
         const int keepOwner = sequenceOwnerHint_;
         sequenceOwnerHint_ = -1;
         const std::size_t before = sequenceRuns_.size();
-        handleRemoteCommand(step);
+        const bool priorPeer = remoteOperatorPeer_;
+        const bool priorNetwork = remoteCallerIsNetwork_;
+        remoteOperatorPeer_ = priorPeer || run.operatorPeer;
+        remoteCallerIsNetwork_ = priorNetwork || run.networkPeer;
+        if (run.fromShow) handleShowCommand(step);
+        else handleRemoteCommand(step);
+        remoteCallerIsNetwork_ = priorNetwork;
+        remoteOperatorPeer_ = priorPeer;
         sequenceOwnerHint_ = keepOwner;
         if (sequenceRuns_.size() != before) break;   // the step changed the list
       }
@@ -2919,29 +3171,42 @@
     if (project_.decks[static_cast<std::size_t>(deckIndex)].playlistOpacity < 0.999f) {
       return false;
     }
+    // An HDR output's first: its copy keeps the light, and has SDR pixels too.
+    std::vector<int> outputs;
     for (int o = 0; o < static_cast<int>(project_.outputs.size()); ++o) {
-      if (project_.outputs[static_cast<std::size_t>(o)].hostDeckIndex != deckIndex) continue;
-      OutputRuntime* output = runtimeForOutput(o);
-      if (!output || !output->outputRenderer) continue;
+      const OutputRuntime* output = runtimeForOutput(o);
+      if (project_.outputs[static_cast<std::size_t>(o)].hostDeckIndex != deckIndex || !output || !output->outputRenderer) continue;
+      outputs.insert(output->hdr ? outputs.begin() : outputs.end(), o);
+    }
+    for (const int o : outputs) {
+      OutputRuntime* const output = runtimeForOutput(o);
       const int w = output->compositorWidth, h = output->compositorHeight;
-      if (w <= 0 || h <= 0) continue;
-      SDL_Renderer* renderer = output->outputRenderer;
-      SDL_Texture* canvas = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA32,
-                                              SDL_TEXTUREACCESS_TARGET, w, h);
-      if (!canvas) continue;
-      SDL_Texture* previous = SDL_GetRenderTarget(renderer);
-      SDL_Rect previousClip {};
-      const bool hadClip = SDL_RenderClipEnabled(renderer);
-      if (hadClip) SDL_GetRenderClipRect(renderer, &previousClip);
-      SDL_SetRenderTarget(renderer, canvas);
-      SDL_SetRenderClipRect(renderer, nullptr);
-      SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
-      SDL_RenderClear(renderer);
-      renderDeckWithTransitionIntoOutput(o, deckIndex, SDL_Rect {0, 0, w, h});
-      SDL_Surface* read = SDL_RenderReadPixels(renderer, nullptr);
-      SDL_SetRenderTarget(renderer, previous);
-      SDL_SetRenderClipRect(renderer, hadClip ? &previousClip : nullptr);
-      SDL_DestroyTexture(canvas);
+      // After a cut there is no mix on screen: the clip goes on playing into
+      // the next transition. (Until 2026-12-31 it froze, when it was taken out
+      // within the length the cut's transition would have had.)
+      if (w <= 0 || h <= 0 || !outputTransitionView(o, deckIndex, engine).active) continue;
+      // The mix as the output draws it, read back: `light` in half floats.
+      const auto drawn = [&](bool light) -> SDL_Surface* {
+        SDL_Renderer* renderer = output->outputRenderer;
+        SDL_Texture* canvas = light ? drawnPicture(renderer, w, h, true)
+                                    : SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_TARGET, w, h);
+        if (!canvas) return nullptr;
+        SDL_Texture* previous = SDL_GetRenderTarget(renderer);
+        SDL_Rect previousClip {};
+        const bool hadClip = SDL_RenderClipEnabled(renderer);
+        if (hadClip) SDL_GetRenderClipRect(renderer, &previousClip);
+        SDL_SetRenderTarget(renderer, canvas);
+        SDL_SetRenderClipRect(renderer, nullptr);
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
+        SDL_RenderClear(renderer);
+        renderDeckWithTransitionIntoOutput(o, deckIndex, SDL_Rect {0, 0, w, h});
+        SDL_Surface* read = SDL_RenderReadPixels(renderer, nullptr);
+        SDL_SetRenderTarget(renderer, previous);
+        SDL_SetRenderClipRect(renderer, hadClip ? &previousClip : nullptr);
+        SDL_DestroyTexture(canvas);
+        return read;
+      };
+      SDL_Surface* read = drawn(false);
       if (!read) return false;
       SDL_Surface* rgba = SDL_ConvertSurface(read, SDL_PIXELFORMAT_RGBA32);
       SDL_DestroySurface(read);
@@ -2953,13 +3218,31 @@
       out.colorspace = SDL_COLORSPACE_SRGB;
       static std::uint64_t frozenSerial = 0;
       out.index = (std::uint64_t {1} << 62) + ++frozenSerial;
-      out.pixels.resize(static_cast<std::size_t>(rgba->w) * static_cast<std::size_t>(rgba->h) * 4u);
+      const std::size_t row = static_cast<std::size_t>(rgba->w) * 4u;
+      out.pixels.resize(row * static_cast<std::size_t>(rgba->h));
       for (int y = 0; y < rgba->h; ++y) {
-        std::memcpy(out.pixels.data() + static_cast<std::size_t>(y) * rgba->w * 4u,
-                    static_cast<const std::uint8_t*>(rgba->pixels) + static_cast<std::size_t>(y) * rgba->pitch,
-                    static_cast<std::size_t>(rgba->w) * 4u);
+        std::memcpy(out.pixels.data() + static_cast<std::size_t>(y) * row,
+                    static_cast<const std::uint8_t*>(rgba->pixels) + static_cast<std::size_t>(y) * rgba->pitch, row);
       }
       SDL_DestroySurface(rgba);
+      const DecodedFrame* const arriving = engine.currentFrame();
+      const auto keptLook = output->heldGpuLookTextures.find(deckIndex);
+      const bool anyHdr = frameIsHdr(*engine.outgoingFrame()) || (arriving && frameIsHdr(*arriving)) ||
+                          (keptLook != output->heldGpuLookTextures.end() && keptLook->second);
+      if (output->hdr && anyHdr) {
+        SDL_Surface* const light = drawn(true);
+        if (light && light->format == SDL_PIXELFORMAT_RGBA64_FLOAT && light->w == out.width && light->h == out.height) {
+          auto halves = std::make_shared<std::vector<std::uint16_t>>(row * static_cast<std::size_t>(out.height));
+          for (int y = 0; y < out.height; ++y) {
+            std::memcpy(halves->data() + static_cast<std::size_t>(y) * row,
+                        static_cast<const std::uint8_t*>(light->pixels) + static_cast<std::size_t>(y) * light->pitch, row * 2u);
+          }
+          out.hdrLinear = std::move(halves);
+        }
+        SDL_DestroySurface(light);
+        if (!out.hdrLinear) std::cerr << "transition on HDR: output " << (o + 1) << ", a take during a transition: SDR, 8 BITS, because "
+                                      << "the mix would not come back in half floats" << std::endl;
+      }
       return true;
     }
     return false;
@@ -2981,12 +3264,15 @@
     if (!outgoingCueShouldKeepPlaying(deckIndex, pictureSeconds,
                                       cueBlends ? style : TransitionStyle::Crossfade)) {
       pendingTailEffectState_.clear();
+      pendingTailHdrState_.clear();
       return nullptr;
     }
     // Its effects' memory, held aside at the take (takeSelected), goes with it.
     const int owner = takeOwnerIndex(deckIndex);
     effectStateBuffers_[tailIndexFor(owner)] = std::move(pendingTailEffectState_);
     pendingTailEffectState_.clear();
+    hdrEffectStateBuffers_[tailIndexFor(owner)] = std::move(pendingTailHdrState_);
+    pendingTailHdrState_.clear();
 
     DeckRuntime* rt = runtimeForDeck(deckIndex);
     DeckRuntime::OutgoingTail& tail = rt->outgoingTail;
@@ -3022,19 +3308,22 @@
     // it, and the playlist's slot starts clean for the incoming cue. The tail
     // then runs the same stack in the same place (serviceOutgoingTail), so
     // nothing about the picture changes at the take. Only when no output drew
-    // it on the CPU; then the CPU makes it for all (tailLookFrame).
+    // it on the CPU; then the CPU makes it for all (tailLookFrame) but an HDR
+    // output's, which stays HDR beside an SDR one.
     tail.gpuOutputs.clear();
-    tail.gpuSource = false;
+    tail.gpuSource = tail.cpuToo = false;
     if (const Cue* outCue = tail.engine->activeCue(); outCue && tailNeedsLook(*outCue)) {
       bool cpuSomewhere = false;
       for (const auto& output : outputRuntimes_) cpuSomewhere = cpuSomewhere || output.layerLookFrames.count(owner) != 0;
-      for (int o = 0; !cpuSomewhere && o < static_cast<int>(outputRuntimes_.size()); ++o) {
+      for (int o = 0; o < static_cast<int>(outputRuntimes_.size()); ++o) {
         OutputRuntime& output = outputRuntimes_[static_cast<std::size_t>(o)];
         if (output.layerGpuLooks.count(owner) == 0 || !output.gpuEffects) continue;
+        if (cpuSomewhere && !output.hdr) continue;
         if (!deckboy::gpu::moveGpuEffectsSlot(output.gpuEffects, owner, tailIndexFor(owner))) continue;
         output.layerGpuLooks.erase(owner);   // the held look is the tail's now, not a copy of the slot's last
         tail.gpuOutputs.push_back(o);
       }
+      tail.cpuToo = cpuSomewhere && !tail.gpuOutputs.empty();
     } else if (const DecodedFrame* made = tail.engine->currentFrame(); made && made->gpuSource) {
       // A SOURCE MADE ON THE CARD (Lumia, Illusion) goes on being made there,
       // in the tail's own slot: on the CPU at 4K it costs ~48 ms a frame.
@@ -3137,7 +3426,8 @@
     // or a deck fade during a long crossfade silenced only the incoming cue,
     // and a monitor/room mute change left the tail on its old routing (Codex
     // audit 2026-10-22, #2). One place covers every control that sets them.
-    tail.engine->setMasterGain(syncHoldsOutputsDark() ? 0.0f : static_cast<float>(project_.masterVolume));
+    tail.engine->setMasterGain(deckSoundGain(deckIndex));
+    publishDeckEq(*tail.engine, deckIndex);
     tail.engine->setVolume(deckEngine->volume());
     tail.engine->setMonitorMuted(deckEngine->monitorMuted());
     tail.engine->setMainDeviceMuted(deckEngine->mainDeviceMuted());
@@ -3149,7 +3439,7 @@
       // -- or on the card, when it was made there (tailGpuSource).
       tail.engine->setSourcesOnGpu(tail.gpuSource);
       animateGeneratedPicture(laneParentDeck(deckIndex), *tail.engine, cue, SDL_GetTicks(),
-                              cue->id + "@tail" + std::to_string(ownerIndex));
+                              cue->id + "@tail" + std::to_string(ownerIndex), false);
     }
     const DecodedFrame* frame = tail.engine->currentFrame();
     // Nothing to draw it into once the transition is over, or when a take
@@ -3175,7 +3465,15 @@
       return;
     }
     if (!tail.gpuOutputs.empty()) {
-      if (tailGpuLook(ownerIndex, *deckEngine, tail, *cue, *frame, (std::uint64_t {1} << 61) + ++tailLookSerial)) return;
+      const std::uint64_t serial = (std::uint64_t {1} << 61) + ++tailLookSerial;
+      if (tailGpuLook(ownerIndex, *deckEngine, tail, *cue, *frame, serial)) {
+        // The outputs beside them that draw it from memory, under the same number.
+        if (tail.cpuToo && tailLookFrame(ownerIndex, *tail.engine, *cue, *frame, tail.look, true)) {
+          tail.look.index = serial;
+          deckEngine->feedLiveOutgoingFrame(tail.look);
+        }
+        return;
+      }
       // The card failed: the CPU from here on, for every output.
       for (const int o : tail.gpuOutputs) {
         if (OutputRuntime* output = runtimeForOutput(o)) {
@@ -3230,16 +3528,45 @@
   // frame handed to the transition (cpuFrameForTransition finds it by index).
   bool tailGpuLook(int ownerIndex, MediaEngine& deckEngine, DeckRuntime::OutgoingTail& tail, const Cue& cue,
                    const DecodedFrame& frame, std::uint64_t index) {
-    if (!tailLookFrame(ownerIndex, *tail.engine, cue, frame, tail.look, false)) return false;
+    // AN HDR CLIP'S LOOK GOES ON IN HDR while it leaves (runGpuEffectsHdr), from
+    // the decoder's own picture: in SDR its highlights would drop at the take.
+    const bool hdr = frame.isGpu() ? SDL_COLORSPACETRANSFER(frameColorspace(frame)) == SDL_TRANSFER_CHARACTERISTICS_PQ
+                                   : frame.hdrLinear != nullptr;
+    const bool onProcessor = hdr && deckboy::gpu::gpuEffectsHdrOnProcessor(cue.effects);
+    // From memory, whole, on SDL's GPU renderer (runLayerEffectsFromNv12). An SDR
+    // output beside it drew the 8-bit effects there, and goes on with those.
+    const auto takesLight = [&](int o) {
+      const OutputRuntime* output = runtimeForOutput(o);
+      return output && deckboy::gpu::gpuEffectsTakeLight(output->gpuEffects);
+    };
+    const bool light = hdr && !frame.isGpu() && std::any_of(tail.gpuOutputs.begin(), tail.gpuOutputs.end(), takesLight);
+    const bool bytesToo = light && !std::all_of(tail.gpuOutputs.begin(), tail.gpuOutputs.end(), takesLight);
+    if (light && frame.hdrLinear->size() < static_cast<std::size_t>(frame.width) * frame.height * 4) return false;
+    if ((!hdr || bytesToo) && !tailLookFrame(ownerIndex, *tail.engine, cue, frame, tail.look, false)) return false;
     const auto& graded = tail.look;
     deckboy::effects::CueEffectContext fxCtx;
-    fxCtx.width = graded.width;
-    fxCtx.height = graded.height;
-    fxCtx.pixelScale = graded.logicalWidth > 0 ? static_cast<double>(graded.width) / graded.logicalWidth : 1.0;
+    int hdrShrink = 1;
+    if (auto it = layerFxShrink_.find(ownerIndex); hdr && !light && it != layerFxShrink_.end()) hdrShrink = std::clamp(it->second, 1, 8);
+    const int hdrW = light ? frame.width : std::max(2, (frame.width & ~1) / hdrShrink);
+    const int hdrH = light ? frame.height : std::max(2, (frame.height & ~1) / hdrShrink);
+    const auto sizeFor = [&](bool inHdr) {
+      fxCtx.width = inHdr ? hdrW : graded.width;
+      fxCtx.height = inHdr ? hdrH : graded.height;
+      fxCtx.pixelScale = inHdr ? 1.0 / hdrShrink
+                         : graded.logicalWidth > 0 ? static_cast<double>(graded.width) / graded.logicalWidth : 1.0;
+    };
     fxCtx.frameIndex = (tailLookAnimates(cue) && isDefaultStillDurationCueKind(cue.kind))
                          ? motionDriverFrameCounter_ : frame.index;
     fxCtx.seconds = lfoSeconds_;
-    fxCtx.effectState = effectStateForDeck(tailIndexFor(ownerIndex), cue.effects.size());
+    fxCtx.pickupLive=true;fxCtx.pickupOwner=std::hash<std::string>{}(cue.id);
+    if(cue.kind==CueKind::Video)fxCtx.pickupSourceSeconds=tail.engine->position();
+    fxCtx.effectState = effectStateForDeck(tailIndexFor(ownerIndex), cue.effects.size(), onProcessor);
+    if (onProcessor && deckboy::effects::cueEffectStackDrawsWithAudio(cue.effects)) {
+      std::vector<float>& trace = deckAudioTraceScratch(tailIndexFor(ownerIndex));
+      tail.engine->copyRecentProgramAudio(trace);
+      fxCtx.audioSamples = trace.empty() ? nullptr : trace.data();
+      fxCtx.audioSampleCount = trace.size();
+    }
     std::vector<deckboy::effects::CueEffect> modulated;
     const deckboy::effects::LfoTakeScope onceFrom(cue.id);
     const bool moving = deckboy::effects::modulateCueEffectStack(cue.effects, lfoSeconds_, lfoBeats_, modulated,
@@ -3251,7 +3578,18 @@
       OutputRuntime* output = runtimeForOutput(o);
       if (!output || !output->gpuEffects) continue;
       fxCtx.stateHold = !first;   // stepped once a frame, as two outputs of one deck are
-      if (!deckboy::gpu::runGpuEffects(output->gpuEffects, tailIndexFor(ownerIndex), graded.pixels.data(),
+      const bool inHdr = hdr && (!light || takesLight(o));
+      sizeFor(inHdr);
+      if (inHdr) {
+        const int slot = tailIndexFor(ownerIndex);
+        SDL_Texture* from = light ? nullptr : frame.isGpu() ? cardTextureOf(*output, slot, frame) : hdrLinearTexture(*output, slot, cue, frame);
+        SDL_Texture* picture = from ? pictureForEffects(*output, slot, from, hdrW, hdrH, true) : nullptr;
+        if ((!picture && !light) ||
+            !deckboy::gpu::runGpuEffectsHdr(output->gpuEffects, slot, picture, hdrW, hdrH, !output->hdr, stack, fxCtx,
+                                            hdrLookOf(cue), nullptr, light ? frame.hdrLinear->data() : nullptr)) {
+          continue;
+        }
+      } else if (!deckboy::gpu::runGpuEffects(output->gpuEffects, tailIndexFor(ownerIndex), graded.pixels.data(),
                                        graded.width, graded.height, stack, fxCtx)) {
         continue;
       }
@@ -3337,7 +3675,7 @@
     return true;
   }
 
-  void finishOutgoingTail(DeckRuntime& rt) {
+  void finishOutgoingTail(DeckRuntime& rt, bool releaseOutputGpu = true) {
     DeckRuntime::OutgoingTail& tail = rt.outgoingTail;
     if (tail.engine) {
       // The device back BEFORE the engine goes, for the reason
@@ -3366,10 +3704,12 @@
       const int owner = rt.slot->load(std::memory_order_relaxed);
       if (owner >= 0) {
         effectStateBuffers_.erase(tailIndexFor(owner));
+        hdrEffectStateBuffers_.erase(tailIndexFor(owner));
         deckAudioTraceBuffers_.erase(tailIndexFor(owner));
-        for (const int o : tail.gpuOutputs) {
+        if (releaseOutputGpu) for (const int o : tail.gpuOutputs) {
           if (OutputRuntime* output = runtimeForOutput(o); output && output->gpuEffects) {
             deckboy::gpu::releaseGpuEffectsSlot(output->gpuEffects, tailIndexFor(owner));
+            dropCardTexturesOf(*output, tailIndexFor(owner));
           }
         }
       }
@@ -3386,7 +3726,33 @@
     if (deck.selectedIndex < 0 || deck.selectedIndex >= static_cast<int>(deck.cues.size())) {
       return;
     }
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+    if (const auto* rt = runtimeForDeck(deckIndex)) {
+      musicalRuntime_.invalidate(deckboy::experimental::musical::Feed::Playlist,
+          reinterpret_cast<std::uintptr_t>(rt->slot.get()));
+    }
+#endif
+    if (!auditionStarting_ && !preloadStarting_) {
+      vjTake_.cancelDeck(deck.runtimeKey);
+    }
     ++takesMade_;
+    // A TAKE THAT HELD THE LOOP, and so every output, says where the time went.
+    struct TakeTimer {
+      Uint64 start = SDL_GetTicksNS();
+      Uint64 loadFrom = 0, loadTo = 0;
+      double closing = 0.0;
+      ~TakeTimer() {
+        const auto ms = [](Uint64 a, Uint64 b) { return b > a ? static_cast<double>(b - a) / 1.0e6 : 0.0; };
+        const Uint64 end = SDL_GetTicksNS();
+        if (ms(start, end) < 20.0) return;   // more than a frame of any show
+        SDL_Log("a take held the outputs for %.0f ms (before the clip %.0f, closing the last one %.0f, starting this one %.0f, after it %.0f)",
+                ms(start, end), loadFrom ? ms(start, loadFrom) : ms(start, end), closing,
+                ms(loadFrom, loadTo) - closing, loadTo ? ms(loadTo, end) : 0.0);
+      }
+    } takeTimer;
+#if defined(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH)
+    cancelBeatLookMorph();
+#endif
     // A SEPARATOR IS NEVER TAKEN: the first real cue after it is.
     if (cueIsSeparator(deck.cues[deck.selectedIndex])) {
       const int next = adjacentCueIndexForOverlayRole(deck, deck.selectedIndex, 1, false, false);
@@ -3428,7 +3794,7 @@
     // Taking anything cancels whatever this deck was about to take. The
     // operator has just made a decision; an older countdown must not survive
     // it and fire on top.
-    cancelPendingTake(deckIndex);
+    cancelPendingTake(deckIndex, nullptr, !auditionStarting_ && !preloadStarting_);
 
     // AN ORDINARY TAKE ENDS AN AUDITION. auditionSelected sets the flag and
     // then calls straight through to here, so this must not undo its own take
@@ -3554,6 +3920,7 @@
       restartMotionDriver(deckIndex);
     }
     if (!cueMediaAvailableForTake(deck.cues[deck.selectedIndex])) {
+      noteIncident(deckboy::incident::Kind::TakeBlockedMedia, deckIndex + 1, deck.selectedIndex + 1);
       showLog("TAKE-BLOCKED", showLogCueRef(deckIndex, deck.selectedIndex) + " media missing");
       triggerToast("MEDIA MISSING: " + deck.cues[deck.selectedIndex].name + " — take blocked");
       playUiSound(UiSoundEffect::Error);
@@ -3573,12 +3940,17 @@
       if (auto it = effectStateBuffers_.find(owner); it != effectStateBuffers_.end()) {
         pendingTailEffectState_ = std::move(it->second);
       }
+      pendingTailHdrState_.clear();
+      if (auto it = hdrEffectStateBuffers_.find(owner); it != hdrEffectStateBuffers_.end()) {
+        pendingTailHdrState_ = std::move(it->second);
+      }
       resetDeckFeedback(owner);
     }
     const Cue& cue = deck.cues[deck.selectedIndex];
     // Overlay cues go to the overlay slot, not the main slot.
     if (cue.kind == CueKind::LowerThird || cue.kind == CueKind::Pip) {
       activateOverlayCueIndex(deck, deckIndex, deck.selectedIndex);
+      noteIncident(deckboy::incident::Kind::OverlayAccepted, deckIndex + 1, deck.selectedIndex + 1);
       syncPipOverlayRuntimesForDeck(deckIndex, SDL_GetTicks());
       triggerToast(cue.kind == CueKind::Pip ? ("pip live: " + cue.name) : ("overlay live: " + cue.name));
       playUiSound(UiSoundEffect::Take);
@@ -3593,6 +3965,7 @@
       clearVuMeterState(false);
     }
 
+    noteIncident(deckboy::incident::Kind::TakeAccepted, deckIndex + 1, deck.selectedIndex + 1);
     showLog("TAKE", showLogCueRef(deckIndex, deck.selectedIndex));
     // Before it moves: the cue leaving the screen is what the presenter view
     // shows as PREVIOUS, and the incoming one starts at the top of its notes.
@@ -3631,17 +4004,29 @@
     // Taken before the hand-off ends the fade that is running: see
     // captureDeckMixFrame.
     DecodedFrame frozenMix;
-    const bool interrupted = transSecs > 0.0001 && transStyle != TransitionStyle::Cut &&
+    bool mattePath=transStyle==TransitionStyle::Matte || engine->outgoingStyle()==TransitionStyle::Matte;
+    for(int o=0;o<static_cast<int>(project_.outputs.size());++o) {
+      if(!outputShowsDeck(o,laneParentDeck(deckIndex)))continue;
+      TransitionStyle own=TransitionStyle::Cut;double duration=0;
+      if(outputOwnTransition(project_.outputs[o],deckIndex,own,duration)&&own==TransitionStyle::Matte)mattePath=true;
+    }
+    // An interrupted matte never introduces a synchronous readback. Retain
+    // the existing held/live outgoing picture instead of freezing a composite.
+    const bool interrupted = !mattePath && transSecs > 0.0001 && transStyle != TransitionStyle::Cut &&
                              captureDeckMixFrame(deckIndex, frozenMix);
     // An output with a transition of its own needs the outgoing picture (and
     // a playing clip to keep moving) for ITS time too, even when the cue's
     // is a cut. The sound still follows the cue (handOffToOutgoingTail).
+    lastTakeNs_ = SDL_GetTicksNS();
     if (DeckRuntime* takeRt = runtimeForDeck(deckIndex)) takeRt->lastTakeCut = !useTransition;
     const double ownFloor = useTransition ? outputTransitionFloor(deckIndex) : 0.0;
     MediaEngine* outgoingTail = handOffToOutgoingTail(deckIndex, transSecs, transStyle, ownFloor);
     if (outgoingTail) {
       engine = runtimeForDeck(deckIndex)->mediaEngine.get();
     }
+    lastBeatStart_ = beatAlignedStartFor(cue);
+    if (lastBeatStart_ >= 0.0) engine->setNextStartOffset(lastBeatStart_);
+    takeTimer.loadFrom = SDL_GetTicksNS();
     engine->loadCue(
       &cue,
       effectiveAutoplay,
@@ -3649,6 +4034,8 @@
       transStyle,
       suppressIncomingFadeIn
     );
+    takeTimer.loadTo = SDL_GetTicksNS();
+    takeTimer.closing = engine->lastCloseMs();
     if (interrupted) {
       engine->beginFrozenOutgoing(std::move(frozenMix), transSecs, transStyle);
     } else if (outgoingTail) {
@@ -3705,6 +4092,26 @@
     markProjectDirty();
   }
 
+  deckboy::core::QuantisedTarget quantisedTarget(int deckIndex, bool advances = false) const {
+    if (deckIndex < 0 || deckIndex >= static_cast<int>(project_.decks.size())) {
+      return {};
+    }
+    const Deck& deck = project_.decks[static_cast<std::size_t>(deckIndex)];
+    if (deck.selectedIndex < 0 || deck.selectedIndex >= static_cast<int>(deck.cues.size())) {
+      return {};
+    }
+    int cueIndex = deck.selectedIndex;
+    // A heading takes the next real cue. Resolve that now, not a different
+    // neighbour after the operator edits the running order.
+    if (cueIsSeparator(deck.cues[static_cast<std::size_t>(cueIndex)])) {
+      cueIndex = adjacentCueIndexForOverlayRole(deck, cueIndex, 1, false, false);
+      if (cueIndex < 0 || cueIndex == deck.selectedIndex) {
+        return {};
+      }
+    }
+    return {deck.runtimeKey, deck.cues[static_cast<std::size_t>(cueIndex)].id, advances};
+  }
+
   void jumpSelectedCue() {
     // QUANTISED TAKES. The point of tempo in a video mixer is not that
     // anything moves by itself -- it is that what the OPERATOR does lands on
@@ -3722,16 +4129,21 @@
       const double beatSeconds = 60.0 / std::clamp(project_.vjTempoBpm, 20.0, 300.0);
       // A boundary within a tenth of a beat is the one the operator just hit.
       if (wait > beatSeconds * 0.1) {
-        vjTakePending_ = true;
-        vjTakeDueAt_ = static_cast<double>(SDL_GetTicks()) / 1000.0 + wait;
-        vjTakeDeck_ = project_.focusedDeckIndex;
-        vjTakeAdvances_ = operatorTakeAdvances_;   // moves on when it fires, not now
+        vjTake_.begin(static_cast<double>(SDL_GetTicks()) / 1000.0 + wait,
+                      quantisedTarget(project_.focusedDeckIndex, operatorTakeAdvances_));
         return;
       }
     }
+    if (!vjTakeFiring_) {
+      vjTake_.clear();   // a newer immediate TAKE supersedes an older held one
+    }
     const int taken = focusedDeck().selectedIndex;
+    // On a boundary of the desk's clock (quantised): a track with a known
+    // tempo starts on its matching beat (app_dj_tempo.ipp).
+    beatTakeNow_ = project_.vjModeEnabled && project_.vjQuantiseTakes;
     takeSelected(jumpTriggersPlayback(), project_.jumpTransitionEnabled);
-    if (operatorTakeAdvances_ || (vjTakeFiring_ && vjTakeAdvances_)) selectNextAfterTake(taken);
+    beatTakeNow_ = false;
+    if (operatorTakeAdvances_) selectNextAfterTake(taken);
   }
 
   // THE OPERATOR'S TAKE: Enter, the TAKE button, Companion's TAKE, MSC GO.
@@ -3739,6 +4151,9 @@
   // to the next armed cue, so the next TAKE plays it. The lessons and the
   // tutorial take with jumpSelectedCue itself and leave the selection alone.
   void operatorTake() {
+#if defined(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH)
+    cancelBeatLookMorph();
+#endif
     operatorTakeAdvances_ = true;
     jumpSelectedCue();
     operatorTakeAdvances_ = false;
@@ -3782,35 +4197,79 @@
 
   // Called every update: fire a held take when its beat arrives.
   void serviceVjQuantisedTake() {
-    if (!vjTakePending_) {
+    if (!vjTake_.pending()) {
       return;
     }
     if (!project_.vjModeEnabled || !project_.vjQuantiseTakes) {
-      vjTakePending_ = false;   // the mode went away under it
-      vjSceneDecks_.clear();
+      vjTake_.clear();
       return;
     }
-    if (static_cast<double>(SDL_GetTicks()) / 1000.0 < vjTakeDueAt_) {
+    const double now = static_cast<double>(SDL_GetTicks()) / 1000.0;
+    if (now < vjTake_.due) {
       return;
     }
-    vjTakePending_ = false;
-    // The deck the operator was on when they asked, not whichever one has
-    // focus a beat later.
-    const int restore = project_.focusedDeckIndex;
-    if (vjTakeDeck_ >= 0 && vjTakeDeck_ < static_cast<int>(project_.decks.size())) {
-      project_.focusedDeckIndex = vjTakeDeck_;
-    }
-    vjTakeFiring_ = true;      // so the take does not queue itself again
-    jumpSelectedCue();
-    // A whole column (Clip Grid): the other playlists land on the same beat.
-    for (const int d : vjSceneDecks_) {
-      if (d < 0 || d >= static_cast<int>(project_.decks.size()) || d == vjTakeDeck_) continue;
+    const std::uint64_t restoreKey = focusedDeck().runtimeKey;
+    vjTakeFiring_ = true;
+    const bool beforeAdvance = operatorTakeAdvances_;
+    // A target/script cue can synchronously issue STOP ALL or PANIC. Keep
+    // the remaining scene entries in the cancellable queue while each runs.
+    while (const auto next = vjTake_.popReady(now)) {
+      const auto& wanted = *next;
+      const auto where = deckboy::core::resolveQuantisedTarget(project_.decks, wanted);
+      if (!where) {
+        continue;   // its playlist or cue has gone: never take the neighbour
+      }
+      const auto [d, c] = *where;
       project_.focusedDeckIndex = d;
+      const Deck& deck = project_.decks[static_cast<std::size_t>(d)];
+      const int selected = deck.selectedIndex;
+      const bool changed = selected != c;
+      const auto selectionId = [&](int cueIndex) -> std::string {
+        return cueIndex >= 0 && cueIndex < static_cast<int>(deck.cues.size())
+          ? deck.cues[static_cast<std::size_t>(cueIndex)].id : std::string{};
+      };
+      const std::string primary = selectionId(selected);
+      std::vector<std::string> selectedIds;
+      if (changed) {
+        for (int index : deck.selectedIndices) {
+          selectedIds.push_back(selectionId(index));
+        }
+        selectCueInDeck(d, c, false, false);
+      }
+      operatorTakeAdvances_ = wanted.advances && !changed;
       jumpSelectedCue();
+      // Looking at another cue while waiting must neither retarget the TAKE
+      // nor move the operator's edit selection back to the cue just taken.
+      if (changed) {
+        const int currentDeck = probeDeckIndex(wanted.deckKey);
+        if (currentDeck >= 0 && !primary.empty()) {
+          const int back = findCueIndexById(currentDeck, primary);
+          if (back >= 0) {
+            project_.focusedDeckIndex = currentDeck;
+            Deck& current = project_.decks[static_cast<std::size_t>(currentDeck)];
+            current.selectedIndex = back;
+            current.selectedIndices.clear();
+            for (const auto& id : selectedIds) {
+              const int index = id.empty() ? -1 : findCueIndexById(currentDeck, id);
+              if (index >= 0) {
+                current.selectedIndices.push_back(index);
+              }
+            }
+            onSelectionChanged();
+          }
+        }
+      }
+      if (!project_.vjModeEnabled || !project_.vjQuantiseTakes) {
+        vjTake_.clear();
+        break;
+      }
     }
-    vjSceneDecks_.clear();
+    operatorTakeAdvances_ = beforeAdvance;
     vjTakeFiring_ = false;
-    project_.focusedDeckIndex = restore;
+    const int restore = probeDeckIndex(restoreKey);
+    if (restore >= 0) {
+      project_.focusedDeckIndex = restore;
+    }
   }
 
   // Fire the selected cue on every deck simultaneously.
@@ -3858,6 +4317,7 @@
   // 0.99.422). Now nothing waits to restart a deck, and each deck that has
   // something on stops exactly the way its own STOP stops it, as STOPALL does.
   void allStop() {
+    vjTake_.clear();
     if (previewMediaEngine_) previewMediaEngine_->stopAll();
     clearPreviewCueTexture();
     stopAllSequences();
@@ -3976,6 +4436,7 @@
       ? -1.0
       : std::clamp(source.cueTransitionSeconds, 0.0, 10.0);
     target.cueTransitionStyle = source.cueTransitionStyle;
+    deckboy::matte_wipe::copyCueMatte(target,source);
     target.lowerThirdBgAlpha = std::clamp(source.lowerThirdBgAlpha, 0, 255);
     target.attachedLowerThirdCue = source.attachedLowerThirdCue;
     target.attachedPipCue = source.attachedPipCue;
@@ -4011,7 +4472,13 @@
     // The effect stack is an inspector setting like any other, and it was the
     // one thing COPY silently dropped -- so copying a cue you had spent time
     // grading gave you back everything except the look.
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+    (void)deckboy::experimental::musical::multiRouteHub().eraseEffectOwner(target.id);
+#endif
     target.effects = source.effects;
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+    deckboy::effects::clearMusicalEffectTokens(target.effects);
+#endif
     target.motionDriverPath = source.motionDriverPath;
     target.motionDriverSpeed = source.motionDriverSpeed;
     target.motionDriverPaused = source.motionDriverPaused;
@@ -4061,7 +4528,13 @@
         continue;
       }
       Cue& target = deck.cues[index];
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+      (void)deckboy::experimental::musical::multiRouteHub().eraseEffectOwner(target.id);
+#endif
       target.effects = effectChainClipboard_;
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+      deckboy::effects::clearMusicalEffectTokens(target.effects);
+#endif
       // The driver travels with the chain when there is one, because a motion
       // puppet pasted without its driver is an effect that does nothing and
       // gives no reason why.
@@ -4102,16 +4575,29 @@
   // possible moment. The same checks, run across the whole show BEFORE doors,
   // are the difference between a surprise and a to-do list.
   //
-  // Everything here is derived. Nothing is cached and nothing is stored on the
-  // cue, so the list cannot go stale: fix the problem and it leaves.
+  // Everything here is derived. Nothing is stored on the cue, so the list cannot
+  // go stale: fix the problem and it leaves. (What a drive said about a file is
+  // the one thing kept, for two seconds: see fileLook_.)
   struct ShowProblem {
     int deckIndex = -1;
     int cueIndex = -1;
     std::string what;                  // short, operator-facing
   };
 
-  std::vector<ShowProblem> scanShowForProblems() {
+  // The files are asked for off this thread (core/file_look.hpp). `patience` is
+  // how long the answers are waited for, in seconds: a little when the operator
+  // asked, nothing on the clock, where the last ones do.
+  std::vector<ShowProblem> scanShowForProblems(double patience = 0.25) {
     std::vector<ShowProblem> out;
+    if (patience > 0.0) {
+      std::vector<std::string> files;
+      for (const Deck& deck : project_.decks) {
+        for (const Cue& cue : deck.cues) {
+          if (const auto resolved = resolveCueFilesystemPath(cue, currentProjectFile_); resolved && !resolved->empty()) files.push_back(resolved->string());
+        }
+      }
+      fileLook_.refresh(files, nowSeconds(), patience);
+    }
     // A master (a playlist master, or one of the tracker's own steps) firing
     // nothing, naming a deck that has gone, or naming a cue that has.
     auto checkMaster = [&](const Cue& cue, int d, int c) {
@@ -4138,18 +4624,27 @@
         if (cueUsesFilesystemMedia(cue)) {
           auto resolved = resolveCueFilesystemPath(cue, currentProjectFile_);
           if (resolved && !resolved->empty()) {
-            std::error_code ec;
-            if (!fs::exists(*resolved, ec)) {
-              out.push_back({d, c, "media missing"});
-            }
+            const FileLook::Answer answer = fileLook_.look(resolved->string(), nowSeconds());
+            if (answer == FileLook::Answer::Gone) out.push_back({d, c, "media missing"});
+            if (answer == FileLook::Answer::Silent) out.push_back({d, c, "the drive stopped answering"});
           }
+        }
+
+        // A missing prepared asset is already known. Do not decode or
+        // compile a shader while scanning the live show.
+        if (!cue.matteWipe.path.empty() && (!cue.matteAsset || !cue.matteAsset->ok())) {
+          out.push_back({d,c,"matte asset unavailable"});
         }
 
         // A goto that points at nothing. The cue plays and then the show stops
         // where nobody expected it to, which is the hardest kind to find later.
         const std::string goto_ = trim(cue.gotoTarget);
-        if (!goto_.empty() && !cueIndexByTokenInOverlayRole(deck, goto_, false)) {
+        if (!goto_.empty() && !gotoTargetIndex(deck, cue)) {
           out.push_back({d, c, "goto \"" + goto_ + "\" matches no cue"});
+        }
+        // End action goto with no target: the cue holds at its end.
+        if (goto_.empty() && cueGoesToTargetAtEnd(cue)) {
+          out.push_back({d, c, "end action is goto, with no target"});
         }
 
         // A master pointing at a cue that has been deleted or moved to another
@@ -4167,6 +4662,13 @@
             out.push_back({d, c, "DMX cue has no channels"});
           } else if (!spec || spec->empty()) {
             out.push_back({d, c, "DMX channel list is not readable"});
+          }
+          // Saved shows can bypass the editor's literal IPv4 check. Use the
+          // same effective destination as FIRE, without touching the network.
+          const auto destination = deckboy::platform::dmxDestinationForCue(
+            trim(cue.dmxHost), cue.dmxProtocol == "sacn", cue.dmxUniverse);
+          if (!destination.ok()) {
+            out.push_back({d, c, "DMX destination " + destination.host + " is not an IPv4 address"});
           }
         }
 
@@ -4280,7 +4782,65 @@
     for (int s = 0; s < static_cast<int>(project_.trackerSteps.size()); ++s) {
       checkMaster(project_.trackerSteps[s], kTrackerStepsDeck, s);
     }
+    scanMusicForProblems(out);
+    // A turntable whose record or label is a picture that has gone.
+    for (int d = 0; d < static_cast<int>(project_.decks.size()); ++d) {
+      const Deck& deck = project_.decks[static_cast<std::size_t>(d)];
+      if (!deck.turntable) continue;
+      if ((deck.vinyl.record == "picture" && !deck.vinyl.picture.empty() &&
+           !deckboy::pathExists(vinylPicturePath(deck.vinyl.picture))) ||
+          (deck.vinyl.label == "picture" && !deck.vinyl.labelPicture.empty() &&
+           !deckboy::pathExists(vinylPicturePath(deck.vinyl.labelPicture)))) {
+        out.push_back({d, -1, "the turntable's picture is missing"});
+      }
+    }
+    // A sound placed in the room that no speaker there can play: it goes out
+    // on the patch's own pairs instead, and nobody hears it move.
+    for (int d = 0; d < static_cast<int>(project_.decks.size()); ++d) {
+      const Deck& deck = project_.decks[static_cast<std::size_t>(d)];
+      const bool heard = std::any_of(project_.namedAudioOutputs.begin(), project_.namedAudioOutputs.end(),
+                                     [&](const NamedAudioOutput& o) { return o.placed && audioPatchPoint(deck, o.name); });
+      for (int c = 0; !heard && c < static_cast<int>(deck.cues.size()); ++c) {
+        if (deck.cues[static_cast<std::size_t>(c)].audioObject.on) {
+          out.push_back({d, c, "it stands in the room, but none of its playlist's outputs is a speaker there"});
+        }
+      }
+    }
+    // Scores nobody is sending: the lower third keeps the last ones it had.
+    if (!project_.scoreFeedSource.empty() && scoreFeedState_ != "ok" && scoreFeedState_ != "waiting") {
+      out.push_back({kScoreFeedProblem, -1, scoreFeedState_});
+    }
     return out;
+  }
+
+  // THE SONG: an instrument whose clip has gone, and a plugin (an instrument's
+  // or a strip's) that is not on this computer. The song plays on without
+  // them, so nobody hears it until the night.
+  static constexpr int kMusicProblem = 1 << 17;
+  static constexpr int kScoreFeedProblem = kMusicProblem + 1;
+  bool pluginInstalledHere(const std::string& id) {
+    if (!audioPluginCatalogScanned_) audioPluginCatalog();
+    return std::any_of(audioPluginCatalog_.begin(), audioPluginCatalog_.end(), [&](const auto& p) { return p.id == id; });
+  }
+  void scanMusicForProblems(std::vector<ShowProblem>& out) {
+    deckboy::music::Song& song = project_.music;
+    for (std::size_t i = 0; i < song.instruments.size(); ++i) {
+      const auto& I = song.instruments[i];
+      const int n = static_cast<int>(i) + 1;
+      if (!I.video.empty() && !deckboy::pathExists(fs::path(musicFilePath(I.video)))) {
+        out.push_back({kMusicProblem, n, "its clip is missing"});
+      }
+      if (!I.plugin.empty() && !pluginInstalledHere(I.plugin)) {
+        out.push_back({kMusicProblem, n, "plugin " + musicPluginFileName(I.plugin) + " is not installed here"});
+      }
+    }
+    std::set<std::string> said;
+    deckboy::music::forEachStrip(song, [&](deckboy::music::StripRef, const deckboy::music::Strip& strip) {
+      for (const auto& fx : strip.fx) {
+        if (fx.pluginId.empty() || pluginInstalledHere(fx.pluginId) || !said.insert(fx.pluginId).second) continue;
+        out.push_back({kMusicProblem, 0, "plugin " + musicPluginFileName(fx.pluginId) + " is not installed here"});
+      }
+    });
   }
 
   // Where a problem lives, for the operator: "deck 2 cue 5" or "tracker step 3".
@@ -4288,6 +4848,10 @@
     if (p.deckIndex == kTrackerStepsDeck) {
       return "tracker step " + std::to_string(p.cueIndex + 1);
     }
+    if (p.deckIndex == kMusicProblem) {
+      return p.cueIndex > 0 ? "song instrument " + deckboy::music::hex2(p.cueIndex) : std::string("song mixer");
+    }
+    if (p.deckIndex == kScoreFeedProblem) return "scoreboard feed";
     if (p.cueIndex < 0) {
       return "deck " + std::to_string(p.deckIndex + 1);   // the playlist itself
     }
@@ -4301,6 +4865,14 @@
       dashboardOverlayOpen_ = true;
       return;
     }
+    if (p.deckIndex == kMusicProblem) {
+      dashboardOverlayOpen_ = true;
+      project_.dashboardMode = 1;
+      project_.trackerMusicMode = true;
+      if (p.cueIndex > 0) musicInst_ = p.cueIndex;
+      return;
+    }
+    if (p.deckIndex == kScoreFeedProblem) return;
     setFocusedDeckIndex(p.deckIndex);
     if (p.cueIndex < 0) {
       return;
@@ -4815,6 +5387,9 @@
   // around on every beat. Taps more than two seconds apart start a new
   // measurement: that is a person starting again, not a 25bpm track.
   double tapVjTempo() {
+#if defined(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH)
+    cancelBeatLookMorph();
+#endif
     const double now = static_cast<double>(SDL_GetTicks()) / 1000.0;
     if (!vjTapTimes_.empty() && now - vjTapTimes_.back() > 2.0) {
       vjTapTimes_.clear();
@@ -4839,6 +5414,9 @@
   }
 
   void setVjTempo(double bpm) {
+#if defined(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH)
+    cancelBeatLookMorph();
+#endif
     project_.vjTempoBpm = std::clamp(bpm, 20.0, 300.0);
     vjBeatOrigin_ = static_cast<double>(SDL_GetTicks()) / 1000.0;
     // In a Link session the tempo is the session's: ask for it, and every
@@ -4851,6 +5429,9 @@
   // a lone Deckboy keeps its BPM; if peers are already playing, their tempo
   // takes over within a frame or two.
   void setVjLink(bool on) {
+#if defined(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH)
+    cancelBeatLookMorph();
+#endif
     if (on && !deckboy::LinkSession::available()) {
       triggerToast("this build has no Ableton Link");
       return;
@@ -4909,10 +5490,10 @@
 
   // A held take's remaining wait, in seconds; 0 when none is held.
   double vjTakeWaitSeconds() const {
-    if (!vjTakePending_) {
+    if (!vjTake_.pending()) {
       return 0.0;
     }
-    return std::max(0.0, vjTakeDueAt_ - static_cast<double>(SDL_GetTicks()) / 1000.0);
+    return std::max(0.0, vjTake_.due - static_cast<double>(SDL_GetTicks()) / 1000.0);
   }
 
   // Where we are between beats, 0 at the beat and approaching 1 just before the
@@ -4962,8 +5543,7 @@
   // A take waiting for the downbeat. Quantising is the whole point of tempo in
   // a video mixer: not that anything moves by itself, but that what the
   // operator does lands ON the music instead of a moment after it.
-  bool vjTakePending_ = false;
-  double vjTakeDueAt_ = 0.0;
+  deckboy::core::QuantisedTake vjTake_;
 
   void copySelectedCueSettings() {
     Cue* cue = selectedCueMutable();
@@ -4987,8 +5567,12 @@
       triggerToast("cue paste: select cue");
       return;
     }
-    pushUndoSnapshot();
     const Cue source = *cueSettingsClipboard_;
+    if (!deckboy::matte_wipe::canPasteCueMatte(source,currentProjectFile_.string())) {
+      triggerToast("cue paste: matte asset unavailable in this show",ToastKind::Warning,kToastReadableMs);
+      return;
+    }
+    pushUndoSnapshot();
     int appliedCount = 0;
     for (int index : indices) {
       if (index < 0 || index >= static_cast<int>(deck.cues.size())) {
@@ -5167,52 +5751,8 @@
       }
     }
 
-    try {
-      int index = std::stoi(trimmed);
-      if (index >= 1 && index <= static_cast<int>(deck.cues.size())) {
-        return index - 1;
-      }
-    } catch (...) {
-    }
-
-    if (auto byId = cueIndexById(deck, trimmed); byId) {
-      return byId;
-    }
-
-    // Exact match on operator-facing short cue id / cue number
-    std::string needle = toUpper(trimmed);
-    for (int index = 0; index < static_cast<int>(deck.cues.size()); ++index) {
-      if (!deck.cues[index].cueId.empty() && toUpper(deck.cues[index].cueId) == needle) {
-        return index;
-      }
-      if (!deck.cues[index].cueNumber.empty() && toUpper(deck.cues[index].cueNumber) == needle) {
-        return index;
-      }
-    }
-
-    // Prefix match on short cue id / cue number (operator-friendly shorthand)
-    for (int index = 0; index < static_cast<int>(deck.cues.size()); ++index) {
-      if (!deck.cues[index].cueId.empty()) {
-        std::string cueIdShort = toUpper(deck.cues[index].cueId);
-        if (cueIdShort.rfind(needle, 0) == 0) {
-          return index;
-        }
-      }
-      if (!deck.cues[index].cueNumber.empty()) {
-        std::string cueNum = toUpper(deck.cues[index].cueNumber);
-        if (cueNum.rfind(needle, 0) == 0) {
-          return index;
-        }
-      }
-    }
-
-    // Partial match on name
-    for (int index = 0; index < static_cast<int>(deck.cues.size()); ++index) {
-      if (toUpper(deck.cues[index].name).find(needle) != std::string::npos) {
-        return index;
-      }
-    }
-    return std::nullopt;
+    // Its number, id, short id or part of its name: shared with Pocket.
+    return cueIndexForToken(deck.cues, trimmed);
   }
 
   std::optional<int> cueIndexByToken(const Deck& deck, const std::string& token) const {
@@ -5293,30 +5833,32 @@
   bool findCueToken(const std::string& token, int direction = 1, bool triggerJump = false) {
     normalizeProject(project_);
     Deck& deck = focusedDeckMutable();
-    if (deck.cues.empty()) {
-      triggerToast("find: empty deck");
-      return false;
-    }
     std::string trimmed = trim(token);
     if (trimmed.empty()) {
       triggerToast("find: enter cue id/number/name");
       return false;
     }
 
-    bool tokenChanged = toUpper(trimmed) != toUpper(lastCueFindToken_) ||
-      lastCueFindDeckIndex_ != project_.focusedDeckIndex || lastCueFindMatches_.empty();
-    if (tokenChanged) {
+    // FINDNEXT and FINDTAKE can arrive after any edit, including an Undo,
+    // a rename or an import from a watched folder. The last matches were
+    // row numbers, not promises that those rows still name the same cues.
+    // Resolve the explicit search again before indexing or firing a cue.
+    // Keep cycling in the same order if the result set has not changed.
+    auto currentMatches = deck.cues.empty() ? std::vector<int>{} : cueFindMatches(deck, trimmed);
+    const bool searchChanged = toUpper(trimmed) != toUpper(lastCueFindToken_) ||
+      lastCueFindDeckIndex_ != project_.focusedDeckIndex || currentMatches != lastCueFindMatches_;
+    if (searchChanged) {
       lastCueFindToken_ = trimmed;
       lastCueFindDeckIndex_ = project_.focusedDeckIndex;
-      lastCueFindMatches_ = cueFindMatches(deck, trimmed);
+      lastCueFindMatches_ = std::move(currentMatches);
       lastCueFindCursor_ = -1;
     }
     if (lastCueFindMatches_.empty()) {
-      triggerToast("find: none");
+      triggerToast(deck.cues.empty() ? "find: empty deck" : "find: none");
       return false;
     }
 
-    if (lastCueFindCursor_ < 0 || tokenChanged) {
+    if (lastCueFindCursor_ < 0 || searchChanged) {
       lastCueFindCursor_ = direction < 0
         ? static_cast<int>(lastCueFindMatches_.size()) - 1
         : 0;
@@ -5398,6 +5940,7 @@
       const std::string tail = typedCueSearchBuffer_.substr(typedCueSearchBuffer_.size() - 3);
       if (!cueIndexByToken(focusedDeck(), tail) && deckboy::core::seal::opensL(tail)) {
         hiddenSourcesFound_ = true;
+        karasokaSecret(8);
         deckboy::extras::openSeal("l", deckboy::core::seal::keyL(tail));
         std::error_code ec;
         fs::create_directories(Paths::stateDir(), ec);
@@ -5477,6 +6020,13 @@
         return;
       }
       double duration = std::max(0.0, cue.duration);
+      if (duration <= 0.0) {   // its file is still being read: see normalizeCueTiming
+        cue.inPointSeconds = std::max(0.0, seconds);
+        if (cue.outPointSeconds <= cue.inPointSeconds) cue.outPointSeconds = 0.0;
+        if (!changed) sampleNext = cue.inPointSeconds;
+        changed = true;
+        return;
+      }
       double next = snapToCueFrame(cue, seconds);
       double out = cue.outPointSeconds > 0.0 ? cue.outPointSeconds : duration;
       out = std::clamp(snapToCueFrame(cue, out), next, duration);
@@ -5508,7 +6058,8 @@
         return;
       }
       double duration = std::max(0.0, cue.duration);
-      double next = std::clamp(snapToCueFrame(cue, seconds), cue.inPointSeconds, duration);
+      double next = duration > 0.0 ? std::clamp(snapToCueFrame(cue, seconds), cue.inPointSeconds, duration)
+                                   : std::max(cue.inPointSeconds, seconds);   // still being read
       cue.outPointSeconds = next;
       if (!changed) {
         sampleNext = next;
@@ -5770,14 +6321,19 @@
 
   // DEVAMP: the looping cue on this deck plays out the pass it is on and then
   // ends as if it had never looped. False when nothing is playing there.
-  bool devampDeck(int deckIndex) {
+  bool devampDeck(int deckIndex, bool* deferred = nullptr, std::uint64_t* exitPass = nullptr) {
     MediaEngine* engine = mediaEngineForDeck(deckIndex);
     if (!engine || deckIndex < 0 || deckIndex >= static_cast<int>(project_.decks.size()) ||
         project_.decks[deckIndex].activeIndex < 0) {
       return false;
     }
-    engine->devamp();
-    triggerToast("devamp: " + deckLabel(deckIndex) + " ends after this pass");
+    const Cue* active = engine->activeCue();
+    if (!active || engine->state() == TransportState::Stopped || engine->playedToEnd() ||
+        resolvedCueEndAction(*active) != CueEndAction::Loop) return false;
+    const bool queued = engine->devamp();
+    if (deferred) *deferred = queued;
+    if (exitPass) *exitPass = engine->devampExitPass();
+    triggerToast("devamp: " + deckLabel(deckIndex) + (queued ? " ends after reserved pass" : " ends after this pass"));
     return true;
   }
 

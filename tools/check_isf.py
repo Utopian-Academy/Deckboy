@@ -52,8 +52,11 @@ def read_bmp(path):
     return w, abs(h), b"".join(rows)
 
 
-def dump(exe, shader, out, size, seconds=2):
+def dump(exe, shader, out, size, seconds=2, audio=None):
     env = dict(os.environ, SDL_AUDIODRIVER="dummy")
+    env.pop("DECKBOY_ISF_TEST_AUDIO", None)
+    if audio:
+        env["DECKBOY_ISF_TEST_AUDIO"] = audio
     r = subprocess.run([exe, "--gpu-source-dump", "isf:" + str(shader), str(out), size, str(seconds)], env=env,
                        capture_output=True, text=True, timeout=180)
     backend = next((l.split("on ", 1)[1] for l in r.stdout.splitlines() if "gpu-source-dump: on" in l), "?")
@@ -120,6 +123,70 @@ def main():
                "green on top, blue below, a red first column", "%s %s %s" % (at(32, 2), at(32, h - 3), at(0, 5)))
     else:
         expect(False, "the orientation shader ran", r.stderr.strip()[-200:])
+    # Standalone Shadertoy Image pass: exact corners and built-in clock values.
+    r, _ = dump(exe, ROOT / "tools/isf_tests/shadertoy_corners.frag", work / "toy.ppm", "64x48")
+    expect(r.returncode == 0, "the standalone Shadertoy Image pass ran", r.stderr.strip()[-200:])
+    if r.returncode == 0:
+        w, h, px = read_ppm(work / "toy.ppm")
+        at = lambda x, y: tuple(px[(y * w + x) * 3:(y * w + x) * 3 + 3])
+        expect(at(32, 2) == (0, 255, 0) and at(32, h - 3) == (0, 0, 255) and at(0, 5) == (255, 0, 0),
+               "Shadertoy pixel coordinates and built-in clock values are correct")
+    # Two imported stills: the asymmetric original 3x2 texture tests orientation,
+    # alpha and pixel helpers; a distinct 1x1 sentinel catches swapped sampler slots.
+    r, _ = dump(exe, ROOT / "tools/isf_tests/imported_texture.fs", work / "imported.ppm", "96x64")
+    expect(r.returncode == 0, "ISF imported images ran", r.stderr.strip()[-200:])
+    if r.returncode == 0:
+        w, h, px = read_ppm(work / "imported.ppm")
+        colours = ((255, 0, 0), (0, 255, 0), (0, 0, 255), (0, 255, 255), (255, 0, 255), (255, 255, 0))
+        expected = bytes(c for y in range(h) for x in range(w) for c in colours[(y * 2 // h) * 3 + x * 3 // w])
+        expect(px == expected, "every imported pixel, orientation, alpha check and sampler binding matches")
+    # Actual GPU spectrum texture, not a CPU colour mock. Left channel is the
+    # lower ISF row, right the upper. The two diagnostic tones occupy disjoint bins.
+    fft = ROOT / "tools/isf_tests/audio_fft.fs"
+    r, _ = dump(exe, fft, work / "fft_silent.ppm", "160x80")
+    expect(r.returncode == 0, "audioFFT shader runs with no audio", r.stderr.strip()[-200:])
+    if r.returncode == 0:
+        w, h, px = read_ppm(work / "fft_silent.ppm")
+        expect(px == bytes(w*h*3), "unavailable FFT is black, not stale audio")
+    r, _ = dump(exe, fft, work / "fft_tone.ppm", "160x80", audio="stereo")
+    expect(r.returncode == 0, "audioFFT shader renders synthetic stereo PCM", r.stderr.strip()[-200:])
+    if r.returncode == 0:
+        w, h, px = read_ppm(work / "fft_tone.ppm")
+        at = lambda x, y: tuple(px[(y*w+x)*3:(y*w+x)*3+3])
+        l, rr = at(15, 60), at(115, 20)
+        expect(l[0] >= 203 and rr[0] >= 127 and l[0] == l[1] == l[2] and rr[0] == rr[1] == rr[2]
+               and at(115, 60) == at(15, 20) == (0, 0, 0),
+               "stereo texture orientation, frequency, amplitude and exact quiet bins", str((l, rr)))
+    r, _ = dump(exe, ROOT / "tools/isf_tests/audio_fft_import.fs", work / "fft_import.ppm", "160x80", audio="stereo")
+    expect(r.returncode == 0, "FFT and imported still share the verified sampler layout", r.stderr.strip()[-200:])
+    if r.returncode == 0:
+        w, h, px = read_ppm(work / "fft_import.ppm")
+        at = lambda x, y: tuple(px[(y*w+x)*3:(y*w+x)*3+3])
+        expect(at(15, 20)[0] >= 203 and at(115, 20) == (0, 0, 0) and at(80, 60) == (17, 79, 203),
+               "mixed sampler never aliases the imported image", str((at(15, 20), at(80, 60))))
+    # A normal explicit pass must look exactly like the implied default.
+    # Unsupported framebuffer requests must fail, never produce a plausible
+    # but semantically wrong full-size RGBA8 picture.
+    passes = (
+        ("normal", '{"PASSES":[{"PERSISTENT":false,"FLOAT":0,"WIDTH":"$WIDTH","HEIGHT":"$HEIGHT"}]}', None),
+        ("persistent", '{"PASSES":[{"PERSISTENT":1}]}', "keeps a picture"),
+        ("float", '{"PASSES":[{"FLOAT":true}]}', "floating-point pass targets"),
+        ("half_width", '{"PASSES":[{"WIDTH":"$WIDTH/2.0"}]}', "unsupported WIDTH"),
+    )
+    for name, header, reason in passes:
+        shader = work / ("pass_" + name + ".fs")
+        out = work / ("pass_" + name + ".ppm")
+        shader.write_text("/*" + header + "*/\nvoid main(){gl_FragColor=vec4(1.,0.,0.,1.);}\n", encoding="utf-8")
+        if out.exists():
+            out.unlink()
+        r, _ = dump(exe, shader, out, "64x48")
+        if reason is None:
+            expect(r.returncode == 0 and out.exists() and
+                   read_ppm(out) == (64, 48, bytes([255, 0, 0]) * (64 * 48)),
+                   "explicit normal pass renders exact red")
+        else:
+            expect(r.returncode == 6 and reason in (r.stdout + r.stderr) and not out.exists(),
+                   "unsupported " + name + " pass fails with its reason, without a misleading picture", r.stdout + r.stderr)
     # 3. the shipped shaders
     shipped = sorted((ROOT / "data/shaders").glob("*.fs"))
     expect(len(shipped) >= 4, "Deckboy ships shaders", str(len(shipped)))
@@ -197,6 +264,53 @@ def main():
         check_beam_lab_app(exe, work / "beam_lab_app", expect)
         from check_scan_relief_app import check_app as check_scan_relief_app
         check_scan_relief_app(exe, work / "scan_relief_app", expect)
+        # The same entry point the operator uses: load a raw Image file, take it
+        # on air and inspect its actual pixels instead of merely parsing GLSL.
+        toy = ROOT / "tools/isf_tests/shadertoy_corners.frag"
+        toy_show = work / "toy-show.deckboy"
+        toy_show.write_text("update_check\t0\nui_sounds\t0\nui_scale\t1.5\n", encoding="utf-8")
+        with Runtime(exe, work / "run-toy", toy_show, visible=virtual_display) as db:
+            db.send("MASTERVOL 0")
+            db.send("DECK 1")
+            db.send("SHADER LOAD " + str(toy))
+            db.send("SELECT 1")
+            status = db.send("SHADER STATUS")
+            expect("ok inputs=0" in status, "SHADER LOAD accepts a standalone Image tab", status)
+            db.send("OUTPUT SELECT 1")
+            db.send("OUTPUT ON")
+            set_output_raster(db, 1920, 1080, virtual_display)
+            db.send("DECK 1")
+            db.send("SELECT 1")
+            db.send("TAKE")
+            time.sleep(3)
+            out = db.snapshot(work / "toy-output.bmp", output=True)
+            w, h, px = read_bmp(out)
+            at = lambda x, y: tuple(px[(y * w + x) * 3:(y * w + x) * 3 + 3])
+            expect(w == 1920 and h == 1080 and at(w // 2, h // 4) == (0, 255, 0) and
+                   at(w // 2, 3 * h // 4) == (0, 0, 255), "the real output shows the Image pass at 1080p")
+        imported = ROOT / "tools/isf_tests/imported_texture.fs"
+        imported_show = work / "imported-show.deckboy"
+        imported_show.write_text("update_check\t0\nui_sounds\t0\nui_scale\t1.5\n", encoding="utf-8")
+        with Runtime(exe, work / "run-imported", imported_show, visible=virtual_display) as db:
+            db.send("MASTERVOL 0")
+            db.send("DECK 1")
+            db.send("SHADER LOAD " + str(imported))
+            db.send("SELECT 1")
+            status = db.send("SHADER STATUS")
+            expect("ok inputs=0" in status, "SHADER LOAD resolves local imported textures", status)
+            db.send("OUTPUT SELECT 1")
+            db.send("OUTPUT ON")
+            set_output_raster(db, 1920, 1080, virtual_display)
+            db.send("DECK 1")
+            db.send("SELECT 1")
+            db.send("TAKE")
+            time.sleep(3)
+            out = db.snapshot(work / "imported-output.bmp", output=True)
+            w, h, px = read_bmp(out)
+            at = lambda x, y: tuple(px[(y * w + x) * 3:(y * w + x) * 3 + 3])
+            expected = ((255, 0, 0), (0, 255, 0), (0, 0, 255), (0, 255, 255), (255, 0, 255), (255, 255, 0))
+            actual = tuple(at(w * (2 * x + 1) // 6, h * (2 * y + 1) // 4) for y in range(2) for x in range(3))
+            expect(w == 1920 and h == 1080 and actual == expected, "the real output shows both imported samplers at 1080p")
     print("shaders: %s" % ("FAIL (%d)" % failures if failures else "ok"))
     return 1 if failures else 0
 

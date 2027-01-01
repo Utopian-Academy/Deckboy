@@ -1,0 +1,140 @@
+{
+ "about": "What tools/annotate_tracker_video.py writes over the site's tracker video. Times are song positions, ORDER:ROW in hex, so the notes land on the same moments in any recording of the song. A caption sits at the foot of the tracker's page; a tag sits on a channel's tile, with an outline round it while it lasts. Plugin names go in the text as they are, when a mix uses them.",
+ "song": "Deckboy Collage v8, mixed as tracker-sound/theme-mix-commands.txt",
+ "captions": [
+  {
+   "from": "00:00",
+   "to": "00:1F",
+   "title": "This is Deckboy's music tracker",
+   "text": "Each row is a moment. The song reads top to bottom.",
+   "mark": "row",
+   "mark_text": "the row playing now"
+  },
+  {
+   "from": "00:20",
+   "to": "00:3F",
+   "title": "A note plays a clip",
+   "text": "A-3 01 40: player 01 at A-3, volume 40. Picture and sound come together.",
+   "mark": "row",
+   "mark_text": "note · player · volume"
+  },
+  {
+   "from": "01:00",
+   "to": "01:1F",
+   "title": "A column is a channel, a tile is a channel",
+   "text": "Bass and drums come in. The bass opens up as the pattern turns its filter."
+  },
+  {
+   "from": "01:20",
+   "to": "01:3F",
+   "title": "Now the drums' columns",
+   "text": "4 kick, 5 snare, 6 tick: the typewriter comes out of blocks."
+  },
+  {
+   "from": "02:00",
+   "to": "02:1F",
+   "title": "A new player takes the tune",
+   "text": "The bombarde, with a walking bass under it."
+  },
+  {
+   "from": "02:20",
+   "to": "02:3F",
+   "title": "Fills on the drums",
+   "text": "Taiko, tabor and tabla, each a clip of its own."
+  },
+  {
+   "from": "03:00",
+   "to": "03:1F",
+   "title": "The break",
+   "text": "An echo on the marimba, and its picture leaves trails."
+  },
+  {
+   "from": "03:20",
+   "to": "03:3F",
+   "title": "Knobs turned by the pattern",
+   "text": "The log xylophone folds into a kaleidoscope, a row at a time."
+  },
+  {
+   "from": "04:00",
+   "to": "04:1F",
+   "title": "Everyone in",
+   "text": "The bombarde asks, the marimba answers, on the same channel."
+  },
+  {
+   "from": "04:20",
+   "to": "04:3F",
+   "title": "The build",
+   "text": "The snare drummer turns to outlines as it rises."
+  },
+  {
+   "from": "05:00",
+   "to": "05:37",
+   "title": "Home",
+   "text": "The marimba once more, and every effect back to clean."
+  },
+  {
+   "from": "05:38",
+   "to": "END",
+   "title": "The last hit: a pool break",
+   "text": "The song stops and lets it ring out."
+  }
+ ],
+ "tags": [
+  {
+   "from": "01:00",
+   "to": "01:3F",
+   "channel": 3,
+   "tag": "FILTER OPENING"
+  },
+  {
+   "from": "01:00",
+   "to": "01:20",
+   "channel": 6,
+   "tag": "MOSAIC CLEARING"
+  },
+  {
+   "from": "03:00",
+   "to": "03:3F",
+   "channel": 1,
+   "tag": "ECHO + TRAILS"
+  },
+  {
+   "from": "03:00",
+   "to": "03:20",
+   "channel": 3,
+   "tag": "FILTER CLOSING"
+  },
+  {
+   "from": "03:21",
+   "to": "03:3F",
+   "channel": 3,
+   "tag": "FILTER OPENING"
+  },
+  {
+   "from": "03:20",
+   "to": "03:3F",
+   "channel": 2,
+   "tag": "KALEIDOSCOPE"
+  },
+  {
+   "from": "04:20",
+   "to": "04:3F",
+   "channel": 5,
+   "tag": "OUTLINES"
+  },
+  {
+   "from": "05:38",
+   "to": "END",
+   "channel": 6,
+   "tag": "LAST HIT"
+  }
+ ],
+ "channel_names": {
+  "1": "Tune",
+  "2": "Tune 2",
+  "3": "Bass",
+  "4": "Kick",
+  "5": "Snare",
+  "6": "Tick"
+ }
+}

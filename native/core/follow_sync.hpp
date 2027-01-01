@@ -19,8 +19,38 @@
 #include <cstdint>
 #include <cstdlib>
 #include <string>
+#include "core/sha256.hpp"
 
 namespace deckboy::core::follow {
+
+// The desk identity and complete source path, not the display basename,
+// identify a carried media file. Include an unambiguous boundary between
+// the two fields and use a stable digest across launches and platforms.
+inline std::string carriedMediaKey(const std::string& desk, const std::string& source) {
+  return Sha256::hex(Sha256::of(std::to_string(desk.size()) + ":" + desk + source));
+}
+
+// recv() may report a complete goodbye and EOF in one poll. Dispatch the
+// queued complete lines in wire order BEFORE reporting a closed socket,
+// otherwise a deliberate SYNC END looks like a failed leading desk. Partial
+// lines are not commands. If a line handler closes the connection itself,
+// stop and let that handler own the disconnect.
+template <class OnLine, class OnClosed>
+bool finishRead(std::string& buffer, const char* closedWhy,
+                OnLine&& onLine, OnClosed&& onClosed) {
+  std::size_t eol;
+  while ((eol = buffer.find('\n')) != std::string::npos) {
+    std::string line = buffer.substr(0, eol);
+    buffer.erase(0, eol + 1);
+    if (!line.empty() && line.back() == '\r') line.pop_back();
+    if (!onLine(line)) return false;
+  }
+  if (closedWhy) {
+    onClosed(closedWhy);
+    return false;
+  }
+  return true;
+}
 
 struct SyncLine {
   std::string cue = "-", file, name, state = "stopped", transStyle = "crossfade";

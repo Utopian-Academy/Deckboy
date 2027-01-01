@@ -206,6 +206,27 @@ void checkPeriod(const nd::Frame3& F) {
 }  // namespace
 
 int main() {
+  // Native preserves the exact old cap; Detail changes only the march raster,
+  // never scene aspect, step budget or the clipping/period checks below.
+  auto checkGpuRaster = [](int w, int h, int detail, bool native,
+                          int ew, int eh, int sw, int sh) {
+    const auto got = nd::gpuRasterFor(w, h, detail, native);
+    expect(got.w == ew && got.h == eh && got.sceneW == sw && got.sceneH == sh,
+           "GPU raster and independent scene aspect");
+  };
+  checkGpuRaster(1920, 1080, 0, false, 480, 270, 1920, 1080);
+  checkGpuRaster(1920, 1080, 1, false, 800, 450, 1920, 1080);
+  checkGpuRaster(1920, 1080, 2, false, 1280, 720, 1920, 1080);
+  checkGpuRaster(1920, 1080, 1, true, 1920, 1080, 1920, 1080);
+  checkGpuRaster(3840, 2160, 1, true, 1920, 1080, 1920, 1080);
+  checkGpuRaster(3840, 2160, 1, false, 800, 450, 1920, 1080);
+  checkGpuRaster(1080, 1920, 1, false, 540, 960, 540, 960);
+  checkGpuRaster(1921, 1081, 1, false, 800, 450, 1921, 1081);
+  checkGpuRaster(1921, 1081, 1, true, 1921, 1081, 1921, 1081);
+  checkGpuRaster(320, 180, 2, false, 320, 180, 320, 180);
+  checkGpuRaster(3840, 2, 0, false, 3840, 2, 3840, 2);
+  expect(nd::stepsFor(0) == 72 && nd::stepsFor(1) == 96 && nd::stepsFor(2) == 128,
+         "existing Detail step budgets unchanged");
   checkRibbonsApart();
   const struct { double wind, size, density, turn; std::uint32_t seed; int objects; const char* label; } settings[] = {
       {0.4, 0.6, 1.0, 0.0, 1, -1, "defaults, full"},

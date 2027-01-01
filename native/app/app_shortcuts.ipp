@@ -343,6 +343,14 @@
     return shortcutCache_;
   }
 
+  // The first key an action answers to now, or nothing when it has none.
+  std::string shortcutKeyOf(const char* id) {
+    const int index = shortcutActionIndex(id);
+    if (index < 0) return std::string();
+    const auto& slots = activeShortcutProfile().keys[static_cast<std::size_t>(index)];
+    return shortcutChordName(slots[0].empty() ? slots[1] : slots[0]);
+  }
+
   bool shortcutProfileIsFactory() { return activeShortcutProfile().name == "Factory" && project_.keyProfile.empty(); }
 
   // The action a chord does in the profile in use; -1 for none.

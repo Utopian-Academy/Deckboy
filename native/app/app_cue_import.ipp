@@ -252,7 +252,7 @@
       std::size_t end = parts.size();
       const std::string& lastWord = parts.back();
       if (parts.size() > 3 && !lastWord.empty() && lastWord.back() == '%') {
-        x01 = std::clamp(static_cast<float>(std::atof(lastWord.c_str())) / 100.0f, 0.0f, 1.0f);
+        x01 = std::clamp(static_cast<float>(deckboy::core::utils::finiteAtofD(lastWord.c_str())) / 100.0f, 0.0f, 1.0f);
         --end;
       }
       std::string what;
@@ -913,15 +913,19 @@
   // A playlist that fills itself from a folder. See Deck::watchFolder for the
   // design; the scanning, and the rule that a file must hold still before it
   // is taken, are core/watch_folder.hpp, shared with Deckboy Mini's --watch.
-  // One per playlist, by index, following Deck::watchFolder every tick.
-  std::vector<deckboy::core::WatchFolder> watchFolders_;
+  // One per playlist, by the same runtime key as its playback engine.
+  // Indexes move when an earlier deck is removed, and a new show can use
+  // the same folder. A watcher must not inherit another playlist's seen
+  // files, nor forget its own (including arrivals removed with UNDO).
+  std::map<std::uint64_t, deckboy::core::WatchFolder> watchFolders_;
 
   // The WATCH verb's counters, summed over the playlists: an operator whose
   // files are not arriving has to be able to tell a folder nobody is looking
   // at from a folder that is being looked at and is empty.
   std::string watchFolderCounters() const {
     int scans = 0, seen = 0, taken = 0;
-    for (const auto& folder : watchFolders_) {
+    for (const auto& [key, folder] : watchFolders_) {
+      (void)key;
       scans += folder.scans();
       seen += folder.lastSeen();
       taken += folder.taken();
@@ -980,48 +984,25 @@
       return;
     }
 
-    std::vector<std::pair<std::string, std::string>> options;
-    const fs::path parent = folder.parent_path();
-    if (!parent.empty() && parent != folder) {
-      options.push_back({"dir:" + parent.string(), ".. up to " +
-                         (parent.filename().empty() ? parent.string()
-                                                    : parent.filename().string())});
-    }
-
-    std::vector<std::pair<std::string, std::string>> dirs;
-    std::vector<std::pair<std::string, std::string>> files;
-    std::error_code walkEc;
-    fs::directory_iterator it(folder, walkEc), end;
-    if (walkEc) {
+    // The listing is core/media_browser.hpp, shared with Deckboy Mini's
+    // browser, so both show a folder the same way.
+    const deckboy::core::browse::Listing listing = deckboy::core::browse::list(
+      folder, [](const fs::path& p) { return deckboy::core::media::isDeskImportablePath(p); });
+    if (!listing.error.empty()) {
       // A folder that cannot be read says so. Listing it as empty is the
       // difference between "there is nothing here" and "I could not look".
       triggerToast("browse: cannot read " + folder.filename().string() +
-                     " (" + walkEc.message() + ")",
+                     " (" + listing.error + ")",
                    ToastKind::Warning, kToastReadableMs);
       return;
     }
-    for (; it != end; it.increment(walkEc)) {
-      if (walkEc) break;
-      const fs::path entry = it->path();
-      const std::string name = entry.filename().string();
-      if (name.empty() || name[0] == '.') continue;   // hidden, and "." / ".."
-      std::error_code kindEc;
-      if (it->is_directory(kindEc)) {
-        dirs.push_back({"dir:" + entry.string(), "[ " + name + " ]"});
-      } else if (it->is_regular_file(kindEc) && deckboy::core::media::isDeskImportablePath(entry)) {
-        files.push_back({"file:" + entry.string(), name});
-      }
+    std::vector<std::pair<std::string, std::string>> options;
+    for (const auto& entry : listing.entries) {
+      using Kind = deckboy::core::browse::Entry::Kind;
+      if (entry.kind == Kind::Up) options.push_back({"dir:" + entry.path.string(), ".. up to " + entry.name});
+      else if (entry.kind == Kind::Folder) options.push_back({"dir:" + entry.path.string(), "[ " + entry.name + " ]"});
+      else options.push_back({"file:" + entry.path.string(), entry.name});
     }
-    // Case-insensitive, so a folder of episodes reads the way it does
-    // everywhere else rather than putting every capital letter first.
-    const auto byName = [](const std::pair<std::string, std::string>& a,
-                           const std::pair<std::string, std::string>& b) {
-      return toLower(a.second) < toLower(b.second);
-    };
-    std::sort(dirs.begin(), dirs.end(), byName);
-    std::sort(files.begin(), files.end(), byName);
-    options.insert(options.end(), dirs.begin(), dirs.end());
-    options.insert(options.end(), files.begin(), files.end());
 
     if (options.empty()) {
       triggerToast(folder.filename().string() + ": nothing playable here");
@@ -1082,27 +1063,32 @@
   }
 
   void serviceWatchFolders() {
-    // The desk's own filter: MIDI files and presentations too.
-    while (watchFolders_.size() < project_.decks.size()) {
-      watchFolders_.emplace_back([](const dbfs::path& p) { return deckboy::core::media::isDeskImportablePath(p); });
-    }
-    if (watchFolders_.size() > project_.decks.size()) {
-      watchFolders_.erase(watchFolders_.begin() + static_cast<std::ptrdiff_t>(project_.decks.size()), watchFolders_.end());
-    }
+    // Retire watchers for playlists that left the show. WatchFolder's
+    // scan state is shared with its worker, so an in-flight scan of a
+    // removed playlist can finish without writing into a different one.
+    std::erase_if(watchFolders_, [&](const auto& entry) {
+      return std::none_of(project_.decks.begin(), project_.decks.end(),
+                          [&](const Deck& deck) { return deck.runtimeKey == entry.first; });
+    });
     const double now = nowSeconds();
     // importPaths works on the FOCUSED playlist, so the focus moves once per
     // playlist that has something, and goes back where it was.
     const int wasFocused = project_.focusedDeckIndex;
     int imported = 0;
     for (std::size_t i = 0; i < project_.decks.size(); ++i) {
-      deckboy::core::WatchFolder& watch = watchFolders_[i];
-      watch.setFolder(project_.decks[i].watchFolder);
+      const Deck& deck = project_.decks[i];
+      // The desk's own filter: MIDI files and presentations too.
+      auto it = watchFolders_.try_emplace(deck.runtimeKey, [](const dbfs::path& p) {
+        return deckboy::core::media::isDeskImportablePath(p);
+      }).first;
+      deckboy::core::WatchFolder& watch = it->second;
+      watch.setFolder(deck.watchFolder);
       if (watch.needsSeed()) {
         // What the playlist already holds is not new: without this, opening a
         // show whose watch folder still has yesterday's files imports every
         // one of them a second time.
         std::vector<std::string> held;
-        for (const auto& cue : project_.decks[i].cues) held.push_back(cue.path);
+        for (const auto& cue : deck.cues) held.push_back(cue.path);
         watch.seed(held);
       }
       const std::vector<std::string> arrived = watch.poll(now);

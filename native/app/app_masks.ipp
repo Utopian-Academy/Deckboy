@@ -147,6 +147,12 @@
     if (r.signature != signature) {
       const std::vector<std::uint8_t> alpha = deckboy::masks::rasterizeMask(live, rw, rh);
       r.rgba.assign(alpha.size() * 4, 255);
+#if defined(DECKBOY_EXPERIMENTAL_REGION_MASKS)
+      // Same R8 contract for authored paths and the private region-mask API.
+      // No region producer is registered here; normal mask cache semantics remain.
+      if (!deckboy::regions::planeToRgba(alpha, r.rgba, use == MaskUse::Matte, matteOpacity))
+        return nullptr;
+#else
       const double strength = std::clamp(matteOpacity, 0.0, 1.0);
       for (std::size_t i = 0; i < alpha.size(); ++i) {
         std::uint8_t a = alpha[i];
@@ -156,6 +162,7 @@
         }
         r.rgba[i * 4 + 3] = a;
       }
+#endif
       r.w = rw;
       r.h = rh;
       r.signature = std::move(signature);
@@ -748,6 +755,262 @@
     return cuePlacementFor(&cue, fw, fh, bounds).destination;
   }
 
+#if defined(DECKBOY_EXPERIMENTAL_REGION_MASKS)
+  std::unique_ptr<deckboy::visual_tracking::MaskWorker> visualRegionWorker_;
+  int visualRegionDeck_ = -1, visualRegionOutput_ = -1;
+#if defined(DECKBOY_EXPERIMENTAL_REGION_MASK_UI)
+  enum class VisualRegionUiState { Off, Waiting, Active, NoFresh, Unsupported, ReArm, Unavailable };
+  VisualRegionUiState visualRegionUiState_ = VisualRegionUiState::Off;
+  unsigned visualRegionPreset_ = 0;
+  deckboy::visual_tracking::SessionFence visualRegionFence_;
+  std::string visualRegionOutputName_;
+  bool visualRegionUiArmed_ = false;
+#endif
+  void initializeVisualRegionMask() {
+    // Private test/experimental launcher opts in explicitly; old shows and
+    // release builds never acquire a worker or change authored masks.
+    auto choose = [](const char* name) {
+      const char* p = std::getenv(name);
+      if (!p || !*p) return -1;
+      char* end = nullptr; const long n = std::strtol(p, &end, 10);
+      return end && !*end && n >= 1 && n <= 64 ? int(n - 1) : -1;
+    };
+    visualRegionDeck_ = choose("DECKBOY_VISUAL_REGION_DECK");
+    visualRegionOutput_ = choose("DECKBOY_VISUAL_REGION_OUTPUT");
+    if (visualRegionDeck_ < 0 || visualRegionOutput_ < 0) return;
+    deckboy::visual_tracking::Settings detection;
+    if (const char* rgb = std::getenv("DECKBOY_VISUAL_REGION_MARKER"); rgb && *rgb) {
+      // Strict RGB hex; a malformed explicit marker must not silently arm a bright-blob cut.
+      if (std::strlen(rgb) != 6) return;
+      unsigned value = 0;
+      for (const char* q = rgb; *q; ++q) {
+        const char c = *q;
+        unsigned digit = c >= '0' && c <= '9' ? unsigned(c - '0') :
+          c >= 'a' && c <= 'f' ? unsigned(c - 'a' + 10) :
+          c >= 'A' && c <= 'F' ? unsigned(c - 'A' + 10) : 16u;
+        if (digit > 15) return;
+        value = value * 16 + digit;
+      }
+      detection.mode = deckboy::visual_tracking::Mode::Markers;
+      detection.markers[0].rgb = {static_cast<std::uint8_t>(value >> 16),
+                                  static_cast<std::uint8_t>(value >> 8),
+                                  static_cast<std::uint8_t>(value)};
+    }
+    deckboy::regions::Settings shape;
+    shape.shape = deckboy::regions::Shape::Object;
+    shape.featherPx = 3;
+    try {
+      visualRegionWorker_ = std::make_unique<deckboy::visual_tracking::MaskWorker>(detection, shape);
+      if (!visualRegionWorker_->start()) visualRegionWorker_.reset();
+#if defined(DECKBOY_EXPERIMENTAL_REGION_MASK_UI)
+      visualRegionUiState_ = visualRegionWorker_ ? VisualRegionUiState::Waiting : VisualRegionUiState::Unavailable;
+#endif
+    } catch (...) {
+      visualRegionWorker_.reset();
+#if defined(DECKBOY_EXPERIMENTAL_REGION_MASK_UI)
+      visualRegionUiState_ = VisualRegionUiState::Unavailable;
+#endif
+    }
+  }
+  const DecodedFrame* visualRegionEligibleFrame(OutputRuntime& rt, int deck, const Cue* cue,
+                                                const SDL_Rect& bounds, const OutputLayer* layer,
+                                                MediaEngine*& selectedEngine) {
+    selectedEngine = nullptr;
+    if (!cue || cue->kind != CueKind::Video || !cue->effects.empty() ||
+        cueHasGeometryLfo(*cue) || cue->flipHorizontal || cue->flipVertical ||
+        cue->outputRotationDegrees != 0 || cue->cropLeft != 0 || cue->cropRight != 0 ||
+        cue->cropTop != 0 || cue->cropBottom != 0 || rt.hdr ||
+        (layer && (layer->warpEnabled || layer->x != 0 || layer->y != 0 || layer->w != 1 || layer->h != 1)) ||
+        bounds.x != 0 || bounds.y != 0 || bounds.w != rt.compositorWidth ||
+        bounds.h != rt.compositorHeight) return nullptr;
+    DeckRuntime* dr = runtimeForDeck(deck);
+    if (!dr || !dr->mediaEngine) return nullptr;
+    auto& engine = *dr->mediaEngine;
+    if (engine.state() != TransportState::Playing || engine.transitionRunning() ||
+        !engine.activeCue() || engine.activeCue()->id != cue->id) return nullptr;
+    const auto* f = engine.visualRegionFrame();
+    if (!f || f->placeholder || f->isGpu() || f->gpuSource || f->hdrLinear ||
+        f->format != FramePixelFormat::RGBA32 || f->width <= 0 || f->height <= 0 ||
+        f->width > 8192 || f->height > 8192 || f->pixels.size() < std::size_t(f->width)*f->height*4 ||
+        f->placedWidth() != f->width || f->placedHeight() != f->height) return nullptr;
+    const auto placement = cuePlacementFor(cue, f->width, f->height, bounds);
+    if (placement.source.x || placement.source.y || placement.source.w != f->width ||
+        placement.source.h != f->height || placement.destination.x != bounds.x ||
+        placement.destination.y != bounds.y || placement.destination.w != bounds.w ||
+        placement.destination.h != bounds.h || placement.rotationDegrees != 0 ||
+        placement.flip != SDL_FLIP_NONE) return nullptr;
+    selectedEngine = &engine;
+    return f;
+  }
+
+#if defined(DECKBOY_EXPERIMENTAL_REGION_MASK_UI)
+  // The tracker needs the picture in memory, which a clip on the fast path
+  // isn't. Ask the clip on air for it while armed, without reopening the file.
+  void visualRegionReadsPixels(int deck, bool on) {
+    DeckRuntime* dr = runtimeForDeck(deck);
+    if (!dr || !dr->mediaEngine) return;
+    dr->mediaEngine->setTrackerPixelFrames(on);
+    if (const Cue* active = activeCuePtr(deck)) dr->mediaEngine->adoptLookWithoutRestart(*active);
+  }
+  void disableVisualRegionUi() {
+    visualRegionWorker_.reset();
+    if (visualRegionUiArmed_) visualRegionReadsPixels(visualRegionDeck_, false);
+    // A new worker's upload ticket begins at one. Never reuse the old
+    // worker's texture/serial even if the same pointer or cue is selected.
+    for (auto& runtime : outputRuntimes_) {
+      auto it = runtime.maskTextures.find("__private_visual_region__");
+      if (it != runtime.maskTextures.end()) {
+        if (it->second.texture) SDL_DestroyTexture(it->second.texture);
+        runtime.maskTextures.erase(it);
+      }
+    }
+    visualRegionDeck_ = visualRegionOutput_ = -1;
+    visualRegionUiArmed_ = false;
+    visualRegionFence_ = {};
+    visualRegionOutputName_.clear();
+    visualRegionUiState_ = VisualRegionUiState::Off;
+  }
+  bool visualRegionUiSourceMatches() {
+    if (!visualRegionUiArmed_) return true; // explicit launcher configuration
+    if (visualRegionOutput_ < 0 || visualRegionOutput_ >= static_cast<int>(project_.outputs.size()) ||
+        visualRegionDeck_ < 0 || visualRegionDeck_ >= static_cast<int>(project_.decks.size())) return false;
+    const auto* rt = runtimeForOutput(visualRegionOutput_);
+    const auto* dr = runtimeForDeck(visualRegionDeck_);
+    return rt && dr && dr->mediaEngine &&
+           visualRegionFence_.matches(dr->mediaEngine->visualRegionSource(), rt->outputRenderer, rt->compositorTexture) &&
+           project_.outputs[static_cast<std::size_t>(visualRegionOutput_)].enabled &&
+           project_.outputs[static_cast<std::size_t>(visualRegionOutput_)].mirrorSourceOutputIndex < 0 &&
+           project_.outputs[static_cast<std::size_t>(visualRegionOutput_)].name == visualRegionOutputName_;
+  }
+  void cycleVisualRegionPreset() {
+    disableVisualRegionUi();
+    visualRegionPreset_ = (visualRegionPreset_ + 1) % 4;
+  }
+  std::string visualRegionPresetLabel() const {
+    if (visualRegionWorker_ && !visualRegionUiArmed_) return deckboy::core::i18n::translate("launcher configuration");
+    switch (visualRegionPreset_) {
+      case 1: return deckboy::core::i18n::translate("red markers");
+      case 2: return deckboy::core::i18n::translate("green markers");
+      case 3: return deckboy::core::i18n::translate("blue markers");
+      default: return deckboy::core::i18n::translate("bright regions");
+    }
+  }
+  std::string visualRegionStatusLabel() {
+    if (visualRegionWorker_ && !visualRegionUiSourceMatches())
+      visualRegionUiState_ = VisualRegionUiState::ReArm;
+    if (visualRegionWorker_ && visualRegionUiState_ != VisualRegionUiState::ReArm &&
+        (project_.focusedDeckIndex != visualRegionDeck_ || maskTargetOutput() != visualRegionOutput_))
+      return deckboy::core::i18n::translate("visual tracking armed on another deck or output");
+    switch (visualRegionUiState_) {
+      case VisualRegionUiState::Waiting: return deckboy::core::i18n::translate("visual tracking armed; waiting for frame");
+      case VisualRegionUiState::Active: return deckboy::core::i18n::translate("visual tracking active");
+      case VisualRegionUiState::NoFresh: return deckboy::core::i18n::translate("visual tracking: no fresh region; picture unchanged");
+      case VisualRegionUiState::Unsupported: return deckboy::core::i18n::translate("visual tracking unsupported here; picture unchanged");
+      case VisualRegionUiState::ReArm: return deckboy::core::i18n::translate("visual tracking source changed; disable and re-arm");
+      case VisualRegionUiState::Unavailable: return deckboy::core::i18n::translate("visual tracking worker unavailable");
+      default: return deckboy::core::i18n::translate("visual tracking off");
+    }
+  }
+  void toggleVisualRegionUi() {
+    if (visualRegionWorker_) { disableVisualRegionUi(); return; }
+    const int deck = project_.focusedDeckIndex, output = maskTargetOutput();
+    const Cue* picked = selectedCuePtr();
+    const Cue* active = deck >= 0 && deck < static_cast<int>(project_.decks.size()) ? activeCuePtr(deck) : nullptr;
+    auto* rt = output >= 0 && output < static_cast<int>(project_.outputs.size()) ? runtimeForOutput(output) : nullptr;
+    const MaskModel* layerMask = nullptr; const MaskModel* cueMask = nullptr; const Cue* actual = nullptr;
+    if (deck < 0 || deck >= static_cast<int>(project_.decks.size()) ||
+        output < 0 || output >= static_cast<int>(project_.outputs.size()) ||
+        !picked || !active || picked->id != active->id || !rt || !rt->outputRenderer ||
+        !rt->compositorTexture || !project_.outputs[static_cast<std::size_t>(output)].enabled ||
+        project_.outputs[static_cast<std::size_t>(output)].mirrorSourceOutputIndex >= 0 ||
+        stackPositionFor(output, deck) < 0) {
+      visualRegionUiState_ = VisualRegionUiState::Unsupported; return;
+    }
+    masksForDeckLayer(output, deck, layerMask, cueMask, actual);
+    const auto* layer = layerRecordFor(output, deck);
+    const SDL_Rect bounds{0, 0, rt->compositorWidth, rt->compositorHeight};
+    MediaEngine* engine = nullptr;
+    visualRegionReadsPixels(deck, true);
+    if (layerMask || cueMask || !actual || actual->id != active->id ||
+        (layer && !layer->blendMode.empty() && layer->blendMode != "dissolve") ||
+        !visualRegionEligibleFrame(*rt, deck, active, bounds, layer, engine) ||
+        !engine || !engine->visualRegionSource()) {
+      visualRegionReadsPixels(deck, false);
+      visualRegionUiState_ = VisualRegionUiState::Unsupported; return;
+    }
+    deckboy::visual_tracking::Settings detection;
+    if (visualRegionPreset_ != 0) {
+      detection.mode = deckboy::visual_tracking::Mode::Markers;
+      detection.markers[0].rgb = visualRegionPreset_ == 1 ? std::array<std::uint8_t,3>{255,32,22} :
+        visualRegionPreset_ == 2 ? std::array<std::uint8_t,3>{18,240,44} :
+                                  std::array<std::uint8_t,3>{20,64,255};
+    }
+    deckboy::regions::Settings shape;
+    shape.shape = deckboy::regions::Shape::Object; shape.featherPx = 3;
+    try {
+      auto worker = std::make_unique<deckboy::visual_tracking::MaskWorker>(detection, shape);
+      if (!worker->start()) { visualRegionReadsPixels(deck, false); visualRegionUiState_ = VisualRegionUiState::Unavailable; return; }
+      visualRegionOutputName_ = project_.outputs[static_cast<std::size_t>(output)].name;
+      visualRegionDeck_ = deck; visualRegionOutput_ = output;
+      visualRegionFence_ = {engine->visualRegionSource(), rt->outputRenderer, rt->compositorTexture};
+      visualRegionUiArmed_ = true;
+      visualRegionUiState_ = VisualRegionUiState::Waiting;
+      visualRegionWorker_ = std::move(worker);
+    } catch (...) { disableVisualRegionUi(); visualRegionUiState_ = VisualRegionUiState::Unavailable; }
+  }
+#endif
+
+  SDL_Texture* visualRegionTexture(OutputRuntime& rt, int output, int deck,
+                                  const Cue* cue, const SDL_Rect& bounds, const OutputLayer* layer) {
+    if (!visualRegionWorker_ || output != visualRegionOutput_ || deck != visualRegionDeck_) return nullptr;
+#if defined(DECKBOY_EXPERIMENTAL_REGION_MASK_UI)
+    if (!visualRegionUiSourceMatches()) { visualRegionUiState_ = VisualRegionUiState::ReArm; return nullptr; }
+#endif
+    MediaEngine* engine = nullptr;
+    const auto* f = visualRegionEligibleFrame(rt, deck, cue, bounds, layer, engine);
+    if (!f || !engine) {
+#if defined(DECKBOY_EXPERIMENTAL_REGION_MASK_UI)
+      visualRegionUiState_ = VisualRegionUiState::Unsupported;
+#endif
+      return nullptr;
+    }
+    const auto source = engine->visualRegionSource(), serial = engine->visualRegionSerial();
+    const auto now = SDL_GetTicks();
+    visualRegionWorker_->submit({f->width, f->height, std::size_t(f->width)*4, f->pixels,
+                                 deckboy::visual_tracking::PixelFormat::Rgba8}, source, serial, now);
+    const auto* mask = visualRegionWorker_->current(source, serial, now);
+    if (!mask) {
+#if defined(DECKBOY_EXPERIMENTAL_REGION_MASK_UI)
+      visualRegionUiState_ = VisualRegionUiState::NoFresh;
+#endif
+      return nullptr; // loss, stale, unsupported, pending: leave ordinary picture intact.
+    }
+#if defined(DECKBOY_EXPERIMENTAL_REGION_MASK_UI)
+    visualRegionUiState_ = VisualRegionUiState::Unsupported;
+#endif
+    auto& slot = rt.maskTextures["__private_visual_region__"];
+    slot.usedAtMs = now;
+    if (slot.texture) {
+      float w = 0, h = 0; SDL_GetTextureSize(slot.texture, &w, &h);
+      if (int(w) != mask->width || int(h) != mask->height) {
+        SDL_DestroyTexture(slot.texture); slot.texture = nullptr;
+      }
+    }
+    if (!slot.texture) {
+      slot.texture = deckboyCreateTexture(rt.outputRenderer, SDL_PIXELFORMAT_RGBA32,
+                                          SDL_TEXTUREACCESS_STATIC, mask->width, mask->height);
+      if (!slot.texture) return nullptr;
+      SDL_SetTextureScaleMode(slot.texture, SDL_SCALEMODE_LINEAR);
+      slot.serial = 0;
+    }
+    if (slot.serial != mask->stamp.ticket) {
+      if (!SDL_UpdateTexture(slot.texture, nullptr, mask->rgba.data(), mask->width * 4)) return nullptr;
+      slot.serial = mask->stamp.ticket;
+    }
+    const bool ready = maskBlendSupported(slot.texture, maskCutBlend());
+    return ready ? slot.texture : nullptr;
+  }
+#endif
   // The masks on one playlist on one output: its layer's, and its active cue's.
   void masksForDeckLayer(int stackOutput, int deckIndex, const MaskModel*& layerMask, const MaskModel*& cueMask,
                          const Cue*& cue) {
@@ -779,7 +1042,17 @@
     const OutputLayer* blendLayer = layerRecordFor(stackOutput, deckIndex);
     const bool pixelBlend = blendLayer && !blendLayer->blendMode.empty() &&
                             blendLayer->blendMode != "dissolve";
+#if defined(DECKBOY_EXPERIMENTAL_REGION_MASKS)
+    SDL_Texture* visualMask = (!layerMask && !cueMask && !pixelBlend) ?
+      visualRegionTexture(*rt, outputIndex, deckIndex, cue, bounds, blendLayer) : nullptr;
+#if defined(DECKBOY_EXPERIMENTAL_REGION_MASK_UI)
+    if (visualRegionWorker_ && outputIndex == visualRegionOutput_ && deckIndex == visualRegionDeck_ &&
+        (layerMask || cueMask || pixelBlend)) visualRegionUiState_ = VisualRegionUiState::Unsupported;
+#endif
+    if (!layerMask && !cueMask && !pixelBlend && !visualMask) return false;
+#else
     if (!layerMask && !cueMask && !pixelBlend) return false;
+#endif
     SDL_Texture* scratch = ensureMaskScratch(*rt);
     if (!scratch) return false;
     SDL_Renderer* ren = rt->outputRenderer;
@@ -795,6 +1068,16 @@
     const SDL_FRect whole {0.0f, 0.0f, static_cast<float>(rt->compositorWidth),
                            static_cast<float>(rt->compositorHeight)};
     const SDL_Rect frame {0, 0, rt->compositorWidth, rt->compositorHeight};
+#if defined(DECKBOY_EXPERIMENTAL_REGION_MASKS)
+    if (visualMask) {
+      const bool drawn = SDL_RenderTexture(ren, visualMask, nullptr, &whole);
+#if defined(DECKBOY_EXPERIMENTAL_REGION_MASK_UI)
+      visualRegionUiState_ = drawn ? VisualRegionUiState::Active : VisualRegionUiState::Unsupported;
+#else
+      (void)drawn;
+#endif
+    }
+#endif
     if (layerMask) {
       SDL_Texture* tex = maskTextureFor(*rt, *layerMask, rt->compositorWidth, rt->compositorHeight, MaskUse::Cut);
       if (maskBlendSupported(tex, maskCutBlend())) {
@@ -955,7 +1238,7 @@
     auto number = [&](std::size_t at, double& out) {
       if (at >= parts.size()) return false;
       char* end = nullptr;
-      out = std::strtod(parts[at].c_str(), &end);
+      out = deckboy::core::utils::finiteStrtod(parts[at].c_str(), &end);
       return end && *end == '\0' && std::isfinite(out);
     };
     auto maskArg = [&](std::size_t at) -> MaskModel* {
@@ -1022,7 +1305,7 @@
         std::vector<double> v;
         for (const std::string& bit : splitByChar(parts[at], ',')) {
           char* end = nullptr;
-          const double d = std::strtod(bit.c_str(), &end);
+          const double d = deckboy::core::utils::finiteStrtod(bit.c_str(), &end);
           if (!end || *end != '\0' || !std::isfinite(d)) {
             failRemoteCommand("MASK PATH: " + parts[at] + " is not x,y or x,y,ix,iy,ox,oy");
             return;

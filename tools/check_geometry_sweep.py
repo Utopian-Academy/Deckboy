@@ -24,6 +24,7 @@ takes over that display for a minute.
 """
 
 import os
+import re
 import struct
 import subprocess
 import sys
@@ -37,6 +38,15 @@ from deckboy_harness import Deckboy, parse_args  # noqa: E402
 # Presses each way. Position moves a pixel a press, so five was 5px -- which
 # on a picture with few horizontal edges reads as "Y does nothing".
 PRESSES = 20
+
+
+def quick_ids():
+    """The inspector's actions by name. Their numbers move whenever one is added."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "native", "core", "types.hpp")
+    with open(path, encoding="utf-8") as types:
+        body = types.read().split("enum class QuickAction {", 1)[1].split("};", 1)[0]
+    body = re.sub(r"//[^\n]*|/\*.*?\*/", "", body, flags=re.S)
+    return {name.strip(): index for index, name in enumerate(body.split(",")) if name.strip()}
 
 
 def read_bmp(path):
@@ -171,15 +181,12 @@ def main():
             bits = line.replace("OK QUICKLIST:", "").strip().split(" ", 2)
             if len(bits) >= 2 and bits[0].lstrip("-").isdigit():
                 present.add(int(bits[0]))
-        pairs = [
-            ("width", 60, 61), ("height", 62, 63),
-            ("position X", 66, 67), ("position Y", 68, 69),
-            ("rotation", 72, 73),
-            ("crop left", 141, 142), ("crop right", 143, 144),
-            ("crop top", 145, 146), ("crop bottom", 147, 148),
-            ("brightness", 163, 164), ("contrast", 165, 166),
-            ("saturation", 167, 168), ("hue", 169, 170),
-        ]
+        ids = quick_ids()
+        pairs = [(name, ids[action + "Dec"], ids[action + "Inc"]) for name, action in (
+            ("width", "ScaleX"), ("height", "ScaleY"), ("position X", "OffsetX"), ("position Y", "OffsetY"),
+            ("rotation", "Rot"), ("crop left", "CropL"), ("crop right", "CropR"), ("crop top", "CropT"),
+            ("crop bottom", "CropB"), ("brightness", "Brightness"), ("contrast", "Contrast"),
+            ("saturation", "Saturation"), ("hue", "HueShift"))]
         for name, dec, inc in pairs:
             if dec not in present or inc not in present:
                 note("cue %s: buttons on screen" % name, False,
@@ -206,10 +213,10 @@ def main():
         # Scale mode is a cycle, and bars at the output's own raster look the
         # same fitted or filled -- so it is checked on a cue made smaller first.
         for _ in range(8):
-            db.send("QUICK 60")
+            db.send("QUICK %d" % ids["ScaleXDec"])
         settle()
         base = snap()
-        db.send("QUICK 58")
+        db.send("QUICK %d" % ids["CycleScaleMode"])
         settle()
         cycled = snap()
         if base and cycled:

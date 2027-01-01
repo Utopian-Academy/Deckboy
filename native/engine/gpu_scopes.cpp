@@ -789,6 +789,9 @@ bool sdlCollect(SdlGpuScopes* g, GpuScopeCounts& out) {
       ok = false;
     }
   }
+  // Signalled, so this waits for nothing: it lets SDL take the finished command
+  // back before its fence goes to another one.
+  SDL_WaitForGPUFences(g->device, true, &slot.fence, 1);
   SDL_ReleaseGPUFence(g->device, slot.fence);
   slot.fence = nullptr;
   g->pending.pop_front();

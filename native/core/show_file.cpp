@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "core/show_file.hpp"
+#include "core/dj_mix.hpp"
 #include "core/constants.hpp"
 #include "core/utils.hpp"
 #include "core/cue_helpers.hpp"
@@ -8,6 +9,8 @@
 #include "core/fs.hpp"
 #include "core/paths.hpp"
 #include "core/sha256.hpp"
+#include "core/known_computers.hpp"
+#include "engine/isf_project_assets.hpp"
 #include <chrono>
 #include <functional>
 #include <mutex>
@@ -39,6 +42,15 @@ bool save(const std::string& path, const Project& project) {
 }
 Project load(const std::string& path) {
   return loadProject(fs::path(path));
+}
+Project loadAudited(const std::string& path, SavedShowAudit& audit) {
+  audit.cues.clear();
+  return loadProject(fs::path(path), {}, [&](int deck, const std::string& id, bool retained) {
+    audit.cues.push_back({deck, id, retained});
+  });
+}
+std::string serializedProject(const Project& project) {
+  return showText(project);
 }
 std::vector<std::string> deskSettingKeys() {
   return ::deskSettingKeyList();

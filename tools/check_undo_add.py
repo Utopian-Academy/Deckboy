@@ -7,7 +7,8 @@ add did nothing. Each case here adds one cue by its remote verb, then UNDO
 must take it away again, and REDO must put it back for the first case.
 
 The last case is a watch folder: an edit, then a file arrives. The arrival is
-its own undo step, so UNDO takes away the file and keeps the edit.
+its own undo step, so UNDO takes away the file and keeps the edit. Removing
+a different playlist must not make that same arrival reappear.
 
     py -3 tools/check_undo_add.py [--exe build/windows/Release/Deckboy.exe]
 """
@@ -66,6 +67,23 @@ def count_cues(port):
         if part.startswith("cues="):
             return int(part[5:])
     raise RuntimeError("DROPTEST gave no cues=: " + reply)
+
+
+def watch_scans(port):
+    reply = send(port, "WATCH")
+    for part in reply.split():
+        if part.startswith("scans="):
+            return int(part[6:])
+    raise RuntimeError("WATCH gave no scans=: " + reply)
+
+
+def wait_watch_scans(port, want, seconds):
+    end = time.monotonic() + seconds
+    while time.monotonic() < end:
+        if watch_scans(port) >= want:
+            return True
+        time.sleep(0.25)
+    return watch_scans(port) >= want
 
 
 def write_png(path, w=64, h=36):
@@ -170,6 +188,30 @@ def main():
         send(port, "UNDO")
         check(wait_for(port, base, 2.0) == base, "UNDO again takes the edit away", count_cues(port))
         send(port, "WATCH 1 OFF")
+
+        # The watcher belongs to a playlist, not its position. Give deck 2
+        # a folder, undo its arrival (the path is still on disk), then
+        # remove deck 1. Moving deck 2 into slot 1 used to throw away its
+        # seen set; the file was re-imported behind the operator's back.
+        reply = send(port, "DECKADD")
+        check(reply.startswith("OK"), "add another playlist", reply)
+        base = count_cues(port)
+        reply = send(port, "WATCH 2 " + folder)
+        check(reply.startswith("OK"), "watch from playlist 2", reply)
+        check(wait_for(port, base + 1, 15.0) == base + 1,
+              "the existing file arrives on playlist 2", count_cues(port))
+        send(port, "UNDO")
+        check(wait_for(port, base, 2.0) == base,
+              "undo the arrival on playlist 2", count_cues(port))
+        reply = send(port, "DECKREMOVE 1")
+        check(reply.startswith("OK"), "remove only playlist 1", reply)
+        # Count completed scans instead of hoping a busy runner got two.
+        want = watch_scans(port) + 2
+        check(wait_watch_scans(port, want, 15.0), "the moved watcher completes two scans")
+        check(count_cues(port) == 0, "moved playlist does not re-import its undone arrival", count_cues(port))
+        write_png(os.path.join(folder, "new-after-move.png"))
+        check(wait_for(port, 1, 15.0) == 1,
+              "moved playlist still takes genuinely new files", count_cues(port))
     finally:
         proc.terminate()
         try:

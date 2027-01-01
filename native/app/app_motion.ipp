@@ -242,7 +242,7 @@
       if (parts.size() <= at) return false;
       try {
         std::size_t used = 0;
-        out = std::stod(parts[at], &used);
+        out = deckboy::core::utils::finiteStod(parts[at], &used);
         return used == parts[at].size() && std::isfinite(out) && out >= lo && out <= hi;
       } catch (...) {
         return false;

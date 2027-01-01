@@ -147,6 +147,21 @@ if [ -f "$MACOS_DIR/ffmpeg" ]; then
   }
 fi
 
+# SYPHON'S NOTICE TRAVELS WITH IT. Syphon's client code is built into the
+# binary from its own sources (BSD 3-clause, CMakeLists.txt "SYPHON INPUT"),
+# and a binary that carries BSD code carries its notice. Found where CMake
+# fetched it; refused, not warned about, when the binary has Syphon and the
+# notice cannot be found.
+SYPHON_LICENSE="$BUILD_DIR/_deps/syphon_framework-src/License.txt"
+if [ -f "$SYPHON_LICENSE" ]; then
+  mkdir -p "$RESOURCES_DIR"
+  cp "$SYPHON_LICENSE" "$RESOURCES_DIR/LICENSE-Syphon.txt"
+  echo "  + LICENSE-Syphon.txt"
+elif strings "$BINARY" 2>/dev/null | grep -q "deckboy.syphon-input"; then
+  echo "error: the binary receives Syphon but Syphon's licence ($SYPHON_LICENSE) was not found" >&2
+  exit 1
+fi
+
 # --- deckboy-mini (single-deck command-line player) ------------------------
 # REQUIRED, not optional: a bundle that quietly lacked it would look exactly
 # like one where it was left out on purpose. Run it as
@@ -243,13 +258,14 @@ if [ -d "$REPO_ROOT/data" ]; then
   # recent_projects.txt (v0.99.331) is the same class again: the splash's
   # recent-shows list, one absolute path per show opened on this machine. Kept
   # identical to the Windows and Linux lists, which had drifted apart.
-  for stale in last_project.txt opening_show.txt recent_projects.txt default.deckboy defaults.deckboy \
-               deckboy-first-run found-sources plinth effect-chains logs deckboy-crash.log deckboy-soak.log \
+  for stale in last_project.txt opening_show.txt recent_projects.txt known_computers.txt encoder-settings.deckboy default.deckboy defaults.deckboy \
+               deckboy-first-run found-sources plinth effect-chains card-pictures.txt resume.txt logs deckboy-crash.log deckboy-soak.log \
                deckboy-render.log deckboy-show.log deckboy-live-frame.bmp paired-phones.txt \
+               web-https-cert.pem web-https-key.pem web-https-given.txt \
                mini-paired-phones.txt mini-phone-control.txt mini-forget-phones-seen deckboy-forget-phones \
                tutorial-practice.deckboy tutorial-progress.txt lessons.txt midi_map.tsv \
-               lesson-road lesson-road-bundle bugswat-highscore.txt bugswat-practice.deckboy sealed cache \
-               desk-id desk-settings.deckboy spoken-countdown.txt; do
+               lesson-road lesson-road-bundle bugswat-highscore.txt bugswat-practice.deckboy sealed cache shader-cache \
+               desk-id desk-settings.deckboy spoken-countdown.txt control_records.tsv encoder-settings.deckboy; do
     if [ -e "$RESOURCES_DIR/data/$stale" ]; then
       rm -rf "$RESOURCES_DIR/data/$stale"   # some are folders (plinth, lesson-road)
       echo "  - stripped data/$stale (build-machine state)"
@@ -260,7 +276,7 @@ if [ -d "$REPO_ROOT/data" ]; then
   # whisper-cli someone placed by hand. None of it is the package's. And the
   # colour tables an operator added for the effect colour picker: theirs,
   # possibly licensed (a Pantone table), never the package's.
-  for stale_dir in models captions captions-work whisper colours; do
+  for stale_dir in models captions captions-work whisper colours upscaler; do
     if [ -d "$RESOURCES_DIR/data/$stale_dir" ]; then
       rm -rf "$RESOURCES_DIR/data/$stale_dir"
       echo "  - stripped data/$stale_dir/ (build-machine state)"
@@ -273,7 +289,7 @@ if [ -d "$REPO_ROOT/data" ]; then
   # output. Only the Windows packager had learned _converted, and none of the
   # three had ever heard of recordings, so this is the same drift the list above
   # documents being fixed twice. Keep all three in step.
-  for stale_dir in _converted recordings renders my-shaders updates test-cards; do
+  for stale_dir in _converted recordings renders my-shaders updates test-cards encoder upscaler carried; do
     if [ -d "$RESOURCES_DIR/data/$stale_dir" ]; then
       stale_mb=$(du -sm "$RESOURCES_DIR/data/$stale_dir" 2>/dev/null | cut -f1)
       rm -rf "$RESOURCES_DIR/data/$stale_dir"
@@ -290,6 +306,9 @@ bash "$REPO_ROOT/tools/fetch_caption_model.sh" "$RESOURCES_DIR/data"
 
 # --- App and show-file icons -------------------------------------------------
 bash "$REPO_ROOT/tools/build_macos_icons.sh" "$RESOURCES_DIR"
+# The mounted disk's own icon belongs to the disk image, not to the app.
+DISK_ICON="$OUTPUT_DIR/staging/DeckboyDisk.icns"
+mv "$RESOURCES_DIR/DeckboyDisk.icns" "$DISK_ICON"
 ICON_PLIST_ENTRY='  <key>CFBundleIconFile</key><string>Deckboy</string>'
 if [ -s "$RESOURCES_DIR/Assets.car" ]; then
   ICON_PLIST_ENTRY="$ICON_PLIST_ENTRY
@@ -603,7 +622,7 @@ echo "Wrote $MINI_ZIP (runs on its own as v$mini_got)"
 
 # --- Disk image --------------------------------------------------------------
 # dmgbuild writes Finder's layout records directly; CI needs no GUI session.
-# A multi-resolution TIFF keeps the 640x480-point background crisp on Retina.
+# A multi-resolution TIFF keeps the 640x524-point background crisp on Retina.
 DMGBUILD="${DECKBOY_DMGBUILD:-dmgbuild}"
 command -v "$DMGBUILD" >/dev/null || {
   echo "dmgbuild is required (python3 -m pip install dmgbuild==1.6.7)" >&2; exit 1;
@@ -616,6 +635,7 @@ DMG_OK=0
 for attempt in 1 2 3; do
   if "$DMGBUILD" -s "$REPO_ROOT/tools/dmg_settings.py" \
       -D "app=$APP" -D "art=$DMG_ART" -D "readme=$STAGE_DIR/README-macOS.txt" \
+      -D "disk_icon=$DISK_ICON" \
       "Deckboy $VERSION" "$DMG_PATH"; then
     DMG_OK=1
     break

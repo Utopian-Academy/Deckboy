@@ -391,8 +391,12 @@ std::vector<FallbackFont> fontconfigOtherScripts(const Fontconfig& fc) {
 const char* fontDiscoveryRoute() { return gRoute; }
 
 std::vector<FallbackFont> scriptFallbacks(const std::string& uiLanguage) {
+  return scriptFallbacks(uiLanguage, deckboy::core::Paths::dataDir());
+}
+
+std::vector<FallbackFont> scriptFallbacks(const std::string& uiLanguage, const dbfs::path& dataDir) {
   std::vector<FallbackFont> wanted;
-  const fs::path bundled = deckboy::core::Paths::dataDir() / "fonts";
+  const fs::path bundled = dataDir / "fonts";
   // Latin, Greek and Cyrillic first: the pixel face and some CJK faces lack
   // accented Latin and Cyrillic, and Liberation is what the rest of the desk
   // draws them in.

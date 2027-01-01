@@ -9,6 +9,7 @@ Evidence: build/press-*/<theme>-<state>.bmp
 import argparse
 import os
 import re
+import shutil
 import socket
 import subprocess
 import sys
@@ -70,6 +71,7 @@ def main():
     failures = 0
     for theme in themes:
         work = out / ("root-" + theme)
+        before = failures
         work.mkdir()
         populate(str(work))
         show = work / "data/default.deckboy"
@@ -127,6 +129,8 @@ def main():
             app.kill()
             app.wait(timeout=10)
             log.close()
+            if failures == before:  # a copy of the whole root for every theme fills a disk
+                shutil.rmtree(work, ignore_errors=True)
     print(f"press feedback: {len(themes)} themes, {failures} failures; evidence: {out}")
     return 1 if failures else 0
 

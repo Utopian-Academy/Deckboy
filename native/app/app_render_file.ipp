@@ -51,6 +51,7 @@
     float x = 0.0f, y = 0.0f, w = 1.0f, h = 1.0f;   // the layer's rect, as a share of the output
   };
   struct RenderFilePlan {
+    bool staticBake = false; // explicit request, worker-local RAM only
     std::vector<RenderFileLayer> layers;   // bottom first
     int width = 1920;
     int height = 1080;
@@ -75,6 +76,8 @@
   std::string renderLastResult_;   // what the last job did, for RENDER STATUS and the dialog
 
   struct RenderDialogState {
+    bool staticBake = false;
+    SDL_Rect staticBakeBtn {};
     bool open = false;
     int what = 0;       // 0 this cue, 1 from cue N to M, 2 an output's whole show
     int size = 0;       // 0 1080p, 1 4K, 2 the output's
@@ -141,6 +144,7 @@
       if (fx.bypassed || fx.kind == deckboy::effects::CueEffectKind::None) continue;
       if (fx.kind == deckboy::effects::CueEffectKind::TextMode) return "Text mode is not drawn by a render yet";
       if (deckboy::effects::cueEffectNeedsDriver(fx.kind)) return "the motion puppet needs the live driver";
+      if (fx.kind == deckboy::effects::CueEffectKind::FlowMosh) return "flow mosh needs the live output: a render does not draw it yet";
     }
     if (deckboy::effects::cueEffectStackDrawsWithAudio(cue.effects)) return "Audioprint needs the live sound";
     return {};
@@ -175,6 +179,10 @@
       if (!layer.segments.empty()) {
         seg.transSeconds = std::clamp(cue.cueTransitionSeconds >= 0.0 ? cue.cueTransitionSeconds : deck.transitionSeconds, 0.0, 10.0);
         seg.trans = parseTransitionStyleToken(!cue.cueTransitionStyle.empty() ? cue.cueTransitionStyle : deck.transitionStyle);
+        if(seg.trans==TransitionStyle::Matte && seg.transSeconds>0.0001) {
+          why="Cue "+std::to_string(i+1)+": luminance matte needs the live GPU output; offline render is not supported";
+          return false;
+        }
       }
       layer.frames += seg.frames;
       layer.segments.push_back(std::move(seg));
@@ -493,7 +501,7 @@
       std::istringstream lines(keys.output);
       for (std::string line; std::getline(lines, line);) {
         char* end = nullptr;
-        const double at = std::strtod(line.c_str(), &end);
+        const double at = deckboy::core::utils::finiteStrtod(line.c_str(), &end);
         if (end != line.c_str() && at <= in + 1e-6) keyAt = std::max(keyAt, at);
       }
       out = (fs::temp_directory_path() / ("deckboy-" + cue.id + "-mosh.avi")).string();
@@ -508,6 +516,7 @@
       return true;
     }
     RenderBytes src, still, held, outCanvas;
+    std::unique_ptr<deckboy::core::shotbake::StaticRenderBake> staticBake;
     DecodedFrame pattern;
     std::vector<std::vector<std::uint8_t>> effectState;
     bool gradeOn = false, effectsOn = false, isVideo = false, isImage = false;
@@ -591,6 +600,19 @@
       effectState.assign(std::max<std::size_t>(1, cue.effects.size()), std::vector<std::uint8_t>());
       gradeOn = cueHasPixelEffects(cue);
       effectsOn = deckboy::effects::cueEffectStackActive(cue.effects);
+      if (plan->staticBake) {
+        if (!isImage || gradeOn || !effectsOn ||
+            !deckboy::core::shotbake::staticRenderStackEligible(cue.effects)) {
+          error = "static image bake is not supported for this cue";
+          return false;
+        }
+        staticBake = std::make_unique<deckboy::core::shotbake::StaticRenderBake>();
+        if (!staticBake->bake("render-job-" + std::to_string(serial),
+              segment.cue.id, sw, sh, plan->fps, still, cue.effects)) {
+          error = "static image bake failed";
+          return false;
+        }
+      }
       held.clear();
       opened = true;
       return true;
@@ -604,7 +626,9 @@
       const double tCue = static_cast<double>(local) / fps;
       const double tShow = static_cast<double>(g) / fps;
       const deckboy::effects::LfoClockSample clock {tShow, tShow * plan->bpm / 60.0, 0.0};
-      if (cue.kind == CueKind::Pattern) {
+      if (staticBake) {
+        if (!staticBake->copy(src)) { error = "static image bake failed"; return false; }
+      } else if (cue.kind == CueKind::Pattern) {
         MediaEngine::buildPatternFrameInto(pattern, cue, tCue, target.w, target.h);
         if (pattern.pixels.empty()) {
           error = "the source made no picture";
@@ -626,13 +650,17 @@
           return false;
         }
       }
-      if (gradeOn) applyCueVisualEffectsToPixels(src, cue);
-      if (effectsOn) {
+      if (!staticBake && gradeOn) applyCueVisualEffectsToPixels(src, cue);
+      if (!staticBake && effectsOn) {
         deckboy::effects::CueEffectContext ctx;
         ctx.width = sw;
         ctx.height = sh;
         ctx.frameIndex = static_cast<std::uint64_t>(local);
         ctx.seconds = tShow;
+#if defined(DECKBOY_EXPERIMENTAL_PICKUP_TUBE)
+        ctx.pickupOwner=std::hash<std::string>{}(cue.id);
+        if(cue.kind==CueKind::Video)ctx.pickupSourceSeconds=tCue;
+#endif
         ctx.effectState = &effectState;
         std::vector<deckboy::effects::CueEffect> modulated;
         const bool moving = deckboy::effects::modulateCueEffectStack(cue.effects, clock.seconds, clock.beats, modulated, 0.0);
@@ -666,6 +694,7 @@
         havePrev = true;
         decoder.stop();
         dropMoshTemp();
+        staticBake.reset();
         ++seg;
         local = 0;
         opened = false;
@@ -946,6 +975,7 @@
   void openRenderDialog() {
     renderDlg_.open = true;
     renderDlg_.path.clear();
+    renderDlg_.staticBake = false;
     if (const Deck* deck = project_.focusedDeckIndex >= 0 &&
                            project_.focusedDeckIndex < static_cast<int>(project_.decks.size())
                              ? &project_.decks[static_cast<std::size_t>(project_.focusedDeckIndex)] : nullptr) {
@@ -955,13 +985,43 @@
     }
   }
 
+  static std::string renderReasonForDisplay(const std::string& why) {
+    constexpr std::string_view suffix=": luminance matte needs the live GPU output; offline render is not supported";
+    if (why.starts_with("Cue ") && why.ends_with(suffix)) {
+      const auto number=why.substr(4,why.size()-4-suffix.size());
+      return deckboy::core::i18n::format("Cue {1}: luminance matte needs the live GPU output; offline render is not supported",{number});
+    }
+    return deckboy::core::i18n::translate(why);
+  }
+
   bool renderDialogPlan(RenderFilePlan& plan, std::string& why) {
-    return planRenderFile(renderDlg_.what, renderDlg_.from, renderDlg_.to, renderDlg_.size, kRenderFps[renderDlg_.fps],
-                          renderDlg_.codec, renderDlg_.path, plan, why);
+    if (!planRenderFile(renderDlg_.what, renderDlg_.from, renderDlg_.to, renderDlg_.size, kRenderFps[renderDlg_.fps],
+                          renderDlg_.codec, renderDlg_.path, plan, why)) return false;
+#if !defined(DECKBOY_EXPERIMENTAL_STATIC_RENDER_BAKE)
+    return true;
+#else
+    if (!renderDlg_.staticBake) return true;
+    if (renderDlg_.what != 0 || plan.layers.size() != 1 ||
+        plan.layers[0].segments.size() != 1) {
+      why = "static image bake requires one image cue";
+      return false;
+    }
+    const Cue& c = plan.layers[0].segments[0].cue;
+    if (c.kind != CueKind::Image || c.width<=0 || c.height<=0 ||
+        4ull*static_cast<unsigned>(c.width)*static_cast<unsigned>(c.height) >
+          deckboy::core::shotbake::staticRenderBakeBudget - deckboy::core::shotbake::metadataCharge - 1 || cueHasPixelEffects(c) ||
+        !deckboy::core::shotbake::staticRenderStackEligible(c.effects)) {
+      why = "static image bake is not supported for this cue";
+      return false;
+    }
+    plan.staticBake = true;
+    return true;
+#endif
   }
 
   void renderRenderDialog() {
     if (!renderDlg_.open) return;
+    coverHoverTips();
     int width = 0, height = 0;
     SDL_GetWindowSize(controlWindow_, &width, &height);
     SDL_SetRenderDrawBlendMode(controlRenderer_, SDL_BLENDMODE_BLEND);
@@ -979,7 +1039,7 @@
     const int labelW = uiScaled(170);
     const bool running = renderFileRunning();
     const bool range = renderDlg_.what == 1;
-    const int rows = 4 + (range ? 1 : 0);
+    const int rows = 5 + (range ? 1 : 0);
     const int dialogH = pad + titleH + gap + rows * (rowH + gap) + rowH + gap + lineH * 2 + gap +
                         (renderJob_ ? lineH * 3 + gap : 0) + rowH + pad;
     SDL_Rect dialog {(width - dialogW) / 2, std::max(uiScaled(8), (height - dialogH) / 2), dialogW, dialogH};
@@ -1036,6 +1096,9 @@
           renderDlg_.size == 0 ? "1080p" : renderDlg_.size == 1 ? "4K" : deckboy::core::i18n::format("the output's ({1})", {outputSize}));
     cycle(renderDlg_.fpsBtn, "Frames a second", std::to_string(kRenderFps[renderDlg_.fps]));
     cycle(renderDlg_.codecBtn, "File", renderCodecLabel(renderDlg_.codec));
+#if defined(DECKBOY_EXPERIMENTAL_STATIC_RENDER_BAKE)
+    cycle(renderDlg_.staticBakeBtn, "Static bake (RAM)", renderDlg_.staticBake ? "On" : "Off");
+#endif
 
     // Where it goes.
     {
@@ -1058,10 +1121,14 @@
                                              std::to_string(plan.width), std::to_string(plan.height)});
         line2 = "Each frame is drawn when the last is written. It is not a recording.";
       } else {
-        line1 = "Not yet: " + why;
+        // The drawing helper will cypher raw text itself; real catalogues use
+        // the explicit translated template and keep the finished line as-is.
+        line1 = deckboy::core::i18n::activeIsCypher() ? "Not yet: " + why
+          : deckboy::core::i18n::format("Not yet: {1}",{renderReasonForDisplay(why)});
         line2 = "Live inputs are refused, because a render steps by frames.";
       }
-      drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {innerX, y, innerW, lineH}, line1, planned ? pal.deep : detail::paletteLiftToContrast(pal.deleteBezel, pal.light, 4.5));
+      drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {innerX, y, innerW, lineH}, line1,
+                   planned ? pal.deep : detail::paletteLiftToContrast(pal.deleteBezel, pal.light, 4.5), false);
       y += lineH;
       drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {innerX, y, innerW, lineH}, line2, pal.inkSoft);
       y += lineH + gap;
@@ -1127,6 +1194,9 @@
     else if (pointInRect(x, y, d.sizeBtn)) d.size = (d.size + 1) % 3;
     else if (pointInRect(x, y, d.fpsBtn)) d.fps = (d.fps + 1) % 4;
     else if (pointInRect(x, y, d.codecBtn)) d.codec = (d.codec + 1) % 3;
+#if defined(DECKBOY_EXPERIMENTAL_STATIC_RENDER_BAKE)
+    else if (!renderFileRunning() && pointInRect(x, y, d.staticBakeBtn)) d.staticBake = !d.staticBake;
+#endif
     else if (d.what == 1 && pointInRect(x, y, d.fromMinus)) d.from = std::clamp(d.from - 1, 1, std::max(1, n));
     else if (d.what == 1 && pointInRect(x, y, d.fromPlus)) d.from = std::clamp(d.from + 1, 1, std::max(1, n));
     else if (d.what == 1 && pointInRect(x, y, d.toMinus)) d.to = std::clamp(d.to - 1, 1, std::max(1, n));
@@ -1145,7 +1215,8 @@
       if (renderDialogPlan(plan, why) && startRenderFile(plan, why)) {
         triggerToast("rendering: " + renderCount(plan.totalFrames) + " frames");
       } else if (!why.empty()) {
-        triggerToast("render: " + why, ToastKind::Warning, kToastReadableMs);
+        triggerToastTranslated(deckboy::core::i18n::format("render: {1}",{renderReasonForDisplay(why)}),
+                               ToastKind::Warning,kToastReadableMs);
       }
     }
   }

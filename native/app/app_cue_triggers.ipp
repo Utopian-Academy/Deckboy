@@ -468,25 +468,19 @@
     }
   }
 
-  // Integration trigger commands are restricted to a safe subset to prevent
-  // malicious NDI/ATEM/NMC sources from executing destructive operations.
-  bool isIntegrationSafeCommand(const std::string& upperCmd) const {
-    // Safe: transport and navigation commands only
-    static const std::array<const char*, 20> kSafe {{
-      "TAKE", "GO", "PLAY", "PAUSE", "STOP", "TOGGLE",
-      "NEXT", "PREV", "PREVIOUS", "SKIP", "SKIPBACK",
-      "RERACK", "LOOP", "FADE",
-      "DECK", "SELECT", "GOTO", "FIND", "JUMP",
-      "STATUS"
-    }};
-    // Extract the first word (the verb)
-    std::string verb = upperCmd;
-    auto sp = verb.find(' ');
-    if (sp != std::string::npos) verb = verb.substr(0, sp);
-    for (const char* safe : kSafe) {
-      if (verb == safe) return true;
+  // A trigger's own words run only when core/integration_command.hpp allows
+  // them, DECK's inner command included, and as another machine's would: the
+  // sender is whoever is on the network, so the verbs only this computer may
+  // use stay closed to it, however they are wrapped.
+  void runIntegrationCommand(const std::string& command) {
+    if (!deckboy::integration::commandAllowed(command)) {
+      showLog("CONTROL-REFUSED", "not a command a trigger may send: " + command.substr(0, 60));
+      return;
     }
-    return false;
+    const bool savedNetwork = remoteCallerIsNetwork_;
+    remoteCallerIsNetwork_ = true;
+    handleRemoteCommand(command);
+    remoteCallerIsNetwork_ = savedNetwork;
   }
 
   void handleAtemEventPayload(const std::string& payloadRaw) {
@@ -506,9 +500,7 @@
       return;
     }
     if (payload.rfind("DECKBOY ", 0) == 0) {
-      std::string inner = payload.substr(8);
-      if (!isIntegrationSafeCommand(inner)) return;  // block unsafe commands from integrations
-      handleRemoteCommand(inner);
+      runIntegrationCommand(trim(payload.substr(8)));
       return;
     }
     if (payload == "CUT" || payload == "AUTO" || payload == "TAKE") {
@@ -539,7 +531,7 @@
     }};
     for (const char* prefix : kSafeIntegrationPrefixes) {
       if (payload.rfind(prefix, 0) == 0) {
-        handleRemoteCommand(payload);
+        runIntegrationCommand(payload);
         return;
       }
     }
@@ -679,7 +671,7 @@
         stopTransport();
         return;
       }
-      stopTransport();
+      stopTransport(!packet->seconds);   // told where to stand: there, now, with no fade
       if (packet->seconds) {
         if (MediaEngine* engine = focusedMediaEngine()) {
           engine->seek(*packet->seconds, false);
@@ -690,7 +682,7 @@
   }
 
   void handleArtNetEvent(int channel, int value) {
-    if (!project_.dmxArtNetEnabled) {
+    if (!project_.dmxArtNetEnabled || artNetPixels_) {
       return;
     }
     switch (channel) {

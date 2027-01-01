@@ -231,6 +231,8 @@ void writeProjectScalars(std::ostream& output, const Project& project) {
            << '\n';
   }
   output << "mediamtx_host\t" << escapeField(project.mediamtxHost) << '\n';
+  // Where the scoreboard's data comes from (app_score_feed.ipp); only when set.
+  if (!project.scoreFeedSource.empty()) output << "score_feed\t" << escapeField(project.scoreFeedSource) << '\n';
   output << "captions_model\t" << escapeField(project.captionsModel) << '\n';
   output << "live_captions\t" << (project.liveCaptionsEnabled ? 1 : 0) << '\n';
   output << "live_captions_source\t" << escapeField(project.liveCaptionsSource) << '\n';
@@ -277,6 +279,15 @@ void writeProjectScalars(std::ostream& output, const Project& project) {
   output << "midi_clock_slave\t" << (project.midiClockSlave ? 1 : 0) << '\n';
   output << "ui_transitions\t" << (project.uiTransitionsEnabled ? 1 : 0) << '\n';
   output << "splash_character\t" << escapeField(project.splashCharacter) << '\n';
+  {
+    const auto& f = project.face;
+    output << "face\t" << f.eyes << '\t' << f.mouth << '\t' << f.sizePercent << '\t' << (f.stars ? 1 : 0) << '\t'
+           << f.motion << '\t' << (f.moods ? 1 : 0) << '\t' << (f.pokes ? 1 : 0) << '\t' << f.talk << '\t'
+           << f.colour << '\n';
+    std::string joined;
+    for (const auto& line : f.lines) joined += (joined.empty() ? "" : "\n") + line;
+    output << "face_lines\t" << escapeField(joined) << '\n';
+  }
   output << "beast_mode\t" << (project.beastMode ? 1 : 0) << '\n';
   output << "multiview\t" << project.multiviewMode << '\n';
   output << "multiview_layout\t" << deckboy::multiview::layoutToken(project.multiviewLayout) << '\n';
@@ -300,7 +311,24 @@ void writeProjectScalars(std::ostream& output, const Project& project) {
   output << "monitor_deck\t" << project.monitorDeckIndex << '\n';
   for (const NamedAudioOutput& named : project.namedAudioOutputs) {
     output << "audio_output\t" << escapeField(named.name) << '\t' << escapeField(named.deviceName) << '\t'
-           << named.firstChannel << '\t' << named.width << '\n';
+           << named.firstChannel << '\t' << named.width;
+    // Field 5: where its speakers stand in the room, "x,y" for each channel
+    // and ';' between, or nothing when it is not placed.
+    if (named.placed) {
+      output << '\t';
+      for (int c = 0; c < named.width; ++c) {
+        output << (c ? ";" : "") << named.speakerX[static_cast<std::size_t>(c)] << ','
+               << named.speakerY[static_cast<std::size_t>(c)];
+      }
+    }
+    output << '\n';
+  }
+  // The room the named outputs' speakers stand in, in metres, and whether
+  // each speaker is delayed by its distance: only when it is not the square
+  // of ten with delays on that every show without it opens as.
+  if (project.audioRoomWidthM != 10.0f || project.audioRoomDepthM != 10.0f || !project.audioRoomDelays) {
+    output << "audio_room\t" << project.audioRoomWidthM << '\t' << project.audioRoomDepthM << '\t'
+           << (project.audioRoomDelays ? 1 : 0) << '\n';
   }
   for (const OutputLimiterSetting& limiter : project.outputLimiters) {
     output << "output_limiter\t" << (limiter.enabled ? 1 : 0) << '\t' << limiter.ceilingDb << '\t'
@@ -403,6 +431,7 @@ void writeProjectScalars(std::ostream& output, const Project& project) {
   // Appended after vj_quantise: a show from before Link has neither line and
   // loads as beat-long takes with Link off; an older build skips both.
   output << "vj_quantise_beats\t" << project.vjQuantiseBeats << '\n';
+  output << "vj_sound\t" << project.vjSoundCurve << '\n';
   output << "vj_link\t" << (project.vjLinkEnabled ? 1 : 0) << '\n';
   output << "interaction_mode\t" << escapeField(project.interactionMode) << '\n';
   output << "allow_remote_network\t" << (project.allowRemoteNetwork ? 1 : 0) << '\n';
@@ -417,6 +446,8 @@ void writeProjectScalars(std::ostream& output, const Project& project) {
   output << "go_guard_ms\t" << project.goGuardMs << '\n';
   output << "web_remote_haptics\t" << (project.webRemoteHaptics ? 1 : 0) << '\n';
   output << "web_monitor_port\t" << project.webMonitorPort << '\n';
+  output << "web_https\t" << (project.webHttpsEnabled ? 1 : 0) << '\n';
+  output << "web_https_port\t" << project.webHttpsPort << '\n';
   output << "web_monitor_share\t" << (project.webMonitorShareLan ? 1 : 0) << '\n';
   output << "web_monitor_pin\t" << escapeField(project.webMonitorPin) << '\n';
   output << "web_monitor_max_height\t" << project.webMonitorMaxHeight << '\n';
@@ -503,7 +534,7 @@ inline const std::vector<std::string>& deskSettingKeyList() {
     // how the desk looks and sounds
     "theme", "ui_scale", "language", "ui_sounds", "hover_tips", "row_pictures", "ui_transitions", "miami_cursor",
     "controller_maps", "controller_rumble", "key_profile", "key_profiles", "seal_b", "seal_t", "seal_m",
-    "splash_character", "beast_mode", "creatures", "creatures_while_live", "interaction_mode",
+    "splash_character", "face", "face_lines", "beast_mode", "creatures", "creatures_while_live", "interaction_mode",
     "desk_layout", "desk_layout_splits", "clock_mode", "lesson_voice", "dashboard_mode",
     // how you work
     "space_takes", "go_guard_ms", "geometry_aspect_link", "synth_keyboard", "synth_octave",
@@ -516,6 +547,7 @@ inline const std::vector<std::string>& deskSettingKeyList() {
     // who may control this computer
     "allow_remote_network", "trusted_controllers", "companion_passphrase", "web_remote_enabled",
     "crew_pages", "web_remote_level", "web_remote_haptics", "web_monitor_enabled", "web_monitor_port",
+    "web_https", "web_https_port",
     "web_monitor_share", "web_monitor_pin", "web_monitor_max_height", "web_monitor_max_clients",
     "web_monitor_low_latency", "osc_query_enabled", "osc_query_port", "vmix_api_enabled",
     "vmix_http_port", "vmix_tcp_port", "nmos_enabled", "nmos_registry", "nmos_port",
@@ -669,7 +701,8 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
              << '\t' << static_cast<int>(d.keyColor.g)
              << '\t' << static_cast<int>(d.keyColor.b)
              << '\t' << d.keyTolerance << '\t' << d.keySoftness
-             << '\t' << escapeField(d.effects) << '\n';
+             << '\t' << escapeField(d.effects)
+             << deckboy::liquid::preset::suffix(d.liquidLook) << '\n';
     }
     for (const PresetOutputState& o : preset.outputs) {
       output << "preset_output\t" << escapeField(preset.id)
@@ -832,6 +865,7 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
       << '\t' << outputTarget.noScreenWidth                  // 122-124: its own raster and rate
       << '\t' << outputTarget.noScreenHeight
       << '\t' << outputTarget.noScreenRateHz
+      << '\t' << outputTarget.scopesPanel                    // 125: a SCOPES output's own panel, -1 the desk's
       << '\n';
   }
   // ONE CUE RECORD, shared by the playlists and the tracker's own steps
@@ -1328,7 +1362,37 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
         // vs + 248: Neon Drift's controls; empty on every other cue
         << '\t' << escapeField(cue.kind == CueKind::Pattern && normalizePatternTypeId(cue.path) == "neondrift"
                                    ? serializeNeonDrift(cue.neonDrift) : std::string())
+        // vs + 249: its tempo, "bpm|firstBeat", empty when not known
+        << '\t' << (cue.detectedBpm > 0.0 ? std::to_string(cue.detectedBpm) + "|" + std::to_string(cue.firstBeatSeconds)
+                                         : std::string())
+        // vs + 250: LIVE UPSCALE, the graphics card's own upscaler on this cue
+        << '\t' << (cue.liveUpscale ? 1 : 0)
+        // vs + 251: HARD PIXELS, square pixels when drawn bigger or smaller
+        << '\t' << (cue.hardPixels ? 1 : 0)
         << '\n';
+      if (cue.kind == CueKind::Pattern && normalizePatternTypeId(cue.path) == "optical-lab") {
+        const auto s = deckboy::optical::normalized(cue.opticalLab);
+        output << "cue_optical\t" << s.mode << '\t' << s.motion << '\t' << s.seed
+               << '\t' << s.period << '\t' << s.density << '\t' << s.thickness
+               << '\t' << s.wavelength << '\t' << s.angle << '\t' << s.brightness << '\n';
+      }
+      if (cue.kind == CueKind::Pattern && deckboy::liquid::known(normalizePatternTypeId(cue.path))) {
+        output << "cue_liquid\t" << deckboy::liquid::serialize(cue.liquid) << '\t' << escapeField(cue.id) << '\n';
+      }
+      const deckboy::matte_wipe::Settings& matte = cue.matteWipe;
+      if (!matte.path.empty() || matte.layout != deckboy::matte_wipe::Layout::Fit ||
+          matte.feather != 0.08 || matte.invert) {
+        output << "cue_matte\t" << escapeField(matte.path) << '\t'
+               << static_cast<int>(matte.layout) << '\t' << matte.feather << '\t'
+               << (matte.invert ? 1 : 0) << '\t' << escapeField(cue.id) << '\n';
+      }
+      // WHERE IT STANDS IN THE ROOM, on a line of its own so the cue record
+      // above keeps its length: "cue_object <x> <y> <spread>", for the cue
+      // just written, only when its object is on.
+      if (cue.audioObject.on) {
+        output << "cue_object\t" << cue.audioObject.x << '\t' << cue.audioObject.y << '\t'
+               << cue.audioObject.spread << '\n';
+      }
   };
   for (size_t deckIndex = 0; deckIndex < project.decks.size(); ++deckIndex) {
     const auto& deck = project.decks[deckIndex];
@@ -1401,6 +1465,15 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
     if (!deck.phoneName.empty()) {
       output << "deck_phone\t" << deckIndex << '\t' << escapeField(deck.phoneName) << '\n';
     }
+    if (deck.eqLowDb != 0.0 || deck.eqMidDb != 0.0 || deck.eqHighDb != 0.0) {
+      output << "deck_eq\t" << deckIndex << '\t' << deck.eqLowDb << '\t' << deck.eqMidDb << '\t' << deck.eqHighDb << '\n';
+    }
+    if (deck.turntable || deck.vinyl != VinylLook {}) {
+      const VinylLook& v = deck.vinyl;
+      output << "deck_turntable\t" << deckIndex << '\t' << (deck.turntable ? 1 : 0) << '\t' << escapeField(v.record)
+             << '\t' << escapeField(v.label) << '\t' << v.colour << '\t' << v.colour2 << '\t' << v.paper << '\t' << v.ink
+             << '\t' << escapeField(v.picture) << '\t' << escapeField(v.labelPicture) << '\n';
+    }
     if (const std::string modes = deckboy::sampler::encodeModes(deck.sampler); !modes.empty()) {
       output << "deck_pads\t" << deckIndex << '\t' << escapeField(modes) << '\n';
     }
@@ -1420,7 +1493,37 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
   for (const Cue& step : project.trackerSteps) {
     writeCueRecord(-1, step);
   }
+  // Keyed by the cue's id and not one more field at the end of its record:
+  // most cues have none, and an older Deckboy skips a line it does not know.
+  for (const Deck& deck : project.decks) {
+    for (const Cue& cue : deck.cues) {
+      if (cue.originalPath.empty()) continue;
+      output << "cue_original\t" << escapeField(cue.id) << '\t' << escapeField(cue.originalPath) << '\n';
+    }
+  }
 
+}
+
+// A show as its file holds it: the paths this desk holds back (core/
+// known_computers.hpp) written as they were. `savedHere`: it goes into a show
+// file of this desk's, so the computers it uses are known from now on.
+std::string showText(const Project& project, bool savedHere = false) {
+  std::ostringstream records;
+  writeProjectRecords(records, project);
+  std::string text = records.str();
+  auto& known = deckboy::computers::Known::get();
+  if (savedHere && known.on()) {
+    std::istringstream lines(text);
+    std::string line;
+    while (std::getline(lines, line)) {
+      // Doubled in the file, so a path to another computer starts with four.
+      if (line.find("\\\\\\\\") == std::string::npos && line.find("//") == std::string::npos &&
+          line.find("/\\\\") == std::string::npos && line.find("\\\\/") == std::string::npos) continue;
+      if (line.rfind("midimap_row\t", 0) == 0) continue;
+      known.savedHere(splitEscapedTabs(line));
+    }
+  }
+  return deckboy::computers::Known::released(std::move(text));
 }
 
 bool saveProject(const fs::path& projectFile, const Project& project, bool patient = true) {
@@ -1432,6 +1535,38 @@ bool saveProject(const fs::path& projectFile, const Project& project, bool patie
   static std::mutex saving;
   std::lock_guard<std::mutex> oneAtATime(saving);
   fs::path resolved = projectFile.empty() ? Paths::defaultProjectFile() : projectFile;
+  // A loaded portable shader's URI is relative to the directory it came
+  // from. Until the bundle exporter copies/rebases assets transactionally,
+  // a save of this bound show to another folder would be misleading.
+  std::string destinationFolder;
+  auto bindingFolderMatches = [&](const std::shared_ptr<const deckboy::isf::project_assets::Resolution>& binding) {
+    if (!binding || !binding->projectRelative) { return true; }
+    if (destinationFolder.empty()) {
+      std::error_code ec;
+      const auto parent = resolved.parent_path();
+      const auto target = fs::canonical(parent.empty() ? fs::path(".") : parent, ec);
+      if (ec) { return false; }
+      destinationFolder = target.string();
+    }
+    return binding->projectFolder == destinationFolder;
+  };
+  auto boundCueCanSave = [&](const Cue& cue) {
+    if (cue.isfProjectBinding && cue.isfProjectBinding->cuePath == cue.path &&
+        !bindingFolderMatches(cue.isfProjectBinding)) { return false; }
+    if (cue.matteWipe.path.rfind("project://",0)==0 && cue.matteProjectBinding) {
+      if (cue.matteProjectBinding->cuePath != deckboy::isf::cuePathFor(cue.matteWipe.path) ||
+          !bindingFolderMatches(cue.matteProjectBinding)) { return false; }
+    }
+    return true;
+  };
+  for (const auto& deck : project.decks) {
+    for (const auto& cue : deck.cues) {
+      if (!boundCueCanSave(cue)) { return false; }
+    }
+  }
+  for (const auto& cue : project.trackerSteps) {
+    if (!boundCueCanSave(cue)) { return false; }
+  }
   if (resolved.has_parent_path()) {
     std::error_code ec;
     fs::create_directories(resolved.parent_path(), ec);
@@ -1462,7 +1597,7 @@ bool saveProject(const fs::path& projectFile, const Project& project, bool patie
     return false;
   }
 
-  writeProjectRecords(output, project);
+  output << showText(project, true);
 
   // Everything above is buffered. Close BEFORE the rename and check the
   // stream: a disk that filled up reports it here, and the operator's
@@ -1609,7 +1744,9 @@ bool applyProjectScalarLine(Project& project, const std::vector<std::string>& fi
     project.controllerRumble = safeBool(fields, 1, true);
   } else if (fields[0] == "midimap_row") {
     if (fields.size() > 1) {
-      project.midiMapRows.push_back(deckboy::midimap::unescapeValue(fields[1]));
+      std::string row = deckboy::midimap::unescapeValue(fields[1]);
+      deckboy::computers::Known::get().hold(row, project.heldComputers);
+      project.midiMapRows.push_back(std::move(row));
     }
   } else if (fields[0] == "beast_mode") {
     project.beastMode = safeBool(fields, 1, false);
@@ -1667,6 +1804,28 @@ bool applyProjectScalarLine(Project& project, const std::vector<std::string>& fi
     project.recordingSegmentMegabytes = safeInt(fields, 1, 0);
   } else if (fields[0] == "recording_remux") {
     project.recordingRemuxOnStop = safeBool(fields, 1, true);
+  } else if (fields[0] == "face") {
+    auto& f = project.face;
+    f.eyes = std::clamp(safeInt(fields, 1, 0), 0, 3);
+    f.mouth = std::clamp(safeInt(fields, 2, 0), 0, 3);
+    f.sizePercent = std::clamp(safeInt(fields, 3, 100), 60, 150);
+    f.stars = safeBool(fields, 4, true);
+    f.motion = std::clamp(safeInt(fields, 5, 2), 0, 3);
+    f.moods = safeBool(fields, 6, true);
+    f.pokes = safeBool(fields, 7, true);
+    f.talk = std::clamp(safeInt(fields, 8, 0), 0, 3);
+    f.colour = std::clamp(safeInt(fields, 9, -1), -1, 9);
+  } else if (fields[0] == "face_lines") {
+    project.face.lines.clear();
+    const std::string joined = safeString(fields, 1);
+    std::size_t at = 0;
+    while (at <= joined.size() && !joined.empty()) {
+      const std::size_t nl = joined.find('\n', at);
+      std::string line = joined.substr(at, nl == std::string::npos ? std::string::npos : nl - at);
+      if (!line.empty() && project.face.lines.size() < 64) project.face.lines.push_back(line.substr(0, 120));
+      if (nl == std::string::npos) break;
+      at = nl + 1;
+    }
   } else if (fields[0] == "splash_character") {
     std::string v = safeString(fields, 1);
     project.splashCharacter = v.empty() ? std::string("deckbot") : v;
@@ -1682,10 +1841,33 @@ bool applyProjectScalarLine(Project& project, const std::vector<std::string>& fi
     named.deviceName = safeString(fields, 2);
     named.firstChannel = std::clamp(safeInt(fields, 3, 1), 1, kMaxAudioOutputs);
     named.width = safeInt(fields, 4, 2) == 1 ? 1 : 2;
+    const std::string room = safeString(fields, 5);
+    if (!room.empty()) {
+      std::size_t at = 0;
+      for (int c = 0; c < named.width && at <= room.size(); ++c) {
+        const std::size_t semi = room.find(';', at);
+        const std::string point = room.substr(at, semi == std::string::npos ? std::string::npos : semi - at);
+        const std::size_t comma = point.find(',');
+        if (comma == std::string::npos) break;
+        std::vector<std::string> xy {point.substr(0, comma), point.substr(comma + 1)};
+        named.speakerX[static_cast<std::size_t>(c)] =
+          deckboy::objectaudio::clampRoom(static_cast<float>(safeDouble(xy, 0, 0.0)));
+        named.speakerY[static_cast<std::size_t>(c)] =
+          deckboy::objectaudio::clampRoom(static_cast<float>(safeDouble(xy, 1, 0.0)));
+        named.placed = true;
+        if (semi == std::string::npos) break;
+        at = semi + 1;
+      }
+    }
     if (!named.name.empty() &&
         static_cast<int>(project.namedAudioOutputs.size()) < kMaxNamedAudioOutputs) {
       project.namedAudioOutputs.push_back(named);
     }
+  } else if (fields[0] == "audio_room") {
+    const double w = safeDouble(fields, 1, 10.0), d = safeDouble(fields, 2, 10.0);
+    project.audioRoomWidthM = std::isfinite(w) ? static_cast<float>(std::clamp(w, 1.0, 1000.0)) : 10.0f;
+    project.audioRoomDepthM = std::isfinite(d) ? static_cast<float>(std::clamp(d, 1.0, 1000.0)) : 10.0f;
+    project.audioRoomDelays = safeBool(fields, 3, true);
   } else if (fields[0] == "output_limiter") {
     OutputLimiterSetting limiter;
     limiter.enabled = safeBool(fields, 1, false);
@@ -1757,6 +1939,8 @@ bool applyProjectScalarLine(Project& project, const std::vector<std::string>& fi
     project.hdrSdrWhiteNits = std::clamp(safeInt(fields, 1, 203), 80, 500);
   } else if (fields[0] == "mediamtx_host") {
     project.mediamtxHost = safeString(fields, 1);
+  } else if (fields[0] == "score_feed") {
+    project.scoreFeedSource = safeString(fields, 1);
   } else if (fields[0] == "update_check") {
     project.updateCheckEnabled = safeBool(fields, 1, false);
   } else if (fields[0] == "sync_lead") {
@@ -1912,6 +2096,7 @@ bool applyProjectScalarLinePart2(Project& project, const std::vector<std::string
       d.keyTolerance = static_cast<float>(safeDouble(fields, 25, 60.0));
       d.keySoftness = static_cast<float>(safeDouble(fields, 26, 20.0));
       d.effects = safeString(fields, 27);
+      d.liquidLook = deckboy::liquid::preset::parse(fields, 28);
       owner->decks.push_back(d);
     } else if (owner && fields[0] == "preset_output" && owner->outputs.size() < 64) {
       PresetOutputState o;
@@ -1981,6 +2166,8 @@ bool applyProjectScalarLinePart2(Project& project, const std::vector<std::string
     project.vjTempoBpm = std::clamp(safeDouble(fields, 1, 120.0), 20.0, 300.0);
   } else if (fields[0] == "vj_quantise") {
     project.vjQuantiseTakes = safeBool(fields, 1, false);
+  } else if (fields[0] == "vj_sound") {
+    project.vjSoundCurve = deckboy::core::djmix::curveName(deckboy::core::djmix::curveFromName(safeString(fields, 1)));
   } else if (fields[0] == "vj_quantise_beats") {
     project.vjQuantiseBeats = deckboy::vjclock::sanitiseQuantiseBeats(safeInt(fields, 1, 1));
   } else if (fields[0] == "vj_link") {
@@ -2024,6 +2211,10 @@ bool applyProjectScalarLinePart2(Project& project, const std::vector<std::string
     project.webMonitorEnabled = safeBool(fields, 1, false);
   } else if (fields[0] == "web_monitor_port") {
     project.webMonitorPort = std::clamp(safeInt(fields, 1, 8090), 1, 65535);
+  } else if (fields[0] == "web_https") {
+    project.webHttpsEnabled = safeBool(fields, 1, false);
+  } else if (fields[0] == "web_https_port") {
+    project.webHttpsPort = std::clamp(safeInt(fields, 1, 8443), 1, 65535);
   } else if (fields[0] == "web_monitor_share") {
     project.webMonitorShareLan = safeBool(fields, 1, false);
   } else if (fields[0] == "web_monitor_pin") {
@@ -2395,6 +2586,11 @@ bool applyProjectScalarLinePart2(Project& project, const std::vector<std::string
       outputTarget.noScreenHeight = std::clamp(safeInt(fields, 123, 1080), 16, 8192);
       outputTarget.noScreenRateHz = std::clamp(safeDouble(fields, 124, 0.0), 0.0, 240.0);
     }
+    if (fields.size() >= 126) {
+      // -1 (the desk's panels) or one picture panel, 0-5; anything else is the desk's.
+      const int panel = safeInt(fields, 125, -1);
+      outputTarget.scopesPanel = panel >= 0 && panel <= 5 ? panel : -1;
+    }
   } else if (fields[0] == "layer_assignment" || fields[0] == "group_preset" ||
              fields[0] == "group_slot" || fields[0] == "group_preset_meta") {
     // Legacy fields — ignored (single-deck, no layer assignments or group presets).
@@ -2589,14 +2785,36 @@ std::string utf8FromLegacyCodePage(const std::string& in) {
   return utf8FromMaybeCp1252(in);
 }
 
+// The computers a show file names, read without opening it as a show.
+std::vector<std::string> computersInShowFile(const fs::path& file) {
+  std::vector<std::string> names;
+  std::ifstream input(file, std::ios::binary);
+  std::string line;
+  while (std::getline(input, line)) {
+    line = utf8FromLegacyCodePage(line);
+    if (!line.empty() && line.back() == '\r') line.pop_back();
+    const auto fields = splitEscapedTabs(line);
+    for (const std::string& field : fields) {
+      const bool row = fields[0] == "midimap_row";
+      for (const auto& found : deckboy::computers::computersIn(row ? deckboy::midimap::unescapeValue(field) : field)) {
+        if (std::find(names.begin(), names.end(), found.name) == names.end()) names.push_back(found.name);
+      }
+    }
+  }
+  return names;
+}
+
 Project loadProject(const fs::path& projectFile,
-                    const std::function<void(double)>& onProgress = {}) {
+                    const std::function<void(double)>& onProgress = {},
+                    const std::function<void(int, const std::string&, bool)>& onCueRecord = {}) {
   Project project;
   fs::path resolved = projectFile.empty() ? Paths::defaultProjectFile() : projectFile;
   std::ifstream input(resolved, std::ios::binary);
   if (!input) {
     return project;
   }
+  deckboy::computers::Known& knownComputers = deckboy::computers::Known::get();
+  knownComputers.opening(resolved.string());
   std::uintmax_t totalBytes = 0;
   {
     std::error_code ec;
@@ -2645,6 +2863,9 @@ Project loadProject(const fs::path& projectFile,
     return project.decks[normalizedIndex];
   };
 
+  // The cue a cue_object line belongs to: the last one read (-1: a tracker step).
+  int lastCueDeck = -2;
+  std::size_t lastCueIndex = 0;
   std::string line;
   while (std::getline(input, line)) {
     // A LINE THAT IS NOT UTF-8 IS MADE UTF-8 BEFORE ANYTHING READS IT. A show
@@ -2669,6 +2890,10 @@ Project loadProject(const fs::path& projectFile,
     if (fields.empty()) {
       continue;
     }
+    // A MIDI row is escaped once more inside its field: held once it's read.
+    if (fields[0] != "midimap_row") {
+      for (std::string& field : fields) knownComputers.hold(field, project.heldComputers);
+    }
 
     if (applyProjectScalarLine(project, fields, ensureDeck)) {
       // handled above
@@ -2680,6 +2905,35 @@ Project loadProject(const fs::path& projectFile,
         Deck& patDeck = ensureDeck(safeInt(fields, 1, 0));
         deckboy::sampler::decodePattern(patDeck.sampler.patterns[static_cast<std::size_t>(slot)],
                                         safeInt(fields, 3, 2), safeString(fields, 4));
+      }
+    } else if (fields[0] == "deck_eq") {
+      Deck& eqDeck = ensureDeck(safeInt(fields, 1, 0));
+      auto band = [&](std::size_t i) {
+        const double db = safeDouble(fields, i, 0.0);
+        return db <= deckboy::core::djmix::kKillDb ? deckboy::core::djmix::kKillDb
+                                                   : std::clamp(db, -6.0, deckboy::core::djmix::kMaxDb);
+      };
+      eqDeck.eqLowDb = band(2);
+      eqDeck.eqMidDb = band(3);
+      eqDeck.eqHighDb = band(4);
+    } else if (fields[0] == "deck_turntable") {
+      Deck& discDeck = ensureDeck(safeInt(fields, 1, 0));
+      discDeck.turntable = safeBool(fields, 2, false);
+      VinylLook& v = discDeck.vinyl;
+      v.record = safeString(fields, 3);
+      v.label = safeString(fields, 4);
+      std::uint32_t* const colours[4] = {&v.colour, &v.colour2, &v.paper, &v.ink};
+      for (std::size_t i = 0; i < 4; ++i) {
+        *colours[i] = static_cast<std::uint32_t>(std::clamp(safeInt(fields, 5 + i, static_cast<int>(*colours[i])), 0, 0xffffff));
+      }
+      v.picture = safeString(fields, 9);
+      v.labelPicture = safeString(fields, 10);
+    } else if (fields[0] == "cue_original") {
+      const std::string id = safeString(fields, 1);
+      for (Deck& deck : project.decks) {
+        for (Cue& cue : deck.cues) {
+          if (!id.empty() && cue.id == id) cue.originalPath = safeString(fields, 2);
+        }
       }
     } else if (fields[0] == "deck_phone") {
       Deck& phoneDeck = ensureDeck(safeInt(fields, 1, 0));
@@ -2777,6 +3031,10 @@ Project loadProject(const fs::path& projectFile,
         deck.audioPatch = parseAudioPatch(safeString(fields, 60 + warpFieldOffset));
       }
     } else if (fields[0] == "cue") {
+      // A malformed/skipped cue must not leave its following supplemental
+      // rows attached to the previously accepted cue.
+      lastCueDeck = -2;
+      lastCueIndex = 0;
       int deckIndex = 0;
       size_t offset = 1;
       if (fields.size() >= 19) {
@@ -3548,8 +3806,15 @@ Project loadProject(const fs::path& projectFile,
         if (fields.size() >= static_cast<std::size_t>(vs + 248)) {
           cue.swirl.mode = std::clamp(safeInt(fields, vs + 247, 0), 0, kSwirlModeCount - 1);
         }
-        if (fields.size() >= static_cast<std::size_t>(vs + 249)) {
-          parseNeonDrift(safeString(fields, vs + 248), cue.neonDrift);
+        if (cue.kind == CueKind::Pattern && normalizePatternTypeId(cue.path) == "neondrift") {
+          parseNeonDrift(fields.size() >= static_cast<std::size_t>(vs + 249)
+                             ? safeString(fields, vs + 248) : std::string(), cue.neonDrift);
+        }
+        if (fields.size() >= static_cast<std::size_t>(vs + 251)) {
+          cue.liveUpscale = safeBool(fields, vs + 250, false);
+        }
+        if (fields.size() >= static_cast<std::size_t>(vs + 252)) {
+          cue.hardPixels = safeBool(fields, vs + 251, false);
         }
         if (fields.size() >= static_cast<std::size_t>(vs + 247)) {
           const std::string tone = safeString(fields, vs + 246);
@@ -3568,28 +3833,134 @@ Project loadProject(const fs::path& projectFile,
             cue.tone.identifySecondsPerChannel = std::clamp(safeDouble(t, 3, cue.tone.identifySecondsPerChannel), 0.1, 60.0);
           }
         }
+        if (fields.size() >= static_cast<std::size_t>(vs + 250)) {
+          const std::string tempo = safeString(fields, vs + 249);
+          const std::size_t bar = tempo.find('|');
+          if (!tempo.empty()) {
+            std::vector<std::string> t {tempo.substr(0, bar),
+                                        bar == std::string::npos ? std::string() : tempo.substr(bar + 1)};
+            const double bpm = safeDouble(t, 0, 0.0);
+            cue.detectedBpm = (bpm >= 20.0 && bpm <= 400.0) ? bpm : 0.0;
+            cue.firstBeatSeconds = cue.detectedBpm > 0.0 ? std::clamp(safeDouble(t, 1, 0.0), 0.0, 86400.0) : 0.0;
+          }
+        }
       }
       // A MASTER CUE HAS NO PATH, and this gate would have dropped it on load
       // without a word -- the show would come back one cue shorter every time
       // it was opened. Every kind before this one carried a path, even the
       // generated ones ("pattern://", "timer://"), so the gate was safe until
       // now.
-      if (!cue.path.empty() || cue.kind == CueKind::Master ||
+      const bool retained = !cue.path.empty() || cue.kind == CueKind::Master ||
           cue.kind == CueKind::Target || cue.kind == CueKind::Fade ||
           cue.kind == CueKind::Memo || cue.kind == CueKind::Group ||
           cue.kind == CueKind::Midi || cue.kind == CueKind::Network ||
           cue.kind == CueKind::Timecode || cue.kind == CueKind::Script ||
-          cue.kind == CueKind::Dmx || cue.kind == CueKind::Text) {
+          cue.kind == CueKind::Dmx || cue.kind == CueKind::Text;
+      // A parity audit needs the exact ID that was saved, including missing
+      // or duplicated values which normalizeProject repairs later, and the
+      // record count before this reader discards pathless file cues.
+      if (onCueRecord) onCueRecord(deckIndex, cue.id, retained);
+      if (retained) {
         if (cue.name.empty()) {
           cue.name = cue.kind == CueKind::Master
             ? std::string("Master")
             : fs::path(cue.path).stem().string();
         }
+        if (cue.kind == CueKind::Pattern && deckboy::isf::project_assets::isProjectRelative(cue.path)) {
+          cue.isfProjectBinding = std::make_shared<const deckboy::isf::project_assets::Resolution>(
+              deckboy::isf::project_assets::resolve(cue.path, resolved.string()));
+        }
         if (deckIndex == -1 && cue.kind == CueKind::Master) {
           project.trackerSteps.push_back(cue);   // the tracker's own step
+          lastCueDeck = -1;
+          lastCueIndex = project.trackerSteps.size() - 1;
         } else {
           ensureDeck(deckIndex).cues.push_back(cue);
+          lastCueDeck = deckIndex;
+          lastCueIndex = ensureDeck(deckIndex).cues.size() - 1;
         }
+      }
+    } else if (fields[0] == "cue_optical") {
+      Cue* cue = nullptr;
+      if (lastCueDeck == -1 && lastCueIndex < project.trackerSteps.size()) {
+        cue = &project.trackerSteps[lastCueIndex];
+      } else if (lastCueDeck >= 0 && lastCueDeck < static_cast<int>(project.decks.size()) &&
+                 lastCueIndex < project.decks[static_cast<std::size_t>(lastCueDeck)].cues.size()) {
+        cue = &project.decks[static_cast<std::size_t>(lastCueDeck)].cues[lastCueIndex];
+      }
+      if (cue && cue->kind == CueKind::Pattern && normalizePatternTypeId(cue->path) == "optical-lab") {
+        auto s = deckboy::optical::Settings{};
+        s.mode = safeInt(fields, 1, s.mode);
+        s.motion = safeInt(fields, 2, s.motion);
+        s.seed = static_cast<unsigned>(std::max(0, safeInt(fields, 3, static_cast<int>(s.seed))));
+        s.period = safeDouble(fields, 4, s.period);
+        s.density = safeDouble(fields, 5, s.density);
+        s.thickness = safeDouble(fields, 6, s.thickness);
+        s.wavelength = safeDouble(fields, 7, s.wavelength);
+        s.angle = safeDouble(fields, 8, s.angle);
+        s.brightness = safeDouble(fields, 9, s.brightness);
+        cue->opticalLab = deckboy::optical::normalized(s);
+      }
+    } else if (fields[0] == "cue_liquid") {
+      Cue* cue = nullptr;
+      if (lastCueDeck == -1 && lastCueIndex < project.trackerSteps.size())
+        cue = &project.trackerSteps[lastCueIndex];
+      else if (lastCueDeck >= 0 && lastCueDeck < static_cast<int>(project.decks.size()) &&
+               lastCueIndex < project.decks[static_cast<std::size_t>(lastCueDeck)].cues.size())
+        cue = &project.decks[static_cast<std::size_t>(lastCueDeck)].cues[lastCueIndex];
+      // Atomic versioned record and exact owner. Invalid/partial fields leave
+      // prior settings untouched, even when this source is disabled.
+      if (cue && fields.size()==10 && safeString(fields,9)==cue->id &&
+          cue->kind==CueKind::Pattern && deckboy::liquid::known(normalizePatternTypeId(cue->path))) {
+        deckboy::liquid::Settings settings;
+        if (deckboy::liquid::parseSettingFields(fields,1,settings)) cue->liquid=settings;
+      }
+    } else if (fields[0] == "cue_matte") {
+      Cue* cue = nullptr;
+      if (lastCueDeck == -1 && lastCueIndex < project.trackerSteps.size())
+        cue = &project.trackerSteps[lastCueIndex];
+      else if (lastCueDeck >= 0 && lastCueDeck < static_cast<int>(project.decks.size()) &&
+               lastCueIndex < project.decks[static_cast<std::size_t>(lastCueDeck)].cues.size())
+        cue = &project.decks[static_cast<std::size_t>(lastCueDeck)].cues[lastCueIndex];
+      // Old draft files had five fields. New files also name the exact
+      // owner; a detached/reordered row may never affect another cue.
+      if (cue && fields.size() >= 5 &&
+          (fields.size() == 5 || safeString(fields,5) == cue->id)) {
+        // The supplementary record is atomic. A numeric prefix ("0.1x"),
+        // NaN, or unknown enum must not overwrite an earlier valid record
+        // with silently coerced settings.
+        const auto layout=fields[2],polarity=toLower(fields[4]);
+        const bool invert=polarity=="1"||polarity=="true"||polarity=="yes"||polarity=="on";
+        const bool normal=polarity=="0"||polarity=="false"||polarity=="no"||polarity=="off";
+        try {
+          std::size_t end=0;
+          const double feather=std::stod(fields[3],&end);
+          if ((layout=="0"||layout=="1"||layout=="2") && (invert||normal) &&
+              end==fields[3].size() && std::isfinite(feather) && feather>=0 && feather<=0.5 &&
+              fields[1].find('\0')==std::string::npos) {
+            cue->matteWipe.path=fields[1];
+            cue->matteWipe.layout=static_cast<deckboy::matte_wipe::Layout>(layout[0]-'0');
+            cue->matteWipe.feather=feather;
+            cue->matteWipe.invert=invert;
+            cue->matteProjectBinding=deckboy::isf::project_assets::bindMatte(cue->matteWipe.path,resolved.string());
+          }
+        } catch(const std::exception&) { /* leave previous complete settings intact */ }
+      }
+    } else if (fields[0] == "cue_object") {
+      // The cue on the line before it: its place in the room.
+      Cue* cue = nullptr;
+      if (lastCueDeck == -1 && lastCueIndex < project.trackerSteps.size()) {
+        cue = &project.trackerSteps[lastCueIndex];
+      } else if (lastCueDeck >= 0 && lastCueDeck < static_cast<int>(project.decks.size()) &&
+                 lastCueIndex < project.decks[static_cast<std::size_t>(lastCueDeck)].cues.size()) {
+        cue = &project.decks[static_cast<std::size_t>(lastCueDeck)].cues[lastCueIndex];
+      }
+      if (cue) {
+        cue->audioObject.on = true;
+        cue->audioObject.x = deckboy::objectaudio::clampRoom(static_cast<float>(safeDouble(fields, 1, 0.0)));
+        cue->audioObject.y = deckboy::objectaudio::clampRoom(static_cast<float>(safeDouble(fields, 2, 0.0)));
+        cue->audioObject.spread = std::clamp(static_cast<float>(safeDouble(fields, 3, 0.0)), 0.0f, 1.0f);
+        if (!std::isfinite(cue->audioObject.spread)) cue->audioObject.spread = 0.0f;
       }
     } else {
       // A LINE WE DO NOT UNDERSTAND.

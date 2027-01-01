@@ -91,6 +91,76 @@
     return recordingBytesOnDisk() >= cap;
   }
 
+  // What a disk has left, asked by a worker: a network drive can take seconds
+  // to answer. DECKBOY_TEST_DISK_FREE_GB stands in for it, for the checks.
+  static std::optional<std::uintmax_t> diskFreeBytes(const fs::path& folder) {
+    if (const char* fake = std::getenv("DECKBOY_TEST_DISK_FREE_GB"); fake && *fake) {
+      return static_cast<std::uintmax_t>(std::max(0.0, deckboy::core::utils::finiteAtofD(fake)) * 1e9);
+    }
+    std::error_code ec;
+    const auto space = fs::space(folder, ec);
+    if (ec) return std::nullopt;
+    return space.available;
+  }
+
+  // A RECORDING THAT RUNS THE DISK OUT is stopped just before it does, the way
+  // the operator would stop it, so the file is closed whole. Left alone, the
+  // encoder failed on its last write and Deckboy started a new, empty take
+  // every second and a half after it. Said once well ahead: under ten minutes
+  // at the rate this take is growing, or under 2 GB.
+  // begun: the take holds its first half second. Stopped before that, it left
+  // an empty file behind; only a disk with no room even for that stops it.
+  void watchRecordingDisk(Uint64 nowMs, bool begun) {
+    if (recordDisk_.take != recordingStartedMs_) {
+      recordDisk_.take = recordingStartedMs_;
+      recordDisk_.warned = false;
+      recordDisk_.askedMs = 0;
+      recordDisk_.bytes = 0;
+    }
+    if (recordDisk_.answer.valid()) {
+      if (recordDisk_.answer.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return;
+      const RecordDisk::Reading now = recordDisk_.answer.get();
+      if (now.take != recordDisk_.take || !now.free) return;
+      // Bytes a second since the last look. A new segment starts from nothing.
+      const double seconds = static_cast<double>(now.atMs - recordDisk_.bytesAtMs) / 1000.0;
+      const double rate = recordDisk_.bytes > 0 && now.bytes > recordDisk_.bytes && seconds > 0.5
+        ? static_cast<double>(now.bytes - recordDisk_.bytes) / seconds : 0.0;
+      recordDisk_.bytes = now.bytes;
+      recordDisk_.bytesAtMs = now.atMs;
+      const double left = static_cast<double>(*now.free);
+      char text[32];
+      std::snprintf(text, sizeof(text), "%.1f GB", left / 1e9);
+      if (left < std::max(200.0e6, rate * 12.0)) {
+        if (!begun && left > 50.0e6) {
+          recordDisk_.askedMs = 0;   // ask again at the next picture
+          return;
+        }
+        std::cerr << "record-disk: stopped with " << text << " left" << std::endl;
+        toggleRecording();
+        showLog("RECORD DISK", std::string("stopped, ") + text + " left");
+        triggerToastTranslated(deckboy::core::i18n::translate("RECORDING STOPPED") + " - " +
+                                 deckboy::core::i18n::translate("the disk is full"), ToastKind::Warning, kToastReadableMs);
+        return;
+      }
+      if (!recordDisk_.warned && (left < 2.0e9 || left < rate * 600.0)) {
+        recordDisk_.warned = true;
+        std::cerr << "record-disk: " << text << " left" << std::endl;
+        showLog("RECORD DISK", std::string(text) + " left");
+        triggerToastTranslated(deckboy::core::i18n::translate("little room for recordings") + " - " + text,
+                               ToastKind::Warning, kToastReadableMs);
+      }
+      return;
+    }
+    if (lastRecordingPath_.empty() || (recordDisk_.askedMs != 0 && nowMs - recordDisk_.askedMs < 5000)) return;
+    recordDisk_.askedMs = nowMs;
+    recordDisk_.answer = std::async(std::launch::async,
+      [path = fs::path(lastRecordingPath_), nowMs, take = recordDisk_.take]() -> RecordDisk::Reading {
+        std::error_code ec;
+        const auto bytes = fs::file_size(path, ec);
+        return {take, nowMs, ec ? 0 : bytes, diskFreeBytes(path.parent_path())};
+      });
+  }
+
   // Rewrite a finished recording from fragmented into an ordinary MP4/MOV.
   //
   // Fragmented is what makes a killed or crashed encoder still leave a playable
@@ -104,42 +174,106 @@
   // Detached: a long take takes a moment to rewrite and the operator must not
   // wait for it. The original is only replaced once the rewrite has succeeded
   // and produced a non-empty file, so a failure here can never cost the take.
+  //
+  // Quitting waits a few seconds for it (finishTakeRewrites), then gives it up:
+  // the take stays as it was recorded, and no half copy is left beside it.
+  struct TakeRewrites {
+    std::mutex mutex;
+    std::condition_variable done;
+    int running = 0;
+    std::atomic<bool> giveUp {false};
+  };
+  // Never destroyed: the threads are detached.
+  static TakeRewrites& takeRewrites() {
+    static TakeRewrites* const all = new TakeRewrites;
+    return *all;
+  }
+  static void finishTakeRewrites() {
+    TakeRewrites& all = takeRewrites();
+    std::unique_lock<std::mutex> lock(all.mutex);
+    const auto none = [&] { return all.running == 0; };
+    if (all.done.wait_for(lock, std::chrono::seconds(4), none)) return;
+    all.giveUp.store(true);
+    all.done.wait_for(lock, std::chrono::seconds(2), none);
+  }
+
   void queueRecordingRemux(const std::string& path) {
     if (path.empty()) {
       return;
     }
+    {
+      std::lock_guard<std::mutex> lock(takeRewrites().mutex);
+      ++takeRewrites().running;
+    }
     std::thread([path]() {
       deckboyReleaseSdlStateAtThreadExit();
+      struct Over {
+        ~Over() {
+          std::lock_guard<std::mutex> lock(takeRewrites().mutex);
+          --takeRewrites().running;
+          takeRewrites().done.notify_all();
+        }
+      } over;
       std::error_code ec;
-      if (!fs::exists(path, ec) || fs::file_size(path, ec) == 0) {
+      const fs::path src(path);
+      const auto originalSize = fs::file_size(src, ec);
+      if (ec || originalSize == 0) return;
+      const auto originalTime = fs::last_write_time(src, ec);
+      if (ec) return;
+      // The rewrite is a second copy until it is done: without room for both,
+      // the take stays as it is, which plays, and the disk isn't filled for it.
+      if (const auto room = diskFreeBytes(src.parent_path()); room && *room < originalSize + 500000000u) {
+        SDL_Log("record: no room to rewrite %s; kept as it was recorded", path.c_str());
         return;
       }
-      const fs::path src(path);
+      // Each rewrite has its own temporary sibling. A second take or a
+      // previous failed rename must not reuse a still-running rewrite's file.
+      static std::atomic<std::uint64_t> remuxSerial {0};
+      const auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
       const fs::path tmp = fs::path(src).replace_extension(
-        ".remux" + src.extension().string());
+        ".remux-" + std::to_string(stamp) + "-" + std::to_string(remuxSerial.fetch_add(1, std::memory_order_relaxed)) +
+        src.extension().string());
       const std::vector<std::string> args {
         "ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin",
         "-y", "-i", path,
-        "-c", "copy",
+        // Automatic selection can discard sound tracks. Copy every video,
+        // sound and subtitle stream explicitly. The MP4/MOV muxer regenerates
+        // its tmcd track from the copied video timecode metadata; mapping
+        // the old data track itself fails on MP4 ("codec none").
+        "-map", "0:v?", "-map", "0:a?", "-map", "0:s?",
+        "-map_metadata", "0", "-c", "copy",
         // Index at the FRONT, which is what makes the file seek instantly and
         // is the whole point of the rewrite.
         "-movflags", "+faststart",
         tmp.string()
       };
-      if (!readAllText(args)) {
+      if (!runCaptured(args, 0, &takeRewrites().giveUp).ok()) {
         fs::remove(tmp, ec);
         return;   // keep the fragmented original; it is still playable
       }
-      if (!fs::exists(tmp, ec) || fs::file_size(tmp, ec) == 0) {
+      const auto rewrittenSize = fs::file_size(tmp, ec);
+      if (ec || rewrittenSize == 0 || !fs::is_regular_file(tmp, ec) || ec) {
         fs::remove(tmp, ec);
         return;
       }
-      fs::remove(src, ec);
-      fs::rename(tmp, src, ec);
-      if (ec) {
-        // Rename failed (AV scanner, permissions): leave both rather than lose
-        // the take.
+      // A take changed or removed while rewriting is not ours to replace.
+      // Keep the finished rewrite beside it so the operator can recover it.
+      const auto currentSize = fs::file_size(src, ec);
+      if (ec || currentSize != originalSize) {
+        SDL_Log("record: original changed while rewriting; completed copy kept at %s", tmp.string().c_str());
         return;
+      }
+      const auto currentTime = fs::last_write_time(src, ec);
+      if (ec || currentTime != originalTime) {
+        SDL_Log("record: original changed while rewriting; completed copy kept at %s", tmp.string().c_str());
+        return;
+      }
+      // NEVER remove the original first: a rename can fail independently
+      // after a successful remove (lock, permission or media error).
+      // The same-directory rename either replaces the whole file or keeps both.
+      if (!deckboy::core::replacePreparedFileAtomically(tmp, src, 4)) {
+        SDL_Log("record: could not install completed rewrite; original kept at %s and copy kept at %s",
+                path.c_str(), tmp.string().c_str());
       }
     }).detach();
   }
@@ -173,43 +307,10 @@
   // prores_ks: 0 proxy, 1 LT, 2 standard(422), 3 HQ, 4 4444.
   std::vector<std::string> recordingCodecArgs() const {
     const std::string c = normalizeRecordingCodec(project_.recordingCodec);
-    if (recordingCodecIsProRes(c)) {
-      const char* profile = c == "prores_proxy" ? "0"
-                          : c == "prores_lt"    ? "1"
-                          : c == "prores_422"   ? "2"
-                          : c == "prores_4444"  ? "4"
-                                                : "3";   // hq
-      // 4444 carries alpha and needs a 4:4:4 pixel format; everything else is
-      // 10-bit 4:2:2, which is what ProRes actually is -- feeding it 8-bit
-      // yuv420p would throw away the reason for choosing it.
-      return {"-c:v", "prores_ks", "-profile:v", profile,
-              "-pix_fmt", (c == "prores_4444") ? "yuva444p10le" : "yuv422p10le",
-              "-vendor", "apl0"};
-    }
-    if (recordingCodecIsDnx(c)) {
-      const std::string profile =
-        c == "dnxhr_lb"  ? "dnxhr_lb"  :
-        c == "dnxhr_sq"  ? "dnxhr_sq"  :
-        c == "dnxhr_hqx" ? "dnxhr_hqx" : "dnxhr_hq";
-      // HQX is the 10-bit rung; LB/SQ/HQ are 8-bit 4:2:2.
-      return {"-c:v", "dnxhd", "-profile:v", profile,
-              "-pix_fmt", (c == "dnxhr_hqx") ? "yuv422p10le" : "yuv422p"};
-    }
-    // H.264 and HEVC go to the graphics card when it has a working encoder,
-    // in nv12 (which NVENC, QuickSync and AMF all take; QuickSync refuses
-    // yuv420p). An encoder that passed the Main10 test makes 8-bit Main too.
-    const bool hevc = c == "hevc";
-    const std::string hardware = hardwareEncoderFor(hevc ? HardwareCodec::Hevc10 : HardwareCodec::H264);
-    if (!hardware.empty()) {
-      std::vector<std::string> args {"-c:v", hardware, "-pix_fmt", "nv12"};
-      if (hevc) args.insert(args.end(), {"-profile:v", "main"});
-      addHardwareEncoderPreset(args, hardware);
-      return args;
-    }
-    if (hevc) {
-      return {"-c:v", "libx265", "-preset", "veryfast", "-pix_fmt", "yuv420p"};
-    }
-    return {"-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p"};
+    // Keep mezzanine codecs off the hardware-query path altogether.
+    if (recordingCodecIsProRes(c) || recordingCodecIsDnx(c)) return deckboy::egress_codec::recordingArgs(c, {});
+    const std::string hardware = hardwareEncoderFor(c == "hevc" ? HardwareCodec::Hevc10 : HardwareCodec::H264);
+    return deckboy::egress_codec::recordingArgs(c, hardware);
   }
 
   // HDR recording: a 10-bit codec carrying HDR10. ProRes (10-bit 4:2:2 or
@@ -235,19 +336,8 @@
     return answer.ready ? answer.name : std::string();
   }
 
-  // The settings a hardware encoder gets beyond the codec's own. NVENC's p4 is
-  // its balanced preset; QuickSync and AMF keep their defaults.
-  static void addHardwareEncoderPreset(std::vector<std::string>& args, const std::string& encoder) {
-    if (encoder.find("_nvenc") != std::string::npos) {
-      args.insert(args.end(), {"-preset", "p4"});
-    }
-  }
-
   static bool encoderIsHardware(const std::string& encoder) {
-    return encoder.find("_nvenc") != std::string::npos ||
-           encoder.find("_qsv") != std::string::npos ||
-           encoder.find("_amf") != std::string::npos ||
-           encoder.find("_videotoolbox") != std::string::npos;
+    return deckboy::egress_codec::isHardware(encoder);
   }
 
   std::vector<std::string> hdrRecordingCodecArgs(bool hlg, bool stream = false) const {
@@ -260,23 +350,7 @@
     // The colour tags go into the VUI from the -color_* options the caller
     // adds; HDR10's mastering metadata is x265's alone, and optional.
     const std::string hardware = hardwareEncoderFor(HardwareCodec::Hevc10);
-    if (!hardware.empty()) {
-      std::vector<std::string> args {"-c:v", hardware, "-profile:v", "main10", "-pix_fmt", "p010le", "-tag:v", "hvc1"};
-      addHardwareEncoderPreset(args, hardware);
-      if (stream && hardware == "hevc_nvenc") args.insert(args.end(), {"-tune", "ll"});
-      return args;
-    }
-    if (hlg) {
-      return {"-c:v", "libx265", "-preset", "veryfast", "-pix_fmt", "yuv420p10le", "-tag:v", "hvc1",
-              "-x265-params",
-              "log-level=error:repeat-headers=1:colorprim=bt2020:transfer=arib-std-b67:"
-              "colormatrix=bt2020nc:range=limited"};
-    }
-    return {"-c:v", "libx265", "-preset", "veryfast", "-pix_fmt", "yuv420p10le", "-tag:v", "hvc1",
-            "-x265-params",
-            "log-level=error:hdr10=1:repeat-headers=1:colorprim=bt2020:transfer=smpte2084:"
-            "colormatrix=bt2020nc:range=limited:"
-            "master-display=G(8500,39850)B(6550,2300)R(35400,14600)WP(15635,16450)L(10000000,50):max-cll=0,0"};
+    return deckboy::egress_codec::hdrArgs(hlg, stream, hardware);
   }
 
   // Mezzanine codecs are CONSTANT quality by profile -- a bitrate ceiling is
@@ -441,6 +515,14 @@
       rate = "programme";
     }
     return raster + " @ " + rate;
+  }
+
+  // How many frames wait for this output's encoder now; 0 with none running.
+  std::size_t encoderFramesBehind(int outputIndex) const {
+    const OutputRuntime* runtime = runtimeForOutput(outputIndex);
+    if (!runtime || !runtime->streamWriter) return 0;
+    std::lock_guard<std::mutex> lock(runtime->streamWriter->mutex);
+    return runtime->streamWriter->queue.size();
   }
 
   // What the stream is DOING, in one line: rate, throughput, uptime, losses.
@@ -904,17 +986,24 @@
     // to carry. A ProRes or DNxHR essence in an .mp4 wrapper is the kind of
     // file an edit suite bounces, and the default URL says .mp4 for everything.
     ext = recordingContainerExtension();
-    std::time_t now = std::time(nullptr);
+    const auto now = std::chrono::system_clock::now();
+    const std::time_t seconds = std::chrono::system_clock::to_time_t(now);
     char stamp[32] = "";
-    if (std::tm* lt = std::localtime(&now)) {
+    if (std::tm* lt = std::localtime(&seconds)) {
       std::strftime(stamp, sizeof(stamp), "%Y%m%d-%H%M%S", lt);
     }
+    // The encoder can restart or segment twice in one second. Even before
+    // the first file appears on disk, never hand it the same destination.
+    const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count() % 1000;
+    static std::atomic<std::uint64_t> recordingSerial {0};
+    const auto serial = recordingSerial.fetch_add(1, std::memory_order_relaxed);
     fs::create_directories(dir, ec);
     // Remembered so the UI can report the size of the file actually being
     // written. Mutable because the args builder is const; the alternative was
     // recomputing the timestamp for display, which would drift from the real
     // filename.
-    lastRecordingPath_ = (dir / (stem.string() + "_" + stamp + ext)).string();
+    lastRecordingPath_ = (dir / (stem.string() + "_" + stamp + "-" + std::to_string(ms) +
+                                 "-" + std::to_string(serial) + ext)).string();
     return lastRecordingPath_;
   }
 
@@ -1047,6 +1136,9 @@
       // reads those buffers directly.
       "-f", audioInputPath.empty() ? "lavfi" : "s16le"
     };
+    // Even a collision with a recording from a different Deckboy process
+    // must never overwrite an existing file.
+    if (toFile) args.insert(args.begin() + 1, "-n");
     // ffmpeg 9.1 refuses -thread_queue_size on an input and bounds that queue
     // itself; with it there every stream and recording failed to start.
     dropInputThreadQueueIfRefused(args);
@@ -1061,17 +1153,14 @@
                    "-color_trc", hdrSignalHlg(hdrRecordingSource(outputIndex)) ? "arib-std-b67" : "smpte2084",
                    "-colorspace", "bt2020nc", "-color_range", "tv"});
     }
-    if (audioInputPath.empty()) {
-      // lavfi takes its rate and layout INSIDE the graph description. Passing
-      // -ar/-ac as input options to it is an error on current ffmpeg
-      // ("Option sample_rate not found") and kills the whole encode, so the
-      // silence fallback could never have run on this build.
-      args.insert(args.end(), {"-i", "anullsrc=r=48000:cl=stereo"});
-    } else {
-      // s16le carries no header, so the rate and layout must be stated or
-      // ffmpeg guesses and the audio plays at the wrong speed.
-      args.insert(args.end(), {"-ar", "48000", "-ac", "2", "-i", audioInputPath});
-    }
+    // Preserve Claude's existing bounded PCM probe on all configured pipes;
+    // use a nonzero minimum duration only for the proven POSIX FILE case.
+    // Windows, network and the lavfi fallback keep their prior exact argv.
+#ifdef _WIN32
+    deckboy::core::recording_audio::appendReleaseInput(args, audioInputPath, false);
+#else
+    deckboy::core::recording_audio::appendReleaseInput(args, audioInputPath, toFile);
+#endif
     args.insert(args.end(), {"-map", "0:v:0", "-map", "1:a:0"});
     if (!hdrRecord) {
       args.insert(args.end(), {"-pix_fmt", "yuv420p"});
@@ -1103,9 +1192,8 @@
         hdrRecordingCodecArgs(hdrSignalHlg(hdrRecordingSource(outputIndex)), true);
       args.insert(args.end(), codecArgs.begin(), codecArgs.end());
     } else {
-      args.insert(args.end(),
-                  {"-c:v", "libx264", "-preset",
-                   toWeb && webEncodeEase_ >= 1 ? "ultrafast" : "veryfast", "-pix_fmt", "yuv420p"});
+      const auto codecArgs = deckboy::egress_codec::sdrStreamArgs(toWeb && webEncodeEase_ >= 1);
+      args.insert(args.end(), codecArgs.begin(), codecArgs.end());
       if (toWeb) {
         // A fixed profile and level, so the page can name the codec to the
         // browser's MediaSource without parsing the stream: avc1.4D4029.
@@ -1317,6 +1405,7 @@
       }
 #endif
       std::lock_guard<std::mutex> lock(writer->mutex);
+      if (writer->fileAudioStartupFailed) return false;
       writer->failed = true;
       writer->failureReason = reason ? reason : "stream write failed";
       writer->stop = true;
@@ -1393,7 +1482,23 @@
     }
     {
       std::lock_guard<std::mutex> lock(writer->audioMutex);
-      constexpr std::size_t kMaxPendingSamples = 48000 * 2 * 2;
+      const std::size_t kMaxPendingSamples = writer->realFileAudio ? deckboy::core::record_file_audio::filePendingLimit
+                                                                   : deckboy::core::record_file_audio::pendingLimit;
+      if (deckboy::core::record_file_audio::waiting(writer->realFileAudio,
+              writer->audioPipeFd.load(std::memory_order_acquire) >= 0) &&
+          deckboy::core::record_file_audio::exceedsPending(writer->pendingAudio.size(), samples.size())) {
+        std::lock_guard<std::mutex> stateLock(writer->mutex);
+        if (!writer->stop) {
+          writer->failed = true;
+          writer->fileAudioStartupFailed = true;
+          writer->failureReason = "record audio pipe startup backlog exceeded";
+          writer->stop = true;
+        }
+        writer->pendingAudio.clear();
+        writer->cv.notify_all();
+        writer->audioCv.notify_all();
+        return;
+      }
       writer->pendingAudio.insert(writer->pendingAudio.end(),
                                   samples.begin(), samples.end());
       if (writer->pendingAudio.size() > kMaxPendingSamples) {
@@ -1419,7 +1524,7 @@
     writer->audioCv.notify_one();
   }
 
-  void startOutputStreamWriter(OutputRuntime& runtime, bool preserveAudioTimeline) {
+  void startOutputStreamWriter(OutputRuntime& runtime, bool preserveAudioTimeline, bool realFileAudio) {
 #ifdef _WIN32
     int videoPipeFd = runtime.streamProcess.writeFd;
     int audioPipeFd = -1;  // audio muxed via ffmpeg stdin on Windows
@@ -1435,6 +1540,8 @@
 #endif
     auto writer = std::make_shared<OutputStreamWriterState>();
     writer->preserveAudioTimeline = preserveAudioTimeline;
+    writer->realFileAudio = realFileAudio;
+    if (realFileAudio) writer->fileAudioDeadline = std::chrono::steady_clock::now() + deckboy::core::record_file_audio::connectTimeout;
     writer->videoPipeFd = videoPipeFd;
     writer->audioPipeFd.store(audioPipeFd, std::memory_order_release);
     writer->thread = std::thread([writer]() {
@@ -1470,9 +1577,9 @@
         {
           std::unique_lock<std::mutex> lock(writer->mutex);
           writer->cv.wait(lock, [&]() {
-            return writer->stop || !writer->queue.empty();
+            return writer->stop || writer->finishing || !writer->queue.empty();
           });
-          if (writer->stop) {
+          if (writer->stop || writer->queue.empty()) {
             break;
           }
           packet = std::move(writer->queue.front());
@@ -1542,6 +1649,7 @@
         std::lock_guard<std::mutex> audioLock(writer->audioMutex);
         std::lock_guard<std::mutex> lock(writer->mutex);
         writer->stop = true;
+        writer->videoDone = true;
       }
       writer->audioCv.notify_all();
     });
@@ -1551,11 +1659,50 @@
       for (;;) {
         {
           std::unique_lock<std::mutex> lock(writer->audioMutex);
-          writer->audioCv.wait(lock, [&]() {
-            std::lock_guard<std::mutex> stopLock(writer->mutex);
-            return writer->stop || (!writer->pendingAudio.empty() &&
-              (!writer->preserveAudioTimeline || writer->audioPipeFd.load(std::memory_order_acquire) >= 0));
-          });
+          if (writer->realFileAudio) {
+            using deckboy::core::record_file_audio::Action;
+            auto decision = [&]() {
+              std::lock_guard<std::mutex> stopLock(writer->mutex);
+              return deckboy::core::record_file_audio::next(
+                writer->audioPipeFd.load(std::memory_order_acquire) >= 0, writer->stop,
+                std::chrono::steady_clock::now() >= writer->fileAudioDeadline,
+                writer->pendingAudio.size());
+            };
+            while (decision() == Action::Wait) {
+              if (writer->audioPipeFd.load(std::memory_order_acquire) < 0) {
+                writer->audioCv.wait_until(lock, writer->fileAudioDeadline);
+              } else {
+                writer->audioCv.wait(lock);
+              }
+            }
+            const auto action = decision();
+            if (action == Action::Fail) {
+              std::lock_guard<std::mutex> stateLock(writer->mutex);
+              if (!writer->stop) {
+                writer->failed = true;
+                writer->fileAudioStartupFailed = true;
+                writer->failureReason = "record audio pipe connection timed out";
+                writer->stop = true;
+              }
+              writer->pendingAudio.clear();
+              writer->cv.notify_all();
+              break;
+            }
+            if (action == Action::Abandon || action == Action::Finish) {
+              // An operator stop before connection cannot deliver PCM. Do not
+              // swap/discard it as if it had been sent to the encoder.
+              if (action == Action::Abandon)
+                std::cerr << "record: stopped before audio pipe connected; pending PCM not written\n";
+              writer->pendingAudio.clear();
+              break;
+            }
+          } else {
+            writer->audioCv.wait(lock, [&]() {
+              std::lock_guard<std::mutex> stopLock(writer->mutex);
+              return writer->stop || (!writer->pendingAudio.empty() &&
+                (!writer->preserveAudioTimeline || writer->audioPipeFd.load(std::memory_order_acquire) >= 0));
+            });
+          }
           if (writer->pendingAudio.empty()) {
             break;   // stopping, and nothing left to flush
           }
@@ -1584,8 +1731,27 @@
           writer->audioBytesWritten += static_cast<std::uint64_t>(audioByteCount);
         }
       }
+      std::lock_guard<std::mutex> lock(writer->mutex);
+      writer->audioDone = true;
     });
     runtime.streamWriter = writer;
+  }
+
+  static void failFileAudioConnect(const std::shared_ptr<OutputStreamWriterState>& writer) {
+    if (!writer || !writer->realFileAudio) return;
+    {
+      std::lock_guard<std::mutex> audioLock(writer->audioMutex);
+      std::lock_guard<std::mutex> lock(writer->mutex);
+      if (!deckboy::core::record_file_audio::connectFailure(writer->realFileAudio,
+            writer->audioPipeFd.load(std::memory_order_acquire) >= 0, writer->stop)) return;
+      writer->failed = true;
+      writer->fileAudioStartupFailed = true;
+      writer->failureReason = "record audio pipe connection failed";
+      writer->stop = true;
+      writer->pendingAudio.clear();
+    }
+    writer->cv.notify_all();
+    writer->audioCv.notify_all();
   }
 
   std::string outputStreamWriterFailure(OutputRuntime& runtime) const {
@@ -1627,6 +1793,35 @@
   };
   std::mutex streamFinalizersMutex_;
   std::vector<StreamFinalizer> streamFinalizers_;
+
+  // A take that is stopped while pictures still wait for its encoder: they
+  // belong to it, so the encoder gets them first, here in the background. They
+  // used to be thrown away, and a short take on a slow machine lost its end.
+  // Three seconds without one taken, or twelve in all, and it is closed as it is.
+  static void letTakeFinish(const std::shared_ptr<OutputStreamWriterState>& writer) {
+    {
+      std::lock_guard<std::mutex> lock(writer->mutex);
+      writer->finishing = true;
+    }
+    writer->cv.notify_all();
+    const Uint64 began = SDL_GetTicks();
+    Uint64 movedAt = began;
+    std::uint64_t written = 0;
+    for (;;) {
+      bool done = false;
+      {
+        std::lock_guard<std::mutex> lock(writer->mutex);
+        done = writer->failed || (writer->videoDone && writer->audioDone);
+        if (writer->packetsWritten != written) {
+          written = writer->packetsWritten;
+          movedAt = SDL_GetTicks();
+        }
+      }
+      const Uint64 now = SDL_GetTicks();
+      if (done || now - movedAt > 3000 || now - began > 12000) return;
+      deckboyDelay(5);
+    }
+  }
 
   void launchStreamFinalizer(std::function<void()> work) {
     auto done = std::make_shared<std::atomic<bool>>(false);
@@ -1675,6 +1870,10 @@
         SDL_GetTicks() - runtime.streamStartedAtMs >= 5000) {
       return false;
     }
+    if (runtime.streamWriter) {
+      std::lock_guard<std::mutex> lock(runtime.streamWriter->mutex);
+      if (runtime.streamWriter->fileAudioStartupFailed) return false;
+    }
     hardwareEncoderRefused_ = true;
     const std::string said = streamEncoderSaid(runtime);
     renderDiagnosticLog("record: the graphics card's encoder stopped " +
@@ -1707,17 +1906,57 @@
     const std::string remuxPath = lastRecordingPath_;
     auto writer = runtime.streamWriter;
     runtime.streamWriter.reset();
-    if (writer) {
+    // A file's encoder gets the pictures still on their way to it first, in the
+    // background (letTakeFinish); everything below that closes its pipes comes
+    // after that. Also with an empty queue: one can be half written, and the pipe
+    // holds more. Told to stop at once, it left those in there, a picture or two
+    // at every STOP and at every roll to the next file.
+    bool finishFirst = false;
+    if (writer && runtime.streamToFile) {
+      std::lock_guard<std::mutex> lock(writer->mutex);
+      finishFirst = !writer->failed && !writer->stop;
+    }
+    const bool fileTake = runtime.streamToFile;
+    const std::uint64_t doubled = runtime.recordFrames.repeated() + runtime.egressCadence.shownAgain,
+                        leftOut = runtime.recordFrames.skipped() + runtime.egressCadence.neverShown,
+                        ofOutput = runtime.egressCadence.neverShown;
+    auto stopWriter = [writer, fileTake, doubled, leftOut, ofOutput]() {
+      if (!writer) return;
+      std::uint64_t sent = 0, lost = 0;
+      std::size_t most = 0;
       {
         std::lock_guard<std::mutex> audioLock(writer->audioMutex);
         std::lock_guard<std::mutex> lock(writer->mutex);
+        sent = writer->packetsWritten;
+        lost = writer->packetsDropped;
+        most = writer->mostQueued;
         writer->stop = true;
         writer->queue.clear();
       }
       writer->cv.notify_all();
       writer->audioCv.notify_all();
-    }
+      // How the encoder kept up, for a log read afterwards: "it was behind"
+      // was a guess on every short recording until now.
+      std::cerr << "encoder: stopped after " << sent << " frames, at most " << most << " behind"
+                << (lost ? ", " + std::to_string(lost) + " lost" : std::string()) << std::endl;
+      // And how the pictures reached it: one written twice because the next
+      // had not come, one left out because too many had.
+      if (fileTake) {
+        std::cerr << "recording: " << doubled << " pictures doubled, " << leftOut << " left out"
+                  << (ofOutput ? " (" + std::to_string(ofOutput) + " the output never showed)" : std::string()) << std::endl;
+      }
+    };
 #ifdef _WIN32
+    void* const audioPipe = runtime.streamAudioPipeHandle;
+    const bool audioConnecting = runtime.streamAudioPipeConnecting;
+    const std::string audioPipeName = runtime.streamAudioPipeName;
+    const int videoFd = runtime.streamProcess.writeFd;
+    runtime.streamAudioPipeHandle = nullptr;
+    runtime.streamAudioPipeName.clear();
+    runtime.streamAudioPipeConnecting = false;
+    runtime.streamProcess.writeFd = -1;
+    auto closePipes = [writer, stopWriter, audioPipe, audioConnecting, audioPipeName, videoFd]() {
+    stopWriter();
     // THE AUDIO PIPE'S SERVER END. Once its connector thread is started that
     // thread OWNS it: closing it here, while the thread sat in ConnectNamedPipe
     // for an encoder that had died without opening it, froze the whole app
@@ -1727,22 +1966,16 @@
     // the writer stopped and closes everything itself. (If ffmpeg is connected
     // the open fails with the pipe busy, and the fd below is closed as before.)
     // A pipe no connector was started for is still ours to close.
-    if (runtime.streamAudioPipeHandle) {
-      if (runtime.streamAudioPipeConnecting) {
-        HANDLE poke = CreateFileA(runtime.streamAudioPipeName.c_str(), GENERIC_READ, 0, nullptr, OPEN_EXISTING, 0, nullptr);
+    if (audioPipe) {
+      if (audioConnecting) {
+        HANDLE poke = CreateFileA(audioPipeName.c_str(), GENERIC_READ, 0, nullptr, OPEN_EXISTING, 0, nullptr);
         if (poke != INVALID_HANDLE_VALUE) CloseHandle(poke);
       } else {
-        CloseHandle(reinterpret_cast<HANDLE>(runtime.streamAudioPipeHandle));
+        CloseHandle(reinterpret_cast<HANDLE>(audioPipe));
       }
     }
-    runtime.streamAudioPipeHandle = nullptr;
-    runtime.streamAudioPipeName.clear();
-    runtime.streamAudioPipeConnecting = false;
     // Close the write pipe first so ffmpeg gets EOF on stdin and exits gracefully
-    if (runtime.streamProcess.writeFd >= 0) {
-      _close(runtime.streamProcess.writeFd);
-      runtime.streamProcess.writeFd = -1;
-    }
+    if (videoFd >= 0) _close(videoFd);
     // EOF on the AUDIO input, BEFORE joining its thread. Two reasons, and the
     // order is load-bearing for both.
     //
@@ -1760,6 +1993,8 @@
         _close(audioFd);
       }
     }
+    };
+    if (!finishFirst) closePipes();
     // THE REST HAPPENS OFF THE RENDER THREAD (launchStreamFinalizer): the
     // writers finishing and ffmpeg writing its trailer took 300 ms at every
     // stop and every segment roll, all of it with every output frozen. The
@@ -1771,8 +2006,12 @@
     runtime.streamProcess.hProcess = INVALID_HANDLE_VALUE;
     runtime.streamProcess.readFd = -1;
     const bool encoderToFile = runtime.streamToFile;
-    launchStreamFinalizer([this, writer, encoder, encoderToFile,
+    launchStreamFinalizer([this, writer, encoder, encoderToFile, finishFirst, closePipes,
                            remux = remuxThisTake ? remuxPath : std::string()]() {
+      if (finishFirst) {
+        letTakeFinish(writer);
+        closePipes();
+      }
       if (writer && writer->thread.joinable()) {
         writer->thread.join();
       }
@@ -1794,17 +2033,18 @@
 #else
     pid_t streamPid = runtime.streamPid;
     runtime.streamPid = -1;
-    if (streamPid > 0) {
+    const int videoFd = runtime.streamPipeFd, audioInputFd = runtime.streamAudioPipeFd;
+    runtime.streamPipeFd = -1;
+    runtime.streamAudioPipeFd = -1;
+    auto closePipes = [writer, stopWriter, streamPid, videoFd, audioInputFd, finishFirst]() {
+    stopWriter();
+    // One that has just been given the last pictures reads them to the end of the
+    // pipe and finishes by itself; told to stop, it would leave them in there.
+    if (streamPid > 0 && !finishFirst) {
       kill(streamPid, SIGTERM);
     }
-    if (runtime.streamPipeFd >= 0) {
-      close(runtime.streamPipeFd);
-      runtime.streamPipeFd = -1;
-    }
-    if (runtime.streamAudioPipeFd >= 0) {
-      close(runtime.streamAudioPipeFd);
-      runtime.streamAudioPipeFd = -1;
-    }
+    if (videoFd >= 0) close(videoFd);
+    if (audioInputFd >= 0) close(audioInputFd);
     // The connector publishes into the writer, so the writer holds the fd.
     // Closed BEFORE the joins: a write blocked on a wedged encoder fails at
     // once instead of hanging the main thread (see the Windows branch).
@@ -1814,6 +2054,8 @@
         close(audioFd);
       }
     }
+    };
+    if (!finishFirst) closePipes();
     // THE ENCODER GOES FIRST, THEN THE WRITERS. A writer can be blocked inside
     // write() on a full FIFO, and on macOS and Linux closing that fd from this
     // thread does not wake it. ffmpeg stops reading once it has SIGTERM, so
@@ -1827,14 +2069,23 @@
     const std::string videoPipePath = runtime.streamVideoPipePath;
     runtime.streamAudioPipePath.clear();
     runtime.streamVideoPipePath.clear();
-    launchStreamFinalizer([this, writer, streamPid, encoderToFile, audioPipePath, videoPipePath,
+    launchStreamFinalizer([this, writer, streamPid, encoderToFile, audioPipePath, videoPipePath, finishFirst, closePipes,
                            remux = remuxThisTake ? remuxPath : std::string()]() {
+      if (finishFirst) {
+        letTakeFinish(writer);
+        closePipes();
+      }
       if (streamPid > 0) {
         int status = 0;
         // Same asymmetry as the Windows branch: a file has a trailer to write,
         // and SIGKILLing the muxer mid-finalize is what leaves an unopenable take.
         Uint64 deadline = SDL_GetTicks() + (encoderToFile ? 8000 : 500);
+        bool told = !finishFirst;
         while (waitpid(streamPid, &status, WNOHANG) == 0 && SDL_GetTicks() < deadline) {
+          if (!told && SDL_GetTicks() + 4000 > deadline) {
+            kill(streamPid, SIGTERM);
+            told = true;
+          }
           deckboyDelay(10);
         }
         if (waitpid(streamPid, &status, WNOHANG) == 0) {
@@ -1868,7 +2119,16 @@
       runtime.recordAudioDelayLine.clear();
       runtime.recordAudioDelayChunks = 0;
       runtime.recordClock = RecordClockSteer{};
+      runtime.recordFrames.forgetCounts();
+      runtime.recordSteady.restart();
+      runtime.egressCadence.forgetCounts();
+      // Kept for an encoder that is only starting again (they go by age then);
+      // a take that is over gives the memory back.
+      const auto index = static_cast<std::size_t>(&runtime - outputRuntimes_.data());
+      if (index >= project_.outputs.size() || !project_.outputs[index].streamEnabled) runtime.recordFrames.clear();
+      runtime.recordLastWritten = {};
     }
+    runtime.recordPrimingSinceMs = 0;
     runtime.recordFramesWritten = 0;
     runtime.recordFreshFrames = 0;
     runtime.lastFreshCaptureMs = 0;
@@ -2018,6 +2278,7 @@
       const BOOL ok = ConnectNamedPipe(h, nullptr);
       if (!ok && GetLastError() != ERROR_PIPE_CONNECTED) {
         CloseHandle(h);
+        failFileAudioConnect(writer);
         return;
       }
       if (writer) {   // woken by the stop's throwaway client, not the encoder
@@ -2030,6 +2291,7 @@
       const int fd = _open_osfhandle(reinterpret_cast<intptr_t>(h), 0);
       if (fd < 0) {
         CloseHandle(h);
+        failFileAudioConnect(writer);
         return;
       }
       if (writer) {
@@ -2055,6 +2317,7 @@
     }
     runtime.streamProcess.stop();
     SpawnOptions options = SpawnOptions::pipedStdin();
+    options.stdinBufferBytes = std::size_t {1} << 20;
     if (!runtime.streamLogPath.empty()) {   // what the encoder says, kept (streamEncoderSaid)
       options.stderrMode = StdioMode::File;
       options.stderrPath = runtime.streamLogPath;
@@ -2085,10 +2348,13 @@
         }
         fd = open(path.c_str(), O_WRONLY | O_NONBLOCK);
         if (fd >= 0) break;
-        if (errno != ENXIO && errno != EINTR && errno != ENOENT) return;
+        if (errno != ENXIO && errno != EINTR && errno != ENOENT) {
+          failFileAudioConnect(writer);
+          return;
+        }
         deckboyDelay(10);
       }
-      if (fd < 0) return;
+      if (fd < 0) { failFileAudioConnect(writer); return; }
       setCloseOnExec(fd);
       setFdBlockingMode(fd, true);
       {
@@ -2175,6 +2441,9 @@
     runtime.streamAudioPipeFd = -1;
     setCloseOnExec(runtime.streamPipeFd);
     setFdBlockingMode(runtime.streamPipeFd, true);
+#ifdef F_SETPIPE_SZ
+    (void) fcntl(runtime.streamPipeFd, F_SETPIPE_SZ, 1 << 20);   // 64 KB otherwise: a 4K picture was 500 waits
+#endif
     return true;
   }
 #endif
@@ -2551,8 +2820,14 @@
     primeOutputStreamAudioReadPositions(outputIndex, *runtime);
     runtime->streamStartFailed = false;
     runtime->streamRestartBlockedUntilMs = 0;
+#ifdef _WIN32
+    const bool realAudioPipe = !audioPipeName.empty();
+#else
+    const bool realAudioPipe = !audioInputPath.empty();
+#endif
     startOutputStreamWriter(*runtime, outputStreamProtocolIsWeb(
-      normalizeOutputStreamProtocol(output.streamProtocol)));
+      normalizeOutputStreamProtocol(output.streamProtocol)),
+      deckboy::core::record_file_audio::configured(runtime->streamToFile, realAudioPipe));
     // Must come AFTER the writer exists: the connect thread publishes the fd
     // into it once ffmpeg opens the pipe.
     connectOutputAudioPipeAsync(*runtime);
@@ -3043,12 +3318,90 @@
   // capture time as the BGRA frame so the pacer treats them as one.
   void captureHdrRecordFrame(OutputRuntime& runtime, OutputRuntime& into, Uint64 capturedAtMs) {
     const bool hlg = hdrSignalHlg(static_cast<int>(&runtime - outputRuntimes_.data()));
-    if (readHdrCompositorSignal(runtime, into.hdrRecordFrame, hlg)) into.hdrRecordFrame.capturedAtMs = capturedAtMs;
+    std::vector<OutputRuntime::CapturedFrame> earlier;
+    if (!readHdrCompositorSignal(runtime, into.hdrRecordFrame, hlg, &earlier)) return;
+    into.hdrRecordFrame.capturedAtMs = capturedAtMs;
+    const int index = static_cast<int>(&into - outputRuntimes_.data());
+    for (auto& frame : earlier) keepForRecording(index, into, frame, capturedAtMs);
+    keepForRecording(index, into, into.hdrRecordFrame, capturedAtMs);
+  }
+
+  // Into a file recording's queue, in the order they were drawn. Only frames
+  // whose bytes are `shared`: a copy of a 4K one is a good part of a frame. An
+  // output with a delay records what the delay lets out instead
+  // (queueNewRecordingFrames).
+  void keepForRecording(int outputIndex, OutputRuntime& runtime, const OutputRuntime::CapturedFrame& frame,
+                        Uint64 capturedAtMs) {
+    if (!frame.shared || !recordsToFile(outputIndex) ||
+        std::clamp(project_.outputs[static_cast<std::size_t>(outputIndex)].outputDelayMs, 0, 5000) > 0) {
+      return;
+    }
+    OutputRuntime::CapturedFrame kept;
+    kept.width = frame.width;
+    kept.height = frame.height;
+    kept.capturedAtMs = capturedAtMs;
+    kept.hdrEncoder = frame.hdrEncoder;
+    kept.shared = frame.shared;
+    runtime.recordSteady.arrived(capturedAtMs, recordingFps(runtime.egressFpsHint));
+    runtime.recordFrames.push(std::move(kept));
+    runtime.recordQueuedAtMs = capturedAtMs;
+  }
+
+  bool recordsToFile(int outputIndex) const {
+    return outputIndex >= 0 && outputIndex < static_cast<int>(project_.outputs.size()) &&
+           outputStreamProtocolIsFile(
+             normalizeOutputStreamProtocol(project_.outputs[static_cast<std::size_t>(outputIndex)].streamProtocol));
+  }
+
+  // What the capture did not hand over itself: a synchronous read (into
+  // `pixels`, which the next capture writes over) and a delayed output's
+  // frames as their time comes, each one once.
+  void queueNewRecordingFrames(int outputIndex, OutputRuntime& runtime, const OutputRuntime::CapturedFrame& current) {
+    auto keep = [&](const OutputRuntime::CapturedFrame& frame) {
+      if (frame.empty() || frame.capturedAtMs <= runtime.recordQueuedAtMs) return;
+      OutputRuntime::CapturedFrame kept;
+      kept.width = frame.width;
+      kept.height = frame.height;
+      kept.capturedAtMs = frame.capturedAtMs;
+      kept.hdrEncoder = frame.hdrEncoder;
+      kept.shared = frame.shared ? frame.shared : std::make_shared<const std::vector<std::uint8_t>>(frame.pixels);
+      runtime.recordQueuedAtMs = frame.capturedAtMs;
+      runtime.recordSteady.arrived(frame.capturedAtMs, recordingFps(runtime.egressFpsHint));
+      runtime.recordFrames.push(std::move(kept));
+    };
+    const int delayMs =
+      std::clamp(project_.outputs[static_cast<std::size_t>(outputIndex)].outputDelayMs, 0, 5000);
+    if (delayMs > 0 && !runtime.streamHdr) {
+      const Uint64 nowMs = SDL_GetTicks();
+      for (const auto& frame : runtime.delayFrames) {
+        if (nowMs >= frame.capturedAtMs + static_cast<Uint64>(delayMs)) keep(frame);
+      }
+      return;
+    }
+    keep(current);
+  }
+
+  // Can this picture go into the take that is open? Its size, and its kind:
+  // BGRA for an SDR one, P010 or half floats for an HDR one.
+  static bool fitsRecording(const OutputRuntime& runtime, const OutputRuntime::CapturedFrame& frame) {
+    const std::size_t area = static_cast<std::size_t>(std::max(0, frame.width)) *
+                             static_cast<std::size_t>(std::max(0, frame.height));
+    if (area == 0) return false;
+    if (runtime.streamHdr) {
+      return frame.width == runtime.streamHdrWidth && frame.height == runtime.streamHdrHeight &&
+             (frame.hdrEncoder || frame.bytes() == area * 3u);
+    }
+    return !frame.hdrEncoder && frame.bytes() == area * 4u &&
+           (runtime.streamFrameWidth <= 0 ||
+            (frame.width == runtime.streamFrameWidth && frame.height == runtime.streamFrameHeight));
   }
 
   // The float compositor of an HDR output, read back whole and encoded as
   // 16-bit BT.2020 R'G'B' (6 bytes a pixel), PQ or HLG. False when there is none.
-  bool readHdrCompositorSignal(OutputRuntime& runtime, OutputRuntime::CapturedFrame& frame, bool hlg) {
+  // `earlier`: the pictures the card was late with, oldest first, when more
+  // than one has come at once. `frame` is always the newest.
+  bool readHdrCompositorSignal(OutputRuntime& runtime, OutputRuntime::CapturedFrame& frame, bool hlg,
+                               std::vector<OutputRuntime::CapturedFrame>* earlier = nullptr) {
     std::shared_ptr<const deckboy::core::hdr::HdrEncoder>& encoder = hdrRecordEncoders_[hlg ? 1 : 0];
     int& white = hdrRecordEncoderWhite_[hlg ? 1 : 0];
     if (!encoder || white != project_.hdrSdrWhiteNits) {
@@ -3056,18 +3409,15 @@
         project_.hdrSdrWhiteNits, hlg ? deckboy::core::hdr::Transfer::Hlg : deckboy::core::hdr::Transfer::Pq);
       white = project_.hdrSdrWhiteNits;
     }
-    // A pooled buffer nobody else holds any more (the writer has written it),
-    // or a new one; a handful at most, since the writer's queue is bounded.
+    // A buffer nobody else holds any more (core/frame_buffers.hpp). Null while
+    // they are being made, and when the writer is as far behind as it may be:
+    // this frame is then not taken, and the one before it stands, as it does
+    // while the card is still busy.
     auto pooledBuffer = [this](std::size_t bytes) {
-      for (auto& pooled : hdrFramePool_) {
-        if (pooled.use_count() == 1 && pooled->size() == bytes) return pooled;
-      }
-      hdrFramePool_.erase(std::remove_if(hdrFramePool_.begin(), hdrFramePool_.end(),
-                                         [&](const auto& b) { return b.use_count() == 1 && b->size() != bytes; }),
-                          hdrFramePool_.end());
-      auto fresh = std::make_shared<std::vector<std::uint8_t>>(bytes);
-      if (hdrFramePool_.size() < 12) hdrFramePool_.push_back(fresh);
-      return fresh;
+      // What a recording can have out at once: five waiting in its queue, one
+      // held, and the writer's. Half floats are three times the size.
+      const std::size_t keep = bytes <= (std::size_t {32} << 20) ? 16 : 12;
+      return hdrFrameBuffers_.get(bytes, keep, std::max(keep, egressWaitingBudget() / std::max<std::size_t>(1, bytes) + 8));
     };
     // GPU P010 FIRST (Direct3D 11): the shader does what the writer's CPU
     // conversion would, and the frame goes down the pipe as it comes back.
@@ -3078,7 +3428,7 @@
         runtime.hdrP010Readback = nullptr;
       }
       if (!runtime.hdrP010Readback) {
-        runtime.hdrP010Readback = deckboy::gpu::createHdrP010Readback(runtime.outputRenderer, w, h);
+        runtime.hdrP010Readback = deckboy::gpu::createHdrP010Readback(runtime.outputRenderer, w, h, false, true);
         runtime.hdrReadbackW = w;
         runtime.hdrReadbackH = h;
         runtime.hdrP010Unavailable = runtime.hdrP010Readback == nullptr;
@@ -3086,14 +3436,23 @@
       if (runtime.hdrP010Readback) {
         const std::size_t bytes = static_cast<std::size_t>(w) * h * 3;
         std::shared_ptr<std::vector<std::uint8_t>> buffer = pooledBuffer(bytes);
-        if (deckboy::gpu::hdrP010ReadbackFrame(runtime.hdrP010Readback, runtime.compositorTexture,
-                                               static_cast<float>(project_.hdrSdrWhiteNits), hlg,
-                                               buffer->data(), bytes)) {
+        // No buffer free: the picture is still asked for, and waits in the ring.
+        const bool got = deckboy::gpu::hdrP010ReadbackFrame(
+          runtime.hdrP010Readback, runtime.compositorTexture, static_cast<float>(project_.hdrSdrWhiteNits), hlg,
+          buffer ? buffer->data() : nullptr, buffer ? bytes : 0);
+        if (!buffer) return false;
+        if (got) {
           frame.width = w;
           frame.height = h;
           frame.pixels.clear();
           frame.shared = buffer;
           frame.hdrEncoder = nullptr;   // P010 already: the writer sends it as it is
+          for (;;) {
+            std::shared_ptr<std::vector<std::uint8_t>> next = pooledBuffer(bytes);
+            if (!next || !deckboy::gpu::hdrP010ReadbackAgain(runtime.hdrP010Readback, next->data(), bytes)) break;
+            if (earlier) earlier->push_back(frame);
+            frame.shared = next;
+          }
           runtime.hdrP010Misses = 0;
           return true;
         }
@@ -3117,7 +3476,7 @@
         runtime.hdrReadback = nullptr;
       }
       if (!runtime.hdrReadback) {
-        runtime.hdrReadback = deckboy::gpu::createStagingReadback(runtime.outputRenderer, w, h, true);
+        runtime.hdrReadback = deckboy::gpu::createStagingReadback(runtime.outputRenderer, w, h, true, true);
         runtime.hdrReadbackW = w;
         runtime.hdrReadbackH = h;
         runtime.hdrReadbackUnavailable = runtime.hdrReadback == nullptr;
@@ -3125,13 +3484,21 @@
       if (runtime.hdrReadback) {
         const std::size_t bytes = static_cast<std::size_t>(w) * h * 8;
         std::shared_ptr<std::vector<std::uint8_t>> buffer = pooledBuffer(bytes);
-        if (deckboy::gpu::stagingReadbackFrame(runtime.hdrReadback, runtime.compositorTexture,
-                                               buffer->data(), bytes, w, h)) {
+        const bool got = deckboy::gpu::stagingReadbackFrame(runtime.hdrReadback, runtime.compositorTexture,
+                                                            buffer ? buffer->data() : nullptr, buffer ? bytes : 0, w, h);
+        if (!buffer) return false;
+        if (got) {
           frame.width = w;
           frame.height = h;
           frame.pixels.clear();
           frame.shared = buffer;
           frame.hdrEncoder = encoder;
+          for (;;) {
+            std::shared_ptr<std::vector<std::uint8_t>> next = pooledBuffer(bytes);
+            if (!next || !deckboy::gpu::stagingReadbackAgain(runtime.hdrReadback, next->data(), bytes)) break;
+            if (earlier) earlier->push_back(frame);
+            frame.shared = next;
+          }
           runtime.hdrReadbackMisses = 0;
           return true;
         }
@@ -3224,7 +3591,12 @@
     return true;
   }
   std::array<std::shared_ptr<const deckboy::core::hdr::HdrEncoder>, 2> hdrRecordEncoders_;   // PQ, HLG
-  std::vector<std::shared_ptr<std::vector<std::uint8_t>>> hdrFramePool_;   // readHdrCompositorSignal
+  deckboy::core::FrameBuffers hdrFrameBuffers_;   // readHdrCompositorSignal
+  // How much memory the pictures waiting for a recording's encoder may take.
+  static std::size_t egressWaitingBudget() {
+    static const std::size_t bytes = deckboy::core::record_room::budget(SDL_GetSystemRAM());
+    return bytes;
+  }
   std::array<int, 2> hdrRecordEncoderWhite_ {};
 
   // ---- A recording that reads the programme instead of drawing it ---------
@@ -3328,12 +3700,15 @@
   // its own SDR picture would be read back and thrown away. MEASURED: that
   // was 8-12 ms of a 1080p frame's render thread, and what held a 60 Hz HDR
   // output to 25 once the stream captured every frame.
+  // clipPicture, clipFps: the clip on top, and which of its pictures this is.
   bool captureOutputFrameForEgress(int outputIndex,
                                    OutputRuntime& runtime,
                                    const SDL_Rect& requestedRect,
                                    double fpsHint,
                                    bool hdrOnly = false,
-                                   OutputRuntime* gpuFrom = nullptr) {
+                                   OutputRuntime* gpuFrom = nullptr,
+                                   std::uint64_t clipPicture = 0,
+                                   double clipFps = 0.0) {
     // `g` holds the picture: this output, or the output whose composite a
     // recording reads (egressProgrammeSource). Everything else -- the frame,
     // the pacer, the misses -- is this output's own.
@@ -3358,33 +3733,17 @@
          normalizeOutputStreamProtocol(project_.outputs[outputIndex].streamProtocol)))
         ? recordingFps(fpsHint)
         : outputStreamFps(fpsHint);
-    // A RUNNING DEADLINE, not "long enough since the last one". The loop
-    // only looks every frame of the output, so the old gate -- capture once
-    // 40 ms have passed -- caught the first look AFTER 40 ms: 50 ms on a 60 Hz
-    // output, and a 25 fps stream went out at 20 (MEASURED, SDR and HDR
-    // alike; 50 fps came out 30). The deadline advances by the interval
-    // itself, so the gaps alternate 50, 33, 50, 33 and the rate is the rate.
-    const double captureIntervalMs = 1000.0 / std::max(1.0, captureFps);
-    const double now = static_cast<double>(nowMs);
+    // Which of the output's pictures it takes: EgressCadence says how, and why.
+    const bool recording = recordsToFile(outputIndex);
+    if (recording) runtime.recordFrames.setRate(captureFps);
+    runtime.egressFpsHint = fpsHint;
     const OutputRuntime::CapturedFrame& held = hdrOnly ? runtime.hdrRecordFrame : runtime.latestCapturedFrame;
-    // THE FRAME NEAREST THE DEADLINE, not the first one after it. With the
-    // output and the recording at the same rate the frames land right ON the
-    // deadline, and present jitter put each one a hair before or after it:
-    // the recording took one frame twice and skipped the next, all through
-    // the take (check_loop_seam: "117, 117, 119, 119", 2026-11-13). Half an
-    // interval early is still the nearest frame, so a 60 Hz output records
-    // one frame for one.
-    if (held.width > 0 && held.height > 0 && !held.empty() &&
-        runtime.nextEgressCaptureDueMs > 0.0 &&
-        now < runtime.nextEgressCaptureDueMs - captureIntervalMs * 0.5) {
+    const bool haveOne = held.width > 0 && held.height > 0 && !held.empty();
+    if (!runtime.egressCadence.take(static_cast<double>(SDL_GetTicksNS()) / 1e6, 1000.0 / std::max(1.0, captureFps),
+                                    haveOne, recording,
+                                    std::abs(clipFps - captureFps) < captureFps * 0.02 ? clipPicture : 0)) {
       return true;
     }
-    // Late by more than a whole interval (a stall, the first frame): start
-    // again from now rather than firing a burst to catch up.
-    runtime.nextEgressCaptureDueMs =
-      runtime.nextEgressCaptureDueMs > 0.0 && now - runtime.nextEgressCaptureDueMs < captureIntervalMs
-        ? runtime.nextEgressCaptureDueMs + captureIntervalMs
-        : now + captureIntervalMs;
     if (hdrOnly) {
       const int source = hdrRecordingSource(outputIndex);
       // A source showing the test card has already handed over its programme
@@ -3595,7 +3954,7 @@
       }
       if (!runtime.egressReadback && !runtime.egressReadbackUnavailable) {
         runtime.egressReadback = deckboy::gpu::createStagingReadback(
-          g.outputRenderer, captureW, captureH);
+          g.outputRenderer, captureW, captureH, false, /*everyFrame=*/true);
         runtime.egressReadbackW = captureW;
         runtime.egressReadbackH = captureH;
         // A renderer with no asynchronous path says so once. Without this the
@@ -3618,22 +3977,37 @@
         // frame, so recording at 4K dropped the programme's frames; pooled, it
         // is 4.5 ms. A rotated output still reads into `pixels`, because the
         // rotation works there.
+        //
+        // Every picture the card has ready, oldest first: one as a rule, more
+        // when it was late. All of them go to the recording, the newest is held.
         bool got = false;
-        if (orientationDegrees == 0) {
+        for (;;) {
           std::shared_ptr<std::vector<std::uint8_t>> buffer = pooledEgressBuffer(runtime, frameBytes);
-          got = deckboy::gpu::stagingReadbackFrame(
-            runtime.egressReadback, runtime.egressScaleTexture,
-            buffer->data(), buffer->size(), captureW, captureH);
-          if (got) {
-            runtime.latestCapturedFrame.shared = std::move(buffer);
-            std::vector<std::uint8_t>().swap(runtime.latestCapturedFrame.pixels);
+          if (!(got ? deckboy::gpu::stagingReadbackAgain(runtime.egressReadback, buffer->data(), buffer->size())
+                    : deckboy::gpu::stagingReadbackFrame(runtime.egressReadback, runtime.egressScaleTexture,
+                                                         buffer->data(), buffer->size(), captureW, captureH))) {
+            break;
           }
-        } else if (ensurePixels()) {
-          got = deckboy::gpu::stagingReadbackFrame(
-            runtime.egressReadback, runtime.egressScaleTexture,
-            runtime.latestCapturedFrame.pixels.data(),
-            runtime.latestCapturedFrame.pixels.size(), captureW, captureH);
-          if (got) runtime.latestCapturedFrame.shared = nullptr;
+          auto& latest = runtime.latestCapturedFrame;
+          latest.width = captureW;
+          latest.height = captureH;
+          if (orientationDegrees != 0) {
+            auto turned = std::make_shared<std::vector<std::uint8_t>>();
+            if (!rotateCapturedFramePixels(*buffer, captureW, captureH, orientationDegrees, *turned, latest.width,
+                                           latest.height)) {
+              break;
+            }
+            latest.shared = std::move(turned);
+          } else {
+            latest.shared = std::move(buffer);
+          }
+          std::vector<std::uint8_t>().swap(latest.pixels);
+          if (!runtime.streamHdr) keepForRecording(outputIndex, runtime, latest, SDL_GetTicks());
+          got = true;
+        }
+        if (got) {
+          captureW = runtime.latestCapturedFrame.width;
+          captureH = runtime.latestCapturedFrame.height;
         }
         // NOT a return: this used to hand the frame straight back, which
         // skipped the orientation rotation below -- so a rotated output
@@ -3664,10 +4038,13 @@
           runtime.egressReadback = nullptr;
           runtime.egressReadbackUnavailable = true;
           runtime.egressReadbackMisses = 0;
-          // The synchronous read is not late, so the sound stops waiting:
-          // a tenth of a second skipped once beats being late for the take.
-          runtime.recordAudioDelayLine.clear();
-          runtime.recordAudioDelayChunks = 0;
+          // The synchronous read is not late, so the sound stops waiting for
+          // it, all but what the queue holds: a tenth of a second skipped once
+          // beats being late for the take.
+          runtime.recordAudioDelayChunks = std::min(runtime.recordAudioDelayChunks, runtime.recordFrames.cushion());
+          while (runtime.recordAudioDelayLine.size() > runtime.recordAudioDelayChunks) {
+            runtime.recordAudioDelayLine.pop_front();
+          }
         }
         // Nothing ready: keep the previous picture. The CFR pacer will repeat
         // it, which is exactly the right behaviour -- a held frame, never a
@@ -3731,7 +4108,7 @@
       return false;
     }
 
-    if (orientationDegrees != 0) {
+    if (orientationDegrees != 0 && !asyncCaptured) {   // the asynchronous one is turned already
       std::vector<std::uint8_t> rotatedPixels;
       int rotatedW = captureW;
       int rotatedH = captureH;
@@ -3755,6 +4132,9 @@
     runtime.latestCapturedFrame.height = captureH;
     runtime.latestCapturedFrame.capturedAtMs = nowMs;
     runtime.lastEgressCaptureAtMs = nowMs;
+    // The asynchronous read has put its pictures in the recording's queue
+    // itself; this frame is the last of them.
+    if (asyncCaptured && !runtime.streamHdr && recording) runtime.recordQueuedAtMs = nowMs;
     if (runtime.streamHdr) {
       const int source = hdrRecordingSource(outputIndex);
       // A source showing the test card has already handed over its programme
@@ -3794,16 +4174,8 @@
   // publication still points at it), or a new one. A handful at most, since
   // the writer's queue is bounded.
   std::shared_ptr<std::vector<std::uint8_t>> pooledEgressBuffer(OutputRuntime& runtime, std::size_t bytes) {
-    for (auto& pooled : runtime.egressFramePool) {
-      if (pooled.use_count() == 1 && pooled->size() == bytes) return pooled;
-    }
-    auto& pool = runtime.egressFramePool;
-    pool.erase(std::remove_if(pool.begin(), pool.end(),
-                              [&](const auto& b) { return b.use_count() == 1 && b->size() != bytes; }),
-               pool.end());
-    auto fresh = std::make_shared<std::vector<std::uint8_t>>(bytes);
-    if (pool.size() < 12) pool.push_back(fresh);
-    return fresh;
+    auto buffer = runtime.egressFrames.get(bytes, 12, std::max<std::size_t>(12, egressWaitingBudget() / std::max<std::size_t>(1, bytes) + 8));
+    return buffer ? buffer : std::make_shared<std::vector<std::uint8_t>>(bytes);   // none made yet: this picture still counts
   }
 
   const OutputRuntime::CapturedFrame* outputFrameForEgress(int outputIndex, OutputRuntime& runtime) const {
@@ -3987,22 +4359,62 @@
       stopOutputStreamRuntime(*runtime, /*rollingSegment=*/true);
       return;
     }
-    // Captured this tick, or the same picture the pacer is repeating?
-    const bool frameIsFresh =
-      runtime->lastStreamCaptureSentAtMs != frame->capturedAtMs;
+    if (toFileSink) {
+      watchRecordingDisk(SDL_GetTicks(),
+                         runtime->recordFramesWritten > static_cast<std::uint64_t>(recordingFps(fpsHint) / 2.0));
+    }
     int pacerRepeats = 1;
+    // What a recording writes this tick: each picture once, in order, and the
+    // last one again where none has come (core/record_frame_queue.hpp).
+    std::vector<OutputRuntime::CapturedFrame> writing;
+    bool anyFresh = false;
     if (toFileSink) {
       const Uint64 nowMs = SDL_GetTicks();
+      auto& queue = runtime->recordFrames;
+      queue.setRate(std::max(1.0, recordingFps(fpsHint)));
+      // The black placeholder above is not a picture: it stands in only when
+      // none comes at all.
+      const bool placeholder = !runtime->streamHdr && !runtime->latestCapturedFrame.shared &&
+                               runtime->egressScaleTexture && frame == &runtime->latestCapturedFrame &&
+                               runtime->egressReadback && !runtime->egressReadbackUnavailable;
+      if (!placeholder) queueNewRecordingFrames(outputIndex, *runtime, *frame);
       if (runtime->recordPacerStartMs == 0) {
+        // The clock starts once the queue holds what it is meant to: a start
+        // on an empty one wrote the first picture over and over. And once they
+        // come evenly: the encoder and the readback have only just opened, and
+        // a take began with the pictures that held up. Half a second at most; a
+        // quarter for an output that draws nothing yet.
+        // Ones still there from a moment ago are as good (an encoder that was
+        // refused and started again); older ones belong to an earlier take.
+        queue.keepOnly([&](const OutputRuntime::CapturedFrame& one) {
+          return fitsRecording(*runtime, one) && one.capturedAtMs + 500 >= nowMs;
+        });
+        if (runtime->recordPrimingSinceMs == 0) runtime->recordPrimingSinceMs = nowMs;
+        const Uint64 waited = nowMs - runtime->recordPrimingSinceMs;
+        if (!queue.ready() && waited < 250) return;
+        if (queue.ready() && !runtime->recordSteady.steady(recordingFps(fpsHint)) && waited < 500) return;
+        queue.startWith(queue.cushion() + 1);
+        runtime->egressCadence.forgetCounts();
+        for (OutputRuntime& one : outputRuntimes_) one.recordGapLinesLeft = 8;
         runtime->recordPacerStartMs = nowMs;
+        // The sound starts here too: what was played while the pictures
+        // gathered belongs to none of them.
+        primeOutputStreamAudioReadPositions(outputIndex, *runtime);
         runtime->recordFramesWritten = 0;
         runtime->recordFreshFrames = 0;
         runtime->lastFreshCaptureMs = nowMs;
         runtime->recordClock.restart(nowMs);
         // The sound waits as long as the picture does (recordAudioDelayLine).
+        // An HDR take's picture comes out of the ring of the output it reads.
+        bool lateReadback = runtime->egressReadback && !runtime->egressReadbackUnavailable;
+        if (runtime->streamHdr) {
+          const int source = hdrRecordingSource(outputIndex);
+          const OutputRuntime* from = source >= 0 ? &outputRuntimes_[static_cast<std::size_t>(source)] : nullptr;
+          lateReadback = from && ((from->hdrP010Readback && !from->hdrP010Unavailable) ||
+                                  (from->hdrReadback && !from->hdrReadbackUnavailable));
+        }
         runtime->recordAudioDelayChunks =
-          runtime->egressReadback && !runtime->egressReadbackUnavailable
-            ? static_cast<std::size_t>(deckboy::gpu::kAsyncReadbackDepth) : 0;
+          (lateReadback ? static_cast<std::size_t>(deckboy::gpu::kAsyncReadbackDepth) : 0) + queue.cushion();
       }
       const double rate = std::max(1.0, recordingFps(fpsHint));
       // Owed by the take's own clock, which follows the sound card while a
@@ -4147,7 +4559,65 @@
       // encoder in one go and lurch.
       const std::uint64_t behindNow = owed - runtime->recordFramesWritten;
       pacerRepeats = static_cast<int>(std::min<std::uint64_t>(behindNow, 4u));
-
+      const auto& startupWriter = runtime->streamWriter;
+      {
+        std::lock_guard<std::mutex> lock(startupWriter->mutex);
+        startupWriter->maxQueued = deckboy::core::record_room::pictures(frame->bytes(), rate, egressWaitingBudget());
+      }
+#ifdef _WIN32
+      if (processorDraws_) {
+        std::size_t queued = 0;
+        {
+          std::lock_guard<std::mutex> lock(startupWriter->mutex);
+          queued = startupWriter->queue.size();
+        }
+        const bool first = startupWriter->encoderFirst.update(queued, rate, static_cast<double>(SDL_GetTicks()) / 1000.0);
+        if (first != startupWriter->encoderIsFirst) {
+          startupWriter->encoderIsFirst = first;
+          runtime->streamProcess.goFirst(first);
+        }
+      }
+#endif
+      if (startupWriter && deckboy::core::record_file_audio::waiting(startupWriter->realFileAudio,
+              startupWriter->audioPipeFd.load(std::memory_order_acquire) >= 0)) {
+        // The sole producer reserves a bounded prefix BEFORE consuming PCM.
+        // The writer can only remove queued picture slots after this check.
+        std::lock_guard<std::mutex> lock(startupWriter->mutex);
+        if (startupWriter->stop || startupWriter->failed) return;
+        pacerRepeats = deckboy::core::record_file_audio::reserveStartupSlots(pacerRepeats,
+          startupWriter->queue.size(), startupWriter->maxQueued);
+        if (pacerRepeats == 0) return;
+      } else {
+        // No more than the writer has room for, asked BEFORE a picture or its
+        // sound is taken: what it refused was gone, sound and all.
+        std::lock_guard<std::mutex> lock(startupWriter->mutex);
+        const std::size_t room = startupWriter->maxQueued - std::min(startupWriter->queue.size(), startupWriter->maxQueued);
+        pacerRepeats = static_cast<int>(std::min(static_cast<std::size_t>(pacerRepeats), room));
+        if (pacerRepeats == 0) {
+          startupWriter->packetsDropped += 1;   // the encoder is not draining
+          return;
+        }
+      }
+      for (int i = 0; i < pacerRepeats; ++i) {
+        std::optional<OutputRuntime::CapturedFrame> next = queue.next();
+        while (next && !fitsRecording(*runtime, *next)) {
+          // From before the take, or before it changed size or kind.
+          next = queue.waiting() > 0 ? queue.next() : std::nullopt;
+        }
+        if (next) {
+          runtime->recordLastWritten = std::move(*next);
+          anyFresh = true;
+        } else if (!fitsRecording(*runtime, runtime->recordLastWritten)) {
+          runtime->recordLastWritten = {};   // nothing yet: this tick's own frame
+          runtime->recordLastWritten.width = frame->width;
+          runtime->recordLastWritten.height = frame->height;
+          runtime->recordLastWritten.capturedAtMs = frame->capturedAtMs;
+          runtime->recordLastWritten.hdrEncoder = frame->hdrEncoder;
+          runtime->recordLastWritten.shared =
+            frame->shared ? frame->shared : std::make_shared<const std::vector<std::uint8_t>>(frame->pixels);
+        }
+        writing.push_back(runtime->recordLastWritten);
+      }
     } else if (toWebSink) {
       // Raw video has no timestamps. Its frame count must follow the same
       // clock as PCM, including when rendering supplies a repeated picture.
@@ -4201,14 +4671,16 @@
     if (frameBytes == 0) {
       return;
     }
-    OutputStreamPacket packet;
+    OutputStreamPacket packet;   // a stream's; a recording's are made below, one for each of `writing`
     packet.width = width;
     packet.height = height;
     packet.capturedAtMs = frame->capturedAtMs;
     // Published once per CAPTURED frame, then shared by every packet the pacer
     // emits from it. capturedAtMs is the identity: the pacer hands the same
     // frame back for each repeat, and re-copying it was pure waste.
-    if (frame->shared) {
+    if (toFileSink) {
+      runtime->egressPublished = nullptr;
+    } else if (frame->shared) {
       runtime->egressPublished = frame->shared;   // pooled, written in place: no copy
       runtime->egressPublishedAtMs = frame->capturedAtMs;
     } else if (!runtime->egressPublished ||
@@ -4233,9 +4705,12 @@
       const bool haveAudioSink = runtime->streamWriter &&
                                  runtime->streamWriter->audioPipeFd.load(
                                    std::memory_order_acquire) >= 0;
-      // Collect WEB PCM from frame zero even while the Windows named pipe is
-      // connecting. Its writer waits for the fd without dropping the head.
-      if (haveAudioSink || toWebSink) {
+      // Real FILE and WEB audio collect from frame zero while connecting.
+      // A FILE with no real input uses FFmpeg's anullsrc and must not consume
+      // the deck ring or manufacture PCM for a non-existent descriptor.
+      const bool realFileAudio = toFileSink && runtime->streamWriter &&
+        runtime->streamWriter->realFileAudio;
+      if (deckboy::core::record_file_audio::collect(haveAudioSink, toWebSink, realFileAudio)) {
         // ── ONE FRESH CHUNK PER FRAME WRITTEN, NOT PER FRAME CAPTURED ──────
         //
         // The pacer repeats a picture when the capture loop falls behind the
@@ -4361,12 +4836,20 @@
     {
       std::lock_guard<std::mutex> lock(writer->mutex);
       for (int repeat = 0; repeat < pacerRepeats; ++repeat) {
-        if (writer->queue.size() >= OutputStreamWriterState::kMaxQueuedPackets) {
+        if (writer->queue.size() >= writer->maxQueued) {
           // Genuinely lost: the encoder is not draining. Counted so the pacer's
           // accounting stays honest -- it used to increment regardless, so a
           // file that ran short still reported every frame delivered.
           writer->packetsDropped += 1;
           break;
+        }
+        if (toFileSink) {
+          const auto& one = writing[static_cast<std::size_t>(repeat)];
+          packet.width = one.width;
+          packet.height = one.height;
+          packet.capturedAtMs = one.capturedAtMs;
+          packet.videoBytes = one.shared;
+          packet.hdrEncoder = one.hdrEncoder;
         }
         // The last repeat may move; the others share the same buffer, so each
         // costs a pointer rather than a raster.
@@ -4376,6 +4859,7 @@
           writer->queue.push_back(std::move(packet));
         }
         writer->packetsQueued += 1;
+        writer->mostQueued = std::max(writer->mostQueued, writer->queue.size());
         ++accepted;
       }
     }
@@ -4458,7 +4942,7 @@
     if (toFileSink) {
       runtime->recordFramesWritten += static_cast<std::uint64_t>(accepted);
       runtime->recordTakeFrames += static_cast<std::uint64_t>(accepted);
-      if (frameIsFresh) {
+      if (anyFresh) {
         runtime->recordFreshFrames += 1;
         runtime->lastFreshCaptureMs = SDL_GetTicks();
         runtime->recordStallWarned = false;   // it moved; it may warn again

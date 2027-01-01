@@ -570,6 +570,24 @@
   // ── THE INSPECTOR'S MASK SECTION ──────────────────────────────────────────
 
   int drawMaskRows(const InspectorCtx& ix, int y) {
+    y = drawAuthoredMaskRows(ix, y);
+#if defined(DECKBOY_EXPERIMENTAL_REGION_MASK_UI)
+    // Under the mask's own rows: it cuts the live picture for this session
+    // and is never saved with the show.
+    y = inspDrawChoiceRow(ix, y, "tracker", visualRegionWorker_ ? "disable visual tracking" : "arm for selected live cue",
+                          QuickAction::VisualRegionArmToggle,
+                          "Session only: cut the selected live video on the focused output using detected regions. A new cue or seek requires re-arming",
+                          -1, visualRegionWorker_ != nullptr);
+    y = inspDrawChoiceRow(ix, y, "tracking mode", visualRegionPresetLabel(), QuickAction::VisualRegionPresetCycle,
+                          "Choose a detector preset; changing it disables tracking until you arm again");
+    if (visualRegionUiState_ != VisualRegionUiState::Off || visualRegionWorker_) {
+      y = inspDrawMessageRow(ix, y, visualRegionStatusLabel(), pal.tile, pal.fgSoft);
+    }
+#endif
+    return y;
+  }
+
+  int drawAuthoredMaskRows(const InspectorCtx& ix, int y) {
     y = inspDrawChoiceRow(ix, y, "mask on", maskTargetLabel(), QuickAction::MaskTargetCycle,
                           "What the mask cuts: this cue wherever it plays, this playlist on the focused output, "
                           "that output's whole picture, or its matte");
@@ -748,6 +766,10 @@
   bool handleMaskQuickAction(QuickAction action) {
     MaskModel* m = maskFocus();
     switch (action) {
+#if defined(DECKBOY_EXPERIMENTAL_REGION_MASK_UI)
+      case QuickAction::VisualRegionPresetCycle: cycleVisualRegionPreset(); return true;
+      case QuickAction::VisualRegionArmToggle: toggleVisualRegionUi(); return true;
+#endif
       case QuickAction::MaskTargetCycle: cycleMaskTarget(); return true;
       case QuickAction::MaskPick: openMaskPicker(); return true;
       case QuickAction::MaskEditToggle: openMaskEditor(!maskEditor_.open); return true;

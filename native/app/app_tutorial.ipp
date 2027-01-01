@@ -328,7 +328,7 @@
       return refuse(reason);
     };
     int step = readTutorialProgress();
-    if (step > 0 && fs::exists(practice)) {
+    if (step > 0 && deckboy::pathExists(practice)) {
       if (!alreadyPractice) {
         openProjectFromPath(practice);
         if (!fs::equivalent(currentProjectFile_, practice, ec) || ec) return backOut("the practice show would not open");
@@ -1532,6 +1532,7 @@
     else if (name == "GROMMET")           { v.silent = true; }
     else if (name == "LT. HAILA")         { v.base = 466.16; v.vowelMs = 54; }
     else if (name == "ENSIGN JINKLEY")    { v.base = 415.30; v.vowelMs = 40; }
+    else if (name == "MADAME HEX")        { v.base = 349.23; v.vowelMs = 52; v.range = 5; v.vowelDuty = 0.125; }
     else {
       // Anyone not cast yet still gets a voice of their own, from their name.
       unsigned h = 2166136261u;
@@ -2352,12 +2353,14 @@
         project_.sealT = deckboy::core::Sha256::hex(found.keyT);
         deckboy::extras::openSeal("t", found.keyT);
         openVatSource();
+        karasokaSecret(6);
       }
       if (found.openedB) {
         sealedTyped_.clear();
         project_.sealB = deckboy::core::Sha256::hex(found.keyB);
         deckboy::extras::openSeal("b", found.keyB);
         openPlinthSource();
+        karasokaSecret(5);
       }
       if (found.openedM) {
         sealedTyped_.clear();
@@ -2366,6 +2369,7 @@
         deckboy::extras::openSeal("m", found.keyM);
         markProjectDirty();
         openNookCard();
+        karasokaSecret(7);
       }
     }
     if (sealedCheckDueMs_ == 0 || SDL_GetTicks() < sealedCheckDueMs_ || sealedCheck_.valid()) return;
@@ -2437,6 +2441,7 @@
                    kToastReadableMs);
       return;
     }
+    karasokaSecret(4);
     std::sort(opened.begin(), opened.end());
     const fs::path& show = opened[static_cast<std::size_t>(sealedShown_++) % opened.size()];
     if (uiSplashArt_.path != show) {

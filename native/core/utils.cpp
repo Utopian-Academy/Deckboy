@@ -363,6 +363,7 @@ std::string cueEndActionToken(CueEndAction a) {
     case CueEndAction::Loop:         return "loop";
     case CueEndAction::PauseOnLast:  return "hold";
     case CueEndAction::AutoNext:     return "next";
+    case CueEndAction::Goto:         return "goto";
     case CueEndAction::Inherit:
     default:                                return "inherit";
   }
@@ -375,6 +376,7 @@ std::string cueEndActionLabel(CueEndAction a) {
     case CueEndAction::Loop:         return "loop";
     case CueEndAction::PauseOnLast:  return "hold last";
     case CueEndAction::AutoNext:     return "auto next";
+    case CueEndAction::Goto:         return "goto";
     case CueEndAction::Inherit:
     default:                                return "inherit";
   }
@@ -386,6 +388,7 @@ CueEndAction parseCueEndAction(const std::string& s) {
   if (s == "loop")    return CueEndAction::Loop;
   if (s == "hold")    return CueEndAction::PauseOnLast;
   if (s == "next")    return CueEndAction::AutoNext;
+  if (s == "goto")    return CueEndAction::Goto;
   return CueEndAction::Inherit;
 }
 
@@ -421,6 +424,7 @@ std::string transitionStyleToken(TransitionStyle style) {
     case TransitionStyle::Shatter:   return "shatter";
     case TransitionStyle::Clouds:    return "clouds";
     case TransitionStyle::Ghastly:   return "ghastly";
+    case TransitionStyle::Matte:     return "matte";
     case TransitionStyle::Crossfade:
     default:
       return "crossfade";
@@ -449,6 +453,7 @@ std::string transitionStyleLabel(TransitionStyle style) {
     case TransitionStyle::Shatter:   return "Shatter";
     case TransitionStyle::Clouds:    return "Clouds";
     case TransitionStyle::Ghastly:   return "Ghastly";
+    case TransitionStyle::Matte:     return "Luminance matte";
     default:                         return "Dissolve";
   }
 }
@@ -495,6 +500,7 @@ TransitionStyle parseTransitionStyleToken(std::string token, bool* recognised) {
       key == "SMOKE")                            return TransitionStyle::Clouds;
   if (key == "GHASTLY" || key == "GHOST" ||
       key == "GHOSTLY")                          return TransitionStyle::Ghastly;
+  if (key == "MATTE" || key == "LUMINANCEMATTE") return TransitionStyle::Matte;
   // The label the interface shows for a crossfade, so the word on the button
   // works on the wire as well.
   if (key == "CROSSFADE" || key == "DISSOLVE" ||

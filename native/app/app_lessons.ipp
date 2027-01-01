@@ -81,7 +81,7 @@
   Uint64 lessonPanicStepAt_ = 0;       // when the PANIC step was reached (When it goes wrong)
   Uint64 lessonHeldSinceMs_ = 0;     // when a step's result first held (the magic show)
   SDL_Rect lessonsCardRect_ {}, lessonsPixelTabRect_ {}, lessonsVideoTabRect_ {}, lessonsBasicsRect_ {},
-           lessonsCloseRect_ {};
+           lessonsCloseRect_ {}, lessonsPocketRect_ {};
   std::vector<std::pair<SDL_Rect, int>> lessonsRowRects_;
   // SUPER DECKBOY during a lesson (James, 2026-11-05: "Make it a joke
   // instead" ... "It IS part of deckboy"): the power-up fires when a
@@ -161,10 +161,12 @@
   }
 
   void markLessonDone(const std::string& id) {
+    loadKarasoka();
     LessonsProgress p = readLessonsProgress();
     p.done.insert(id);
     p.at.erase(id);
     writeLessonsProgress(p);
+    karasokaCheckAwards();
   }
 
   // THE NAPKIN (James, 2026-11-15: two "EXTREMELY DIFFICULT TO UNLOCK" splash
@@ -173,6 +175,7 @@
   // About page, opens the sealed panels (unsealPanels). Secret like the
   // rakia: never in CHANGES, the manual or the site.
   void noteRakiaGlass() {
+    loadKarasoka();
     std::string id = "tour";
     if (tutorial_.lesson > 0) {
       const LessonDef* def = lessonDef(tutorial_.lesson - 1);
@@ -183,6 +186,7 @@
     p.glasses.insert(id);
     writeLessonsProgress(p);
     tutorial_.rakiaNapkin = rakiaGlassesComplete(p);
+    karasokaCheckAwards();
   }
 
   bool rakiaGlassesComplete(const LessonsProgress& p) {
@@ -209,6 +213,18 @@
     }
     return SDL_Rect {};
   }
+
+  // The tracker lesson works on pattern 00: the page there, the music
+  // stopped (it followed the song on past 00), the cursor on the Tune channel.
+  // The mixer lesson works on pattern 01, the first with the bass in it.
+  void lessonTrackerToPattern(int pattern, int row, int ch) {
+    if (musicPlaying()) musicStop();
+    musicPattern_ = pattern;
+    musicOrderPos_ = pattern;   // the Collage plays its patterns in order
+    musicRow_ = row;
+    musicCh_ = ch;
+  }
+  void lessonTrackerToPatternZero(int row) { lessonTrackerToPattern(0, row, 0); }
 
   // The LAST control registered for an action: where a readout and a button
   // share one (the timer's clock face and its START/STOP both run the clock),
@@ -741,6 +757,9 @@
       lessonSpokenWas_.reset();
     }
     stopAllDecksForLesson();
+    // The tracker lesson's song: the music engine plays a copy of the show's
+    // song, and the practice show is about to be handed back.
+    musicStop();
     handDeskBack({tutorial_.returnTo, tutorial_.outputsWere, tutorial_.dimmerWas});
     tutorial_.lesson = 0;
     if (finished) {
@@ -771,6 +790,8 @@
     } else if (pointInRect(x, y, lessonsVideoTabRect_)) {
       chooseLessonsTrack(true);
       playUiSound(UiSoundEffect::Navigate);
+    } else if (pointInRect(x, y, lessonsPocketRect_)) {
+      openKarasoka();
     } else if (pointInRect(x, y, lessonsBasicsRect_)) {
       lessonsListOpen_ = false;
       beginTutorial();
@@ -793,6 +814,7 @@
 
   void renderLessonsList(int width, int height) {
     if (!lessonsListOpen_) return;
+    coverHoverTips();
     const auto& defs = lessonDefs();
     const LessonsProgress progress = readLessonsProgress();
     SDL_SetRenderDrawBlendMode(controlRenderer_, SDL_BLENDMODE_BLEND);
@@ -885,7 +907,8 @@
     };
     int right = card.x + cardW - pad;
     right = button(lessonsCloseRect_, right, "CLOSE (Esc)") - uiScaled(10);
-    button(lessonsBasicsRect_, right, "PART ONE: THE BASICS");
+    right = button(lessonsBasicsRect_, right, "PART ONE: THE BASICS") - uiScaled(10);
+    button(lessonsPocketRect_, right, "Card Pocket");
   }
 
   // ── LESSONS over the wire ────────────────────────────────────────────────
