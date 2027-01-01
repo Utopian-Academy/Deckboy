@@ -409,17 +409,36 @@ if not only or "5" in only:
         pid = took_over(db)
         report("Deckboy is started again", bool(pid), render_log(db)[-600:])
         if pid:
-            time.sleep(1.5)
+            # It starts where it should be when its file is opened, and is moved up
+            # by what the opening took once it plays (catchUpAfterHang).
+            def off():
+                return deck(db)[1] - (time.monotonic() - began)
+            until(lambda: abs(off()) < 1.0, 8)
             state, at, cue = deck(db)
             due = time.monotonic() - began
-            report("the clip is on again, where it would be by now", state == "Playing" and "first" in cue and abs(at - due) < 2.0,
-                   (state, f"{at:.1f} s", f"due {due:.1f} s", cue))
+            report("the clip is on again, where it would be by now", state == "Playing" and "first" in cue and abs(at - due) < 1.0,
+                   (state, f"{at:.1f} s", f"due {due:.1f} s", cue, [line for line in show_log(db).splitlines() if "moved up" in line]))
             report("its output is on", "OUTPUT 1" in db.send("STATUS") and re.search(r"OUTPUT 1 .*?(enabled=1|=on|health=(Live|Recovering|Armed))",
                    db.send("STATUS")), [l for l in db.send("STATUS").splitlines() if l.startswith("OUTPUT 1")])
             report("the old one is gone", until(lambda: not alive(old), 12))
             report("...for the reason it gave", "has not come back" in render_log(db), render_log(db)[-300:])
             ok, seen = plays_on(db)
             report("it plays on", ok, seen)
+            end(pid)
+    # A machine on which every file takes a second and a half to open, as the
+    # slowest Macs here do: it is moved up once it plays, twice at most.
+    with run("draw-late", [long1], env={**WATCH, "DECKBOY_TEST_DRAW_WEDGE": f"14:{how}",
+                                        "DECKBOY_TEST_INPROC_OPEN_DELAY_MS": "1500"}) as db:
+        begin(db, 1)
+        until(lambda: deck(db)[0] == "Playing" and deck(db)[1] > 0.5, 12)
+        began = time.monotonic() - deck(db)[1]
+        pid = took_over(db)
+        until(lambda: pid and abs(deck(db)[1] - (time.monotonic() - began)) < 1.0, 12)
+        state, at, cue = deck(db) if pid else ("", 0, "")
+        due = time.monotonic() - began
+        report("with files that open slowly, too", state == "Playing" and abs(at - due) < 1.0,
+               (state, f"{at:.1f} s", f"due {due:.1f} s", [line for line in show_log(db).splitlines() if "moved up" in line]))
+        if pid:
             end(pid)
     with run("draw-next", [short, long2], env={**WATCH, "DECKBOY_TEST_DRAW_WEDGE": f"14:{how}"}) as db:
         begin(db, 2)

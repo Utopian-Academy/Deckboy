@@ -3351,7 +3351,18 @@
       const char* v = std::getenv("DECKBOY_CPU_TRANSITIONS");
       return v && *v && *v != '0';
     }();
-    if (cpuOnly || !ensureGpuEffects(rt)) return false;
+    // Diver, 2026-12-31: every way out of here into 8 bits says so.
+    const DecodedFrame* const leaves = engine.outgoingFrame();
+    const bool hdrLeaves = rt.hdr && (frameIsHdr(out) || (leaves && frameIsHdr(*leaves)));
+    if (cpuOnly || !ensureGpuEffects(rt)) {
+      if (hdrLeaves) {
+        noteHdrTransition(rt, deckIndex, style, false,
+                          cpuOnly ? "transitions are drawn on the processor here"
+                          : rt.gpuEffectsTried ? "this card draws none of these transitions"
+                                               : "this output's effects are still being made");
+      }
+      return false;
+    }
     // `out` is a look kept for the transition (with its effects in it), or
     // the held frame itself.
     auto isSavedLook = [&](const DecodedFrame* f) {
@@ -3381,6 +3392,8 @@
                                        layerWarp, 0, out.placedWidth(), out.placedHeight());
           return true;
         }
+      } else if (hdrLeaves) {
+        noteHdrTransition(rt, deckIndex, style, false, "the picture that leaves has no half floats here");
       }
     }
     deckboy::gpu::TransitionSource source;
@@ -3940,6 +3953,9 @@
                                      blendMode, layerWarp, rasterW, frame.placedWidth(), frame.placedHeight());
         SDL_SetTextureAlphaMod(light, 255);
         return;
+      }
+      if (const MediaEngine* engine = mediaEngineForDeck(deckIndex)) {
+        noteHdrTransition(outputRuntime, deckIndex, engine->outgoingStyle(), false, "there is no half-float picture on this card");
       }
     }
     // A look kept on the card (its descriptor has no pixels): drawn as it is.

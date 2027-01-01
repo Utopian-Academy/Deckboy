@@ -55,6 +55,7 @@
 #include <utility>
 #include <vector>
 
+#include "core/cadence_correction.hpp"
 #include "core/constants.hpp"
 #include "core/dj_mix.hpp"
 #include "core/loop_seam_commit.hpp"
@@ -2232,6 +2233,7 @@ private:
   bool cadenceSnapped_ = false;
   double cadenceRatio_ = 0.0;
   double cadencePhase_ = 0.0;
+  deckboy::core::CadenceCorrection cadenceCorrection_;
   std::mutex frameMutex_;                    // protects frameQueue_ (shared between decode and main threads)
   std::deque<DecodedFrame> frameQueue_;      // decoded frames waiting to be displayed (max kMaxVideoFrames)
 

@@ -24,6 +24,8 @@ Windows (Direct3D 11), and a Mac or Linux on SDL's GPU renderer (Metal, Vulkan),
 where the picture comes from memory and an SDR output has SDR pixels to start with.
 
   python tools/check_hdr_effects.py --exe build/Release/Deckboy.exe
+  ... --card   the clip's pictures on the card, as a hardware decoder leaves them
+               (Windows; decoded on the processor and put there: bridgeForTest)
 """
 import argparse
 import os
@@ -95,6 +97,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--exe", default=str(ROOT / "build/windows/Release/Deckboy.exe"))
     ap.add_argument("--keep", action="store_true")
+    ap.add_argument("--card", action="store_true")
     args = ap.parse_args()
     windows = sys.platform == "win32"
     ffmpeg = os.environ.get("DECKBOY_FFMPEG") or shutil.which("ffmpeg")
@@ -115,6 +118,8 @@ def main():
     log_path = work / "app.log"
     if windows:
         env["DECKBOY_HIDE_WINDOWS"] = "1"
+    if args.card:
+        env["DECKBOY_TEST_DECODE_BRIDGE"] = "1"
     log = log_path.open("w", encoding="utf-8")
     app = subprocess.Popen([str(Path(args.exe).resolve()), "--allow-multi-instance", str(show)], env=env, cwd=ROOT,
                            stdout=log, stderr=log)
@@ -196,6 +201,8 @@ def main():
         expect("half floats -> the HDR output" in said(), "the log says the effects run in half floats")
         blurred = seen("blur")
         exact("a blur", blurred, plain)
+        if args.card:
+            expect("HDR10 from the decoder" in said() or "HDR10 made on the card" in said(), "the clip's pictures are on the card")
         expect(edge(blurred) < 0.7 * edge(plain), f"the blur is there (the last edge steps {edge(plain):.0f} nits without, {edge(blurred):.0f} with)")
         cmd("FX CLEAR")
         exact("the blur taken off", seen("restored"), plain)
@@ -303,7 +310,7 @@ def main():
         log.close()
     if failures:
         for line in said().splitlines():
-            if "effects" in line.lower() or "hdr" in line.lower():
+            if "effects" in line.lower() or "hdr" in line.lower() or line.startswith("test:"):
                 print("    log: " + line[:300])
     print(f"hdr effects on an output: {len(failures)} wrong" if failures else "hdr effects on an output: all right")
     if args.keep or failures:

@@ -5303,8 +5303,11 @@ SDL_Texture* d3d11MatteTransitionHdr(GpuEffects* g,int slotIndex,const Transitio
   const bool same=dev==g->device;releaseCom(dev);
   if(!same || ld.Format!=DXGI_FORMAT_R16G16B16A16_FLOAT || ld.ArraySize!=1 ||
      ld.SampleDesc.Count!=1 || ld.Width!=UINT(sw) || ld.Height!=UINT(sh))return nullptr;
-  textures[0]=linear;
-  if(!textures[0])return nullptr;
+  // Copied, not read where it is, for the reason in d3d11TransitionHdr.
+  slot.srcStamp=0;
+  if(!makeBuf(g->device,slot.buf[CUR],sw,sh,DXGI_FORMAT_R16G16B16A16_FLOAT) || !SDL_FlushRenderer(g->renderer))return nullptr;
+  g->context->CopyResource(slot.buf[CUR].tex,linear);
+  textures[0]=slot.buf[CUR].tex;
   if(builtin)textures[1]=textures[0];
   else if(source.matteTexture)textures[1]=textureFor(source.matteTexture,plan.matteWidth,plan.matteHeight);
   else if(source.matteRgba) {
@@ -5502,9 +5505,10 @@ SDL_Texture* d3d11TransitionHdr(GpuEffects* g, int slotIndex, SDL_Texture* pictu
   }
   const float* data = auxPadded(plan.aux, tw, th, slot.auxPad);
   g->context->UpdateSubresource(slot.auxTex, 0, nullptr, data, static_cast<UINT>(tw * 16), 0);
-  ID3D11ShaderResourceView* inputView = nullptr;
-  if (FAILED(g->device->CreateShaderResourceView(input, nullptr, &inputView)))
-    return fail("HDR picture cannot be sampled");
+  // Copied, not read where it is: SDL may still have it bound as the target it
+  // drew to, and Direct3D then hands a shader nothing in its place. (Until
+  // 2027-01-01 a clip without a look left as black, as in d3d11Run above.)
+  g->context->CopyResource(slot.buf[F1].tex, input);
   // Every dispatch unbinds both SRVs and UAV before a subsequent write.
   auto dispatch = [&](ID3D11ComputeShader* shader, const Params& p,
                       ID3D11ShaderResourceView* from, ID3D11ShaderResourceView* aux,
@@ -5531,10 +5535,9 @@ SDL_Texture* d3d11TransitionHdr(GpuEffects* g, int slotIndex, SDL_Texture* pictu
   convert.height = convert.srcH = static_cast<std::uint32_t>(h);
   // i0=0: do not tone-map the input. The transition's own i0 is separate.
   const Params transition = transitionParams(plan, tw);
-  const bool ok = dispatch(g->deepIn, convert, inputView, nullptr, slot.buf[CUR].uav) &&
+  const bool ok = dispatch(g->deepIn, convert, slot.buf[F1].srv, nullptr, slot.buf[CUR].uav) &&
     dispatch(g->deepShaders[E_TRANS], transition, slot.buf[CUR].srv, slot.auxSrv, slot.buf[ALT].uav) &&
     dispatch(g->deepOut, convert, slot.buf[ALT].srv, nullptr, slot.buf[F1].uav);
-  releaseCom(inputView);
   if (!ok) return fail("HDR transition dispatch failed");
   g->context->CopyResource(displayTex, slot.buf[F1].tex);
   slot.result = F1; why.clear();

@@ -2952,6 +2952,7 @@ class App {
     // Every take still being finished in the background is finished now,
     // before the encoders or the process go away.
     joinStreamFinalizers();
+    finishTakeRewrites();
     // From here on nothing takes long but a driver that hangs in what it is
     // asked to give back: then the watcher ends Deckboy where it stands.
     quitting_.store(true);

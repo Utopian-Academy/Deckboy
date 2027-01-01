@@ -314,6 +314,7 @@ struct DecodeDevice {
   int users = 0;
   int stuck = 0;                 // decoders set aside while they hold it
   bool lost = false;             // Windows reset the card: never used again
+  bool picturesOnly = false;     // a software device (bridgeForTest): it shares pictures and decodes nothing
   ~DecodeDevice() { if (hw) av_buffer_unref(&hw); }
   bool removed() const {
 #ifdef _WIN32
@@ -357,6 +358,25 @@ bool bridgeForTest() {
     return v && *v && *v != '0';
   }();
   return on;
+}
+#endif
+
+#ifdef _WIN32
+// A device with no video decoder in ffmpeg's terms, for bridgeForTest: ffmpeg
+// takes none without one, and nothing is asked of it but its textures.
+AVBufferRef* softwareDeviceForTest(ID3D11Device* device) {
+  if (!enableMultithreadProtection(device)) return nullptr;
+  AVBufferRef* const ref = av_hwdevice_ctx_alloc(AV_HWDEVICE_TYPE_D3D11VA);
+  if (!ref) return nullptr;
+  auto* const ctx = reinterpret_cast<AVD3D11VADeviceContext*>(reinterpret_cast<AVHWDeviceContext*>(ref->data)->hwctx);
+  static std::recursive_mutex* const held = new std::recursive_mutex;
+  device->AddRef();
+  ctx->device = device;
+  device->GetImmediateContext(&ctx->device_context);
+  ctx->lock_ctx = held;
+  ctx->lock = [](void* with) { static_cast<std::recursive_mutex*>(with)->lock(); };
+  ctx->unlock = [](void* with) { static_cast<std::recursive_mutex*>(with)->unlock(); };
+  return ref;
 }
 #endif
 
@@ -451,6 +471,10 @@ class DecodeDevices {
       }
       if (adapter) adapter->Release();
       if (SUCCEEDED(hr) && d3d) device->hw = adoptD3D11Device(d3d);
+      if (SUCCEEDED(hr) && d3d && !device->hw && bridgeForTest()) {
+        device->hw = softwareDeviceForTest(d3d);
+        device->picturesOnly = device->hw != nullptr;
+      }
       if (d3d) d3d->Release();
       return device->hw ? device : nullptr;
     }
@@ -1326,7 +1350,7 @@ struct VideoPipeline::Impl {
 #endif
       if (!hwDevice) {
         ownDevice = decodeDevices().take(params.d3dDevice);
-        hwDevice = ownDevice ? av_buffer_ref(ownDevice->hw) : nullptr;
+        hwDevice = ownDevice && !ownDevice->picturesOnly ? av_buffer_ref(ownDevice->hw) : nullptr;
 #if defined(_WIN32)
         shares = stays && hwDevice != nullptr;
         zeroCopy = shares;
@@ -1831,6 +1855,70 @@ struct VideoPipeline::Impl {
   }
 #endif
 
+#ifdef _WIN32
+  // The HDR half of bridgeForTest: a 10-bit picture decoded on the processor,
+  // put on the card as a hardware decoder hands HDR10 over (P010), or, where
+  // the card has no such textures, as the one the card makes of a phone's clip.
+  bool hdrOnCardForTest(DecodedFrame& out, double seconds) {
+    if (!bridgeForTest() || !params.d3dDevice || params.softwareOnly || datamosh.load() || quarterTurns != 0 ||
+        params.format != FramePixelFormat::NV12 || frame->format != AV_PIX_FMT_YUV420P10LE) {
+      return false;
+    }
+    const auto refused = [](const char* why) {
+      std::fprintf(stderr, "test: no HDR picture on the card, because %s\n", why);
+      return false;
+    };
+    if (!ownDevice) ownDevice = decodeDevices().take(params.d3dDevice);
+    if (!ownDevice) return refused("there is no device for it");
+    if (cardWillNotShare().load()) return refused("this card shares none");
+    const int w = frame->width & ~1, h = frame->height & ~1;
+    const std::size_t luma = static_cast<std::size_t>(w) * h;
+    const auto row = [&](int plane, int y) {
+      return reinterpret_cast<const std::uint16_t*>(frame->data[plane] + static_cast<std::ptrdiff_t>(y) * frame->linesize[plane]);
+    };
+    D3D11_TEXTURE2D_DESC of {};
+    of.Width = static_cast<UINT>(w);
+    of.Height = static_cast<UINT>(h);
+    UINT can = 0;
+    const bool planes = SUCCEEDED(reinterpret_cast<ID3D11Device*>(params.d3dDevice)->CheckFormatSupport(DXGI_FORMAT_P010, &can)) &&
+                        (can & D3D11_FORMAT_SUPPORT_TEXTURE2D) != 0;
+    of.Format = planes ? DXGI_FORMAT_P010 : DXGI_FORMAT_R10G10B10A2_UNORM;
+    std::vector<std::uint16_t> p010(planes ? luma + luma / 2 : 0);
+    std::vector<std::uint32_t> rgb(planes ? 0 : luma);
+    for (int y = 0; y < h; ++y) {
+      const std::uint16_t* const from = row(0, y);
+      const std::uint16_t* const u = row(1, y / 2);
+      const std::uint16_t* const v = row(2, y / 2);
+      if (planes) {
+        for (int x = 0; x < w; ++x) p010[static_cast<std::size_t>(y) * w + x] = static_cast<std::uint16_t>(from[x] << 6);
+        if (y % 2 != 0) continue;
+        std::uint16_t* const to = p010.data() + luma + static_cast<std::size_t>(y / 2) * w;
+        for (int x = 0; x < w / 2; ++x) {
+          to[x * 2] = static_cast<std::uint16_t>(u[x] << 6);
+          to[x * 2 + 1] = static_cast<std::uint16_t>(v[x] << 6);
+        }
+        continue;
+      }
+      // BT.2020, video range, as the clips of the checks are.
+      for (int x = 0; x < w; ++x) {
+        const double light = (from[x] - 64) / 876.0, cb = (u[x / 2] - 512) / 896.0, cr = (v[x / 2] - 512) / 896.0;
+        const auto code = [](double value) { return static_cast<std::uint32_t>(std::lround(std::clamp(value, 0.0, 1.0) * 1023.0)); };
+        rgb[static_cast<std::size_t>(y) * w + x] = code(light + 1.4746 * cr) | (code(light - 0.16455 * cb - 0.57135 * cr) << 10) |
+                                                   (code(light + 1.8814 * cb) << 20) | (3u << 30);
+      }
+    }
+    if (!share(out, of, planes ? FramePixelFormat::P010 : FramePixelFormat::RGB10, seconds,
+               [&](ID3D11DeviceContext* ctx, SharedPictures::Picture& to) {
+                 const void* const pixels = planes ? static_cast<const void*>(p010.data()) : rgb.data();
+                 ctx->UpdateSubresource(to.decoderSide, 0, nullptr, pixels, of.Width * (planes ? 2 : 4), 0);
+               })) {
+      return interrupt.load() ? false : refused("the two devices would not share it");
+    }
+    zeroCopy = true;
+    return true;
+  }
+#endif
+
   bool convertFrame(DecodedFrame& out) {
     const bool ok = convertPicture(out);
 #ifdef _WIN32
@@ -1923,6 +2011,7 @@ struct VideoPipeline::Impl {
       if (madeOnCard(out, ptsSeconds)) return true;
       if (interrupt.load() || wontShare || cardLost) return false;
     }
+    if (sdlHandlesHdr && hdrOnCardForTest(out, ptsSeconds)) return true;
     if ((!hdrSource || sdlHandlesHdr) && quarterTurns == 0 && frame->format == AV_PIX_FMT_D3D11 && zeroCopy && frame->hw_frames_ctx) {
       auto* framesCtx = reinterpret_cast<AVHWFramesContext*>(frame->hw_frames_ctx->data);
       const bool wrappable = framesCtx &&

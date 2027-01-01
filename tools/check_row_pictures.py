@@ -238,19 +238,29 @@ def main():
         # against one OFF window charged a runner's drift to the pictures
         # (Windows CI on d72588f2: on 17.5, off 16.3 ms; here 16.7 and 16.7,
         # three runs out of three). The crew pages check does the same.
-        send(port + 1, "CUEPICTURE ROWS OFF")
-        time.sleep(1.0)
-        off_a = frame_ms(port + 1)
+        # Three times over, and the middle one of each: on a slow runner one
+        # window is off by as much as is allowed here (5afe3632: on 20.4, off
+        # 18.5 and 18.7 ms; here the cost came out anywhere from 0 to 2.4).
+        ons, offs = [], []
         send(port + 1, "CUEPICTURE ROWS ON")
         time.sleep(4.0)   # every row's picture drawn
-        on = frame_ms(port + 1)
+        for _ in range(3):
+            send(port + 1, "CUEPICTURE ROWS OFF")
+            time.sleep(1.0)
+            offs.append(frame_ms(port + 1))
+            send(port + 1, "CUEPICTURE ROWS ON")
+            time.sleep(1.0)
+            ons.append(frame_ms(port + 1))
         send(port + 1, "CUEPICTURE ROWS OFF")
         time.sleep(1.0)
-        off_b = frame_ms(port + 1)
-        off = (off_a + off_b) / 2 if off_a is not None and off_b is not None else None
-        print("  frame time: pictures on %.1f ms, off %.1f and %.1f ms (drift %+.1f)" %
-              (on or -1, off_a or -1, off_b or -1, (off_b or 0) - (off_a or 0)))
-        check(on is not None and off is not None and on <= off + 1.0,
+        offs.append(frame_ms(port + 1))
+        on = sorted(ons)[1] if None not in ons else None
+        # Each ON against the OFF before and after it, as drift demands.
+        off = sorted((offs[i] + offs[i + 1]) / 2 for i in range(3))[1] if None not in offs else None
+        cost = sorted(ons[i] - (offs[i] + offs[i + 1]) / 2 for i in range(3))[1] if on is not None and off is not None else None
+        print("  frame time: pictures on %s ms, off %s ms" % (" ".join("%.1f" % (v or -1) for v in ons),
+                                                              " ".join("%.1f" % (v or -1) for v in offs)))
+        check(cost is not None and cost <= 1.0,
               "pictures cost no frame time (on %.1f, off %.1f ms)" % (on or -1, off or -1))
     finally:
         desk.close()

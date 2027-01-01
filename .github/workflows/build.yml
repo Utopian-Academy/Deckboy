@@ -2658,6 +2658,10 @@ jobs:
           if ($ran.ExitCode -ne 0) { Fail-Check "an effect's HDR version is not the effect" }
           python tools/check_hdr_effects.py --exe build/Release/Deckboy.exe
           if ($LASTEXITCODE -ne 0) { Fail-Check "an HDR clip with an effect lost its HDR" }
+          # The same with the clip's pictures on the card, where a computer with a
+          # video decoder has them. This machine has none, so Deckboy puts them there.
+          python tools/check_hdr_effects.py --exe build/Release/Deckboy.exe --card
+          if ($LASTEXITCODE -ne 0) { Fail-Check "an HDR clip on the card with an effect lost its HDR" }
           python tools/check_source_wait.py --exe build/Release/Deckboy.exe
           if ($LASTEXITCODE -ne 0) { Fail-Check "a source taken on air waits without a card failed" }
           python tools/check_test_card_toggle.py --exe build/Release/Deckboy.exe

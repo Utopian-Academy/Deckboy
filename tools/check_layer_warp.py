@@ -122,8 +122,7 @@ def main():
     os.makedirs(os.path.join(root, "data"), exist_ok=True)
     show = os.path.join(root, "data", "default.deckboy")
     io.open(show, "w", encoding="utf-8", newline="").write(
-        io.open(os.path.join(REPO, "data", "default.deckboy"),
-                encoding="utf-8", errors="replace").read())
+        "update_check\t0\nui_sounds\t0\n")   # a fresh show, never the desk's own
     deckboy_testroot.populate(root)
     env = dict(os.environ)
     env.update(DECKBOY_ROOT=root, DECKBOY_PROJECT=show,
