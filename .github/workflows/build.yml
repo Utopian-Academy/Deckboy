@@ -4,6 +4,45 @@ on:
 permissions:
   contents: read
 jobs:
+  public:
+    name: The public downloads
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - name: ffmpeg
+        shell: pwsh
+        run: choco install ffmpeg-full -y --no-progress
+      - name: The public downloads, unpacked
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          foreach ($v in '0.99.437','0.99.436','0.99.429') {
+            gh release download "v$v" --repo $env:GITHUB_REPOSITORY --pattern "Deckboy-$v-windows-x64.zip" --dir dl
+            if ($LASTEXITCODE -ne 0) { throw "no $v" }
+            Expand-Archive "dl\Deckboy-$v-windows-x64.zip" "old\$v"
+            Get-FileHash "dl\Deckboy-$v-windows-x64.zip" | ForEach-Object { Write-Host "$v $($_.Hash)" }
+          }
+      - name: Recordings by the public downloads
+        shell: pwsh
+        run: |
+          $env:TEMP = $env:RUNNER_TEMP
+          $env:TMP = $env:RUNNER_TEMP
+          $real = Get-ChildItem -Path 'C:\ProgramData\chocolatey\lib\ffmpeg-full' -Recurse -Filter ffmpeg.exe |
+                  Where-Object { Test-Path (Join-Path $_.DirectoryName 'ffprobe.exe') } | Select-Object -First 1
+          $env:PATH = "$($real.DirectoryName);$env:PATH"
+          $env:DECKBOY_FFMPEG = $real.FullName
+          $env:DECKBOY_FFPROBE = Join-Path $real.DirectoryName 'ffprobe.exe'
+          foreach ($n in 1..4) {
+            foreach ($v in '0.99.437','0.99.436','0.99.429') {
+              if ($v -ne '0.99.437' -and $n -gt 2) { continue }
+              $exe = (Get-ChildItem "old\$v" -Recurse -Filter Deckboy.exe | Select-Object -First 1).FullName
+              Write-Host "=== public $v round $n"
+              python tools/check_recording_cadence.py --exe $exe --rates 24,30 --allow 12
+            }
+          }
+          exit 0
+
   windows-build:
     name: Windows Build (MSVC)
     # Pinned rather than windows-latest: CMake needs a concrete Visual Studio,
@@ -109,6 +148,17 @@ jobs:
         shell: pwsh
         run: choco install ffmpeg-full -y --no-progress
 
+      - name: The public 0.99.437
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          foreach ($v in '0.99.437') {
+            gh release download "v$v" --repo $env:GITHUB_REPOSITORY --pattern "Deckboy-$v-windows-x64.zip" --dir dl
+            if ($LASTEXITCODE -ne 0) { throw "no $v" }
+            Expand-Archive "dl\Deckboy-$v-windows-x64.zip" "old\$v"
+            Get-FileHash "dl\Deckboy-$v-windows-x64.zip" | ForEach-Object { Write-Host "$v $($_.Hash)" }
+          }
       - name: Recordings, every moment
         shell: pwsh
         run: |
@@ -120,12 +170,11 @@ jobs:
           $env:DECKBOY_FFMPEG = $real.FullName
           $env:DECKBOY_FFPROBE = Join-Path $real.DirectoryName 'ffprobe.exe'
           Write-Host "CPUS $env:NUMBER_OF_PROCESSORS"
+          $old = (Get-ChildItem old\0.99.437 -Recurse -Filter Deckboy.exe | Select-Object -First 1).FullName
           foreach ($n in 1..4) {
-            Write-Host "=== A$n as the check runs it"
+            Write-Host "=== beside public 0.99.437 round $n"
+            python tools/check_recording_cadence.py --exe $old --rates 24,30 --allow 12
+            Write-Host "=== beside new round $n"
             python tools/check_recording_cadence.py --exe build\Release\Deckboy.exe --rates 24,30 --allow 12
           }
-          Write-Host "=== T a take stopped while its encoder starts"
-          python tools/check_recording_cadence.py --exe build\Release\Deckboy.exe --rates 30 --allow 30 --seconds 1.0
-          Write-Host "=== S lip sync"
-          python tools/record_avsync_check.py --exe build\Release\Deckboy.exe --standard 640x360@30 --seconds 12
           exit 0

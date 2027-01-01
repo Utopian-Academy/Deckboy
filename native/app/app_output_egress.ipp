@@ -1639,10 +1639,7 @@
           inFlightHold = packet.videoBytes;
           const int fd = writer->videoPipeFd;
           inFlight = std::async(std::launch::async, [writer, fd, bytes]() {
-            const Uint64 w0 = SDL_GetTicks();
-            const bool okd = writeOutputStreamBytesBlocking(writer, fd, bytes->data(), bytes->size(), "stream video stopped");
-            if (SDL_GetTicks() - w0 > 40) std::cerr << "SLOWWRITE " << w0 << " took " << SDL_GetTicks() - w0 << "\n";
-            return okd;
+            return writeOutputStreamBytesBlocking(writer, fd, bytes->data(), bytes->size(), "stream video stopped");
           });
         }
       }
@@ -4522,12 +4519,6 @@
                     << ")" << std::endl;
         }
         runtime->recordDroppedFrames = behind;
-      }
-      {
-        std::size_t wq = 0;
-        if (runtime->streamWriter) { std::lock_guard<std::mutex> l(runtime->streamWriter->mutex); wq = runtime->streamWriter->queue.size(); }
-        std::cerr << "RT " << SDL_GetTicks() << " owed " << owed << " wrote " << runtime->recordFramesWritten
-                  << " waiting " << queue.waiting() << " wq " << wq << " rep " << queue.repeated() << " skip " << queue.skipped() << "\n";
       }
       if (runtime->recordFramesWritten >= owed) {
         return;   // ahead of schedule; nothing is due yet

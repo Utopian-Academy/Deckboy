@@ -127,7 +127,6 @@ def one_rate(args, rate, root):
         slow_enough = bool(behind) and int(behind[-1]) > float(rate) * args.slow_encoder * 0.5
         print("%s the encoder was at most %s pictures behind" % ("ok  " if slow_enough else "FAIL", behind[-1] if behind else "?"))
         right = right and slow_enough
-    print('LOG', open(log_path, errors='replace').read())
     if not right:
         for line in open(log_path, errors="replace").read().splitlines():
             if re.search(r"record|encoder|decoder moved", line):
