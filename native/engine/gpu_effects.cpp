@@ -802,10 +802,19 @@ bool planEffect(std::vector<Pass>& plan, const fx::CueEffect& e, int w, int h, c
       p.f1=std::clamp(e.paramF,0.0f,1.0f);
       Pass step;
       const auto experiment=fx::selectFlowMoshOperator(e.flowMoshOperator, experimentAvailable, static_cast<float>(amt));
+      if (e.flowMoshOperator.mode == fx::FlowMoshOperatorMode::Rack && experiment.unsupported) return false;
       // The original kernel receives identical constants and entry when off.
       step.entry=experiment.mode ? E_MOSH_EXPERIMENT : E_MOSH_STEP;
       if (experiment.mode) {
         p.i2=experiment.mode; p.f2=experiment.strength; p.f3=experiment.shape;
+        if(experiment.mode==3) {
+          const auto& rack=e.flowMoshOperator.rack;
+          p.i3=std::clamp(rack.refresh,0,4);
+          for(int j=0;j<3;++j){p.tab[j]=float(deckboy::moshrack::opIndex(rack.op[j]));
+            p.tab[j+3]=std::clamp(rack.weight[j],0.0f,1.0f);}
+          p.tab[6]=std::clamp(rack.threshold,0.0f,1.0f);
+          p.tab[7]=float(std::clamp(rack.cut,0,2));
+        }
       }
       step.init=E_MOSH_INIT; step.stepAfterInit=false;
       step.params=p; step.w=KW; step.h=KH; step.kept=1;
@@ -2137,7 +2146,9 @@ bool gpuEffectsSupportStackFor(GpuEffects* g,const std::vector<fx::CueEffect>& s
 #ifdef _WIN32
   attachD3dFamilies(g, familiesFor(stack, true));
 #endif
-  for(const auto& e:stack)if(!e.bypassed&&e.amount>0.0005f&&e.kind==CueEffectKind::FlowMosh&&!g->moshAvailable)return false;
+  for(const auto& e:stack) if(!e.bypassed&&e.amount>0.0005f&&e.kind==CueEffectKind::FlowMosh) {
+    if(!g->moshAvailable || (e.flowMoshOperator.mode==fx::FlowMoshOperatorMode::Rack && !g->moshExperimentAvailable))return false;
+  }
 #ifdef DECKBOY_EXPERIMENTAL_TAPE_PHYSICAL_GPU
   for(const auto& e:stack)if(!e.bypassed&&e.amount>0.0005f&&e.kind==CueEffectKind::TapePhysical&&!g->tapePhysicalAvailable)return false;
 #endif
@@ -7708,8 +7719,12 @@ SDL_Texture* runGpuSource(GpuEffects* g, int slot, const SourcePlan& plan) {
   if(plan.kind!=SourcePlan::LiquidSources)releaseGpuLiquidSource(g,slot);
   if(plan.kind==SourcePlan::LiquidSources){
     if(!g||slot<0)return nullptr;
-#ifdef _WIN32
+#if defined(_WIN32) && defined(DECKBOY_EXPERIMENTAL_LIQUID_GPU)
+#ifdef DECKBOY_EXPERIMENTAL_FILAMENT_GPU
     attachD3dFamilies(g,plan.filament?kFamilyFilament:kFamilyLiquid);
+#else
+    attachD3dFamilies(g,kFamilyLiquid);
+#endif
 #endif
     dropIsfSlot(g,slot);dropTrackerSlot(g,slot);
 #ifdef DECKBOY_EXPERIMENTAL_LIQUID_GPU

@@ -3362,3 +3362,13 @@ pl	Preset
 *	COMPUTERS: expected COMPUTERS, or ALLOW, REFUSE or FORGET and a computer's name
 fr	Table
 *	Karasoka Lumiso
+
+# Mosh Rack is the named Deckboy operator bank.
+*	Mosh Rack
+
+# Remote command syntax and protocol diagnostics stay invariant.
+*	FX MOSHOP: REF|FRACTURE|SLIP|RACK strength shape (0-1)
+*	FX MOSHRACK: PRESET 1..30 | SET MR1,...
+*	FX MOSHRACK: expected a Flow Mosh effect number
+*	FX MOSHRACK: preset must be 1..30
+*	FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHRACK <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR

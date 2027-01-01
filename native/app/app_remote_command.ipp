@@ -6744,7 +6744,7 @@
         return;
       }
       // FM1 settings are separate from the six old effect parameters.
-      // FX MOSHOP <index> [REF|FRACTURE|SLIP <strength> <shape>]
+      // FX MOSHOP <index> [REF|FRACTURE|SLIP|RACK <strength> <shape>]
       // No mode is inferred from a legacy choice or an existing knob.
       if (sub == "MOSHOP") {
         const std::string indexText = parts.size() > 2 ? parts[2] : std::string();
@@ -6763,14 +6763,15 @@
         auto& op = fx.flowMoshOperator;
         if (parts.size() != 3) {
           if (parts.size() != 6) {
-            failRemoteCommand("FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)");
+            failRemoteCommand("FX MOSHOP: REF|FRACTURE|SLIP|RACK strength shape (0-1)");
             return;
           }
           const std::string mode = toUpper(parts[3]);
           using M = deckboy::effects::FlowMoshOperatorMode;
           const M chosen = mode == "REF" ? M::Reference :
                            mode == "FRACTURE" ? M::ConfidenceFracture :
-                           mode == "SLIP" ? M::ChromaticSlip : static_cast<M>(-1);
+                           mode == "SLIP" ? M::ChromaticSlip :
+                           mode == "RACK" ? M::Rack : static_cast<M>(-1);
           const auto fit = [](const std::string& text, float& out) {
             char* last = nullptr;
             const float v = deckboy::core::utils::finiteStrtof(text.c_str(), &last);
@@ -6781,7 +6782,7 @@
           };
           float strength, shape;
           if (static_cast<int>(chosen) < 0 || !fit(parts[4], strength) || !fit(parts[5], shape)) {
-            failRemoteCommand("FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)");
+            failRemoteCommand("FX MOSHOP: REF|FRACTURE|SLIP|RACK strength shape (0-1)");
             return;
           }
           pushUndoSnapshot();
@@ -6790,9 +6791,43 @@
         }
         // This is saved control state, not a claim that the device supports it.
         const char* label = op.mode == deckboy::effects::FlowMoshOperatorMode::ConfidenceFracture ? "FRACTURE" :
-                            op.mode == deckboy::effects::FlowMoshOperatorMode::ChromaticSlip ? "SLIP" : "REF";
+                            op.mode == deckboy::effects::FlowMoshOperatorMode::ChromaticSlip ? "SLIP" :
+                            op.mode == deckboy::effects::FlowMoshOperatorMode::Rack ? "RACK" : "REF";
         remoteCommandDetail_ = std::string("configured ") + label + " strength=" + std::to_string(op.strength) +
                                " shape=" + std::to_string(op.shape);
+        return;
+      }
+      // FX MOSHRACK <index> [PRESET 1..30 | SET MR1,...].
+      // Validate the whole record before changing the cue, as for MOSHLFO.
+      if (sub == "MOSHRACK") {
+        const std::string idx=parts.size()>2?parts[2]:std::string();
+        char* end=nullptr;
+        const long n=std::strtol(idx.c_str(),&end,10);
+        if(end==idx.c_str() || end!=idx.c_str()+idx.size() || n<1 ||
+           static_cast<unsigned long>(n)>cue->effects.size() ||
+           cue->effects[static_cast<std::size_t>(n-1)].kind!=deckboy::effects::CueEffectKind::FlowMosh) {
+          failRemoteCommand("FX MOSHRACK: expected a Flow Mosh effect number");return;
+        }
+        auto& op=cue->effects[static_cast<std::size_t>(n-1)].flowMoshOperator;
+        if(parts.size()!=3) {
+          if(parts.size()!=5) {failRemoteCommand("FX MOSHRACK: PRESET 1..30 | SET MR1,...");return;}
+          const auto verb=toUpper(parts[3]); deckboy::moshrack::Settings next;
+          if(verb=="PRESET") {
+            char* last=nullptr; const long k=std::strtol(parts[4].c_str(),&last,10);
+            if(last==parts[4].c_str() || last!=parts[4].c_str()+parts[4].size() ||
+               k<1 || k>deckboy::moshrack::presetCount) {
+              failRemoteCommand("FX MOSHRACK: preset must be 1..30");return;
+            }
+            next=deckboy::moshrack::preset(int(k-1));
+          } else if(verb!="SET" || !deckboy::moshrack::parse(parts[4],next)) {
+            failRemoteCommand("FX MOSHRACK: PRESET 1..30 | SET MR1,...");return;
+          }
+          pushUndoSnapshot();
+          if(op.mode!=deckboy::effects::FlowMoshOperatorMode::Rack)op.strength=1.0f;
+          op.mode=deckboy::effects::FlowMoshOperatorMode::Rack;op.rack=next;
+          markProjectDirty();
+        }
+        remoteCommandDetail_="MOSHRACK "+deckboy::moshrack::serialize(op.rack);
         return;
       }
       // FX MOSHLFO <index> STRENGTH|SHAPE [ON|OFF|RATE ...]
@@ -7215,7 +7250,7 @@
       }
       failRemoteCommand("FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | "
                         "PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | "
-                        "MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR");
+                        "MOSHOP <n> ... | MOSHRACK <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR");
       return;
     }
     // STYLE: the selected picture's layer styles (core/layer_style.hpp).

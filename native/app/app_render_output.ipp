@@ -1512,7 +1512,9 @@
     const deckboy::effects::CueEffect* found = nullptr;
     for (const auto& fx : cue.effects) {
       if (fx.bypassed || fx.amount <= 0.0005f) continue;
-      if (fx.kind == CueEffectKind::FlowMosh || fx.kind == CueEffectKind::PickupTube ||
+      if ((fx.kind == CueEffectKind::FlowMosh &&
+           fx.flowMoshOperator.mode != deckboy::effects::FlowMoshOperatorMode::Rack) ||
+          fx.kind == CueEffectKind::PickupTube ||
           fx.kind == CueEffectKind::Kuwahara || fx.kind == CueEffectKind::Droste ||
           (fx.kind == CueEffectKind::TapePhysical && past1080)) {
         found = &fx;

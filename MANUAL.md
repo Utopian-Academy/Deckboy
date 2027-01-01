@@ -3102,6 +3102,32 @@ Text cue becomes a hidden message, a drawing becomes a hidden drawing.
 Without 3D viewing the dots show nothing of the picture. A soft, bright shape on
 a dark ground reads best; fine detail and small text do not survive.
 
+### Mosh Rack
+
+In a cue's **EFFECTS**, add **Flow Mosh** and set **operator** to **Mosh Rack**.
+Open the operator menu again and choose **Settings** to set the three
+serial motion bays, their mixes, the refresh mode, and cut handling. The
+searchable operator list has 143 shape variations across 13 original motion
+families. **Preset** offers 30 Deckboy configurations. They are
+Deckboy presets, not Resolume presets.
+
+Refresh can blend uniformly, alternate tiles, scan lines, follow luminance or
+follow motion. Cut handling can be off, hold the previous image, or refresh
+immediately. The threshold compares a fixed 4 by 4 grid of luma samples;
+flashes can also trigger it. The normal Flow Mosh controls still set block
+size, retention, reform, tear, decay and luma suppression. The rack uses the
+GPU when available and a processor reference otherwise. Processor fallback
+can be much slower at large rasters. This rack also renders offline; the older
+Flow Mosh operators still require the live GPU path.
+For remote control, use `FX MOSHOP <n> RACK <strength> 0.5`, then
+`FX MOSHRACK <n> PRESET <1-30>` or `FX MOSHRACK <n> SET <MR1,...>`.
+`FX MOSHRACK <n>` returns the saved record. The shape value is reserved for
+the older operators; rack shape is set by each bay's operator.
+
+For codec smear, the separate **Datamosh** cue look now also offers MPEG-2
+(DVD-style). It prepares a file and withholds subsequent keyframes on
+playback, like the MPEG-4 and H.264 looks. The encoder's **Datamosh - MPEG-2** (MKV) option can make that copy explicitly.
+
 ### Motion puppet
 
 **Motion puppet** drives this cue's pixels with a *different* clip's movement.

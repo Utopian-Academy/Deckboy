@@ -383,6 +383,7 @@
     switch (look) {
       case kDatamoshLookSubtle:  return "datamosh";
       case kDatamoshLookExtreme: return "datamosh_extreme";
+      case kDatamoshLookMpeg2: return "datamosh_mpeg2";
       default:                   return "datamosh_classic";
     }
   }
@@ -512,6 +513,7 @@
     switch (look) {
       case kDatamoshLookSubtle:  return "SUBTLE";
       case kDatamoshLookExtreme: return "EXTREME";
+      case kDatamoshLookMpeg2: return "MPEG-2";
       default:                   return "CLASSIC";
     }
   }

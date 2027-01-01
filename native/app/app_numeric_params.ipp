@@ -367,6 +367,63 @@ deckboy::effects::FlowMoshOperator* flowMoshOperatorAt(int index) {
   return fx.kind == deckboy::effects::CueEffectKind::FlowMosh ? &fx.flowMoshOperator : nullptr;
 }
 
+// Rack configuration uses the standard searchable, keyboard-accessible
+// dropdown. Each change is undoable and fenced to the cue that opened it.
+void flowMoshRackMenu(int index,SDL_Rect anchor,int page) {
+  auto* op=flowMoshOperatorAt(index); const Cue* cue=selectedCueMutable();
+  if(!op || !cue) return;
+  namespace mr=deckboy::moshrack;
+  std::vector<std::pair<std::string,std::string>> options;
+  std::string current;
+  if(page==-1) {
+    const auto bay=[](const char* label,int n) {
+      return deckboy::core::i18n::translate(label)+" "+char('A'+n);
+    };
+    options={{"0",bay("operator",0)},{"1",bay("operator",1)},{"2",bay("operator",2)},
+      {"3",bay("strength",0)},{"4",bay("strength",1)},{"5",bay("strength",2)},{"6","refresh"},
+      {"7","Cut"},{"8","threshold"},{"9","PRESET"},{"done","Done"}};
+  } else if(page==-2) {
+    for(int n=0;n<mr::presetCount;++n)
+      options.emplace_back(std::to_string(n),std::string(mr::familyNames[std::array<int,6>{{0,3,4,5,7,10}}[n/5]])+" / "+mr::refreshNames[n%5]);
+  } else if(page>=0 && page<3) {
+    for(int n=0;n<mr::operators;++n) options.emplace_back(std::to_string(n),mr::operatorName(n));
+    current=std::to_string(op->rack.op[page]);
+  } else if(page>=3 && page<6) {
+    for(int n=0;n<=10;++n) options.emplace_back(std::to_string(n),std::to_string(n*10)+"%");
+    current=std::to_string(int(std::lround(op->rack.weight[page-3]*10)));
+  } else if(page==6) {
+    for(int n=0;n<mr::refreshCount;++n)options.emplace_back(std::to_string(n),mr::refreshNames[n]);
+    current=std::to_string(op->rack.refresh);
+  } else if(page==7) {
+    for(int n=0;n<mr::cutCount;++n)options.emplace_back(std::to_string(n),mr::cutNames[n]);
+    current=std::to_string(op->rack.cut);
+  } else if(page==8) {
+    for(int n=0;n<=10;++n)options.emplace_back(std::to_string(n),std::to_string(n*10)+"%");
+    current=std::to_string(int(std::lround(op->rack.threshold*10)));
+  } else return;
+  openDropdown("effect.flowmosh.rack."+std::to_string(page),anchor,options,current,
+    [this,index,anchor,page,id=cue->id](const std::string& value) {
+      const Cue* now=selectedCueMutable(); auto* currentOp=flowMoshOperatorAt(index);
+      if(!now || now->id!=id || !currentOp) return;
+      if(page==-1) {
+        if(value=="done")return;
+        flowMoshRackMenu(index,anchor,value=="9"?-2:std::atoi(value.c_str())); return;
+      }
+      const int n=std::atoi(value.c_str());
+      pushUndoSnapshot();
+      if(page==-2) {
+        currentOp->rack=deckboy::moshrack::preset(n); currentOp->strength=1.0f;
+        currentOp->mode=deckboy::effects::FlowMoshOperatorMode::Rack;
+      } else if(page<3)currentOp->rack.op[page]=deckboy::moshrack::opIndex(n);
+      else if(page<6)currentOp->rack.weight[page-3]=deckboy::moshrack::sat(n/10.0f);
+      else if(page==6)currentOp->rack.refresh=std::clamp(n,0,4);
+      else if(page==7)currentOp->rack.cut=std::clamp(n,0,2);
+      else currentOp->rack.threshold=deckboy::moshrack::sat(n/10.0f);
+      markProjectDirty();
+      if(page!=-2)flowMoshRackMenu(index,anchor,-1);
+    });
+}
+
 void flowMoshOpenMode(int index) {
   auto* op = flowMoshOperatorAt(index);
   const Cue* cue = selectedCueMutable();
@@ -375,17 +432,25 @@ void flowMoshOpenMode(int index) {
   for (const auto& qb : quickButtons_)
     if (qb.action == QuickAction::FlowMoshMode && qb.param == index && qb.rect.w > anchor.w) anchor = qb.rect;
   const std::vector<std::pair<std::string, std::string>> choices {
-    {"0", "Reference"}, {"1", "Confidence Fracture"}, {"2", "Chromatic Slip"}};
+    {"0","Reference"},{"1","Confidence Fracture"},{"2","Chromatic Slip"},{"3","Mosh Rack"},
+    {"4","SETTINGS"},{"5","PRESET"}};
   openDropdown("effect.flowmosh.mode", anchor, choices, std::to_string(static_cast<int>(op->mode)),
-               [this, index, id=cue->id](const std::string& value) {
-                 const Cue* now = selectedCueMutable();
-                 if (!now || now->id != id || (value != "0" && value != "1" && value != "2")) return;
-                 if (auto* current = flowMoshOperatorAt(index)) {
-                   pushUndoSnapshot();
-                   current->mode = static_cast<deckboy::effects::FlowMoshOperatorMode>(value[0] - '0');
-                   markProjectDirty();
-                 }
-               });
+    [this,index,anchor,id=cue->id](const std::string& value) {
+      const Cue* now=selectedCueMutable(); auto* current=flowMoshOperatorAt(index);
+      if(!now || now->id!=id || !current) return;
+      if(value=="4" || value=="5") {
+        if(current->mode!=deckboy::effects::FlowMoshOperatorMode::Rack) {
+          pushUndoSnapshot();current->mode=deckboy::effects::FlowMoshOperatorMode::Rack;
+          current->strength=1.0f;markProjectDirty();
+        }
+        flowMoshRackMenu(index,anchor,value=="4"?-1:-2);return;
+      }
+      const int mode=std::clamp(std::atoi(value.c_str()),0,3);
+      pushUndoSnapshot();
+      if(mode==3 && current->mode!=deckboy::effects::FlowMoshOperatorMode::Rack)current->strength=1.0f;
+      current->mode=static_cast<deckboy::effects::FlowMoshOperatorMode>(mode);markProjectDirty();
+      if(mode==3)flowMoshRackMenu(index,anchor,-1);
+    });
 }
 
 void flowMoshNudge(int index, bool shape, float delta) {

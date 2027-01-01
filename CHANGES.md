@@ -4,6 +4,11 @@
 
 The biggest Deckboy yet.
 
+- **Mosh Rack:** three serial motion bays, 143 variations across 13 families,
+  five refresh modes, automatic cut handling and 30 Deckboy presets. The rack
+  can use the processor when the GPU path is unavailable. MPEG-2 is now an
+  additional prepared Datamosh look.
+
 - **The music tracker plays people.** Every note sets off a film clip with its own sound. It has a mixer, VST3 instruments and a clip editor. [Watch it with sound](https://utopian-academy.github.io/Deckboy/images/readme/tracker/deckboy-collage.mp4).
 - **A deck can be a turntable.** Hold the record, pull it back, let it go. Picture and sound follow your hand.
 - **The media encoder is rebuilt.** Say what the copy is for. Every copy is checked against its original before a cue uses it.

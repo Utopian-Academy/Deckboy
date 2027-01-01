@@ -117,6 +117,7 @@ inline const std::vector<Format>& formats() {
     {"datamosh", "Datamosh - subtle (H.264)", "libx264", "aac", "mp4", "gentler; self-heals fast", false, false, true},
     {"datamosh_classic", "Datamosh - classic (MPEG-4)", "mpeg4", "libmp3lame", "avi", "the full smeary effect", false, false, true},
     {"datamosh_extreme", "Datamosh - extreme (MPEG-4)", "mpeg4", "libmp3lame", "avi", "chunkiest, smears constantly", false, false, true},
+    {"datamosh_mpeg2", "Datamosh - MPEG-2", "mpeg2video", "mp2", "mkv", "MPEG-2 keyframe smear", false, false, true},
     {"mpeg4", "MPEG-4 Part 2 / AVI", "mpeg4", "libmp3lame", "avi", "the classic datamosh look", false, false, true},
     {"mjpeg", "Motion JPEG / AVI", "mjpeg", "pcm_s16le", "avi", "every frame a keyframe", false, false, true},
     {"gif", "Animated GIF", "gif", "", "gif", "no audio, palette limited", false, false, false},
@@ -143,7 +144,7 @@ inline const Format* formatById(const std::string& id) {
 }
 
 inline bool formatIsMosh(const std::string& id) {
-  return id == "datamosh" || id == "datamosh_classic" || id == "datamosh_extreme";
+  return id == "datamosh" || id == "datamosh_classic" || id == "datamosh_extreme" || id == "datamosh_mpeg2";
 }
 inline bool formatIsHap(const std::string& id) { return id == "hap" || id == "hap_alpha" || id == "hap_q"; }
 
@@ -699,7 +700,7 @@ inline void addRate(std::vector<std::string>& a, const std::string& e, const Set
   } else if (e == "libsvtav1") {
     if (bitrate) add({"-b:v", kbps});
     else add({"-crf", std::to_string(qualityOn("wide", q))});
-  } else if (e == "mpeg4" || e == "mjpeg") {
+  } else if (e == "mpeg4" || e == "mpeg2video" || e == "mjpeg") {
     if (bitrate) add({"-b:v", kbps});
     else add({"-qscale:v", std::to_string(qualityOn("qscale", q))});
   }
@@ -709,7 +710,7 @@ inline void addRate(std::vector<std::string>& a, const std::string& e, const Set
 // ones go by their profile.
 inline bool formatTakesRate(const std::string& id) {
   static const std::set<std::string> kRated {"h264", "h265", "h264_gpu", "h265_gpu", "proxy", "vp9", "av1", "mpeg4",
-                                             "mjpeg", "datamosh", "datamosh_classic", "datamosh_extreme"};
+                                             "mjpeg", "datamosh", "datamosh_classic", "datamosh_extreme", "datamosh_mpeg2"};
   return kRated.count(id) > 0;
 }
 
@@ -979,11 +980,13 @@ inline Plan planEncode(const Facts& f, const Settings& s, const Machine& m, cons
       codec = "pcm_s24le";
       container = "mov";
     }
+    if (codec == "mp2" && most > 2) codec = "pcm_s24le"; // MPEG Layer II is mono/stereo only
     if (codec == "flac" && most > 8) codec = "pcm_s24le";   // FLAC stops at eight
     if (container == "mxf") sound.insert(sound.end(), {"-ar", "48000"});   // the only rate MXF takes
     for (std::size_t i = 0; i < tracks; ++i) {
       const std::string at = std::to_string(i);
       sound.insert(sound.end(), {"-c:a:" + at, codec});
+      if (codec == "mp2") sound.insert(sound.end(), {"-ar:a:" + at, "48000"});
       const int channels = std::max(1, f.sound[i].channels);
       int made = channels;
       if (codec == "libmp3lame" && channels > 2) {
@@ -1100,7 +1103,9 @@ inline Plan planEncode(const Facts& f, const Settings& s, const Machine& m, cons
       // lengthen it for "more": the decoder keeps the first keyframe and drops
       // the rest, so a file with only one has nothing to drop.
       if (id == "datamosh") add({"-refs", "1"});
-      if (mosh) add({"-bf", "0", "-sc_threshold", "0", "-g", id == "datamosh_extreme" ? "24" : "120", "-fps_mode", "cfr"});
+      if (mosh && id == "datamosh_mpeg2")
+        add({"-bf","0","-sc_threshold","1000000000","-g","120","-fps_mode","cfr"});
+      else if (mosh) add({"-bf", "0", "-sc_threshold", "0", "-g", id == "datamosh_extreme" ? "24" : "120", "-fps_mode", "cfr"});
       if (id == "mpeg4") add({"-bf", "0", "-g", "120"});
       // A KEYFRAME A SECOND for a file that will be played from a desk: a cue
       // point, a loop and a jump each decode from the keyframe before.

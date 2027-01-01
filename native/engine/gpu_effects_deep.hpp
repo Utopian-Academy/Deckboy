@@ -1313,6 +1313,40 @@ void flowMoshShowMain(uint3 id:SV_DispatchThreadID) {
 }
 
 // Original private opt-in extension; append after existing Flow Mosh helpers.
+// Mosh Rack: 13 motion families, eleven shape settings each. These are
+// independent operators, not a reproduction of another plugin's presets.
+float2 rackVector(float2 v,float2 uv,float t,int op) {
+  op=clamp(op,0,142);int family=op/11;float k=float(op%11+1)/11.0f;
+  float x=uv.x*2.0f-1.0f,y=uv.y*2.0f-1.0f,r=sqrt(x*x+y*y)+0.00001f;
+  float speed=length(v),a=0.0f,c=0.0f,s=0.0f;
+  if(family==0){a=(2*k-1)*3.14159265f;c=cos(a);s=sin(a);return float2(c*v.x-s*v.y,s*v.x+c*v.y);}
+  if(family==1)return float2(v.x+(2*k-1)*v.y,v.y);
+  if(family==2)return float2(v.x*(0.4f+1.2f*k),v.y*(1.6f-1.2f*k));
+  if(family==3){a=(2*k-1)*(x*v.x+y*v.y)/r;return float2(v.x+a*x,v.y+a*y);}
+  if(family==4){a=(2*k-1)*3.14159265f*r;c=cos(a);s=sin(a);return float2(c*v.x-s*v.y,s*v.x+c*v.y);}
+  if(family==5)return float2(v.x+speed*sin(y*(2+12*k)+t)*k,v.y);
+  if(family==6)return float2(v.x+speed*sin(y*(3+9*k)+t)*k,v.y+speed*cos(x*(3+9*k)-t)*k);
+  if(family==7){a=1+7*k;return floor(v*a+0.5f)/a;}
+  if(family==8){a=k*3.14159265f;c=cos(a);s=sin(a);a=v.x*c+v.y*s;return float2(2*a*c-v.x,2*a*s-v.y);}
+  if(family==9){a=(2*k-1)*3.14159265f;c=cos(a);s=sin(a);
+    float radial=(v.x*x+v.y*y)/r,tangent=(-v.x*y+v.y*x)/r;
+    return float2((radial*c-tangent*s)*x/r-(radial*s+tangent*c)*y/r,
+                  (radial*c-tangent*s)*y/r+(radial*s+tangent*c)*x/r);}
+  if(family==10)return float2(v.x+speed*k*sin(x*17+y*11+t),v.y+speed*k*cos(y*19-x*7-t));
+  if(family==11){float z=clamp((speed-3*k)/0.5f,0.0f,1.0f);return v*(z*z*(3-2*z));}
+  float z=clamp((sin((x+y)*(2+12*k)+t)+0.25f)/0.5f,0.0f,1.0f);
+  return v*(z*z*(3-2*z));
+}
+float rackRefresh(int mode,float base,float x,float y,float luma,float motion,float frame) {
+  float gate=1.0f;
+  if(mode==1)gate=0.25f+0.75f*float((int(x/16)+int(y/16)+int(frame/4))&1);
+  else if(mode==2){float z=clamp((sin(y*0.12f+frame*0.08f)+0.4f)/0.8f,0.0f,1.0f);gate=0.2f+0.8f*z*z*(3-2*z);}
+  else if(mode==3)gate=0.15f+0.85f*luma;
+  else if(mode==4)gate=0.15f+0.85f*motion;
+  return clamp(base*gate,0.0f,1.0f);
+}
+
+groupshared float rackCutScore;
 groupshared float fmExperimentResidual;
 groupshared uint fmExperimentParity;
 [numthreads(8,8,1)]
@@ -1340,6 +1374,14 @@ void flowMoshExperimentStepMain(uint3 id:SV_DispatchThreadID,uint3 tid:SV_GroupT
       if(cost<bestCost){ best=candidate; bestCost=cost; }
     }
     flowMoshVector=best;
+    rackCutScore=0.0f;
+    if(i2==3 && tabAt(7)>0.5f) {
+      for(int yy=0;yy<4;++yy) for(int xx=0;xx<4;++xx) {
+        int2 q=int2(min(int(width)-1,(2*xx+1)*int(width)/8),
+                    min(int(height)-1,(2*yy+1)*int(height)/8));
+        rackCutScore+=abs(flowMoshInputLuma(q)-flowMoshOld(q).a)/16.0f;
+      }
+    }
     // A residual-based reliability proxy, not true optical-flow confidence.
     // Remove the original tie-breaking motion penalty; average four luma SADs.
     fmExperimentResidual=saturate((bestCost-0.002*float(abs(best.x)+abs(best.y)))*0.25);
@@ -1347,15 +1389,23 @@ void flowMoshExperimentStepMain(uint3 id:SV_DispatchThreadID,uint3 tid:SV_GroupT
     fmExperimentParity=(tile.x*1664525u ^ tile.y*1013904223u)&1u;
   }
   // No thread leaves before the barrier, including incomplete edge groups.
-)deep"
-R"deep(  GroupMemoryBarrierWithGroupSync();
+  GroupMemoryBarrierWithGroupSync();
   if(id.x>=width || id.y>=height) return;
   float4 sample=flowMoshInput(int2(id.xy));
   float3 now=sample.rgb;
   float luma=flowMoshLuma(now)*sample.a;
   float2 mv=float2(flowMoshVector);
-  float moving=min(1.0,length(mv)*0.25);
   float phase=float(frame%240u)*0.02617994;
+  if(i2==3) {
+    int block=max(8,i0);
+    int2 center=clamp(int2(gid.xy*8)/block*block+block/2,int2(0,0),int2(int(width)-1,int(height)-1));
+    float2 uv=float2(center)/float2(width,height);
+    for(int bay=0;bay<3;++bay) {
+      float2 v=rackVector(mv,uv,phase,int(tabAt(uint(bay))));
+      mv=lerp(mv,v,saturate(tabAt(uint(bay+3)))*saturate(f2));
+    }
+  }
+  float moving=min(1.0,length(mv)*0.25);
   float tear=pD*moving;
   // Chromatic tearing is attached to measured motion, not an unrelated
   // pixelation effect. A small transverse bend curves each held fragment.
@@ -1386,6 +1436,11 @@ R"deep(  GroupMemoryBarrierWithGroupSync();
   held.b=flowMoshOldAt(pos-chroma).b;
   // Decay consumes the held image; refresh puts genuinely new source back.
   float reform=saturate(1.0-(0.60+0.399*pA)+pC);
+  if(i2==3) {
+    bool cut=tabAt(7)>0.5f && rackCutScore>=tabAt(6);
+    if(cut) reform=tabAt(7)<1.5f?0.0f:1.0f;
+    else reform=rackRefresh(i3,reform,float(id.x),float(id.y),luma,moving,float(frame%65536u));
+  }
   float3 result=lerp(held*(1.0-0.08*f0),now,reform);
   if(f1>0.0) {
     float threshold=f1*0.65;

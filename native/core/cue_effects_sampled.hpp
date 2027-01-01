@@ -141,6 +141,14 @@ inline void applySampledEffect(std::vector<S>& pixels, const CueEffect& fx, cons
   const double pF = std::clamp(static_cast<double>(fx.paramF), 0.0, 1.0);
   if (count == 0 || pixels.size() < count * 4) return;
   switch (fx.kind) {
+    case CueEffectKind::FlowMosh: {
+      if(fx.flowMoshOperator.mode==FlowMoshOperatorMode::Rack) {
+        (void)deckboy::moshrack::apply(pixels,ctx.width,ctx.height,ctx.frameIndex,ctx.stateHold,
+          state,fx.flowMoshOperator.rack,float(amt),float(pA),float(pB),float(pC),float(pD),
+          float(pE),float(pF),fx.flowMoshOperator.strength);
+      }
+      break;
+    }
     case CueEffectKind::TemporalDither: {
       // A pixel-art idea on a video substrate. Quantise hard to a tiny
       // palette, but ADVANCE THE DITHER PATTERN EVERY FRAME: at 60Hz the eye

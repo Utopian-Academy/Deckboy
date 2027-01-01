@@ -1269,19 +1269,21 @@ inline CueEffectKind cueEffectFromToken(const std::string& token) {
 
 // The per-parameter oscillator and its live signals.
 #include "param_lfo.hpp"
+#include "mosh_rack.hpp"
 
 namespace deckboy::effects {
 
 // Optional live Flow Mosh kernel; independent of the six legacy knobs.
-enum class FlowMoshOperatorMode : int { Reference = 0, ConfidenceFracture = 1, ChromaticSlip = 2 };
+enum class FlowMoshOperatorMode : int { Reference = 0, ConfidenceFracture = 1, ChromaticSlip = 2, Rack = 3 };
 struct FlowMoshOperator {
   FlowMoshOperatorMode mode = FlowMoshOperatorMode::Reference;
   float strength = 0.0f, shape = 0.5f;
   ParamLfo strengthLfo, shapeLfo;
+  deckboy::moshrack::Settings rack;
   bool operator==(const FlowMoshOperator&) const = default;
 };
 inline bool flowMoshOperatorActive(FlowMoshOperatorMode mode) noexcept {
-  return mode == FlowMoshOperatorMode::ConfidenceFracture || mode == FlowMoshOperatorMode::ChromaticSlip;
+  return mode == FlowMoshOperatorMode::ConfidenceFracture || mode == FlowMoshOperatorMode::ChromaticSlip || mode == FlowMoshOperatorMode::Rack;
 }
 struct FlowMoshOperatorDispatch {
   int mode = 0;
@@ -1290,6 +1292,11 @@ struct FlowMoshOperatorDispatch {
 };
 inline FlowMoshOperatorDispatch selectFlowMoshOperator(const FlowMoshOperator& op,
                                                       bool available, float amount) noexcept {
+  if (op.mode == FlowMoshOperatorMode::Rack && std::isfinite(amount) && amount > 0.0f &&
+      std::isfinite(op.strength)) {
+    if(!available) return {0,0.0f,0.5f,true};
+    return {3,std::clamp(op.strength,0.0f,1.0f),0.5f,false};
+  }
   if (!flowMoshOperatorActive(op.mode) || !std::isfinite(amount) || amount <= 0.0f ||
       !std::isfinite(op.strength) || op.strength <= 0.0f || !std::isfinite(op.shape)) return {};
   if (!available) return {0, 0.0f, 0.5f, true};
@@ -4340,7 +4347,13 @@ inline void applyCueEffectStack(std::vector<std::uint8_t>& pixels,
         break;
       }
       case CueEffectKind::FlowMosh: {
-        // No CPU emulation or forced readback. On unsupported/mixed chains
+        if (fx.flowMoshOperator.mode == FlowMoshOperatorMode::Rack) {
+          (void)deckboy::moshrack::apply(pixels,ctx.width,ctx.height,ctx.frameIndex,ctx.stateHold,
+            state,fx.flowMoshOperator.rack,float(amt),float(pA),float(pB),float(pC),float(pD),
+            float(pE),float(pF),fx.flowMoshOperator.strength);
+          break;
+        }
+        // No CPU emulation or forced readback for the legacy modes. On unsupported/mixed chains
         // the dry picture is safer than a blackout; invalidate the feedback
         // owner so a subsequent admitted GPU chain starts clean.
         if (state) state->clear();
@@ -5464,8 +5477,8 @@ inline bool cueEffectStackDrawsWithAudio(const std::vector<CueEffect>& stack) {
 
 inline bool cueEffectStackRequiresGpu(const std::vector<CueEffect>& stack) {
   for (const auto& fx : stack)
-    if (fx.kind == CueEffectKind::FlowMosh && !fx.bypassed &&
-        (fx.amount > 0.0005f || fx.lfo[4].on)) return true;
+    if (fx.kind == CueEffectKind::FlowMosh && fx.flowMoshOperator.mode != FlowMoshOperatorMode::Rack &&
+        !fx.bypassed && (fx.amount > 0.0005f || fx.lfo[4].on)) return true;
   return false;
 }
 

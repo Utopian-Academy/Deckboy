@@ -144,7 +144,9 @@
       if (fx.bypassed || fx.kind == deckboy::effects::CueEffectKind::None) continue;
       if (fx.kind == deckboy::effects::CueEffectKind::TextMode) return "Text mode is not drawn by a render yet";
       if (deckboy::effects::cueEffectNeedsDriver(fx.kind)) return "the motion puppet needs the live driver";
-      if (fx.kind == deckboy::effects::CueEffectKind::FlowMosh) return "flow mosh needs the live output: a render does not draw it yet";
+      if (fx.kind == deckboy::effects::CueEffectKind::FlowMosh &&
+          fx.flowMoshOperator.mode != deckboy::effects::FlowMoshOperatorMode::Rack)
+        return "flow mosh needs the live output: a render does not draw it yet";
     }
     if (deckboy::effects::cueEffectStackDrawsWithAudio(cue.effects)) return "Audioprint needs the live sound";
     return {};

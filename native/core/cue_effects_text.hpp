@@ -208,6 +208,7 @@ inline std::string serializeCueEffects(const std::vector<CueEffect>& stack) {
       writeParamLfo(one, op.strengthLfo);
       one << ':';
       writeParamLfo(one, op.shapeLfo);
+      if(op.mode==FlowMoshOperatorMode::Rack || !(op.rack==deckboy::moshrack::Settings{})) one<<':'<<deckboy::moshrack::serialize(op.rack);
     }
     out += one.str();
   }
@@ -221,7 +222,7 @@ inline bool parseFlowMoshOperatorHeader(const std::string& text, FlowMoshOperato
   if (a == std::string::npos || b == std::string::npos || c == std::string::npos ||
       text.substr(0, a) != "FM1" || text.find(',', c + 1) != std::string::npos) return false;
   const auto mode = text.substr(a + 1, b - a - 1);
-  if (mode != "0" && mode != "1" && mode != "2") return false;
+  if (mode != "0" && mode != "1" && mode != "2" && mode != "3") return false;
   const auto number = [](const std::string& v, float& result) {
     char* end = nullptr;
     const float n = std::strtof(v.c_str(), &end);
@@ -301,6 +302,9 @@ inline std::vector<CueEffect> parseCueEffects(const std::string& text) {
             parseFlowMoshOperatorHeader(parts[13], fx.flowMoshOperator)) {
           readParamLfo(parts[14], fx.flowMoshOperator.strengthLfo);
           readParamLfo(parts[15], fx.flowMoshOperator.shapeLfo);
+          const bool rackValid=parts.size()>16 && deckboy::moshrack::parse(parts[16],fx.flowMoshOperator.rack);
+          if(fx.flowMoshOperator.mode==FlowMoshOperatorMode::Rack && !rackValid)
+            fx.flowMoshOperator=FlowMoshOperator{};
         }
         stack.push_back(fx);
       }

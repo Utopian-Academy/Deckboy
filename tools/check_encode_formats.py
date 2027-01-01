@@ -30,7 +30,7 @@ PROBE = ["-show_entries",
          "stream_disposition=attached_pic:stream_tags=alpha_mode,ALPHA_MODE:stream_side_data", "-of", "default=nw=0"]
 
 FORMATS = ["h264", "proxy", "h265", "prores", "prores4444", "dnxhr", "qtrle", "vp9", "av1", "ffv1", "datamosh",
-           "datamosh_classic", "datamosh_extreme", "mpeg4", "mjpeg", "gif", "hap", "hap_alpha", "hap_q", "wav", "mp3"]
+           "datamosh_classic", "datamosh_extreme", "datamosh_mpeg2", "mpeg4", "mjpeg", "gif", "hap", "hap_alpha", "hap_q", "wav", "mp3"]
 SHAPES = ["goal=custom;format=h264;size=640x360;shape=%s" % s for s in ("fit", "bars", "fill", "stretch")]
 GOALS = ["goal=play", "goal=alpha", "goal=scratch", "goal=editor", "goal=small;rate=quality;quality=45;size=1920x1080;colour=sdr"]
 

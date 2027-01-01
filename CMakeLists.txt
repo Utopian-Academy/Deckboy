@@ -2087,7 +2087,7 @@ if(BUILD_TESTING)
   option(DECKBOY_FLOW_MOSH_DEVICE_CHECK "Build actual Flow Mosh device regression" OFF)
   if(DECKBOY_FLOW_MOSH_DEVICE_CHECK)
     add_executable(deckboy-flow-mosh-device-check tools/flow_mosh_device_check.cpp
-      native/engine/gpu_effects.cpp native/engine/isf.cpp native/core/utils.cpp)
+      native/engine/gpu_effects.cpp native/engine/deep_effects.cpp native/engine/isf.cpp native/core/utils.cpp)
     target_include_directories(deckboy-flow-mosh-device-check PRIVATE native
       "${CMAKE_CURRENT_BINARY_DIR}/generated" ${DECKBOY_SDL_INCLUDE_DIRS})
     target_link_libraries(deckboy-flow-mosh-device-check PRIVATE Threads::Threads
@@ -2109,6 +2109,14 @@ if(BUILD_TESTING)
     target_compile_options(deckboy-flow-mosh-fm1-check PRIVATE -Wall -Wextra -Wshadow -Werror)
   endif()
   add_test(NAME flow-mosh-fm1 COMMAND deckboy-flow-mosh-fm1-check)
+  add_executable(deckboy-mosh-rack-check tools/mosh_rack_check.cpp)
+  target_include_directories(deckboy-mosh-rack-check PRIVATE native)
+  if(MSVC)
+    target_compile_options(deckboy-mosh-rack-check PRIVATE /W4 /WX)
+  else()
+    target_compile_options(deckboy-mosh-rack-check PRIVATE -Wall -Wextra -Wshadow -Werror)
+  endif()
+  add_test(NAME mosh-rack COMMAND deckboy-mosh-rack-check)
   # A program that never answers, for check_stuck_media_tool.py.
   add_executable(deckboy-silent-tool tools/silent_tool.cpp)
   target_link_libraries(deckboy-silent-tool PRIVATE Threads::Threads)

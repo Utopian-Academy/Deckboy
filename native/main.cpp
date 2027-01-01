@@ -6681,11 +6681,13 @@ class App {
         using M = deckboy::effects::FlowMoshOperatorMode;
         const auto& op = fx.flowMoshOperator;
         const char* mode = op.mode == M::ConfidenceFracture ? "Confidence Fracture" :
-                           op.mode == M::ChromaticSlip ? "Chromatic Slip" : "Reference";
+                           op.mode == M::ChromaticSlip ? "Chromatic Slip" :
+                           op.mode == M::Rack ? "Mosh Rack" : "Reference";
         rowY = inspDrawChoiceRow(ix, rowY, "operator", mode, QuickAction::FlowMoshMode,
           "Optional live vector operator. Reference is the original shader. "
           "Fracture uses a residual proxy, Slip varies channel vector direction. "
           "Unsupported cards retain the original shader.", i);
+
         if (deckboy::effects::flowMoshOperatorActive(op.mode)) {
           const int strengthPacked = kFlowMoshLfoPackBase + i * 2;
           const int shapePacked = strengthPacked + 1;
@@ -6696,6 +6698,7 @@ class App {
             QuickAction::EffectLfoToggle, op.strengthLfo.on, strengthPacked, "~", "Operator strength oscillator");
           rowY += ix.rowStep;
           if (op.strengthLfo.on) rowY = inspDrawLfoRowFor(ix, rowY, op.strengthLfo, strengthPacked);
+          if(op.mode != M::Rack) {
           rowY += inspDrawQuickRow(ix, rowY, op.mode == M::ConfidenceFracture ? "sensitivity" : "direction",
             QuickAction::FlowMoshShapeDec, std::to_string(static_cast<int>(std::lround(op.shape * 100.0f))) + "%",
             QuickAction::FlowMoshShapeInc, QuickAction::ToggleLoop, false, false,
@@ -6705,6 +6708,7 @@ class App {
             QuickAction::EffectLfoToggle, op.shapeLfo.on, shapePacked, "~", "Operator shape oscillator");
           rowY += ix.rowStep;
           if (op.shapeLfo.on) rowY = inspDrawLfoRowFor(ix, rowY, op.shapeLfo, shapePacked);
+          }
         }
       }
       // The effect's choices: one of a list, as a dropdown row.

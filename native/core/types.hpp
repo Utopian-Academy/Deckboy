@@ -1922,7 +1922,8 @@ struct CompositeSlot {
 inline constexpr int kDatamoshLookSubtle  = 0;
 inline constexpr int kDatamoshLookClassic = 1;
 inline constexpr int kDatamoshLookExtreme = 2;
-inline constexpr int kDatamoshLookCount   = 3;
+inline constexpr int kDatamoshLookMpeg2   = 3;
+inline constexpr int kDatamoshLookCount   = 4;
 
 // ---------------------------------------------------------------------------
 // Cue — A single playback item in a deck's cue list.

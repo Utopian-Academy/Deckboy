@@ -2911,10 +2911,44 @@ kernel void flowMoshShowMain(ARGS){
 
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Source parity only: compile Metal on Mac before integration.
+// Mosh Rack: 13 motion families, eleven shape settings each. These are
+// independent operators, not a reproduction of another plugin's presets.
+float2 rackVector(float2 v,float2 uv,float t,int op) {
+  op=clamp(op,0,142);int family=op/11;float k=float(op%11+1)/11.0f;
+  float x=uv.x*2.0f-1.0f,y=uv.y*2.0f-1.0f,r=sqrt(x*x+y*y)+0.00001f;
+  float speed=length(v),a=0.0f,c=0.0f,s=0.0f;
+  if(family==0){a=(2*k-1)*3.14159265f;c=cos(a);s=sin(a);return float2(c*v.x-s*v.y,s*v.x+c*v.y);}
+  if(family==1)return float2(v.x+(2*k-1)*v.y,v.y);
+  if(family==2)return float2(v.x*(0.4f+1.2f*k),v.y*(1.6f-1.2f*k));
+  if(family==3){a=(2*k-1)*(x*v.x+y*v.y)/r;return float2(v.x+a*x,v.y+a*y);}
+  if(family==4){a=(2*k-1)*3.14159265f*r;c=cos(a);s=sin(a);return float2(c*v.x-s*v.y,s*v.x+c*v.y);}
+  if(family==5)return float2(v.x+speed*sin(y*(2+12*k)+t)*k,v.y);
+  if(family==6)return float2(v.x+speed*sin(y*(3+9*k)+t)*k,v.y+speed*cos(x*(3+9*k)-t)*k);
+  if(family==7){a=1+7*k;return floor(v*a+0.5f)/a;}
+  if(family==8){a=k*3.14159265f;c=cos(a);s=sin(a);a=v.x*c+v.y*s;return float2(2*a*c-v.x,2*a*s-v.y);}
+  if(family==9){a=(2*k-1)*3.14159265f;c=cos(a);s=sin(a);
+    float radial=(v.x*x+v.y*y)/r,tangent=(-v.x*y+v.y*x)/r;
+    return float2((radial*c-tangent*s)*x/r-(radial*s+tangent*c)*y/r,
+                  (radial*c-tangent*s)*y/r+(radial*s+tangent*c)*x/r);}
+  if(family==10)return float2(v.x+speed*k*sin(x*17+y*11+t),v.y+speed*k*cos(y*19-x*7-t));
+  if(family==11){float z=clamp((speed-3*k)/0.5f,0.0f,1.0f);return v*(z*z*(3-2*z));}
+  float z=clamp((sin((x+y)*(2+12*k)+t)+0.25f)/0.5f,0.0f,1.0f);
+  return v*(z*z*(3-2*z));
+}
+float rackRefresh(int mode,float base,float x,float y,float luma,float motion,float frame) {
+  float gate=1.0f;
+  if(mode==1)gate=0.25f+0.75f*float((int(x/16)+int(y/16)+int(frame/4))&1);
+  else if(mode==2){float z=clamp((sin(y*0.12f+frame*0.08f)+0.4f)/0.8f,0.0f,1.0f);gate=0.2f+0.8f*z*z*(3-2*z);}
+  else if(mode==3)gate=0.15f+0.85f*luma;
+  else if(mode==4)gate=0.15f+0.85f*motion;
+  return clamp(base*gate,0.0f,1.0f);
+}
+
 kernel void flowMoshExperimentStepMain(ARGS,uint2 tid [[thread_position_in_threadgroup]],uint2 gid [[threadgroup_position_in_grid]]){
   threadgroup int2 motionVector;
   threadgroup float experimentResidual;
   threadgroup uint experimentParity;
+  threadgroup float rackCutScore;
   if(tid.x==0 && tid.y==0){
     int block=max(8,p.i0);
     int2 center=int2(gid*8)/block*block+block/2;
@@ -2936,6 +2970,14 @@ kernel void flowMoshExperimentStepMain(ARGS,uint2 tid [[thread_position_in_threa
       if(cost<bestCost){ best=candidate; bestCost=cost; }
     }
     motionVector=best;
+    rackCutScore=0.0f;
+    if(p.i2==3 && tabAt(p,7)>0.5f) {
+      for(int yy=0;yy<4;++yy) for(int xx=0;xx<4;++xx) {
+        int2 q=int2(min(int(p.width)-1,(2*xx+1)*int(p.width)/8),
+                    min(int(p.height)-1,(2*yy+1)*int(p.height)/8));
+        rackCutScore+=fabs(fmInputLuma(src,p,q)-fmOld(aux,p,q).a)/16.0f;
+      }
+    }
     experimentResidual=clamp((bestCost-0.002f*float(abs(best.x)+abs(best.y)))*0.25f,0.0f,1.0f);
     uint2 tile=gid*8u/uint(block);
     experimentParity=(tile.x*1664525u ^ tile.y*1013904223u)&1u;
@@ -2946,8 +2988,17 @@ kernel void flowMoshExperimentStepMain(ARGS,uint2 tid [[thread_position_in_threa
   float3 now=sample.rgb;
   float luma=fmLuma(now)*sample.a;
   float2 mv=float2(motionVector);
-  float moving=min(1.0f,length(mv)*0.25f);
   float phase=float(p.frame%240u)*0.02617994f;
+  if(p.i2==3) {
+    int block=max(8,p.i0);
+    int2 center=clamp(int2(gid*8)/block*block+block/2,int2(0),int2(int(p.width)-1,int(p.height)-1));
+    float2 uv=float2(center)/float2(p.width,p.height);
+    for(int bay=0;bay<3;++bay) {
+      float2 v=rackVector(mv,uv,phase,int(tabAt(p,uint(bay))));
+      mv=mix(mv,v,clamp(tabAt(p,uint(bay+3)),0.0f,1.0f)*clamp(p.f2,0.0f,1.0f));
+    }
+  }
+  float moving=min(1.0f,length(mv)*0.25f);
   float tear=p.pD*moving;
   float2 curl=float2(sin(float(id.y)*0.072f+phase),cos(float(id.x)*0.054f-phase))*tear*2.5f;
   float strength=clamp(p.f2,0.0f,1.0f);
@@ -2969,6 +3020,11 @@ kernel void flowMoshExperimentStepMain(ARGS,uint2 tid [[thread_position_in_threa
   held.r=fmOldAt(aux,p,pos+chroma).r;
   held.b=fmOldAt(aux,p,pos-chroma).b;
   float reform=clamp(1.0f-(0.60f+0.399f*p.pA)+p.pC,0.0f,1.0f);
+  if(p.i2==3) {
+    bool cut=tabAt(p,7)>0.5f && rackCutScore>=tabAt(p,6);
+    if(cut) reform=tabAt(p,7)<1.5f?0.0f:1.0f;
+    else reform=rackRefresh(p.i3,reform,float(id.x),float(id.y),luma,moving,float(p.frame%65536u));
+  }
   float3 result=mix(held*(1.0f-0.08f*p.f0),now,reform);
   if(p.f1>0.0f){
     float threshold=p.f1*0.65f;

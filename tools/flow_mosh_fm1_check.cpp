@@ -36,7 +36,7 @@ int main(){
  ck(parseCueEffects(serializeCueEffects({y})).at(0)==y,"off settings");
  op.mode=FlowMoshOperatorMode::ConfidenceFracture;y.bypassed=true;ck(!cueEffectStackHasLfo({y}),"bypass");ck(parseCueEffects(serializeCueEffects({y})).at(0)==y,"bypass settings");
  auto replace=[&](std::string bad){auto s=ext;auto at=s.find("FM1,");auto e=s.find(':',at);s.replace(at,e-at,bad);return parseCueEffects(s+"|invert:1:0:0:0:0:0");};
- for(auto bad:{"FM2,1,.5,.5","FM1,3,.5,.5","FM1,1,nan,.5","FM1,1,.5junk,.5","FM1,1,.5,.5,extra","FM1,1,.5"}){auto a=replace(bad);ck(a.size()==2&&a[0]==fx&&a[1].kind==CueEffectKind::Invert,"malformed extension inert");}
+ for(auto bad:{"FM2,1,.5,.5","FM1,9,.5,.5","FM1,1,nan,.5","FM1,1,.5junk,.5","FM1,1,.5,.5,extra","FM1,1,.5"}){auto a=replace(bad);ck(a.size()==2&&a[0]==fx&&a[1].kind==CueEffectKind::Invert,"malformed extension inert");}
  auto z=replace("FM1,2,4,-1");ck(z[0].flowMoshOperator.strength==1&&z[0].flowMoshOperator.shape==0,"load clamps");
  ck(!modulateCueEffectStack({fx},1,0,out),"legacy no copy");std::cout<<"PASS "<<checksMade<<"\n";
 #endif

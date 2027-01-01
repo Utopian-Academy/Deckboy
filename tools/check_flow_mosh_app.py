@@ -172,11 +172,30 @@ def main():
         new=raster(db.snapshot(work/"second-cue.bmp",output=True))
         require(chroma(new)<.02,"a new grayscale cue never inherits prior cue's colors")
         db.snapshot(work/"inspector.bmp")
+        db.send("SELECT 1")
+        db.send("FX MOSHOP 1 RACK 1 0.5")
+        db.send("FX MOSHRACK 1 PRESET 30")
+        rack_record="MR1,0,44,66,0.55,0.35,0.25,0,1,0.3"
+        db.send("FX MOSHRACK 1 SET "+rack_record)
+        def matches_record(reply):
+            return "MR1,0,44,66," in reply and all(abs(float(a)-float(b))<1e-6 for a,b in zip(reply.split("MR1,")[1].split(",")[3:],rack_record.split(",")[4:]))
+        require(matches_record(db.send("FX MOSHRACK 1")),"rack record returned by remote control")
+        try:
+            db.send("FX MOSHRACK 1 SET MR1,broken")
+            raise AssertionError("invalid rack record accepted")
+        except RuntimeError:
+            pass
+        require(matches_record(db.send("FX MOSHRACK 1")),"bad rack record does not mutate settings")
+        db.send("TAKE")
+        wait_for(db,lambda q:q.get("fxGpu") and time_seconds(q.get("position",0))>.5,
+                 "rack not active on actual GPU output")
+        require(True,"rack runs on actual program output")
         save=db.saved()
         require(save.count("flow_mosh")>=2,"saved show contains both named effect cues")
     with Runtime(a.exe,work/"reopen",show,visible=virtual) as db:
         db.send("DECK 1");db.send("SELECT 1")
         require("flow_mosh" in db.send("FX LIST"),"saved show reopens with Flow Mosh cue")
+        require(matches_record(db.send("FX MOSHRACK 1")),"rack settings survive project reopen")
         db.send("SELECT 2")
         require("flow_mosh" in db.send("FX LIST"),"second saved cue reopens with Flow Mosh")
     return 0
