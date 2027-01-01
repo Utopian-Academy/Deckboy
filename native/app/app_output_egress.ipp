@@ -174,12 +174,46 @@
   // Detached: a long take takes a moment to rewrite and the operator must not
   // wait for it. The original is only replaced once the rewrite has succeeded
   // and produced a non-empty file, so a failure here can never cost the take.
+  //
+  // Quitting waits a few seconds for it (finishTakeRewrites), then gives it up:
+  // the take stays as it was recorded, and no half copy is left beside it.
+  struct TakeRewrites {
+    std::mutex mutex;
+    std::condition_variable done;
+    int running = 0;
+    std::atomic<bool> giveUp {false};
+  };
+  // Never destroyed: the threads are detached.
+  static TakeRewrites& takeRewrites() {
+    static TakeRewrites* const all = new TakeRewrites;
+    return *all;
+  }
+  static void finishTakeRewrites() {
+    TakeRewrites& all = takeRewrites();
+    std::unique_lock<std::mutex> lock(all.mutex);
+    const auto none = [&] { return all.running == 0; };
+    if (all.done.wait_for(lock, std::chrono::seconds(4), none)) return;
+    all.giveUp.store(true);
+    all.done.wait_for(lock, std::chrono::seconds(2), none);
+  }
+
   void queueRecordingRemux(const std::string& path) {
     if (path.empty()) {
       return;
     }
+    {
+      std::lock_guard<std::mutex> lock(takeRewrites().mutex);
+      ++takeRewrites().running;
+    }
     std::thread([path]() {
       deckboyReleaseSdlStateAtThreadExit();
+      struct Over {
+        ~Over() {
+          std::lock_guard<std::mutex> lock(takeRewrites().mutex);
+          --takeRewrites().running;
+          takeRewrites().done.notify_all();
+        }
+      } over;
       std::error_code ec;
       const fs::path src(path);
       const auto originalSize = fs::file_size(src, ec);
@@ -213,7 +247,7 @@
         "-movflags", "+faststart",
         tmp.string()
       };
-      if (!readAllText(args)) {
+      if (!runCaptured(args, 0, &takeRewrites().giveUp).ok()) {
         fs::remove(tmp, ec);
         return;   // keep the fragmented original; it is still playable
       }

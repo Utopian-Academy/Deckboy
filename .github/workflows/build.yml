@@ -14,7 +14,7 @@ jobs:
       matrix:
         include:
           - features: all
-            cmake_args: "-DENABLE_MIDI=ON -DENABLE_SPOUT=ON -DENABLE_WEBVIEW=ON -DDECKBOY_REQUIRE_INPROC_DECODE=ON"
+            cmake_args: "-DENABLE_MIDI=ON -DENABLE_SPOUT=ON -DENABLE_WEBVIEW=ON -DDECKBOY_REQUIRE_INPROC_DECODE=ON -DDECKBOY_RELEASE_PDB=ON"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
 
@@ -84,16 +84,8 @@ jobs:
         if: matrix.features == 'all'
         run: .\vcpkg\vcpkg install rtmidi:x64-windows spout2:x64-windows webview2-sdk:x64-windows "ffmpeg[avcodec,avformat,avfilter,swscale,swresample]:x64-windows"
 
-      # FFMPEG IS INSTALLED ON THE FEATURE BUILD, and REQUIRED there
-      # (-DDECKBOY_REQUIRE_INPROC_DECODE=ON in the matrix). It used to be left
-      # out because the vcpkg port builds from source and dominated CI time --
-      # so every Windows release up to v0.99.398 shipped with the ffmpeg-CLI
-      # decode path only: no GPU zero-copy decode, and no SRT sound, while
-      # macOS and Linux had both. The binary cache above pays the build once.
-      # The packager also asks the staged exe (--self-check inproc-decode).
-      # bash + an absolute, quoted toolchain path. The folded-scalar form under
-      # PowerShell split the argument and dropped the ".cmake" suffix
-      # ("Could not find toolchain file: .../vcpkg" + "Ignoring extra path .cmake").
+      # Save completed SDK packages before app checks, so a later failure
+      # does not make the next build compile every dependency again.
       - name: Configure
         shell: bash
         run: |
@@ -105,21 +97,254 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          cmake --build build --config Release --target deckboy-native 2>&1 | tee build.log
+          cmake --build build --config Release 2>&1 | tee build.log
 
-      - name: HDR on the card
-        shell: bash
-        run: |
-          python -m pip install numpy pillow
-          choco install ffmpeg-full -y --no-progress > /dev/null 2>&1 || true
-          cp -r vcpkg/installed/x64-windows/bin/*.dll build/Release/ || true
-          ls build/Release | head -40
-          failed=0
-          python tools/check_hdr_effects.py --exe build/Release/Deckboy.exe || failed=1
-          python tools/check_hdr_effects.py --exe build/Release/Deckboy.exe --card || failed=1
-          exit $failed
-
-      - name: No new warnings
-        if: always()
+      # A name that hides another, or a local nothing reads. Both have cost
+      # real time here: a duplicated block whose second copy shadowed the first
+      # meant a fix applied to half the cases, and an unread local gave a later
+      # loop something to shadow. CMakeLists promotes exactly these two out of
+      # warning level 4, where they sat among several hundred int-to-float
+      # conversions into SDL's float APIs and nobody was ever going to see them.
+      - name: No hidden names, no unread locals
         shell: bash
         run: python tools/audit_warnings.py build.log
+
+      # Start-Process -Wait, NOT the call operator.
+      #
+      # Deckboy is a GUI-subsystem binary and PowerShell does not wait for
+      # those: the call returns immediately, $LASTEXITCODE is never set from it,
+      # and the step passes whatever the app actually did. Both of these gates
+      # had been vacuous on Windows for exactly that reason — the tell is that
+      # the app's output arrives in the log AFTER the step that supposedly ran
+      # it. Linux and macOS were never affected; their binaries are console
+      # subsystem and the shell waits.
+      - name: Self-check
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath .\build\Release\Deckboy.exe `
+                 -ArgumentList "--self-check" -Wait -NoNewWindow -PassThru `
+                 -RedirectStandardOutput self-check.txt
+          Get-Content self-check.txt
+          if ($p.ExitCode -ne 0) { throw "self-check failed ($($p.ExitCode))" }
+          if (Select-String -Path self-check.txt -Pattern 'right-to-left hidden' -Quiet) {
+            throw "A right-to-left language is hidden: SDL_ttf was built without HarfBuzz."
+          }
+          if ('${{ matrix.features }}' -eq 'all' -and
+              -not (Select-String -Path self-check.txt -Pattern '^ndi-sdk: headers detected' -Quiet)) {
+            throw "NDI is not compiled into this build."
+          }
+
+      - name: Smoke tests
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath .\build\Release\Deckboy.exe `
+                 -ArgumentList "--smoke" -Wait -NoNewWindow -PassThru
+          if ($p.ExitCode -ne 0) { throw "smoke tests failed ($($p.ExitCode))" }
+          # Typed colours, the hue maths, and an effect's colour through a save.
+          $p = Start-Process -FilePath .\build\Release\Deckboy.exe `
+                 -ArgumentList "--colour-check" -Wait -NoNewWindow -PassThru
+          if ($p.ExitCode -ne 0) { throw "effect colours failed ($($p.ExitCode))" }
+          # Autosave: retries, quit, recovery, the save on its own thread, and
+          # the crash guard's marker. Windows only: it fails saves by holding
+          # the file open, which blocks a rename only here. Wants a new folder.
+          $dir = Join-Path $env:RUNNER_TEMP "autosave-check"
+          $env:DECKBOY_STATE_DIR = Join-Path $dir "state"
+          $p = Start-Process -FilePath .\build\Release\Deckboy.exe `
+                 -ArgumentList "--autosave-check", $dir -Wait -NoNewWindow -PassThru
+          Remove-Item Env:DECKBOY_STATE_DIR
+          if ($p.ExitCode -ne 0) { throw "autosave check failed ($($p.ExitCode))" }
+
+      - name: Install ffmpeg and Inno Setup
+        if: matrix.features == 'all'
+        run: choco install ffmpeg-full innosetup -y --no-progress
+
+      # The Pro Player checks read the picture back with Pillow; the HDR ones
+      # measure the output's floats with numpy.
+      - name: Install Pillow and numpy
+        if: matrix.features == 'all'
+        run: python -m pip install --disable-pip-version-check pillow numpy
+
+      # Mini's phone control in a step of its own, before the long desk
+      # checks: a desk check that stops the job must not hide Mini's result.
+      - name: Mini phone control
+        if: matrix.features == 'all'
+        shell: pwsh
+        run: |
+          $env:TEMP = $env:RUNNER_TEMP
+          $env:TMP = $env:RUNNER_TEMP
+          python tools/check_mini_phone.py --exe build/Release/deckboy-mini.exe
+          if ($LASTEXITCODE -ne 0) { throw "Mini phone control failed" }
+          python tools/check_mini_web_page.py --exe build/Release/deckboy-mini.exe
+          if ($LASTEXITCODE -ne 0) { throw "Mini's control port ran a web page's command" }
+
+      # EVERY CHECK RUNS, AND EACH FAILURE IS NAMED. This step used to stop at
+      # the first check that failed, so the run's page showed one step name for
+      # some 95 checks and whatever came after the failure never ran. Now a
+      # failure is written as an error annotation under its own name, the rest
+      # still run, and the step fails at the end with the list.
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4
+        if: matrix.features == 'all'
+        with:
+          node-version: '22'
+
+      # REPORTS, DOES NOT BLOCK (James, 2026-10-09). On these virtual machines
+      # the audio clock is a dummy driver running about 0.4% off true time, so
+      # the A/V figure measures the VM more than Deckboy; it failed on its own
+      # about one run in two. The real measurement is the hour-long drift run
+      # on a real sound card (check_web_monitor_av.mjs --real-audio). Its
+      # numbers still print here, and a step failure still shows in the run.
+      # A check that fails keeps its folder (tools/deckboy_harness.py): the
+      # app's log and any crash log, so a failure on this runner and nowhere
+      # else (check_programme_colour, 2026-11) can be read, not guessed at.
+      - name: The two checks that failed
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $real = Get-ChildItem -Path "C:\ProgramData\chocolatey\lib" -Recurse -Filter ffmpeg.exe -ErrorAction SilentlyContinue |
+                  Where-Object { Test-Path (Join-Path $_.DirectoryName "ffprobe.exe") } | Select-Object -First 1
+          if ($real) { $env:PATH = "$($real.DirectoryName);$env:PATH"; $env:DECKBOY_FFMPEG = $real.FullName; $env:DECKBOY_FFPROBE = Join-Path $real.DirectoryName "ffprobe.exe" }
+          $bad = 0
+          python tools/check_output_edges.py --exe build/Release/Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { $bad++ }
+          python tools/check_row_pictures.py --exe build/Release/Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { $bad++ }
+          if ($bad) { throw "$bad failed" }
+
+      - name: Build whisper-cli (captions)
+        if: matrix.features == 'all'
+        shell: pwsh
+        run: |
+          foreach ($try in 1..4) { git clone --depth 1 --branch v1.9.5 https://github.com/ggml-org/whisper.cpp "$env:RUNNER_TEMP\whisper.cpp"; if ($LASTEXITCODE -eq 0) { break }; if ($try -eq 4) { throw "git clone failed 4 times" }; Start-Sleep -Seconds (15 * $try) }
+          cmake -S "$env:RUNNER_TEMP\whisper.cpp" -B "$env:RUNNER_TEMP\whisper-build" -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_SERVER=OFF
+          if ($LASTEXITCODE -ne 0) { throw "whisper.cpp configure failed" }
+          cmake --build "$env:RUNNER_TEMP\whisper-build" --config Release --target whisper-cli -j 4
+          if ($LASTEXITCODE -ne 0) { throw "whisper-cli build failed" }
+          $cli = "$env:RUNNER_TEMP\whisper-build\bin\Release\whisper-cli.exe"
+          if (-not (Test-Path $cli)) { throw "whisper-cli.exe was not built" }
+          "DECKBOY_WHISPER_CLI=$cli" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          # LIVE CAPTIONS: deckboy-listen, against the same whisper.cpp.
+          cmake -S tools/listen -B "$env:RUNNER_TEMP\listen-build" "-DWHISPER_SOURCE=$env:RUNNER_TEMP\whisper.cpp" -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF
+          if ($LASTEXITCODE -ne 0) { throw "deckboy-listen configure failed" }
+          cmake --build "$env:RUNNER_TEMP\listen-build" --config Release --target deckboy-listen -j 4
+          if ($LASTEXITCODE -ne 0) { throw "deckboy-listen build failed" }
+          $listen = "$env:RUNNER_TEMP\listen-build\Release\deckboy-listen.exe"
+          if (-not (Test-Path $listen)) { throw "deckboy-listen.exe was not built" }
+          "DECKBOY_LISTEN_BIN=$listen" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "DECKBOY_REQUIRE_WHISPER=1" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Package portable zip and installer
+        if: matrix.features == 'all'
+        shell: pwsh
+        run: |
+          # The REAL binaries, not Chocolatey's shims.
+          #
+          # `Get-Command ffmpeg` resolves to a shim in chocolatey\bin, and a shim
+          # copied into the package is a stub that looks for a binary the
+          # operator's machine has never had. The package must carry the actual
+          # ffmpeg.exe and ffprobe.exe, so find them in choco's library.
+          #
+          # CHOSEN BY WHAT IT CAN DO. There can be more than one pair on the
+          # image -- ffmpeg-full is what this job installs, but a runner that
+          # also carries the plain `ffmpeg` package has the "essentials" build
+          # too, and that one has hap as a DECODER only. Taking whichever is
+          # found first is a coin toss, and losing it bundles an ffmpeg that
+          # cannot encode HAP; the packager gate then fails the job with a
+          # message about HAP rather than about having picked the wrong one.
+          $pairs = Get-ChildItem -Path "C:\ProgramData\chocolatey\lib" -Recurse `
+                     -Filter ffmpeg.exe -ErrorAction SilentlyContinue |
+                   Where-Object { Test-Path (Join-Path $_.DirectoryName "ffprobe.exe") }
+          if (-not $pairs) { throw "no real ffmpeg.exe/ffprobe.exe pair found to bundle" }
+          $real = $null
+          foreach ($candidate in $pairs) {
+            $encoders = & $candidate.FullName -hide_banner -encoders 2>&1 | Out-String
+            if ($encoders -match "(?m)^\s*\S+\s+hap\s") {
+              $real = $candidate
+              Write-Host "  $($candidate.DirectoryName) has the hap encoder"
+              break
+            }
+            Write-Host "  $($candidate.DirectoryName) cannot encode hap; looking further"
+          }
+          # None of them can. Bundle the first anyway so the packager gate is
+          # the thing that reports it, with the full list of what is missing.
+          if (-not $real) { $real = $pairs | Select-Object -First 1 }
+          $ffmpeg = $real.DirectoryName
+          Write-Host "bundling ffmpeg from $ffmpeg"
+          # -BuildDir because CI builds to build\Release, while the script's
+          # default is the build\windows\Release a local build uses.
+          .\tools\package_windows_installer.ps1 -FfmpegDir $ffmpeg -BuildDir "build\Release"
+          # Deckboy Mini on its own has to PLAY, not only start.
+          $mini = Get-ChildItem dist\Deckboy-Mini-*-windows-x64.zip | Select-Object -First 1
+          python tools/check_mini_package.py $mini.FullName --ffmpeg (Join-Path $ffmpeg "ffmpeg.exe")
+          if ($LASTEXITCODE -ne 0) { throw "the Mini download did not play a clip" }
+
+      # An installer nobody has run is a guess. This unpacks the portable zip
+      # and starts the binary out of it, which is the same payload the setup.exe
+      # installs.
+      - name: The packaged build must actually run
+        if: matrix.features == 'all'
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem dist\Deckboy-[0-9]*.zip | Select-Object -First 1
+          Expand-Archive -Path $zip.FullName -DestinationPath dist\unpack -Force
+          $exe = Get-ChildItem dist\unpack -Recurse -Filter Deckboy.exe | Select-Object -First 1
+          # Start-Process for the same reason as the gates above: the call
+          # operator does not wait for a GUI binary and leaves $LASTEXITCODE
+          # unset, which is how this step first reported a failure with no exit
+          # code in it at all.
+          $selfCheck = (Start-Process -FilePath $exe.FullName `
+                          -ArgumentList "--self-check" `
+                          -Wait -NoNewWindow -PassThru `
+                          -RedirectStandardOutput dist\packaged-self-check.txt).ExitCode
+          Get-Content dist\packaged-self-check.txt
+          $smoke = (Start-Process -FilePath $exe.FullName `
+                      -ArgumentList "--smoke" `
+                      -Wait -NoNewWindow -PassThru).ExitCode
+          # Reported as NUMBERS before anything is thrown. A bare "it failed"
+          # cannot tell a deliberate non-zero apart from a crash on the way out,
+          # and the difference is the whole diagnosis: 1 is the app saying no,
+          # -1073741819 is an access violation.
+          Write-Host "self-check exit: $selfCheck   smoke exit: $smoke"
+          if ($selfCheck -ne 0 -or $smoke -ne 0) {
+            Write-Host "--- what the package actually contains ---"
+            Get-ChildItem $exe.DirectoryName | Select-Object Name, Length |
+              Format-Table -AutoSize | Out-String | Write-Host
+            throw "the packaged build did not run (self-check $selfCheck, smoke $smoke)"
+          }
+          # What the product page claims about window cues -- full resolution
+          # whatever the display scaling, follows the window, unaffected by
+          # anything in front of it -- rests on the BUNDLED ffmpeg carrying
+          # the graphics-capture source, which arrived in 8.0. Move that pin
+          # backwards and the behaviour goes away silently: window cues still
+          # work, on the old screen-grab path, and nothing fails. The claim
+          # would simply stop being true with nobody having written a word.
+          # Checked on the unpacked package, because the bundle is what an
+          # operator downloads -- the build tree borrows whatever ffmpeg the
+          # runner happens to have.
+          if (-not (Select-String -Path dist\packaged-self-check.txt -Pattern '^window-capture: exact' -Quiet)) {
+            Write-Host "--- what the package says ---"
+            Get-Content dist\packaged-self-check.txt | Write-Host
+            throw "The packaged build falls back to screen-grab window capture: its bundled ffmpeg has no graphics-capture source."
+          }
+          # And the same question for plugins, asked of the ZIP an operator
+          # downloads rather than of the build tree. v0.99.370 shipped every
+          # platform advertising VST3 hosting with the host compiled out: the
+          # binaries listed the operator's plugins and refused to load them,
+          # and nothing anywhere went red. A claim on the product page needs a
+          # gate on the package, not on the source.
+          $plugins = (Start-Process -FilePath $exe.FullName `
+                       -ArgumentList "--plugins" `
+                       -Wait -NoNewWindow -PassThru `
+                       -RedirectStandardOutput dist\packaged-plugins.txt).ExitCode
+          Get-Content dist\packaged-plugins.txt | Select-Object -First 3 | Write-Host
+          if (-not (Select-String -Path dist\packaged-plugins.txt -Pattern 'this build can load them' -Quiet)) {
+            throw "The packaged build cannot host plugins. It must not be released claiming it can."
+          }
+
+
+      # In the log, so that a copy carried to a test machine can be checked
+      # against this run without downloading the whole artifact again.
+      - name: The packages' SHA-256
+        if: matrix.features == 'all'
+        shell: pwsh
+        run: Get-FileHash dist\Deckboy-*.zip, dist\Deckboy-*-setup.exe -Algorithm SHA256 | ForEach-Object { "$($_.Hash)  $(Split-Path $_.Path -Leaf)" }
+

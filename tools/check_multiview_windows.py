@@ -45,8 +45,7 @@ class App(object):
         os.makedirs(os.path.join(self.root, "data"), exist_ok=True)
         self.show = os.path.join(self.root, "data", "default.deckboy")
         io.open(self.show, "w", encoding="utf-8", newline="").write(
-            io.open(os.path.join(REPO, "data", "default.deckboy"),
-                    encoding="utf-8", errors="replace").read())
+            "update_check\t0\nui_sounds\t0\n")   # a fresh show, never the desk's own
         deckboy_testroot.populate(self.root)
         self.exe = exe
         self.proc = None
