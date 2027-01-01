@@ -135,6 +135,8 @@ class MediaEngine {
   // An HDR output is open: an HDR clip decoded on the CPU carries its
   // linear-light copy (DecodedFrame::hdrLinear) for it. Told every tick.
   void setHdrLinearWanted(bool on);
+  // And no other kind is.
+  void setEveryOutputHdr(bool on) { everyOutputHdr_ = on; }
   // The fastest rate any output shows this at; 0 when it is not known. Told
   // every tick, before update().
   void setShownRate(double hz) { shownRateHz_ = hz; }
@@ -2637,7 +2639,8 @@ private:
   std::atomic<bool> liveRgbaBridge_ {false};
   static void bridgeFrameToRgba(DecodedFrame& frame);
   void bridgeLook(DecodedFrame& frame) const;
-  bool gradeOnCardForHdr(const Cue& cue) const;
+  bool gradeOnCardForHdr(const Cue& cue, bool live) const;
+  bool everyOutputHdr_ = false;
   std::atomic<bool> hdrGradeOnCard_ {false};   // for the decode thread; see bridgeLook
   void* activeDecodeDevice_ = nullptr;       // device zero-copy frames live on (null = CPU)
   std::atomic<Uint64> lastFramePushMs_ {0};  // decode watchdog: last frame produced

@@ -605,6 +605,7 @@
       }
     }
     offerProjectRecovery();
+    offerComputerQuestion();
     flushDirtyProject();
     loopSteps_.done("autosave");
     // Advance every timer cue clock. Done once per tick for ALL timers, not
@@ -1184,6 +1185,7 @@
       engine->setEffectsOnGpu(effectsOnGpu);
       // An HDR clip decoded on the CPU keeps its highlights for an HDR output.
       engine->setHdrLinearWanted(anyOutputRunsHdr());
+      engine->setEveryOutputHdr(everyOutputRunsHdr());
       engine->setShownRate(shownOutputRateHz());
       // A source with a GPU version (Lumia) is made on the card when every
       // live output can draw it there (deckSourcesCanStayOnGpu).
@@ -1334,6 +1336,7 @@
 #if defined(DECKBOY_EXPERIMENTAL_PICKUP_TUBE)
       const auto* pickupStack=activeCue?&activeCue->effects:nullptr;
       if(auto it=effectStateBuffers_.find(deckIndex);it!=effectStateBuffers_.end())deckboy::effects::prunePickupTubeSlots(it->second,pickupStack);
+      if(auto it=hdrEffectStateBuffers_.find(deckIndex);it!=hdrEffectStateBuffers_.end())deckboy::effects::prunePickupTubeSlots(it->second,pickupStack);
       if(auto it=previewEffectStateBuffers_.find(deckIndex);it!=previewEffectStateBuffers_.end())deckboy::effects::prunePickupTubeSlots(it->second,pickupStack);
 #endif
       animateGeneratedPicture(deckIndex, *engine, activeCue, now, activeCue ? activeCue->id : std::string(),

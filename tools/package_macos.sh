@@ -258,7 +258,7 @@ if [ -d "$REPO_ROOT/data" ]; then
   # recent_projects.txt (v0.99.331) is the same class again: the splash's
   # recent-shows list, one absolute path per show opened on this machine. Kept
   # identical to the Windows and Linux lists, which had drifted apart.
-  for stale in last_project.txt opening_show.txt recent_projects.txt encoder-settings.deckboy default.deckboy defaults.deckboy \
+  for stale in last_project.txt opening_show.txt recent_projects.txt known_computers.txt encoder-settings.deckboy default.deckboy defaults.deckboy \
                deckboy-first-run found-sources plinth effect-chains card-pictures.txt resume.txt logs deckboy-crash.log deckboy-soak.log \
                deckboy-render.log deckboy-show.log deckboy-live-frame.bmp paired-phones.txt \
                web-https-cert.pem web-https-key.pem web-https-given.txt \

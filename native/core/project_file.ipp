@@ -1504,6 +1504,28 @@ void writeProjectRecords(std::ostream& output, const Project& project) {
 
 }
 
+// A show as its file holds it: the paths this desk holds back (core/
+// known_computers.hpp) written as they were. `savedHere`: it goes into a show
+// file of this desk's, so the computers it uses are known from now on.
+std::string showText(const Project& project, bool savedHere = false) {
+  std::ostringstream records;
+  writeProjectRecords(records, project);
+  std::string text = records.str();
+  auto& known = deckboy::computers::Known::get();
+  if (savedHere && known.on()) {
+    std::istringstream lines(text);
+    std::string line;
+    while (std::getline(lines, line)) {
+      // Doubled in the file, so a path to another computer starts with four.
+      if (line.find("\\\\\\\\") == std::string::npos && line.find("//") == std::string::npos &&
+          line.find("/\\\\") == std::string::npos && line.find("\\\\/") == std::string::npos) continue;
+      if (line.rfind("midimap_row\t", 0) == 0) continue;
+      known.savedHere(splitEscapedTabs(line));
+    }
+  }
+  return deckboy::computers::Known::released(std::move(text));
+}
+
 bool saveProject(const fs::path& projectFile, const Project& project, bool patient = true) {
   // ONE SAVE AT A TIME. The desk's autosave runs on its own thread (12-17: a
   // 5000-cue show took a second to write, and held the desk that long after
@@ -1575,7 +1597,7 @@ bool saveProject(const fs::path& projectFile, const Project& project, bool patie
     return false;
   }
 
-  writeProjectRecords(output, project);
+  output << showText(project, true);
 
   // Everything above is buffered. Close BEFORE the rename and check the
   // stream: a disk that filled up reports it here, and the operator's
@@ -1722,7 +1744,9 @@ bool applyProjectScalarLine(Project& project, const std::vector<std::string>& fi
     project.controllerRumble = safeBool(fields, 1, true);
   } else if (fields[0] == "midimap_row") {
     if (fields.size() > 1) {
-      project.midiMapRows.push_back(deckboy::midimap::unescapeValue(fields[1]));
+      std::string row = deckboy::midimap::unescapeValue(fields[1]);
+      deckboy::computers::Known::get().hold(row, project.heldComputers);
+      project.midiMapRows.push_back(std::move(row));
     }
   } else if (fields[0] == "beast_mode") {
     project.beastMode = safeBool(fields, 1, false);
@@ -2761,6 +2785,25 @@ std::string utf8FromLegacyCodePage(const std::string& in) {
   return utf8FromMaybeCp1252(in);
 }
 
+// The computers a show file names, read without opening it as a show.
+std::vector<std::string> computersInShowFile(const fs::path& file) {
+  std::vector<std::string> names;
+  std::ifstream input(file, std::ios::binary);
+  std::string line;
+  while (std::getline(input, line)) {
+    line = utf8FromLegacyCodePage(line);
+    if (!line.empty() && line.back() == '\r') line.pop_back();
+    const auto fields = splitEscapedTabs(line);
+    for (const std::string& field : fields) {
+      const bool row = fields[0] == "midimap_row";
+      for (const auto& found : deckboy::computers::computersIn(row ? deckboy::midimap::unescapeValue(field) : field)) {
+        if (std::find(names.begin(), names.end(), found.name) == names.end()) names.push_back(found.name);
+      }
+    }
+  }
+  return names;
+}
+
 Project loadProject(const fs::path& projectFile,
                     const std::function<void(double)>& onProgress = {},
                     const std::function<void(int, const std::string&, bool)>& onCueRecord = {}) {
@@ -2770,6 +2813,8 @@ Project loadProject(const fs::path& projectFile,
   if (!input) {
     return project;
   }
+  deckboy::computers::Known& knownComputers = deckboy::computers::Known::get();
+  knownComputers.opening(resolved.string());
   std::uintmax_t totalBytes = 0;
   {
     std::error_code ec;
@@ -2844,6 +2889,10 @@ Project loadProject(const fs::path& projectFile,
     auto fields = splitEscapedTabs(line);
     if (fields.empty()) {
       continue;
+    }
+    // A MIDI row is escaped once more inside its field: held once it's read.
+    if (fields[0] != "midimap_row") {
+      for (std::string& field : fields) knownComputers.hold(field, project.heldComputers);
     }
 
     if (applyProjectScalarLine(project, fields, ensureDeck)) {

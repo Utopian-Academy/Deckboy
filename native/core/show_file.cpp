@@ -9,6 +9,7 @@
 #include "core/fs.hpp"
 #include "core/paths.hpp"
 #include "core/sha256.hpp"
+#include "core/known_computers.hpp"
 #include "engine/isf_project_assets.hpp"
 #include <chrono>
 #include <functional>
@@ -49,9 +50,7 @@ Project loadAudited(const std::string& path, SavedShowAudit& audit) {
   });
 }
 std::string serializedProject(const Project& project) {
-  std::ostringstream out;
-  writeProjectRecords(out, project);
-  return out.str();
+  return showText(project);
 }
 std::vector<std::string> deskSettingKeys() {
   return ::deskSettingKeyList();

@@ -7435,3 +7435,5 @@ The graphics card is gone. Drawing without it.	그래픽 카드가 없습니다.
 The graphics driver hung. Deckboy started again and went on with the show.	그래픽 드라이버가 멈췄습니다. Deckboy가 다시 시작하여 쇼를 이어 갔습니다.
 The graphics driver keeps hanging. Clips play without the graphics card now.	그래픽 드라이버가 계속 멈춥니다. 이제 클립은 그래픽 카드 없이 재생됩니다.
 not from a show: change it in Settings	쇼에서는 바꿀 수 없습니다. 설정에서 바꾸세요
+Files on {1} wait for your answer. Press RELINK.	{1}의 파일이 네 대답을 기다리고 있어. RELINK를 눌러.
+{1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1}은(는) SDR로 재생돼. 이 컴퓨터는 그 효과나 전환에서 HDR을 유지할 수 없어.

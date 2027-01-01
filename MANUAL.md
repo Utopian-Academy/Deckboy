@@ -1467,9 +1467,10 @@ part changes first. A moving field comes built in; **load image or shader**
 takes a PNG, a JPEG or a shader instead. It is made ready before the TAKE.
 **Feather** softens the edge, **invert** starts with the dark parts, and the
 layout fits, fills or stretches the matte over the output. It is drawn by the
-graphics card. Where it can't run (the software renderer, an HDR output, a
-warped layer, or a cue going out with an effect on it) you get an ordinary dissolve, and RENDER says so before it
-starts. Remote: `MATTE STATUS`, `MATTE BUILTIN`, `MATTE LOAD <file>`,
+graphics card, and on Windows an HDR clip keeps its HDR through it. Where it
+can't run (the software renderer, a warped layer, or, on an SDR output, a cue
+going out with an effect on it) you get an ordinary dissolve, and RENDER says so
+before it starts. Remote: `MATTE STATUS`, `MATTE BUILTIN`, `MATTE LOAD <file>`,
 `MATTE FEATHER 0..0.5`, `MATTE LAYOUT FIT|FILL|STRETCH`, `MATTE INVERT ON|OFF`.
 
 Set the deck default in the playlist settings; override on a cue in its
@@ -2412,8 +2413,9 @@ HDR** (or `OUTPUT HDR ON` for the focused output) gives a window output a linear
   file is 1000 nits sent. The display shows what it can and clips the rest.
   That holds wherever the video is decoded: on the graphics card (HDR10 on
   Windows) or by the processor (macOS and Linux, and on Windows HLG video and
-  any clip the card does not decode). A clip with a grade, a key or effects
-  shows its SDR picture on an HDR output, because those work on that picture.
+  any clip the card does not decode). On Windows that holds with a grade, a
+  key, any effect and any transition on it too. On macOS and Linux an HDR clip
+  with one of those shows its SDR picture, and the show log says so.
 - **ST 2110** from an HDR output carries HDR: 10-bit 4:2:2 in the output's
   signal, declared in the SDP as `TCS=PQ` or `TCS=HLG`, `colorimetry=BT2100`.
 - **SDI** (a DeckLink on a 10-bit route) carries HDR too, tagged Rec.2020 and
@@ -5121,6 +5123,35 @@ match wins when several share a name.
 Missing media is also caught at showtime: taking a cue whose file has vanished
 is refused with a `MEDIA MISSING` toast (the output holds), and auto-advance
 skips missing cues instead of cascading to black.
+
+#### Files on another computer (Windows)
+
+*New in v0.99.438.* Windows signs in to another computer as soon as a program
+looks for a file there (`\\name\share\clip.mp4`). So the first time you open a
+show with files on a computer this one doesn't know, Deckboy asks before it
+looks: **Look for files on another computer?** It names the computer.
+
+- **YES, LOOK THERE** finds the files, and this computer isn't asked about
+  again. The answer is kept on this computer, never in the show.
+- **NO** leaves only those cues out. The rest of the show runs, and the show
+  file keeps their paths. To change your mind, press **RELINK**.
+- Computers behind a drive letter you have mapped, and shows this computer has
+  already opened or saved, are not asked about.
+
+Cues still without an answer carry a **WAITING** badge. The question never
+comes up mid-show: going live puts it away. Nothing waits for it either. A show
+that starts by itself (at power-on, on a backup, after a crash) plays
+everything else and says **Files on NAME wait for your answer. Press RELINK.**
+Before you leave a new show machine to start by itself, open its show there
+once by hand. A portable copy unpacked into a new folder is a new machine too.
+
+A computer that ran shows on an older Deckboy keeps going after the update: its
+last show, its recent shows, the show it is told to start with and the defaults
+for new shows are known, and so are the computers they use.
+
+From this computer only, `COMPUTERS` lists what is waiting, refused and
+allowed. `COMPUTERS ALLOW <name>`, `COMPUTERS REFUSE <name>` and
+`COMPUTERS FORGET <name>` change the answers.
 
 ---
 

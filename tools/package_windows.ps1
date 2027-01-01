@@ -201,7 +201,7 @@ if (Test-Path $DataSrc) {
     #
     # The three packagers had also drifted apart — Linux stripped the crash and
     # soak logs and these two did not. One list, kept the same in all three.
-    foreach ($StaleName in @("last_project.txt", "opening_show.txt", "recent_projects.txt", "encoder-settings.deckboy", "defaults.deckboy",
+    foreach ($StaleName in @("last_project.txt", "opening_show.txt", "recent_projects.txt", "known_computers.txt", "encoder-settings.deckboy", "defaults.deckboy",
                              "default.deckboy", "deckboy-first-run", "found-sources", "plinth", "effect-chains", "logs",
                              "card-pictures.txt", "resume.txt", "deckboy-crash.log", "deckboy-soak.log",
                              "deckboy-render.log", "deckboy-show.log",
@@ -382,6 +382,25 @@ if ($StagedVersion -ne $Version) {
     throw "The staged build reports '$StagedVersion', not $Version."
 }
 Write-Host "  staged build reports v$StagedVersion"
+
+# The graphics effects' code, compiled here once for every computer: a first
+# start then compiles nothing, and no output waits for a look. Made by the staged
+# copy, then asked for with the compiler off, so one that is missing is found.
+$ShaderDir = Join-Path $StageDir "shader-code"
+foreach ($Step in @("make", "check")) {
+    $ShaderOut = Join-Path $env:TEMP ("deckboy-shaders-" + [guid]::NewGuid() + ".txt")
+    $ShaderProc = Start-Process -FilePath $StagedExe -ArgumentList "--shader-code $Step `"$ShaderDir`"" `
+                                -Wait -NoNewWindow -PassThru -RedirectStandardOutput $ShaderOut
+    $ShaderText = ""
+    if (Test-Path $ShaderOut) {
+        $ShaderText = (Get-Content $ShaderOut -Raw)
+        Remove-Item $ShaderOut -Force -ErrorAction SilentlyContinue
+    }
+    Write-Host $ShaderText
+    if ($ShaderProc.ExitCode -ne 0) {
+        throw "Shader code for the package, step '$Step', failed (exit $($ShaderProc.ExitCode))."
+    }
+}
 
 # Mini is a console program, so its own --version is checked the same way: the
 # staged copy runs, and it is the version the zip is named after.

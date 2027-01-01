@@ -124,6 +124,7 @@
       return;
     }
     if (showStartupDialog_) {
+      computersMayAsk_ = true;   // somebody is here
       bool hasSavedFile = startupProjectAvailable();
       if (pointInRect(x, y, startupNewBtn_)) {
         showStartupDialog_ = false;
@@ -186,7 +187,7 @@
       if (depPrompt_.asks && SDL_GetTicks() - depPrompt_.askedMs < 500) return;
       // Recovery changes which copy the next autosave may replace. Require a
       // button (or Enter/Escape), not an incidental click on the backdrop.
-      if (projectRecoveryPromptShown_ &&
+      if ((projectRecoveryPromptShown_ || depPrompt_.aboutComputers) &&
           (button != SDL_BUTTON_LEFT ||
            (!pointInRect(x, y, depPrompt_.ctaRect) &&
             !pointInRect(x, y, depPrompt_.closeRect)))) return;
@@ -792,7 +793,10 @@
     if (fileRelinkBtnRect_.w > 0 && pointInRect(x, y, fileRelinkBtnRect_)) {
       // Re-check first: if the drive came back on its own, clear the state
       // without making the operator pick a folder.
-      if (scanProjectMediaPresence() == 0) {
+      const int missing = scanProjectMediaPresence();
+      if (!project_.heldComputers.empty()) {
+        askAboutComputers(true);
+      } else if (missing == 0) {
         triggerToast("media found - nothing to relink");
       } else {
         relinkMediaFromPicker();
@@ -2171,6 +2175,7 @@
     }
 
     if (showStartupDialog_) {
+      computersMayAsk_ = true;   // somebody is here
       bool hasSavedFile = startupProjectAvailable();
       if (key == SDLK_N) {
         showStartupDialog_ = false;

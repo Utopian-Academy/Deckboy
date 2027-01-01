@@ -8,6 +8,9 @@
 
 #include "engine/hdr_effects_check.hpp"
 
+#include "core/matte_wipe.hpp"
+#include "engine/media_engine.hpp"
+
 #include "core/sdl_compat.hpp"
 
 #include <chrono>
@@ -21,9 +24,9 @@ namespace deckboy::hdreffects {
 
 #ifndef _WIN32
 
-int runCheck(const std::vector<std::string>&) {
-  std::printf("hdr effects: only Direct3D 11 has them in high precision; here an HDR clip's effects run in SDR\n");
-  return 3;
+int runCheck(const std::vector<std::string>& only) {
+  std::printf("hdr effects: on this computer the processor's\n");
+  return checkAll(nullptr, only);
 }
 int runCost(int, int, const std::vector<std::string>&) {
   std::printf("effect cost: Direct3D 11 only\n");
@@ -34,27 +37,8 @@ int runCost(int, int, const std::vector<std::string>&) {
 
 namespace {
 
-std::uint16_t halfOf(float v) {
-  std::uint32_t b = 0;
-  std::memcpy(&b, &v, 4);
-  const std::uint32_t sign = (b >> 16) & 0x8000u;
-  const int e = static_cast<int>((b >> 23) & 255) - 127 + 15;
-  std::uint32_t m = b & 0x7FFFFFu;
-  if (e >= 31) return static_cast<std::uint16_t>(sign | 0x7BFFu);
-  if (e <= 0) {
-    if (e < -10) return static_cast<std::uint16_t>(sign);
-    m |= 0x800000u;
-    const int shift = 14 - e;
-    return static_cast<std::uint16_t>(sign | ((m + (1u << (shift - 1))) >> shift));
-  }
-  return static_cast<std::uint16_t>((sign | (static_cast<std::uint32_t>(e) << 10) | (m >> 13)) + ((m >> 12) & 1u));
-}
-
-float floatOf(std::uint16_t h) {
-  const int e = (h >> 10) & 31, m = h & 1023;
-  const float v = e == 31 ? (m ? NAN : INFINITY) : e ? std::ldexp(static_cast<float>(m + 1024), e - 25) : std::ldexp(static_cast<float>(m), -24);
-  return h & 0x8000 ? -v : v;
-}
+using deepfx::floatOf;
+using deepfx::halfOf;
 
 // A hidden window's renderer, as an HDR output's.
 struct Card final : Runner {
@@ -207,7 +191,18 @@ struct Card final : Runner {
 
   bool hdr(const Light& in, int w, int h, const std::vector<effects::CueEffect>& stack,
            const effects::CueEffectContext& ctx, bool toSdr, const gpu::HdrLook& look, Light& out, std::string& why) override {
-    if (!stack.empty() && !supported(stack, why)) return false;
+    if (!stack.empty()) {
+      const auto until = std::chrono::steady_clock::now() + std::chrono::minutes(8);
+      for (;;) {
+        const bool pending = gpu::gpuEffectsHdrPending(stack);
+        if (gpu::gpuEffectsHdrSupportStackFor(g, stack)) break;
+        if (!pending || std::chrono::steady_clock::now() > until) {
+          why = "this card, or this build, does not have the effect";
+          return false;
+        }
+        SDL_Delay(50);
+      }
+    }
     std::vector<std::uint16_t> half(in.size());
     for (std::size_t i = 0; i < in.size(); ++i) half[i] = halfOf(in[i]);
     SDL_Texture* const from = picture(light, lightW, lightH, w, h, true);
@@ -222,6 +217,106 @@ struct Card final : Runner {
     return false;
   }
 
+  bool takesParts() const override { return true; }
+
+  // THE TRANSITIONS WITH SHADERS OF THEIR OWN (portal, shatter, clouds, ghastly,
+  // a matte), each half float one against the 8-bit one on an SDR picture, and
+  // on an HDR one that what leaves still has its brightest light.
+  bool transitions(int w, int h) override {
+    struct Style {
+      const char* name;
+      ::TransitionStyle style;
+    };
+    const Style styles[] = {{"portal", ::TransitionStyle::Portal}, {"shatter", ::TransitionStyle::Shatter},
+                            {"clouds", ::TransitionStyle::Clouds}, {"ghastly", ::TransitionStyle::Ghastly},
+                            {"matte", ::TransitionStyle::Matte}};
+    Bytes bytes;
+    Light small, bright;
+    sdrPicture(w, h, 0, bytes, small);
+    hdrPicture(w, h, bright);
+    const float inTop = look(bright, w, h).top;
+    std::vector<std::uint8_t> field(static_cast<std::size_t>(w) * h * 4, 255);
+    for (int i = 0; i < w * h; ++i) {
+      for (int c = 0; c < 3; ++c) field[static_cast<std::size_t>(i) * 4 + c] = static_cast<std::uint8_t>((i % w) * 255 / (w - 1));
+    }
+    const auto leave = [&](const Light& from, gpu::TransitionSource source, const gpu::TransitionPlan& plan, Light& out, std::string& why) {
+      std::vector<std::uint16_t> half(from.size());
+      for (std::size_t i = 0; i < from.size(); ++i) half[i] = halfOf(from[i]);
+      SDL_Texture* const t = picture(light, lightW, lightH, w, h, true);
+      if (!t || !put(t, half.data(), w * 8)) {
+        why = "there is no half-float texture on this card";
+        return false;
+      }
+      source.rgba = nullptr;
+      source.texture = t;
+      SDL_Texture* const made = waited([&] {
+        return plan.style == gpu::TransitionPlan::Matte ? gpu::runGpuMatteTransitionHdr(g, 4, source, plan, &why)
+                                                        : gpu::runGpuTransitionHdr(g, 4, t, plan, &why);
+      }, &why);
+      if (made && readHalf(made, w, h, out)) return true;
+      if (made) why = "the result is not a half-float picture";
+      return false;
+    };
+    bool right = true;
+    std::uint64_t serial = 0;
+    for (const Style& s : styles) {
+      for (const double progress : {0.15, 0.5, 0.85}) {
+        gpu::TransitionPlan plan;
+        gpu::TransitionSource source;
+        source.rgba = bytes.data();
+        source.stamp = ++serial;
+        bool planned = false;
+        if (s.style == ::TransitionStyle::Matte) {
+          const auto key = matte_wipe::makePlan(w, h, w, h, progress, 0.1, false, matte_wipe::Layout::Stretch);
+          planned = key.has_value();
+          if (planned) {
+            plan.style = gpu::TransitionPlan::Matte;
+            plan.width = plan.matteWidth = plan.matteSourceWidth = w;
+            plan.height = plan.matteHeight = plan.matteSourceHeight = h;
+            plan.i[0] = key->cutoff;
+            plan.i[1] = key->halfFeather;
+            plan.i[2] = static_cast<int>(key->phase);
+            plan.i[3] = 128;   // hard pixels: drawn at its own size
+            const float geometry[] = {0, 0, static_cast<float>(w), static_cast<float>(h), 0, 0, static_cast<float>(w), static_cast<float>(h), 1, 0};
+            std::copy(std::begin(geometry), std::end(geometry), plan.matteGeometry);
+            source.matteRgba = field.data();
+            source.matteStamp = 1;
+            source.matteGeneration = serial;
+          }
+        } else {
+          planned = MediaEngine::planGpuTransition(s.style, w, h, progress, progress * 2.0, 7, plan);
+        }
+        Bytes sdrOut;
+        Light hdrOut, brightOut;
+        int rw = 0, rh = 0;
+        std::string why = "it could not be planned";
+        bool ran = planned && gpu::runGpuTransition(g, 3, source, plan) && gpu::readGpuEffectsResult(g, 3, sdrOut, rw, rh) && rw == w && rh == h;
+        if (planned && !ran) why = "its 8-bit version did not run";
+        ran = ran && leave(small, source, plan, hdrOut, why) && leave(bright, source, plan, brightOut, why);
+        double worst = 0.0;
+        float top = 0.0f;
+        std::size_t off = 0;
+        for (std::size_t i = 0; ran && i < sdrOut.size(); i += 4) {
+          const double alpha = hdrOut[i + 3] * 255.0;
+          double d = std::abs(alpha - sdrOut[i + 3]);
+          for (int c = 0; c < 3; ++c) d = std::max(d, std::abs(encoded(hdrOut[i + c]) * 255.0 - sdrOut[i + c]) * std::min(alpha, static_cast<double>(sdrOut[i + 3])) / 255.0);
+          worst = std::max(worst, d);
+          off += d > 2.0;
+          for (int c = 0; c < 3; ++c) top = std::max(top, brightOut[i + c] * brightOut[i + 3]);
+        }
+        const bool same = ran && off * 400 < sdrOut.size();   // one pixel in a hundred
+        // Early on most of it is still there; a ghost has thinned by then.
+        const bool kept = progress > 0.2 || (ran && top > inTop * (s.style == ::TransitionStyle::Ghastly ? 0.3f : 0.95f));
+        std::printf("  leaving by %-8s %.2f   worst %5.2f, %zu pixels off | HDR to %5.0f nits (in: %.0f)  %s%s%s\n", s.name, progress, worst, off,
+                    top * 203.0, inTop * 203.0, same && kept ? "ok" : "", ran ? (same ? "" : "NOT THE SAME TRANSITION ") : why.c_str(),
+                    kept ? "" : "LOST ITS HDR");
+        right = right && same && kept;
+      }
+    }
+    gpu::releaseGpuEffectsSlot(g, 3);
+    gpu::releaseGpuEffectsSlot(g, 4);
+    return right;
+  }
   void fresh() override {
     gpu::releaseGpuEffectsSlot(g, 0);
     gpu::releaseGpuEffectsSlot(g, 1);
@@ -269,7 +364,7 @@ int runCheck(const std::vector<std::string>& only) {
     return 2;
   }
   std::printf("hdr effects: on %s\n", card.adapter.c_str());
-  return checkAll(card, only);
+  return checkAll(&card, only);
 }
 
 int runCost(int w, int h, const std::vector<std::string>& only) {

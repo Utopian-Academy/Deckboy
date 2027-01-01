@@ -2884,7 +2884,9 @@
     if (!frame) return false;
     if (frame->format == FramePixelFormat::RGBA32) return frame->isGpu() || !frame->pixels.empty();
 #if DECKBOY_INPROC_DECODE
-    if (frame->format == FramePixelFormat::NV12 && frame->isGpu()) return true;
+    // On the card, ten bits too: an HDR clip with a look froze for the length
+    // of every transition out of it (until 2026-12-31).
+    if (frame->isGpu()) return true;
 #endif
     return frame->format == FramePixelFormat::NV12 && !frame->pixels.empty() && !frame->isGpu();
   }
@@ -2897,6 +2899,7 @@
   // memory it had on air (moved at the take, see takeSelected). Every
   // transition style then draws it as it draws any held picture.
   std::vector<std::vector<std::uint8_t>> pendingTailEffectState_;   // the outgoing cue's, between the take's reset and the hand-off
+  std::vector<std::vector<std::uint8_t>> pendingTailHdrState_;      // and what they kept of its HDR picture
   static constexpr int kTailIndexBase = 1 << 19;   // clear of playlists, lanes and kGpuTransitionSlotBase
   static int tailIndexFor(int ownerIndex) { return kTailIndexBase + ownerIndex; }
   // The runtime a take in this playlist is taking for: the playlist, or the
@@ -3230,12 +3233,15 @@
     if (!outgoingCueShouldKeepPlaying(deckIndex, pictureSeconds,
                                       cueBlends ? style : TransitionStyle::Crossfade)) {
       pendingTailEffectState_.clear();
+      pendingTailHdrState_.clear();
       return nullptr;
     }
     // Its effects' memory, held aside at the take (takeSelected), goes with it.
     const int owner = takeOwnerIndex(deckIndex);
     effectStateBuffers_[tailIndexFor(owner)] = std::move(pendingTailEffectState_);
     pendingTailEffectState_.clear();
+    hdrEffectStateBuffers_[tailIndexFor(owner)] = std::move(pendingTailHdrState_);
+    pendingTailHdrState_.clear();
 
     DeckRuntime* rt = runtimeForDeck(deckIndex);
     DeckRuntime::OutgoingTail& tail = rt->outgoingTail;
@@ -3271,19 +3277,22 @@
     // it, and the playlist's slot starts clean for the incoming cue. The tail
     // then runs the same stack in the same place (serviceOutgoingTail), so
     // nothing about the picture changes at the take. Only when no output drew
-    // it on the CPU; then the CPU makes it for all (tailLookFrame).
+    // it on the CPU; then the CPU makes it for all (tailLookFrame) but an HDR
+    // output's, which stays HDR beside an SDR one.
     tail.gpuOutputs.clear();
-    tail.gpuSource = false;
+    tail.gpuSource = tail.cpuToo = false;
     if (const Cue* outCue = tail.engine->activeCue(); outCue && tailNeedsLook(*outCue)) {
       bool cpuSomewhere = false;
       for (const auto& output : outputRuntimes_) cpuSomewhere = cpuSomewhere || output.layerLookFrames.count(owner) != 0;
-      for (int o = 0; !cpuSomewhere && o < static_cast<int>(outputRuntimes_.size()); ++o) {
+      for (int o = 0; o < static_cast<int>(outputRuntimes_.size()); ++o) {
         OutputRuntime& output = outputRuntimes_[static_cast<std::size_t>(o)];
         if (output.layerGpuLooks.count(owner) == 0 || !output.gpuEffects) continue;
+        if (cpuSomewhere && !output.hdr) continue;
         if (!deckboy::gpu::moveGpuEffectsSlot(output.gpuEffects, owner, tailIndexFor(owner))) continue;
         output.layerGpuLooks.erase(owner);   // the held look is the tail's now, not a copy of the slot's last
         tail.gpuOutputs.push_back(o);
       }
+      tail.cpuToo = cpuSomewhere && !tail.gpuOutputs.empty();
     } else if (const DecodedFrame* made = tail.engine->currentFrame(); made && made->gpuSource) {
       // A SOURCE MADE ON THE CARD (Lumia, Illusion) goes on being made there,
       // in the tail's own slot: on the CPU at 4K it costs ~48 ms a frame.
@@ -3425,7 +3434,15 @@
       return;
     }
     if (!tail.gpuOutputs.empty()) {
-      if (tailGpuLook(ownerIndex, *deckEngine, tail, *cue, *frame, (std::uint64_t {1} << 61) + ++tailLookSerial)) return;
+      const std::uint64_t serial = (std::uint64_t {1} << 61) + ++tailLookSerial;
+      if (tailGpuLook(ownerIndex, *deckEngine, tail, *cue, *frame, serial)) {
+        // The outputs beside them that draw it from memory, under the same number.
+        if (tail.cpuToo && tailLookFrame(ownerIndex, *tail.engine, *cue, *frame, tail.look, true)) {
+          tail.look.index = serial;
+          deckEngine->feedLiveOutgoingFrame(tail.look);
+        }
+        return;
+      }
       // The card failed: the CPU from here on, for every output.
       for (const int o : tail.gpuOutputs) {
         if (OutputRuntime* output = runtimeForOutput(o)) {
@@ -3484,6 +3501,7 @@
     // the decoder's own picture: in SDR its highlights would drop at the take.
     const bool hdr = frame.isGpu() ? SDL_COLORSPACETRANSFER(frameColorspace(frame)) == SDL_TRANSFER_CHARACTERISTICS_PQ
                                    : frame.hdrLinear != nullptr;
+    const bool onProcessor = hdr && deckboy::gpu::gpuEffectsHdrOnProcessor(cue.effects);
     if (!hdr && !tailLookFrame(ownerIndex, *tail.engine, cue, frame, tail.look, false)) return false;
     const auto& graded = tail.look;
     deckboy::effects::CueEffectContext fxCtx;
@@ -3499,7 +3517,13 @@
     fxCtx.seconds = lfoSeconds_;
     fxCtx.pickupLive=true;fxCtx.pickupOwner=std::hash<std::string>{}(cue.id);
     if(cue.kind==CueKind::Video)fxCtx.pickupSourceSeconds=tail.engine->position();
-    fxCtx.effectState = effectStateForDeck(tailIndexFor(ownerIndex), cue.effects.size());
+    fxCtx.effectState = effectStateForDeck(tailIndexFor(ownerIndex), cue.effects.size(), onProcessor);
+    if (onProcessor && deckboy::effects::cueEffectStackDrawsWithAudio(cue.effects)) {
+      std::vector<float>& trace = deckAudioTraceScratch(tailIndexFor(ownerIndex));
+      tail.engine->copyRecentProgramAudio(trace);
+      fxCtx.audioSamples = trace.empty() ? nullptr : trace.data();
+      fxCtx.audioSampleCount = trace.size();
+    }
     std::vector<deckboy::effects::CueEffect> modulated;
     const deckboy::effects::LfoTakeScope onceFrom(cue.id);
     const bool moving = deckboy::effects::modulateCueEffectStack(cue.effects, lfoSeconds_, lfoBeats_, modulated,
@@ -3634,6 +3658,7 @@
       const int owner = rt.slot->load(std::memory_order_relaxed);
       if (owner >= 0) {
         effectStateBuffers_.erase(tailIndexFor(owner));
+        hdrEffectStateBuffers_.erase(tailIndexFor(owner));
         deckAudioTraceBuffers_.erase(tailIndexFor(owner));
         if (releaseOutputGpu) for (const int o : tail.gpuOutputs) {
           if (OutputRuntime* output = runtimeForOutput(o); output && output->gpuEffects) {
@@ -3868,6 +3893,10 @@
       pendingTailEffectState_.clear();
       if (auto it = effectStateBuffers_.find(owner); it != effectStateBuffers_.end()) {
         pendingTailEffectState_ = std::move(it->second);
+      }
+      pendingTailHdrState_.clear();
+      if (auto it = hdrEffectStateBuffers_.find(owner); it != hdrEffectStateBuffers_.end()) {
+        pendingTailHdrState_ = std::move(it->second);
       }
       resetDeckFeedback(owner);
     }

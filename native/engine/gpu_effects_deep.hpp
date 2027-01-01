@@ -107,6 +107,214 @@ int lroundf(float v) { return int(sign(v) * floor(abs(v) + 0.5)); }
 #define K_STROBE 26
 #define K_SCANLINES 27
 
+// Proposed deep transition kernel: Portal, Shatter, Clouds, Ghastly.
+// Matte is a separate path. Input uses deep encoded bytes, aux is float data.
+float auxAt(int i) {
+  const int t = i >> 2;
+  const float4 v = aux.Load(int3(t % int(auxW), t / int(auxW), 0));
+  const int c = i & 3;
+  return c == 0 ? v.x : (c == 1 ? v.y : (c == 2 ? v.z : v.w));
+}
+// Shatter's roundHalfAway: std::lround, half away from zero.
+int roundHalfAway(float v) {
+  const float whole = trunc(v);
+  const float frac = v - whole;
+  return int(whole) + (frac >= 0.5 ? 1 : (frac <= -0.5 ? -1 : 0));
+}
+
+[numthreads(8, 8, 1)]
+void transDeepMain(uint3 id : SV_DispatchThreadID) {
+  if (id.x >= width || id.y >= height) return;
+  const int x = int(id.x), y = int(id.y);
+  const int W = int(width), H = int(height);
+  float4 o = float4(0, 0, 0, 0);
+  if (kind == 1) {
+    // PORTAL. i0 the grid step, i1/i2 its size; aux: the field, its hue, the
+    // edge's profile (2048 x core, hot, light, space), the wheel (256 x RGB).
+    // f0/f1: where the light has gone outside and inside; f2 the profile's scale.
+    const int step = i0, gw = i1, gh = i2;
+    const float invStep = 1.0 / float(step);
+    const float gyf = float(y) * invStep;
+    const int gy = min(gh - 2, int(gyf));
+    const float fy = gyf - float(gy);
+    const int cgx = min(gw - 2, x / step);
+    const float fx = float(x) * invStep - float(cgx);
+    const int a = gy * gw + cgx;
+    const float d0 = auxAt(a) + (auxAt(a + 1) - auxAt(a)) * fx;
+    const float d1 = auxAt(a + gw) + (auxAt(a + gw + 1) - auxAt(a + gw)) * fx;
+    const float d = d0 + (d1 - d0) * fy;
+    if (d > f0) {
+      o = float4(texel(x, y));   // untouched old picture
+    } else if (d >= -f1) {
+      const int hb = gw * gh;
+      const float h0 = auxAt(hb + a) + (auxAt(hb + a + 1) - auxAt(hb + a)) * fx;
+      const float h1 = auxAt(hb + a + gw) + (auxAt(hb + a + gw + 1) - auxAt(hb + a + gw)) * fx;
+      float hu = h0 + (h1 - h0) * fy;
+      hu -= floor(hu);
+      const int pb = hb * 2;
+      const int wb = pb + 2048 * 4 + min(255, int(hu * 256.0)) * 3;
+      const float3 wc = float3(auxAt(wb), auxAt(wb + 1), auxAt(wb + 2));
+      const int pi = pb + clamp(int((d + f1) * f2 + 0.5), 0, 2047) * 4;
+      const float core = auxAt(pi), hot = auxAt(pi + 1), light = auxAt(pi + 2), space = auxAt(pi + 3);
+      const float3 rim = wc + (255.0 - wc) * hot;
+      if (d >= 0.0) {
+        const float3 s = float3(texel(x, y).rgb);
+        o = float4(clamp(s + (rim - s) * core + rim * light * 0.6, min(s, 0.0), max(s, 255.0)), 255.0);
+      } else {
+        const float alpha = light + space * (1.0 - light);
+        if (alpha > 0.002) {
+          const float under = space * (1.0 - light);
+          const float inv = 1.0 / alpha;
+          o = float4((rim * light + float3(12.0, 10.0, 58.0) * under) * inv,
+                     clamp(alpha * 255.0, 0.0, 255.0));
+        }
+      }
+    }
+  } else if (kind == 2) {
+    // SHATTER. i0 the shard size, i1 shards across; aux: eight floats a shard
+    // (gone, offset x/y, cos, sin, centre x/y). f0: the glint's falloff.
+    const int shard = i0;
+    const int gx = x / shard, gy = y / shard;
+    const int b = (gy * i1 + gx) * 8;
+    const float gone = auxAt(b);
+    if (gone <= 0.0) {
+      o = float4(float3(texel(x, y).rgb), 255.0);
+    } else if (gone < 1.0) {
+      const float ox = auxAt(b + 1), oy = auxAt(b + 2), ca = auxAt(b + 3), sa = auxAt(b + 4);
+      const float ccx = auxAt(b + 5), ccy = auxAt(b + 6);
+      const float rx = float(x) - ccx, ry = float(y) - ccy;
+      const int sx = roundHalfAway(ccx + rx * ca - ry * sa - ox);
+      const int sy = roundHalfAway(ccy + rx * sa + ry * ca - oy);
+      if (sx >= 0 && sx < W && sy >= 0 && sy < H) {
+        const float3 s = float3(texel(sx, sy).rgb);
+        const int edgeY = min(y - gy * shard, (gy + 1) * shard - 1 - y);
+        const int edge = min(edgeY, min(x - gx * shard, (gx + 1) * shard - 1 - x));
+        const float glint = clamp(1.0 - float(edge) / f0, 0.0, 1.0) * (0.55 * gone);
+        o = float4(clamp(s + (255.0 - s) * glint, min(s, 0.0), max(s, 255.0)), clamp((1.0 - gone) * 255.0, 0.0, 255.0));
+      }
+    }
+  } else if (kind == 3) {
+    // CLOUDS. i0 the lattice step, i1 its width; aux: the field. f0 the cut,
+    // f1 the band.
+    const int step = i0, gw = i1;
+    const float invStep = 1.0 / float(step);
+    const float fy = float(y) * invStep;
+    const int gy = int(fy);
+    const float wy = fy - float(gy);
+    const float fx = float(x) * invStep;
+    const int gx = int(fx);
+    const float wx = fx - float(gx);
+    const int at = gy * gw + gx;
+    const float c0 = auxAt(at), c1 = auxAt(at + 1), c2 = auxAt(at + gw), c3 = auxAt(at + gw + 1);
+    const float top = c0 + (c1 - c0) * wx;
+    const float bot = c2 + (c3 - c2) * wx;
+    const float density = top + (bot - top) * wy;
+    const float open = clamp((f0 - density) / f1 + 0.5, 0.0, 1.0);
+    const float keep = 1.0 - open;
+    if (keep > 0.0) {
+      const float3 s = float3(texel(x, y).rgb);
+      const float fringe = 4.0 * open * (1.0 - open) * 0.55;
+      o = float4(clamp(s + (255.0 - s) * fringe, min(s, 0.0), max(s, 255.0)), clamp(keep * 255.0, 0.0, 255.0));
+    }
+  } else if (kind == 4) {
+    // GHASTLY. aux: the wisp line per column. f0 the lift, f1 the drain,
+    // f2 the thinning, f3 the wisp's soft edge.
+    const float wisp = auxAt(x);
+    const float keep = clamp((wisp - float(y)) / f3, 0.0, 1.0);
+    const int sy = lroundf(float(y) + f0);
+    if (keep > 0.0 && sy < H) {
+      const float3 s = float3(texel(x, clamp(sy, 0, H - 1)).rgb);
+      const float luma = 0.299 * s.r + 0.587 * s.g + 0.114 * s.b;
+      const float3 cold = float3(luma * 0.82, luma * 0.90, min(max(255.0, luma), luma * 1.12 + 10.0));
+      float3 c = s + (cold - s) * f1;
+      const float bite = 4.0 * keep * (1.0 - keep) * 0.5;
+      c += (float3(235.0, 240.0, 255.0) - c) * bite;
+      o = float4(clamp(c, min(s, 0.0), max(s, 255.0)), clamp(keep * f2 * 255.0, 0.0, 255.0));
+    }
+  }
+  put(id.xy, o);
+}
+
+// HDR matte: linear straight-alpha source, byte-encoded matte data.
+// No RGB tone mapping, rounding or clipping. Composite this layer in linear
+// light at the caller. The original mask geometry and key are retained.
+[numthreads(8,8,1)]
+void matteDeepMain(uint3 id : SV_DispatchThreadID) {
+  if (id.x >= width || id.y >= height) return;
+  const int x=int(id.x), y=int(id.y), W=int(width), H=int(height);
+    // MATTE. Output-space source/field are straight RGBA8. Rational
+    // pixel-centre aspect mapping, 16-bit luma and retained alpha match
+    // core/matte_wipe.hpp exactly; the auxiliary float table is not used.
+    const int mw = int(auxW), mh = int(auxH);
+    const int layout = (i3 >> 1) & 3;
+    const bool invert = (i3 & 1) != 0;
+    const bool builtin = (i3 & 8) != 0;
+    uint4 m = uint4(0u,0u,0u,0u);
+    if (builtin) {
+      const uint u = uint((2*x+1)*4096/(2*W));
+      const uint v = uint((2*y+1)*4096/(2*H));
+      const uint stripe = (u*3u+v*2u+((frame*23u)&4095u))&4095u;
+      const uint tri = stripe<2048u?stripe:4095u-stripe;
+      const uint level = (tri*255u+1023u)/2047u;
+      m=uint4(level,level,level,255u);
+    } else {
+      int mx=(2*x+1)*mw/(2*W), my=(2*y+1)*mh/(2*H);
+      bool inside=true;
+      const bool wide=W*mh>H*mw;
+      if (W*mh!=H*mw && layout==1) {
+        if (wide) {
+          const int n=(2*x+1-W)*mh+H*mw;
+          inside=n>=0 && n<2*H*mw; mx=inside?n/(2*H):0;
+        } else {
+          const int n=(2*y+1-H)*mw+W*mh;
+          inside=n>=0 && n<2*W*mh; my=inside?n/(2*W):0;
+        }
+      } else if (W*mh!=H*mw && layout==2) {
+        if (wide) my=clamp((mh*W-mw*H+mw*(2*y+1))/(2*W),0,mh-1);
+        else mx=clamp((mw*H-mh*W+mh*(2*x+1))/(2*H),0,mw-1);
+      }
+      if (inside) m=uint4(round(aux.Load(int3(mx,my,0))*255.0));
+    }
+    const uint luma=(13933u*m.r+46871u*m.g+4731u*m.b+127u)/255u;
+    const uint black=(luma*m.a+127u)/255u;
+    const uint k=invert?65535u-black:black;
+    // Inverse affine projection of the outgoing picture into output pixel
+    // centres. No intermediate SDL renderer target (its commands may still
+    // be unsubmitted when the compute pass runs). Match the ordinary
+    // compositor's crop, rotation, flips and nearest/linear scale mode.
+    const float dx=f4,dy=f5,dw=f6,dh=f7;
+    const float rx=float(x)+0.5-(dx+dw*0.5), ry=float(y)+0.5-(dy+dh*0.5);
+    float ux=(rx*f8+ry*f9)/dw+0.5;
+    float uy=(-rx*f9+ry*f8)/dh+0.5;
+    float4 q=float4(0.0,0.0,0.0,(i3&16)!=0?1.0:0.0);
+    if(ux>=0.0 && ux<1.0 && uy>=0.0 && uy<1.0) {
+      if((i3&32)!=0) ux=1.0-ux;
+      if((i3&64)!=0) uy=1.0-uy;
+      const float sx=f0+ux*f2,sy=f1+uy*f3;
+      const int sw=int(srcW),sh=int(srcH);
+      if((i3&128)!=0) q=src.Load(int3(clamp(int(sx),0,sw-1),clamp(int(sy),0,sh-1),0));
+      else {
+        const float fx=clamp(sx-0.5,0.0,float(sw-1)),fy=clamp(sy-0.5,0.0,float(sh-1));
+        const int x0=int(fx),y0=int(fy),x1=min(x0+1,sw-1),y1=min(y0+1,sh-1);
+        const float4 a=lerp(src.Load(int3(x0,y0,0)),src.Load(int3(x1,y0,0)),fx-float(x0));
+        const float4 b=lerp(src.Load(int3(x0,y1,0)),src.Load(int3(x1,y1,0)),fx-float(x0));
+        q=lerp(a,b,fy-float(y0));
+      }
+    }
+
+    if (i2==2) q.a=0.0;
+    else if (i2!=0) {
+      const int distance=int(k)-i0;
+      if(i1==0) q.a=distance>=0?q.a:0.0;
+      else {
+        const int span=2*i1;
+        const int kept=clamp(distance+i1,0,span);
+        q.a*=float(kept)/float(span);
+      }
+    }
+    dst[id.xy]=q;
+}
+
 // ---- in and out: linear light (BT.709 primaries, 1.0 = the 203-nit white, as
 // an HDR output's compositor holds it) to deep bytes and back. i0 = 1: for an
 // SDR output, core/hdr_to_sdr.hpp's roll-off first, once, and never again.

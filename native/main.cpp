@@ -170,6 +170,8 @@ const bool paramsShaderLookupInstalled = [] {
 #include "engine/record_input.hpp"
 #include "core/isf_cue.hpp"
 #include "core/sha256.hpp"
+#include "core/known_computers.hpp"
+#include "platform/network_drives.hpp"
 #include "core/static_render_bake.hpp"
 #include "core/seal.hpp"
 #include "extras/vat/vat.hpp"
@@ -1937,6 +1939,7 @@ struct DeckRuntime {
     DecodedFrame look;   // its last frame with its grade and effects (App::tailLookFrame)
     std::vector<int> gpuOutputs;   // outputs whose effects slot it took (its look goes on there)
     bool gpuSource = false;        // its source is made on the card, on gpuOutputs (App::tailGpuSource)
+    bool cpuToo = false;           // and other outputs show its look from memory
   } outgoingTail;
   std::unique_ptr<deckboy::platform::browser::BrowserRenderer> browserRenderer;  // For Browser/LowerThird cues
   // LANES (competitor gap #2): a cue set to one output plays here, in a
@@ -2546,6 +2549,7 @@ class App {
       deckboy::gpu::warmGpuScopesShaders();
       deckboy::gpu::warmGpuReadbackShaders();
     }).detach();
+    deckboy::gpu::useShippedGpuShaderCode(Paths::executablePath().parent_path() / "shader-code");
     deckboy::gpu::keepGpuShaderCode(Paths::stateDir() / "shader-cache");
     std::thread([] { deckboy::gpu::warmGpuEffectsShaders(); }).detach();
     // From here on no frame waits for a shader compiler (prepareShowShaders).
@@ -2753,6 +2757,7 @@ class App {
       promptForBlockedHelpers();
     }
 #endif
+    startKnownComputers();
     currentProjectFile_ = startupProjectFile();
     prepareProjectOpen(currentProjectFile_);
     // Startup is the case that matters most for the loading overlay — a big
@@ -3383,7 +3388,12 @@ class App {
   // startup menu (which would offer to open something else) is skipped.
   // A show named on the command line is opened after init: on a first start
   // the desk's settings come from it, not from the show init opens first.
-  void deskSettingsFromCommandLineShow() { deskSettingsWaitForShow_ = true; }
+  void deskSettingsFromCommandLineShow(const fs::path& show) {
+    deskSettingsWaitForShow_ = true;
+    std::error_code ec;
+    const fs::path resolved = fs::absolute(show, ec);
+    commandLineShow_ = normalizeProjectPath(ec ? show : resolved);
+  }
 
   void openProjectFromCommandLine(const fs::path& projectPath) {
     showStartupDialog_ = false;
@@ -3398,6 +3408,7 @@ class App {
       return;
     }
     openProjectFromPath(normalizeProjectPath(resolved));
+    computersMayAsk_ = true;
   }
 
   // Scroll the cue inspector from the command line.
@@ -10688,8 +10699,11 @@ class App {
   using EffectStateSlots = std::vector<std::vector<std::uint8_t>>;
   std::unordered_map<int, EffectStateSlots> effectStateBuffers_;
 
-  EffectStateSlots* effectStateForDeck(int deckIndex, std::size_t slots) {
-    EffectStateSlots& s = effectStateBuffers_[deckIndex];
+  // What the same effects remember of an HDR picture (runGpuEffectsHdr): floats,
+  // not bytes, so an SDR output showing the same cue keeps its own.
+  std::unordered_map<int, EffectStateSlots> hdrEffectStateBuffers_;
+  EffectStateSlots* effectStateForDeck(int deckIndex, std::size_t slots, bool hdr = false) {
+    EffectStateSlots& s = (hdr ? hdrEffectStateBuffers_ : effectStateBuffers_)[deckIndex];
     if (s.size() < slots) s.resize(slots);
     return &s;
   }
@@ -10730,14 +10744,14 @@ class App {
   // after it. Two window outputs showing the same deck both run the stack, and
   // without this the second would step the echo again -- so the two screens
   // would show different frames of the same loop.
-  std::unordered_map<int, std::uint64_t> feedbackAdvancedFrame_;
-  bool claimDeckFeedbackAdvance(int deckIndex) {
-    auto it = feedbackAdvancedFrame_.find(deckIndex);
-    if (it != feedbackAdvancedFrame_.end() &&
-        it->second == motionDriverFrameCounter_) {
+  std::unordered_map<int, std::uint64_t> feedbackAdvancedFrame_, hdrFeedbackAdvancedFrame_;
+  bool claimDeckFeedbackAdvance(int deckIndex, bool hdr = false) {
+    auto& advanced = hdr ? hdrFeedbackAdvancedFrame_ : feedbackAdvancedFrame_;
+    auto it = advanced.find(deckIndex);
+    if (it != advanced.end() && it->second == motionDriverFrameCounter_) {
       return false;
     }
-    feedbackAdvancedFrame_[deckIndex] = motionDriverFrameCounter_;
+    advanced[deckIndex] = motionDriverFrameCounter_;
     return true;
   }
 
@@ -10758,6 +10772,8 @@ class App {
   void resetDeckFeedback(int deckIndex) {
     auto output = effectStateBuffers_.find(deckIndex);
     if (output != effectStateBuffers_.end()) output->second.clear();
+    auto hdr = hdrEffectStateBuffers_.find(deckIndex);
+    if (hdr != hdrEffectStateBuffers_.end()) hdr->second.clear();
     auto preview = previewEffectStateBuffers_.find(deckIndex);
     if (preview != previewEffectStateBuffers_.end()) preview->second.clear();
   }
@@ -11078,6 +11094,8 @@ class App {
     // Enter, Escape and a click beside it, and the first moment's clicks do
     // nothing, so a double click on the button that asked cannot answer it.
     bool asks = false;
+    bool aboutComputers = false;   // whether a show may look for files on another computer
+    bool asked = false;            // the operator asked for that question: it may come up mid-show
     Uint64 askedMs = 0;
     SDL_Rect ctaRect {};
     SDL_Rect closeRect {};
@@ -11133,6 +11151,9 @@ class App {
   // Count from the last scanProjectMediaPresence() — drives the toolbar
   // RELINK button (only visible when > 0).
   int missingMediaCount_ = 0;
+  fs::path commandLineShow_;       // the show this start was told to open
+  bool computersMayAsk_ = false;   // a person opened this show, and hasn't been asked about its computers
+  bool computersSaid_ = false;     // the desk has said that files wait for an answer
 
   // -- Soak mode (--soak [minutes]) -------------------------------------------
   // Long-run stability harness: loops the loaded show (or synthesized
@@ -13013,7 +13034,7 @@ constexpr CliFlagHelp kCliOptionHelp[] = {
 constexpr const char* kCliModeFlags[] = {
   "--version", "--self-check", "--encode-capacity-check", "--smoke", "--matte-bundle-check", "--autosave-check", "--sync-pop-test",
   "--pattern-bench", "--pattern-dump", "--code-dump", "--code-check",
-  "--effect-dump", "--gpu-effect-dump", "--effect-bench", "--effect-cost", "--hdr-effects-check", "--tracker-picture-bench", "--image-check", "--transition-dump", "--gpu-transition-dump", "--gpu-source-dump",
+  "--effect-dump", "--gpu-effect-dump", "--effect-bench", "--effect-cost", "--hdr-effects-check", "--shader-code", "--tracker-picture-bench", "--image-check", "--transition-dump", "--gpu-transition-dump", "--gpu-source-dump",
   "--lower-third-bench",
   "--decode-bench", "--card-check", "--ltc-generate", "--synth-render", "--audio-fx-check", "--mtc-check", "--colour-check",
   "--hap-probe", "--asio-probe", "--asio-tone", "--sheet-probe", "--timer-dump",
@@ -13583,6 +13604,11 @@ int runDeckboyCliMode(const std::string& mode, const std::vector<std::string>& o
   }
   // Every effect's HDR version against its 8-bit one, on this computer's card.
   if (mode == "--hdr-effects-check") return deckboy::hdreffects::runCheck(ops);
+  // The graphics effects' code for the package: made into a folder, or checked.
+  if (mode == "--shader-code") {
+    if (ops.size() != 2 || (ops[0] != "make" && ops[0] != "check")) return missing("<make|check> <folder>");
+    return deckboy::gpu::gpuShaderCode(dbfs::u8path(ops[1]), ops[0] == "make");
+  }
   if (mode == "--tracker-picture-bench") {
     if (ops.empty()) return missing("<effect[,effect...]> [channels] [WxH] [frames]");
     int bw = 1080, bh = 1920, channels = 10, frames = 60, seen = 0;
@@ -14207,7 +14233,7 @@ int runDeckboyMain(int argc, char** argv) {
     return 2;
   }
 #endif
-  if (!startupProjectArg.empty()) app.deskSettingsFromCommandLineShow();
+  if (!startupProjectArg.empty()) app.deskSettingsFromCommandLineShow(startupProjectArg);
   if (!app.init()) {
     app.shutdown();
     return 1;

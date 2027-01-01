@@ -2217,7 +2217,7 @@
       SDL_Color statusFill = paletteMix(pal.tile, pal.deep, 0.25);
       if (isLive) { status = "ON AIR"; statusFill = red; }
       else if (isNext) { status = "PREVIEW"; statusFill = green; }
-      else if (cue.mediaMissing) { status = "MISSING"; statusFill = pal.deleteBezel; }
+      else if (cue.mediaMissing) { status = cueWaitsForAnswer(cue) ? "WAITING" : "MISSING"; statusFill = pal.deleteBezel; }
       else if (!cue.armed) { status = "SKIPPED"; statusFill = SDL_Color {0, 0, 0, 0}; }
       else if (done) { status = "DONE"; statusFill = SDL_Color {0, 0, 0, 0}; }
       const SDL_Color ink = detail::paletteLiftToContrast(done ? pal.inkSoft : pal.fg, fill, 4.5);

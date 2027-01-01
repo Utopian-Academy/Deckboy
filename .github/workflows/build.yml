@@ -479,6 +479,11 @@ jobs:
       - name: Effect colours
         run: ./build/Deckboy --colour-check
 
+      # The effects only the processor draws, on an HDR picture against their
+      # 8-bit selves; and that no effect there is goes untested.
+      - name: Effects in HDR
+        run: ./build/Deckboy --hdr-effects-check
+
       - name: Broadcast transport and audio regressions
         run: ctest --test-dir build --output-on-failure
 
@@ -755,6 +760,7 @@ jobs:
           xvfb-run -a python3 tools/check_stranger_show.py --exe ./build/Deckboy
           xvfb-run -a python3 tools/check_hyperdeck_quit.py --exe ./build/Deckboy
           python3 tools/check_slide_claim.py --exe ./build/Deckboy
+          xvfb-run -a python3 tools/check_known_computers.py --exe ./build/Deckboy
 
       # THE TRACKER'S MUSIC MODE: clips and a sound as instruments, the song
       # played on the desk, carried on air by a playlist's Tracker source
@@ -1639,6 +1645,11 @@ jobs:
       - name: Effect colours
         run: ./build/Deckboy --colour-check
 
+      # The effects only the processor draws, on an HDR picture against their
+      # 8-bit selves; and that no effect there is goes untested.
+      - name: Effects in HDR
+        run: ./build/Deckboy --hdr-effects-check
+
       - name: Broadcast transport and audio regressions
         run: ctest --test-dir build --output-on-failure
 
@@ -1839,6 +1850,11 @@ jobs:
       # Typed colours, the hue maths, and an effect's colour through a save.
       - name: Effect colours
         run: ./build/Deckboy --colour-check
+
+      # The effects only the processor draws, on an HDR picture against their
+      # 8-bit selves; and that no effect there is goes untested.
+      - name: Effects in HDR
+        run: ./build/Deckboy --hdr-effects-check
 
       # On every macOS this tests, since the renderer is the system's own.
       - name: Slides and PDFs render at full size

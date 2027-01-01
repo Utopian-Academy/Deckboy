@@ -357,6 +357,7 @@
         }
         engine.setEffectsOnGpu(deckEffectsCanStayOnGpu(laneIndex));
         engine.setHdrLinearWanted(anyOutputRunsHdr());
+        engine.setEveryOutputHdr(everyOutputRunsHdr());
         engine.setShownRate(shownOutputRateHz());
         engine.setSourcesOnGpu(deckSourcesCanStayOnGpu(laneIndex));
         engine.update();

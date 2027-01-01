@@ -453,6 +453,7 @@
         showLog("HANG-RESTART", line.substr(4));
       }
     }
+    computersMayAsk_ = false;   // nobody opened this one
     resumeLines_ = std::move(lines);
     resumeStep_ = 1;
     // Its newer autosave without the question: that is the show as it was.

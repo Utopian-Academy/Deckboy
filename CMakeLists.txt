@@ -678,6 +678,7 @@ add_executable(deckboy-native
   # stay the reference and the fallback.
   native/engine/gpu_effects.cpp
   native/engine/hdr_effects_check.cpp
+  native/engine/deep_effects.cpp
   # Shaders as a source (ISF): the header parser and the GLSL wrapper always
   # compile; the compiler half (glslang + SPIRV-Cross) is behind DECKBOY_ISF.
   native/engine/isf.cpp
@@ -2249,6 +2250,15 @@ if(BUILD_TESTING)
     target_compile_options(deckboy-plugin-path-check PRIVATE -Wall -Wextra -Wshadow -Werror)
   endif()
   add_test(NAME plugin_path COMMAND deckboy-plugin-path-check)
+  # Which paths in a show name another computer, and what is done with them.
+  add_executable(deckboy-known-computers-check tools/known_computers_check.cpp)
+  target_include_directories(deckboy-known-computers-check PRIVATE native)
+  if(MSVC)
+    target_compile_options(deckboy-known-computers-check PRIVATE /W4 /WX)
+  else()
+    target_compile_options(deckboy-known-computers-check PRIVATE -Wall -Wextra -Wshadow -Werror)
+  endif()
+  add_test(NAME known_computers COMMAND deckboy-known-computers-check)
   add_executable(deckboy-operator-lock-check tools/operator_lock_check.cpp)
   target_include_directories(deckboy-operator-lock-check PRIVATE native)
   target_link_libraries(deckboy-operator-lock-check PRIVATE Threads::Threads)

@@ -3358,3 +3358,5 @@ pl	Preset
 *	PAL
 # Why an HDR clip's effects ran in SDR: a line of the log, with the names of shaders in it.
 *	no half-float picture on this card
+*	it could not be planned at its size
+*	COMPUTERS: expected COMPUTERS, or ALLOW, REFUSE or FORGET and a computer's name

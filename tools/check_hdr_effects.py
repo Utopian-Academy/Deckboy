@@ -13,6 +13,10 @@ to .f32, scRGB: 1.0 = 80 nits):
   - the blur is really there: the edge between two patches is soft
   - the log says the effects ran in half floats, and never in 8 bits, not even
     while their shaders were still being made
+  - so they do with an effect only the processor draws, and with one of those
+    between two of the card's
+  - a portal, a shatter, clouds, ghastly, a matte and a dissolve out of the clip
+    still show its 4,000 nits while it leaves, also with an effect on it
   - on an SDR output the same clip and blur end at SDR white and keep the order
     of the highlights
 
@@ -47,12 +51,15 @@ def expect(ok, label):
     return ok
 
 
-def make_clip(ffmpeg, path):
+def make_clip(ffmpeg, path, flat=None):
+    """The ladder and the ramp, or one even grey of `flat` nits."""
     w, h = c.W, c.H
     y = np.empty((h, w), "<u2")
     for i, nits in enumerate(NITS):
         y[:h // 2, i * w // 8:(i + 1) * w // 8] = c.ycbcr10([float(c.pq_encode(nits))] * 3)[0]
     y[h // 2:] = np.rint(np.linspace(400, 800, w)).astype("<u2")
+    if flat is not None:
+        y[:] = c.ycbcr10([float(c.pq_encode(flat))] * 3)[0]
     grey = np.full((h // 2, w // 2), 512, "<u2").tobytes()
     tags = ["-color_primaries", "bt2020", "-color_trc", "smpte2084", "-colorspace", "bt2020nc", "-color_range", "tv"]
     subprocess.run([ffmpeg, "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "yuv420p10le", "-s", f"{w}x{h}", "-r", "25",
@@ -95,6 +102,8 @@ def main():
     work = Path(tempfile.mkdtemp(prefix="hdr-effects-"))
     clip = work / "ladder.mov"
     make_clip(ffmpeg, clip)
+    grey = work / "grey.mov"
+    make_clip(ffmpeg, grey, 20)
     root = work / "root"
     populate(str(root))
     show = root / "data/default.deckboy"
@@ -115,12 +124,13 @@ def main():
     def said():
         return log_path.read_text(encoding="utf-8", errors="replace")
 
-    def seen(name):
+    def seen(name, still=True):
         """The frame the output sends, in nits, after a second of playing (a paused one may be the last look's)."""
-        cmd("PLAY")
-        time.sleep(1.5)
-        cmd("PAUSE")
-        time.sleep(0.7)
+        if still:
+            cmd("PLAY")
+            time.sleep(1.5)
+            cmd("PAUSE")
+            time.sleep(0.7)
         path = work / (name + ".f32")
         reply = cmd(f"OUTSNAP {path} 1")
         until = time.monotonic() + 20
@@ -155,10 +165,10 @@ def main():
                 raise RuntimeError("Deckboy did not start")
             time.sleep(0.3)
         drop = work / "drop.txt"
-        drop.write_text(f"{clip}\n", encoding="utf-8")
+        drop.write_text(f"{clip}\n{grey}\n", encoding="utf-8")
         cmd(f"DROPTEST {drop}")
         until = time.monotonic() + 40
-        while "cues=1" not in cmd("DROPTEST") and time.monotonic() < until:
+        while "cues=2" not in cmd("DROPTEST") and time.monotonic() < until:
             time.sleep(0.3)
         cmd("OUTPUT HDR ON")
         cmd("OUTPUT ON")
@@ -185,6 +195,49 @@ def main():
         expect(edge(blurred) < 0.7 * edge(plain), f"the blur is there (the last edge steps {edge(plain):.0f} nits without, {edge(blurred):.0f} with)")
         cmd("FX CLEAR")
         exact("the blur taken off", seen("restored"), plain)
+
+        # THE PROCESSOR'S. Slit scan of a picture that doesn't move is that picture.
+        cmd("FX ADD slit_scan 1")
+        expect("slit" in cmd("FX LIST").lower(), "a slit scan is on the cue")
+        exact("a slit scan (the processor's)", seen("slit"), plain)
+        cmd("FX CLEAR")
+        for line in ("FX ADD blur 1", "FX PARAM 1 A 0.6", "FX ADD slit_scan 1", "FX ADD blur 1", "FX PARAM 3 A 0.2"):
+            cmd(line)
+        between = seen("between")
+        exact("a slit scan between two blurs", between, plain)
+        expect(edge(between) < 0.7 * edge(plain), "and the blurs are there")
+        cmd("FX CLEAR")
+
+        # THE TRANSITIONS, out of the ladder into an even grey of 20 nits.
+        cmd("TRANSITION 12")
+        for style, look in (("crossfade", ""), ("portal", ""), ("shatter", ""), ("clouds", ""), ("ghastly", ""), ("matte", ""),
+                            ("portal", "blur"), ("matte", "slit_scan")):
+            name = style + (f" with a {look}" if look else "")
+            cmd("SELECT 1")
+            cmd("FX CLEAR")
+            if look:
+                cmd(f"FX ADD {look} 1")
+            cmd("TRANSITIONSTYLE cut")
+            cmd("TAKE 1")
+            time.sleep(4)
+            cmd("TRANSITIONSTYLE " + style)
+            cmd("TAKE 2")
+            time.sleep(3)
+            leaving = seen("leave-" + name.replace(" ", "-"), still=False)
+            h, w, _ = leaving.shape
+            last = leaving[:h // 2, 7 * w // 8:, 1]
+            top = float(np.percentile(last, 97))
+            arrived = float(np.mean(np.abs(leaving[:, :, 1] - 20.0) < 1.0))
+            # A dissolve's share of 4,000 nits, and the ghost's as it thins; the others still hold some of it whole.
+            expect(top > (1200 if style in ("crossfade", "ghastly") else 3600), f"{name}: the 4,000 nits leave at {top:.0f} (SDR white is 203)")
+            expect(style == "crossfade" or arrived > 0.002 or style == "ghastly", f"{name}: and the next clip shows ({arrived * 100:.1f}% of the picture)")
+            if style != "crossfade":
+                expect(f"{style}: half floats" in said(), f"{name}: the log says it leaves in half floats")
+        cmd("TRANSITIONSTYLE cut")
+        cmd("SELECT 1")
+        cmd("FX CLEAR")
+        cmd("TAKE 1")
+        time.sleep(3)
 
         cmd("OUTPUT HDR OFF")
         time.sleep(4)

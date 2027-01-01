@@ -7438,3 +7438,5 @@ The graphics card is gone. Drawing without it.	ग्राफ़िक्स �
 The graphics driver hung. Deckboy started again and went on with the show.	ग्राफ़िक्स ड्राइवर अटक गया। Deckboy फिर से शुरू हुआ और शो जारी रखा।
 The graphics driver keeps hanging. Clips play without the graphics card now.	ग्राफ़िक्स ड्राइवर बार-बार अटक रहा है। क्लिप अब ग्राफ़िक्स कार्ड के बिना चलती हैं।
 not from a show: change it in Settings	शो से नहीं: इसे सेटिंग्स में बदलें
+Files on {1} wait for your answer. Press RELINK.	{1} की फ़ाइलें तुम्हारे जवाब का इंतज़ार कर रही हैं। RELINK दबाओ।
+{1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1} SDR में चल रहा है: यह कंप्यूटर उस इफ़ेक्ट या ट्रांज़िशन के साथ HDR नहीं रख सकता।

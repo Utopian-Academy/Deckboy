@@ -274,6 +274,33 @@
     }
 
     std::string command = toUpper(parts[0]);
+    if (command == "COMPUTERS") {
+      // Which other computers shows may look for files on. The question's own
+      // answers, for a desk with nobody in front of it.
+      auto& known = deckboy::computers::Known::get();
+      const std::string action = parts.size() > 1 ? toUpper(parts[1]) : std::string();
+      const std::string name = parts.size() > 2 ? deckboy::computers::lower(parts[2]) : std::string();
+      if (parts.size() == 3 && action == "ALLOW") allowComputers({name});
+      else if (parts.size() == 3 && action == "REFUSE") refuseComputers({name});
+      else if (parts.size() == 3 && action == "FORGET") {
+        if (!known.forget(name)) { failRemoteCommand("COMPUTERS: " + name + " isn't on the list"); return; }
+      } else if (parts.size() != 1) {
+        failRemoteCommand("COMPUTERS: expected COMPUTERS, or ALLOW, REFUSE or FORGET and a computer's name");
+        return;
+      }
+      const auto list = [](const std::vector<std::string>& names) {
+        std::string text;
+        for (const std::string& each : names) text += (text.empty() ? "" : ",") + each;
+        return text.empty() ? std::string("none") : text;
+      };
+      const auto waiting = computersWaiting();
+      std::vector<std::string> refused;
+      for (const std::string& each : project_.heldComputers) {
+        if (std::find(waiting.begin(), waiting.end(), each) == waiting.end()) refused.push_back(each);
+      }
+      remoteCommandDetail_ = "waiting=" + list(waiting) + " refused=" + list(refused) + " allowed=" + list(known.allowedNames());
+      return;
+    }
     if (command == "SHOWLOCK") {
       const auto action = parts.size() == 2 ? toUpper(parts[1]) : std::string();
       if (parts.size() == 1 || action == "STATUS") {

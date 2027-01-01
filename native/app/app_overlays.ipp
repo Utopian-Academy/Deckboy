@@ -376,6 +376,7 @@
     const auto go = [this, file, after] {
       pushUndoSnapshotForShowReplace();
       openProjectFromPath(file);
+      computersMayAsk_ = true;
       if (after) after();
     };
     if (askToReplaceShow("Open " + file.stem().string() + "?", "OPEN IT", go)) go();

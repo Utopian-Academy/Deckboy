@@ -1658,6 +1658,7 @@
       "CLICK", "HOVER", "PRESS", "KEY", "TYPE", "SCROLL", "SCROLLBAR", "DROPTEST"};
     if (kDeskOnly.count(verb)) return parts.size() > 1;
     if (verb == "SHOWLOCK") return parts.size() > 1 && toUpper(parts[1]) == "OFF";   // a show may lock, not unlock
+    if (verb == "COMPUTERS") return parts.size() > 1;   // the person at the desk answers
     if ((verb == "SET" || verb == "GET") && parts.size() > 1)
       return settingGuardsAccess(toLower(parts[1]), verb == "SET");
     if (verb == "WEBMONITOR" && parts.size() > 1) return webMonitorSubWidensAccess(parts[1]);
@@ -1697,6 +1698,8 @@
       if ((verb == "SHORTCUTS" || verb == "KEYS") && (sub == "EXPORT" || sub == "IMPORT")) return true;
       if ((verb == "CUEPICTURE" || verb == "SCOREFEED") && sub == "FILE") return true;
     }
+    // Which computers this one signs in to is asked and answered at the desk.
+    if (verb == "COMPUTERS" && parts.size() > 1) return true;
     if (verb == "SHOWLOCK" && parts.size() > 1 &&
         !(parts.size() == 2 && toUpper(parts[1]) == "STATUS")) return true;
     if (verb == "ARTNET" && parts.size() > 1 && toUpper(parts[1]) == "PIXELS" &&
@@ -3862,7 +3865,7 @@ html,body{width:100%;height:100%;overflow:hidden}
     // without something saying so.
     if (upper == "HELP ALL" || upper == "HELP FULL" || upper == "?? ") {
       sendSnapshot(
-        "DECKBOY_0.01 every verb (457)\n"
+        "DECKBOY_0.01 every verb (458)\n"
         "ADDTIMER ALLGO ALLPAUSE ALLPLAY ALLSTOP ALLTAKE ANIM ANIMATION ARM AUDITION\n"
         "ARTNET ARTNETEVENT ARTNETPORT ART_NET_PORT ASCII ATEM ATEMEVENT\n"
         "ATEMTRIGGER AUDIO AUDIOCUE AUDIOENABLED AUDIOFX AUDIOGAIN AUDIOMONO\n"
@@ -3908,7 +3911,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "TRANSITION TRANSITIONSTYLE TRANSITIONTONEXT TRIM TRIMIN TRIMOUT\n"
         "TUTORIAL TRACKER SEQUENCE MUSIC GEOLFO UNDO REDO TRIGGER MIDINOTE MIDIMAP MIDIIN OSCTRIGGER MEMOCUE MEMO DEVAMP CAPTIONS MEDIAMTX SCOREFEED AUDIOTRACK MIC FIXTURE VIDEODIP\n"
         "TEMPO UPDATE VIDEO VIEW VJ VMIX VOICE VOLUME WARP WATCH WEBMONITOR WHEEL WIDTH WIGGLE WINDOWSOURCE XFADE UPSCALE FACE\n"
-        "SHOWLOCK INCIDENT\n"
+        "SHOWLOCK INCIDENT COMPUTERS\n"
         "cue indices are 1-based; every command answers OK or ERR.\n"
       );
       return true;
@@ -4183,6 +4186,7 @@ html,body{width:100%;height:100%;overflow:hidden}
         "        RECCODEC <h264|hevc|prores_lt|prores_422|prores_hq|prores_4444|dnxhr_lb|dnxhr_sq|dnxhr_hq|dnxhr_hqx>\n"
         "        RECTC <hh:mm:ss:ff|timeofday> [df|ndf|auto]   RECSEGMENT <minutes> [megabytes]\n"
         "network operator lock: SHOWLOCK [STATUS|ON|OFF] (only local machine changes it)\n"
+        "files on other computers (Windows): COMPUTERS | COMPUTERS ALLOW <name> | COMPUTERS REFUSE <name> | COMPUTERS FORGET <name> (only local machine changes it)\n"
         "incident:  INCIDENT ON|OFF|STATUS|MARK|CLEAR|READ [after-seq] [1-64] (direct loopback TCP only, RAM only)\n"
         "cue indices are 1-based; every command answers 'OK <VERB>' or 'ERR unknown command: <VERB>'\n");
       return true;
@@ -7192,9 +7196,7 @@ bool looksLikeHttpRequestLine(const std::string& line) {
     }
     carriedWriting_ = true;
     carriedWriter_ = std::thread([this, carried, previous] {
-      std::ostringstream text;
-      writeProjectRecords(text, *carried);
-      const std::string body = text.str();
+      const std::string body = showText(*carried);
       char rev[24];
       std::snprintf(rev, sizeof rev, "%016llx", static_cast<unsigned long long>(std::hash<std::string> {}(body)));
       int files = 0;
@@ -8524,7 +8526,7 @@ bool looksLikeHttpRequestLine(const std::string& line) {
       "CLICK", "MOUSE", "WHEEL", "SCROLL", "RECORD", "REC", "AVSYNC", "TALLY", "AUTH", "FOLLOW",
       "TIME", "SYNC", "TESTAUDIOSTALL", "INPUTMONITOR", "LESSON", "TOUR", "SAVE", "OPEN", "NEW",
       "PROPLAYER", "AUDITION", "PRELOAD", "SHUFFLE", "MONITOR", "UIASSETS", "DEVICES", "COMPANIONPASS",
-      "TRUST", "FIND", "SFX", "LOCATE", "IDENTIFY", "INCIDENT", "SHOWLOCK"};
+      "TRUST", "FIND", "SFX", "LOCATE", "IDENTIFY", "INCIDENT", "SHOWLOCK", "COMPUTERS"};
     if (kNotEdits.count(verb)) return {};
     // Raw show-control input only changes transport/selection, never a show
     // parameter. Unlike generic MIDIIN mappings it needs no undo snapshot.

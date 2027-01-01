@@ -7449,3 +7449,5 @@ The graphics card is gone. Drawing without it.	کارت گرافیک در دست
 The graphics driver hung. Deckboy started again and went on with the show.	درایور گرافیک قفل کرد. Deckboy دوباره راه افتاد و نمایش را ادامه داد.
 The graphics driver keeps hanging. Clips play without the graphics card now.	درایور گرافیک پی‌درپی قفل می‌کند. کلیپ‌ها اکنون بدون کارت گرافیک پخش می‌شوند.
 not from a show: change it in Settings	از درون فایل نمایش مجاز نیست: در تنظیمات تغییرش دهید
+Files on {1} wait for your answer. Press RELINK.	فایل‌های روی {1} منتظر پاسخ تو هستند. RELINK را بزن.
+{1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1} با SDR پخش می‌شود: این رایانه نمی‌تواند HDR را با آن جلوه یا گذار نگه دارد.

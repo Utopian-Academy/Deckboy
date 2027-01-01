@@ -88,6 +88,8 @@ Name: "captions\anybest"; Description: "Any language, more accurate (466 MB)"; G
 ; splash art is cleared before the new copy goes in. Only bundled art: the
 ; data folder can also hold the operator's own shows and state.
 Type: filesandordirs; Name: "{app}\data\ui\deckboy_ui_pack_v3\splash"
+; The effects' compiled code is named by its text: an older copy's is never read.
+Type: filesandordirs; Name: "{app}\shader-code"
 
 [UninstallDelete]
 ; The speech models the installer downloaded are not in [Files], so name them.
