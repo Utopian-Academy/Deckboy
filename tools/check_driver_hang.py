@@ -413,7 +413,7 @@ if not only or "5" in only:
             # by what the opening took once it plays (catchUpAfterHang).
             def off():
                 return deck(db)[1] - (time.monotonic() - began)
-            until(lambda: abs(off()) < 1.0, 8)
+            until(lambda: abs(off()) < 0.5, 10)
             state, at, cue = deck(db)
             due = time.monotonic() - began
             report("the clip is on again, where it would be by now", state == "Playing" and "first" in cue and abs(at - due) < 1.0,
@@ -433,7 +433,7 @@ if not only or "5" in only:
         until(lambda: deck(db)[0] == "Playing" and deck(db)[1] > 0.5, 12)
         began = time.monotonic() - deck(db)[1]
         pid = took_over(db)
-        until(lambda: pid and abs(deck(db)[1] - (time.monotonic() - began)) < 1.0, 12)
+        until(lambda: pid and abs(deck(db)[1] - (time.monotonic() - began)) < 0.5, 12)
         state, at, cue = deck(db) if pid else ("", 0, "")
         due = time.monotonic() - began
         report("with files that open slowly, too", state == "Playing" and abs(at - due) < 1.0,

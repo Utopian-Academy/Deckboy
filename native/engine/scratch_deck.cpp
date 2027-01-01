@@ -134,7 +134,7 @@ void ScratchDeck::stopPictures() {
   pictureStop_.store(true);
   if (pictureThread_.joinable()) pictureThread_.join();
   std::lock_guard<std::mutex> lock(freshMutex_);
-  fresh_.reset();
+  fresh_.clear();
 }
 
 void ScratchDeck::pictureThread() {
@@ -158,6 +158,7 @@ void ScratchDeck::pictureThread() {
       ahead = std::clamp(ahead, 0.0, 0.05);
     }
     const double place = placeIn(ahead);
+    const double due = every > 0.0 ? std::chrono::duration<double>(began.time_since_epoch()).count() + ahead : 0.0;
     const long long want = std::clamp(static_cast<long long>(std::floor((clip_.in + place) * fps + 1e-6)), 0LL, last);
     if (want == shown) {
       std::this_thread::sleep_for(std::chrono::milliseconds(1));
@@ -191,7 +192,8 @@ void ScratchDeck::pictureThread() {
     shown = want;
     auto copy = std::make_unique<DecodedFrame>(*picture);
     std::lock_guard<std::mutex> lock(freshMutex_);
-    fresh_ = std::move(copy);
+    if (fresh_.size() >= 4) fresh_.pop_front();
+    fresh_.push_back({due, std::move(copy)});
   }
 #endif
 }
@@ -213,10 +215,18 @@ bool ScratchDeck::takePicture(DecodedFramePtr& out) {
   const double every = now - takenAt_.exchange(now, std::memory_order_relaxed);
   const double was = takenEvery_.load(std::memory_order_relaxed);
   if (every < 0.1) takenEvery_.store(was > 0.0 ? was + (every - was) * 0.1 : every, std::memory_order_relaxed);
+  // The newest that is due by now. One fetched for the time after this one waits
+  // for it: taken as soon as it was there, as it was until 2027-01-01, it came
+  // a whole frame before its sound (21 ms in a recording at 30 frames a second).
+  const double until = now + takenEvery_.load(std::memory_order_relaxed) * 0.5;
   std::lock_guard<std::mutex> lock(freshMutex_);
-  if (!fresh_) return false;
-  out = std::move(fresh_);
-  return true;
+  bool got = false;
+  while (!fresh_.empty() && fresh_.front().due <= until) {
+    out = std::move(fresh_.front().picture);
+    fresh_.pop_front();
+    got = true;
+  }
+  return got;
 }
 
 }  // namespace deckboy::engine
