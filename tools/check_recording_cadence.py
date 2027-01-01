@@ -106,6 +106,9 @@ def one_rate(args, rate, root):
           % ("ok  " if right else "FAIL", rate, frames, doubled, left_out, backwards,
              "%s and %s" % said[-1] if said else "nothing",
              " (%s)" % " ".join(where) if where else ""))
+    print("numbers:", " ".join("-" if n is None else str(n) for n in seam.frame_numbers(files[-1])))
+    print("files:", [(os.path.basename(f), os.path.getsize(f)) for f in files])
+    print("LOG", open(log_path, errors="replace").read())
     return right
 
 
