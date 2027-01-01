@@ -230,6 +230,10 @@ The biggest Deckboy yet.
 - Fixed: FIND, FINDNEXT and FINDTAKE go by the list as it is now. After an edit they could take a different cue; with no match, FINDTAKE answers with an error.
 - Fixed: a watched folder stays with its own playlist when another one is removed, and a clip you undid does not come back.
 - Fixed: recordings of broadcast streams (`.ts`) obey their in point, loop and jumps in picture and sound alike.
+- Fixed: **picture-in-picture cues in shows from before 0.99.397 are on the output again.** They loaded and played, and nothing drew them.
+- Fixed: **a recording holds every picture once.** When two pictures came close together one was lost, and the one after was written twice: beside a 4K60 output that was 14 doubled and 7 left out in 390 frames, and a 24, 25 or 50 fps clip played on a 60 Hz output was worse. They now wait their turn, two deep at 50 and 60, and the sound waits with them. The log says at the end of a take how many were doubled or left out.
+- Fixed: the sound of an **HDR recording** was up to a quarter of a second out of step with its picture. It is now within a frame, as it is for the others.
+- Fixed: when the encoder could not keep up for a moment, the sound of the pictures it refused was lost.
 - New: **a recording says when the disk is running out, and stops in time.** It warns once with ten minutes of room left at the rate it is growing, or under 2 GB, and stops just before the disk is full, so the file is closed whole. Before, the encoder failed on its last write and Deckboy started a new, empty take every second and a half. The rewrite after a take is skipped when there is no room for a second copy.
 - Fixed: choosing a clip's first sound track plays the first track, also when the file marks another language as its default; and a clip with several tracks shows the channels and sample rate of the one that plays.
 - Fixed: STOP pressed at the moment a clip opens always stops it.

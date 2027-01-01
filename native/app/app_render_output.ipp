@@ -4024,6 +4024,8 @@
       outputRuntime.overlayBridgeCueKeys[overlayKey] = std::move(cueKey);
     }
     SDL_SetTextureAlphaMod(bridgeTexture, 255);
+    renderTextureWithCueGeometry(outputRuntime.outputRenderer, bridgeTexture,
+                                 sourceFrame.width, sourceFrame.height, &renderCue, target);
   }
 
 #include "app_test_card.ipp"
@@ -4585,7 +4587,12 @@
     drawTutorialDeskEatenCaption(outputIndex, runtime->outputRenderer, renderW, renderH);
     if (output.outputTestCardEnabled && !testCardOnly) {
       for (int recording : hdrRecordingsOfThis) {
-        captureHdrRecordFrame(*runtime, outputRuntimes_[static_cast<std::size_t>(recording)], SDL_GetTicks());
+        OutputRuntime& into = outputRuntimes_[static_cast<std::size_t>(recording)];
+        const double rate = recordsToFile(recording) ? recordingFps(into.egressFpsHint) : outputStreamFps(into.egressFpsHint);
+        if (into.testCardCadence.take(static_cast<double>(SDL_GetTicksNS()) / 1e6, 1000.0 / std::max(1.0, rate),
+                                      !into.hdrRecordFrame.empty(), recordsToFile(recording))) {
+          captureHdrRecordFrame(*runtime, into, SDL_GetTicks());
+        }
       }
       SDL_SetRenderTarget(runtime->outputRenderer, usingCompositor ? runtime->compositorTexture : nullptr);
       SDL_SetRenderDrawColor(runtime->outputRenderer, 0, 0, 0, 255);
@@ -4644,10 +4651,15 @@
     // streamed, sent and recorded at 30 -- half its motion gone.
     const double displayHz = outputDisplayRefreshHz(outputIndex);
     double fpsHint = displayHz > 1.0 ? displayHz : 30.0;
+    // Which picture of that clip is showing, for a recording at its rate.
+    std::uint64_t clipPicture = 0;
+    double clipFps = 0.0;
     for (auto it = outputLayers.rbegin(); it != outputLayers.rend(); ++it) {
       const Cue* layerCue = activeCuePtr(it->second);
       if (layerCue && layerCue->kind == CueKind::Video) {
-        fpsHint = std::max(1.0, layerCue->fps);
+        fpsHint = clipFps = std::max(1.0, layerCue->fps);
+        const DeckRuntime* clipDeck = runtimeForDeck(it->second);
+        if (clipDeck && clipDeck->mediaEngine) clipPicture = clipDeck->mediaEngine->displayedPicture();
         break;
       }
     }
@@ -4678,7 +4690,8 @@
                              !deckLinkRouteActive && !spoutRouteActive && !st2110RouteActive &&
                              !webMonitorRouteActive && std::clamp(output.outputDelayMs, 0, 5000) == 0 &&
                              !scopesWireCapture;
-        captureOutputFrameForEgress(outputIndex, *runtime, egressRect, fpsHint, hdrOnly);
+        captureOutputFrameForEgress(outputIndex, *runtime, egressRect, fpsHint, hdrOnly, nullptr,
+                                    clipPicture, clipFps);
     } else {
       runtime->latestCapturedFrame = {};
       runtime->delayFrames.clear();
@@ -4692,7 +4705,7 @@
         OutputRuntime& recording = outputRuntimes_[static_cast<std::size_t>(i)];
         const double recordingFpsHint =
           recording.streamLockedFps > 1.0 && !recording.streamToFile ? recording.streamLockedFps : fpsHint;
-        captureOutputFrameForEgress(i, recording, egressRect, recordingFpsHint, false, runtime);
+        captureOutputFrameForEgress(i, recording, egressRect, recordingFpsHint, false, runtime, clipPicture, clipFps);
       }
     }
     if (scopesRouteActive) {

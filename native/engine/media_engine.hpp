@@ -964,6 +964,10 @@ class MediaEngine {
   bool isBrowserCapturing() const { return isBrowserCapturing_; }
   bool isSourceCapturing() const { return isSourceCapturing_; }
   const DecodedFrame* currentFrame() const; // pointer to the currently displayed frame
+  // Which picture that is: changes with every new one. 0 while there is none.
+  std::uint64_t displayedPicture() const {
+    return displayFrame_ ? static_cast<std::uint64_t>(displayFrame_->index) + 1 : 0;
+  }
 #if defined(DECKBOY_EXPERIMENTAL_REGION_MASKS)
   const DecodedFrame* visualRegionFrame() const {
     return visualRegionReady_ && displayFrame_ ? &*displayFrame_ : nullptr;

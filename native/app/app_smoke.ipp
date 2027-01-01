@@ -4873,6 +4873,31 @@
     }
 
     {
+      // NEW AND OPEN ASK BEFORE THEY EMPTY A SHOW, and a double click is not
+      // the answer (a playing show lost that way on a laptop, 2026-12-31).
+      App app;
+      app.project_.decks[0].cues.clear();
+      Cue cue;
+      cue.kind = CueKind::Pattern;
+      cue.path = "pattern://full-red";
+      app.project_.decks[0].cues.push_back(cue);
+      app.projectDirty_ = true;
+      app.newShowFromDesk();
+      expect(app.depPrompt_.active && app.depPrompt_.asks, "NEW asks before it empties a show that isn't saved");
+      app.handleKeyDown(SDLK_RETURN, SDL_KMOD_NONE);
+      expect(!app.depPrompt_.active && app.project_.decks[0].cues.size() == 1, "...and Enter is CANCEL: the show stays");
+      app.newShowFromDesk();
+      app.handleKeyDown(SDLK_ESCAPE, SDL_KMOD_NONE);
+      expect(!app.depPrompt_.active && app.project_.decks[0].cues.size() == 1, "...Escape too");
+      app.newShowFromDesk();
+      app.depPrompt_.ctaRect = SDL_Rect {100, 100, 80, 30};
+      app.depPrompt_.closeRect = SDL_Rect {200, 100, 80, 30};
+      app.handleMouseDown(120, 110, SDL_BUTTON_LEFT);
+      expect(app.depPrompt_.active && app.project_.decks[0].cues.size() == 1,
+             "the second half of a double click on NEW is not its answer");
+    }
+
+    {
       // THE DESK'S MONITOR PLACES A CUE THE WAY THE OUTPUT DOES. A 480-wide
       // preview of a 1920 output, fed a 960-wide copy of a 1920 source: 1:1
       // fills the output, so it fills the preview; 192 output pixels of offset

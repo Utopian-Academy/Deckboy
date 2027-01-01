@@ -399,8 +399,13 @@ if not only or "5" in only:
     print("check: the output's own drawing hangs")
     with run("draw", [long1, short, long2], env={**WATCH, "DECKBOY_TEST_DRAW_WEDGE": f"12:{how}"}) as db:
         begin(db, 3)
-        began = time.monotonic()
         old = db.proc.pid
+        # Where the clip itself is at a known moment, not when TAKE was sent: a
+        # slow machine takes a second or more to open it, and that second was
+        # counted against the Deckboy that came after (a Mac runner, 2027-01-01:
+        # 34.8 s, "due" 37.2).
+        until(lambda: deck(db)[0] == "Playing" and deck(db)[1] > 0.5, 8)
+        began = time.monotonic() - deck(db)[1]
         pid = took_over(db)
         report("Deckboy is started again", bool(pid), render_log(db)[-600:])
         if pid:

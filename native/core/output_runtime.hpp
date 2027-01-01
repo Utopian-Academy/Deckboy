@@ -46,6 +46,7 @@ struct SourcePlan;
 }
 #include <vector>
 
+#include "record_frame_queue.hpp"
 #include "core/sdl_compat.hpp"
 #include "core/record_file_audio_startup.hpp"
 #include "core/subprocess.hpp"
@@ -668,10 +669,19 @@ struct OutputRuntime {
   CapturedFrame hdrRecordFrame;
   std::deque<CapturedFrame> delayFrames;
   Uint64 lastEgressCaptureAtMs = 0;
-  // When the next egress capture is DUE (ms, fractional): a running deadline,
-  // advanced by one capture interval each time, so a rate that does not
-  // divide the loop's comes out right on average (see captureOutputFrameForEgress).
-  double nextEgressCaptureDueMs = 0.0;
+  // Which of the output's pictures this sink takes (core/record_frame_queue.hpp),
+  // and which the test card's HDR recording does (renderOutputCompositor).
+  deckboy::core::EgressCadence egressCadence;
+  deckboy::core::EgressCadence testCardCadence;
+  double egressFpsHint = 0.0;   // the rate hint the last look came with
+  // A FILE RECORDING'S PICTURES, each once and in order, between the capture
+  // and the pacer. All of them are `shared`. recordQueuedAtMs is the capture
+  // time of the last one put in, so none goes in twice, and recordLastWritten
+  // is what the pacer repeats when none has come.
+  deckboy::core::RecordFrameQueue<CapturedFrame> recordFrames;
+  Uint64 recordQueuedAtMs = 0;
+  CapturedFrame recordLastWritten;
+  Uint64 recordPrimingSinceMs = 0;
   Uint64 lastStreamCaptureSentAtMs = 0;
   // House overlay: the still laid over this output's picture. Cached against
   // the path it came from, so it is decoded once rather than every frame.

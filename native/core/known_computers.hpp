@@ -157,7 +157,7 @@ class Known {
 #endif
     if (const char* test = std::getenv("DECKBOY_TEST_ASK_COMPUTERS")) {
       on_ = true;
-      testDrives_ = "," + lower(test) + ",";
+      testDrives_ = std::string(1, ',').append(lower(test)).append(1, ',');
     }
     if (!on_) return false;
     std::ifstream in(file_, std::ios::binary);
@@ -289,7 +289,7 @@ class Known {
   bool knowsLocked(const std::string& name) const {
     if (allowed_.count(name) || showsOwn_.count(name)) return true;
     if (name == "localhost" || name == "127.0.0.1") return true;
-    if (testDrives_.find("," + name + ",") != std::string::npos) return true;
+    if (testDrives_.find(std::string(1, ',').append(name).append(1, ',')) != std::string::npos) return true;
     return alsoKnown_ && alsoKnown_(name);
   }
 

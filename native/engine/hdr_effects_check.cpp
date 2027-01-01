@@ -285,9 +285,9 @@ struct Card final : Runner {
     const Style styles[] = {{"portal", ::TransitionStyle::Portal}, {"shatter", ::TransitionStyle::Shatter},
                             {"clouds", ::TransitionStyle::Clouds}, {"ghastly", ::TransitionStyle::Ghastly},
                             {"matte", ::TransitionStyle::Matte}};
-    Bytes bytes;
+    Bytes sdrBytes;
     Light plain, bright;
-    sdrPicture(w, h, 0, bytes, plain);
+    sdrPicture(w, h, 0, sdrBytes, plain);
     hdrPicture(w, h, bright);
     const float inTop = look(bright, w, h).top;
     std::vector<std::uint8_t> field(static_cast<std::size_t>(w) * h * 4, 255);
@@ -324,7 +324,7 @@ struct Card final : Runner {
       for (const double progress : {0.15, 0.5, 0.85}) {
         gpu::TransitionPlan plan;
         gpu::TransitionSource source;
-        source.rgba = bytes.data();
+        source.rgba = sdrBytes.data();
         source.stamp = ++serial;
         bool planned = false;
         if (s.style == ::TransitionStyle::Matte) {

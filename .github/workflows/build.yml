@@ -605,6 +605,11 @@ jobs:
           xvfb-run -a ./build/Deckboy --hdr-effects-check | tee hdr-effects.txt
           grep -q "hdr effects: on SDL GPU" hdr-effects.txt
           xvfb-run -a python3 tools/check_hdr_effects.py --exe ./build/Deckboy
+          # ...and into a recording: the right light in the file, and its sound
+          # with its picture.
+          xvfb-run -a python3 tools/check_hdr_recording.py --exe ./build/Deckboy
+          SDL_AUDIO_DRIVER=dummy xvfb-run -a python3 tools/record_avsync_check.py \
+            --exe ./build/Deckboy --standard 640x360@30 --seconds 12 --hdr
 
       # Back to a machine without one, for everything after this: a stream output
       # would draw itself on it, on the processor, at 1080p.
@@ -1352,6 +1357,11 @@ jobs:
           xvfb-run -a python3 tools/record_rate_check.py --exe ./build/Deckboy \
             --fixture main10 --renderer software --readback sync \
             --standard 640x360@25 --seconds 8
+          # Every picture of a clip once and in order, at the clip's own rate. A
+          # runner draws the odd one late; a third of them came out doubled when
+          # only the newest was kept.
+          xvfb-run -a python3 tools/check_recording_cadence.py --exe ./build/Deckboy --rates 24,30 --allow 8
+          xvfb-run -a python3 tools/check_old_pip.py --exe ./build/Deckboy
           # A graphics-card encoder that refuses the take: it goes on, on the CPU.
           xvfb-run -a python3 tools/check_record_encoder_fallback.py --exe ./build/Deckboy
           xvfb-run -a python3 tools/check_recording_disk.py --exe ./build/Deckboy
@@ -2521,6 +2531,10 @@ jobs:
             --fixture main10 --renderer software --readback sync `
             --standard 640x360@25 --seconds 8
           if ($LASTEXITCODE -ne 0) { Fail-Check "programme capture failed" }
+          python tools/check_recording_cadence.py --exe build\Release\Deckboy.exe --rates 24,30 --allow 12
+          if ($LASTEXITCODE -ne 0) { Fail-Check "a recording doubles pictures and leaves others out" }
+          python tools/check_old_pip.py --exe build\Release\Deckboy.exe
+          if ($LASTEXITCODE -ne 0) { Fail-Check "a picture-in-picture cue from an old show draws nothing" }
           python tools/check_record_encoder_fallback.py --exe build\Release\Deckboy.exe
           if ($LASTEXITCODE -ne 0) { Fail-Check "a refused graphics-card encoder lost the take" }
           python tools/check_recording_disk.py --exe build\Release\Deckboy.exe
