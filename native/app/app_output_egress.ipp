@@ -1482,7 +1482,8 @@
     }
     {
       std::lock_guard<std::mutex> lock(writer->audioMutex);
-      constexpr std::size_t kMaxPendingSamples = deckboy::core::record_file_audio::pendingLimit;
+      const std::size_t kMaxPendingSamples = writer->realFileAudio ? deckboy::core::record_file_audio::filePendingLimit
+                                                                   : deckboy::core::record_file_audio::pendingLimit;
       if (deckboy::core::record_file_audio::waiting(writer->realFileAudio,
               writer->audioPipeFd.load(std::memory_order_acquire) >= 0) &&
           deckboy::core::record_file_audio::exceedsPending(writer->pendingAudio.size(), samples.size())) {
@@ -1576,9 +1577,9 @@
         {
           std::unique_lock<std::mutex> lock(writer->mutex);
           writer->cv.wait(lock, [&]() {
-            return writer->stop || !writer->queue.empty();
+            return writer->stop || writer->finishing || !writer->queue.empty();
           });
-          if (writer->stop) {
+          if (writer->stop || writer->queue.empty()) {
             break;
           }
           packet = std::move(writer->queue.front());
@@ -1648,6 +1649,7 @@
         std::lock_guard<std::mutex> audioLock(writer->audioMutex);
         std::lock_guard<std::mutex> lock(writer->mutex);
         writer->stop = true;
+        writer->videoDone = true;
       }
       writer->audioCv.notify_all();
     });
@@ -1729,6 +1731,8 @@
           writer->audioBytesWritten += static_cast<std::uint64_t>(audioByteCount);
         }
       }
+      std::lock_guard<std::mutex> lock(writer->mutex);
+      writer->audioDone = true;
     });
     runtime.streamWriter = writer;
   }
@@ -1789,6 +1793,35 @@
   };
   std::mutex streamFinalizersMutex_;
   std::vector<StreamFinalizer> streamFinalizers_;
+
+  // A take that is stopped while pictures still wait for its encoder: they
+  // belong to it, so the encoder gets them first, here in the background. They
+  // used to be thrown away, and a short take on a slow machine lost its end.
+  // Three seconds without one taken, or twelve in all, and it is closed as it is.
+  static void letTakeFinish(const std::shared_ptr<OutputStreamWriterState>& writer) {
+    {
+      std::lock_guard<std::mutex> lock(writer->mutex);
+      writer->finishing = true;
+    }
+    writer->cv.notify_all();
+    const Uint64 began = SDL_GetTicks();
+    Uint64 movedAt = began;
+    std::uint64_t written = 0;
+    for (;;) {
+      bool done = false;
+      {
+        std::lock_guard<std::mutex> lock(writer->mutex);
+        done = writer->failed || (writer->videoDone && writer->audioDone);
+        if (writer->packetsWritten != written) {
+          written = writer->packetsWritten;
+          movedAt = SDL_GetTicks();
+        }
+      }
+      const Uint64 now = SDL_GetTicks();
+      if (done || now - movedAt > 3000 || now - began > 12000) return;
+      deckboyDelay(5);
+    }
+  }
 
   void launchStreamFinalizer(std::function<void()> work) {
     auto done = std::make_shared<std::atomic<bool>>(false);
@@ -1873,7 +1906,18 @@
     const std::string remuxPath = lastRecordingPath_;
     auto writer = runtime.streamWriter;
     runtime.streamWriter.reset();
-    if (writer) {
+    // Pictures still waiting for the encoder are written first, in the background
+    // (letTakeFinish); everything below that closes its pipes comes after that.
+    // Nothing waiting, as a rule: then it all happens here and now.
+    bool finishFirst = false;
+    if (writer && runtime.streamToFile) {
+      std::lock_guard<std::mutex> lock(writer->mutex);
+      finishFirst = !writer->failed && !writer->stop && !writer->queue.empty();
+    }
+    const bool fileTake = runtime.streamToFile;
+    const std::uint64_t doubled = runtime.recordFrames.repeated(), leftOut = runtime.recordFrames.skipped();
+    auto stopWriter = [writer, fileTake, doubled, leftOut]() {
+      if (!writer) return;
       std::uint64_t sent = 0, lost = 0;
       std::size_t most = 0;
       {
@@ -1893,12 +1937,21 @@
                 << (lost ? ", " + std::to_string(lost) + " lost" : std::string()) << std::endl;
       // And how the pictures reached it: one written twice because the next
       // had not come, one left out because too many had.
-      if (runtime.streamToFile) {
-        std::cerr << "recording: " << runtime.recordFrames.repeated() << " pictures doubled, "
-                  << runtime.recordFrames.skipped() << " left out" << std::endl;
+      if (fileTake) {
+        std::cerr << "recording: " << doubled << " pictures doubled, " << leftOut << " left out" << std::endl;
       }
-    }
+    };
 #ifdef _WIN32
+    void* const audioPipe = runtime.streamAudioPipeHandle;
+    const bool audioConnecting = runtime.streamAudioPipeConnecting;
+    const std::string audioPipeName = runtime.streamAudioPipeName;
+    const int videoFd = runtime.streamProcess.writeFd;
+    runtime.streamAudioPipeHandle = nullptr;
+    runtime.streamAudioPipeName.clear();
+    runtime.streamAudioPipeConnecting = false;
+    runtime.streamProcess.writeFd = -1;
+    auto closePipes = [writer, stopWriter, audioPipe, audioConnecting, audioPipeName, videoFd]() {
+    stopWriter();
     // THE AUDIO PIPE'S SERVER END. Once its connector thread is started that
     // thread OWNS it: closing it here, while the thread sat in ConnectNamedPipe
     // for an encoder that had died without opening it, froze the whole app
@@ -1908,22 +1961,16 @@
     // the writer stopped and closes everything itself. (If ffmpeg is connected
     // the open fails with the pipe busy, and the fd below is closed as before.)
     // A pipe no connector was started for is still ours to close.
-    if (runtime.streamAudioPipeHandle) {
-      if (runtime.streamAudioPipeConnecting) {
-        HANDLE poke = CreateFileA(runtime.streamAudioPipeName.c_str(), GENERIC_READ, 0, nullptr, OPEN_EXISTING, 0, nullptr);
+    if (audioPipe) {
+      if (audioConnecting) {
+        HANDLE poke = CreateFileA(audioPipeName.c_str(), GENERIC_READ, 0, nullptr, OPEN_EXISTING, 0, nullptr);
         if (poke != INVALID_HANDLE_VALUE) CloseHandle(poke);
       } else {
-        CloseHandle(reinterpret_cast<HANDLE>(runtime.streamAudioPipeHandle));
+        CloseHandle(reinterpret_cast<HANDLE>(audioPipe));
       }
     }
-    runtime.streamAudioPipeHandle = nullptr;
-    runtime.streamAudioPipeName.clear();
-    runtime.streamAudioPipeConnecting = false;
     // Close the write pipe first so ffmpeg gets EOF on stdin and exits gracefully
-    if (runtime.streamProcess.writeFd >= 0) {
-      _close(runtime.streamProcess.writeFd);
-      runtime.streamProcess.writeFd = -1;
-    }
+    if (videoFd >= 0) _close(videoFd);
     // EOF on the AUDIO input, BEFORE joining its thread. Two reasons, and the
     // order is load-bearing for both.
     //
@@ -1941,6 +1988,8 @@
         _close(audioFd);
       }
     }
+    };
+    if (!finishFirst) closePipes();
     // THE REST HAPPENS OFF THE RENDER THREAD (launchStreamFinalizer): the
     // writers finishing and ffmpeg writing its trailer took 300 ms at every
     // stop and every segment roll, all of it with every output frozen. The
@@ -1952,8 +2001,12 @@
     runtime.streamProcess.hProcess = INVALID_HANDLE_VALUE;
     runtime.streamProcess.readFd = -1;
     const bool encoderToFile = runtime.streamToFile;
-    launchStreamFinalizer([this, writer, encoder, encoderToFile,
+    launchStreamFinalizer([this, writer, encoder, encoderToFile, finishFirst, closePipes,
                            remux = remuxThisTake ? remuxPath : std::string()]() {
+      if (finishFirst) {
+        letTakeFinish(writer);
+        closePipes();
+      }
       if (writer && writer->thread.joinable()) {
         writer->thread.join();
       }
@@ -1975,17 +2028,18 @@
 #else
     pid_t streamPid = runtime.streamPid;
     runtime.streamPid = -1;
-    if (streamPid > 0) {
+    const int videoFd = runtime.streamPipeFd, audioInputFd = runtime.streamAudioPipeFd;
+    runtime.streamPipeFd = -1;
+    runtime.streamAudioPipeFd = -1;
+    auto closePipes = [writer, stopWriter, streamPid, videoFd, audioInputFd, finishFirst]() {
+    stopWriter();
+    // One that has just been given the last pictures reads them to the end of the
+    // pipe and finishes by itself; told to stop, it would leave them in there.
+    if (streamPid > 0 && !finishFirst) {
       kill(streamPid, SIGTERM);
     }
-    if (runtime.streamPipeFd >= 0) {
-      close(runtime.streamPipeFd);
-      runtime.streamPipeFd = -1;
-    }
-    if (runtime.streamAudioPipeFd >= 0) {
-      close(runtime.streamAudioPipeFd);
-      runtime.streamAudioPipeFd = -1;
-    }
+    if (videoFd >= 0) close(videoFd);
+    if (audioInputFd >= 0) close(audioInputFd);
     // The connector publishes into the writer, so the writer holds the fd.
     // Closed BEFORE the joins: a write blocked on a wedged encoder fails at
     // once instead of hanging the main thread (see the Windows branch).
@@ -1995,6 +2049,8 @@
         close(audioFd);
       }
     }
+    };
+    if (!finishFirst) closePipes();
     // THE ENCODER GOES FIRST, THEN THE WRITERS. A writer can be blocked inside
     // write() on a full FIFO, and on macOS and Linux closing that fd from this
     // thread does not wake it. ffmpeg stops reading once it has SIGTERM, so
@@ -2008,14 +2064,23 @@
     const std::string videoPipePath = runtime.streamVideoPipePath;
     runtime.streamAudioPipePath.clear();
     runtime.streamVideoPipePath.clear();
-    launchStreamFinalizer([this, writer, streamPid, encoderToFile, audioPipePath, videoPipePath,
+    launchStreamFinalizer([this, writer, streamPid, encoderToFile, audioPipePath, videoPipePath, finishFirst, closePipes,
                            remux = remuxThisTake ? remuxPath : std::string()]() {
+      if (finishFirst) {
+        letTakeFinish(writer);
+        closePipes();
+      }
       if (streamPid > 0) {
         int status = 0;
         // Same asymmetry as the Windows branch: a file has a trailer to write,
         // and SIGKILLing the muxer mid-finalize is what leaves an unopenable take.
         Uint64 deadline = SDL_GetTicks() + (encoderToFile ? 8000 : 500);
+        bool told = !finishFirst;
         while (waitpid(streamPid, &status, WNOHANG) == 0 && SDL_GetTicks() < deadline) {
+          if (!told && SDL_GetTicks() + 4000 > deadline) {
+            kill(streamPid, SIGTERM);
+            told = true;
+          }
           deckboyDelay(10);
         }
         if (waitpid(streamPid, &status, WNOHANG) == 0) {
@@ -3331,37 +3396,15 @@
         project_.hdrSdrWhiteNits, hlg ? deckboy::core::hdr::Transfer::Hlg : deckboy::core::hdr::Transfer::Pq);
       white = project_.hdrSdrWhiteNits;
     }
-    // A pooled buffer nobody else holds any more (the writer has written it).
-    // They are made ALL AT ONCE, by a worker: a 4K one is 25 MB of memory that
-    // has never been touched, and making them here cost a frame each time, for
-    // the first dozen of every recording. Null while they are being made, and
-    // when the writer is a dozen frames behind: this frame is then not taken,
-    // and the one before it stands, as it does while the card is still busy.
-    auto pooledBuffer = [this](std::size_t bytes) -> std::shared_ptr<std::vector<std::uint8_t>> {
+    // A buffer nobody else holds any more (core/frame_buffers.hpp). Null while
+    // they are being made, and when the writer is as far behind as it may be:
+    // this frame is then not taken, and the one before it stands, as it does
+    // while the card is still busy.
+    auto pooledBuffer = [this](std::size_t bytes) {
       // What a recording can have out at once: five waiting in its queue, one
       // held, and the writer's. Half floats are three times the size.
-      const std::size_t kFrames = bytes <= (std::size_t {32} << 20) ? 16 : 12;
-      if (hdrFramesMaking_.valid()) {
-        if (hdrFramesMaking_.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return nullptr;
-        for (auto& one : hdrFramesMaking_.get()) hdrFramePool_.push_back(std::move(one));
-        // Two sizes at once at most (a recording and a stream): the oldest goes.
-        if (hdrFramePool_.size() > 2 * kFrames) {
-          hdrFramePool_.erase(hdrFramePool_.begin(), hdrFramePool_.begin() + static_cast<std::ptrdiff_t>(kFrames));
-        }
-      }
-      bool theirSize = false;
-      for (auto& pooled : hdrFramePool_) {
-        if (pooled->size() != bytes) continue;
-        theirSize = true;
-        if (pooled.use_count() == 1) return pooled;
-      }
-      if (theirSize) return nullptr;
-      hdrFramesMaking_ = std::async(std::launch::async, [bytes, kFrames] {
-        std::vector<std::shared_ptr<std::vector<std::uint8_t>>> made;
-        for (std::size_t i = 0; i < kFrames; ++i) made.push_back(std::make_shared<std::vector<std::uint8_t>>(bytes));
-        return made;
-      });
-      return nullptr;
+      const std::size_t keep = bytes <= (std::size_t {32} << 20) ? 16 : 12;
+      return hdrFrameBuffers_.get(bytes, keep, std::max(keep, egressWaitingBudget() / std::max<std::size_t>(1, bytes) + 8));
     };
     // GPU P010 FIRST (Direct3D 11): the shader does what the writer's CPU
     // conversion would, and the frame goes down the pipe as it comes back.
@@ -3535,8 +3578,12 @@
     return true;
   }
   std::array<std::shared_ptr<const deckboy::core::hdr::HdrEncoder>, 2> hdrRecordEncoders_;   // PQ, HLG
-  std::vector<std::shared_ptr<std::vector<std::uint8_t>>> hdrFramePool_;   // readHdrCompositorSignal
-  std::future<std::vector<std::shared_ptr<std::vector<std::uint8_t>>>> hdrFramesMaking_;   // and the ones on their way
+  deckboy::core::FrameBuffers hdrFrameBuffers_;   // readHdrCompositorSignal
+  // How much memory a recording's pictures may take while its encoder starts.
+  static std::size_t egressWaitingBudget() {
+    static const std::size_t bytes = deckboy::core::RecordStartRoom::budget(SDL_GetSystemRAM());
+    return bytes;
+  }
   std::array<int, 2> hdrRecordEncoderWhite_ {};
 
   // ---- A recording that reads the programme instead of drawing it ---------
@@ -4114,16 +4161,8 @@
   // publication still points at it), or a new one. A handful at most, since
   // the writer's queue is bounded.
   std::shared_ptr<std::vector<std::uint8_t>> pooledEgressBuffer(OutputRuntime& runtime, std::size_t bytes) {
-    for (auto& pooled : runtime.egressFramePool) {
-      if (pooled.use_count() == 1 && pooled->size() == bytes) return pooled;
-    }
-    auto& pool = runtime.egressFramePool;
-    pool.erase(std::remove_if(pool.begin(), pool.end(),
-                              [&](const auto& b) { return b.use_count() == 1 && b->size() != bytes; }),
-               pool.end());
-    auto fresh = std::make_shared<std::vector<std::uint8_t>>(bytes);
-    if (pool.size() < 12) pool.push_back(fresh);
-    return fresh;
+    auto buffer = runtime.egressFrames.get(bytes, 12, std::max<std::size_t>(12, egressWaitingBudget() / std::max<std::size_t>(1, bytes) + 8));
+    return buffer ? buffer : std::make_shared<std::vector<std::uint8_t>>(bytes);   // none made yet: this picture still counts
   }
 
   const OutputRuntime::CapturedFrame* outputFrameForEgress(int outputIndex, OutputRuntime& runtime) const {
@@ -4501,6 +4540,11 @@
       const std::uint64_t behindNow = owed - runtime->recordFramesWritten;
       pacerRepeats = static_cast<int>(std::min<std::uint64_t>(behindNow, 4u));
       const auto& startupWriter = runtime->streamWriter;
+      {
+        std::lock_guard<std::mutex> lock(startupWriter->mutex);
+        startupWriter->maxQueued = startupWriter->startRoom.room(
+          startupWriter->packetsWritten, startupWriter->queue.size(), frame->bytes(), rate, egressWaitingBudget());
+      }
       if (startupWriter && deckboy::core::record_file_audio::waiting(startupWriter->realFileAudio,
               startupWriter->audioPipeFd.load(std::memory_order_acquire) >= 0)) {
         // The sole producer reserves a bounded prefix BEFORE consuming PCM.
@@ -4508,14 +4552,13 @@
         std::lock_guard<std::mutex> lock(startupWriter->mutex);
         if (startupWriter->stop || startupWriter->failed) return;
         pacerRepeats = deckboy::core::record_file_audio::reserveStartupSlots(pacerRepeats,
-          startupWriter->queue.size(), OutputStreamWriterState::kMaxQueuedPackets);
+          startupWriter->queue.size(), startupWriter->maxQueued);
         if (pacerRepeats == 0) return;
       } else {
         // No more than the writer has room for, asked BEFORE a picture or its
         // sound is taken: what it refused was gone, sound and all.
         std::lock_guard<std::mutex> lock(startupWriter->mutex);
-        const std::size_t room = OutputStreamWriterState::kMaxQueuedPackets -
-          std::min(startupWriter->queue.size(), OutputStreamWriterState::kMaxQueuedPackets);
+        const std::size_t room = startupWriter->maxQueued - std::min(startupWriter->queue.size(), startupWriter->maxQueued);
         pacerRepeats = static_cast<int>(std::min(static_cast<std::size_t>(pacerRepeats), room));
         if (pacerRepeats == 0) {
           startupWriter->packetsDropped += 1;   // the encoder is not draining
@@ -4760,7 +4803,7 @@
     {
       std::lock_guard<std::mutex> lock(writer->mutex);
       for (int repeat = 0; repeat < pacerRepeats; ++repeat) {
-        if (writer->queue.size() >= OutputStreamWriterState::kMaxQueuedPackets) {
+        if (writer->queue.size() >= writer->maxQueued) {
           // Genuinely lost: the encoder is not draining. Counted so the pacer's
           // accounting stays honest -- it used to increment regardless, so a
           // file that ran short still reported every frame delivered.

@@ -12,7 +12,11 @@ the clip's own rate and reads the numbers back.
 
     python3 tools/check_recording_cadence.py --exe ./build/Deckboy
         [--rates 24,25,30,50,60] [--seconds 12] [--allow 1] [--size 640x360]
-        [--hdr]  [--pre "COMMAND"]...
+        [--slow-encoder 1.5]  [--hdr]  [--pre "COMMAND"]...
+
+--slow-encoder stops the encoder for that many seconds just after it has opened,
+as a busy machine, a cold disk or a virus scanner does: the pictures wait for it
+(core/record_start_room.hpp). Not on Windows, where it needs no help.
 
 --allow is how many pictures in a hundred may be doubled, and as many left out,
 for a machine that cannot draw at the rate at all (a CI runner's software
@@ -63,6 +67,15 @@ def one_rate(args, rate, root):
     clip = os.path.join(root, "numbers.mkv")
     seam.build_clip(clip, rate, args.seconds + 12)
     env = dict(os.environ, DECKBOY_ROOT=root, DECKBOY_COMPANION_PORT=str(args.port))
+    if args.slow_encoder:
+        real = shutil.which("ffmpeg")
+        os.makedirs(os.path.join(root, "slow"))
+        slow = os.path.join(root, "slow", "ffmpeg")   # found first: only Windows reads DECKBOY_FFMPEG
+        with open(slow, "w") as script:
+            script.write('#!/bin/sh\ncase "$*" in *prores*) (sleep 0.6; kill -STOP $$; sleep %s; kill -CONT $$) &;; esac\n'
+                         'exec "%s" "$@"\n' % (args.slow_encoder, real))
+        os.chmod(slow, 0o755)
+        env["PATH"] = os.path.dirname(slow) + os.pathsep + env.get("PATH", "")
     log_path = os.path.join(root, "log.txt")
     with open(log_path, "w") as log:
         app = subprocess.Popen([args.exe, "--import", clip], env=env, cwd=os.path.dirname(args.exe) or ".",
@@ -98,6 +111,7 @@ def one_rate(args, rate, root):
         print("FAIL %s fps: nothing was recorded -- see %s" % (rate, log_path))
         return False
     frames, doubled, left_out, backwards, where = judge(seam.frame_numbers(files[-1]))
+    behind = re.findall(r"encoder: stopped after \d+ frames, at most (\d+) behind", open(log_path, errors="replace").read())
     said = re.findall(r"recording: (\d+) pictures doubled, (\d+) left out", open(log_path, errors="replace").read())
     allowed = int(frames * args.allow / 100.0)
     right = (frames > float(rate) * args.seconds * 0.8 and doubled <= allowed and left_out <= allowed
@@ -106,6 +120,15 @@ def one_rate(args, rate, root):
           % ("ok  " if right else "FAIL", rate, frames, doubled, left_out, backwards,
              "%s and %s" % said[-1] if said else "nothing",
              " (%s)" % " ".join(where) if where else ""))
+    if args.slow_encoder:
+        # It has to have been slow, or this showed nothing.
+        slow_enough = bool(behind) and int(behind[-1]) > float(rate) * args.slow_encoder * 0.5
+        print("%s the encoder was at most %s pictures behind" % ("ok  " if slow_enough else "FAIL", behind[-1] if behind else "?"))
+        right = right and slow_enough
+    if not right:
+        for line in open(log_path, errors="replace").read().splitlines():
+            if re.search(r"record|encoder|decoder moved", line):
+                print("     | " + line[:200])
     return right
 
 
@@ -119,6 +142,7 @@ def main():
     parser.add_argument("--port", type=int, default=5618)
     parser.add_argument("--pre", action="append", default=[], metavar="COMMAND")
     parser.add_argument("--keep", action="store_true")
+    parser.add_argument("--slow-encoder", type=float, default=0.0, metavar="SECONDS")
     args = parser.parse_args()
     args.exe = os.path.abspath(args.exe)
     right = True

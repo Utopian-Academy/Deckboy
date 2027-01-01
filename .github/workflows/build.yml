@@ -1361,6 +1361,9 @@ jobs:
           # runner draws the odd one late; a third of them came out doubled when
           # only the newest was kept.
           xvfb-run -a python3 tools/check_recording_cadence.py --exe ./build/Deckboy --rates 24,30 --allow 8
+          # ...and with an encoder that stands still for a second and a half just
+          # after it opened: its pictures wait for it. Forty-five of 360 were lost.
+          xvfb-run -a python3 tools/check_recording_cadence.py --exe ./build/Deckboy --rates 30 --allow 8 --slow-encoder 1.5
           xvfb-run -a python3 tools/check_old_pip.py --exe ./build/Deckboy
           # A graphics-card encoder that refuses the take: it goes on, on the CPU.
           xvfb-run -a python3 tools/check_record_encoder_fallback.py --exe ./build/Deckboy
