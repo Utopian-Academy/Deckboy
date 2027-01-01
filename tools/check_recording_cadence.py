@@ -129,7 +129,7 @@ def one_rate(args, rate, root):
         right = right and slow_enough
     if not right:
         for line in open(log_path, errors="replace").read().splitlines():
-            if re.search(r"record|encoder|decoder moved", line):
+            if re.search(r"record|encoder|decoder moved|no new frame|clock", line):
                 print("     | " + line[:200])
     return right
 
