@@ -15,7 +15,12 @@ one line for each, so one sitting says which way loses nothing:
   three-frames  recorded, the output queues three
   on-top        recorded, the output above every window (DECKBOY_OUTPUT_ON_TOP=1)
   no-desk       recorded, the desk minimized
+
+and, on request (--only):
+
   flip-fixes    recorded, DECKBOY_OUTPUT_FLIP_FIX=dwm,frame (builds that have it)
+  software      recorded, the output drawn by SDL's own software renderer
+  output-off    recorded, with no output window up
 
     python tools/output_clock_trial.py --exe Deckboy.exe [--seconds 30] [--only a,b]
 
@@ -44,7 +49,10 @@ WAYS = [
     ("on-top", True, {"DECKBOY_OUTPUT_ON_TOP": "1"}, False),
     ("no-desk", True, {}, True),
     ("flip-fixes", True, {"DECKBOY_OUTPUT_FLIP_FIX": "dwm,frame"}, False),
+    ("software", True, {"DECKBOY_OUTPUT_RENDERER": "software"}, False),
+    ("output-off", True, {}, False),
 ]
+ON_REQUEST = ("flip-fixes", "software", "output-off")
 
 
 def machine():
@@ -133,6 +141,17 @@ def windows_of(pid):
     return output is not None, desk, over
 
 
+def processor_seconds(app):
+    """What the app itself has used of the processors so far."""
+    if sys.platform != "win32":
+        return None
+    import ctypes
+    times = [ctypes.c_uint64() for _ in range(4)]
+    if not ctypes.windll.kernel32.GetProcessTimes(ctypes.c_void_p(int(app._handle)), *[ctypes.byref(t) for t in times]):
+        return None
+    return (times[2].value + times[3].value) / 1.0e7
+
+
 def one_way(args, name, record, extra, no_desk, folder):
     root = os.path.join(folder, name)
     os.makedirs(os.path.join(root, "data"))
@@ -162,9 +181,14 @@ def one_way(args, name, record, extra, no_desk, folder):
                 if no_desk and desk:
                     ctypes.windll.user32.ShowWindow(desk, 6)   # SW_MINIMIZE
             time.sleep(4)
+            if name == "output-off":
+                seam.send(args.port, "OUTPUT OFF")
             if record:
                 seam.send(args.port, "RECORD on")
+            used = processor_seconds(app)
+            began = time.monotonic()
             time.sleep(args.seconds)
+            busy = (processor_seconds(app) - used) / (time.monotonic() - began) if used is not None else None
             if record:
                 seam.send(args.port, "RECORD off")
                 time.sleep(3)
@@ -193,7 +217,9 @@ def one_way(args, name, record, extra, no_desk, folder):
     if over:
         print("              over the output: " + ", ".join(sorted(set(over))))
     desk = read["windows"].get("desk", {})
-    print("              desk drew %d" % desk.get("presents", 0))
+    print("              the output kept %s a second, the desk drew %d%s"
+          % ("%.1f" % output["steady_hz"] if output.get("steady_hz") else "?", desk.get("presents", 0),
+             "; Deckboy used %.1f processors" % busy if busy is not None else ""))
     sys.stdout.flush()
 
 
@@ -212,7 +238,7 @@ def main():
     seam.build_clip(os.path.join(folder, "numbers.mkv"), args.rate, args.seconds + 15)
     wanted = [n.strip() for n in args.only.split(",") if n.strip()]
     for name, record, extra, no_desk in WAYS:
-        if not wanted or name in wanted:
+        if name in wanted or (not wanted and name not in ON_REQUEST):
             one_way(args, name, record, extra, no_desk, folder)
     print("traces: " + folder)
     return 0
