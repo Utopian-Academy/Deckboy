@@ -149,20 +149,16 @@ jobs:
           Write-Host "CPU $($cpu.Name) x $env:NUMBER_OF_PROCESSORS"
           g++ -std=c++20 -O1 -static -o who.exe tools/who.cpp -ldbghelp -lwinmm
           $exe = (Get-ChildItem app -Recurse -Filter Deckboy.exe | Select-Object -First 1).FullName
-          $tries = @(@('all three', ''), @('all three', ''), @('encoder never first', 'DECKBOY_TEST_NO_FIRST'), @('the desk as often', 'DECKBOY_TEST_NO_DESK'),
-                     @('a small pipe', 'DECKBOY_TEST_NO_PIPE'), @('all three', ''))
-          $n = 0
-          foreach ($t in $tries) {
-            $n++
-            foreach ($v in 'DECKBOY_TEST_NO_FIRST', 'DECKBOY_TEST_NO_DESK', 'DECKBOY_TEST_NO_PIPE') { [Environment]::SetEnvironmentVariable($v, $null) }
-            if ($t[1]) { [Environment]::SetEnvironmentVariable($t[1], '1') }
-            Write-Host "=== $n $($t[0])"
-            $rates = if ($t[1]) { '30' } else { '24,30' }
-            if ($n -eq 2) { $spy = Start-Process .\who.exe -ArgumentList 6500,8000 -PassThru -NoNewWindow -RedirectStandardOutput "who$n.txt"; $rates = '30' }
-            python tools/check_recording_cadence.py --exe $exe --rates $rates --allow 12
+          foreach ($n in 1..4) {
+            Write-Host "=== round $n"
+            if ($n -eq 2) { $spy = Start-Process .\who.exe -ArgumentList 6500,8000 -PassThru -NoNewWindow -RedirectStandardOutput "who$n.txt" }
+            python tools/check_recording_cadence.py --exe $exe --rates $(if ($n -eq 2) { '30' } else { '24,30' }) --allow 12 --log
             if ($n -eq 2) { $spy.WaitForExit(40000) | Out-Null; Get-Content "who$n.txt" }
           }
           Write-Host "=== a short take"
-          python tools/check_recording_cadence.py --exe $exe --rates 30 --allow 30 --seconds 1.5
+          python tools/check_recording_cadence.py --exe $exe --rates 30 --allow 30 --seconds 1.5 --log
+          Write-Host "=== segments"
+          ffmpeg -v error -y -f lavfi -i "testsrc2=s=1280x720:r=30:d=60,noise=alls=40:allf=t" -f lavfi -i "sine=f=440:r=48000:d=60" -c:v libx264 -preset ultrafast -pix_fmt yuv420p -c:a aac seg.mp4
+          python tools/record_segment_check.py --exe $exe --media seg.mp4
           exit 0
 

@@ -1906,17 +1906,21 @@
     const std::string remuxPath = lastRecordingPath_;
     auto writer = runtime.streamWriter;
     runtime.streamWriter.reset();
-    // Pictures still waiting for the encoder are written first, in the background
-    // (letTakeFinish); everything below that closes its pipes comes after that.
-    // Nothing waiting, as a rule: then it all happens here and now.
+    // A file's encoder gets the pictures still on their way to it first, in the
+    // background (letTakeFinish); everything below that closes its pipes comes
+    // after that. Also with an empty queue: one can be half written, and the pipe
+    // holds more. Told to stop at once, it left those in there, a picture or two
+    // at every STOP and at every roll to the next file.
     bool finishFirst = false;
     if (writer && runtime.streamToFile) {
       std::lock_guard<std::mutex> lock(writer->mutex);
-      finishFirst = !writer->failed && !writer->stop && !writer->queue.empty();
+      finishFirst = !writer->failed && !writer->stop;
     }
     const bool fileTake = runtime.streamToFile;
-    const std::uint64_t doubled = runtime.recordFrames.repeated(), leftOut = runtime.recordFrames.skipped();
-    auto stopWriter = [writer, fileTake, doubled, leftOut]() {
+    const std::uint64_t doubled = runtime.recordFrames.repeated() + runtime.egressCadence.shownAgain,
+                        leftOut = runtime.recordFrames.skipped() + runtime.egressCadence.neverShown,
+                        ofOutput = runtime.egressCadence.neverShown;
+    auto stopWriter = [writer, fileTake, doubled, leftOut, ofOutput]() {
       if (!writer) return;
       std::uint64_t sent = 0, lost = 0;
       std::size_t most = 0;
@@ -1938,7 +1942,8 @@
       // And how the pictures reached it: one written twice because the next
       // had not come, one left out because too many had.
       if (fileTake) {
-        std::cerr << "recording: " << doubled << " pictures doubled, " << leftOut << " left out" << std::endl;
+        std::cerr << "recording: " << doubled << " pictures doubled, " << leftOut << " left out"
+                  << (ofOutput ? " (" + std::to_string(ofOutput) + " the output never showed)" : std::string()) << std::endl;
       }
     };
 #ifdef _WIN32
@@ -2115,6 +2120,8 @@
       runtime.recordAudioDelayChunks = 0;
       runtime.recordClock = RecordClockSteer{};
       runtime.recordFrames.forgetCounts();
+      runtime.recordSteady.restart();
+      runtime.egressCadence.forgetCounts();
       // Kept for an encoder that is only starting again (they go by age then);
       // a take that is over gives the memory back.
       const auto index = static_cast<std::size_t>(&runtime - outputRuntimes_.data());
@@ -2310,7 +2317,7 @@
     }
     runtime.streamProcess.stop();
     SpawnOptions options = SpawnOptions::pipedStdin();
-    options.stdinBufferBytes = std::getenv("DECKBOY_TEST_NO_PIPE") ? 0 : std::size_t {1} << 20;
+    options.stdinBufferBytes = std::size_t {1} << 20;
     if (!runtime.streamLogPath.empty()) {   // what the encoder says, kept (streamEncoderSaid)
       options.stderrMode = StdioMode::File;
       options.stderrPath = runtime.streamLogPath;
@@ -2434,6 +2441,9 @@
     runtime.streamAudioPipeFd = -1;
     setCloseOnExec(runtime.streamPipeFd);
     setFdBlockingMode(runtime.streamPipeFd, true);
+#ifdef F_SETPIPE_SZ
+    (void) fcntl(runtime.streamPipeFd, F_SETPIPE_SZ, 1 << 20);   // 64 KB otherwise: a 4K picture was 500 waits
+#endif
     return true;
   }
 #endif
@@ -3332,6 +3342,7 @@
     kept.capturedAtMs = capturedAtMs;
     kept.hdrEncoder = frame.hdrEncoder;
     kept.shared = frame.shared;
+    runtime.recordSteady.arrived(capturedAtMs, recordingFps(runtime.egressFpsHint));
     runtime.recordFrames.push(std::move(kept));
     runtime.recordQueuedAtMs = capturedAtMs;
   }
@@ -3355,6 +3366,7 @@
       kept.hdrEncoder = frame.hdrEncoder;
       kept.shared = frame.shared ? frame.shared : std::make_shared<const std::vector<std::uint8_t>>(frame.pixels);
       runtime.recordQueuedAtMs = frame.capturedAtMs;
+      runtime.recordSteady.arrived(frame.capturedAtMs, recordingFps(runtime.egressFpsHint));
       runtime.recordFrames.push(std::move(kept));
     };
     const int delayMs =
@@ -4368,15 +4380,22 @@
       if (!placeholder) queueNewRecordingFrames(outputIndex, *runtime, *frame);
       if (runtime->recordPacerStartMs == 0) {
         // The clock starts once the queue holds what it is meant to: a start
-        // on an empty one wrote the first picture over and over. A quarter of
-        // a second at most, for an output that draws nothing yet.
+        // on an empty one wrote the first picture over and over. And once they
+        // come evenly: the encoder and the readback have only just opened, and
+        // a take began with the pictures that held up. Half a second at most; a
+        // quarter for an output that draws nothing yet.
         // Ones still there from a moment ago are as good (an encoder that was
         // refused and started again); older ones belong to an earlier take.
         queue.keepOnly([&](const OutputRuntime::CapturedFrame& one) {
           return fitsRecording(*runtime, one) && one.capturedAtMs + 500 >= nowMs;
         });
         if (runtime->recordPrimingSinceMs == 0) runtime->recordPrimingSinceMs = nowMs;
-        if (!queue.ready() && nowMs - runtime->recordPrimingSinceMs < 250) return;
+        const Uint64 waited = nowMs - runtime->recordPrimingSinceMs;
+        if (!queue.ready() && waited < 250) return;
+        if (queue.ready() && !runtime->recordSteady.steady(recordingFps(fpsHint)) && waited < 500) return;
+        queue.startWith(queue.cushion() + 1);
+        runtime->egressCadence.forgetCounts();
+        for (OutputRuntime& one : outputRuntimes_) one.recordGapLinesLeft = 8;
         runtime->recordPacerStartMs = nowMs;
         // The sound starts here too: what was played while the pictures
         // gathered belongs to none of them.
@@ -4546,7 +4565,7 @@
         startupWriter->maxQueued = deckboy::core::record_room::pictures(frame->bytes(), rate, egressWaitingBudget());
       }
 #ifdef _WIN32
-      if (processorDraws_ && !std::getenv("DECKBOY_TEST_NO_FIRST")) {
+      if (processorDraws_) {
         std::size_t queued = 0;
         {
           std::lock_guard<std::mutex> lock(startupWriter->mutex);
@@ -4556,7 +4575,6 @@
         if (first != startupWriter->encoderIsFirst) {
           startupWriter->encoderIsFirst = first;
           runtime->streamProcess.goFirst(first);
-          std::cerr << "TEST encoder " << (first ? "first" : "in line") << " at " << SDL_GetTicks() << " behind " << queued << std::endl;
         }
       }
 #endif

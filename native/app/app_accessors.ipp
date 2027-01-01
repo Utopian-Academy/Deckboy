@@ -754,7 +754,8 @@
           runtime->gapLinesForTakeNs = lastTakeNs_;
           runtime->gapLinesLeft = 8;
         }
-        const bool named = gapMs > 250.0 || (sinceTake < 10000.0 && runtime->gapLinesLeft-- > 0);
+        const bool named = gapMs > 250.0 || (sinceTake < 10000.0 && runtime->gapLinesLeft-- > 0) ||
+                           (recordingActive() && runtime->recordGapLinesLeft-- > 0);
         if (named && !windowsHiddenForMeasurement()) {
           // Where the time went, of the loop that draws the desk and the
           // outputs: the rest of the gap is this output's own drawing and

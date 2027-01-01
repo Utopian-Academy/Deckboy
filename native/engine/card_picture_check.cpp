@@ -175,6 +175,23 @@ int runCheck(bool software, bool views) {
     std::printf("card check: no Direct3D 11 device (%08lx)\n", static_cast<unsigned long>(hr));
     return 3;
   }
+  // Which card: a laptop has two, and the answer is for this one alone.
+  IDXGIDevice* dxgi = nullptr;
+  IDXGIAdapter* adapter = nullptr;
+  if (SUCCEEDED(d.device->QueryInterface(__uuidof(IDXGIDevice), reinterpret_cast<void**>(&dxgi))) &&
+      SUCCEEDED(dxgi->GetAdapter(&adapter))) {
+    DXGI_ADAPTER_DESC desc {};
+    LARGE_INTEGER v {};
+    if (SUCCEEDED(adapter->GetDesc(&desc))) {
+      adapter->CheckInterfaceSupport(__uuidof(IDXGIDevice), &v);
+      const auto high = static_cast<unsigned long>(v.HighPart), low = static_cast<unsigned long>(v.LowPart);
+      std::printf("card check: %ls, driver %lu.%lu.%lu.%lu\n", desc.Description, high >> 16, high & 0xffffUL,
+                  low >> 16, low & 0xffffUL);
+      std::fflush(stdout);
+    }
+  }
+  if (adapter) adapter->Release();
+  if (dxgi) dxgi->Release();
   if (views && viewsByFormat(d) != 0) return 1;
   namespace h = deckboy::core::hdr;
   const std::vector<std::uint16_t> picture = testPicture();

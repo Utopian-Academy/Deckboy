@@ -203,8 +203,8 @@ struct SpawnOptions {
   // reason it stopped can be read and shown).
   std::string stderrPath;
 
-  // How much its stdin holds before a write waits; 0: the system's own, which on
-  // Windows is 4 KB. (A Windows pipe; elsewhere it is set by the writer.)
+  // How much its stdin holds before a write waits; 0: the system's own, which is
+  // 4 KB. Windows only: on Linux the recorder sets its own pipe's.
   std::size_t stdinBufferBytes = 0;
 
   // If true, child is placed in its own process group / session so it

@@ -690,6 +690,7 @@ struct OutputRuntime {
   deckboy::core::RecordFrameQueue<CapturedFrame> recordFrames;
   Uint64 recordQueuedAtMs = 0;
   CapturedFrame recordLastWritten;
+  deckboy::core::SteadyStart recordSteady;   // a take begins once its pictures come evenly
   Uint64 recordPrimingSinceMs = 0;
   Uint64 lastStreamCaptureSentAtMs = 0;
   // House overlay: the still laid over this output's picture. Cached against
@@ -839,6 +840,7 @@ struct OutputRuntime {
   std::array<float, 3> modeSeen {};           // (App::noteOutputScreenMode)
   Uint64 gapLinesForTakeNs = 0;   // the small gaps after a take that the log names: whose take, and how many more
   int gapLinesLeft = 0;
+  int recordGapLinesLeft = 0;     // and the same while a recording of it runs
   std::uint64_t presentsInSwitch = 0;
   Uint64 loopEventsSeen = 0;      // the loop's clocks at its last present (App::loopEventsNs_)
   Uint64 loopUpdateSeen = 0;
