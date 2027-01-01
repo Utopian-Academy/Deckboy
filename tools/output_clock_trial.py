@@ -165,6 +165,10 @@ def one_way(args, name, record, extra, no_desk, folder, commands=()):
     with open(log_path, "w") as log:
         app = subprocess.Popen([args.exe, "--import", clip], env=env, cwd=os.path.dirname(args.exe) or ".",
                                stdout=log, stderr=subprocess.STDOUT)
+        if extra.get("PROCESSORS") and sys.platform == "win32":
+            import ctypes
+            ctypes.windll.kernel32.SetProcessAffinityMask(ctypes.c_void_p(int(app._handle)),
+                                                          ctypes.c_size_t((1 << int(extra["PROCESSORS"])) - 1))
         try:
             for _ in range(120):
                 try:
@@ -231,7 +235,8 @@ def main():
     parser.add_argument("--port", type=int, default=5621)
     parser.add_argument("--only", default="", help="names, comma separated")
     parser.add_argument("--way", action="append", default=[], metavar="NAME:SETTINGS:COMMANDS",
-                        help="one more way, as quiet:DECKBOY_X=1,DECKBOY_Y=2:STOP;MUTE (not recorded; +NAME is)")
+                        help="one more way, as quiet:DECKBOY_X=1,DECKBOY_Y=2:STOP;MUTE (not recorded; +NAME is;"
+                        " PROCESSORS=2 keeps Deckboy to two)")
     args = parser.parse_args()
     args.exe = os.path.abspath(args.exe)
     for line in machine():
