@@ -121,6 +121,9 @@ struct OutputStreamWriterState {
   bool fileAudioStartupFailed = false; // under writer mutex; not GPU refusal
   std::chrono::steady_clock::time_point fileAudioDeadline{};
   bool stop = false;                // Signal the writer thread to exit
+  bool finishing = false;           // A take is over: write what waits, then exit
+  bool videoDone = false;           // ...and it has, to the last byte
+  bool audioDone = false;
   bool failed = false;              // Writer encountered a fatal error
   std::string failureReason;
   // A QUEUE, not a mailbox. This was a single pendingPacket slot, so a second

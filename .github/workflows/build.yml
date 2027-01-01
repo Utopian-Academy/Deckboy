@@ -126,6 +126,8 @@ jobs:
           python tools/check_recording_cadence.py --exe build\Release\Deckboy.exe --rates 30 --allow 12
           Write-Host "=== B2 again"
           python tools/check_recording_cadence.py --exe build\Release\Deckboy.exe --rates 24,30 --allow 12
+          Write-Host "=== T a take stopped while its encoder starts"
+          python tools/check_recording_cadence.py --exe build\Release\Deckboy.exe --rates 30 --allow 30 --seconds 1.0
           Write-Host "=== S lip sync"
           python tools/record_avsync_check.py --exe build\Release\Deckboy.exe --standard 640x360@30 --seconds 12
           exit 0
