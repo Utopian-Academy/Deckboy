@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        n: [1, 2, 3]
+        n: [1]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
       - name: ffmpeg
@@ -37,5 +37,14 @@ jobs:
           $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
           Write-Host "CPU $($cpu.Name) x $env:NUMBER_OF_PROCESSORS"
           $exe = (Get-ChildItem app -Recurse -Filter Deckboy.exe | Select-Object -First 1).FullName
-          python tools/output_clock_trial.py --exe $exe --rate 30 --seconds 10 --way 'clip::' --way 'clip-3:PROCESSORS=3:' --way 'clip-2:PROCESSORS=2:' --way 'clip-1:PROCESSORS=1:' --way '+rec::' --way '+rec-3:PROCESSORS=3:' --way '+rec-2:PROCESSORS=2:' --way '+rec-1:PROCESSORS=1:'
+          New-Item -ItemType Directory -Force build/Release | Out-Null
+          Get-ChildItem app -Recurse -Filter *.pdb | ForEach-Object { Write-Host "pdb $($_.FullName) $($_.Length)" }
+          Get-ChildItem app -Recurse -Filter Deckboy.pdb | Select-Object -First 1 | Copy-Item -Destination build/Release/
+          $env:_NT_SYMBOL_PATH = (Resolve-Path build/Release).Path + ";" + (Split-Path $exe)
+          g++ -std=c++20 -O1 -static -o who.exe tools/who.cpp -ldbghelp -lwinmm
+          foreach ($w in 'clip::', 'black::STOP') {
+            $spy = Start-Process .\who.exe -ArgumentList 14000,8000 -PassThru -NoNewWindow -RedirectStandardOutput who.txt
+            python tools/output_clock_trial.py --exe $exe --rate 30 --seconds 20 --way $w
+            $spy.WaitForExit(40000) | Out-Null; Get-Content who.txt
+          }
           exit 0
