@@ -100,6 +100,21 @@ def place_at(frames, t):
     return (my + slope * (k - 0.5 - mx) + 0.5) / FPS, slope
 
 
+def longest_still_run(frames, lo, hi):
+    """Find a continuous, readable held picture on the recording's own clock."""
+    best = (lo, lo, None)
+    start, value = lo, None
+    for i in range(lo, hi):
+        f = frames[i]
+        if f is None or f != value:
+            if value is not None and i - start > best[1] - best[0]:
+                best = (start, i, value)
+            start, value = i, f
+    if value is not None and hi - start > best[1] - best[0]:
+        best = (start, hi, value)
+    return best
+
+
 def median(v):
     v = sorted(v)
     return v[len(v) // 2] if v else 0.0
@@ -225,11 +240,22 @@ def main():
                 part = median(group) if group else 999.0
                 check(abs(part) <= abs(base) + limit,
                       "%s, sound and picture are as together as in ordinary playback: %+.1f ms apart, and %+.1f there" % (name, part, base))
-            # held: one frame, and silence
-            a, b = timeline["still"] + 0.25, timeline["on"] - 0.05
-            shown = set(f for f in frames[int(a * FPS):int(b * FPS)] if f is not None)
-            check(len(shown) == 1, "held still, one frame stays up (%s)" % sorted(shown))
-            loud = max((abs(v) for v in pcm[int(a * RATE):int(b * RATE)]), default=0)
+            # RECORD's output clock starts after the command returns and can
+            # differ from the controller's wall clock on a loaded runner.
+            # Locate the actual held plateau in the recorded frame numbers,
+            # rather than sampling a wall-clock interval that can include the
+            # next MOVE. Require a long unbroken still, bounded by reverse
+            # and forward motion, and silence on that same recording clock.
+            lo = max(0, int((timeline["still"] - 0.65) * FPS))
+            hi = min(len(frames), int((timeline["on"] + 0.35) * FPS))
+            first, end, value = longest_still_run(frames, lo, hi)
+            prior = any(f is not None and f > value for f in frames[lo:first]) if value is not None else False
+            after = any(f is not None and f > value for f in frames[end:hi]) if value is not None else False
+            check(end - first >= int(0.35 * FPS) and prior and after,
+                  "held still, one frame stays up between moves (%s, %d frames)" % (value, end - first))
+            # Exclude the edges of the hold, where the transport is settling.
+            a, b = (first + 3) / FPS, (end - 3) / FPS
+            loud = max((abs(v) for v in pcm[int(a * RATE):int(b * RATE)]), default=0) if b > a else 32767
             check(loud < 200, "and it is silent (peak %d)" % loud)
         # A jump, and the motor.
         table("HOLD")
