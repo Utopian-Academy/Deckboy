@@ -131,6 +131,11 @@ const char* dxgiPresentationModeName(int mode);
 // pick, display identify) are meant to be over an output and do not count.
 bool windowCoveredOnItsScreen(void* hwnd);
 
+// True when a taskbar -- the main one, or the copy Windows puts on every other
+// screen -- sits above `hwnd` in z-order, on its screen. The sliver an
+// auto-hidden one leaves at the edge does not count.
+bool taskbarOverWindow(void* hwnd);
+
 // Back to the top of the topmost band, without taking the focus.
 void raiseOutputWindow(void* hwnd);
 
@@ -141,5 +146,38 @@ void markFullscreenWindow(void* hwnd, bool on);
 // IDXGIDevice1::SetMaximumFrameLatency on a Direct3D 11 device (SDL's
 // SDL_PROP_RENDERER_D3D11_DEVICE_POINTER). False where there is none.
 bool setDeviceFrameLatency(void* d3d11Device, unsigned frames);
+
+// How many pictures a window's swap chain holds, the one on the screen
+// included; 0 when it has none (tools/patch_vcpkg_sdl3.py says why it matters).
+unsigned swapChainBuffers(void* swapChain);
+
+// True when a Direct3D 11 device draws on a graphics card. False for WARP,
+// Windows' own renderer on the processor, and where there is no such device.
+// `said` gets the adapter in words, for the log.
+bool deviceOnGraphicsCard(void* d3d11Device, std::string* said = nullptr);
+
+// WINDOWS' SCREEN SAVER, AND SLEEP, OFF THE SHOW. SDL asks for the display to
+// stay on, but Microsoft says in as many words that this "does not stop the
+// screen saver from executing": 3D Text ran on a show computer's card while
+// Deckboy played (Lil-King-II, 2026-12-31). Call every couple of seconds from
+// the main loop, `on` while an output is on a screen. It keeps the computer and
+// its displays awake, tells Windows somebody is there before the saver's time
+// is up (a mouse movement of nothing, and only when nobody has touched the
+// computer), and closes a saver that is running already. No setting of the
+// computer is changed. Returns what it did, for the log; mostly nothing.
+// Elsewhere SDL's own inhibitor does all of it.
+std::string keepScreensForShow(bool on);
+
+// Whether Windows, or the driver, took this Direct3D 11 device away (a reset,
+// a driver update). False for null and on other platforms.
+bool graphicsDeviceLost(void* d3d11Device);
+
+// Whether a Direct3D 11 device can be made on this computer's graphics card
+// just now. Can take a while: not for the main loop. True on other platforms.
+bool graphicsCardAnswers();
+
+// Never comes back: this thread waits inside Direct3D for a lock that another
+// device keeps, as it would in a driver that hangs. For the checks.
+void hangInDirect3DForTest();
 
 }  // namespace deckboy::platform

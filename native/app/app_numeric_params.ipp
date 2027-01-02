@@ -277,6 +277,8 @@ std::vector<std::pair<std::string, std::string>> cueEffectChoices() {
   }
   for (int i = 1; i < static_cast<int>(CueEffectKind::Count); ++i) {
     const auto kind = static_cast<CueEffectKind>(i);
+    if (!deckboy::effects::cueEffectSelectable(kind)) continue;
+    if (std::string_view(deckboy::effects::cueEffectToken(kind)) == "none") continue;
     if (std::find(std::begin(basics), std::end(basics), kind) != std::end(basics)) {
       continue;
     }
@@ -357,6 +359,130 @@ bool effectIndexValid(const std::vector<deckboy::effects::CueEffect>* stack, int
   return stack && index >= 0 && index < static_cast<int>(stack->size());
 }
 
+// Optional Flow Mosh controls use their own state, not legacy A-F.
+deckboy::effects::FlowMoshOperator* flowMoshOperatorAt(int index) {
+  auto* stack = selectedEffectStack();
+  if (!effectIndexValid(stack, index)) return nullptr;
+  auto& fx = (*stack)[static_cast<std::size_t>(index)];
+  return fx.kind == deckboy::effects::CueEffectKind::FlowMosh ? &fx.flowMoshOperator : nullptr;
+}
+
+// Rack configuration uses the standard searchable, keyboard-accessible
+// dropdown. Each change is undoable and fenced to the cue that opened it.
+void flowMoshRackMenu(int index,SDL_Rect anchor,int page) {
+  auto* op=flowMoshOperatorAt(index); const Cue* cue=selectedCueMutable();
+  if(!op || !cue) return;
+  namespace mr=deckboy::moshrack;
+  std::vector<std::pair<std::string,std::string>> options;
+  std::string current;
+  if(page==-1) {
+    const auto bay=[](const char* label,int n) {
+      return deckboy::core::i18n::translate(label)+" "+char('A'+n);
+    };
+    options={{"0",bay("operator",0)},{"1",bay("operator",1)},{"2",bay("operator",2)},
+      {"3",bay("strength",0)},{"4",bay("strength",1)},{"5",bay("strength",2)},{"6","refresh"},
+      {"7","Cut"},{"8","threshold"},{"9","PRESET"},{"done","Done"}};
+  } else if(page==-2) {
+    for(int n=0;n<mr::presetCount;++n)
+      options.emplace_back(std::to_string(n),std::string(mr::familyNames[std::array<int,6>{{0,3,4,5,7,10}}[n/5]])+" / "+mr::refreshNames[n%5]);
+  } else if(page>=0 && page<3) {
+    for(int n=0;n<mr::operators;++n) options.emplace_back(std::to_string(n),mr::operatorName(n));
+    current=std::to_string(op->rack.op[page]);
+  } else if(page>=3 && page<6) {
+    for(int n=0;n<=10;++n) options.emplace_back(std::to_string(n),std::to_string(n*10)+"%");
+    current=std::to_string(int(std::lround(op->rack.weight[page-3]*10)));
+  } else if(page==6) {
+    for(int n=0;n<mr::refreshCount;++n)options.emplace_back(std::to_string(n),mr::refreshNames[n]);
+    current=std::to_string(op->rack.refresh);
+  } else if(page==7) {
+    for(int n=0;n<mr::cutCount;++n)options.emplace_back(std::to_string(n),mr::cutNames[n]);
+    current=std::to_string(op->rack.cut);
+  } else if(page==8) {
+    for(int n=0;n<=10;++n)options.emplace_back(std::to_string(n),std::to_string(n*10)+"%");
+    current=std::to_string(int(std::lround(op->rack.threshold*10)));
+  } else return;
+  openDropdown("effect.flowmosh.rack."+std::to_string(page),anchor,options,current,
+    [this,index,anchor,page,id=cue->id](const std::string& value) {
+      const Cue* now=selectedCueMutable(); auto* currentOp=flowMoshOperatorAt(index);
+      if(!now || now->id!=id || !currentOp) return;
+      if(page==-1) {
+        if(value=="done")return;
+        flowMoshRackMenu(index,anchor,value=="9"?-2:std::atoi(value.c_str())); return;
+      }
+      const int n=std::atoi(value.c_str());
+      pushUndoSnapshot();
+      if(page==-2) {
+        currentOp->rack=deckboy::moshrack::preset(n); currentOp->strength=1.0f;
+        currentOp->mode=deckboy::effects::FlowMoshOperatorMode::Rack;
+      } else if(page<3)currentOp->rack.op[page]=deckboy::moshrack::opIndex(n);
+      else if(page<6)currentOp->rack.weight[page-3]=deckboy::moshrack::sat(n/10.0f);
+      else if(page==6)currentOp->rack.refresh=std::clamp(n,0,4);
+      else if(page==7)currentOp->rack.cut=std::clamp(n,0,2);
+      else currentOp->rack.threshold=deckboy::moshrack::sat(n/10.0f);
+      markProjectDirty();
+      if(page!=-2)flowMoshRackMenu(index,anchor,-1);
+    });
+}
+
+void flowMoshOpenMode(int index) {
+  auto* op = flowMoshOperatorAt(index);
+  const Cue* cue = selectedCueMutable();
+  if (!op || !cue) return;
+  SDL_Rect anchor {};
+  for (const auto& qb : quickButtons_)
+    if (qb.action == QuickAction::FlowMoshMode && qb.param == index && qb.rect.w > anchor.w) anchor = qb.rect;
+  const std::vector<std::pair<std::string, std::string>> choices {
+    {"0","Reference"},{"1","Confidence Fracture"},{"2","Chromatic Slip"},{"3","Mosh Rack"},
+    {"4","SETTINGS"},{"5","PRESET"}};
+  openDropdown("effect.flowmosh.mode", anchor, choices, std::to_string(static_cast<int>(op->mode)),
+    [this,index,anchor,id=cue->id](const std::string& value) {
+      const Cue* now=selectedCueMutable(); auto* current=flowMoshOperatorAt(index);
+      if(!now || now->id!=id || !current) return;
+      if(value=="4" || value=="5") {
+        if(current->mode!=deckboy::effects::FlowMoshOperatorMode::Rack) {
+          pushUndoSnapshot();current->mode=deckboy::effects::FlowMoshOperatorMode::Rack;
+          current->strength=1.0f;markProjectDirty();
+        }
+        flowMoshRackMenu(index,anchor,value=="4"?-1:-2);return;
+      }
+      const int mode=std::clamp(std::atoi(value.c_str()),0,3);
+      pushUndoSnapshot();
+      if(mode==3 && current->mode!=deckboy::effects::FlowMoshOperatorMode::Rack)current->strength=1.0f;
+      current->mode=static_cast<deckboy::effects::FlowMoshOperatorMode>(mode);markProjectDirty();
+      if(mode==3)flowMoshRackMenu(index,anchor,-1);
+    });
+}
+
+void flowMoshNudge(int index, bool shape, float delta) {
+  if (auto* op = flowMoshOperatorAt(index)) {
+    float& value = shape ? op->shape : op->strength;
+    if (std::isfinite(delta) && std::isfinite(value)) {
+      value = std::clamp(value + delta, 0.0f, 1.0f);
+      markProjectDirty();
+    }
+  }
+}
+
+void flowMoshEdit(int index, bool shape) {
+  auto* op = flowMoshOperatorAt(index);
+  const Cue* cue = selectedCueMutable();
+  if (!op || !cue) return;
+  const float raw = shape ? op->shape : op->strength;
+  if (!std::isfinite(raw)) return;
+  const char* label = shape ? "Operator shape" : "Operator strength";
+  openInlineNumericExpressionEditor(shape ? "cue.effect.flowmosh.shape" : "cue.effect.flowmosh.strength",
+    label, "0-100% (supports + - * / and ())", std::to_string(static_cast<int>(std::lround(raw * 100.0f))),
+    [this, index, shape, id=cue->id](double value) {
+      const Cue* now = selectedCueMutable();
+      if (!now || now->id != id || !std::isfinite(value)) return;
+      if (auto* current = flowMoshOperatorAt(index)) {
+        pushUndoSnapshot();
+        (shape ? current->shape : current->strength) = static_cast<float>(std::clamp(value / 100.0, 0.0, 1.0));
+        markProjectDirty();
+      }
+    });
+}
+
 void effectStackRemove(int index) {
   auto* stack = selectedEffectStack();
   if (!effectIndexValid(stack, index)) {
@@ -365,6 +491,9 @@ void effectStackRemove(int index) {
   const Cue* beforeCue = selectedCueMutable();
   const bool wasNeeded = beforeCue ? cueNeedsCpuPixelPath(*beforeCue) : false;
   const std::string gone = deckboy::effects::cueEffectLabel((*stack)[index].kind);
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+  if(beforeCue&&(*stack)[index].musicalRouteToken) (void)deckboy::experimental::musical::multiRouteHub().eraseOwner(beforeCue->id,(*stack)[index].musicalRouteToken);
+#endif
   stack->erase(stack->begin() + index);
   triggerToast("effect removed: " + gone);
   markProjectDirty();
@@ -393,6 +522,13 @@ void effectStackCycleKind(int index) {
     if (kind == deckboy::effects::CueEffectKind::None) {
       return;
     }
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+    if((*live)[index].kind!=kind){
+      if(const Cue* c=selectedCueMutable();c&&(*live)[index].musicalRouteToken)
+        (void)deckboy::experimental::musical::multiRouteHub().eraseOwner(c->id,(*live)[index].musicalRouteToken);
+      (*live)[index].musicalRouteToken=0;
+    }
+#endif
     (*live)[index].kind = kind;
     markProjectDirty();
     syncDatamoshFromStack();
@@ -442,6 +578,12 @@ void effectStackNudge(int index, float delta) {
 // Every one of these takes the PACKED id described on the QuickAction enum:
 // effectIndex * 8 + slot, slot 0-3 for paramA-D and 4 for the amount.
 deckboy::effects::ParamLfo* effectLfoAt(int packed) {
+  if (packed >= kFlowMoshLfoPackBase) {
+    const int relative = packed - kFlowMoshLfoPackBase;
+    auto* op = flowMoshOperatorAt(relative / 2);
+    if (!op) return nullptr;
+    return (relative % 2) ? &op->shapeLfo : &op->strengthLfo;
+  }
   // Any other number of a source's (Cue::paramLfo): the highest range.
   if (packed >= kParamLfoPackBase) {
     Cue* cue = selectedCueMutable();
@@ -1122,6 +1264,9 @@ std::string audioPluginSlotLabel(const deckboy::audiofx::AudioEffect& fx) {
   if (fx.pluginId.empty()) {
     return "choose...";
   }
+  if (deckboy::platform::audioplugin::PluginOpener::get().openingSeconds(fx.pluginId, 48000.0, 2048) > 0.0) {
+    return deckboy::core::i18n::format("{1}: loading", {pluginFileLabel(fx.pluginId)});
+  }
   for (const auto& d : audioPluginCatalog_) {
     if (d.id == fx.pluginId) {
       return d.vendor.empty() ? d.name : (d.vendor + " " + d.name);
@@ -1157,76 +1302,213 @@ audioPluginInstanceForRow(int index) {
   return engine ? engine->audioPluginForSlot(index) : nullptr;
 }
 
-void audioEffectStackChoosePlugin(int index) {
-  auto* stack = selectedAudioEffectStack();
-  if (!audioEffectIndexValid(stack, index)) {
-    return;
-  }
+// Every plugin on this machine as dropdown choices, or false with the reason
+// said. A cue's chain and the tracker's strips (app_music_mixer.ipp) both ask.
+bool audioPluginChoices(std::vector<std::pair<std::string, std::string>>& choices) {
   if (!deckboy::platform::audioplugin::audioPluginsSupported()) {
     // Never an empty list: "you own none" and "this build cannot load them"
     // look identical to an operator, and only one of them is fixable by them.
     triggerToast("this build has no plugin support");
-    return;
+    return false;
   }
   const auto& catalog = audioPluginCatalog(true);
   if (catalog.empty()) {
     const auto paths = deckboy::platform::audioplugin::audioPluginSearchPaths();
     triggerToast(paths.empty() ? "no plugins found"
                                : ("no plugins found in " + paths.front()));
-    return;
+    return false;
   }
-  std::vector<std::pair<std::string, std::string>> choices;
   choices.reserve(catalog.size() + 1);
   choices.push_back({"", "(none)"});
   for (const auto& d : catalog) {
     choices.push_back({d.id, d.vendor.empty() ? d.name : (d.vendor + " " + d.name)});
   }
+  return true;
+}
+
+// THE KNOBS OF A PLUGIN IN A CUE. Deckboy's own effects arrive at
+// audioEffectDefaults, but a plugin's idea of neutral is its own -- a
+// compressor at 50% threshold is not the same claim as a filter at 50%. So the
+// four mapped controls come from the plugin, and it can take seconds, or for
+// ever, to open and say so.
+//
+// THE SLOT HOLDS ITS PLUGIN FROM THE MOMENT IT IS CHOSEN, with the knobs at
+// "nobody has set this" (audiofx::kPluginKnobUnset). Once the plugin is open
+// they are filled in, in every cue that has it, but for those that were set
+// meanwhile. Nothing is put anywhere later, so nothing can land in a slot that
+// was given another plugin since, or in another show.
+static constexpr double kProbeRate = 48000.0;
+static constexpr int kProbeBlock = 2048;   // the rack's and the engine's block, so the key is theirs
+std::set<std::string> pluginKnobsWanted_;  // ids of plugins in cues whose knobs are not known yet
+
+static std::string pluginFileLabel(const std::string& id) {
+  const std::size_t slash = id.find_last_of("/\\");
+  std::string name = slash == std::string::npos ? id : id.substr(slash + 1);
+  if (name.size() > 5 && name.compare(name.size() - 5, 5, ".vst3") == 0) name.resize(name.size() - 5);
+  return name;
+}
+
+void fillPluginKnobs(const std::string& id, const std::vector<deckboy::platform::audioplugin::PluginParameter>& all) {
+  float defaults[4] = {0.5f, 0.5f, 0.5f, 0.5f};
+  int taken = 0;
+  for (const auto& p : all) {
+    if (!p.automatable) continue;
+    if (taken >= 4) break;
+    defaults[taken++] = static_cast<float>(std::clamp(p.defaultValue, 0.0, 1.0));
+  }
+  for (auto& deck : project_.decks) {
+    for (auto& cue : deck.cues) {
+      for (auto& fx : cue.audioEffects) {
+        if (fx.kind != deckboy::audiofx::AudioEffectKind::Plugin || fx.pluginId != id) continue;
+        float* const knobs[4] = {&fx.paramA, &fx.paramB, &fx.paramC, &fx.paramD};
+        for (int k = 0; k < 4; ++k) {
+          if (deckboy::audiofx::pluginKnobUnset(*knobs[k])) *knobs[k] = defaults[k];
+        }
+      }
+    }
+  }
+}
+
+// Once a frame: what has opened since, and what is taking its time.
+void servicePluginOpener() {
+  using Opener = deckboy::platform::audioplugin::PluginOpener;
+  auto& opener = Opener::get();
+  for (auto it = pluginKnobsWanted_.begin(); it != pluginKnobsWanted_.end();) {
+    const std::string id = *it;
+    // The cue on air may have taken it already: ask that one.
+    std::shared_ptr<deckboy::platform::audioplugin::AudioPluginInstance> live;
+    for (int d = 0; d < static_cast<int>(project_.decks.size()) && !live; ++d) {
+      MediaEngine* const engine = mediaEngineForDeck(d);
+      for (int slot = 0; engine && slot < 8 && !live; ++slot) {
+        auto one = engine->audioPluginForSlot(slot);
+        if (one && one->descriptor().id == id) live = one;
+      }
+    }
+    if (live) {
+      fillPluginKnobs(id, live->parameters());
+      triggerToast("loaded " + live->descriptor().name);
+      it = pluginKnobsWanted_.erase(it);
+      continue;
+    }
+    const auto status = opener.request(id, kProbeRate, kProbeBlock);
+    if (status == Opener::Status::Opening) {
+      ++it;
+      continue;
+    }
+    if (auto probe = opener.take(id, kProbeRate, kProbeBlock)) {
+      fillPluginKnobs(id, probe->parameters());
+      triggerToast("loaded " + probe->descriptor().name);
+      opener.giveBack(id, kProbeRate, kProbeBlock, std::move(probe));   // the cue that plays it takes this one
+    } else {
+      fillPluginKnobs(id, {});
+      triggerToast("could not load that plugin", ToastKind::Warning, kToastReadableMs);
+    }
+    it = pluginKnobsWanted_.erase(it);
+  }
+  // Said once, by name: chipsounds sat for over five minutes waiting on a
+  // window of its own.
+  for (const std::string& id : opener.slowerThan(4.0)) {
+    triggerToastTranslated(deckboy::core::i18n::format("{1} is still loading: it may be waiting on a window of its own", {pluginFileLabel(id)}),
+                           ToastKind::Warning, kToastReadableMs);
+  }
+  opener.closeUnclaimed(60.0);
+}
+
+// The plugin a remote command means: its id, its name, or part of its name.
+bool findAudioPlugin(const std::string& wanted, std::string& id, std::string& why) {
+  if (!deckboy::platform::audioplugin::audioPluginsSupported()) {
+    why = "this build has no plugin host";
+    return false;
+  }
+  const auto& catalog = audioPluginCatalog(true);
+  if (wanted.empty()) {
+    // NAME THE OPTIONS. An empty failure makes the caller guess, and the
+    // guess is a file path.
+    std::string some;
+    for (std::size_t i = 0; i < catalog.size() && i < 6; ++i) {
+      if (!some.empty()) some += ", ";
+      some += catalog[i].name;
+    }
+    why = "needs a plugin name (" + std::to_string(catalog.size()) + " installed" +
+          (some.empty() ? ")" : ", e.g. " + some + ")");
+    return false;
+  }
+  const std::string lowered = toLower(wanted);
+  using Descriptor = deckboy::platform::audioplugin::PluginDescriptor;
+  // TWO PLUGINS WITH ONE NAME: a .vst3 bundle before a bare .dll. Installers
+  // leave old VST2 copies in the VST3 folder itself ("VST3/JUPITER-8.dll"
+  // beside "VST3/Roland Cloud/JUPITER-8.vst3"), the scan lists both, and the
+  // .dll came first, so JUPITER-8, Neutron 3 and RC-20 "could not load" by
+  // name while each loaded by its .vst3 path (Windy, 2026-12-23). A .dll
+  // there is only possibly a VST3 (iZotope ship some that way, so it stays
+  // in the list); the bundle certainly is one.
+  const auto bundle = [](const Descriptor& d) {
+    const std::string p = toLower(d.path);
+    return p.size() >= 5 && p.compare(p.size() - 5, 5, ".vst3") == 0;
+  };
+  const auto better = [&](const Descriptor* had, const Descriptor& d) { return !had || (!bundle(*had) && bundle(d)); };
+  const Descriptor* exact = nullptr;
+  const Descriptor* partial = nullptr;
+  for (const auto& d : catalog) {
+    if (d.id == wanted) {
+      id = d.id;
+      return true;
+    }
+    const std::string name = toLower(d.name);
+    if (name == lowered) {
+      if (better(exact, d)) exact = &d;
+    } else if (name.find(lowered) != std::string::npos && better(partial, d)) {
+      partial = &d;   // used only when no name matches exactly
+    }
+  }
+  const Descriptor* match = exact ? exact : partial;
+  if (!match) {
+    why = "no plugin matching '" + wanted + "' among " + std::to_string(catalog.size()) + " installed";
+    return false;
+  }
+  id = match->id;
+  return true;
+}
+
+void audioEffectStackChoosePlugin(int index) {
+  auto* stack = selectedAudioEffectStack();
+  std::vector<std::pair<std::string, std::string>> choices;
+  if (!audioEffectIndexValid(stack, index) || !audioPluginChoices(choices)) {
+    return;
+  }
   openDropdown("cue.audiofx.plugin", lastInlineEditorAnchorRect_, choices,
                (*stack)[index].pluginId,
-               [this, index](const std::string& id) {
-    // THE PARAMETERS COME FROM THE PLUGIN. Deckboy's own effects arrive at
-    // audioEffectDefaults, but a plugin's idea of neutral is its own -- a
-    // compressor at 50% threshold is not the same claim as a filter at 50%.
-    // So the four mapped controls are seeded by opening the plugin once, here,
-    // on the main thread, and reading what it says its defaults are.
-    float seeded[4] = {0.5f, 0.5f, 0.5f, 0.5f};
-    std::string name = "none";
-    if (!id.empty()) {
-      auto probe = deckboy::platform::audioplugin::openAudioPlugin(id, 48000.0, 2048);
-      if (!probe) {
-        triggerToast("could not load that plugin");
+               [this, index](const std::string& id) { audioEffectStackPutPlugin(index, id); });
+}
+
+// The plugin into slot `index` of the selected cues, from now on.
+void audioEffectStackPutPlugin(int index, const std::string& id) {
+  deckboy::audiofx::AudioEffect chosen;
+  chosen.pluginId = id;
+  chosen.paramA = chosen.paramB = chosen.paramC = chosen.paramD = id.empty() ? 0.5f : deckboy::audiofx::kPluginKnobUnset;
+  if (!id.empty()) {
+    deckboy::platform::audioplugin::PluginOpener::get().forget(id, kProbeRate, kProbeBlock);   // it would not open: try it again
+    pluginKnobsWanted_.insert(id);
+  }
+  audioEffectStackSetPlugin(index, chosen);
+  triggerToast(id.empty() ? "plugin slot cleared" : "opening the plugin...");
+}
+
+// The plugin and its four controls into that slot of every selected cue.
+void audioEffectStackSetPlugin(int index, const deckboy::audiofx::AudioEffect& seeded) {
+  forEachSelectedAudioStack(
+    [index, &seeded](std::vector<deckboy::audiofx::AudioEffect>& s) {
+      if (index >= static_cast<int>(s.size()) ||
+          s[index].kind != deckboy::audiofx::AudioEffectKind::Plugin) {
         return;
       }
-      int taken = 0;
-      for (const auto& p : probe->parameters()) {
-        if (!p.automatable) {
-          continue;
-        }
-        if (taken >= 4) {
-          break;
-        }
-        seeded[taken++] = static_cast<float>(
-          std::clamp(p.defaultValue, 0.0, 1.0));
-      }
-      name = probe->descriptor().name;
-    }
-    forEachSelectedAudioStack(
-      [index, &id, &seeded](std::vector<deckboy::audiofx::AudioEffect>& s) {
-        if (index >= static_cast<int>(s.size()) ||
-            s[index].kind != deckboy::audiofx::AudioEffectKind::Plugin) {
-          return;
-        }
-        s[index].pluginId = id;
-        // A different plugin's state means nothing to this one, and handing it
-        // over is how a plugin ends up in a state its own author never saw.
-        s[index].pluginState.clear();
-        s[index].paramA = seeded[0];
-        s[index].paramB = seeded[1];
-        s[index].paramC = seeded[2];
-        s[index].paramD = seeded[3];
-      });
-    triggerToast(id.empty() ? "plugin slot cleared" : ("loaded " + name));
-  });
+      s[index].pluginId = seeded.pluginId;
+      s[index].pluginState = seeded.pluginState;
+      s[index].paramA = seeded.paramA;
+      s[index].paramB = seeded.paramB;
+      s[index].paramC = seeded.paramC;
+      s[index].paramD = seeded.paramD;
+    });
 }
 
 void audioEffectStackRemove(int index) {

@@ -1,9 +1,14 @@
 #include "gpu_readback.hpp"
 
 #include <algorithm>
+#include <condition_variable>
 #include <cstdlib>
 #include <cstring>
+#include <deque>
 #include <iostream>
+#include <map>
+#include <mutex>
+#include <thread>
 #include <vector>
 
 #ifdef _WIN32
@@ -12,6 +17,92 @@
 
 namespace deckboy::gpu {
 namespace {
+
+// A FRAME'S COPY, SHARED OUT. A 4K HDR10 frame is 25 MB and a 4K BGRA one 33,
+// copied on the thread that also draws the outputs: five to ten of a 60 Hz
+// frame's 16.7 ms on one core, and a recording beside a 4K60 clip cost the
+// output frames for it (2026-12-31). Four take a quarter each. Threads of their
+// own, not the effects' pool: that one may be in the middle of a decoder's
+// frame, and the copy would wait for it.
+class CopyCrew {
+ public:
+  static CopyCrew& get() {
+    static CopyCrew& crew = *new CopyCrew();   // never ended: its threads sleep
+    return crew;
+  }
+  // Rows of `rowBytes`; the source's may be further apart. Any thread; one
+  // copy at a time, a second one meanwhile does its own.
+  void rows(std::uint8_t* out, std::size_t outPitch, const std::uint8_t* from, std::size_t fromPitch,
+            std::size_t rowBytes, int count) {
+    const Job whole {out, outPitch, from, fromPitch, rowBytes};
+    std::unique_lock<std::mutex> one(turn_, std::try_to_lock);
+    if (threads_.empty() || !one.owns_lock() || rowBytes * static_cast<std::size_t>(std::max(0, count)) < (4u << 20)) {
+      part(whole, 0, count);
+      return;
+    }
+    const int bands = static_cast<int>(threads_.size()) + 1, each = (count + bands - 1) / bands;
+    {
+      std::lock_guard<std::mutex> lock(mutex_);
+      job_ = whole;
+      count_ = count;
+      each_ = each;
+      left_ = bands - 1;
+      ++round_;
+    }
+    wake_.notify_all();
+    part(whole, 0, std::min(count, each));
+    std::unique_lock<std::mutex> lock(mutex_);
+    done_.wait(lock, [this] { return left_ == 0; });
+  }
+
+ private:
+  struct Job {
+    std::uint8_t* out = nullptr;
+    std::size_t outPitch = 0;
+    const std::uint8_t* from = nullptr;
+    std::size_t fromPitch = 0, rowBytes = 0;
+  };
+  CopyCrew() {
+    const unsigned cores = std::thread::hardware_concurrency();
+    for (unsigned i = 1; i < 4 && i * 2 < cores; ++i) {
+      try {
+        threads_.emplace_back([this, i] { work(static_cast<int>(i)); });
+      } catch (...) {
+        break;   // no more threads to be had: the copy is shared by fewer
+      }
+    }
+  }
+  static void part(const Job& j, int first, int last) {
+    for (int y = first; y < last; ++y) {
+      std::memcpy(j.out + j.outPitch * static_cast<std::size_t>(y), j.from + j.fromPitch * static_cast<std::size_t>(y), j.rowBytes);
+    }
+  }
+  void work(int band) {
+    std::uint64_t seen = 0;
+    for (;;) {
+      Job job;
+      int first = 0, last = 0;
+      {
+        std::unique_lock<std::mutex> lock(mutex_);
+        wake_.wait(lock, [&] { return round_ != seen; });
+        seen = round_;
+        job = job_;
+        first = std::min(count_, band * each_);
+        last = std::min(count_, first + each_);
+      }
+      part(job, first, last);
+      std::lock_guard<std::mutex> lock(mutex_);
+      if (--left_ == 0) done_.notify_one();
+    }
+  }
+  std::vector<std::thread> threads_;
+  std::mutex turn_, mutex_;
+  std::condition_variable wake_, done_;
+  Job job_ {};
+  int count_ = 0, each_ = 0, left_ = 0;
+  std::uint64_t round_ = 0;
+};
+
 #ifdef _WIN32
 // The renderer's device, or null when this is not a D3D11 renderer. Duplicated
 // rather than shared with the decoder's copy: this file must build with
@@ -66,17 +157,40 @@ namespace {
 // flight, one safe to read. Published in the header because the recording
 // pacer has to allow for this latency (see kAsyncReadbackDepth).
 constexpr int kStagingRingSize = kAsyncReadbackDepth;
+// A ring that hands over EVERY picture (a recording) is deeper than the lag it
+// reads at, so a card that is late for a frame or two has somewhere to put the
+// next ones while the late one waits its turn.
+constexpr int kEveryFrameRingSize = kAsyncReadbackDepth + 3;
+// Which slot holds which picture: written at `head`, read at the oldest.
+//
+// The plain ring writes over the oldest slot whether it was read or not, so a
+// card that is late once loses that picture for good: right for a monitor or a
+// stream, which want the newest. A RECORDING wants them all, in order, and
+// each one lost that way was a picture skipped and another written twice.
+struct RingOrder {
+  int slots = kStagingRingSize;
+  int head = 0;
+  int waiting = 0;   // pictures asked for and not handed over yet
+  explicit RingOrder(bool everyFrame = false) : slots(everyFrame ? kEveryFrameRingSize : kStagingRingSize) {}
+  bool every() const { return slots > kStagingRingSize; }
+  bool full() const { return waiting >= slots; }
+  int oldest() const { return (head + slots - waiting) % slots; }
+  void issued() { head = (head + 1) % slots; ++waiting; }
+  void taken() { --waiting; }
+  // Old enough to read without the card still drawing it, as a rule.
+  bool due() const { return waiting >= kAsyncReadbackDepth; }
+};
 #ifdef _WIN32
 struct StagingReadback {
-  std::uint64_t timestamp[kStagingRingSize] {};
+  explicit StagingReadback(bool everyFrame) : order(everyFrame) {}
+  RingOrder order;
+  std::uint64_t timestamp[kEveryFrameRingSize] {};
   ID3D11Device* device = nullptr;
   ID3D11DeviceContext* context = nullptr;
-  ID3D11Texture2D* ring[kStagingRingSize] = {nullptr, nullptr, nullptr};
+  ID3D11Texture2D* ring[kEveryFrameRingSize] = {};
   int width = 0;
   int height = 0;
   int bytesPerPixel = 4;  // 8 for half-float RGBA
-  int cursor = 0;
-  int primed = 0;         // frames issued but not yet read back
 };
 #endif
 // ----------------------------------------------------------------------------
@@ -100,16 +214,16 @@ struct StagingReadback {
 // building against an older SDL, who falls back to the synchronous read.
 #if SDL_VERSION_ATLEAST(3, 4, 0)
 struct GpuDownloadReadback {
-  std::uint64_t timestamp[kStagingRingSize] {};
+  explicit GpuDownloadReadback(bool everyFrame) : order(everyFrame) {}
+  RingOrder order;
+  std::uint64_t timestamp[kEveryFrameRingSize] {};
   SDL_Renderer* renderer = nullptr;
   SDL_GPUDevice* device = nullptr;
-  SDL_GPUTransferBuffer* ring[kStagingRingSize] = {nullptr, nullptr, nullptr};
-  SDL_GPUFence* fence[kStagingRingSize] = {nullptr, nullptr, nullptr};
+  SDL_GPUTransferBuffer* ring[kEveryFrameRingSize] = {};
+  SDL_GPUFence* fence[kEveryFrameRingSize] = {};
   int width = 0;
   int height = 0;
   int bytesPerPixel = 4;  // 8 for half-float RGBA
-  int cursor = 0;
-  int primed = 0;
   // The frame asked for, read once the renderer has submitted it
   // (readbacksAfterPresent).
   SDL_Texture* pendingSource = nullptr;
@@ -140,12 +254,13 @@ SDL_GPUTexture* textureGpuHandle(SDL_Texture* texture) {
                            SDL_PROP_TEXTURE_GPU_TEXTURE_POINTER, nullptr));
 }
 
-void* createGpuDownloadReadback(SDL_Renderer* renderer, int width, int height, int bytesPerPixel) {
+void* createGpuDownloadReadback(SDL_Renderer* renderer, int width, int height, int bytesPerPixel,
+                                bool everyFrame) {
   SDL_GPUDevice* device = rendererGpuDevice(renderer);
   if (!device || width <= 0 || height <= 0) {
     return nullptr;
   }
-  auto* rb = new GpuDownloadReadback();
+  auto* rb = new GpuDownloadReadback(everyFrame);
   rb->renderer = renderer;
   rb->device = device;
   rb->width = width;
@@ -154,7 +269,7 @@ void* createGpuDownloadReadback(SDL_Renderer* renderer, int width, int height, i
   liveGpuReadbacks().push_back(rb);
   const Uint32 bytes = static_cast<Uint32>(width) * static_cast<Uint32>(height) *
                        static_cast<Uint32>(bytesPerPixel);
-  for (int i = 0; i < kStagingRingSize; ++i) {
+  for (int i = 0; i < rb->order.slots; ++i) {
     SDL_GPUTransferBufferCreateInfo info {};
     info.usage = SDL_GPU_TRANSFERBUFFERUSAGE_DOWNLOAD;
     info.size = bytes;
@@ -177,7 +292,7 @@ void destroyGpuDownloadReadback(void* handle) {
   if (!rb) return;
   auto& live = liveGpuReadbacks();
   live.erase(std::remove(live.begin(), live.end(), rb), live.end());
-  for (int i = 0; i < kStagingRingSize; ++i) {
+  for (int i = 0; i < rb->order.slots; ++i) {
     // A fence still in flight must be waited on before its buffer goes away,
     // or the GPU writes into freed memory. This is the one place we DO block.
     if (rb->fence[i]) {
@@ -191,6 +306,56 @@ void destroyGpuDownloadReadback(void* handle) {
     }
   }
   delete rb;
+}
+
+// The oldest picture out of the ring, once its fence has signalled. Never waits.
+bool gpuDownloadTakeOldest(GpuDownloadReadback* rb, std::uint8_t* out, std::size_t outBytes,
+                           std::uint64_t* sourceAtNs) {
+  // DECKBOY_EGRESS_BENCH=1 prints the costs every 100 frames. Read once:
+  // this runs on the render thread at frame rate.
+  static const bool bench = [] {
+    const char* e = std::getenv("DECKBOY_EGRESS_BENCH");
+    return e && *e;
+  }();
+  const Uint64 t0 = SDL_GetPerformanceCounter();
+  const int oldest = rb->order.oldest();
+  if (!rb->fence[oldest] || !SDL_QueryGPUFence(rb->device, rb->fence[oldest])) {
+    if (bench) {
+      static int miss = 0;
+      if (++miss % 100 == 0) {
+        std::cerr << "gpu-readback fence-miss x" << miss << std::endl;
+      }
+    }
+    return false;   // still in flight; never wait on the render thread
+  }
+  const std::size_t frameBytes = static_cast<std::size_t>(rb->width) *
+                                 static_cast<std::size_t>(rb->height) * static_cast<std::size_t>(rb->bytesPerPixel);
+  bool ok = outBytes >= frameBytes;
+  if (ok) {
+    if (void* mapped = SDL_MapGPUTransferBuffer(rb->device, rb->ring[oldest], false)) {
+      const std::size_t row = static_cast<std::size_t>(rb->width) * static_cast<std::size_t>(rb->bytesPerPixel);
+      CopyCrew::get().rows(out, row, static_cast<const std::uint8_t*>(mapped), row, row, rb->height);
+      SDL_UnmapGPUTransferBuffer(rb->device, rb->ring[oldest]);
+    } else {
+      ok = false;
+    }
+  }
+  // Signalled, so this waits for nothing: it lets SDL take the finished command
+  // back before its fence goes to another one.
+  SDL_WaitForGPUFences(rb->device, true, &rb->fence[oldest], 1);
+  SDL_ReleaseGPUFence(rb->device, rb->fence[oldest]);
+  rb->fence[oldest] = nullptr;
+  rb->order.taken();
+  if (ok && sourceAtNs) *sourceAtNs = rb->timestamp[oldest];
+  if (bench) {
+    static int n = 0; static double map = 0;
+    map += (SDL_GetPerformanceCounter() - t0) * 1000.0 / static_cast<double>(SDL_GetPerformanceFrequency());
+    if (++n == 100) {
+      std::cerr << "gpu-readback map=" << (map / n) << "ms" << std::endl;
+      n = 0; map = 0;
+    }
+  }
+  return ok;
 }
 
 bool gpuDownloadReadbackFrame(void* handle, SDL_Texture* source,
@@ -208,13 +373,6 @@ bool gpuDownloadReadbackFrame(void* handle, SDL_Texture* source,
   if (!textureGpuHandle(source)) {
     return false;
   }
-  // DECKBOY_EGRESS_BENCH=1 prints the costs every 100 frames. Read once:
-  // this runs on the render thread at frame rate.
-  static const bool bench = [] {
-    const char* e = std::getenv("DECKBOY_EGRESS_BENCH");
-    return e && *e;
-  }();
-  const Uint64 t0 = SDL_GetPerformanceCounter();
   // READ AFTER THE PRESENT, NOT NOW. SDL's GPU renderer submits its frame
   // only at SDL_RenderPresent -- SDL_FlushRenderer records the draws but does
   // not submit them -- so a download submitted here ran on the GPU ahead of
@@ -225,59 +383,21 @@ bool gpuDownloadReadbackFrame(void* handle, SDL_Texture* source,
   // before the next one is drawn.
   rb->pendingSource = source;
   rb->pendingAtNs = submittedAtNs;
-  const Uint64 t1 = SDL_GetPerformanceCounter();
-  if (rb->primed < kStagingRingSize) {
-    return false;   // ring still filling
-  }
-  // FEED ONLY: no buffer means "keep the ring moving, read nothing". A
-  // reader that wants a frame only now and then (the scopes, while their
-  // analyser is busy) still gets a recent one when it does ask.
-  if (!out) return false;
+  // Ring still filling; or FEED ONLY: no buffer means "keep the ring moving,
+  // read nothing". A reader that wants a frame only now and then (the scopes,
+  // while their analyser is busy) still gets a recent one when it does ask.
+  if (!rb->order.due() || !out) return false;
+  return gpuDownloadTakeOldest(rb, out, outBytes, sourceAtNs);
+}
 
-  const Uint64 t2 = SDL_GetPerformanceCounter();
-  const int oldest = rb->cursor;
-  if (!rb->fence[oldest] || !SDL_QueryGPUFence(rb->device, rb->fence[oldest])) {
-    if (bench) {
-      static int miss = 0;
-      if (++miss % 100 == 0) {
-        std::cerr << "gpu-readback fence-miss x" << miss << std::endl;
-      }
-    }
-
-    return false;   // still in flight; never wait on the render thread
-  }
-  const std::size_t frameBytes = static_cast<std::size_t>(width) *
-                                 static_cast<std::size_t>(height) * static_cast<std::size_t>(rb->bytesPerPixel);
-  bool ok = outBytes >= frameBytes;
-  if (ok) {
-    if (void* mapped = SDL_MapGPUTransferBuffer(rb->device, rb->ring[oldest], false)) {
-      std::memcpy(out, mapped, frameBytes);
-      SDL_UnmapGPUTransferBuffer(rb->device, rb->ring[oldest]);
-    } else {
-      ok = false;
-    }
-  }
-  SDL_ReleaseGPUFence(rb->device, rb->fence[oldest]);
-  rb->fence[oldest] = nullptr;
-  if (ok && sourceAtNs) *sourceAtNs = rb->timestamp[oldest];
-  if (bench) {
-    static int n = 0; static double flush = 0, submit = 0, map = 0;
-    const double f = static_cast<double>(SDL_GetPerformanceFrequency());
-    flush += (t1 - t0) * 1000.0 / f;
-    submit += (t2 - t1) * 1000.0 / f;
-    map += (SDL_GetPerformanceCounter() - t2) * 1000.0 / f;
-    if (++n == 100) {
-      std::cerr << "gpu-readback ask=" << (flush / n) << "ms submit="
-                << (submit / n) << "ms map=" << (map / n) << "ms" << std::endl;
-      n = 0; flush = 0; submit = 0; map = 0;
-    }
-  }
-  return ok;
+bool gpuDownloadReadbackAgain(void* handle, std::uint8_t* out, std::size_t outBytes) {
+  auto* rb = static_cast<GpuDownloadReadback*>(handle);
+  return rb && out && rb->order.every() && rb->order.due() && gpuDownloadTakeOldest(rb, out, outBytes, nullptr);
 }
 
 // The download a frame asked for, now that the renderer has submitted that
-// frame. A slot whose last download is still in flight skips this frame; the
-// caller then repeats the previous picture, as for every "not ready".
+// frame. With no slot free it skips this frame: for the newest-only reader the
+// oldest slot is free once its download is done, read or not.
 void issuePendingDownload(GpuDownloadReadback* rb) {
   SDL_Texture* source = rb->pendingSource;
   rb->pendingSource = nullptr;
@@ -285,9 +405,12 @@ void issuePendingDownload(GpuDownloadReadback* rb) {
   if (!tex) {
     return;
   }
-  if (rb->fence[rb->cursor] && !SDL_QueryGPUFence(rb->device, rb->fence[rb->cursor])) {
-    return;
+  if (rb->order.full()) {
+    const int oldest = rb->order.oldest();
+    if (rb->order.every() || (rb->fence[oldest] && !SDL_QueryGPUFence(rb->device, rb->fence[oldest]))) return;
+    rb->order.taken();
   }
+  const int slot = rb->order.head;
   SDL_GPUCommandBuffer* cmd = SDL_AcquireGPUCommandBuffer(rb->device);
   if (!cmd) {
     return;
@@ -303,28 +426,28 @@ void issuePendingDownload(GpuDownloadReadback* rb) {
   region.h = static_cast<Uint32>(rb->height);
   region.d = 1;
   SDL_GPUTextureTransferInfo dst {};
-  dst.transfer_buffer = rb->ring[rb->cursor];
+  dst.transfer_buffer = rb->ring[slot];
   dst.pixels_per_row = static_cast<Uint32>(rb->width);
   dst.rows_per_layer = static_cast<Uint32>(rb->height);
   SDL_DownloadFromGPUTexture(pass, &region, &dst);
   SDL_EndGPUCopyPass(pass);
-  if (rb->fence[rb->cursor]) {
-    // Signalled (checked above), so this only releases our reference.
-    SDL_ReleaseGPUFence(rb->device, rb->fence[rb->cursor]);
-    rb->fence[rb->cursor] = nullptr;
+  if (rb->fence[slot]) {
+    // Signalled (checked above), so this waits for nothing: SDL takes the
+    // finished command back, and only then may its fence be used again.
+    SDL_WaitForGPUFences(rb->device, true, &rb->fence[slot], 1);
+    SDL_ReleaseGPUFence(rb->device, rb->fence[slot]);
+    rb->fence[slot] = nullptr;
   }
-  rb->fence[rb->cursor] = SDL_SubmitGPUCommandBufferAndAcquireFence(cmd);
-  rb->timestamp[rb->cursor] = rb->pendingAtNs;
-  rb->cursor = (rb->cursor + 1) % kStagingRingSize;
-  if (rb->primed < kStagingRingSize) {
-    rb->primed += 1;
-  }
+  rb->fence[slot] = SDL_SubmitGPUCommandBufferAndAcquireFence(cmd);
+  rb->timestamp[slot] = rb->pendingAtNs;
+  rb->order.issued();
 }
 #else   // SDL < 3.4: there is no SDL_GPU texture property to read from.
-void* createGpuDownloadReadback(SDL_Renderer*, int, int, int) { return nullptr; }
+void* createGpuDownloadReadback(SDL_Renderer*, int, int, int, bool) { return nullptr; }
 void destroyGpuDownloadReadback(void*) {}
 bool gpuDownloadReadbackFrame(void*, SDL_Texture*, std::uint8_t*, std::size_t,
                               int, int, std::uint64_t, std::uint64_t*) { return false; }
+bool gpuDownloadReadbackAgain(void*, std::uint8_t*, std::size_t) { return false; }
 #endif
 
 // Which implementation a handle belongs to. Both rings hand back the same
@@ -335,13 +458,13 @@ struct ReadbackHandle {
   void* gpu = nullptr;
 };
 
-void* createD3D11Readback(SDL_Renderer* renderer, int width, int height, bool halfFloat) {
+void* createD3D11Readback(SDL_Renderer* renderer, int width, int height, bool halfFloat, bool everyFrame) {
 #ifdef _WIN32
   ID3D11Device* device = rendererDevice(renderer);
   if (!device || width <= 0 || height <= 0) {
     return nullptr;
   }
-  auto* rb = new StagingReadback();
+  auto* rb = new StagingReadback(everyFrame);
   rb->device = device;
   device->GetImmediateContext(&rb->context);
   rb->width = width;
@@ -366,7 +489,7 @@ void* createD3D11Readback(SDL_Renderer* renderer, int width, int height, bool ha
   desc.Usage = D3D11_USAGE_STAGING;
   desc.BindFlags = 0;
   desc.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
-  for (int i = 0; i < kStagingRingSize; ++i) {
+  for (int i = 0; i < rb->order.slots; ++i) {
     if (FAILED(device->CreateTexture2D(&desc, nullptr, &rb->ring[i]))) {
       for (int j = 0; j < i; ++j) rb->ring[j]->Release();
       rb->context->Release();
@@ -376,7 +499,7 @@ void* createD3D11Readback(SDL_Renderer* renderer, int width, int height, bool ha
   }
   return rb;
 #else
-  (void) renderer; (void) width; (void) height; (void) halfFloat;
+  (void) renderer; (void) width; (void) height; (void) halfFloat; (void) everyFrame;
   return nullptr;
 #endif
 }
@@ -394,6 +517,48 @@ void destroyD3D11Readback(void* handle) {
   (void) handle;
 #endif
 }
+
+#ifdef _WIN32
+// The OLDEST picture, which the GPU finished with two frames ago. DO_NOT_WAIT
+// so a stall degrades into a late frame rather than blocking the render
+// thread -- the whole point of the exercise.
+bool d3d11TakeOldest(StagingReadback* rb, std::uint8_t* out, std::size_t outBytes,
+                     std::uint64_t* sourceAtNs, double issueMs) {
+  static const bool bench = [] {
+    const char* e = std::getenv("DECKBOY_EGRESS_BENCH");
+    return e && *e;
+  }();
+  const Uint64 t0 = SDL_GetPerformanceCounter();
+  const int oldest = rb->order.oldest();
+  D3D11_MAPPED_SUBRESOURCE mapped {};
+  const HRESULT hr = rb->context->Map(rb->ring[oldest], 0, D3D11_MAP_READ,
+                                      D3D11_MAP_FLAG_DO_NOT_WAIT, &mapped);
+  if (FAILED(hr) || !mapped.pData) {
+    return false;
+  }
+  const std::size_t rowBytes = static_cast<std::size_t>(rb->width) * static_cast<std::size_t>(rb->bytesPerPixel);
+  const bool ok = outBytes >= rowBytes * static_cast<std::size_t>(rb->height);
+  if (ok) {
+    CopyCrew::get().rows(out, rowBytes, static_cast<const std::uint8_t*>(mapped.pData), mapped.RowPitch, rowBytes,
+                         rb->height);
+  }
+  rb->context->Unmap(rb->ring[oldest], 0);
+  rb->order.taken();
+  if (ok && sourceAtNs) *sourceAtNs = rb->timestamp[oldest];
+  if (bench) {
+    static int n = 0; static double sIssue = 0, sMap = 0;
+    sIssue += issueMs;
+    sMap += static_cast<double>(SDL_GetPerformanceCounter() - t0) * 1000.0 /
+            static_cast<double>(SDL_GetPerformanceFrequency());
+    if (++n == 60) {
+      std::cerr << "d3d11-readback copy+flush=" << (sIssue / n) << " map+copy=" << (sMap / n) << "ms "
+                << rb->width << "x" << rb->height << std::endl;
+      n = 0; sIssue = sMap = 0;
+    }
+  }
+  return ok;
+}
+#endif
 
 bool d3d11ReadbackFrame(void* handle, SDL_Texture* source,
                         std::uint8_t* out, std::size_t outBytes,
@@ -424,65 +589,36 @@ bool d3d11ReadbackFrame(void* handle, SDL_Texture* source,
   // caller served the held picture every single frame, and the recording was
   // one still image with a perfect frame count. Every frame-count check passed
   // while the picture never moved, which is exactly how it went unnoticed.
-  static const bool bench = [] {
-    const char* e = std::getenv("DECKBOY_EGRESS_BENCH");
-    return e && *e;
-  }();
   const Uint64 tCopy0 = SDL_GetPerformanceCounter();
-  rb->context->CopyResource(rb->ring[rb->cursor], src);
-  rb->timestamp[rb->cursor] = submittedAtNs;
-  const Uint64 tCopy1 = SDL_GetPerformanceCounter();
-  rb->context->Flush();
-  const Uint64 tFlush = SDL_GetPerformanceCounter();
-  rb->cursor = (rb->cursor + 1) % kStagingRingSize;
-  if (rb->primed < kStagingRingSize) {
-    rb->primed += 1;
-    return false;   // ring still filling: nothing old enough to read yet
+  if (rb->order.full() && !rb->order.every()) rb->order.taken();   // written over, read or not
+  if (!rb->order.full()) {
+    rb->context->CopyResource(rb->ring[rb->order.head], src);
+    rb->timestamp[rb->order.head] = submittedAtNs;
+    rb->context->Flush();
+    rb->order.issued();
   }
+  const double issueMs = static_cast<double>(SDL_GetPerformanceCounter() - tCopy0) * 1000.0 /
+                         static_cast<double>(SDL_GetPerformanceFrequency());
+  if (!rb->order.due()) return false;   // ring still filling: nothing old enough to read yet
   // FEED ONLY: no buffer means "keep the ring moving, read nothing". A
   // reader that wants a frame only now and then (the scopes, while their
   // analyser is busy) still gets a recent one when it does ask.
   if (!out) return false;
-  // Read the OLDEST, which the GPU finished with two frames ago. DO_NOT_WAIT so
-  // a stall degrades into a skipped frame rather than blocking the render
-  // thread -- the whole point of the exercise.
-  const int oldest = rb->cursor;
-  D3D11_MAPPED_SUBRESOURCE mapped {};
-  const HRESULT hr = rb->context->Map(rb->ring[oldest], 0, D3D11_MAP_READ,
-                                      D3D11_MAP_FLAG_DO_NOT_WAIT, &mapped);
-  if (FAILED(hr) || !mapped.pData) {
-    return false;
-  }
-  const std::size_t rowBytes = static_cast<std::size_t>(width) * static_cast<std::size_t>(rb->bytesPerPixel);
-  bool ok = outBytes >= rowBytes * static_cast<std::size_t>(height);
-  if (ok) {
-    const auto* srcRow = static_cast<const std::uint8_t*>(mapped.pData);
-    for (int y = 0; y < height; ++y) {
-      std::memcpy(out + static_cast<std::size_t>(y) * rowBytes,
-                  srcRow + static_cast<std::size_t>(y) * mapped.RowPitch,
-                  rowBytes);
-    }
-  }
-  rb->context->Unmap(rb->ring[oldest], 0);
-  if (ok && sourceAtNs) *sourceAtNs = rb->timestamp[oldest];
-  if (bench) {
-    static int n = 0; static double sCopy = 0, sFlush = 0, sMap = 0;
-    const double f = static_cast<double>(SDL_GetPerformanceFrequency());
-    sCopy  += (tCopy1 - tCopy0) * 1000.0 / f;
-    sFlush += (tFlush - tCopy1) * 1000.0 / f;
-    sMap   += (SDL_GetPerformanceCounter() - tFlush) * 1000.0 / f;
-    if (++n == 60) {
-      std::cerr << "d3d11-readback copy=" << (sCopy / n) << " flush="
-                << (sFlush / n) << " map+copy=" << (sMap / n) << "ms "
-                << width << "x" << height << std::endl;
-      n = 0; sCopy = sFlush = sMap = 0;
-    }
-  }
-  return ok;
+  return d3d11TakeOldest(rb, out, outBytes, sourceAtNs, issueMs);
 #else
   (void) handle; (void) source; (void) out; (void) outBytes;
   (void) width; (void) height;
   (void) submittedAtNs; (void) sourceAtNs;
+  return false;
+#endif
+}
+
+bool d3d11ReadbackAgain(void* handle, std::uint8_t* out, std::size_t outBytes) {
+#ifdef _WIN32
+  auto* rb = reinterpret_cast<StagingReadback*>(handle);
+  return rb && out && rb->order.every() && rb->order.due() && d3d11TakeOldest(rb, out, outBytes, nullptr, 0.0);
+#else
+  (void) handle; (void) out; (void) outBytes;
   return false;
 #endif
 }
@@ -493,12 +629,12 @@ bool d3d11ReadbackFrame(void* handle, SDL_Texture* source,
 // Public entry points. D3D11 first where it exists, because it is the path with
 // years of frames behind it; the SDL_GPU download is what gives macOS, Linux --
 // and a Windows machine running the "gpu" renderer -- the same 4K60 headroom.
-void* createStagingReadback(SDL_Renderer* renderer, int width, int height, bool halfFloat) {
+void* createStagingReadback(SDL_Renderer* renderer, int width, int height, bool halfFloat, bool everyFrame) {
   void* d3d11 = nullptr;
 #ifdef _WIN32
-  d3d11 = createD3D11Readback(renderer, width, height, halfFloat);
+  d3d11 = createD3D11Readback(renderer, width, height, halfFloat, everyFrame);
 #endif
-  void* gpu = d3d11 ? nullptr : createGpuDownloadReadback(renderer, width, height, halfFloat ? 8 : 4);
+  void* gpu = d3d11 ? nullptr : createGpuDownloadReadback(renderer, width, height, halfFloat ? 8 : 4, everyFrame);
   if (!d3d11 && !gpu) {
     return nullptr;   // caller falls back to SDL_RenderReadPixels
   }
@@ -532,6 +668,68 @@ bool stagingReadbackFrame(void* handle, SDL_Texture* source,
   return gpuDownloadReadbackFrame(h->gpu, source, out, outBytes, width, height, submittedAtNs, sourceAtNs);
 }
 
+bool stagingReadbackAgain(void* handle, std::uint8_t* out, std::size_t outBytes) {
+  auto* h = static_cast<ReadbackHandle*>(handle);
+  if (!h) return false;
+  return h->d3d11 ? d3d11ReadbackAgain(h->d3d11, out, outBytes) : gpuDownloadReadbackAgain(h->gpu, out, outBytes);
+}
+
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+namespace {
+// HOW FAR A SCREENLESS RENDERER MAY RUN AHEAD OF ITS GPU. SDL holds a window's
+// presents to two frames in flight, but a hidden window, or a renderer with no
+// window at all, never gets a swapchain image, so nothing there waits: with an
+// effect heavier than the GPU can draw at the frame rate, the frames pile up
+// (90 commands deep in 20 s, measured on a software Vulkan) until memory runs
+// out, and the picture falls further behind the whole time. So each of its
+// frames is marked with a fence, and the fourth waits for the first.
+constexpr std::size_t kScreenlessFramesInFlight = 3;
+struct ScreenlessFrames {
+  SDL_GPUDevice* device = nullptr;
+  std::deque<SDL_GPUFence*> fences;
+};
+// By renderer; all on the render thread.
+std::map<SDL_Renderer*, ScreenlessFrames>& screenlessFrames() {
+  static std::map<SDL_Renderer*, ScreenlessFrames> frames;
+  return frames;
+}
+
+void releaseScreenlessFrames(SDL_Renderer* renderer) {
+  auto& all = screenlessFrames();
+  const auto it = all.find(renderer);
+  if (it == all.end()) return;
+  for (SDL_GPUFence* fence : it->second.fences) {
+    SDL_WaitForGPUFences(it->second.device, true, &fence, 1);
+    SDL_ReleaseGPUFence(it->second.device, fence);
+  }
+  all.erase(it);
+}
+
+void holdScreenlessFrame(SDL_Renderer* renderer) {
+  SDL_Window* window = SDL_GetRenderWindow(renderer);
+  if (window && !(SDL_GetWindowFlags(window) & (SDL_WINDOW_HIDDEN | SDL_WINDOW_MINIMIZED))) {
+    releaseScreenlessFrames(renderer);   // on a screen: SDL holds it to its own two
+    return;
+  }
+  auto* device = static_cast<SDL_GPUDevice*>(
+    SDL_GetPointerProperty(SDL_GetRendererProperties(renderer), SDL_PROP_RENDERER_GPU_DEVICE_POINTER, nullptr));
+  if (!device) return;
+  ScreenlessFrames& frames = screenlessFrames()[renderer];
+  frames.device = device;
+  // An empty command: one queue, so its fence comes after everything the frame sent.
+  if (SDL_GPUCommandBuffer* mark = SDL_AcquireGPUCommandBuffer(device)) {
+    if (SDL_GPUFence* fence = SDL_SubmitGPUCommandBufferAndAcquireFence(mark)) frames.fences.push_back(fence);
+  }
+  while (!frames.fences.empty() &&
+         (frames.fences.size() > kScreenlessFramesInFlight || SDL_QueryGPUFence(device, frames.fences.front()))) {
+    SDL_WaitForGPUFences(device, true, &frames.fences.front(), 1);   // also lets SDL take the command back
+    SDL_ReleaseGPUFence(device, frames.fences.front());
+    frames.fences.pop_front();
+  }
+}
+}  // namespace
+#endif
+
 void readbacksAfterPresent(SDL_Renderer* renderer) {
 #if SDL_VERSION_ATLEAST(3, 4, 0)
   for (GpuDownloadReadback* rb : liveGpuReadbacks()) {
@@ -539,6 +737,7 @@ void readbacksAfterPresent(SDL_Renderer* renderer) {
       issuePendingDownload(rb);
     }
   }
+  if (renderer) holdScreenlessFrame(renderer);
 #else
   (void) renderer;
 #endif
@@ -580,7 +779,7 @@ UploadSlot* uploadSlotFor(SDL_GPUDevice* device, SDL_GPUTexture* plane, Uint32 s
     // clip of another size or format): its buffer goes back before a new one.
     slots.erase(std::remove_if(slots.begin(), slots.end(), [&](auto& entry) {
       if (now - entry.second.lastUsed < 600) return false;
-      SDL_ReleaseGPUTransferBuffer(entry.second.device, entry.second.buffer);
+      if (entry.second.buffer) SDL_ReleaseGPUTransferBuffer(entry.second.device, entry.second.buffer);
       return true;
     }), slots.end());
     slots.push_back({plane, UploadSlot {device}});
@@ -653,6 +852,24 @@ bool submitUpload(SDL_Renderer* renderer, Record&& record) {
 
 }  // namespace
 #endif
+
+void forgetRenderer(SDL_Renderer* renderer) {
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+  SDL_GPUDevice* device = renderer ? rendererGpuDevice(renderer) : nullptr;
+  if (!device) return;
+  releaseScreenlessFrames(renderer);
+  // The upload buffers are the device's: kept past it, the next clip's clean-up
+  // of old ones would hand them to a device that is gone.
+  auto& slots = uploadSlots();
+  slots.erase(std::remove_if(slots.begin(), slots.end(), [&](auto& entry) {
+    if (entry.second.device != device) return false;
+    if (entry.second.buffer) SDL_ReleaseGPUTransferBuffer(device, entry.second.buffer);
+    return true;
+  }), slots.end());
+#else
+  (void) renderer;
+#endif
+}
 
 bool gpuUploadNV(SDL_Renderer* renderer, SDL_Texture* texture,
                  const std::uint8_t* y, int yPitch, const std::uint8_t* uv, int uvPitch,
@@ -776,15 +993,14 @@ struct HdrP010Readback {
   ID3D11Texture2D* uvTex = nullptr;
   ID3D11UnorderedAccessView* yUav = nullptr;
   ID3D11UnorderedAccessView* uvUav = nullptr;
-  ID3D11Texture2D* yRing[kStagingRingSize] = {nullptr, nullptr, nullptr};
-  ID3D11Texture2D* uvRing[kStagingRingSize] = {nullptr, nullptr, nullptr};
+  ID3D11Texture2D* yRing[kEveryFrameRingSize] = {};
+  ID3D11Texture2D* uvRing[kEveryFrameRingSize] = {};
+  RingOrder order;
   ID3D11ShaderResourceView* srv = nullptr;   // of the last source seen
   ID3D11Texture2D* srvSource = nullptr;
   int width = 0;
   int height = 0;
   bool chroma422 = false;
-  int cursor = 0;
-  int primed = 0;
 };
 
 template <typename T> void releaseCom(T*& p) {
@@ -796,7 +1012,7 @@ template <typename T> void releaseCom(T*& p) {
 
 void destroyP010(HdrP010Readback* rb) {
   if (!rb) return;
-  for (int i = 0; i < kStagingRingSize; ++i) {
+  for (int i = 0; i < kEveryFrameRingSize; ++i) {
     releaseCom(rb->yRing[i]);
     releaseCom(rb->uvRing[i]);
   }
@@ -841,8 +1057,13 @@ std::vector<char> compileHdrP010Bytecode() {
   return out;
 }
 
+const std::vector<char>& hdrP010Bytecode() {
+  static const std::vector<char>& code = *new std::vector<char>(compileHdrP010Bytecode());   // thread-safe static init
+  return code;
+}
+
 ID3D11ComputeShader* compileHdrP010Shader(ID3D11Device* device) {
-  static const std::vector<char> code = compileHdrP010Bytecode();   // thread-safe static init
+  const std::vector<char>& code = hdrP010Bytecode();
   if (code.empty()) return nullptr;
   ID3D11ComputeShader* shader = nullptr;
   device->CreateComputeShader(code.data(), code.size(), nullptr, &shader);
@@ -866,7 +1087,13 @@ ID3D11Texture2D* makeTexture(ID3D11Device* device, int w, int h, DXGI_FORMAT for
 }  // namespace
 #endif
 
-void* createHdrP010Readback(SDL_Renderer* renderer, int width, int height, bool chroma422) {
+void warmGpuReadbackShaders() {
+#ifdef _WIN32
+  hdrP010Bytecode();
+#endif
+}
+
+void* createHdrP010Readback(SDL_Renderer* renderer, int width, int height, bool chroma422, bool everyFrame) {
 #ifdef _WIN32
   ID3D11Device* device = rendererDevice(renderer);
   if (!device || width <= 0 || height <= 0 || (width % 2) || (height % 2)) return nullptr;
@@ -876,6 +1103,7 @@ void* createHdrP010Readback(SDL_Renderer* renderer, int width, int height, bool 
   rb->width = width;
   rb->height = height;
   rb->chroma422 = chroma422;
+  rb->order = RingOrder(everyFrame);
   const int chromaRows = chroma422 ? height : height / 2;
   rb->shader = compileHdrP010Shader(device);
   D3D11_BUFFER_DESC cb {};
@@ -888,7 +1116,7 @@ void* createHdrP010Readback(SDL_Renderer* renderer, int width, int height, bool 
   bool ok = rb->context && rb->shader && rb->params && rb->yTex && rb->uvTex &&
             SUCCEEDED(device->CreateUnorderedAccessView(rb->yTex, nullptr, &rb->yUav)) &&
             SUCCEEDED(device->CreateUnorderedAccessView(rb->uvTex, nullptr, &rb->uvUav));
-  for (int i = 0; ok && i < kStagingRingSize; ++i) {
+  for (int i = 0; ok && i < rb->order.slots; ++i) {
     rb->yRing[i] = makeTexture(device, width, height, DXGI_FORMAT_R16_UINT, true);
     rb->uvRing[i] = makeTexture(device, width / 2, chromaRows, DXGI_FORMAT_R16G16_UINT, true);
     ok = rb->yRing[i] && rb->uvRing[i];
@@ -903,6 +1131,7 @@ void* createHdrP010Readback(SDL_Renderer* renderer, int width, int height, bool 
   (void) width;
   (void) height;
   (void) chroma422;
+  (void) everyFrame;
   return nullptr;
 #endif
 }
@@ -915,14 +1144,60 @@ void destroyHdrP010Readback(void* handle) {
 #endif
 }
 
+#ifdef _WIN32
+// The OLDEST, finished frames ago; DO_NOT_WAIT, as in d3d11TakeOldest.
+static bool p010TakeOldest(HdrP010Readback* rb, std::uint8_t* out, std::size_t outBytes) {
+  const std::size_t lumaBytes = static_cast<std::size_t>(rb->width) * rb->height * 2;
+  const int chromaRows = rb->chroma422 ? rb->height : rb->height / 2;
+  if (outBytes < lumaBytes + static_cast<std::size_t>(rb->width) * 2 * chromaRows) return false;
+  const int oldest = rb->order.oldest();
+  D3D11_MAPPED_SUBRESOURCE yMap {};
+  D3D11_MAPPED_SUBRESOURCE uvMap {};
+  if (FAILED(rb->context->Map(rb->yRing[oldest], 0, D3D11_MAP_READ, D3D11_MAP_FLAG_DO_NOT_WAIT, &yMap)) ||
+      !yMap.pData) {
+    return false;
+  }
+  if (FAILED(rb->context->Map(rb->uvRing[oldest], 0, D3D11_MAP_READ, D3D11_MAP_FLAG_DO_NOT_WAIT, &uvMap)) ||
+      !uvMap.pData) {
+    rb->context->Unmap(rb->yRing[oldest], 0);
+    return false;
+  }
+  // Both planes are `width` 2-byte samples a row (chroma: width/2 pairs).
+  const std::size_t rowBytes = static_cast<std::size_t>(rb->width) * 2;
+  CopyCrew::get().rows(out, rowBytes, static_cast<const std::uint8_t*>(yMap.pData), yMap.RowPitch, rowBytes, rb->height);
+  CopyCrew::get().rows(out + lumaBytes, rowBytes, static_cast<const std::uint8_t*>(uvMap.pData), uvMap.RowPitch, rowBytes,
+                       chromaRows);
+  rb->context->Unmap(rb->yRing[oldest], 0);
+  rb->context->Unmap(rb->uvRing[oldest], 0);
+  rb->order.taken();
+  return true;
+}
+#endif
+
+bool hdrP010ReadbackAgain(void* handle, std::uint8_t* out, std::size_t outBytes) {
+#ifdef _WIN32
+  auto* rb = static_cast<HdrP010Readback*>(handle);
+  return rb && out && rb->order.every() && rb->order.due() && p010TakeOldest(rb, out, outBytes);
+#else
+  (void) handle;
+  (void) out;
+  (void) outBytes;
+  return false;
+#endif
+}
+
 bool hdrP010ReadbackFrame(void* handle, SDL_Texture* source, float whiteNits, bool hlg,
                           std::uint8_t* out, std::size_t outBytes) {
 #ifdef _WIN32
   auto* rb = static_cast<HdrP010Readback*>(handle);
-  if (!rb || !source || !out) return false;
-  const std::size_t lumaBytes = static_cast<std::size_t>(rb->width) * rb->height * 2;
+  if (!rb || !source) return false;
+  if (rb->order.full()) {
+    // The card is late. A recording's ring leaves this frame out and hands over
+    // the ones it has; the others write over the oldest.
+    if (rb->order.every()) return out && p010TakeOldest(rb, out, outBytes);
+    rb->order.taken();
+  }
   const int chromaRows = rb->chroma422 ? rb->height : rb->height / 2;
-  if (outBytes < lumaBytes + static_cast<std::size_t>(rb->width) * 2 * chromaRows) return false;
   auto* src = reinterpret_cast<ID3D11Texture2D*>(
     SDL_GetPointerProperty(SDL_GetTextureProperties(source), SDL_PROP_TEXTURE_D3D11_TEXTURE_POINTER, nullptr));
   if (!src) return false;
@@ -969,41 +1244,13 @@ bool hdrP010ReadbackFrame(void* handle, SDL_Texture* source, float whiteNits, bo
   releaseCom(savedRtv);
   releaseCom(savedDsv);
 
-  rb->context->CopyResource(rb->yRing[rb->cursor], rb->yTex);
-  rb->context->CopyResource(rb->uvRing[rb->cursor], rb->uvTex);
+  rb->context->CopyResource(rb->yRing[rb->order.head], rb->yTex);
+  rb->context->CopyResource(rb->uvRing[rb->order.head], rb->uvTex);
   rb->context->Flush();
-  rb->cursor = (rb->cursor + 1) % kStagingRingSize;
-  if (rb->primed < kStagingRingSize) {
-    rb->primed += 1;
-    return false;   // ring still filling
-  }
-  // The OLDEST, finished frames ago; DO_NOT_WAIT, as in d3d11ReadbackFrame.
-  const int oldest = rb->cursor;
-  D3D11_MAPPED_SUBRESOURCE yMap {};
-  D3D11_MAPPED_SUBRESOURCE uvMap {};
-  if (FAILED(rb->context->Map(rb->yRing[oldest], 0, D3D11_MAP_READ, D3D11_MAP_FLAG_DO_NOT_WAIT, &yMap)) ||
-      !yMap.pData) {
-    return false;
-  }
-  if (FAILED(rb->context->Map(rb->uvRing[oldest], 0, D3D11_MAP_READ, D3D11_MAP_FLAG_DO_NOT_WAIT, &uvMap)) ||
-      !uvMap.pData) {
-    rb->context->Unmap(rb->yRing[oldest], 0);
-    return false;
-  }
-  // Both planes are `width` 2-byte samples a row (chroma: width/2 pairs).
-  const std::size_t rowBytes = static_cast<std::size_t>(rb->width) * 2;
-  for (int y = 0; y < rb->height; ++y) {
-    std::memcpy(out + rowBytes * y,
-                static_cast<const std::uint8_t*>(yMap.pData) + static_cast<std::size_t>(yMap.RowPitch) * y, rowBytes);
-  }
-  std::uint8_t* uvOut = out + lumaBytes;
-  for (int y = 0; y < chromaRows; ++y) {
-    std::memcpy(uvOut + rowBytes * y,
-                static_cast<const std::uint8_t*>(uvMap.pData) + static_cast<std::size_t>(uvMap.RowPitch) * y, rowBytes);
-  }
-  rb->context->Unmap(rb->yRing[oldest], 0);
-  rb->context->Unmap(rb->uvRing[oldest], 0);
-  return true;
+  rb->order.issued();
+  // Ring still filling, or FEED ONLY (no buffer to read into).
+  if (!rb->order.due() || !out) return false;
+  return p010TakeOldest(rb, out, outBytes);
 #else
   (void) handle;
   (void) source;

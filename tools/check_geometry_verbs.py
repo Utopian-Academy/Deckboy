@@ -13,14 +13,7 @@ import sys
 import time
 
 from deckboy_harness import Deckboy, finish, parse_args
-from check_geometry_sweep import differing, read_bmp
-
-
-def quick_ids():
-    source = (Path(__file__).resolve().parents[1] / "native/core/types.hpp").read_text(encoding="utf-8")
-    body = source.split("enum class QuickAction {", 1)[1].split("};", 1)[0]
-    body = re.sub(r"//[^\n]*|/\*.*?\*/", "", body, flags=re.S)
-    return {name.strip(): index for index, name in enumerate(body.split(",")) if name.strip()}
+from check_geometry_sweep import differing, quick_ids, read_bmp
 
 
 def main():

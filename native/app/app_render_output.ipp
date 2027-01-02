@@ -728,6 +728,23 @@
       SDL_SetRenderClipRect(renderer, hadClip ? &prevClip : nullptr);
       return;
     }
+    // SMOOTH UNLESS THE CUE ASKS FOR HARD PIXELS (Cue::hardPixels). Every
+    // texture here is made with SDL's nearest scale mode (deckboyCreateTexture,
+    // right for the desk's own drawing), so a 640x360 clip on a 1080p output
+    // was drawn in 3x3 blocks and a 4K one shrunk onto 1080p shimmered.
+    // Video and photos are now scaled linearly, as every player does; a cue
+    // for pixel art keeps square pixels. Only with a cue: callers without
+    // one keep the texture's own mode. Put back on the way out, because a
+    // texture can be shared with another output or the desk.
+    struct ScaleFor {
+      SDL_Texture* texture = nullptr;
+      SDL_ScaleMode was = SDL_SCALEMODE_NEAREST;
+      ~ScaleFor() { if (texture) SDL_SetTextureScaleMode(texture, was); }
+    } scaleFor;
+    if (cue && SDL_GetTextureScaleMode(texture, &scaleFor.was)) {
+      const SDL_ScaleMode want = cue->hardPixels ? SDL_SCALEMODE_NEAREST : SDL_SCALEMODE_LINEAR;
+      if (want != scaleFor.was && SDL_SetTextureScaleMode(texture, want)) scaleFor.texture = texture;
+    }
     // -- THE LAYER'S CORNER PIN ------------------------------------------
     //
     // Four vertices instead of a rect, so a layer can be pinned onto a
@@ -1340,13 +1357,35 @@
   // between two sizes (and reset that memory) at the boundary.
   // The GPU effects for this output's renderer, made the first time a layer
   // wants them. False where they do not run (the CPU path then).
+  // Whether the HDR versions of `stack` (empty: of the transitions) are still
+  // being made for this output: nothing of it is drawn in SDR for them.
+  bool hdrShadersPending(OutputRuntime& runtime, const std::vector<deckboy::effects::CueEffect>& stack) {
+    if (deckboy::gpu::gpuEffectsHdrPending(stack)) return true;
+#ifndef _WIN32
+    // On SDL's GPU renderer they come with the output's effects, in one piece.
+    return !ensureGpuEffects(runtime) && !runtime.gpuEffectsTried;
+#else
+    (void) runtime;
+    return false;
+#endif
+  }
   bool ensureGpuEffects(OutputRuntime& runtime) {
     if (!runtime.gpuEffectsTried) {
       if (!deckboy::gpu::gpuEffectsShadersReady(runtime.outputRenderer)) {
         return false;  // Keep the CPU path; retry after background compilation.
       }
+      if (!runtime.gpuEffectsBuild) {
+        runtime.gpuEffectsBuild = deckboy::gpu::startGpuEffects(runtime.outputRenderer);
+        if (!runtime.gpuEffectsBuild) {   // quick to make here
+          runtime.gpuEffectsTried = true;
+          runtime.gpuEffects = deckboy::gpu::createGpuEffects(runtime.outputRenderer);
+          return runtime.gpuEffects != nullptr;
+        }
+      }
+      if (!deckboy::gpu::finishGpuEffects(runtime.gpuEffectsBuild, runtime.gpuEffects)) {
+        return false;  // The CPU path until they are ready.
+      }
       runtime.gpuEffectsTried = true;
-      runtime.gpuEffects = deckboy::gpu::createGpuEffects(runtime.outputRenderer);
     }
     return runtime.gpuEffects != nullptr;
   }
@@ -1366,6 +1405,10 @@
     if (laneParentDeck(deckIndex) < 0 || laneParentDeck(deckIndex) >= static_cast<int>(project_.decks.size())) return false;
     const auto& cues = deckData(deckIndex).cues;   // a lane: its playlist's cues
     if (std::none_of(cues.begin(), cues.end(), [](const Cue& c) {
+#ifdef _WIN32
+          // Or a grade or a key, which the card gives an HDR clip (HdrLook).
+          if (c.kind == CueKind::Video && cueHasPixelEffects(c)) return true;
+#endif
           return deckboy::effects::cueEffectStackActive(c.effects);
         })) {
       return false;
@@ -1385,6 +1428,10 @@
   // version, and every live output runs GPU effects. The engine then hands
   // the outputs a plan and the desk a small picture; DECKBOY_CPU_SOURCES=1
   // keeps every source on the CPU. Asked every tick.
+  static bool& gpuSourceFxFailed() {
+    static bool failed = false;
+    return failed;
+  }
   bool deckSourcesCanStayOnGpu(int deckIndex) {
     static const bool cpuOnly = [] {
       const char* v = std::getenv("DECKBOY_CPU_SOURCES");
@@ -1399,16 +1446,91 @@
       return false;
     }
     const bool hasShader = std::any_of(cues.begin(), cues.end(), [](const Cue& c) { return isShaderCue(c); });
+    // Only the active optical cue needs its built-in shader backend. Unlike
+    // editable ISF, it also carries precompiled Direct3D 12 code.
+    const MediaEngine* engine = mediaEngineForDeck(deckIndex);
+    const Cue* active = engine ? engine->activeCue() : nullptr;
+    const bool opticalActive = active && active->kind == CueKind::Pattern &&
+        normalizePatternTypeId(active->path) == "optical-lab";
+    const auto opticalShader = opticalActive ? deckboy::optical::readyGpuShader() : nullptr;
     bool any = false;
     for (int i = 0; i < static_cast<int>(project_.outputs.size()); ++i) {
       OutputRuntime* runtime = runtimeForOutput(i);
       if (!project_.outputs[static_cast<std::size_t>(i)].enabled || !runtime || !runtime->outputRenderer) continue;
       if (!ensureGpuEffects(*runtime)) return false;
       // A shader needs a device that takes SPIR-V, MSL or HLSL (not Direct3D 12).
-      if (hasShader && !deckboy::gpu::gpuEffectsRunIsf(runtime->gpuEffects, nullptr)) return false;
+      if (hasShader && !opticalActive && !deckboy::gpu::gpuEffectsRunIsf(runtime->gpuEffects, nullptr)) return false;
+      if (opticalActive && (!opticalShader ||
+          !deckboy::gpu::gpuEffectsRunPrecompiledShader(runtime->gpuEffects, *opticalShader, nullptr) ||
+          !deckboy::gpu::gpuIsfProblem(runtime->gpuEffects, *opticalShader).empty())) return false;
       any = true;
     }
     return any;
+  }
+
+  // Separately admit the generated-source/effects handoff only when every
+  // live output can execute it on its own SDR D3D11 device. Other backends,
+  // HDR, unsupported stacks and a failed device retain the established path.
+  bool deckSourceFxCanStayOnGpu(int deckIndex) {
+#ifdef _WIN32
+    static const bool disabled = [] {
+      const char* v = std::getenv("DECKBOY_GPU_SOURCE_FX");
+      return v && *v == '0';
+    }();
+    if (disabled || gpuSourceFxFailed() || laneParentDeck(deckIndex) < 0 ||
+        laneParentDeck(deckIndex) >= static_cast<int>(project_.decks.size())) return false;
+    const auto& cues = deckData(deckIndex).cues;
+    if (std::none_of(cues.begin(), cues.end(), MediaEngine::cueGpuSourceFxEligible)) return false;
+    bool any = false;
+    for (int i = 0; i < static_cast<int>(project_.outputs.size()); ++i) {
+      OutputRuntime* rt = runtimeForOutput(i);
+      if (!project_.outputs[static_cast<std::size_t>(i)].enabled || !rt || !rt->outputRenderer) continue;
+      if (rt->hdr || !ensureGpuEffects(*rt) ||
+          deckboy::gpu::gpuEffectsBackend(rt->gpuEffects) != "direct3d11") return false;
+      for (const auto& c : cues) {
+        if (MediaEngine::cueGpuSourceFxEligible(c) &&
+            !deckboy::gpu::gpuEffectsSupportStackFor(rt->gpuEffects, c.effects)) return false;
+      }
+      any = true;
+    }
+    return any;
+#else
+    (void)deckIndex;
+    return false;
+#endif
+  }
+
+  // The words for an effect that only the graphics card draws at a live size,
+  // on a cue whose effects run on the processor: another effect in the stack
+  // has no GPU version, or this card can't take it. The picture then goes out
+  // without it, and nobody should have to find that out from the wall. Empty
+  // when every effect on the cue is drawn.
+  std::string gpuOnlyEffectLeftOut(const Cue& cue) const {
+    using deckboy::effects::CueEffectKind;
+    const auto [width, height] = fixedOutputRenderSize();
+    const bool past1080 = static_cast<std::int64_t>(width) * height > 1920LL * 1080LL;
+    const deckboy::effects::CueEffect* found = nullptr;
+    for (const auto& fx : cue.effects) {
+      if (fx.bypassed || fx.amount <= 0.0005f) continue;
+      if ((fx.kind == CueEffectKind::FlowMosh &&
+           fx.flowMoshOperator.mode != deckboy::effects::FlowMoshOperatorMode::Rack) ||
+          fx.kind == CueEffectKind::PickupTube ||
+          fx.kind == CueEffectKind::Kuwahara || fx.kind == CueEffectKind::Droste ||
+          (fx.kind == CueEffectKind::TapePhysical && past1080)) {
+        found = &fx;
+        break;
+      }
+    }
+    if (!found) return {};
+    bool drawn = deckboy::gpu::gpuEffectsSupportStack(cue.effects);
+    for (const OutputRuntime& runtime : outputRuntimes_) {
+      if (drawn && runtime.gpuEffects) {
+        drawn = deckboy::gpu::gpuEffectsSupportStackFor(runtime.gpuEffects, cue.effects);
+      }
+    }
+    if (drawn || deckboy::gpu::gpuEffectsCodePending(cue.effects)) return {};   // still compiling is not refused
+    return deckboy::core::i18n::format("{1} needs the graphics card: here the picture goes out without it",
+                                       {deckboy::core::i18n::translate(deckboy::effects::cueEffectLabel(found->kind))});
   }
 
   // A layer's effects from its NV12 picture on the GPU (`nv12`: the zero-copy
@@ -1417,15 +1539,30 @@
   // picture without its look.
   // nv12 null: from the decoder's own surface (frame.gpuTexture), which also
   // takes 10-bit SDR P010 -- the frames SDL cannot wrap.
+  // nv12 null and the frame in memory with its linear light: from that, on the
+  // card, or straight from memory when the processor's effects come first.
   SDL_Texture* runLayerEffectsFromNv12(OutputRuntime& runtime, int deckIndex, const Cue& cue,
                                        const DecodedFrame& frame, SDL_Texture* nv12, const SDL_Rect& target,
                                        const OutputLayer* layerWarp) {
+    const bool fromLight = !nv12 && !frame.isGpu() && frame.hdrLinear;
     const bool fromDecoder = !nv12 && frame.isGpu() && frame.gpuKind == DecodedFrame::GpuKind::D3D11Texture;
     const SDL_TransferCharacteristics transfer = SDL_COLORSPACETRANSFER(frameColorspace(frame));
     const bool sdr = transfer != SDL_TRANSFER_CHARACTERISTICS_PQ && transfer != SDL_TRANSFER_CHARACTERISTICS_HLG;
-    if ((!nv12 && !fromDecoder) ||
-        !(frame.format == FramePixelFormat::NV12 || (fromDecoder && frame.format == FramePixelFormat::P010 && sdr)) ||
-        cueHasPixelEffects(cue) || cueAudioChainNeedsPicture(cue)) {
+    // An HDR10 clip straight off the decoder: SDL's own HDR10 to SDR, the one
+    // it plays with when it has no effects, drawn into a picture for them.
+    // Until 2026-12-31 every frame of it came back to the processor for this,
+    // on the main loop: 33 frames a second at 4K60 on an RTX 3060.
+    // So is a picture the card made whole (a phone's HLG clip, one on its side).
+    // Or a clip decoded in memory whose linear light came along
+    // (DecodedFrame::hdrLinear, `nv12` its texture): ProRes, a card that won't share.
+    const bool hdr = (nv12 || fromLight) && (frame.isGpu() ? transfer == SDL_TRANSFER_CHARACTERISTICS_PQ &&
+                                                (frame.format == FramePixelFormat::P010 || frame.format == FramePixelFormat::RGB10)
+                                            : frame.hdrLinear != nullptr);
+    const bool drawnFirst = hdr || (nv12 && frame.isGpu() && frame.format == FramePixelFormat::RGBA32);
+    if ((!nv12 && !fromDecoder && !fromLight) ||
+        !(frame.format == FramePixelFormat::NV12 || drawnFirst ||
+          (fromDecoder && frame.format == FramePixelFormat::P010 && sdr)) ||
+        (cueHasPixelEffects(cue) && !hdr) || (cueAudioChainNeedsPicture(cue) && !(hdr && runtime.hdr))) {
       return nullptr;
     }
     const DeckRuntime* deckRuntime = runtimeForDeck(deckIndex);
@@ -1433,13 +1570,35 @@
     const deckboy::effects::LfoTakeScope onceFrom(cue.id);
     const bool moving = deckboy::effects::modulateCueEffectStack(
       cue.effects, lfoSeconds_, lfoBeats_, modulated,
-      deckRuntime && deckRuntime->mediaEngine ? deckRuntime->mediaEngine->programAudioLevel01() : 0.0);
+      deckRuntime && deckRuntime->mediaEngine ? deckRuntime->mediaEngine->programAudioLevel01() : 0.0, true, cue.id);
     const auto& stack = moving ? modulated : cue.effects;
-    if (!deckboy::gpu::gpuEffectsSupportStack(stack) || !ensureGpuEffects(runtime) ||
-        !deckboy::gpu::gpuEffectsTakeNv12(runtime.gpuEffects)) {
+    const bool stackHere = deckboy::effects::cueEffectStackActive(stack);
+    // On an HDR output every effect there is keeps it HDR, the processor's too.
+    // An SDR output has those drawn in 8 bits, as any picture's.
+    const auto drawnHere = [&] {
+      return hdr && runtime.hdr ? deckboy::gpu::gpuEffectsHdrSupportStackFor(runtime.gpuEffects, stack)
+                                : deckboy::gpu::gpuEffectsSupportStack(stack) &&
+                                    deckboy::gpu::gpuEffectsSupportStackFor(runtime.gpuEffects, stack);
+    };
+    // SDL's GPU renderer (Metal, Vulkan) has an HDR picture from memory alone,
+    // for an HDR output, and always whole.
+    const bool ready = ensureGpuEffects(runtime);
+    const bool lightHere = ready && fromLight && runtime.hdr && deckboy::gpu::gpuEffectsTakeLight(runtime.gpuEffects);
+    if (!ready || !(lightHere || deckboy::gpu::gpuEffectsTakeNv12(runtime.gpuEffects)) ||
+        (stackHere && !drawnHere()) || (!stackHere && !cueHasPixelEffects(cue))) {
+      if (hdr) {
+        const char* const noLight = ready && !lightHere && fromLight ? deckboy::gpu::gpuEffectsNoLight(runtime.gpuEffects) : "";
+        noteHdrEffects(runtime, deckIndex, cue, frame, "",
+                       !ready && !runtime.gpuEffectsTried ? "this output's effects are still being made"
+                       : stackHere && !runtime.hdr && !deckboy::gpu::gpuEffectsSupportStack(stack)
+                         ? "one of them, or two of them together, only the processor draws"
+                       : *noLight ? noLight : "this card's effects are not ready, or can't take them");
+      }
       return nullptr;
     }
-    const std::string key = cuePreviewCacheKey(cue);
+    // Never reuse an SDR result for a half-float pass (or vice versa)
+    // when the output mode changes while the source frame is paused.
+    const std::string key = (hdr ? (runtime.hdr ? "hdr:" : "tonemap:") : "sdr:") + cuePreviewCacheKey(cue);
     const bool animates = deckboy::effects::cueEffectStackAnimates(cue.effects) || moving;
     auto& ran = runtime.layerGpuFxRan[deckIndex];
     if (auto cached = runtime.layerGpuFxTextures.find(deckIndex);
@@ -1447,23 +1606,72 @@
         ran.first == frame.index && ran.second == key) {
       return cached->second;
     }
-    const int shrink = layerFxShrinkFor(deckIndex, frame, cue, target, layerWarp, true);
+    const int shrink = lightHere ? 1 : layerFxShrinkFor(deckIndex, frame, cue, target, layerWarp, true);
     deckboy::effects::CueEffectContext ctx;
-    ctx.frameIndex = frame.index;
+    // (a still's own number never moves; its animated look goes by the app's)
+    ctx.frameIndex = animates && isDefaultStillDurationCueKind(cue.kind) ? motionDriverFrameCounter_ : frame.index;
     ctx.seconds = lfoSeconds_;
+    ctx.pickupLive=true;ctx.pickupOwner=std::hash<std::string>{}(cue.id);
+    if(cue.kind==CueKind::Video&&deckRuntime&&deckRuntime->mediaEngine)ctx.pickupSourceSeconds=deckRuntime->mediaEngine->position();
     ctx.pixelScale = 1.0 / shrink;
     // An effect that remembers (Mega Ripple's water) reads the deck's own
     // slots and advances them once a frame, exactly as the CPU path does.
-    ctx.effectState = effectStateForDeck(deckIndex, stack.size());
-    ctx.stateHold = !claimDeckFeedbackAdvance(deckIndex);
+    const bool onProcessor = hdr && runtime.hdr && deckboy::gpu::gpuEffectsHdrOnProcessor(stack);
+    ctx.effectState = effectStateForDeck(deckIndex, stack.size(), onProcessor);
+    ctx.stateHold = !claimDeckFeedbackAdvance(deckIndex, onProcessor);
+    if (onProcessor) {
+      giveEffectsTheirInputs(ctx, deckIndex, cue);
+      ctx.textModeDeep = textModeDeepFor(deckIndex, cue);
+    }
     const auto began = std::chrono::steady_clock::now();
-    SDL_Texture* done =
-      fromDecoder ? deckboy::gpu::runGpuEffectsDecoded(runtime.gpuEffects, deckIndex, frame.gpuTexture,
+    const int fxW = lightHere ? frame.width : std::max(2, (frame.width & ~1) / shrink);
+    const int fxH = lightHere ? frame.height : std::max(2, (frame.height & ~1) / shrink);
+    SDL_Texture* done = nullptr;
+    bool heldForShaders = false, inHdr = false;
+    if (hdr) {
+      // AN HDR CLIP'S EFFECTS KEEP IT HDR (gpu_effects_deep.hpp): its picture in
+      // linear light and half floats, never in 8 bits. What can't, says so.
+      std::string why = "no half-float picture on this card";
+      const deckboy::gpu::HdrLook look = hdrLookOf(cue);
+      static const std::vector<deckboy::effects::CueEffect> none;
+      // From memory as it is when the processor has it first and at full size.
+      const bool straight = fromLight && fxW == frame.width && fxH == frame.height &&
+                            frame.hdrLinear->size() >= static_cast<std::size_t>(fxW) * fxH * 4 &&
+                            (lightHere || (onProcessor && deckboy::gpu::gpuEffectsHdrBeginOnProcessor(stack, look)));
+      SDL_Texture* const from = straight || lightHere ? nullptr : fromLight ? hdrLinearTexture(runtime, deckIndex, cue, frame) : nv12;
+      SDL_Texture* const light = from ? pictureForEffects(runtime, deckIndex, from, fxW, fxH, true) : nullptr;
+      if (light || straight) {
+        done = deckboy::gpu::runGpuEffectsHdr(runtime.gpuEffects, deckIndex, light, fxW, fxH, !runtime.hdr,
+                                              stackHere ? stack : none, ctx, look, &why,
+                                              straight ? frame.hdrLinear->data() : nullptr);
+      }
+      // For the sound that reads its picture (Ouroboros): a small SDR copy.
+      if (done && stackHere && !ctx.stateHold && cueAudioChainNeedsPicture(cue)) publishHdrLook(runtime, deckIndex, done);
+      inHdr = done != nullptr;
+      noteHdrEffects(runtime, deckIndex, cue, frame, done ? "half floats" : "", why);
+      // While their shaders are still being made nothing is drawn in their
+      // place and nothing is kept, so the next draw tries again (Diver,
+      // 2026-12-31: a still clip kept its 8-bit picture for good). Where they
+      // can't be had at all, the look goes on in SDR and it is said.
+      heldForShaders = !done && runtime.hdr && hdrShadersPending(runtime, stackHere ? stack : none);
+      // Nor for what comes from memory, whose SDR pixels are there for it.
+      if (!done && (heldForShaders || cueHasPixelEffects(cue) || fromLight || onProcessor)) {
+        noteEffectChainCost(deckIndex, 0.0);
+        runtime.layerGpuFxTextures.erase(deckIndex);
+        return nullptr;
+      }
+    }
+    if (!done && drawnFirst) {
+      SDL_Texture* drawn = pictureForEffects(runtime, deckIndex, nv12, fxW, fxH, false);
+      done = drawn ? deckboy::gpu::runGpuEffectsDrawn(runtime.gpuEffects, deckIndex, drawn, fxW, fxH, stack, ctx) : nullptr;
+    } else if (!done) {
+      done = fromDecoder ? deckboy::gpu::runGpuEffectsDecoded(runtime.gpuEffects, deckIndex, pictureOn(runtime, frame),
                                                        frame.gpuSubresource, frame.width, frame.height, shrink,
                                                        static_cast<unsigned>(frameColorspace(frame)), stack, ctx)
                   : deckboy::gpu::runGpuEffectsNv12(runtime.gpuEffects, deckIndex, nv12, frame.width,
                                                     frame.height, shrink,
                                                     static_cast<unsigned>(frameColorspace(frame)), stack, ctx);
+    }
     noteEffectChainCost(deckIndex, std::chrono::duration<double, std::milli>(
                                      std::chrono::steady_clock::now() - began).count());
     if (!done) {
@@ -1471,7 +1679,8 @@
       return nullptr;
     }
     runtime.layerGpuFxTextures[deckIndex] = done;
-    ran = {frame.index, key};
+    // An SDR picture standing in for an HDR one is never the frame's last word.
+    ran = {frame.index, hdr && !inHdr ? "stand-in:" + key : key};
     runtime.layerLookFrames.erase(deckIndex);
     auto& look = runtime.layerGpuLooks[deckIndex];
     look.key = key;
@@ -1479,6 +1688,186 @@
     look.logicalWidth = frame.width;
     look.logicalHeight = frame.height;
     return done;
+  }
+
+  // What the effects that ask for more than the picture are given: a driver
+  // clip's motion, a way to draw letters, the deck's own played sound.
+  void giveEffectsTheirInputs(deckboy::effects::CueEffectContext& ctx, int deckIndex, const Cue& cue) {
+    // Only advance a driver when something will actually read it --
+    // decoding a clip nobody is puppeteering would be a cost with no
+    // picture to show for it.
+    if (!cue.motionDriverPath.empty()) ctx.motion = advanceMotionDriver(deckIndex, cue);
+    ctx.textMode = textModeRendererFor(deckIndex, cue);
+    // The sound is copied per frame only when the chain actually contains an
+    // effect that DRAWS with it: it is a few thousand floats, and every other
+    // cue would pay for it otherwise.
+    const DeckRuntime* runtime = runtimeForDeck(deckIndex);
+    std::vector<float>& trace = deckAudioTraceScratch(deckIndex);
+    if (runtime && runtime->mediaEngine && deckboy::effects::cueEffectStackDrawsWithAudio(cue.effects)) {
+      runtime->mediaEngine->copyRecentProgramAudio(trace);
+      ctx.audioSamples = trace.empty() ? nullptr : trace.data();
+      ctx.audioSampleCount = trace.size();
+    }
+  }
+
+  // An HDR look, small and in SDR, back to the deck's sound (publishPostEffectStats).
+  void publishHdrLook(OutputRuntime& runtime, int deckIndex, SDL_Texture* look) {
+    DeckRuntime* deck = runtimeForDeck(deckIndex);
+    if (!deck || !deck->mediaEngine) return;
+    constexpr int kW = 64, kH = 36;
+    SDL_Texture* const small = pictureForEffects(runtime, kSoundLookSlotBase + deckIndex, look, kW, kH, false);
+    SDL_Renderer* const renderer = runtime.outputRenderer;
+    SDL_Texture* const targetWas = SDL_GetRenderTarget(renderer);
+    if (!small || !SDL_SetRenderTarget(renderer, small)) return;
+    SDL_Surface* const got = SDL_RenderReadPixels(renderer, nullptr);
+    SDL_SetRenderTarget(renderer, targetWas);
+    SDL_Surface* const rgba = got ? SDL_ConvertSurface(got, SDL_PIXELFORMAT_RGBA32) : nullptr;
+    SDL_DestroySurface(got);
+    if (!rgba) return;
+    std::vector<std::uint8_t> bytes(static_cast<std::size_t>(kW) * kH * 4);
+    for (int y = 0; y < std::min(kH, rgba->h); ++y) {
+      std::memcpy(bytes.data() + static_cast<std::size_t>(y) * kW * 4,
+                  static_cast<const std::uint8_t*>(rgba->pixels) + static_cast<std::size_t>(y) * rgba->pitch,
+                  static_cast<std::size_t>(std::min(kW, rgba->w)) * 4);
+    }
+    SDL_DestroySurface(rgba);
+    deck->mediaEngine->publishPostEffectStats(bytes.data(), kW, kH);
+  }
+  static constexpr int kSoundLookSlotBase = 1 << 24;   // clear of kKeptLookSlotBase
+
+  static deckboy::gpu::HdrLook hdrLookOf(const Cue& cue) {
+    deckboy::gpu::HdrLook look;
+    look.brightness = cue.brightness;
+    look.contrast = cue.contrast;
+    look.saturation = cue.saturation;
+    look.hueShift = cue.hueShift;
+    look.key = cue.chromaKeyEnabled;
+    look.keyColour[0] = cue.chromaKeyColor.r;
+    look.keyColour[1] = cue.chromaKeyColor.g;
+    look.keyColour[2] = cue.chromaKeyColor.b;
+    look.keyTolerance = cue.chromaKeyTolerance;
+    look.keySoftness = cue.chromaKeySoftness;
+    return look;
+  }
+
+  // On the desk, in words: HDR that had to become SDR.
+  void sayItIsSdr(const std::string& what) {
+    triggerToast(deckboy::core::i18n::format("{1} plays in SDR: this computer can't keep HDR with that effect or transition.",
+                                             {what}), ToastKind::Warning, kToastReadableMs);
+  }
+  // What an HDR clip's effects really work in, said once a clip and again when
+  // it changes: `kept` empty is the 8-bit way, which must never pass in silence.
+  void noteHdrEffects(OutputRuntime& runtime, int deckIndex, const Cue& cue, const DecodedFrame& frame,
+                      const std::string& kept, const std::string& why) {
+    const bool waiting = kept.empty() && runtime.hdr && why.find("still being made") != std::string::npos;
+    const char* from = !frame.isGpu() ? "linear light from memory"
+                       : frame.format == FramePixelFormat::RGB10 ? "HDR10 made on the card, 10 bits"
+                                                                 : "HDR10 from the decoder, 10 bits";
+    std::string line = std::string(from) + " -> " +
+                       (!kept.empty() ? kept + " -> " + (runtime.hdr ? "the HDR output" : "SDR for this output, once")
+                                      : (waiting ? "waits, because " : "SDR, 8 BITS, because ") + why);
+    std::string& told = runtime.hdrEffectsTold[deckIndex];
+    if (told == cue.id + line) return;
+    told = cue.id + line;
+    const int output = static_cast<int>(&runtime - outputRuntimes_.data()) + 1;
+    std::cerr << "effects on HDR: output " << output << ", " << cue.name << ": " << line << std::endl;
+    // Shaders still being made put it right by themselves a moment later.
+    if (kept.empty() && runtime.hdr && !waiting) {
+      showLog("HDR EFFECTS", cue.name + ": in SDR, because " + why);
+      sayItIsSdr(cue.name);
+    }
+  }
+
+  // A picture still on the card, as a texture of this output's (SDL can draw
+  // it), copied there when the frame is a new one. Null where it can't be.
+  SDL_Texture* cardTextureOf([[maybe_unused]] OutputRuntime& runtime, [[maybe_unused]] int slot,
+                             [[maybe_unused]] const DecodedFrame& frame) {
+#if DECKBOY_INPROC_DECODE
+    if (!pictureOn(runtime, frame)) return nullptr;
+    SDL_Texture* texture = ensureLayerGpuTexture(runtime, slot, frame.width, frame.height, frame.format, frameColorspace(frame));
+    if (!texture) return nullptr;
+    if (auto it = runtime.layerGpuFrameIndices.find(slot); it != runtime.layerGpuFrameIndices.end() && it->second == frame.index) {
+      return texture;
+    }
+    SDL_FlushRenderer(runtime.outputRenderer);
+    if (!deckboy::libav::copyGpuFrameToTexture(frame, runtime.layerGpuTexture2Ds[slot], runtime.rendererD3DDevice)) return nullptr;
+    runtime.layerGpuFrameIndices[slot] = frame.index;
+    return texture;
+#else
+    return nullptr;
+#endif
+  }
+  // What an outgoing cue's HDR look kept on this output's card, let go with it.
+  void dropCardTexturesOf(OutputRuntime& runtime, int slot) {
+    const auto drop = [slot](std::map<int, SDL_Texture*>& kept) {
+      if (auto it = kept.find(slot); it != kept.end()) {
+        if (it->second) SDL_DestroyTexture(it->second);
+        kept.erase(it);
+      }
+    };
+    drop(runtime.layerSdrTextures);
+    drop(runtime.layerHdrTextures);
+    runtime.layerHdrBuffers.erase(slot);
+#if DECKBOY_INPROC_DECODE
+    drop(runtime.layerGpuTextures);
+    if (auto it = runtime.layerGpuTexture2Ds.find(slot); it != runtime.layerGpuTexture2Ds.end()) {
+      deckboy::libav::releaseD3D11Texture(it->second);
+      runtime.layerGpuTexture2Ds.erase(it);
+    }
+    runtime.layerGpuTextureSizes.erase(slot);
+    runtime.layerGpuTextureFormats.erase(slot);
+    runtime.layerGpuFrameIndices.erase(slot);
+#endif
+  }
+
+  // A picture to draw into: linear light in half floats, or SDR bytes.
+  static SDL_Texture* drawnPicture(SDL_Renderer* renderer, int w, int h, bool light) {
+    const SDL_PropertiesID props = SDL_CreateProperties();
+    SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_FORMAT_NUMBER, light ? SDL_PIXELFORMAT_RGBA64_FLOAT : SDL_PIXELFORMAT_RGBA32);
+    SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_ACCESS_NUMBER, SDL_TEXTUREACCESS_TARGET);
+    SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_WIDTH_NUMBER, w);
+    SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_HEIGHT_NUMBER, h);
+    SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_COLORSPACE_NUMBER, light ? SDL_COLORSPACE_SRGB_LINEAR : SDL_COLORSPACE_SRGB);
+    if (light) {   // as an HDR output's compositor (ensureOutputCompositor)
+      SDL_SetFloatProperty(props, SDL_PROP_TEXTURE_CREATE_SDR_WHITE_POINT_FLOAT, 1.0f);
+      SDL_SetFloatProperty(props, SDL_PROP_TEXTURE_CREATE_HDR_HEADROOM_FLOAT, 1.0f);
+    }
+    SDL_Texture* const made = SDL_CreateTextureWithProperties(renderer, props);
+    SDL_DestroyProperties(props);
+    return made;
+  }
+
+  // `hdr` drawn at w x h into a picture of this output's renderer for its
+  // effects: linear light in half floats (`light`), nothing cut and nothing
+  // tone mapped, or plain SDR bytes.
+  SDL_Texture* pictureForEffects(OutputRuntime& runtime, int deckIndex, SDL_Texture* hdr, int w, int h, bool light) {
+    SDL_Texture*& picture = runtime.layerSdrTextures[deckIndex];
+    float haveW = 0.0f, haveH = 0.0f;
+    const Uint32 format = light ? SDL_PIXELFORMAT_RGBA64_FLOAT : SDL_PIXELFORMAT_RGBA32;
+    if (picture) SDL_GetTextureSize(picture, &haveW, &haveH);
+    if (!picture || static_cast<int>(haveW) != w || static_cast<int>(haveH) != h ||
+        SDL_GetNumberProperty(SDL_GetTextureProperties(picture), SDL_PROP_TEXTURE_FORMAT_NUMBER, 0) != format) {
+      if (picture) SDL_DestroyTexture(picture);
+      picture = drawnPicture(runtime.outputRenderer, w, h, light);
+      if (!picture) return nullptr;
+      SDL_SetTextureBlendMode(picture, SDL_BLENDMODE_NONE);
+    }
+    SDL_Renderer* const renderer = runtime.outputRenderer;
+    SDL_Texture* const targetWas = SDL_GetRenderTarget(renderer);
+    if (!SDL_SetRenderTarget(renderer, picture)) return nullptr;
+    // The clip and the viewport belong to a target, and this one's are its whole.
+    SDL_BlendMode blendWas = SDL_BLENDMODE_BLEND;
+    Uint8 alphaWas = 255;
+    SDL_GetTextureBlendMode(hdr, &blendWas);
+    SDL_GetTextureAlphaMod(hdr, &alphaWas);
+    SDL_SetTextureBlendMode(hdr, SDL_BLENDMODE_NONE);
+    SDL_SetTextureAlphaMod(hdr, 255);
+    const bool ok = SDL_RenderTexture(renderer, hdr, static_cast<const SDL_FRect*>(nullptr), static_cast<const SDL_FRect*>(nullptr));
+    SDL_SetTextureBlendMode(hdr, blendWas);
+    SDL_SetTextureAlphaMod(hdr, alphaWas);
+    SDL_FlushRenderer(renderer);
+    SDL_SetRenderTarget(renderer, targetWas);
+    return ok ? picture : nullptr;
   }
 
   void releaseHeldGpuLook(OutputRuntime& runtime, int deckIndex) {
@@ -1495,6 +1884,21 @@
     auto it = runtime.heldGpuLookTextures.find(deckIndex);
     return it == runtime.heldGpuLookTextures.end() ? nullptr : it->second;
   }
+
+  // A kept look as SDR bytes on the card, for a style whose shader takes only
+  // those (portal, shatter, clouds, ghastly): an HDR clip's is in half floats.
+  // The look leaves in SDR for the length of that transition; a dissolve, a
+  // dip and the wipes draw the half floats themselves.
+  SDL_Texture* keptLookAsBytes(OutputRuntime& runtime, int deckIndex, SDL_Texture* kept) {
+    if (!kept || SDL_GetNumberProperty(SDL_GetTextureProperties(kept), SDL_PROP_TEXTURE_FORMAT_NUMBER, 0) !=
+                   SDL_PIXELFORMAT_RGBA64_FLOAT) {
+      return kept;
+    }
+    float w = 0.0f, h = 0.0f;
+    if (!SDL_GetTextureSize(kept, &w, &h)) return nullptr;
+    return pictureForEffects(runtime, kKeptLookSlotBase + deckIndex, kept, static_cast<int>(w), static_cast<int>(h), false);
+  }
+  static constexpr int kKeptLookSlotBase = 1 << 23;   // clear of every deck's and transition's slot
 
   // For a style that needs the outgoing look's pixels: read the kept copy
   // back into its descriptor, once. False when there is nothing to read.
@@ -1569,6 +1973,191 @@
     return held;
   }
 
+#if DECKBOY_INPROC_DECODE
+  // LIVE UPSCALE (Cue::liveUpscale): the decoder's slice scaled by the card's
+  // own upscaler to the size this output draws it, then placed like the
+  // frame. False, with the reason noted for the inspector row, whenever it
+  // does not apply: the caller then draws the frame as it always has.
+  bool drawLiveUpscaled(OutputRuntime& rt, int deckIndex, const Cue& cue, const DecodedFrame& frame,
+                        const SDL_Rect& target, const OutputLayer* layerWarp, int stackOutputIndex, int stackIndex,
+                        float fadeGain, std::chrono::steady_clock::time_point takenAt) {
+    if (deckboy::effects::cueEffectStackActive(cue.effects) || cueHasPixelEffects(cue) ||
+        cueAudioChainNeedsPicture(cue)) {
+      noteLiveUpscale(deckIndex, cue, LiveUpscaleSeen::Effects);
+      return false;
+    }
+    const SDL_TransferCharacteristics transfer = SDL_COLORSPACETRANSFER(frameColorspace(frame));
+    if (frame.format != FramePixelFormat::NV12 || transfer == SDL_TRANSFER_CHARACTERISTICS_PQ ||
+        transfer == SDL_TRANSFER_CHARACTERISTICS_HLG) {
+      noteLiveUpscale(deckIndex, cue, LiveUpscaleSeen::NotEightBit);
+      return false;
+    }
+    // How much bigger it is drawn: the tighter axis of the placed picture, or
+    // for a pinned or meshed layer (which can be stretched anywhere) the
+    // output's own size.
+    double scale = 1.0;
+    if ((layerWarp && layerWarp->warpEnabled) || (cue.meshEnabled && cue.meshHeight > 0.001f)) {
+      scale = std::min(static_cast<double>(target.w) / frame.width, static_cast<double>(target.h) / frame.height);
+    } else {
+      const CuePlacement placed = cuePlacementFor(&cue, frame.width, frame.height, target, 0);
+      if (placed.source.w > 0 && placed.source.h > 0) {
+        scale = std::min(static_cast<double>(placed.destination.w) / placed.source.w,
+                         static_cast<double>(placed.destination.h) / placed.source.h);
+      }
+    }
+    scale = std::min({scale, 3840.0 / frame.width, 2160.0 / frame.height});
+    if (scale < 1.1) {
+      noteLiveUpscale(deckIndex, cue, LiveUpscaleSeen::NotNeeded, scale);
+      return false;
+    }
+    if (!ensureGpuEffects(rt)) {
+      noteLiveUpscale(deckIndex, cue, LiveUpscaleSeen::NoUpscaler);
+      return false;
+    }
+    const deckboy::gpu::LiveUpscaleReport report = deckboy::gpu::liveUpscaleProbe(rt.gpuEffects);
+    if (!report.works) {
+      noteLiveUpscale(deckIndex, cue, LiveUpscaleSeen::NoUpscaler, 1.0, report.engine);
+      return false;
+    }
+    // TOO SLOW HERE: the upscaler took more than half of this output's frame
+    // on the card, so the output draws the clip without it until the next
+    // take. An enhancement must never cost the show a frame, and one that came
+    // back by itself would change the picture on air again and again.
+    const double frameMs = 1000.0 / (rt.presentTargetHz > 1.0 ? rt.presentTargetHz : 60.0);
+    if (auto off = rt.liveUpscaleOff.find(deckIndex); off != rt.liveUpscaleOff.end()) {
+      if (off->second.take == takenAt) {
+        noteLiveUpscale(deckIndex, cue, LiveUpscaleSeen::TooSlow, 1.0, report.engine, off->second.gpuMs, frameMs);
+        return false;
+      }
+      rt.liveUpscaleOff.erase(off);   // another take: measured afresh
+      deckboy::gpu::resetLiveUpscaleGpuTime(rt.gpuEffects, deckIndex);
+    }
+    const int w = static_cast<int>(std::lround(frame.width * scale)) & ~1;
+    const int h = static_cast<int>(std::lround(frame.height * scale)) & ~1;
+    auto& ran = rt.layerGpuFxRan[deckIndex];
+    const std::string key =
+      "upscale:" + std::to_string(w) + "x" + std::to_string(h) + ":" + cuePreviewCacheKey(cue);
+    SDL_Texture* done = nullptr;
+    auto cached = rt.layerGpuFxTextures.find(deckIndex);
+    if (cached != rt.layerGpuFxTextures.end() && cached->second && ran.first == frame.index && ran.second == key) {
+      done = cached->second;
+    } else {
+      done = deckboy::gpu::runGpuUpscaleDecoded(rt.gpuEffects, deckIndex, pictureOn(rt, frame), frame.gpuSubresource,
+                                                frame.width, frame.height, w, h,
+                                                static_cast<unsigned>(frameColorspace(frame)));
+      if (done) {
+        rt.layerGpuFxTextures[deckIndex] = done;
+        ran = {frame.index, key};
+      }
+    }
+    if (!done) {
+      noteLiveUpscale(deckIndex, cue, LiveUpscaleSeen::Failed, 1.0, report.engine);
+      return false;
+    }
+    const double gpuMs = deckboy::gpu::liveUpscaleGpuMs(rt.gpuEffects, deckIndex);
+    if (gpuMs > frameMs * 0.5) {
+      rt.liveUpscaleOff[deckIndex] = {takenAt, gpuMs};
+      triggerToastTranslated(deckboy::core::i18n::format(
+                               "{1} plays without live upscale until its next take: too slow for this graphics card",
+                               {cue.name}),
+                             ToastKind::Warning, kToastReadableMs);
+      std::cerr << "[live-upscale] " << cue.name << ": " << gpuMs << " ms a frame against " << frameMs
+                << " ms: off on this output until the next take" << std::endl;
+    }
+    float opacity = layerOpacity(deckIndex);
+    SDL_BlendMode blend = SDL_BLENDMODE_BLEND;
+    opacity *= static_cast<float>(outputCrossfadeGain(stackOutputIndex, stackIndex, blend));
+    float doneW = 0.0f, doneH = 0.0f;
+    SDL_GetTextureSize(done, &doneW, &doneH);
+    SDL_SetTextureBlendMode(done, blend);
+    SDL_SetTextureAlphaMod(done, static_cast<Uint8>(std::lround(opacity * fadeGain * 255.0f)));
+    renderTextureWithCueGeometry(rt.outputRenderer, done, static_cast<int>(doneW), static_cast<int>(doneH), &cue,
+                                 target, blend, layerWarp, 0, frame.width, frame.height);
+    SDL_SetTextureBlendMode(done, SDL_BLENDMODE_BLEND);
+    SDL_SetTextureAlphaMod(done, 255);
+    noteLiveUpscale(deckIndex, cue, LiveUpscaleSeen::Upscaling, doneW / frame.width, report.engine, gpuMs, frameMs);
+    return true;
+  }
+#endif
+
+  // An HDR clip's linear-light frame (half floats, BT.709, 1.0 = the 203-nit
+  // reference white) on an HDR output's float compositor, which holds the same
+  // units. False when it cannot (the caller then draws the SDR pixels as
+  // before).
+  bool drawLayerHdrLinear(OutputRuntime& rt, int deckIndex, const Cue& cue, const DecodedFrame& frame,
+                          const SDL_Rect& target, const OutputLayer* layerWarp, int stackOutputIndex,
+                          int stackIndex, float fadeGain) {
+    SDL_Texture* texture = hdrLinearTexture(rt, deckIndex, cue, frame);
+    if (!texture) return false;
+    drawLayerPicture(rt, deckIndex, cue, texture, frame, target, layerWarp, stackOutputIndex, stackIndex, fadeGain);
+    return true;
+  }
+
+  // A layer's finished picture (`texture`, at whatever size it was made) where
+  // `frame` goes, at the deck's opacity and the crossfader's.
+  void drawLayerPicture(OutputRuntime& rt, int deckIndex, const Cue& cue, SDL_Texture* texture,
+                        const DecodedFrame& frame, const SDL_Rect& target, const OutputLayer* layerWarp,
+                        int stackOutputIndex, int stackIndex, float fadeGain) {
+    float opacity = layerOpacity(deckIndex);
+    SDL_BlendMode blend = SDL_BLENDMODE_BLEND;
+    opacity *= static_cast<float>(outputCrossfadeGain(stackOutputIndex, stackIndex, blend));
+    float w = 0.0f, h = 0.0f;
+    SDL_GetTextureSize(texture, &w, &h);
+    SDL_SetTextureBlendMode(texture, blend);
+    SDL_SetTextureAlphaMod(texture, static_cast<Uint8>(std::lround(opacity * fadeGain * 255.0f)));
+    renderTextureWithCueGeometry(rt.outputRenderer, texture, static_cast<int>(w), static_cast<int>(h), &cue, target,
+                                 blend, layerWarp, 0, frame.width, frame.height);
+    SDL_SetTextureBlendMode(texture, SDL_BLENDMODE_BLEND);
+    SDL_SetTextureAlphaMod(texture, 255);
+  }
+
+  // The frame's linear light on this output's card. Null when it won't make one.
+  SDL_Texture* hdrLinearTexture(OutputRuntime& rt, int deckIndex, const Cue& cue, const DecodedFrame& frame) {
+    const auto& linear = *frame.hdrLinear;
+    if (frame.width <= 0 || frame.height <= 0 ||
+        linear.size() < static_cast<std::size_t>(frame.width) * frame.height * 4) {
+      return nullptr;
+    }
+    SDL_Texture*& texture = rt.layerHdrTextures[deckIndex];
+    float tw = 0.0f, th = 0.0f;
+    if (texture) SDL_GetTextureSize(texture, &tw, &th);
+    if (!texture || static_cast<int>(tw) != frame.width || static_cast<int>(th) != frame.height) {
+      if (texture) SDL_DestroyTexture(texture);
+      const SDL_PropertiesID props = SDL_CreateProperties();
+      SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_FORMAT_NUMBER, SDL_PIXELFORMAT_RGBA64_FLOAT);
+      SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_ACCESS_NUMBER, SDL_TEXTUREACCESS_STREAMING);
+      SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_WIDTH_NUMBER, frame.width);
+      SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_HEIGHT_NUMBER, frame.height);
+      SDL_SetNumberProperty(props, SDL_PROP_TEXTURE_CREATE_COLORSPACE_NUMBER, SDL_COLORSPACE_SRGB_LINEAR);
+      // Headroom 1, as the compositor's: SDL then never tonemaps it and the
+      // values above 1 go through as they are. With PQ's headroom (49) SDL
+      // squeezed them into the compositor's 1 (measured: 4000 nits sent at
+      // 191, 203 at 100).
+      SDL_SetFloatProperty(props, SDL_PROP_TEXTURE_CREATE_SDR_WHITE_POINT_FLOAT, 1.0f);
+      SDL_SetFloatProperty(props, SDL_PROP_TEXTURE_CREATE_HDR_HEADROOM_FLOAT, 1.0f);
+      texture = SDL_CreateTextureWithProperties(rt.outputRenderer, props);
+      SDL_DestroyProperties(props);
+      rt.layerHdrBuffers.erase(deckIndex);
+      if (!texture) {
+        static bool told = false;
+        if (!told) {
+          told = true;
+          std::cerr << "hdr: this renderer will not make a half-float texture (" << SDL_GetError()
+                    << "): HDR clips decoded on the CPU are shown in SDR" << std::endl;
+        }
+        return nullptr;
+      }
+      SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_LINEAR);
+    }
+    auto held = rt.layerHdrBuffers.find(deckIndex);
+    OutputRuntime::HdrPicture now {linear.data(), static_cast<std::uint64_t>(frame.index), cuePreviewCacheKey(cue)};
+    if (held == rt.layerHdrBuffers.end() || !(held->second == now)) {
+      if (!SDL_UpdateTexture(texture, nullptr, linear.data(), frame.width * 8)) return nullptr;
+      rt.layerHdrBuffers[deckIndex] = std::move(now);
+    }
+    return texture;
+  }
+
   void renderDeckLayerIntoOutput(int outputIndex, int sourceDeckIndex, const SDL_Rect& target,
                                  int layerSourceOutputIndex = -1) {
     OutputRuntime* outputRuntime = runtimeForOutput(outputIndex);
@@ -1581,6 +2170,9 @@
       return;
     }
     const Cue* sourceCue = activeCuePtr(sourceDeckIndex);
+#if defined(DECKBOY_EXPERIMENTAL_PICKUP_TUBE_GPU)
+    deckboy::gpu::pruneGpuPickupHistory(outputRuntime->gpuEffects,sourceDeckIndex,sourceCue?&sourceCue->effects:nullptr);
+#endif
     if (!sourceCue) {
       noteLayerVisibility(*outputRuntime, outputIndex, sourceDeckIndex, false, "no active cue");
       return;
@@ -1647,6 +2239,7 @@
     // A TEXT CUE HAS NO DECODED FRAME, so it must be drawn before the frame
     // check below returns. It is the deck's picture, not an overlay on one.
     if (sourceCue->kind == CueKind::Text) {
+      if (outputRuntime->gpuEffects) deckboy::gpu::releaseGpuSourceImports(outputRuntime->gpuEffects, sourceDeckIndex);
       // A STOPPED text cue is off. Its deck keeps the cue as its active one
       // after STOP, and nothing here asked whether it was still playing --
       // which went unnoticed only because a text cue's engine never left
@@ -1668,8 +2261,35 @@
     // Until the incoming cue has a frame, currentFrame returns the outgoing
     // hold. The transition draws that hold once; blending it as both pictures
     // raises the opacity and briefly restores the wrong cue's look/geometry.
-    if (sourceFrame == sourceRuntime->mediaEngine->outgoingFrame() &&
-        outputTransitionView(outputIndex, sourceDeckIndex, *sourceRuntime->mediaEngine).active) return;
+    if (sourceFrame && sourceFrame == sourceRuntime->mediaEngine->outgoingFrame()) {
+      const MediaEngine& engine = *sourceRuntime->mediaEngine;
+      if (outputTransitionView(outputIndex, sourceDeckIndex, engine).active) return;
+      // After a cut it stays up as it was, in its own look and geometry. Until
+      // 2026-12-31 it went through the next cue's: a red picture waiting for a
+      // camera with an invert on it turned blue, and an effect with a memory
+      // (Slit Scan) began with the clip before it.
+      if (!engine.holdsItsOwnPicture() &&
+          cuePreviewCacheKey(engine.outgoingGeometryCue()) != cuePreviewCacheKey(*sourceCue)) {
+        if (const DecodedFrame* out = cpuFrameForTransition(*outputRuntime, sourceFrame, sourceDeckIndex, "out", true);
+            out && out->width > 0 && out->height > 0) {
+          SDL_BlendMode blend = SDL_BLENDMODE_BLEND;
+          const float gain = layerOpacity(sourceDeckIndex) * engine.outgoingSourceGain() *
+                             static_cast<float>(outputCrossfadeGain(stackOutputIndex, stackIndex, blend));
+          noteLayerVisibility(*outputRuntime, outputIndex, sourceDeckIndex, true, "");
+          outputRuntime->gpuTransitionSlots[sourceDeckIndex];   // what it takes on the card is swept with a transition's
+          renderTransitionFrame(*outputRuntime, *out, sourceDeckIndex, target,
+                                static_cast<Uint8>(std::lround(255.0f * std::clamp(gain, 0.0f, 1.0f))), "transition", layerWarp, blend);
+        }
+        return;
+      }
+    }
+    if (outputRuntime->gpuEffects && (!sourceFrame || !sourceFrame->gpuSource ||
+        sourceFrame->gpuSource->kind != deckboy::gpu::SourcePlan::Isf)) {
+      deckboy::gpu::releaseGpuSourceImports(outputRuntime->gpuEffects, sourceDeckIndex);
+    }
+    if (outputRuntime->gpuEffects && (!sourceFrame || !sourceFrame->gpuSource ||
+        sourceFrame->gpuSource->kind != deckboy::gpu::SourcePlan::LiquidSources))
+      deckboy::gpu::releaseGpuLiquidSource(outputRuntime->gpuEffects,sourceDeckIndex);
     DecodedFrame cachedGpuDescriptor;
     if (!sourceFrame || sourceFrame->width <= 0 || sourceFrame->height <= 0 ||
         (sourceFrame->pixels.empty() && !sourceFrame->isGpu())) {
@@ -1707,7 +2327,9 @@
           outputRuntime->layerPixelBufferFrameIndices[sourceDeckIndex] =
             sourceFrame->index;
         }
-        if (wrapped) {
+        // The wrap is the picture with no look: a cue with one takes the way
+        // below, which gives it its look (Diver).
+        if (wrapped && !(deckboy::effects::cueEffectStackActive(sourceCue->effects) || cueHasPixelEffects(*sourceCue))) {
           float pbOpacity = layerOpacity(sourceDeckIndex);
           const float pbFade = static_cast<float>(sourceRuntime->mediaEngine->currentVisualFadeGain());
           SDL_BlendMode pbBlend = SDL_BLENDMODE_BLEND;
@@ -1727,7 +2349,19 @@
         // type): fall through to the download below, which works for
         // everything.
       }
-      if (sourceFrame->gpuDevice && sourceFrame->gpuDevice == outputRuntime->rendererD3DDevice) {
+      // LIVE UPSCALE: drawn bigger than its own size, through the card's own
+      // upscaler, straight from the decoder's slice (Cue::liveUpscale).
+      if (sourceCue->liveUpscale &&
+          !(outputRuntime->hdr &&
+            (deckboy::effects::cueEffectStackActive(sourceCue->effects) || cueHasPixelEffects(*sourceCue))) &&
+          pictureOn(*outputRuntime, *sourceFrame) &&
+          drawLiveUpscaled(*outputRuntime, sourceDeckIndex, *sourceCue, *sourceFrame, target, layerWarp,
+                           stackOutputIndex, stackIndex,
+                           static_cast<float>(sourceRuntime->mediaEngine->currentVisualFadeGain()),
+                           sourceRuntime->mediaEngine->cueTakenAt())) {
+        return;
+      }
+      if (pictureOn(*outputRuntime, *sourceFrame)) {
         // Zero-copy: GPU-copy the decoded slice into this output's wrapped
         // NV12 texture on frame advance, then composite it like any texture.
         SDL_Texture* gpuTexture = ensureLayerGpuTexture(
@@ -1741,7 +2375,8 @@
             // External D3D writes must retire SDL's queued reads of this texture.
             SDL_FlushRenderer(outputRuntime->outputRenderer);
             if (deckboy::libav::copyGpuFrameToTexture(
-                  *sourceFrame, outputRuntime->layerGpuTexture2Ds[sourceDeckIndex])) {
+                  *sourceFrame, outputRuntime->layerGpuTexture2Ds[sourceDeckIndex],
+                  outputRuntime->rendererD3DDevice)) {
               outputRuntime->layerGpuFrameIndices[sourceDeckIndex] = sourceFrame->index;
             }
           }
@@ -1751,9 +2386,18 @@
           // -- it is never drawn without its look.
           SDL_Texture* zeroCopyDraw = gpuTexture;
           const Uint64 zeroCopyT1 = uiProfileEnabled_ ? SDL_GetTicksNS() : 0;
-          if (deckboy::effects::cueEffectStackActive(sourceCue->effects)) {
+          if (deckboy::effects::cueEffectStackActive(sourceCue->effects) ||
+              (cueHasPixelEffects(*sourceCue) &&
+               SDL_COLORSPACETRANSFER(frameColorspace(*sourceFrame)) == SDL_TRANSFER_CHARACTERISTICS_PQ)) {
             zeroCopyDraw = runLayerEffectsFromNv12(*outputRuntime, sourceDeckIndex, *sourceCue, *sourceFrame,
                                                    gpuTexture, target, layerWarp);
+          }
+          if (!zeroCopyDraw && outputRuntime->hdr &&
+              SDL_COLORSPACETRANSFER(frameColorspace(*sourceFrame)) == SDL_TRANSFER_CHARACTERISTICS_PQ &&
+              deckboy::gpu::gpuEffectsHdrPending(sourceCue->effects)) {
+            // Its shaders are still being made. Nothing was kept for this
+            // frame; the next draw tries again (Diver).
+            return;
           }
           if (uiProfileEnabled_) {
             // The zero-copy layer's share: the GPU copy of the decoded slice,
@@ -1808,7 +2452,7 @@
       // processor on the decoder's own surface -- with the effects, or with
       // none, as a plain picture -- so the frame never comes back to the CPU.
       // It used to download every frame (~12 ms at 4K).
-      if (sourceFrame->gpuDevice && sourceFrame->gpuDevice == outputRuntime->rendererD3DDevice) {
+      if (pictureOn(*outputRuntime, *sourceFrame)) {
         SDL_Texture* done = nullptr;
         if (deckboy::effects::cueEffectStackActive(sourceCue->effects)) {
           done = runLayerEffectsFromNv12(*outputRuntime, sourceDeckIndex, *sourceCue, *sourceFrame, nullptr,
@@ -1827,7 +2471,7 @@
               deckboy::effects::CueEffectContext plainCtx;
               plainCtx.frameIndex = sourceFrame->index;
               done = deckboy::gpu::runGpuEffectsDecoded(
-                outputRuntime->gpuEffects, sourceDeckIndex, sourceFrame->gpuTexture, sourceFrame->gpuSubresource,
+                outputRuntime->gpuEffects, sourceDeckIndex, pictureOn(*outputRuntime, *sourceFrame), sourceFrame->gpuSubresource,
                 sourceFrame->width, sourceFrame->height,
                 layerFxShrinkFor(sourceDeckIndex, *sourceFrame, *sourceCue, target, layerWarp, true),
                 static_cast<unsigned>(frameColorspace(*sourceFrame)), {}, plainCtx);
@@ -1890,21 +2534,58 @@
         cachedGpuDescriptor.width = sourceFrame->width;
         cachedGpuDescriptor.height = sourceFrame->height;
         cachedGpuDescriptor.index = sourceFrame->index;
-        cachedGpuDescriptor.format = FramePixelFormat::NV12;
-        cachedGpuDescriptor.colorspace = frameColorspace(*sourceFrame);
+        const bool rgb = sourceFrame->format == FramePixelFormat::RGB10 || sourceFrame->format == FramePixelFormat::RGBA32;
+        cachedGpuDescriptor.format = rgb ? FramePixelFormat::RGBA32 : FramePixelFormat::NV12;
+        cachedGpuDescriptor.colorspace = rgb ? SDL_COLORSPACE_SRGB : frameColorspace(*sourceFrame);
         sourceFrame = &cachedGpuDescriptor;
       }
     }
 #endif
+    if (sourceCue->liveUpscale) noteLiveUpscale(sourceDeckIndex, *sourceCue, LiveUpscaleSeen::NotOnCard);
+    // AN HDR CLIP ON AN HDR OUTPUT keeps its highlights: its linear-light copy
+    // (DecodedFrame::hdrLinear) is drawn instead of its SDR pixels, with its
+    // grade, its key and its effects where the card can give it those
+    // (runGpuEffectsHdr). Where it can't they work on the SDR pixels below, and
+    // it is said (noteHdrEffects): a cue is never drawn without its look.
+    if (outputRuntime->hdr && sourceFrame->hdrLinear &&
+        (cueHasPixelEffects(*sourceCue) || deckboy::effects::cueEffectStackActive(sourceCue->effects))) {
+      if (SDL_Texture* done = runLayerEffectsFromNv12(*outputRuntime, sourceDeckIndex, *sourceCue, *sourceFrame, nullptr,
+                                                      target, layerWarp)) {
+        drawLayerPicture(*outputRuntime, sourceDeckIndex, *sourceCue, done, *sourceFrame, target, layerWarp,
+                         stackOutputIndex, stackIndex,
+                         static_cast<float>(sourceRuntime->mediaEngine->currentVisualFadeGain()));
+        return;
+      }
+      // Still being made: the next draw tries again (Diver). Falling through
+      // would keep the SDR copy in its place.
+      if (hdrShadersPending(*outputRuntime, sourceCue->effects)) return;
+    }
+    if (outputRuntime->hdr && sourceFrame->hdrLinear && !cueHasPixelEffects(*sourceCue) &&
+        !deckboy::effects::cueEffectStackActive(sourceCue->effects)) {
+      if (drawLayerHdrLinear(*outputRuntime, sourceDeckIndex, *sourceCue, *sourceFrame, target, layerWarp,
+                             stackOutputIndex, stackIndex,
+                             static_cast<float>(sourceRuntime->mediaEngine->currentVisualFadeGain()))) {
+        return;
+      }
+      noteHdrEffects(*outputRuntime, sourceDeckIndex, *sourceCue, *sourceFrame, "", "there is no half-float picture on this card");
+    }
+    // An HDR picture that came without its linear light: said, never silent.
+    if (outputRuntime->hdr && !sourceFrame->hdrLinear &&
+        (SDL_COLORSPACETRANSFER(frameColorspace(*sourceFrame)) == SDL_TRANSFER_CHARACTERISTICS_PQ ||
+         SDL_COLORSPACETRANSFER(frameColorspace(*sourceFrame)) == SDL_TRANSFER_CHARACTERISTICS_HLG) &&
+        (deckboy::effects::cueEffectStackActive(sourceCue->effects) || cueHasPixelEffects(*sourceCue))) {
+      noteHdrEffects(*outputRuntime, sourceDeckIndex, *sourceCue, *sourceFrame, "", "its frames came without their linear light");
+    }
     // AN NV12 PICTURE WITH EFFECTS. The decode stays NV12 when the effects can
     // run on the GPU (MediaEngine::setEffectsOnGpu); when they cannot run on
     // THIS output after all, it is converted here, so the CPU path below runs
     // them -- the NV12 branch would otherwise upload it without its look.
     DecodedFrame nv12AsRgba;
     if (!sourceFrame->isGpu() && sourceFrame->format == FramePixelFormat::NV12 && !sourceFrame->pixels.empty() &&
-        deckboy::effects::cueEffectStackActive(sourceCue->effects) &&
+        (deckboy::effects::cueEffectStackActive(sourceCue->effects) || cueHasPixelEffects(*sourceCue)) &&
         (cueHasPixelEffects(*sourceCue) || cueAudioChainNeedsPicture(*sourceCue) ||
          !deckboy::gpu::gpuEffectsSupportStack(sourceCue->effects) || !ensureGpuEffects(*outputRuntime) ||
+         !deckboy::gpu::gpuEffectsSupportStackFor(outputRuntime->gpuEffects,sourceCue->effects) ||
          !deckboy::gpu::gpuEffectsTakeNv12(outputRuntime->gpuEffects))) {
       nv12AsRgba.width = sourceFrame->width;
       nv12AsRgba.height = sourceFrame->height;
@@ -1952,7 +2633,7 @@
     // trigger it.
     const bool stackAnimates =
       deckboy::effects::cueEffectStackAnimates(sourceCue->effects) ||
-      deckboy::effects::cueEffectStackHasLfo(sourceCue->effects);
+      deckboy::effects::cueEffectStackHasLfo(sourceCue->effects, true, sourceCue->id);
     bool needsUpload =
       frameIt == outputRuntime->layerBridgeFrameIndices.end() ||
       cueIt == outputRuntime->layerBridgeCueKeys.end() ||
@@ -1960,7 +2641,9 @@
       cueIt->second != cueKey ||
       newPixels ||
       stackAnimates ||
-      shrinkChanged;
+      shrinkChanged ||
+      (sourceFrame->gpuSource && outputRuntime->gpuEffects &&
+       deckboy::gpu::gpuOpticalSourceCanRetry(outputRuntime->gpuEffects, sourceDeckIndex, *sourceFrame->gpuSource));
     bool drewOnGpu = false;
     // WHERE A LAYER'S TIME GOES, under DECKBOY_UI_PROFILE: preparing the
     // picture (reduce, grade), the effects, the upload. Logged per playlist
@@ -1992,19 +2675,55 @@
                      ? deckboy::gpu::runGpuSource(outputRuntime->gpuEffects, sourceDeckIndex, *sourceFrame->gpuSource)
                      : nullptr;
                  made) {
-        // A SOURCE MADE ON THE CARD (MediaEngine::planGpuSource): drawn at
-        // full size from its plan, never filled or uploaded. The engine only
-        // makes a plan for a cue with no look of its own to run, so there is
-        // nothing to apply here. On failure the small picture below stands in.
+        // A source drawn on this device. Lumia's supported stateless
+        // effects stay on that same device instead of uploading a full
+        // raster every frame. HDR, keys, grades, audio-picture readers and
+        // LFOs retain the established path.
+        const bool hasSourceFx = deckboy::effects::cueEffectStackActive(sourceCue->effects);
+        const bool eligibleSourceFx = MediaEngine::cueGpuSourceFxEligible(*sourceCue);
+        // A cue or output can change between the engine's plan and this draw.
+        // Never send an unprocessed source while the full CPU frame catches up.
+        if (hasSourceFx && (!eligibleSourceFx || outputRuntime->hdr || gpuSourceFxFailed() ||
+            deckboy::gpu::gpuEffectsBackend(outputRuntime->gpuEffects) != "direct3d11")) return;
+        if (eligibleSourceFx) {
+          deckboy::effects::CueEffectContext ctx;
+          ctx.width = sourceFrame->gpuSource->width;
+          ctx.height = sourceFrame->gpuSource->height;
+          ctx.frameIndex = sourceFrame->index;
+          ctx.seconds = lfoSeconds_;
+          ctx.pixelScale = 1.0;
+          SDL_Texture* effected = deckboy::gpu::runGpuEffectsDrawn(
+              outputRuntime->gpuEffects, sourceDeckIndex, made, ctx.width, ctx.height,
+              sourceCue->effects, ctx);
+          if (!effected) {
+            // Never put an unprocessed source on air. Next update forces the
+            // established full CPU source/effects path for this process.
+            gpuSourceFxFailed() = true;
+            std::cerr << "gpu source/effects handoff declined; using CPU source next frame\n";
+            return;
+          }
+          made = effected;
+        }
         outputRuntime->layerGpuFxTextures[sourceDeckIndex] = made;
         drewOnGpu = true;
         // Its desk copy, when one has come back: the desk's picture, with no
         // trace on the CPU.
         int deskW = 0, deskH = 0;
         std::uint64_t deskMoment = 0;
-        if (sourceFrame->gpuSource->deskW > 0 && sourceRuntime && sourceRuntime->mediaEngine &&
+        const bool opticalReadback = sourceFrame->gpuSource->shader &&
+            sourceFrame->gpuSource->shader->id == deckboy::optical::gpuShaderId;
+        if (!opticalReadback && sourceFrame->gpuSource->deskW > 0 && sourceRuntime && sourceRuntime->mediaEngine &&
             deckboy::gpu::readGpuSourceDesk(outputRuntime->gpuEffects, sourceDeckIndex, outputRuntime->gpuSourceDesk,
                                             deskW, deskH, deskMoment)) {
+          if (MediaEngine::cueGpuSourceFxEligible(*sourceCue)) {
+            deckboy::effects::CueEffectContext deskCtx;
+            deskCtx.width = deskW;
+            deskCtx.height = deskH;
+            deskCtx.frameIndex = sourceFrame->index;
+            deskCtx.seconds = lfoSeconds_;
+            deskCtx.pixelScale = static_cast<double>(deskW) / sourceFrame->gpuSource->width;
+            deckboy::effects::applyCueEffectStack(outputRuntime->gpuSourceDesk, sourceCue->effects, deskCtx);
+          }
           sourceRuntime->mediaEngine->offerGpuSourceDesk(outputRuntime->gpuSourceDesk, deskW, deskH, deskMoment);
         }
         outputRuntime->layerLookFrames.erase(sourceDeckIndex);
@@ -2047,28 +2766,12 @@
                 ? motionDriverFrameCounter_
                 : sourceFrame->index;
             fxCtx.seconds = lfoSeconds_;   // the LFOs' clock, so a strobe and the monitor agree
-            // Only advance a driver when something will actually read it --
-            // decoding a clip nobody is puppeteering would be a cost with no
-            // picture to show for it.
-            if (!sourceCue->motionDriverPath.empty()) {
-              fxCtx.motion = advanceMotionDriver(sourceDeckIndex, *sourceCue);
-            }
+            fxCtx.pickupLive=true;fxCtx.pickupOwner=std::hash<std::string>{}(sourceCue->id);
+            if(sourceCue->kind==CueKind::Video && sourceRuntime && sourceRuntime->mediaEngine)fxCtx.pickupSourceSeconds=sourceRuntime->mediaEngine->position();
+            giveEffectsTheirInputs(fxCtx, sourceDeckIndex, *sourceCue);
             fxCtx.effectState =
               effectStateForDeck(sourceDeckIndex, sourceCue->effects.size());
             fxCtx.stateHold = !claimDeckFeedbackAdvance(sourceDeckIndex);
-            fxCtx.textMode =
-              textModeRendererFor(sourceDeckIndex, *sourceCue);
-            // The deck's own played sound, for the picture effects that DRAW
-            // with it. Copied per frame only when the chain actually contains
-            // one: it is a few thousand floats, and every other cue would pay
-            // for it otherwise.
-            std::vector<float>& audioTrace = deckAudioTraceScratch(sourceDeckIndex);
-            if (sourceRuntime && sourceRuntime->mediaEngine &&
-                deckboy::effects::cueEffectStackDrawsWithAudio(sourceCue->effects)) {
-              sourceRuntime->mediaEngine->copyRecentProgramAudio(audioTrace);
-              fxCtx.audioSamples = audioTrace.empty() ? nullptr : audioTrace.data();
-              fxCtx.audioSampleCount = audioTrace.size();
-            }
             // Any armed LFO, evaluated for this frame. Returns false and costs
             // nothing when the cue has none, which is almost every cue.
             std::vector<deckboy::effects::CueEffect> modulated;
@@ -2077,7 +2780,7 @@
             // half of the loop the Ouroboros audio effect closes.
             const bool moving = deckboy::effects::modulateCueEffectStack(
               sourceCue->effects, lfoSeconds_, lfoBeats_, modulated,
-              sourceRuntime->mediaEngine->programAudioLevel01());
+              sourceRuntime->mediaEngine->programAudioLevel01(), true, sourceCue->id);
             // Timed, because "why is it stuttering" is a question an operator
             // should not have to answer by deleting effects one at a time. This
             // is the REAL cost on this machine at this raster, not an estimate.
@@ -2093,7 +2796,7 @@
                 return a.kind == deckboy::audiofx::AudioEffectKind::Ouroboros && !a.bypassed;
               });
             if (!soundReadsPicture && deckboy::gpu::gpuEffectsSupportStack(stackToRun) &&
-                ensureGpuEffects(*outputRuntime)) {
+                ensureGpuEffects(*outputRuntime) && deckboy::gpu::gpuEffectsSupportStackFor(outputRuntime->gpuEffects,stackToRun)) {
               if (SDL_Texture* done = deckboy::gpu::runGpuEffects(
                     outputRuntime->gpuEffects, sourceDeckIndex, outputRuntime->layerBridgeScratchPixels.data(),
                     fxW, fxH, stackToRun, fxCtx)) {
@@ -2150,6 +2853,17 @@
       outputRuntime->layerBridgeFrameIndices[sourceDeckIndex] = sourceFrame->index;
       outputRuntime->layerBridgePixelPointers[sourceDeckIndex] = pixelsAddress;
       outputRuntime->layerBridgeCueKeys[sourceDeckIndex] = std::move(cueKey);
+    }
+    // Poll a small optical copy even when PAUSE means the full program
+    // texture needs no new dispatch. Never wait for a fence or staging map.
+    if (sourceFrame->gpuSource && sourceFrame->gpuSource->shader &&
+        sourceFrame->gpuSource->shader->id == deckboy::optical::gpuShaderId &&
+        outputRuntime->gpuEffects && sourceRuntime && sourceRuntime->mediaEngine) {
+      int deskW = 0, deskH = 0;
+      std::uint64_t deskMoment = 0;
+      if (deckboy::gpu::readGpuSourceDesk(outputRuntime->gpuEffects, sourceDeckIndex, outputRuntime->gpuSourceDesk,
+                                         deskW, deskH, deskMoment))
+        sourceRuntime->mediaEngine->offerGpuSourceDesk(outputRuntime->gpuSourceDesk, deskW, deskH, deskMoment);
     }
     float deckOpacity = layerOpacity(sourceDeckIndex);
     float fadeGain = static_cast<float>(sourceRuntime->mediaEngine->currentVisualFadeGain());
@@ -2277,8 +2991,20 @@
     const double seconds = view.seconds;
     if (seconds <= 0.0001 || view.style == TransitionStyle::Cut) return;   // a cut has nothing to draw
     const DecodedFrame* out = cpuFrameForTransition(rt, engine.outgoingFrame(),
-                                                    sourceDeckIndex, "out", true);
-    if (!out || out->width <= 0 || out->height <= 0) return;
+                                                    sourceDeckIndex, "out", true, view.style==TransitionStyle::Matte);
+    if (!out || out->width <= 0 || out->height <= 0) {
+      if(view.style==TransitionStyle::Matte && view.active && engine.outgoingFrame() && !rasterW) {
+        auto& state=rt.matteSlots[sourceDeckIndex];
+        const auto gen=engine.matteTakeGeneration();
+        if(state.generation!=gen || !state.fallback) {
+          deckboy::gpu::releaseGpuMatteSlot(rt.gpuEffects,kGpuMatteSlotBase+sourceDeckIndex);
+          deckboy::gpu::releaseGpuMatteSlot(rt.gpuEffects,kGpuMatteFieldSlotBase+sourceDeckIndex);
+          state={};state.generation=gen;state.fallback=true;
+          SDL_Log("matte-fallback deck=%d: incompatible held source (cut, no download)",sourceDeckIndex);
+        }
+      }
+      return;
+    }
     if (out->pixels.empty() && !out->isGpu() && !heldGpuLookFor(rt, sourceDeckIndex, *out)) return;
 
     const double progress = view.progress;
@@ -2288,6 +3014,11 @@
     }
 
     const TransitionStyle style = view.style;
+    if(style==TransitionStyle::Matte) {
+      if(drawGpuMatteLayer(rt,sourceDeckIndex,engine,*out,seconds,heldGain,target,transitionBlend,layerWarp,ownsBars,rasterW)) return;
+      // An unsupported decoder surface cannot be downloaded for this style.
+      if(out->isGpu() && !canDrawGpuFrame(rt,*out) && !heldGpuLookFor(rt,sourceDeckIndex,*out)) return;
+    }
 
     // ── PUSH ────────────────────────────────────────────────────────────
     //
@@ -2557,7 +3288,7 @@
   // allowGpu: a zero-copy frame on this output's own device comes back as it
   // is, for renderTransitionFrame to draw from the card (canDrawGpuFrame).
   const DecodedFrame* cpuFrameForTransition(OutputRuntime& runtime, const DecodedFrame* frame,
-                                            int deckIndex, const char* role, bool allowGpu = false) {
+                                            int deckIndex, const char* role, bool allowGpu = false, bool noDownload=false) {
     if (frame) {
       const bool outgoing = std::string(role) == "out";
       const Cue* look = activeCuePtr(deckIndex);
@@ -2588,6 +3319,7 @@
     if (allowGpu && canDrawGpuFrame(runtime, *frame)) {
       return frame;
     }
+    if(noDownload) return decoderFrameOnCard(runtime,*frame)?frame:nullptr;
 #if DECKBOY_INPROC_DECODE
     const std::string key = std::string(role) + ":" + std::to_string(deckIndex);
     auto& cached = runtime.transitionCpuFrames[key];
@@ -2612,11 +3344,23 @@
 
   // Whether a GPU frame can be drawn straight from this output's device: a
   // Direct3D 11 NV12 surface on the same device (the zero-copy case).
+  static void* pictureOn(const OutputRuntime& runtime, const DecodedFrame& frame) {
+#if DECKBOY_INPROC_DECODE
+    return deckboy::libav::gpuPictureOn(frame, runtime.rendererD3DDevice);
+#else
+    (void) runtime; (void) frame;
+    return nullptr;
+#endif
+  }
+
   bool canDrawGpuFrame(const OutputRuntime& runtime, const DecodedFrame& frame) const {
 #if DECKBOY_INPROC_DECODE && defined(_WIN32)
+    // HDR10 too: it came back to the processor for every picture of a
+    // transition out of it, 25 MB at 4K, while the next clip was starting.
     return frame.isGpu() && frame.gpuKind == DecodedFrame::GpuKind::D3D11Texture &&
-           frame.format == FramePixelFormat::NV12 && frame.gpuDevice &&
-           frame.gpuDevice == runtime.rendererD3DDevice;
+           (frame.format != FramePixelFormat::P010 ||
+            SDL_COLORSPACETRANSFER(frameColorspace(frame)) == SDL_TRANSFER_CHARACTERISTICS_PQ) &&
+           pictureOn(runtime, frame) != nullptr;
 #else
     (void) runtime; (void) frame;
     return false;
@@ -2634,15 +3378,17 @@
   // download (~8.5 ms), a build on every core (~7-10 ms) and a 33 MB upload
   // a frame (check_hotspots.py, 2026-11-12). False when it cannot run here:
   // the caller builds the layer on the CPU as before.
+  static constexpr int kGpuMatteSlotBase = 1 << 21;
+  static constexpr int kGpuMatteFieldSlotBase = 1 << 22;
   static constexpr int kGpuTransitionSlotBase = 1 << 20;   // clear of the playlists' own slots
+  static constexpr int kGpuLightSlotBase = 3 << 20;        // what one of those begins with (outgoingLight)
 
   // A decoded frame still on this output's device that the video processor
-  // can convert: NV12, or 10-bit SDR (an HDR frame's tone mapping is SDL's,
-  // on the CPU path).
+  // can convert: NV12, or 10-bit SDR (an HDR frame's tone mapping is SDL's).
   bool decoderFrameOnCard(const OutputRuntime& runtime, const DecodedFrame& frame) const {
 #if DECKBOY_INPROC_DECODE && defined(_WIN32)
     if (!frame.isGpu() || frame.gpuKind != DecodedFrame::GpuKind::D3D11Texture || !frame.gpuTexture ||
-        !frame.gpuDevice || frame.gpuDevice != runtime.rendererD3DDevice) {
+        !pictureOn(runtime, frame)) {
       return false;
     }
     if (frame.format == FramePixelFormat::NV12) return true;
@@ -2655,6 +3401,19 @@
 #endif
   }
 
+  // What an HDR picture leaves in through a transition the card draws itself:
+  // said once a style, and never silent when it is SDR.
+  void noteHdrTransition(OutputRuntime& rt, int deckIndex, TransitionStyle style, bool kept, const std::string& why) {
+    const std::string line = std::string(transitionStyleToken(style)) + ": " + (kept ? "half floats" : "SDR, 8 BITS, because " + why);
+    std::string& told = rt.hdrEffectsTold[kGpuTransitionSlotBase + deckIndex];
+    if (told == line) return;
+    told = line;
+    std::cerr << "transition on HDR: output " << static_cast<int>(&rt - outputRuntimes_.data()) + 1 << ", " << line << std::endl;
+    if (kept) return;
+    showLog("HDR TRANSITION", std::string(transitionStyleToken(style)) + ": in SDR, because " + why);
+    if (const MediaEngine* engine = mediaEngineForDeck(deckIndex)) sayItIsSdr(engine->outgoingGeometryCue().name);
+  }
+
   bool drawGpuTransitionLayer(OutputRuntime& rt, int deckIndex, MediaEngine& engine, const DecodedFrame& out,
                               TransitionStyle style, double progress, double seconds, float heldGain,
                               const SDL_Rect& target, SDL_BlendMode transitionBlend, const OutputLayer* layerWarp) {
@@ -2664,7 +3423,18 @@
       const char* v = std::getenv("DECKBOY_CPU_TRANSITIONS");
       return v && *v && *v != '0';
     }();
-    if (cpuOnly || !ensureGpuEffects(rt)) return false;
+    // Diver, 2026-12-31: every way out of here into 8 bits says so.
+    const DecodedFrame* const leaves = engine.outgoingFrame();
+    const bool hdrLeaves = rt.hdr && (frameIsHdr(out) || (leaves && frameIsHdr(*leaves)));
+    if (cpuOnly || !ensureGpuEffects(rt)) {
+      if (hdrLeaves) {
+        noteHdrTransition(rt, deckIndex, style, false,
+                          cpuOnly ? "transitions are drawn on the processor here"
+                          : rt.gpuEffectsTried ? "this card draws none of these transitions"
+                                               : "this output's effects are still being made");
+      }
+      return false;
+    }
     // `out` is a look kept for the transition (with its effects in it), or
     // the held frame itself.
     auto isSavedLook = [&](const DecodedFrame* f) {
@@ -2674,16 +3444,41 @@
       }
       return false;
     };
+    // AN HDR PICTURE LEAVES IN HDR through these four as well (Diver's shaders,
+    // 2026-12-31). Where this card can't, it is said before the SDR one is drawn.
+    if (rt.hdr) {
+      const Cue geometry = engine.outgoingGeometryCue();
+      int lw = 0, lh = 0;
+      if (SDL_Texture* light = outgoingLight(rt, deckIndex, geometry, out, false, lw, lh)) {
+        std::string why = "it could not be planned at its size";
+        deckboy::gpu::TransitionPlan plan;
+        SDL_Texture* const tex =
+          MediaEngine::planGpuTransition(style, lw, lh, progress, progress * seconds, static_cast<std::uint64_t>(out.index), plan)
+            ? deckboy::gpu::runGpuTransitionHdr(rt.gpuEffects, kGpuTransitionSlotBase + deckIndex, light, plan, &why)
+            : nullptr;
+        noteHdrTransition(rt, deckIndex, style, tex != nullptr, why);
+        if (tex) {
+          SDL_SetTextureBlendMode(tex, SDL_BLENDMODE_BLEND);
+          SDL_SetTextureAlphaMod(tex, static_cast<Uint8>(std::lround(255 * heldGain)));
+          renderTextureWithCueGeometry(rt.outputRenderer, tex, lw, lh, &geometry, target, transitionBlend,
+                                       layerWarp, 0, out.placedWidth(), out.placedHeight());
+          return true;
+        }
+      } else if (hdrLeaves) {
+        noteHdrTransition(rt, deckIndex, style, false, "the picture that leaves has no half floats here");
+      }
+    }
     deckboy::gpu::TransitionSource source;
     std::shared_ptr<const std::vector<std::uint8_t>> converted;   // alive until the upload
     const DecodedFrame* picture = &out;
     const DecodedFrame* held = engine.outgoingFrame();
     int w = 0, h = 0;
     std::uint64_t stamp = 0;
-    SDL_Texture* kept = heldGpuLookFor(rt, deckIndex, out);
+    SDL_Texture* const keptLook = heldGpuLookFor(rt, deckIndex, out);
+    SDL_Texture* const kept = keptLookAsBytes(rt, deckIndex, keptLook);
     if (!isSavedLook(&out) && held && decoderFrameOnCard(rt, *held)) {
       picture = held;
-      source.decoderTexture2D = held->gpuTexture;
+      source.decoderTexture2D = pictureOn(rt, *held);
       source.decoderSubresource = held->gpuSubresource;
       source.colorspace = static_cast<unsigned>(frameColorspace(*held));
       w = held->width & ~1;
@@ -2696,7 +3491,7 @@
       source.texture = kept;
       w = static_cast<int>(kw);
       h = static_cast<int>(kh);
-      stamp = reinterpret_cast<std::uintptr_t>(kept) ^ (static_cast<std::uint64_t>(out.index) << 1);
+      stamp = reinterpret_cast<std::uintptr_t>(keptLook) ^ (static_cast<std::uint64_t>(out.index) << 1);
     } else if (!out.isGpu() && !out.pixels.empty()) {
       w = out.width;
       h = out.height;
@@ -2734,6 +3529,136 @@
     return true;
   }
 
+  // Direct GPU projection: never draw to an SDL target and hope Flush
+  // submits it, and never download a held look to manufacture a matte.
+  bool drawGpuMatteLayer(OutputRuntime& rt,int deck,MediaEngine& engine,const DecodedFrame& out,
+      double seconds,float gain,const SDL_Rect& target,SDL_BlendMode blend,const OutputLayer* warp,bool bars,int rasterW) {
+    namespace mw=deckboy::matte_wipe;namespace gpu=deckboy::gpu;
+    if(rasterW) return false;
+    auto& state=rt.matteSlots[deck];
+    const auto generation=engine.matteTakeGeneration();
+    if(state.generation!=generation) {
+      gpu::releaseGpuMatteSlot(rt.gpuEffects,kGpuMatteSlotBase+deck);
+      gpu::releaseGpuMatteSlot(rt.gpuEffects,kGpuMatteFieldSlotBase+deck);
+      state={};state.generation=generation;
+    }
+    auto fail=[&](const char* why){
+      if(!state.fallback) SDL_Log("matte-fallback deck=%d: %s",deck,why);
+      state.fallback=true;state.pixels=0;state.field.reset();
+      gpu::releaseGpuMatteSlot(rt.gpuEffects,kGpuMatteSlotBase+deck);
+      gpu::releaseGpuMatteSlot(rt.gpuEffects,kGpuMatteFieldSlotBase+deck);
+      return false;
+    };
+    if(state.fallback)return false;
+    static const bool cpuOnly=[](){const char* p=std::getenv("DECKBOY_CPU_TRANSITIONS");return p&&*p&&*p!='0';}();
+    const auto geometry=engine.outgoingGeometryCue();
+    if(!generation || cpuOnly || (warp&&warp->warpEnabled) || geometry.meshEnabled ||
+       geometry.layerStyle.any() || !ensureGpuEffects(rt)) return fail("unsupported GPU or layer geometry");
+    constexpr std::size_t cap=4096u*2160u;
+    auto sizeOk=[&](int w,int h){return w>0&&h>0&&w<=4096&&h<=4096&&std::size_t(w)*h<=cap;};
+    if(!sizeOk(target.w,target.h))return fail("output raster exceeds matte budget");
+    std::size_t used=std::size_t(target.w)*target.h;
+    for(const auto& [d,s]:rt.matteSlots) if(d!=deck) used+=s.pixels;
+    if(used>2*cap)return fail("active matte raster budget exceeded");
+    state.pixels=std::size_t(target.w)*target.h;
+    auto draw=[&](SDL_Texture* tex){
+      if(!tex)return false;
+      SDL_SetTextureBlendMode(tex,blend);SDL_SetTextureAlphaMod(tex,static_cast<Uint8>(std::lround(255*std::clamp(gain,0.f,1.f))));
+      SDL_FRect rect{float(target.x),float(target.y),float(target.w),float(target.h)};
+      const bool ok=SDL_RenderTexture(rt.outputRenderer,tex,nullptr,&rect);
+      SDL_SetTextureAlphaMod(tex,255);
+      if(ok&&!state.announced){state.announced=true;SDL_Log("matte-gpu deck=%d",deck);}
+      return ok;
+    };
+    const int id=kGpuMatteSlotBase+deck;
+    if(!gpu::gpuMatteCanSubmit(rt.gpuEffects)) {
+      if(draw(gpu::lastGpuMatte(rt.gpuEffects,id,generation,target.w,target.h)))return true;
+      return fail("GPU matte queue busy");
+    }
+    gpu::TransitionSource source;std::shared_ptr<const std::vector<std::uint8_t>> converted;
+    int sw=out.width,sh=out.height;std::uint64_t stamp=0;
+    // Kept SDL render-target looks need compositor ordering that SDL GPU
+    // cannot expose without a present/readback. Preserve them via dissolve.
+    // An HDR output takes any of them in linear light, SDR pictures too: its
+    // compositor is linear (outgoingLight sees to the order on each renderer).
+    if(rt.hdr) {
+      source.texture=outgoingLight(rt,deck,geometry,out,true,sw,sh);
+      if(!source.texture)return fail("the outgoing picture has no linear light here");
+      stamp=reinterpret_cast<std::uintptr_t>(source.texture);
+    } else if(heldGpuLookFor(rt,deck,out)) {
+      return fail("held compositor look");
+    } else if(decoderFrameOnCard(rt,out)) {
+      sw&=~1;sh&=~1;source.decoderTexture2D=pictureOn(rt,out);source.decoderSubresource=out.gpuSubresource;
+      source.colorspace=static_cast<unsigned>(frameColorspace(out));stamp=reinterpret_cast<std::uintptr_t>(out.gpuTexture)^(std::uint64_t(out.gpuSubresource)<<40);
+    } else if(!out.isGpu() && sizeOk(sw,sh) && !out.pixels.empty()) {
+      if(out.format==FramePixelFormat::RGBA32 && out.pixels.size()>=std::size_t(sw)*sh*4)source.rgba=out.pixels.data();
+      else {converted=MediaEngine::outgoingRgbaPixels(out);if(!converted||converted->size()<std::size_t(sw)*sh*4)return fail("unavailable outgoing pixels");source.rgba=converted->data();}
+      stamp=reinterpret_cast<std::uintptr_t>(out.pixels.data());
+    } else return fail("incompatible outgoing source");
+    if(!sizeOk(sw,sh)||out.placedWidth()<1||out.placedHeight()<1)return fail("source raster exceeds matte budget");
+    source.stamp=(stamp^(std::uint64_t(out.index)<<1)^(generation*0x9e3779b97f4a7c15ull))|1;
+    source.matteGeneration=generation;
+    const auto& cfg=engine.matteTakeSettings();const auto asset=engine.matteTakeAsset();
+    int mwid=target.w,mhei=target.h;int flags=cfg.invert?1:0;
+    flags|=static_cast<int>(cfg.layout)<<1;
+    const double elapsed=engine.matteElapsed(motionDriverFrameCounter_);
+    const auto tick=static_cast<std::uint32_t>(elapsed*60);
+    const double progress=std::clamp(elapsed/seconds,0.0,1.0);
+    if(cfg.path.empty()) flags|=8;
+    else if(!asset||!asset->ok())return fail("matte asset unavailable");
+    else if(asset->shader) {
+      const double scale=std::min(1.0,1024.0/std::max(target.w,target.h));
+      // runGpuSource requires a valid source raster even for procedural ISF.
+      mwid=std::max(2,int(std::lround(scale*target.w)));mhei=std::max(2,int(std::lround(scale*target.h)));
+      if(!state.field) {
+        state.field=std::make_shared<gpu::SourcePlan>();state.field->kind=gpu::SourcePlan::Isf;
+        state.field->shader=asset->shader;deckboy::isf::defaultsFor(*state.field->shader,state.field->isfValues);
+      }
+      auto& field=*state.field;field.width=field.srcW=mwid;field.height=field.srcH=mhei;field.moment=tick;
+      field.isfTime=tick/60.0;field.isfDelta=engine.matteDelta();field.isfFrame=tick;field.isfGeneration=generation;field.isfDate=engine.matteDate();
+      source.matteTexture=gpu::runGpuSource(rt.gpuEffects,kGpuMatteFieldSlotBase+deck,field);
+      if(!source.matteTexture)return fail("matte field dispatch failed");
+    } else {
+      mwid=asset->width;mhei=asset->height;source.matteRgba=asset->rgba.data();
+      source.matteStamp=reinterpret_cast<std::uintptr_t>(asset.get())|1;
+    }
+    const auto key=mw::makePlan(target.w,target.h,mwid,mhei,progress,cfg.feather,cfg.invert,cfg.layout);
+    if(!key)return fail("matte plan invalid");
+    const auto place=cuePlacementFor(&geometry,out.placedWidth(),out.placedHeight(),SDL_Rect{0,0,target.w,target.h});
+    if(bars&&std::abs(place.rotationDegrees)<0.01f)flags|=16;
+    if(geometry.flipHorizontal)flags|=32;if(geometry.flipVertical)flags|=64;if(geometry.hardPixels)flags|=128;
+    gpu::TransitionPlan plan;plan.style=gpu::TransitionPlan::Matte;plan.width=target.w;plan.height=target.h;
+    plan.i[0]=key->cutoff;plan.i[1]=key->halfFeather;plan.i[2]=static_cast<int>(key->phase);plan.i[3]=flags;
+    plan.matteWidth=mwid;plan.matteHeight=mhei;plan.matteSourceWidth=sw;plan.matteSourceHeight=sh;plan.matteTick=tick;
+    const float x=float(sw)/out.placedWidth(),y=float(sh)/out.placedHeight();
+    const double a=place.rotationDegrees*3.14159265358979323846/180.0;
+    const float affine[]={place.source.x*x,place.source.y*y,place.source.w*x,place.source.h*y,
+      float(place.destination.x),float(place.destination.y),float(place.destination.w),float(place.destination.h),float(std::cos(a)),float(std::sin(a))};
+    std::copy(std::begin(affine),std::end(affine),plan.matteGeometry);
+    if(rt.hdr) {
+      std::string why;
+      SDL_Texture* const layer=gpu::runGpuMatteTransitionHdr(rt.gpuEffects,id,source,plan,&why);
+      noteHdrTransition(rt,deck,TransitionStyle::Matte,layer!=nullptr,why);
+      if(draw(layer))return true;
+      return fail("HDR matte dispatch failed");
+    }
+    if(draw(gpu::runGpuTransition(rt.gpuEffects,id,source,plan)))return true;
+    return fail("matte dispatch failed");
+  }
+
+  void sweepMatteSlots(OutputRuntime& rt,int output) {
+    for(auto it=rt.matteSlots.begin();it!=rt.matteSlots.end();) {
+      const auto* deck=runtimeForDeck(it->first);
+      if(deck&&deck->mediaEngine&&deck->mediaEngine->matteTakeGeneration()==it->second.generation) {
+        const auto v=outputTransitionView(output,it->first,*deck->mediaEngine);
+        if(v.active&&v.style==TransitionStyle::Matte){++it;continue;}
+      }
+      deckboy::gpu::releaseGpuMatteSlot(rt.gpuEffects,kGpuMatteSlotBase+it->first);
+      deckboy::gpu::releaseGpuMatteSlot(rt.gpuEffects,kGpuMatteFieldSlotBase+it->first);
+      it=rt.matteSlots.erase(it);
+    }
+  }
+
   // Frees a deck's transition slot once its transition is over (the buffers
   // are the outgoing picture's size: ~100 MB at 4K).
   void sweepGpuTransitionSlots(OutputRuntime& rt) {
@@ -2744,6 +3669,8 @@
         continue;
       }
       deckboy::gpu::releaseGpuEffectsSlot(rt.gpuEffects, kGpuTransitionSlotBase + it->first);
+      deckboy::gpu::releaseGpuEffectsSlot(rt.gpuEffects, kGpuLightSlotBase + it->first);
+      dropCardTexturesOf(rt, kGpuTransitionSlotBase + it->first);
       it = rt.gpuTransitionSlots.erase(it);
     }
   }
@@ -2914,6 +3841,146 @@
     SDL_SetRenderClipRect(output->outputRenderer, hadClip ? &previousClip : nullptr);
   }
 
+  // The outgoing frame on this device, in a texture of its own (transitionGpuWraps),
+  // copied there once a frame. Null where it can't be.
+  SDL_Texture* wrapForTransition([[maybe_unused]] OutputRuntime& outputRuntime, [[maybe_unused]] int deckIndex,
+                                 [[maybe_unused]] const DecodedFrame& frame) {
+#if DECKBOY_INPROC_DECODE
+    if (!canDrawGpuFrame(outputRuntime, frame)) return nullptr;
+    auto& wrap = outputRuntime.transitionGpuWraps[deckIndex];
+    const int ww = frame.width & ~1;
+    const int wh = frame.height & ~1;
+    if (!wrap.texture || wrap.width != ww || wrap.height != wh || wrap.texture->format != sdlPixelFormat(frame.format) ||
+        deckboyTextureColorspace(wrap.texture) != frameColorspace(frame)) {
+      if (wrap.texture) SDL_DestroyTexture(wrap.texture);
+      if (wrap.texture2D) deckboy::libav::releaseD3D11Texture(wrap.texture2D);
+      wrap = {};
+      wrap.texture = deckboy::libav::createWrappedVideoTexture(outputRuntime.outputRenderer, ww, wh,
+                                                               frame.format, &wrap.texture2D,
+                                                               frameColorspace(frame));
+      wrap.width = ww;
+      wrap.height = wh;
+    }
+    if (!wrap.texture) return nullptr;
+    const std::uintptr_t stamp = reinterpret_cast<std::uintptr_t>(frame.gpuTexture) ^
+                                 (static_cast<std::uintptr_t>(frame.index) << 1) ^
+                                 (static_cast<std::uintptr_t>(frame.gpuSubresource) << 20);
+    if (wrap.stamp != stamp) {
+      SDL_FlushRenderer(outputRuntime.outputRenderer);   // SDL's queued reads of the wrap first
+      if (deckboy::libav::copyGpuFrameToTexture(frame, wrap.texture2D, outputRuntime.rendererD3DDevice)) wrap.stamp = stamp;
+    }
+    return wrap.texture;
+#else
+    return nullptr;
+#endif
+  }
+
+  static bool frameIsHdr(const DecodedFrame& frame) {
+    const SDL_TransferCharacteristics t = SDL_COLORSPACETRANSFER(frameColorspace(frame));
+    return frame.hdrLinear || t == SDL_TRANSFER_CHARACTERISTICS_PQ || t == SDL_TRANSFER_CHARACTERISTICS_HLG;
+  }
+
+  // THE OUTGOING PICTURE IN LINEAR LIGHT AND HALF FLOATS, for the transitions an
+  // HDR output's card draws itself (portal, shatter, clouds, ghastly and the
+  // mattes): a look kept from its effects, a frame still on the card, or one in
+  // memory. Null when it is an SDR picture, unless `any`: then that too.
+  SDL_Texture* outgoingLight(OutputRuntime& rt, int deckIndex, const Cue& geometry, const DecodedFrame& out, bool any,
+                             int& w, int& h) {
+    const int slot = kGpuTransitionSlotBase + deckIndex;
+    SDL_Texture* from = nullptr;
+    // On SDL's GPU renderer nothing SDL has only just drawn can be read: the
+    // picture goes to the card from memory, or from a result of the effects'.
+    const bool lightHere = deckboy::gpu::gpuEffectsTakeLight(rt.gpuEffects);
+    const int lightSlot = kGpuLightSlotBase + deckIndex;
+    const auto stampOf = [&](const void* pixels) {
+      return (reinterpret_cast<std::uintptr_t>(pixels) ^ (static_cast<std::uint64_t>(out.index) * 0x9E3779B97F4A7C15ull)) | 1;
+    };
+    if (SDL_Texture* kept = heldGpuLookFor(rt, deckIndex, out)) {
+      float kw = 0.0f, kh = 0.0f;
+      if (!SDL_GetTextureSize(kept, &kw, &kh)) return nullptr;
+      w = static_cast<int>(kw);
+      h = static_cast<int>(kh);
+      if (SDL_GetNumberProperty(SDL_GetTextureProperties(kept), SDL_PROP_TEXTURE_FORMAT_NUMBER, 0) ==
+          SDL_PIXELFORMAT_RGBA64_FLOAT) {
+        return kept;
+      }
+      if (any && lightHere) {
+        rt.gpuTransitionSlots[deckIndex];
+        return deckboy::gpu::putGpuLightOfBytes(rt.gpuEffects, lightSlot, kept, nullptr, w, h);
+      }
+      if (any) from = kept;
+    } else if (!any && !frameIsHdr(out)) {
+      return nullptr;
+    } else if (out.isGpu()) {
+      w = out.width & ~1;
+      h = out.height & ~1;
+      from = wrapForTransition(rt, deckIndex, out);
+    } else if (out.width > 1 && out.height > 1 && out.hdrLinear) {
+      w = out.width;
+      h = out.height;
+      if (lightHere) {
+        rt.gpuTransitionSlots[deckIndex];   // swept with the transition
+        return out.hdrLinear->size() < static_cast<std::size_t>(w) * h * 4
+                 ? nullptr
+                 : deckboy::gpu::putGpuLight(rt.gpuEffects, lightSlot, out.hdrLinear->data(), w, h, stampOf(out.hdrLinear->data()));
+      }
+      from = hdrLinearTexture(rt, slot, geometry, out);
+    } else if (out.width > 1 && out.height > 1 && !out.pixels.empty()) {
+      w = out.width;
+      h = out.height;
+      if (lightHere) {
+        rt.gpuTransitionSlots[deckIndex];
+        const std::size_t bytes = static_cast<std::size_t>(w) * h * 4;
+        const auto converted = out.format == FramePixelFormat::RGBA32 ? nullptr : MediaEngine::outgoingRgbaPixels(out);
+        const std::uint8_t* const rgba = converted ? (converted->size() >= bytes ? converted->data() : nullptr)
+                                         : out.format == FramePixelFormat::RGBA32 && out.pixels.size() >= bytes ? out.pixels.data()
+                                                                                                               : nullptr;
+        return rgba ? deckboy::gpu::putGpuLightOfBytes(rt.gpuEffects, lightSlot, nullptr, rgba, w, h, stampOf(out.pixels.data())) : nullptr;
+      }
+      from = uploadForTransition(rt, out, "transition:" + std::to_string(deckIndex));
+    }
+    rt.gpuTransitionSlots[deckIndex];   // swept with the transition
+    return from && w > 1 && h > 1 ? pictureForEffects(rt, slot, from, w, h, true) : nullptr;
+  }
+
+  // A frame in memory, in a texture under `bridgeKey`, uploaded when it is a new
+  // one. Null when it has too few bytes.
+  SDL_Texture* uploadForTransition(OutputRuntime& outputRuntime, const DecodedFrame& frame, const std::string& bridgeKey) {
+    SDL_Texture* tex = ensureOverlayBridgeTexture(outputRuntime, bridgeKey, frame.width, frame.height,
+                                                  sdlPixelFormat(frame.format), frameColorspace(frame));
+    if (!tex) return nullptr;
+    // Keyed on the frame's own address and index: a held frame does not move
+    // while it is being drawn, and the index changes when it is replaced.
+    auto& stamp = outputRuntime.transitionUploadStamps[bridgeKey];
+    const std::uintptr_t nowStamp =
+      reinterpret_cast<std::uintptr_t>(frame.pixels.data()) ^
+      (static_cast<std::uintptr_t>(frame.index) << 1);
+    if (stamp == nowStamp) return tex;
+    stamp = nowStamp;
+    // THE HELD FRAME IS WHATEVER THE DECODER MADE, and a video cue that needs
+    // no CPU work decodes to NV12. This used to upload every held frame as
+    // RGBA -- four bytes a pixel over a buffer of one and a half -- so every
+    // transition OUT of such a video drew the old picture as scrambled tiles
+    // (and read past the end of the buffer doing it). Two planes, as the
+    // overlay path already uploads them.
+    if (frame.format == FramePixelFormat::NV12 || frame.format == FramePixelFormat::P010) {
+      const int bytesPerSample = frame.format == FramePixelFormat::P010 ? 2 : 1;
+      const std::size_t lumaBytes = static_cast<std::size_t>(frame.width) *
+                                    static_cast<std::size_t>(frame.height) * bytesPerSample;
+      if (frame.pixels.size() < lumaBytes + lumaBytes / 2) {
+        stamp = 0;   // nothing went in, so nothing may be drawn from it later
+        return nullptr;
+      }
+      const std::uint8_t* y = frame.pixels.data();
+      updateVideoTextureNV(tex, y, frame.width * bytesPerSample,
+                           y + lumaBytes, frame.width * bytesPerSample,
+                           frame.width, frame.height, bytesPerSample);
+    } else {
+      updateVideoTextureRGBA(tex, frame.pixels.data(), frame.width * 4, frame.width, frame.height);
+    }
+    return tex;
+  }
+
   // UPLOAD ONCE PER FRAME, not once per draw.
   //
   // Iris draws the outgoing picture sixty times behind different clips, and
@@ -2930,26 +3997,7 @@
     // (once per frame) and drawn from there, as the zero-copy layer path does.
     if (canDrawGpuFrame(outputRuntime, frame)) {
       auto& wrap = outputRuntime.transitionGpuWraps[deckIndex];
-      const int ww = frame.width & ~1;
-      const int wh = frame.height & ~1;
-      if (!wrap.texture || wrap.width != ww || wrap.height != wh) {
-        if (wrap.texture) SDL_DestroyTexture(wrap.texture);
-        if (wrap.texture2D) deckboy::libav::releaseD3D11Texture(wrap.texture2D);
-        wrap = {};
-        wrap.texture = deckboy::libav::createWrappedVideoTexture(outputRuntime.outputRenderer, ww, wh,
-                                                                 FramePixelFormat::NV12, &wrap.texture2D,
-                                                                 frameColorspace(frame));
-        wrap.width = ww;
-        wrap.height = wh;
-      }
-      if (!wrap.texture) return;
-      const std::uintptr_t stamp = reinterpret_cast<std::uintptr_t>(frame.gpuTexture) ^
-                                   (static_cast<std::uintptr_t>(frame.index) << 1) ^
-                                   (static_cast<std::uintptr_t>(frame.gpuSubresource) << 20);
-      if (wrap.stamp != stamp) {
-        SDL_FlushRenderer(outputRuntime.outputRenderer);   // SDL's queued reads of the wrap first
-        if (deckboy::libav::copyGpuFrameToTexture(frame, wrap.texture2D)) wrap.stamp = stamp;
-      }
+      if (!wrapForTransition(outputRuntime, deckIndex, frame)) return;
       Cue wrapGeometry;
       const Cue* wrapCue = nullptr;
       if (DeckRuntime* drt = runtimeForDeck(deckIndex); drt && drt->mediaEngine) {
@@ -2964,6 +4012,24 @@
       return;
     }
 #endif
+    // An HDR clip from memory leaves with the light it was shown in. Until
+    // 2026-12-31 it left as its SDR pixels: its highlights fell at the take.
+    if (outputRuntime.hdr && frame.hdrLinear) {
+      Cue geometry;
+      if (DeckRuntime* drt = runtimeForDeck(deckIndex); drt && drt->mediaEngine) geometry = drt->mediaEngine->outgoingGeometryCue();
+      outputRuntime.gpuTransitionSlots[deckIndex];   // swept with the transition (sweepGpuTransitionSlots)
+      if (SDL_Texture* light = hdrLinearTexture(outputRuntime, kGpuTransitionSlotBase + deckIndex, geometry, frame)) {
+        SDL_SetTextureBlendMode(light, blendMode);
+        SDL_SetTextureAlphaMod(light, alpha);
+        renderTextureWithCueGeometry(outputRuntime.outputRenderer, light, frame.width, frame.height, &geometry, target,
+                                     blendMode, layerWarp, rasterW, frame.placedWidth(), frame.placedHeight());
+        SDL_SetTextureAlphaMod(light, 255);
+        return;
+      }
+      if (const MediaEngine* engine = mediaEngineForDeck(deckIndex)) {
+        noteHdrTransition(outputRuntime, deckIndex, engine->outgoingStyle(), false, "there is no half-float picture on this card");
+      }
+    }
     // A look kept on the card (its descriptor has no pixels): drawn as it is.
     if (SDL_Texture* kept = heldGpuLookFor(outputRuntime, deckIndex, frame)) {
       Cue keptGeometry;
@@ -2982,19 +4048,8 @@
       SDL_SetTextureAlphaMod(kept, 255);
       return;
     }
-    const Uint32 format = sdlPixelFormat(frame.format);
-    const std::string bridgeKey = std::string(key) + ":" + std::to_string(deckIndex);
-    SDL_Texture* tex = ensureOverlayBridgeTexture(
-      outputRuntime, bridgeKey, frame.width, frame.height, format, frameColorspace(frame));
+    SDL_Texture* tex = uploadForTransition(outputRuntime, frame, std::string(key) + ":" + std::to_string(deckIndex));
     if (!tex) return;
-    // Keyed on the frame's own address and index: a held frame does not move
-    // while it is being drawn, and the index changes when it is replaced.
-    auto& stamp = outputRuntime.transitionUploadStamps[bridgeKey];
-    const std::uintptr_t nowStamp =
-      reinterpret_cast<std::uintptr_t>(frame.pixels.data()) ^
-      (static_cast<std::uintptr_t>(frame.index) << 1);
-    const bool needUpload = stamp != nowStamp;
-    stamp = nowStamp;
     // WITH THE CUE'S GEOMETRY. The outgoing picture takes the geometry its own
     // cue had (the engine kept it at beginTransition). Drawn stretched to the
     // raster, a letterboxed cue snapped to full frame as the transition began.
@@ -3004,39 +4059,11 @@
       outgoingGeometry = rt->mediaEngine->outgoingGeometryCue();
       geometry = &outgoingGeometry;
     }
-    auto drawPlaced = [&]() {
-      SDL_SetTextureAlphaMod(tex, alpha);
-      renderTextureWithCueGeometry(outputRuntime.outputRenderer, tex, frame.width, frame.height,
-                                   geometry, target, blendMode, layerWarp, rasterW,
-                                   frame.placedWidth(), frame.placedHeight());
-      SDL_SetTextureAlphaMod(tex, 255);
-    };
-    if (!needUpload) {
-      drawPlaced();
-      return;
-    }
-    // THE HELD FRAME IS WHATEVER THE DECODER MADE, and a video cue that needs
-    // no CPU work decodes to NV12. This used to upload every held frame as
-    // RGBA -- four bytes a pixel over a buffer of one and a half -- so every
-    // transition OUT of such a video drew the old picture as scrambled tiles
-    // (and read past the end of the buffer doing it). Two planes, as the
-    // overlay path already uploads them.
-    if (frame.format == FramePixelFormat::NV12 || frame.format == FramePixelFormat::P010) {
-      const int bytesPerSample = frame.format == FramePixelFormat::P010 ? 2 : 1;
-      const std::size_t lumaBytes = static_cast<std::size_t>(frame.width) *
-                                    static_cast<std::size_t>(frame.height) * bytesPerSample;
-      if (frame.pixels.size() < lumaBytes + lumaBytes / 2) {
-        stamp = 0;   // nothing went in, so nothing may be drawn from it later
-        return;
-      }
-      const std::uint8_t* y = frame.pixels.data();
-      updateVideoTextureNV(tex, y, frame.width * bytesPerSample,
-                           y + lumaBytes, frame.width * bytesPerSample,
-                           frame.width, frame.height, bytesPerSample);
-    } else {
-      updateVideoTextureRGBA(tex, frame.pixels.data(), frame.width * 4, frame.width, frame.height);
-    }
-    drawPlaced();
+    SDL_SetTextureAlphaMod(tex, alpha);
+    renderTextureWithCueGeometry(outputRuntime.outputRenderer, tex, frame.width, frame.height,
+                                 geometry, target, blendMode, layerWarp, rasterW,
+                                 frame.placedWidth(), frame.placedHeight());
+    SDL_SetTextureAlphaMod(tex, 255);
   }
 
   void renderOverlayFrameIntoOutput(OutputRuntime& outputRuntime,
@@ -3085,6 +4112,8 @@
       outputRuntime.overlayBridgeCueKeys[overlayKey] = std::move(cueKey);
     }
     SDL_SetTextureAlphaMod(bridgeTexture, 255);
+    renderTextureWithCueGeometry(outputRuntime.outputRenderer, bridgeTexture,
+                                 sourceFrame.width, sourceFrame.height, &renderCue, target);
   }
 
 #include "app_test_card.ipp"
@@ -3193,6 +4222,9 @@
     shutdownOutputDeckLink(runtime);
     shutdownOutputSpout(runtime);
     shutdownOutputSt2110(runtime);
+    if (deckboy::budget::telemetryEnabled()) {
+      recordOutputBudgetWall(runtime, width, height, outputPassStartNs, SDL_GetTicksNS());
+    }
     recordOutputFramePresented(outputIndex);
     if (uiProfileEnabled_) {
       const Uint64 endNs = SDL_GetTicksNS();
@@ -3205,6 +4237,58 @@
         uiProfileLog(line.str());
       }
     }
+  }
+
+  // AN HDR OUTPUT KEEPS ITS LAST PICTURE while the shaders its next one needs are
+  // still being made (the first minutes of a first start), rather than show the
+  // look in 8 bits or nothing. Only a copy whose shader code didn't come with it
+  // waits at all (useShippedGpuShaderCode).
+  static bool heldForHdrShaders(int outputIndex, OutputRuntime& runtime, const std::string& what) {
+    if (runtime.hdrHeldSince == 0) {
+      runtime.hdrHeldSince = SDL_GetTicks();
+      std::cerr << "effects on HDR: output " << (outputIndex + 1) << " keeps its last picture until the shaders of "
+                << what << " are made" << std::endl;
+    }
+    return true;
+  }
+  bool holdForHdrShaders(int outputIndex, OutputRuntime& runtime, const std::string& viewType, int compositionOutputIndex) {
+    if (!runtime.hdr || viewType == "prompter" || viewType == "multiview" ||
+        viewType == "scopes" || viewType == "presenter") {
+      return false;
+    }
+#ifndef _WIN32
+    // Made as soon as an HDR output draws, in the background, so that they are
+    // there before the first cue that wants them.
+    ensureGpuEffects(runtime);
+#endif
+    for (const auto& entry : outputSourceEntries(compositionOutputIndex)) {
+      if (deckIsHeldOffOutput(entry.second)) continue;
+      const MediaEngine* engine = mediaEngineForDeck(entry.second);
+      const Cue* cue = engine ? engine->activeCue() : nullptr;
+      const DecodedFrame* frame = cue ? engine->currentFrame() : nullptr;
+      // A transition with shaders of its own, out of an HDR picture; a matte's
+      // are wanted for any picture here (outgoingLight).
+      if (engine) {
+        const OutputTransitionView view = outputTransitionView(outputIndex, entry.second, *engine);
+        const DecodedFrame* leaving = view.active ? engine->outgoingFrame() : nullptr;
+        const bool ownShaders = view.style == TransitionStyle::Portal || view.style == TransitionStyle::Shatter ||
+                                view.style == TransitionStyle::Clouds || view.style == TransitionStyle::Ghastly;
+        if (leaving && (view.style == TransitionStyle::Matte ||
+                        (ownShaders && (frameIsHdr(*leaving) || runtime.heldGpuLookTextures.count(entry.second) != 0))) &&
+            hdrShadersPending(runtime, {})) {
+          return heldForHdrShaders(outputIndex, runtime, transitionStyleToken(view.style));
+        }
+      }
+      if (!frame || !(deckboy::effects::cueEffectStackActive(cue->effects) || cueHasPixelEffects(*cue))) continue;
+      if (!frameIsHdr(*frame) || !hdrShadersPending(runtime, cue->effects)) continue;
+      return heldForHdrShaders(outputIndex, runtime, cue->name);
+    }
+    if (runtime.hdrHeldSince != 0) {
+      std::cerr << "effects on HDR: output " << (outputIndex + 1) << " goes on after "
+                << (SDL_GetTicks() - runtime.hdrHeldSince) << " ms" << std::endl;
+      runtime.hdrHeldSince = 0;
+    }
+    return false;
   }
 
   // monitorOnly: the output is switched off and its composite is drawn only
@@ -3220,6 +4304,7 @@
       return;
     }
     if (!runtime->gpuTransitionSlots.empty()) sweepGpuTransitionSlots(*runtime);
+    if (!runtime->matteSlots.empty()) sweepMatteSlots(*runtime,outputIndex);
     const OutputTarget& output = project_.outputs[outputIndex];
     if (!output.enabled && !monitorOnly) {
       if (outputIndex == scopesOutputIndex() && scopesCaptureRenderer_) releaseScopesCapture();
@@ -3297,6 +4382,21 @@
                                   outputPassStartNs);
         return;
       }
+    }
+    // THE PICTURE BEFORE STAYS UP while the shaders of an HDR clip's look are
+    // still being made (the first seconds of the first start of a new version):
+    // drawn without its look, in 8 bits or not at all are all worse.
+    const bool heldBefore = runtime->hdrHeldSince != 0;
+    if (holdForHdrShaders(outputIndex, *runtime, viewType, compositionOutputIndex)) {
+      // Nothing drawn here yet (it has just opened, or its card was reset): black,
+      // not whatever the window's memory holds.
+      if (!heldBefore && !runtime->compositorTexture && !screenless && !monitorOnly) {
+        SDL_SetRenderTarget(runtime->outputRenderer, nullptr);
+        SDL_SetRenderDrawColor(runtime->outputRenderer, 0, 0, 0, 255);
+        SDL_RenderClear(runtime->outputRenderer);
+        SDL_RenderPresent(runtime->outputRenderer);
+      }
+      return;
     }
     if (!runtime->compositorTexture
         || runtime->compositorWidth != targetCompositorW
@@ -3575,7 +4675,12 @@
     drawTutorialDeskEatenCaption(outputIndex, runtime->outputRenderer, renderW, renderH);
     if (output.outputTestCardEnabled && !testCardOnly) {
       for (int recording : hdrRecordingsOfThis) {
-        captureHdrRecordFrame(*runtime, outputRuntimes_[static_cast<std::size_t>(recording)], SDL_GetTicks());
+        OutputRuntime& into = outputRuntimes_[static_cast<std::size_t>(recording)];
+        const double rate = recordsToFile(recording) ? recordingFps(into.egressFpsHint) : outputStreamFps(into.egressFpsHint);
+        if (into.testCardCadence.take(static_cast<double>(SDL_GetTicksNS()) / 1e6, 1000.0 / std::max(1.0, rate),
+                                      !into.hdrRecordFrame.empty(), recordsToFile(recording))) {
+          captureHdrRecordFrame(*runtime, into, SDL_GetTicks());
+        }
       }
       SDL_SetRenderTarget(runtime->outputRenderer, usingCompositor ? runtime->compositorTexture : nullptr);
       SDL_SetRenderDrawColor(runtime->outputRenderer, 0, 0, 0, 255);
@@ -3634,10 +4739,15 @@
     // streamed, sent and recorded at 30 -- half its motion gone.
     const double displayHz = outputDisplayRefreshHz(outputIndex);
     double fpsHint = displayHz > 1.0 ? displayHz : 30.0;
+    // Which picture of that clip is showing, for a recording at its rate.
+    std::uint64_t clipPicture = 0;
+    double clipFps = 0.0;
     for (auto it = outputLayers.rbegin(); it != outputLayers.rend(); ++it) {
       const Cue* layerCue = activeCuePtr(it->second);
       if (layerCue && layerCue->kind == CueKind::Video) {
-        fpsHint = std::max(1.0, layerCue->fps);
+        fpsHint = clipFps = std::max(1.0, layerCue->fps);
+        const DeckRuntime* clipDeck = runtimeForDeck(it->second);
+        if (clipDeck && clipDeck->mediaEngine) clipPicture = clipDeck->mediaEngine->displayedPicture();
         break;
       }
     }
@@ -3668,7 +4778,8 @@
                              !deckLinkRouteActive && !spoutRouteActive && !st2110RouteActive &&
                              !webMonitorRouteActive && std::clamp(output.outputDelayMs, 0, 5000) == 0 &&
                              !scopesWireCapture;
-        captureOutputFrameForEgress(outputIndex, *runtime, egressRect, fpsHint, hdrOnly);
+        captureOutputFrameForEgress(outputIndex, *runtime, egressRect, fpsHint, hdrOnly, nullptr,
+                                    clipPicture, clipFps);
     } else {
       runtime->latestCapturedFrame = {};
       runtime->delayFrames.clear();
@@ -3682,7 +4793,7 @@
         OutputRuntime& recording = outputRuntimes_[static_cast<std::size_t>(i)];
         const double recordingFpsHint =
           recording.streamLockedFps > 1.0 && !recording.streamToFile ? recording.streamLockedFps : fpsHint;
-        captureOutputFrameForEgress(i, recording, egressRect, recordingFpsHint, false, runtime);
+        captureOutputFrameForEgress(i, recording, egressRect, recordingFpsHint, false, runtime, clipPicture, clipFps);
       }
     }
     if (scopesRouteActive) {
@@ -3693,6 +4804,8 @@
     // the output (see captureOutputPreviewTap).
     std::optional<int> tapOutput = previewTapOutputIndex();
     const Uint64 beforeTapNs = SDL_GetTicksNS();
+    loopSteps_.last = outputPassStartNs;
+    loopSteps_.done("drawing the output");
     if (usingCompositor && ((tapOutput && *tapOutput == outputIndex) || outputTileWanted(outputIndex))) {
       // The window's size too: while the warp editor is open the tap is drawn
       // as the window presents it. Nothing presents a stream-only output.
@@ -3733,10 +4846,22 @@
       shutdownOutputSt2110(*runtime);
     }
     const Uint64 afterTapNs = SDL_GetTicksNS();
+    loopSteps_.last = beforeTapNs;
+    loopSteps_.done("the monitor's picture and the sends");
+    if (!monitorOnly) recordOutputBudgetWall(*runtime, renderW, renderH, outputPassStartNs, afterTapNs);
     if (!outputSnapPath_.empty() && outputIndex == outputSnapIndex_ && !screenless && !monitorOnly) {
-      if (SDL_Surface* shot = SDL_RenderReadPixels(runtime->outputRenderer, nullptr)) {
+      // name.light.f32: the float compositor itself (1.0 = 203 nits), which is
+      // there also where this screen takes no HDR.
+      const auto endsWith = [&](const std::string& end) {
+        return outputSnapPath_.size() > end.size() && outputSnapPath_.compare(outputSnapPath_.size() - end.size(), end.size(), end) == 0;
+      };
+      SDL_Texture* const light = usingCompositor && runtime->hdr && endsWith(".light.f32") ? runtime->compositorTexture : nullptr;
+      if (light) SDL_SetRenderTarget(runtime->outputRenderer, light);
+      SDL_Surface* const shot = SDL_RenderReadPixels(runtime->outputRenderer, nullptr);
+      if (light) SDL_SetRenderTarget(runtime->outputRenderer, nullptr);
+      if (shot) {
         const std::string& path = outputSnapPath_;
-        if (path.size() > 4 && path.compare(path.size() - 4, 4, ".f32") == 0) {
+        if (endsWith(".f32")) {
           // What an HDR window actually sends the display, as numbers: a float
           // RGBA dump (width, height as int32, then RGBA float32 per pixel). In
           // scRGB, 1.0 is 80 nits. A BMP of it means nothing: SDL tonemaps it.
@@ -3758,6 +4883,14 @@
       }
       outputSnapPath_.clear();
     }
+    // Reap only already-signaled source fences, including after the optical
+    // cue has gone off air. Keep STATUS independent of graphics-device access.
+    const auto opticalStats = deckboy::gpu::gpuOpticalSourceStats(runtime->gpuEffects);
+    runtime->opticalQueueBounded = opticalStats.bounded;
+    runtime->opticalGpuSubmitted = opticalStats.submitted;
+    runtime->opticalGpuDropped = opticalStats.dropped;
+    runtime->opticalGpuInFlight = opticalStats.inFlight;
+    runtime->opticalGpuPeak = opticalStats.peakInFlight;
     // A window output presents to its screen; an offscreen one (a stream
     // output on the GPU renderer, createOffscreenGpuRenderer) presents only
     // to hand its frame to the GPU. Either way the frame is on the GPU after
@@ -3778,7 +4911,10 @@
     }
     if (!screenless || SDL_GetRenderWindow(runtime->outputRenderer) == nullptr) {
       if (!screenless) paceBeforePresent(runtime->outputWindow);
+      loopSteps_.begin();
       presentTraced(runtime->outputRenderer, "out", outputIndex);
+      loopSteps_.done(screenless ? "a stream's present" : "an output's present");
+      if (!screenless) noteOutputPresentForGate(*runtime);
       deckboy::gpu::readbacksAfterPresent(runtime->outputRenderer);
       if (!screenless) serviceOutputOnTop(outputIndex, *runtime);
     }

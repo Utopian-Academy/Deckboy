@@ -47,14 +47,32 @@
 
   <launchable type="desktop-id">io.github.utopian_academy.Deckboy.desktop</launchable>
 
+  <!-- The colour a software centre puts behind the icon -->
+  <branding>
+    <color type="primary" scheme_preference="light">#d3e08a</color>
+    <color type="primary" scheme_preference="dark">#1f4a16</color>
+  </branding>
+
   <screenshots>
     <screenshot type="default">
-      <image>https://utopian-academy.github.io/Deckboy/images/hero.png</image>
+      <image>https://utopian-academy.github.io/Deckboy/images/readme/desk-gameboy.png</image>
       <caption>The control window, with the cue playlist, programme monitor and cue inspector</caption>
     </screenshot>
     <screenshot>
       <image>https://utopian-academy.github.io/Deckboy/images/presenter.png</image>
       <caption>Presenter view, showing the live slide, the previous and next slides, and the speaker notes</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://utopian-academy.github.io/Deckboy/images/readme/release-438/mixer.jpg</image>
+      <caption>The music tracker, playing filmed musicians, with a mixer strip for each instrument</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://utopian-academy.github.io/Deckboy/images/readme/release-438/encoder.jpg</image>
+      <caption>The encoder, which converts a clip that will not play smoothly and checks the copy</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://utopian-academy.github.io/Deckboy/images/readme/desk-dark.png</image>
+      <caption>The same window in one of the dark themes, for a dark room</caption>
     </screenshot>
   </screenshots>
 
@@ -91,6 +109,7 @@
 
   <content_rating type="oars-1.1"/>
 
+  <!-- tools/package_linux_desktop.sh puts the packaged version and its date here -->
   <releases>
     <release version="0.99.357" date="2026-09-13"/>
   </releases>

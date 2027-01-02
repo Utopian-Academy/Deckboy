@@ -2,13 +2,16 @@
 #include "core/numeric_params.hpp"
 #include <iostream>
 #include <set>
+#include <limits>
 using namespace deckboy::params;
 namespace {
 int failures = 0, rowsChecked = 0, choicesChecked = 0, cuesChecked = 0;
+std::string lastShaderLookup;
 void require(bool ok, const std::string& message) {
   if (!ok) { ++failures; std::cerr << message << '\n'; }
 }
-std::shared_ptr<const deckboy::isf::Shader> fixture(const std::string&) {
+std::shared_ptr<const deckboy::isf::Shader> fixture(const std::string& path) {
+  lastShaderLookup = path;
   static auto shader = [] {
     auto result = std::make_shared<deckboy::isf::Shader>();
     deckboy::isf::Input scalar;
@@ -72,9 +75,28 @@ int main() {
     if (cue.tone.waveform == ToneWaveform::Fds) { cue.tone.synth.chip = SynthChip::Nes; check(cue); }
   }
   cue.kind = CueKind::Pattern;
-  for (const char* type : {"swirl", "moire-field", "lumia", "illusion", "fireside", "portal", "panel-map", "panel-map-motion", "code", "code-motion", "isf:fixture.fs"}) {
+  for (const char* type : {"swirl", "moire-field", "lumia", "optical-lab", "illusion", "fireside", "portal", "panel-map", "panel-map-motion", "code", "code-motion", "isf:fixture.fs"}) {
     cue.path = std::string("pattern://") + type;
     check(cue);
+  }
+  // The portable URI must reach the same metadata lookup through its
+  // resolved path, and a mismatched/unbound URI must expose no controls.
+  {
+    Cue portable;
+    portable.kind = CueKind::Pattern;
+    portable.path = deckboy::isf::project_assets::cuePathForProjectAsset("shaders/card.fs");
+    auto bound = std::make_shared<deckboy::isf::project_assets::Resolution>();
+    bound->cuePath = portable.path;
+    bound->path = "/fixture/project/shaders/card.fs";
+    bound->projectRelative = true;
+    portable.isfProjectBinding = bound;
+    check(portable);
+    require(lastShaderLookup == bound->path, "portable numeric lookup did not use the resolved path");
+    portable.path = deckboy::isf::project_assets::cuePathForProjectAsset("shaders/another.fs");
+    lastShaderLookup.clear();
+    require(paramRowsForCue(portable).empty() && lastShaderLookup.empty(), "mismatched portable URI reached metadata lookup");
+    portable.isfProjectBinding.reset();
+    require(paramRowsForCue(portable).empty() && lastShaderLookup.empty(), "unbound portable URI reached metadata lookup");
   }
   cue.path = "pattern://draw";
   cue.drawing.playback = deckboy::draw::Playback::Flipbook; check(cue);
@@ -87,9 +109,40 @@ int main() {
   for (int palette = 0; palette < kMoirePaletteCount; ++palette) { cue.moire.palette = palette; check(cue); }
   cue.path = "pattern://lumia";
   for (int mode = 0; mode < kLumiaModeCount; ++mode) { cue.lumia.mode = mode; check(cue); }
+  cue.path = "pattern://optical-lab";
+  for (int mode=0; mode<3; ++mode) {
+    cue.opticalLab.mode = mode;
+    check(cue);
+    const auto rows = paramRowsForCue(cue);
+    auto has = [&](NumericParam id) {
+      return std::any_of(rows.begin(), rows.end(), [id](const ParamRow& row) { return row.id == id; });
+    };
+    require(has(NumericParam::OpticalThickness) == (mode != 1), "only relevant optical thickness row");
+    require(has(NumericParam::OpticalLambda) == (mode == 1), "only monochrome wavelength row");
+    require(has(NumericParam::OpticalAngle) == (mode != 0), "only relevant optical angle row");
+    require(has(NumericParam::OpticalDensity) && has(NumericParam::OpticalBrightness), "optical common rows");
+    const auto choices = choiceRowsForCue(cue);
+    require(choices.size() == 2 && choices[0].options.size() == 3 && choices[1].options.size() == 3,
+            "optical named mode/direction choices");
+    for (const auto& row : rows) if (opticalLfoControl(row.id)) {
+      const auto* spec = numericParamSpec(row.id, &cue);
+      require(spec && !spec->integral && spec->precision == 1, "continuous optical control");
+      Cue copy = cue;
+      auto* lfo = paramLfoFor(copy, row.id);
+      require(lfo != nullptr, "optical oscillator uses persisted generic map");
+      if (lfo) { lfo->on = true; require(paramLfosOn(copy), "optical oscillator active"); }
+    }
+  }
+  require(!opticalLfoControl(NumericParam::OpticalMode) && !opticalLfoControl(NumericParam::OpticalMotion) &&
+          !opticalLfoControl(NumericParam::OpticalSeed) && !opticalLfoControl(NumericParam::OpticalPeriod),
+          "no discrete/phase-unsafe optical oscillators");
+  const auto oldSeed = cue.opticalLab.seed;
+  writeNumericParam(cue, NumericParam::OpticalSeed, std::numeric_limits<double>::quiet_NaN());
+  require(cue.opticalLab.seed == oldSeed, "nonfinite optical seed changed");
   cue.path = "pattern://smpte-bars"; check(cue, false);
   require(paramRowsForCue(cue).empty(), "unrelated pattern exposes controls");
   double value = 0;
+  require(!readNumericParam(cue, NumericParam::OpticalMode, value), "stale optical row accepted");
   require(!readNumericParam(cue, NumericParam::SwirlSpeed, value), "stale source row accepted");
   std::cout << "numeric params: " << cuesChecked << " cues, " << rowsChecked << " rows, " << choicesChecked << " choices, failures: " << failures << '\n';
   return failures ? 1 : 0;

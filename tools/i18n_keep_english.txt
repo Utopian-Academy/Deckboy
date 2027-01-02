@@ -11,10 +11,16 @@
 *	HAP / MOV
 *	HAP Alpha / MOV
 *	HAP Q / MOV
+*	INCIDENT OFF
+*	INCIDENT ON
+*	INCIDENT ON|OFF|STATUS|MARK|CLEAR|READ [after] [limit]
+*	INCIDENT READ [after-sequence] [1-64]
+*	MIDIIN SYSEX <hex>
 *	Motion JPEG / AVI
 *	PgDn/Up
 *	QuickTime RLE / MOV
 *	RTMP / RTMPS
+*	SHOWLOCK ON|OFF|STATUS
 *	SUPER DECKBOY!
 *	Space
 *	TESTAUDIOSTALL: expected 1-5000 ms
@@ -2992,7 +2998,7 @@ zu	STATUS | MACHINES | MACHINE|FROM|TO <1-29|year|name> | TRAVEL|LINGER|GLIDE|SP
 # Time Tunneller do; its remote command syntax is typed as written.
 *	Neon Drift
 *	LFO <SPEED|DENSITY|SIZE|SPIN|RIBBONS|WIND|LOOK|BANK|GLOW|LENS|COLOUR|BRIGHT> <ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS> [value]
-*	STATUS | VIEW FLAT|360 | SPEED|DENSITY|SIZE|SPIN|RIBBONS|WIND|BANK|GLOW|LENS|COLOUR|BRIGHT <0-100> | LOOK <0-360> | DETAIL <0-2|coarse|normal|fine> | LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value] | PALETTE <club|ice|sunset|acid|mono|candy|yours> | PAINT <1-7> <colour> | OBJECTS <everything|shapes|lights|toys|yours> | MIX <kind> <0-100> | PICTUREON <panels|screens|lanterns|ribbons> | PICTURE <file|NONE> | LOGO <file|NONE> | MODEL ADD <file> | MODEL OFF | MODEL CLEAR
+*	STATUS | VIEW FLAT|360 | SPEED|DENSITY|SIZE|SPIN|RIBBONS|WIND|BANK|GLOW|LENS|COLOUR|BRIGHT <0-100> | LOOK <0-360> | DETAIL <0-2|coarse|normal|fine> | RASTER DETAIL|NATIVE | LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value] | PALETTE <club|ice|sunset|acid|mono|candy|yours> | PAINT <1-7> <colour> | OBJECTS <everything|shapes|lights|toys|yours> | MIX <kind> <0-100> | PICTUREON <panels|screens|lanterns|ribbons> | PICTURE <file|NONE> | LOGO <file|NONE> | MODEL ADD <file> | MODEL OFF | MODEL CLEAR
 *	PALETTE <club|ice|sunset|acid|mono|candy|yours>
 *	OBJECTS <everything|shapes|lights|toys|yours>
 *	PICTUREON <panels|screens|lanterns|ribbons>
@@ -3017,3 +3023,352 @@ haw	Tracker
 fr	INSTRUMENTS
 *	demos
 *	tracker-demo.poop
+*	LFO <machine> <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC|BEATS|AMOUNT [value] (a machine by 1-29, year or name; SUTEKH MACHINES lists them)
+*	STATUS | MACHINES | MACHINE|FROM|TO <1-29|year|name> | TRAVEL|LINGER|GLIDE|SPEED|SCALE|COLOUR|FEEDBACK|LISTENS|BRIGHT <0-100> | BOUNCE ON|OFF | DETAIL <0-2|coarse|normal|fine> | LFO <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value] | SET <machine> <control> <0-100> | LFO <machine> <control> ON|OFF|SHAPE|RATE|DEPTH|PHASE|SYNC [value] | RESET <machine|ALL> | KNOBS <machine>
+*	HISTOGRAM
+*	PARADE
+*	VECTOR
+*	OUTPUT SCOPES: DESK, WAVEFORM, PARADE, VECTOR, DIAMOND, HISTOGRAM or FALSECOLOUR
+ar	sprites
+ckb	bend
+da	sum
+da	bend
+da	sprites
+de	bend
+de	sprites
+el	sprites
+es-CU	sprites
+es	sprites
+fr	trace
+fr	figure
+fr	sprites
+fr	monochrome
+gd	sprites
+it	bend
+kab	bend
+kmr	bend
+lo	bend
+nl	bend
+nl	sprites
+pap-AW	bend
+pap-AW	sprites
+pl	bend
+pt-BR	sprites
+tr	bend
+vi	bend
+vi	logic
+vi	sprites
+zgh	bend
+zgh	sprites
+*	ROUTES: OPEN, CLOSE, TOGGLE or nothing
+*	> <00-40, hex>
+*	MUSIC FX <strip> <n>: OFF, BYPASS, MOVE, PLUGIN, PARAMS, PARAM or <amount> [a b c d]
+*	MUSIC FX <strip> ADD <effect> | CLEAR | <n> OFF|BYPASS|MOVE|PLUGIN|PARAMS|PARAM or <n> <amount> [a b c d]
+*	MUSIC FX MOVE: to a place in the chain
+*	MUSIC FX PARAM <number or name> <0-100>: PARAMS lists them
+*	MUSIC GAIN <strip> <-60 to 12 dB>
+*	MUSIC PAN <channel> <-100 left to 100 right>
+*	MUSIC SEND <channel> <send, 1-
+*	MUSIC SENDS ADD [name] | DEL <n> | NAME <n> <name>
+*	MUSIC SENDS ADD: at most 4 sends
+*	MUSIC VIEW: PATTERN, FX or MIX
+*	MST
+*	MUSIC PIC ADD: chain full (6)
+*	MUSIC PIC COLOUR: expected #rrggbb
+*	MUSIC PIC MOVE: to a place in the chain
+*	MUSIC PIC: a channel, 1-
+*	MUSIC VIEW FX|MIX [strip] [SOUND|PICTURE]
+*	MUSIC PIC <channel> ADD <effect> | CLEAR | <n> OFF|BYPASS|MOVE|CHOICE|COLOUR|LFO or <n> <amount> [a b c d e f]
+*	MUSIC PIC <channel> <n>: OFF, BYPASS, MOVE, CHOICE, COLOUR, LFO or <amount> [a b c d e f]
+*	MUSIC PIC LFO: slot must be A-D, E for the amount, or F/G for the fifth and sixth sliders
+*	MUSIC INST <n> PARAM <number or name> <0-100>
+*	MUSIC KNOB <channel> <letter> <knob>|OFF | CLEAR
+*	MUSIC KNOB: J M N U V W Y Z
+*	MUSIC KNOB: fx<n>.amount|a-d, pic<n>.amount|a-f, gain, send<n>, s<n>.gain, master.gain, inst<nn>.<n>
+*	MUSIC SLIDE <pattern> <first row> <last row> <channel>
+*	MUSIC KNOB: a channel, 1-
+*	DECKEQ: STATUS | LOW|MID|HIGH <-6..6 dB>|KILL | FLAT
+*	DECKEQ: a level from -6 to 6 dB, or KILL
+*	DECKEQ: no playlist
+*	VJ SOUND: OFF, SMOOTH or CUT
+*	{1} BPM
+*	TEMPO SET: a BPM from 20 to 400
+*	TEMPO SYNC: its tempo is not known yet (TEMPO DETECT)
+*	TEMPO: STATUS | DETECT | SET <bpm> | HALF | DOUBLE | SYNC
+*	TEMPO: select a video or sound cue first
+*	TEMPO HALF: its tempo is not known yet (TEMPO DETECT)
+*	TEMPO DOUBLE: its tempo is not known yet (TEMPO DETECT)
+*	MUSIC CLIP DRAG: S, H, E, [ or ], then a time
+*	MUSIC CLIP FIND: still being read
+*	MUSIC CLIP FOCUS: not changed
+*	MUSIC CLIP LEVEL: still being read
+*	MUSIC CLIP MAKE: nothing found (MUSIC CLIP FIND)
+*	MUSIC CLIP OPEN: no such instrument
+*	MUSIC CLIP OPEN: the instrument has no file
+*	MUSIC CLIP: OPEN <n>, CLOSE, VIEW <from> <to>, HEAD <t>, FIND [0-100], MAKE, LEVEL [<n>|ALL], FOCUS <x> <y>, KEY, HEAR <k>
+*	MUSIC CLIP: open the clip editor first (MUSIC CLIP OPEN <n>)
+*	FILE: a file path
+*	SET: a field name and a value
+*	URL: an http:// or https:// address
+*	STATUS | FILE <path> | URL <address> | OFF | SET <field> <value> | CLEAR | FIELDS | TEXT
+*	URL
+*	HTTPS
+*	HTTPS: STATUS | ON | OFF | PORT <n> | CERT <cert.pem> <key.pem> | OWN
+da	animation
+es-CU	general
+es	general
+fr	animation
+pap-AW	general
+*	TURNTABLE COLOUR: 1 vinyl, 2 the second colour, 3 label, 4 ink, then rrggbb
+*	TURNTABLE LABEL: name, rings, target or picture
+*	TURNTABLE RECORD: black, colour, marble, splatter, split, smoke, picture or video
+*	TURNTABLE: ON, OFF, HOLD, RELEASE, JOG, MOVE, NUDGE, PRESSING, RECORD, LABEL, COLOUR, PICTURE, LABELPICTURE, NEEDLE or STATUS
+*	TURNTABLE: no such playlist
+da	VINYL
+de	VINYL
+de	NAME
+it	jog wheel
+nl	VINYL
+nl	LABEL
+pt-BR	jog wheel
+*	TURNTABLE NEEDLE CHANNELS: the left one of the pair, 1 to 7
+*	TURNTABLE NEEDLE TONE: 1000, 1300, 2000 or 2500
+*	TURNTABLE NEEDLE: ON, OFF, SETUP, INPUT, INPUTS, CHANNELS, TONE, REVERSE or STATUS
+*	TURNTABLE NEEDLE: decks A and B only
+it	OH
+nl	TIPS
+de	OH
+de	STILL
+pap-AW	OH
+pt-BR	OH
+kmr	OH
+da	GRIN
+da	TIPS
+*	STATUS | EYES BARS|DOTS|WIDE|SLEEPY | MOUTH SMILE|GRIN|FLAT|OH | SIZE 60-150 | COLOUR THEME|<name> | STARS ON|OFF | MOVEMENT STILL|CALM|NORMAL|LIVELY | MOODS ON|OFF | POKES ON|OFF | TALK TIPS|YOURS|BOTH|QUIET | LINE ADD <text> | LINE CLEAR | LINES | RESET
+ar	x{1} {2}
+bg	x{1} {2}
+ckb	x{1} {2}
+da	x{1} {2}
+de	x{1} {2}
+el	x{1} {2}
+es-CU	x{1} {2}
+es	x{1} {2}
+fa	x{1} {2}
+fi	x{1} {2}
+fr	x{1} {2}
+gd	x{1} {2}
+haw	x{1} {2}
+hi	x{1} {2}
+is	x{1} {2}
+it	x{1} {2}
+ja	x{1} {2}
+kab	x{1} {2}
+kmr	x{1} {2}
+ko	x{1} {2}
+lo	x{1} {2}
+lum	x{1} {2}
+nl	x{1} {2}
+lt	x{1} {2}
+pap-AW	x{1} {2}
+pl	x{1} {2}
+pt-BR	x{1} {2}
+ru	x{1} {2}
+tr	x{1} {2}
+uk	x{1} {2}
+vi	x{1} {2}
+zgh	x{1} {2}
+zh-Hans	x{1} {2}
+zh-Hant	x{1} {2}
+zu	x{1} {2}
+ar	RTX
+ar	Intel
+ar	RTX Video Super Resolution
+bg	RTX
+bg	Intel
+bg	RTX Video Super Resolution
+ckb	RTX
+ckb	Intel
+ckb	RTX Video Super Resolution
+da	RTX
+da	Intel
+da	RTX Video Super Resolution
+de	RTX
+de	Intel
+de	RTX Video Super Resolution
+el	RTX
+el	Intel
+el	RTX Video Super Resolution
+es-CU	RTX
+es-CU	Intel
+es-CU	RTX Video Super Resolution
+es	RTX
+es	Intel
+es	RTX Video Super Resolution
+fa	RTX
+fa	Intel
+fa	RTX Video Super Resolution
+fi	RTX
+fi	Intel
+fi	RTX Video Super Resolution
+fr	RTX
+fr	Intel
+fr	RTX Video Super Resolution
+gd	RTX
+gd	Intel
+gd	RTX Video Super Resolution
+haw	RTX
+haw	Intel
+haw	RTX Video Super Resolution
+hi	RTX
+hi	Intel
+hi	RTX Video Super Resolution
+is	RTX
+is	Intel
+is	RTX Video Super Resolution
+it	RTX
+it	Intel
+it	RTX Video Super Resolution
+ja	RTX
+ja	Intel
+ja	RTX Video Super Resolution
+kab	RTX
+kab	Intel
+kab	RTX Video Super Resolution
+kmr	RTX
+kmr	Intel
+kmr	RTX Video Super Resolution
+ko	RTX
+ko	Intel
+ko	RTX Video Super Resolution
+lo	RTX
+lo	Intel
+lo	RTX Video Super Resolution
+lum	RTX
+lum	Intel
+lum	RTX Video Super Resolution
+nl	RTX
+nl	Intel
+nl	RTX Video Super Resolution
+lt	RTX
+lt	Intel
+lt	RTX Video Super Resolution
+pap-AW	RTX
+pap-AW	Intel
+pap-AW	RTX Video Super Resolution
+pl	RTX
+pl	Intel
+pl	RTX Video Super Resolution
+pt-BR	RTX
+pt-BR	Intel
+pt-BR	RTX Video Super Resolution
+ru	RTX
+ru	Intel
+ru	RTX Video Super Resolution
+tr	RTX
+tr	Intel
+tr	RTX Video Super Resolution
+uk	RTX
+uk	Intel
+uk	RTX Video Super Resolution
+vi	RTX
+vi	Intel
+vi	RTX Video Super Resolution
+zgh	RTX
+zgh	Intel
+zgh	RTX Video Super Resolution
+zh-Hans	RTX
+zh-Hans	Intel
+zh-Hans	RTX Video Super Resolution
+zh-Hant	RTX
+zh-Hant	Intel
+zh-Hant	RTX Video Super Resolution
+zu	RTX
+zu	Intel
+zu	RTX Video Super Resolution
+*	a pair takes <x> <y> for both, or <xL> <yL> <xR> <yR>
+*	expected <name> AT <x> <y>, <name> OFF or LAYOUT
+*	expected ON, OFF, AT <x> <y> [<seconds>], X, Y, AED, AZIM, DIST, SPREAD <0-100> or STOP
+*	no deck
+*	no named outputs (OUTPUTS ADD makes one)
+*	no named outputs to make a room of (OUTPUTS ADD makes one)
+*	one channel takes <x> <y>
+*	the room is 1 to 1000 metres each way
+*	CPU
+*	AMD
+*	Apple
+*	NVIDIA
+*	Intel Quick Sync
+*	VAAPI
+*	AV1
+*	DNxHR
+*	FFV1
+*	GIF
+*	H.265
+*	HAP
+*	MJPEG
+*	MPEG-1
+*	MPEG-2
+*	MPEG-4
+*	ProRes
+*	8-bit SDR
+*	WMV
+*	ENCODEGOAL play | alpha | scratch | editor | small | sound
+*	ENCODESET format|rate|quality|kbps|audio|fps|size|shape|colour|depth|maker|after <value>
+da	Format
+de	Format
+fr	Format
+haw	Format
+kmr	Format
+pl	Format
+da	PAUSE
+de	PAUSE
+fr	PAUSE
+da	ORIGINAL
+de	ORIGINAL
+es-CU	ORIGINAL
+es	ORIGINAL
+fr	ORIGINAL
+pap-AW	ORIGINAL
+pt-BR	ORIGINAL
+es-CU	Color
+es	Color
+pap-AW	Color
+it	Preset
+pap-AW	Preset
+pl	Preset
+*	VP8
+*	VP9
+*	Animation
+*	expected DELAY ON or OFF
+*	NDI: {1}
+*	NDI® is a registered trademark of Vizrt NDI AB.
+*	That library is not for this computer (x86-64).
+
+# Optical Laboratory is the named experimental Deckboy generator.
+*	Optical Laboratory
+
+# Optical parameters use standard SI symbols and invariant numeric ranges.
+*	0-1500 nm
+*	1-120 s
+*	400-700 nm
+*	flow mosh
+
+# Analogue tape video standard identifiers are invariant protocol/industry acronyms.
+*	NTSC
+*	PAL
+# Why an HDR clip's effects ran in SDR: a line of the log, with the names of shaders in it.
+*	no half-float picture on this card
+*	it could not be planned at its size
+*	COMPUTERS: expected COMPUTERS, or ALLOW, REFUSE or FORGET and a computer's name
+fr	Table
+*	Karasoka Lumiso
+
+# Mosh Rack is the named Deckboy operator bank.
+*	Mosh Rack
+
+# Remote command syntax and protocol diagnostics stay invariant.
+*	FX MOSHOP: REF|FRACTURE|SLIP|RACK strength shape (0-1)
+*	FX MOSHRACK: PRESET 1..30 | SET MR1,...
+*	FX MOSHRACK: expected a Flow Mosh effect number
+*	FX MOSHRACK: preset must be 1..30
+*	FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHRACK <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR

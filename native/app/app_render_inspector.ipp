@@ -315,10 +315,12 @@
       const int kSummaryPad = uiScaled(6);
       auto convReason = cueConvertReason(*selectedCue);
       const bool cueConverting = isCueConverting(selectedCue->path);
-      const bool showConvert = convReason.has_value() || cueConverting;
+      // A cue that plays a converted copy has its way back here.
+      const bool hasOriginal = !selectedCue->originalPath.empty() && !cueConverting;
+      const bool showConvert = convReason.has_value() || cueConverting || hasOriginal;
       const int summaryBtnCount = showConvert ? 4 : 3;
       int kSummaryBtnW = uiScaled(60);
-      for (const char* label : {"COPY", "PASTE", "RESET", "CONVERT"}) {
+      for (const char* label : {"COPY", "PASTE", "RESET", hasOriginal ? "ORIGINAL" : "CONVERT"}) {
         kSummaryBtnW = std::max(kSummaryBtnW, measuredTextWidth(fontSmall_, label) + uiScaled(14));
       }
       const int buttonH = std::max(uiScaled(26), textLineHeight(fontSmall_) + uiScaled(6));
@@ -367,8 +369,11 @@
         // it poorly), or while a conversion is running.
         drawUIPanel(convertRect, cueConverting ? pal.mid : pal.dark, pal.deep, pal.light);
         drawCenteredTextSafe(controlRenderer_, fontSmall_, convertRect,
-                             cueConverting ? "..." : "CONVERT", paletteInkOnFill(cueConverting ? pal.mid : pal.dark));
-        if (!cueConverting) {
+                             cueConverting ? "..." : hasOriginal ? "ORIGINAL" : "CONVERT",
+                             paletteInkOnFill(cueConverting ? pal.mid : pal.dark));
+        if (hasOriginal) {
+          quickButtons_.push_back({convertRect, QuickAction::UseOriginalFile, "The cue goes back to its first file; the copy is kept"});
+        } else if (!cueConverting) {
           quickButtons_.push_back({convertRect, QuickAction::ConvertCueMedia,
             std::string("May not play well") + (convReason ? (" (" + *convReason + ")") : std::string()) +
             " - convert to a compatible copy"});
@@ -486,8 +491,9 @@
       return inspDrawEditableRow(ix, rowY, label, value, action, tip, valueColor);
     };
 
-    auto drawInspectorStatusRow = [&](int rowY, const std::string& label, const std::string& value, bool warning) {
-      return inspDrawStatusRow(ix, rowY, label, value, warning);
+    auto drawInspectorStatusRow = [&](int rowY, const std::string& label, const std::string& value, bool warning,
+                                      bool valueAlreadyLocalized = false) {
+      return inspDrawStatusRow(ix, rowY, label, value, warning, valueAlreadyLocalized);
     };
 
     auto drawCueTagRow = [&](int rowY, const Cue& cue, const std::string& tip) {
@@ -595,6 +601,29 @@
                        QuickAction::ToggleCueMono, QuickAction::ToggleCueMono, true,
                        selectedCue->audioMono, "Downmix this cue to mono (mono sources / mono PA)");
           ay += kInspectorRowStep;
+          // OBJECT AUDIO: only where there is a room to stand in, the named
+          // outputs (app_object_audio.ipp).
+          if (!project_.namedAudioOutputs.empty()) {
+            drawQuickRow(ay, "room", QuickAction::AudioObjectToggle,
+                         selectedCue->audioObject.on
+                           ? deckboy::core::i18n::translate("on") + "  " + roomPointLabel(selectedCue->audioObject.x, selectedCue->audioObject.y)
+                           : std::string("off"),
+                         QuickAction::AudioObjectToggle, QuickAction::AudioObjectToggle, true,
+                         selectedCue->audioObject.on,
+                         "Place this cue in the room the named outputs make, and move it across it");
+            ay += kInspectorRowStep;
+            if (selectedCue->audioObject.on) {
+              ay = inspDrawObjectRoom(ix, ay, *selectedCue);
+              drawQuickRow(ay, "spread", QuickAction::AudioObjectSpreadDec,
+                           std::to_string(static_cast<int>(std::lround(selectedCue->audioObject.spread * 100.0f))),
+                           QuickAction::AudioObjectSpreadInc, QuickAction::ToggleLoop, false, false,
+                           "0 a point; 100 fills a side of the room");
+              ay += kInspectorRowStep;
+              ay = drawInspectorActionRow(ay, "lay out speakers", QuickAction::AudioObjectLayout,
+                                          "Put every named output round the room: the first pair in front, "
+                                          "the rest behind");
+            }
+          }
           if (focusedDeck().audioOutputChannels > 2 && !selectedCue->audioChannelMode) {
             std::string outsLabel = std::to_string(selectedCue->audioOutputPair * 2 + 1)
               + "-" + std::to_string(selectedCue->audioOutputPair * 2 + 2);
@@ -918,6 +947,14 @@
                      pal.inkSoft);
         ry += kRowStep;
 
+        auto drawGotoTargetForSelection = [&](int y) {
+          return inspDrawEditableRow(ix, y, "goto target",
+                                     stringMixedLabel([&](const Cue& cue) { return cue.gotoTarget; }, "(none)"),
+                                     QuickAction::EditGotoTarget,
+                                     "Set goto target for selected cues",
+                                     pal.deep);
+        };
+
         if (allVideoAudio) {
           drawQuickRow(ry, "fade in", QuickAction::FadeInDec,
                        stringMixedLabel([&](const Cue& cue) { return formatSeconds(cue.fadeInSeconds); }),
@@ -956,6 +993,7 @@
                            QuickAction::CycleEndAction,
                            "Cycle end action for selected cues");
           ry += kRowStep;
+          ry = drawGotoTargetForSelection(ry);
 
           drawQuickRow(ry, "repeats", QuickAction::LoopCountDec,
                        intMixedLabel([&](const Cue& cue) { return cue.loopCount; }, "x"),
@@ -1068,11 +1106,9 @@
                      "Toggle transition-to-next for selected cues");
         ry += kRowStep;
 
-        std::string gotoDisplay = stringMixedLabel([&](const Cue& cue) { return cue.gotoTarget; }, "(next cue)");
-        ry = inspDrawEditableRow(ix, ry, "goto target", gotoDisplay,
-                                 QuickAction::EditGotoTarget,
-                                 "Set goto target for selected cues",
-                                 pal.deep);
+        if (!allVideoAudio) {   // with sound and clips it is under the end action
+          ry = drawGotoTargetForSelection(ry);
+        }
 
         if (allLowerThird) {
           drawQuickRow(ry, "bg alpha", QuickAction::LowerBgDec,
@@ -1210,12 +1246,11 @@
       }
       // Slot 9: loop and hold now take a row each (7 and 8) instead of sharing
       // one, so everything below them moved down by one.
-      inspDrawValueRow(ix, ry + kRowStep * 9, "end action", cueEndActionLabel(selectedCue->endAction),
-                       QuickAction::CycleEndAction,
-                       "X — cycle end action: stop / next / loop");
+      // Slot 10: the end action's goto target, under it (discussion #63).
+      (void)inspDrawEndActionRows(ix, ry + kRowStep * 9, *selectedCue);
       {
-        int rowCursor = 10;
-        std::string loopStr = selectedCue->loopCount == 0 ? "inf" : std::to_string(selectedCue->loopCount) + "x";
+        int rowCursor = 11;
+        std::string loopStr = cueRepeatsText(*selectedCue);
         drawQuickRow(ry + kRowStep * rowCursor, "repeats", QuickAction::LoopCountDec, loopStr, QuickAction::LoopCountInc,
                      QuickAction::ToggleLoop, false, false, "Fixed repeat count — 0 = loop forever");
         rowCursor += 1;
@@ -1223,6 +1258,32 @@
         drawQuickRow(ry + kRowStep * rowCursor, "speed", QuickAction::SpeedDec, fmtFloat(selectedCue->playbackSpeed, 2) + "x", QuickAction::SpeedInc,
                      QuickAction::ToggleLoop, false, false, "Playback speed: 0.25–4.0×");
         rowCursor += 1;
+        // THE DJ DECKS (app_dj_tempo.ipp): the track's tempo, - and + halve and
+        // double it, a click finds it; SYNC plays it at the VJ tempo.
+        if (cueHasTempo(*selectedCue)) {
+          drawQuickRow(ry + kRowStep * rowCursor, "tempo", QuickAction::TempoHalf, cueTempoText(*selectedCue),
+                       QuickAction::TempoDouble, QuickAction::ToggleLoop, false, false,
+                       "The track's tempo, found from its sound. Click to find it; - and + halve and double it",
+                       true, QuickAction::TempoDetect);
+          rowCursor += 1;
+          drawQuickRow(ry + kRowStep * rowCursor, "sync", QuickAction::TempoSync,
+                       deckboy::core::i18n::format("to {1} BPM", {formatBpm(project_.vjTempoBpm)}),
+                       QuickAction::TempoSync, QuickAction::ToggleLoop, false, false,
+                       "Set the speed so it plays at the VJ tempo; the pitch stays",
+                       true, QuickAction::TempoSync);
+          rowCursor += 1;
+        }
+
+        // THE DECK'S EQ (DJ decks, app_dj_mix.ipp): bass, mid and treble of the
+        // playlist this cue is on; a click on the value is KILL.
+        rowCursor += drawDeckEqRows(ry + kRowStep * rowCursor, kRowStep,
+                                    [&](int y, const char* label, QuickAction dec, const std::string& value,
+                                        QuickAction inc, QuickAction kill, bool killed) {
+                                      (void)killed;
+                                      drawQuickRow(y, label, dec, value, inc, QuickAction::ToggleLoop, false, false,
+                                                   "This playlist's EQ, 3 dB a step; click the level for KILL and again to bring it back",
+                                                   true, kill);
+                                    });
 
         if (cueDirectionApplies(*selectedCue)) {
           drawQuickRow(ry + kRowStep * rowCursor, "direction", QuickAction::DirectionPrev,
@@ -1230,6 +1291,26 @@
                        QuickAction::DirectionNext, false, false,
                        "Forward, reverse, or bounce (there and back). Reverse and bounce play a copy "
                        "Deckboy makes once; it plays forwards until the copy is ready");
+          rowCursor += 1;
+          drawQuickRow(ry + kRowStep * rowCursor, "live upscale", QuickAction::ToggleLiveUpscale,
+                       cueLiveUpscaleStateText(*selectedCue), QuickAction::ToggleLiveUpscale,
+                       QuickAction::ToggleLiveUpscale, true, selectedCue->liveUpscale,
+                       "Drawn bigger than its own size, the picture goes through the graphics card's own "
+                       "upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. "
+                       "8-bit SDR video without effects");
+          rowCursor += 1;
+        }
+
+        if (selectedCue->kind == CueKind::Video && !selectedCue->path.empty()) {
+          drawQuickRow(ry + kRowStep * rowCursor, "upscale", QuickAction::UpscalePrev,
+                       upscaleChoiceText(), QuickAction::UpscaleNext, QuickAction::UpscaleNext, false, false,
+                       "How much bigger the upscaled copy is (2, 3 or 4 times), and for what: camera pictures "
+                       "(general) or drawn ones (animation)");
+          rowCursor += 1;
+          drawChoiceRow(ry + kRowStep * rowCursor, "upscale copy", cueUpscaleStateText(*selectedCue),
+                        QuickAction::UpscaleMake,
+                        "A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue "
+                        "after this one, which keeps its file");
           rowCursor += 1;
         }
 
@@ -1247,6 +1328,13 @@
                      "Load the cue and hold first frame when taken");
         rowCursor += 1;
 
+        drawQuickRow(ry + kRowStep * rowCursor, "scaling", QuickAction::ToggleHardPixels,
+                     selectedCue->hardPixels ? "hard pixels" : "smooth",
+                     QuickAction::ToggleHardPixels, QuickAction::ToggleHardPixels, true, selectedCue->hardPixels,
+                     "Smooth for video and photos. Hard pixels keeps every pixel square when the picture is "
+                     "drawn bigger or smaller: for pixel art");
+        rowCursor += 1;
+
         // AUDIO is its own collapsible section (shared drawCueAudioSection).
         {
           int audioSecY = ry + kRowStep * rowCursor;
@@ -1259,14 +1347,6 @@
                      QuickAction::ToggleNextTransition, QuickAction::ToggleNextTransition, true,
                      selectedCue->transitionToNext,
                      "Use transition when auto-advancing or goto-taking next cue");
-        rowCursor += 1;
-
-        int gotoY = ry + kRowStep * rowCursor;
-        std::string gotoDisplay = selectedCue->gotoTarget.empty() ? "(next cue)" : selectedCue->gotoTarget;
-        (void)inspDrawEditableRow(ix, gotoY, "goto target", gotoDisplay,
-         QuickAction::EditGotoTarget,
-         "Set cue token to jump to when cue ends",
-         pal.deep);
         rowCursor += 1;
 
         std::string tagStr = selectedCue->colorTag.empty() ? "none" : selectedCue->colorTag;
@@ -1286,8 +1366,8 @@
                                  0.0722 * tagFill.b) / 255.0;
           drawCenteredTextSafe(controlRenderer_, ix.valueFont, tagBtn, tagStr,
                                tagLum > 0.55 ? pal.deep : pal.light);
-          quickButtons_.push_back({tagBtn, QuickAction::CycleColorTag, "C - cycle cue color tag"});
-          quickButtons_.push_back({tagLabelRect, QuickAction::CycleColorTag, "C - cycle cue color tag"});
+          quickButtons_.push_back({tagBtn, QuickAction::CycleColorTag, "K — cycle cue color tag"});
+          quickButtons_.push_back({tagLabelRect, QuickAction::CycleColorTag, "K — cycle cue color tag"});
         }
         rowCursor += 1;
 
@@ -1445,10 +1525,7 @@
                      cueHoldsAtEnd(*selectedCue),
                      "Hold on the last composite frame when the scene ends");
         playbackY += kRowStep;
-        inspDrawValueRow(ix, playbackY, "end action", cueEndActionLabel(selectedCue->endAction),
-                         QuickAction::CycleEndAction,
-                         "X — cycle end action");
-        playbackY += kRowStep;
+        playbackY = inspDrawEndActionRows(ix, playbackY, *selectedCue);
       }
       finishInspectorSection(playbackSection, playbackY);
 
@@ -1815,6 +1892,18 @@
             double value = 0.0;
             readNumericParam(*selectedCue, row.id, value);
             char text[24];
+            if (row.id == NumericParam::NeonRaster) {
+              // Translated choices may be much longer than the fixed 24-byte
+              // numeric buffer: give the full UTF-8 text to the row renderer.
+              const std::string rasterLabel = value >= 0.5
+                  ? deckboy::core::i18n::translate("Native raster")
+                  : deckboy::core::i18n::translate("Detail raster");
+              ndY += inspDrawQuickRow(ix, ndY, row.key, QuickAction::NumericParamDec, rasterLabel,
+                QuickAction::NumericParamInc, QuickAction::ToggleLoop, false, false,
+                row.tip, true, QuickAction::EditNumericParam, static_cast<int>(row.id));
+              ndY += kInspectorRowStep;
+              continue;
+            }
             if (row.id == NumericParam::NeonView) {
               std::snprintf(text, sizeof(text), "%s", neonDriftViewName(static_cast<int>(value)));
             } else if (row.id == NumericParam::NeonPalette) {
@@ -2016,6 +2105,90 @@
         finishInspectorSection(luSection, luY);
         ry = luY + kInspectorSectionGap;
       }
+      if (selectedCue->kind == CueKind::Pattern &&
+          normalizePatternTypeId(selectedCue->path) == "optical-lab") {
+        auto section = beginInspectorSection(ry, "Optical Laboratory", cueSectionMoireOpen_,
+          QuickAction::CueSectionMoireToggle, uiCatalogueKey("Collapse/expand the optical laboratory's controls"));
+        int y = section.bodyStartY;
+        if (cueSectionMoireOpen_) {
+          for (const auto& row : deckboy::params::paramRowsForCue(*selectedCue, true)) {
+            if (row.id == NumericParam::None) {
+              const SDL_Rect head {ix.ctrl.x + ix.inset, y, ix.ctrlW - ix.inset * 2, ix.rowH};
+              drawTextSafe(controlRenderer_, fontSmall_, head, row.key, pal.fgSoft);
+              y += kInspectorRowStep;
+              continue;
+            }
+            double value = 0;
+            if (!readNumericParam(*selectedCue, row.id, value)) continue;
+            char text[40];
+            if (row.id == NumericParam::OpticalMode)
+              std::snprintf(text, sizeof(text), "%s", deckboy::optical::modeName(static_cast<int>(value)));
+            else if (row.id == NumericParam::OpticalMotion)
+              std::snprintf(text, sizeof(text), "%s", deckboy::optical::motionName(static_cast<int>(value)));
+            else if (row.id == NumericParam::OpticalPeriod)
+              std::snprintf(text, sizeof(text), "%.0f s", value);
+            else if (row.id == NumericParam::OpticalSeed)
+              std::snprintf(text, sizeof(text), "%.0f", value);
+            else if (row.id == NumericParam::OpticalThickness || row.id == NumericParam::OpticalLambda)
+              std::snprintf(text, sizeof(text), "%.1f nm", value);
+            else if (row.id == NumericParam::OpticalAngle)
+              std::snprintf(text, sizeof(text), "%.1f deg", value);
+            else
+              std::snprintf(text, sizeof(text), "%.1f%%", value);
+            const int id = static_cast<int>(row.id);
+            if (!deckboy::params::opticalLfoControl(row.id)) {
+              y += inspDrawQuickRow(ix, y, row.key, QuickAction::NumericParamDec, text,
+                QuickAction::NumericParamInc, QuickAction::ToggleLoop, false, false,
+                row.tip, true, QuickAction::EditNumericParam, id);
+              y += kInspectorRowStep;
+              continue;
+            }
+            const auto it = selectedCue->paramLfo.find(id);
+            const deckboy::effects::ParamLfo still;
+            const auto& lfo = it == selectedCue->paramLfo.end() ? still : it->second;
+            const int packed = kParamLfoPackBase + id;
+            y += inspDrawQuickRow(ix, y, row.key, QuickAction::NumericParamDec, text,
+              QuickAction::NumericParamInc, QuickAction::ToggleLoop, false, false,
+              row.tip, true, QuickAction::EditNumericParam, id,
+              QuickAction::EffectLfoToggle, lfo.on, packed, "~", "Put this control on an oscillator");
+            y += kInspectorRowStep;
+            if (lfo.on) y = inspDrawLfoRowFor(ix, y, lfo, packed);
+          }
+        }
+        finishInspectorSection(section, y);
+        ry = y + kInspectorSectionGap;
+      }
+      if (selectedCue->kind == CueKind::Pattern &&
+          deckboy::liquid::enabled(normalizePatternTypeId(selectedCue->path))) {
+        auto section = beginInspectorSection(ry, generatorPatternName(selectedCue->path), cueSectionMoireOpen_,
+          QuickAction::CueSectionMoireToggle, "Collapse/expand the generator controls");
+        int y = section.bodyStartY;
+        if (cueSectionMoireOpen_) {
+          for (const auto& row : deckboy::params::paramRowsForCue(*selectedCue)) {
+            double value=0;
+            if(!readNumericParam(*selectedCue,row.id,value)) continue;
+            char text[40];const int id=static_cast<int>(row.id);
+            if(row.id==NumericParam::LiquidSeed) {
+              std::snprintf(text,sizeof(text),"%.0f",value);
+              y += inspDrawQuickRow(ix,y,row.key,QuickAction::NumericParamDec,text,
+                QuickAction::NumericParamInc,QuickAction::ToggleLoop,false,false,row.tip,true,QuickAction::EditNumericParam,id);
+              y += kInspectorRowStep;continue;
+            }
+            std::snprintf(text,sizeof(text),"%.0f%%",value);
+            const auto it=selectedCue->paramLfo.find(id);
+            const deckboy::effects::ParamLfo still;
+            const auto& lfo=it==selectedCue->paramLfo.end()?still:it->second;
+            const int packed=kParamLfoPackBase+id;
+            y += inspDrawQuickRow(ix,y,row.key,QuickAction::NumericParamDec,text,
+              QuickAction::NumericParamInc,QuickAction::ToggleLoop,false,false,row.tip,true,QuickAction::EditNumericParam,id,
+              QuickAction::EffectLfoToggle,lfo.on,packed,"~","Put this control on an oscillator");
+            y += kInspectorRowStep;
+            if(lfo.on)y=inspDrawLfoRowFor(ix,y,lfo,packed);
+          }
+        }
+        finishInspectorSection(section,y);
+        ry=y+kInspectorSectionGap;
+      }
       // A SHADER (ISF): the file's own inputs as rows. Shares the Moire
       // section's open flag: a cue is only ever one of them.
       if (selectedCue && isShaderCue(*selectedCue)) {
@@ -2043,12 +2216,14 @@
           }
           if (!shader || !shader->problem.empty()) {
             const PaletteNotice look = paletteNotice(true);
-            const auto lines = wrapForWidth(fontSmall_, shader ? shader->problem : std::string("not loaded"), textW - uiScaled(12));
+            const auto rawReason = shader ? shader->problem : std::string("not loaded");
+            const auto lines = wrapForWidth(fontSmall_, deckboy::core::asset_ui::reasonForDisplay(rawReason),
+                                            textW - uiScaled(12), !deckboy::core::i18n::activeIsCypher());
             SDL_Rect box {textX, shY, textW, static_cast<int>(lines.size()) * proseH + uiScaled(8)};
             drawUIPanel(box, look.fill, look.border, look.border);
             int ly = box.y + uiScaled(4);
             for (const auto& line : lines) {
-              drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {textX + uiScaled(6), ly, textW - uiScaled(12), proseH}, line, look.ink);
+              drawTextSafe(controlRenderer_, fontSmall_, SDL_Rect {textX + uiScaled(6), ly, textW - uiScaled(12), proseH}, line, look.ink, false);
               ly += proseH;
             }
             shY += box.h + uiScaled(8);
@@ -2137,7 +2312,7 @@
       // two more things that cannot do anything. FIRST, like Swirl's and Code's:
       // a generator's own controls are what define it, so they lead.
       if (selectedCue && selectedCue->kind == CueKind::Pattern &&
-          normalizePatternTypeId(selectedCue->path) == "fireside") {
+          isFiresideType(normalizePatternTypeId(selectedCue->path))) {
         int fiY = ry;
         auto fiSection = beginInspectorSection(fiY, "FIRESIDE", cueSectionFiresideOpen_,
                                                QuickAction::CueSectionFiresideToggle,
@@ -2424,6 +2599,16 @@
                      QuickAction::ToggleLoop, false, false, "Auto-advance duration — 0 = hold until taken");
         playbackY += kRowStep;
 
+        // Pixel art is mostly stills, and this row was on video only.
+        if (selectedCue->kind != CueKind::Composite) {
+          drawQuickRow(playbackY, "scaling", QuickAction::ToggleHardPixels,
+                       selectedCue->hardPixels ? "hard pixels" : "smooth",
+                       QuickAction::ToggleHardPixels, QuickAction::ToggleHardPixels, true, selectedCue->hardPixels,
+                       "Smooth for video and photos. Hard pixels keeps every pixel square when the picture is "
+                       "drawn bigger or smaller: for pixel art");
+          playbackY += kRowStep;
+        }
+
         bool hasCueTrans = selectedCue->cueTransitionSeconds >= 0.0;
         std::string tranVal = hasCueTrans ? formatSeconds(selectedCue->cueTransitionSeconds) : "deck";
         drawQuickRow(playbackY, "transition", QuickAction::TransDec, tranVal, QuickAction::TransInc,
@@ -2464,12 +2649,9 @@
         // Two rows now, not one: loop and hold each take their own.
         playbackY += kRowStep * 2;
 
-        inspDrawValueRow(ix, playbackY, "end action", cueEndActionLabel(selectedCue->endAction),
-                         QuickAction::CycleEndAction,
-                         "X — cycle end action");
-        playbackY += kRowStep;
+        playbackY = inspDrawEndActionRows(ix, playbackY, *selectedCue);
 
-        std::string loopStr = selectedCue->loopCount == 0 ? "inf" : std::to_string(selectedCue->loopCount) + "x";
+        std::string loopStr = cueRepeatsText(*selectedCue);
         drawQuickRow(playbackY, "repeats", QuickAction::LoopCountDec, loopStr, QuickAction::LoopCountInc,
                      QuickAction::ToggleLoop, false, false, "Fixed repeat count — 0 = loop forever");
         playbackY += kRowStep;
@@ -2678,18 +2860,39 @@
         }
         // Two rows now, not one: loop and hold each take their own.
         playbackY += kRowStep * 2;
+        playbackY = inspDrawEndActionRows(ix, playbackY, *selectedCue);
         {
-          inspDrawValueRow(ix, playbackY, "end action", cueEndActionLabel(selectedCue->endAction),
-                           QuickAction::CycleEndAction,
-                           "X — cycle end action");
-        }
-        playbackY += kRowStep;
-        {
-          std::string loopStr = selectedCue->loopCount == 0 ? "inf" : std::to_string(selectedCue->loopCount) + "x";
+          std::string loopStr = cueRepeatsText(*selectedCue);
           drawQuickRow(playbackY, "repeats", QuickAction::LoopCountDec, loopStr, QuickAction::LoopCountInc,
-                       QuickAction::ToggleLoop, false, false, "Fixed repeat count — 0 = infinite");
+                       QuickAction::ToggleLoop, false, false, "Fixed repeat count — 0 = loop forever");
         }
         playbackY += kRowStep;
+        // A SOUND'S SPEED AND TEMPO, for the DJ decks (app_dj_tempo.ipp). A
+        // sound cue always had a speed (the engine plays it), but no row for
+        // it, and SYNC changes it.
+        drawQuickRow(playbackY, "speed", QuickAction::SpeedDec, fmtFloat(selectedCue->playbackSpeed, 2) + "x",
+                     QuickAction::SpeedInc, QuickAction::ToggleLoop, false, false, "Playback speed: 0.25–4.0×");
+        playbackY += kRowStep;
+        drawQuickRow(playbackY, "tempo", QuickAction::TempoHalf, cueTempoText(*selectedCue),
+                     QuickAction::TempoDouble, QuickAction::ToggleLoop, false, false,
+                     "The track's tempo, found from its sound. Click to find it; - and + halve and double it",
+                     true, QuickAction::TempoDetect);
+        playbackY += kRowStep;
+        drawQuickRow(playbackY, "sync", QuickAction::TempoSync,
+                     deckboy::core::i18n::format("to {1} BPM", {formatBpm(project_.vjTempoBpm)}),
+                     QuickAction::TempoSync, QuickAction::ToggleLoop, false, false,
+                     "Set the speed so it plays at the VJ tempo; the pitch stays",
+                     true, QuickAction::TempoSync);
+        playbackY += kRowStep;
+        // THE DECK'S EQ (DJ decks, app_dj_mix.ipp), as for a clip.
+        playbackY += kRowStep * drawDeckEqRows(playbackY, kRowStep,
+                                               [&](int y, const char* label, QuickAction dec, const std::string& value,
+                                                   QuickAction inc, QuickAction kill, bool killed) {
+                                                 (void)killed;
+                                                 drawQuickRow(y, label, dec, value, inc, QuickAction::ToggleLoop, false, false,
+                                                              "This playlist's EQ, 3 dB a step; click the level for KILL and again to bring it back",
+                                                              true, kill);
+                                               });
       }
       finishInspectorSection(playbackSection, playbackY);
 
@@ -3177,6 +3380,9 @@
       fxY = fxSection.bodyStartY;
       if (cueSectionEffectsOpen_) {
         fxY = drawEffectsRows(fxY, *selectedCue);
+        if (const std::string dry = gpuOnlyEffectLeftOut(*selectedCue); !dry.empty()) {
+          fxY = drawInspectorMessageRow(fxY, dry);
+        }
       }
       finishInspectorSection(fxSection, fxY);
     }
@@ -3489,7 +3695,10 @@
           // ── THE GRID ──────────────────────────────────────────────────
           const int inset = ctrl.x + kInspectorInset;
           const int avail = kCtrlW - kInspectorInset * 2;
-          const int labelW = measuredTextWidth(fontSmall_, "R") + uiScaled(10);
+          // Wide enough for the widest row label: R, or a source number up to 24.
+          const int labelW = measuredTextWidth(fontSmall_, selectedCue->audioChannelMode
+                                                             ? std::to_string(cueAudioSourceCount(*selectedCue))
+                                                             : std::string("R")) + uiScaled(10);
           // Square-ish cells that fit the panel. Eight across is the common
           // case and gets generous cells; a 64-out interface gets small ones
           // rather than a grid that runs off the side of the window. Named
@@ -3556,7 +3765,11 @@
                                      SDL_Rect {box.x + uiScaled(2),
                                                box.y + box.h - uiScaled(2) - fill,
                                                box.w - uiScaled(4), fill},
-                                     gain > 0.85f ? pal.light : pal.mid);
+                                     // INK ON THE TILE, the pairing every theme keeps
+                                     // legible. pal.light was the tile's own colour on
+                                     // the default theme (screen_tile defaults to
+                                     // screen_light), so a full cell drew nothing.
+                                     gain > 0.85f ? pal.deep : pal.dark);
               }
               // Every cell is a control, so every cell is registered as one.
               // By name the cell is output * 2 + its channel (cycleCueMatrixCell).
@@ -4430,6 +4643,30 @@
       finishInspectorSection(afxSection, afxY);
     }
 
+    // The matte is a transition on the incoming cue, independent of cue kind.
+    if (selectedCue && (parseTransitionStyleToken(selectedCue->cueTransitionStyle.empty()
+            ? focusedDeck().transitionStyle : selectedCue->cueTransitionStyle) == TransitionStyle::Matte ||
+            !selectedCue->matteWipe.path.empty())) {
+      int y = inspectorSectionBottomMax_ + kInspectorSectionGap;
+      y = drawInspectorMessageRow(y,"LUMINANCE MATTE");
+      y = drawInspectorActionRow(y,selectedCue->matteWipe.path.empty() ? uiCatalogueKey("load image or shader") : uiCatalogueKey("change matte file"),
+          QuickAction::MatteLoad,uiCatalogueKey("Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE"));
+      y = drawInspectorActionRow(y,uiCatalogueKey("animated built-in"),QuickAction::MatteBuiltin,uiCatalogueKey("Use the built-in animated luminance field"));
+      y = drawChoiceRow(y,"fit",matteLayoutName(selectedCue->matteWipe.layout),QuickAction::MatteLayout,
+            "Stretch, fit with transparent-black bars, or fill with a centred crop");
+      y = drawChoiceRow(y,"invert",selectedCue->matteWipe.invert?"on":"off",QuickAction::MatteInvert,"Reveal light pixels first");
+      char feather[24];std::snprintf(feather,sizeof(feather),"%.2f",selectedCue->matteWipe.feather);
+      drawQuickRow(y,"feather",QuickAction::MatteFeatherDec,feather,QuickAction::MatteFeatherInc,
+          QuickAction::MatteFeatherInc,false,false,"Softness in normalized luminance, 0 is hard");
+      y+=kInspectorRowStep;
+      if (!selectedCue->matteWipe.path.empty()) {
+        const bool ready=selectedCue->matteAsset&&selectedCue->matteAsset->ok();
+        const auto value=ready ? fs::path(selectedCue->matteAsset->path).filename().string() :
+          deckboy::core::asset_ui::reasonForDisplay(selectedCue->matteAsset ? selectedCue->matteAsset->problem : std::string("unavailable"));
+        y=drawInspectorStatusRow(y,"source",value,!ready,true);
+      }
+      inspectorSectionBottomMax_=y;
+    }
     // Common metadata belongs outside every per-kind branch.
     if (selectedCue) {
       int metadataY = inspectorSectionBottomMax_ + kInspectorSectionGap;

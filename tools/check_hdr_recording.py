@@ -12,6 +12,9 @@ tagged HLG (arib-std-b67) with each patch at the BT.2100 HLG code for that
 light on the 1000-nit reference display (check_hdr_sources.hlg_encode_display,
 which is not the app's code): 203 nits at 75%, 1000 and above at 100%.
 Evidence: build/hdr-rec-*/
+
+Windows (Direct3D 11), and a Mac or Linux on SDL's GPU renderer with --exe
+(on Linux under xvfb-run with a Vulkan driver, lavapipe included).
 """
 import glob
 import os
@@ -34,6 +37,9 @@ def main():
     hlg = "--hlg" in sys.argv
     ffmpeg = shutil.which("ffmpeg")
     ffprobe = shutil.which("ffprobe")
+    exe = (sys.argv[sys.argv.index("--exe") + 1] if "--exe" in sys.argv
+           else str(ROOT / "build/windows/Release/Deckboy.exe"))
+    exe = os.path.abspath(exe)
     work = Path(tempfile.mkdtemp(prefix="hdr-rec-", dir=ROOT / "build"))
     clip = work / "pq.mov"
     ps = c.make_clip(ffmpeg, clip, "pq")
@@ -45,9 +51,9 @@ def main():
     show.write_text("update_check\t0\nui_sounds\t0\noutput_follow_display\t0\noutput_render_width\t1280\n"
                     "output_render_height\t720\nrecording_codec\thevc\n", encoding="utf-8")
     env = dict(os.environ, DECKBOY_ROOT=str(root), DECKBOY_STATE_DIR=str(state), DECKBOY_PROJECT=str(show),
-               DECKBOY_COMPANION_PORT=str(port), DECKBOY_HIDE_WINDOWS="1", DECKBOY_OUTPUT_RENDERER="direct3d11")
+               DECKBOY_COMPANION_PORT=str(port), DECKBOY_HIDE_WINDOWS="1", DECKBOY_OUTPUT_RENDERER="direct3d11" if os.name == "nt" else "gpu")
     log = (work / "app.log").open("w")
-    app = subprocess.Popen([str(ROOT / "build/windows/Release/Deckboy.exe"), "--allow-multi-instance", str(show)],
+    app = subprocess.Popen([exe, "--allow-multi-instance", str(show)],
                            env=env, cwd=ROOT, stdout=log, stderr=log)
     cmd = lambda line: c.command(port, line)
     failures = []

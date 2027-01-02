@@ -360,7 +360,7 @@ void handlePadCommand(const std::vector<std::string>& parts) {
   const std::string sub = toUpper(parts[2]);
   const auto number = [](const std::string& text, double& out) {
     char* end = nullptr;
-    out = std::strtod(text.c_str(), &end);
+    out = deckboy::core::utils::finiteStrtod(text.c_str(), &end);
     return !text.empty() && end && *end == '\0' && std::isfinite(out);
   };
   const auto slotOf = [&](const std::string& text, bool mayAppend) -> int {

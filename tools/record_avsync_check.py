@@ -65,19 +65,28 @@ def build_sync_clip(path, seconds, rate, width, height):
     ], check=True)
 
 
-def edges(path, kind):
+def edges(path, kind, hdr=False):
     """Start times of each flash (video) or beep (audio)."""
     if kind == "video":
         # NEGATE first: the flash is a white frame, and blackdetect is the
         # detector ffmpeg gives us. Inverted, a flash becomes a short black run,
         # and black_start is its leading edge -- the same edge silencedetect
         # reports for the beep, so neither measurement is privileged.
-        filt = "negate,blackdetect=d=0.02:pic_th=0.85"
+        # The middle of the picture: a clip fitted into another shape has black
+        # sides, and those never go white.
+        # In an HDR file SDR white is well below the top: 58% in PQ. Anything
+        # at 55% or more is the flash; the moving base never is, all over.
+        lift = "format=yuv420p,lutyuv=y='if(gt(val,134),235,16)'," if hdr else ""
+        filt = "crop=iw/3:ih/3," + lift + "negate,blackdetect=d=0.02:pic_th=0.85"
         pattern = r"black_start:(\d+\.?\d*)"
         flag = "-vf"
     else:
-        filt = "silencedetect=n=-40dB:d=0.05"
-        pattern = r"silence_end: (\d+\.?\d*)"
+        # silencedetect logs a final silence_end when input ends in silence,
+        # although no beep follows it. Only a real transition has silence_end
+        # metadata attached to a decoded audio frame. The log-only EOF event
+        # could be paired with a nearby flash and produce a false sync outlier.
+        filt = "silencedetect=n=-40dB:d=0.05,ametadata=print:key=lavfi.silence_end"
+        pattern = r"lavfi\.silence_end=([+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)"
         flag = "-af"
     out = subprocess.run(["ffmpeg", "-v", "info", "-i", path, flag, filt,
                           "-f", "null", "-"],
@@ -96,6 +105,8 @@ def main():
     parser.add_argument("--standard", default="1920x1080@30", help="WxH@fps to record at")
     parser.add_argument("--seconds", type=float, default=20.0)
     parser.add_argument("--port", type=int, default=5602)
+    parser.add_argument("--hdr", action="store_true",
+                        help="record the HDR picture: it is read back by another road than the SDR one")
     parser.add_argument("--keep", action="store_true", help="keep the recording")
     parser.add_argument("--pre", action="append", default=[], metavar="COMMAND",
                         help="a remote command sent before the test; for a quiet run, route the sound to an "
@@ -147,11 +158,20 @@ def main():
             # Master volume must stay UP: the beep has to reach the recording.
             for command in args.pre:
                 send(args.port, command)
+            if args.hdr:
+                # An HDR take is the compositor's own size: make that the one asked.
+                send(args.port, "VIDEO %sx%s" % (width, height))
+                send(args.port, "OUTPUT HDR ON")
+                # HEVC in software is the machine's own test; ProRes keeps up.
+                print(send(args.port, "RECCODEC prores_hq"))
             send(args.port, "OUTPUT ON")
             send(args.port, "RECFORMAT %s %s" % (raster, rate_text))
             send(args.port, "SELECT 1")
             send(args.port, "TAKE")
             time.sleep(3.0)
+            if args.hdr:
+                status = send(args.port, "OUTPUT HDR STATUS")
+                print(status)
             send(args.port, "RECORD on")
             time.sleep(args.seconds)
             send(args.port, "RECORD off")
@@ -171,7 +191,7 @@ def main():
             return 1
         rec = files[-1]
 
-    flashes = edges(rec, "video")
+    flashes = edges(rec, "video", args.hdr)
     beeps = edges(rec, "audio")
     print("flashes: %d   beeps: %d" % (len(flashes), len(beeps)))
     if not flashes or not beeps:
@@ -202,6 +222,10 @@ def main():
     if args.keep:
         kept = os.path.join(os.getcwd(), os.path.basename(rec))
         shutil.copy2(rec, kept)
+        if root:
+            app_log = os.path.join(root, "log.txt")
+            if os.path.isfile(app_log):
+                shutil.copy2(app_log, kept + ".app.log")
         print("kept: %s" % kept)
     if root:
         shutil.rmtree(root, ignore_errors=True)

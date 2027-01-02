@@ -94,6 +94,12 @@
       webMonitorQrOpen_ = false;
       return;
     }
+    // The routing map covers the window and only shows; any click puts it
+    // away rather than reaching a control the operator cannot see.
+    if (routingMapOpen_) {
+      routingMapOpen_ = false;
+      return;
+    }
     // The code editor is modal over everything but the splash: it covers the
     // window, so a click that reached the controls underneath would act on
     // something the operator cannot see.
@@ -107,6 +113,7 @@
       return;
     }
     // Bug Swat's handheld takes every click while it is up.
+    if (handleKarasokaClick(x, y)) return;
     if (handleBugSwatClick(x, y)) {
       return;
     }
@@ -118,10 +125,12 @@
       return;
     }
     if (showStartupDialog_) {
+      computersMayAsk_ = true;   // somebody is here
       bool hasSavedFile = startupProjectAvailable();
       if (pointInRect(x, y, startupNewBtn_)) {
-        startNewShow(false);
         showStartupDialog_ = false;
+        if (showIsLive()) newShowFromDesk();   // started from a remote, behind this window
+        else startNewShow(false);
       } else if (pointInRect(x, y, startupLoadBtn_) && hasSavedFile) {
         // Open previous show file already loaded from startup path.
         showStartupDialog_ = false;
@@ -155,8 +164,8 @@
         const std::vector<fs::path> recents = startupRecentShows();
         for (std::size_t i = 0; i < startupRecentBtns_.size(); ++i) {
           if (pointInRect(x, y, startupRecentBtns_[i]) && i < recents.size()) {
-            openProjectFromPath(recents[i]);
             showStartupDialog_ = false;
+            openShowFromDesk(recents[i]);
             break;
           }
         }
@@ -176,9 +185,10 @@
       return;
     }
     if (depPrompt_.active) {
+      if (depPrompt_.asks && SDL_GetTicks() - depPrompt_.askedMs < 500) return;
       // Recovery changes which copy the next autosave may replace. Require a
       // button (or Enter/Escape), not an incidental click on the backdrop.
-      if (projectRecoveryPromptShown_ &&
+      if ((projectRecoveryPromptShown_ || depPrompt_.aboutComputers) &&
           (button != SDL_BUTTON_LEFT ||
            (!pointInRect(x, y, depPrompt_.ctaRect) &&
             !pointInRect(x, y, depPrompt_.closeRect)))) return;
@@ -317,7 +327,7 @@
     // not return: the click still does whatever it would have done, because an
     // easter egg must not take anything away.
     if (!mascotHidden_ && !warpEditMode_ && mascotFaceRadius_ > 0 &&
-        mascotFleeStartedMs_ == 0) {
+        mascotFleeStartedMs_ == 0 && project_.face.pokes) {
       const double dx = static_cast<double>(x - mascotFaceCx_);
       const double dy = static_cast<double>(y - mascotFaceCy_);
       const double r = static_cast<double>(mascotFaceRadius_);
@@ -762,7 +772,7 @@
       return;
     }
     if (pointInRect(x, y, fileNewBtnRect_)) {
-      requestNewShow(true);
+      newShowFromDesk();
       return;
     }
     if (pointInRect(x, y, fileOpenBtnRect_)) {
@@ -784,7 +794,10 @@
     if (fileRelinkBtnRect_.w > 0 && pointInRect(x, y, fileRelinkBtnRect_)) {
       // Re-check first: if the drive came back on its own, clear the state
       // without making the operator pick a folder.
-      if (scanProjectMediaPresence() == 0) {
+      const int missing = scanProjectMediaPresence();
+      if (!project_.heldComputers.empty()) {
+        askAboutComputers(true);
+      } else if (missing == 0) {
         triggerToast("media found - nothing to relink");
       } else {
         relinkMediaFromPicker();
@@ -1023,7 +1036,7 @@
             float cx = 0.0f;
             float cy = 0.0f;
             char* end = nullptr;
-            const float typed = std::strtof(value.c_str(), &end);
+            const float typed = deckboy::core::utils::finiteStrtof(value.c_str(), &end);
             if (end == value.c_str() || !warpSelectedPointValue(cx, cy)) {
               triggerToast("warp: type a number");
               return;
@@ -1080,7 +1093,11 @@
     }
     }  // classicHits
 
-    // A desk layout's dividers, then its own controls (app_layouts.ipp).
+    // A record under the pointer (app_turntable.ipp); then a desk layout's
+    // dividers, and its own controls (app_layouts.ipp).
+    if (button == SDL_BUTTON_LEFT && pressTurntable(static_cast<float>(x), static_cast<float>(y), 0)) {
+      return;
+    }
     if (beginLayoutSplitDrag(x, y)) {
       return;
     }
@@ -1138,6 +1155,19 @@
         pointInRect(x, y, cueSettingsScrollRailRect_)) {
       cueSettingsScrollDragActive_ = true;
       scrollInspectorToPointer(y);
+      return;
+    }
+
+    // The object audio room (app_object_audio.ipp): where you press is where
+    // the cue goes, and the drag after it carries it.
+    for (size_t i = 0; i < quickButtons_.size(); ++i) {
+      const auto& qb = quickButtons_[i];
+      if (qb.action != QuickAction::AudioObjectPad || !pointInRect(x, y, qb.rect)) continue;
+      if (i >= cueSettingsQuickButtonStartIndex_ && !pointInRect(x, y, cueSettingsViewportRect_)) continue;
+      pushUndoSnapshot();   // one step for the whole drag
+      objectPadRect_ = qb.rect;
+      objectPadDragging_ = true;
+      objectPadDragTo(x, y);
       return;
     }
 
@@ -1582,6 +1612,11 @@
         0, settingsNetworkScrollMax_);
       return;
     }
+    if (settingsOpen_ && settingsTab_ == 5 && encoderScrollMax_ > 0 &&
+        pointInRect(mouseX_, mouseY_, encoderListRect_)) {
+      encoderScroll_ = std::clamp(encoderScroll_ - wheelY * wheelStepForPanel(), 0, encoderScrollMax_);
+      return;
+    }
     if (settingsOpen_ && settingsTab_ == 3 &&
         settingsVideoViewport_.w > 0 && settingsVideoViewport_.h > 0 &&
         pointInRect(mouseX_, mouseY_, settingsVideoViewport_) &&
@@ -1634,6 +1669,8 @@
   void handleMouseMotion(int x, int y) {
     if (proSliderDragging_ >= 0) { proSliderAt(x); return; }
     if (proScrubDragging_) { proScrubAt(x); return; }
+    if (dragTurntable(static_cast<float>(x), static_cast<float>(y), 0)) return;
+    if (objectPadDragging_) { objectPadDragTo(x, y); return; }
     if (patchScrub_.active) {
       updatePatchScrub(x, y);
       return;
@@ -2019,6 +2056,11 @@
     bool ctrl = deckboyShortcutHeld(mod);
     bool shift = (mod & SDL_KMOD_SHIFT) != 0;
 
+    if (depPrompt_.active && depPrompt_.asks &&
+        (key == SDLK_ESCAPE || key == SDLK_RETURN || key == SDLK_KP_ENTER)) {
+      if (!keyRepeat) dismissDependencyPrompt();   // CANCEL; every other key still runs the show
+      return;
+    }
     if (projectRecoveryPromptShown_) {
       if (!keyRepeat && key == SDLK_ESCAPE) {
         dismissDependencyPrompt();
@@ -2041,6 +2083,7 @@
       return;
     }
 
+    if (handleKarasokaKey(key, keyRepeat)) return;
     if (handleBugSwatKey(key, keyRepeat)) {
       return;
     }
@@ -2134,10 +2177,12 @@
     }
 
     if (showStartupDialog_) {
+      computersMayAsk_ = true;   // somebody is here
       bool hasSavedFile = startupProjectAvailable();
       if (key == SDLK_N) {
-        startNewShow(false);
         showStartupDialog_ = false;
+        if (showIsLive()) newShowFromDesk();   // started from a remote, behind this window
+        else startNewShow(false);
       } else if (key == SDLK_O) {
         openProjectFromPicker();
         showStartupDialog_ = false;
@@ -2159,8 +2204,8 @@
         const int wanted = static_cast<int>(key - SDLK_1);
         const std::vector<fs::path> recents = startupRecentShows();
         if (wanted < static_cast<int>(recents.size())) {
-          openProjectFromPath(recents[wanted]);
           showStartupDialog_ = false;
+          openShowFromDesk(recents[wanted]);
         }
       } else if (key == SDLK_ESCAPE) {
         showStartupDialog_ = false;
@@ -2267,6 +2312,10 @@
     // Esc closes INFO first, before it does anything to the show.
     if (infoPanelOpen_ && key == SDLK_ESCAPE && !keyRepeat) {
       infoPanelOpen_ = false;
+      return;
+    }
+    if (routingMapOpen_ && key == SDLK_ESCAPE && !keyRepeat) {
+      routingMapOpen_ = false;
       return;
     }
 
@@ -2382,7 +2431,7 @@
       return;
     }
     if (ctrl && key == SDLK_N) {
-      requestNewShow(true);
+      newShowFromDesk();
       return;
     }
     if (ctrl && !shift && key == SDLK_A) {

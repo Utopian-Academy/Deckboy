@@ -34,6 +34,7 @@
 #include <vector>
 #include "utils.hpp"
 #include "private_extras.hpp"
+#include "liquid_settings.hpp"
 
 // Check if a string ends with the given suffix. Used to detect "-motion"
 // suffixes on pattern type IDs.
@@ -112,7 +113,14 @@ inline std::string normalizePatternTypeId(std::string value) {
       value = value.substr(0, value.size() - 9);
     }
   }
+#if !defined(DECKBOY_EXPERIMENTAL_VOLUMETRIC_FIRESIDE)
+  // A show saved by an experimental build still plays its original hearth.
+  if (value == "fireside-volume") value = "fireside";
+#endif
   return value;
+}
+inline bool isFiresideType(const std::string& normalized) {
+  return normalized == "fireside" || normalized == "fireside-volume";
 }
 
 // Strip the "-motion" suffix from a pattern type ID to get the base pattern name.
@@ -143,8 +151,8 @@ inline bool patternTypeSupportsMotion(const std::string& typeId) {
 // which made the desk look like nobody had decided what either one was.
 inline bool patternTypeIsGenerator(const std::string& typeId) {
   const std::string t = normalizePatternTypeId(typeId);
-  return t == "fireside" || t == "portal" || t == "swirl" || t == "code" || t == "moire-field" || t == "illusion" || t == "lumia" || t == "isf" || t == "draw" || t == "surf" ||
-         t == "tracker" ||
+  return isFiresideType(t) || t == "portal" || t == "swirl" || t == "code" || t == "moire-field" || t == "illusion" || t == "lumia" || t == "optical-lab" || t == "artnet-pixels" || t == "isf" || t == "draw" || t == "surf" ||
+         t == "tracker" || deckboy::liquid::known(t) ||
          t == "sutekh" || t == "neondrift" || deckboy::extras::findGenerator(t) != nullptr;
 }
 
@@ -194,6 +202,7 @@ inline const std::vector<std::pair<std::string, std::string>>& patternTestSignal
 // thing it is. Empty for a test signal.
 inline std::string generatorPatternName(const std::string& typeId) {
   const std::string t = normalizePatternTypeId(typeId);
+  if (t == "fireside-volume") return "Volumetric Fireside";
   if (t == "fireside") return "Fireside";
   if (t == "portal") return "Portal";
   if (t == "draw") return "Draw";
@@ -203,6 +212,10 @@ inline std::string generatorPatternName(const std::string& typeId) {
   if (t == "surf") return "Surf";
   if (t == "tracker") return "Tracker";
   if (t == "lumia") return "Lumia";
+  if (const int liquid = deckboy::liquid::modeFor(t); liquid >= 0)
+    return std::string(deckboy::liquid::names[static_cast<std::size_t>(liquid)]);
+  if (t == "optical-lab") return "Optical Laboratory";
+  if (t == "artnet-pixels") return "Art-Net Pixels";
   if (t == "sutekh") return "Sutekh Time Tunneller";
   if (t == "neondrift") return "Neon Drift";
   if (t == "isf") return "Shader";
@@ -244,6 +257,9 @@ inline bool patternTypeIsAnimated(const std::string& typeId) {
          normalized == "code" ||
          normalized == "swirl" ||                      // turning, melting greens
          normalized == "moire-field" ||                // scrolling interference bands
+         normalized == "optical-lab" ||
+         deckboy::liquid::enabled(normalized) ||
+         normalized == "artnet-pixels" ||
          normalized == "lumia" ||                      // moving water, lasers and mirrors
          normalized == "sutekh" ||                     // sixty years of video synthesisers, travelling
          normalized == "neondrift" ||                  // a flight through neon space
@@ -260,7 +276,7 @@ inline bool patternTypeIsAnimated(const std::string& typeId) {
          // builder animates from the clock, every comment about it calls it
          // animated, and it was drawn once at take and held -- a photograph of
          // a fire, which its own builder says is the one thing it must not be.
-         normalized == "fireside" ||
+         isFiresideType(normalized) ||
          normalized.find("kawaii") != std::string::npos || // legacy alias for pocket
          endsWith(normalized, "-motion");               // motion variant of static pattern
 }

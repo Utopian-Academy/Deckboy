@@ -151,21 +151,19 @@ def audit_settings_ids(values):
 # `Base + decks.size()` reserves a slot for every deck there can ever be.
 def size_limits(root):
     constants = read(os.path.join(root, "native", "core", "constants.hpp"))
-    media_convert = read(os.path.join(root, "native", "app", "app_media_convert.ipp"))
     limits = {}
     for name in ("kMaxDecks", "kMaxOutputs"):
         match = re.search(r"constexpr\s+int\s+%s\s*=\s*(\d+)" % name, constants)
         if match:
             limits[name] = int(match.group(1))
-    catalog = re.search(r"encoderFormatCatalog\(\)\s*\{.*?kFormats\s*\{(.*?)\n\s*\};",
-                        media_convert, re.S)
-    if catalog:
-        limits["formats"] = len(re.findall(r"^\s*\{\"", catalog.group(1), re.M))
     main_cpp = read(os.path.join(root, "native", "main.cpp"))
     phones = re.search(r"constexpr\s+int\s+kMaxPhoneRows\s*=\s*(\d+)", main_cpp)
     controllers = re.search(r"constexpr\s+int\s+kControllerMapSlots\s*=\s*(\d+)", main_cpp)
     key_rows = re.search(r"constexpr\s+int\s+kKeysRowSlots\s*=\s*(\d+)", main_cpp)
+    encoder_hits = re.search(r"constexpr\s+int\s+kMaxEncoderHits\s*=\s*(\d+)", main_cpp)
     return {
+        # Settings > Encoder: one id for each thing the page draws, at most this many.
+        "kMaxEncoderHits": int(encoder_hits.group(1)) if encoder_hits else None,
         # Settings > Video Outputs > Phones: one row per phone, at most this many.
         "kMaxPhoneRows": int(phones.group(1)) if phones else None,
         # Settings > Control > CONTROLLERS: one row per connected controller, at most this many.
@@ -174,7 +172,6 @@ def size_limits(root):
         "kKeysRowSlots": int(key_rows.group(1)) if key_rows else None,
         "project_.decks.size()": limits.get("kMaxDecks"),
         "project_.outputs.size()": limits.get("kMaxOutputs"),
-        "encoderFormatCatalog().size()": limits.get("formats"),
     }
 
 

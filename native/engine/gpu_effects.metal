@@ -332,6 +332,19 @@ kernel void pointMain(ARGS) {
 
 kernel void downMain(ARGS) {
   if (id.x >= p.width || id.y >= p.height) return;
+  // Matches HLSL: i0=0 is the Neon desk-only completed RGBA8 resample.
+  if (p.i0 == 0) {
+    if (p.srcW == 0 || p.srcH == 0) return;
+    const float2 q = clamp((float2(id) + 0.5f) * float2(p.srcW, p.srcH) / float2(p.width, p.height) - 0.5f,
+                           float2(0.0f), float2(p.srcW - 1, p.srcH - 1));
+    const int2 a = int2(floor(q));
+    const int2 b = min(a + 1, int2(p.srcW - 1, p.srcH - 1));
+    const float2 f = q - float2(a);
+    const float4 top = mix(float4(texel(src, a.x, a.y)), float4(texel(src, b.x, a.y)), f.x);
+    const float4 bot = mix(float4(texel(src, a.x, b.y)), float4(texel(src, b.x, b.y)), f.x);
+    put(dst, id, floor(mix(top, bot, f.y) + 0.5f));
+    return;
+  }
   const int x0 = int(id.x) * p.i0, y0 = int(id.y) * p.i0;
   const int x1 = min(int(p.srcW), x0 + p.i0), y1 = min(int(p.srcH), y0 + p.i0);
   uint4 sum = uint4(0, 0, 0, 0);
@@ -526,6 +539,78 @@ kernel void transMain(ARGS) {
       c += (float3(235.0f, 240.0f, 255.0f) - c) * bite;
       o = float4(floor(clamp(c, float3(0.0f), float3(255.0f))), floor(clamp(keep * p.f2 * 255.0f, 0.0f, 255.0f)));
     }
+  } else if (p.kind == 5) {
+    // MATTE. Output-space source/field are straight RGBA8. Rational
+    // pixel-centre aspect mapping, 16-bit luma and retained alpha match
+    // core/matte_wipe.hpp exactly; the auxiliary float table is not used.
+    const int mw = int(p.auxW), mh = int(p.auxH);
+    const int layout = (p.i3 >> 1) & 3;
+    const bool invert = (p.i3 & 1) != 0;
+    const bool builtin = (p.i3 & 8) != 0;
+    uint4 m = uint4(0u,0u,0u,0u);
+    if (builtin) {
+      const uint u = uint((2*x+1)*4096/(2*W));
+      const uint v = uint((2*y+1)*4096/(2*H));
+      const uint stripe = (u*3u+v*2u+((p.frame*23u)&4095u))&4095u;
+      const uint tri = stripe<2048u?stripe:4095u-stripe;
+      const uint level = (tri*255u+1023u)/2047u;
+      m=uint4(level,level,level,255u);
+    } else {
+      int mx=(2*x+1)*mw/(2*W), my=(2*y+1)*mh/(2*H);
+      bool inside=true;
+      const bool wide=W*mh>H*mw;
+      if (W*mh!=H*mw && layout==1) {
+        if (wide) {
+          const int n=(2*x+1-W)*mh+H*mw;
+          inside=n>=0 && n<2*H*mw; mx=inside?n/(2*H):0;
+        } else {
+          const int n=(2*y+1-H)*mw+W*mh;
+          inside=n>=0 && n<2*W*mh; my=inside?n/(2*W):0;
+        }
+      } else if (W*mh!=H*mw && layout==2) {
+        if (wide) my=clamp((mh*W-mw*H+mw*(2*y+1))/(2*W),0,mh-1);
+        else mx=clamp((mw*H-mh*W+mh*(2*x+1))/(2*H),0,mw-1);
+      }
+      if (inside) m=texel(aux,mx,my);
+    }
+    const uint luma=(13933u*m.r+46871u*m.g+4731u*m.b+127u)/255u;
+    const uint black=(luma*m.a+127u)/255u;
+    const uint k=invert?65535u-black:black;
+    // Inverse affine projection of the outgoing picture into output pixel
+    // centres. No intermediate SDL renderer target (its commands may still
+    // be unsubmitted when the compute pass runs). Match the ordinary
+    // compositor's crop, rotation, flips and nearest/linear scale mode.
+    const float dx=p.f4,dy=p.f5,dw=p.f6,dh=p.f7;
+    const float rx=float(x)+0.5-(dx+dw*0.5), ry=float(y)+0.5-(dy+dh*0.5);
+    float ux=(rx*p.f8+ry*p.f9)/dw+0.5;
+    float uy=(-rx*p.f9+ry*p.f8)/dh+0.5;
+    uint4 q=uint4(0u,0u,0u,(p.i3&16)!=0?255u:0u);
+    if(ux>=0.0 && ux<1.0 && uy>=0.0 && uy<1.0) {
+      if((p.i3&32)!=0) ux=1.0-ux;
+      if((p.i3&64)!=0) uy=1.0-uy;
+      const float sx=p.f0+ux*p.f2,sy=p.f1+uy*p.f3;
+      const int sw=int(p.srcW),sh=int(p.srcH);
+      if((p.i3&128)!=0) q=texel(src,clamp(int(sx),0,sw-1),clamp(int(sy),0,sh-1));
+      else {
+        const float fx=clamp(sx-0.5,0.0,float(sw-1)),fy=clamp(sy-0.5,0.0,float(sh-1));
+        const int x0=int(fx),y0=int(fy),x1=min(x0+1,sw-1),y1=min(y0+1,sh-1);
+        const float4 a=mix(float4(texel(src,x0,y0)),float4(texel(src,x1,y0)),fx-float(x0));
+        const float4 b=mix(float4(texel(src,x0,y1)),float4(texel(src,x1,y1)),fx-float(x0));
+        q=uint4(clamp(floor(mix(a,b,fy-float(y0))+0.5),float4(0.0f),float4(255.0f)));
+      }
+    }
+
+    if (p.i2==2) q.a=0u;
+    else if (p.i2!=0) {
+      const int distance=int(k)-p.i0;
+      if(p.i1==0) q.a=distance>=0?q.a:0u;
+      else {
+        const int span=2*p.i1;
+        const int kept=clamp(distance+p.i1,0,span);
+        q.a=uint((int(q.a)*kept+span/2)/span);
+      }
+    }
+    o=float4(q);
   }
   put(dst, id, o);
 }
@@ -2062,6 +2147,11 @@ kernel void sutekhCompositeMain(LARGS) {
                                                   Y - 1.106f * I + 1.703f * Q), float3(0.0f), float3(1.0f)), 0.0f);
 }
 
+// Match the exact rational CPU/HLSL block-centre sampling.
+int sutekhBlockCoordinate(uint coordinate, uint outSize, uint inSize, uint blockSize) {
+  const uint block = ((2u * coordinate + 1u) * inSize) / (2u * outSize * blockSize);
+  return int(min(inSize - 1u, block * blockSize + blockSize / 2u));
+}
 kernel void sutekhDrawMain(LARGS) {
   if (id.x >= p.width || id.y >= p.height) return;
   const int IW = int(p.srcW), IH = int(p.srcH);
@@ -2081,11 +2171,11 @@ kernel void sutekhDrawMain(LARGS) {
   float3 px = top + (bot - top) * wy;
   const float blockMix = ST_BLOCKMIX;
   if (blockMix > 0.0f) {
-    const float b0 = ST_B0, b1 = ST_B1;
-    const int qx0 = clamp(int((floor((sx + 0.5f) / b0) + 0.5f) * b0), 0, IW - 1);
-    const int qx1 = clamp(int((floor((sx + 0.5f) / b1) + 0.5f) * b1), 0, IW - 1);
-    const int qy0 = clamp(int((floor((sy + 0.5f) / b0) + 0.5f) * b0), 0, IH - 1);
-    const int qy1 = clamp(int((floor((sy + 0.5f) / b1) + 0.5f) * b1), 0, IH - 1);
+    const uint b0 = uint(ST_B0), b1 = uint(ST_B1);
+    const int qx0 = sutekhBlockCoordinate(id.x, p.width, p.srcW, b0);
+    const int qx1 = sutekhBlockCoordinate(id.x, p.width, p.srcW, b1);
+    const int qy0 = sutekhBlockCoordinate(id.y, p.height, p.srcH, b0);
+    const int qy1 = sutekhBlockCoordinate(id.y, p.height, p.srcH, b1);
     const float3 a = sutekhFrom(lumiaA, lumiaB, p.i0, p.i1 + qy0 * IW + qx0).rgb;
     const float3 b = sutekhFrom(lumiaA, lumiaB, p.i0, p.i1 + qy1 * IW + qx1).rgb;
     px += (a + (b - a) * ST_BW - px) * blockMix;
@@ -2724,4 +2814,221 @@ kernel void neonMain(LARGS) {
   }
   const float3 col = ndShadeRay(eye, rd, int(tabAt(p, 24)), F);
   put(dst, id, float4(ndByte(col.x), ndByte(col.y), ndByte(col.z), 255.0f));
+}
+
+// FLOW MOSH: identical two-texture half-resolution feedback and block
+// motion search to gpu_effects.hlsl. Alpha in kept history is input luma.
+static float4 fmInput(SRC src,constant Params& p,int2 k){
+  int2 q=clamp(k,int2(0),int2(int(p.width)-1,int(p.height)-1))*2;
+  int2 edge=int2(int(p.srcW)-1,int(p.srcH)-1);
+  float4 a=src.read(uint2(min(q,edge))), b=src.read(uint2(min(q+int2(1,0),edge)));
+  float4 c=src.read(uint2(min(q+int2(0,1),edge))), d=src.read(uint2(min(q+int2(1,1),edge)));
+  float total=a.a+b.a+c.a+d.a;
+  return float4((a.rgb*a.a+b.rgb*b.a+c.rgb*c.a+d.rgb*d.a)/max(total,0.000001f),total*0.25f);
+}
+static float fmLuma(float3 rgb){ return dot(rgb,float3(0.2126f,0.7152f,0.0722f)); }
+static float fmInputLuma(SRC src,constant Params& p,int2 k){float4 c=fmInput(src,p,k);return fmLuma(c.rgb)*c.a;}
+static float4 fmOld(SRC aux,constant Params& p,int2 q){
+  return aux.read(uint2(clamp(q,int2(0),int2(int(p.width)-1,int(p.height)-1))));
+}
+static float3 fmOldAt(SRC aux,constant Params& p,float2 q){
+  q=clamp(q,float2(0),float2(p.width-1,p.height-1));
+  int2 a=int2(floor(q)); float2 f=fract(q);
+  return mix(mix(fmOld(aux,p,a).rgb,fmOld(aux,p,a+int2(1,0)).rgb,f.x),
+             mix(fmOld(aux,p,a+int2(0,1)).rgb,fmOld(aux,p,a+int2(1,1)).rgb,f.x),f.y);
+}
+static float fmCost(SRC aux,constant Params& p,int2 center,int2 mv,int d,float4 now){
+  int2 q=center+mv;
+  float4 before=float4(fmOld(aux,p,q+int2(-d,-d)).a,fmOld(aux,p,q+int2(d,-d)).a,
+                       fmOld(aux,p,q+int2(-d,d)).a,fmOld(aux,p,q+int2(d,d)).a);
+  return dot(fabs(before-now),float4(1))+0.002f*float(abs(mv.x)+abs(mv.y));
+}
+kernel void flowMoshInitMain(ARGS){
+  if(id.x>=p.width || id.y>=p.height) return;
+  float4 c=fmInput(src,p,int2(id)); dst.write(float4(c.rgb,fmLuma(c.rgb)*c.a),id);
+}
+kernel void flowMoshStepMain(ARGS,uint2 tid [[thread_position_in_threadgroup]],uint2 gid [[threadgroup_position_in_grid]]){
+  threadgroup int2 motionVector;
+  if(tid.x==0 && tid.y==0){
+    int block=max(8,p.i0);
+    int2 center=int2(gid*8)/block*block+block/2;
+    center=clamp(center,int2(0),int2(int(p.width)-1,int(p.height)-1));
+    int d=max(1,block/4);
+    float4 probe=float4(fmInputLuma(src,p,center+int2(-d,-d)),fmInputLuma(src,p,center+int2(d,-d)),
+                        fmInputLuma(src,p,center+int2(-d,d)),fmInputLuma(src,p,center+int2(d,d)));
+    int2 best=int2(0); float bestCost=fmCost(aux,p,center,best,d,probe);
+    int stride=max(1,p.i1);
+    for(int dy=-1;dy<=1;++dy) for(int dx=-1;dx<=1;++dx){
+      int2 candidate=int2(dx,dy)*stride;
+      float cost=fmCost(aux,p,center,candidate,d,probe);
+      if(cost<bestCost){ best=candidate; bestCost=cost; }
+    }
+    int2 coarse=best; int fine=max(1,stride/2);
+    for(int fy=-1;fy<=1;++fy) for(int fx=-1;fx<=1;++fx){
+      int2 candidate=clamp(coarse+int2(fx,fy)*fine,int2(-12),int2(12));
+      float cost=fmCost(aux,p,center,candidate,d,probe);
+      if(cost<bestCost){ best=candidate; bestCost=cost; }
+    }
+    motionVector=best;
+  }
+  threadgroup_barrier(mem_flags::mem_threadgroup);
+  if(id.x>=p.width || id.y>=p.height) return;
+  float4 sample=fmInput(src,p,int2(id));
+  float3 now=sample.rgb;
+  float luma=fmLuma(now)*sample.a;
+  float2 mv=float2(motionVector);
+  float moving=min(1.0f,length(mv)*0.25f);
+  float phase=float(p.frame%240u)*0.02617994f;
+  float tear=p.pD*moving;
+  float2 curl=float2(sin(float(id.y)*0.072f+phase),cos(float(id.x)*0.054f-phase))*tear*2.5f;
+  float2 pos=float2(id)+mv+curl;
+  float2 chroma=float2(mv.y,-mv.x)*tear*0.65f+float2(tear*1.5f,0);
+  float3 held=fmOldAt(aux,p,pos);
+  held.r=fmOldAt(aux,p,pos+chroma).r;
+  held.b=fmOldAt(aux,p,pos-chroma).b;
+  float reform=clamp(1.0f-(0.60f+0.399f*p.pA)+p.pC,0.0f,1.0f);
+  float3 result=mix(held*(1.0f-0.08f*p.f0),now,reform);
+  if(p.f1>0.0f){
+    float threshold=p.f1*0.65f;
+    result*=smoothstep(threshold,threshold+0.11f,max(luma,fmLuma(result)));
+  }
+  dst.write(float4(clamp(result,float3(0),float3(1)),luma),id);
+}
+static float3 fmDisplay(SRC aux,constant Params& p,float2 q){
+  q=clamp(q,float2(0),float2(p.auxW-1,p.auxH-1));
+  int2 a=int2(floor(q)),edge=int2(int(p.auxW)-1,int(p.auxH)-1); float2 f=fract(q);
+  float3 a00=aux.read(uint2(a)).rgb,a10=aux.read(uint2(min(a+int2(1,0),edge))).rgb;
+  float3 a01=aux.read(uint2(min(a+int2(0,1),edge))).rgb,a11=aux.read(uint2(min(a+int2(1,1),edge))).rgb;
+  return mix(mix(a00,a10,f.x),mix(a01,a11,f.x),f.y);
+}
+kernel void flowMoshShowMain(ARGS){
+  if(id.x>=p.width || id.y>=p.height) return;
+  float4 dry=src.read(id);
+  if(p.f14<0.5f || p.amt<=0.0f){ dst.write(dry,id); return; }
+  float3 wet=fmDisplay(aux,p,(float2(id)+0.5f)*0.5f-0.5f);
+  dst.write(float4(mix(dry.rgb,wet,p.amt),dry.a),id);
+}
+
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Source parity only: compile Metal on Mac before integration.
+// Mosh Rack: 13 motion families, eleven shape settings each. These are
+// independent operators, not a reproduction of another plugin's presets.
+float2 rackVector(float2 v,float2 uv,float t,int op) {
+  op=clamp(op,0,142);int family=op/11;float k=float(op%11+1)/11.0f;
+  float x=uv.x*2.0f-1.0f,y=uv.y*2.0f-1.0f,r=sqrt(x*x+y*y)+0.00001f;
+  float speed=length(v),a=0.0f,c=0.0f,s=0.0f;
+  if(family==0){a=(2*k-1)*3.14159265f;c=cos(a);s=sin(a);return float2(c*v.x-s*v.y,s*v.x+c*v.y);}
+  if(family==1)return float2(v.x+(2*k-1)*v.y,v.y);
+  if(family==2)return float2(v.x*(0.4f+1.2f*k),v.y*(1.6f-1.2f*k));
+  if(family==3){a=(2*k-1)*(x*v.x+y*v.y)/r;return float2(v.x+a*x,v.y+a*y);}
+  if(family==4){a=(2*k-1)*3.14159265f*r;c=cos(a);s=sin(a);return float2(c*v.x-s*v.y,s*v.x+c*v.y);}
+  if(family==5)return float2(v.x+speed*sin(y*(2+12*k)+t)*k,v.y);
+  if(family==6)return float2(v.x+speed*sin(y*(3+9*k)+t)*k,v.y+speed*cos(x*(3+9*k)-t)*k);
+  if(family==7){a=1+7*k;return floor(v*a+0.5f)/a;}
+  if(family==8){a=k*3.14159265f;c=cos(a);s=sin(a);a=v.x*c+v.y*s;return float2(2*a*c-v.x,2*a*s-v.y);}
+  if(family==9){a=(2*k-1)*3.14159265f;c=cos(a);s=sin(a);
+    float radial=(v.x*x+v.y*y)/r,tangent=(-v.x*y+v.y*x)/r;
+    return float2((radial*c-tangent*s)*x/r-(radial*s+tangent*c)*y/r,
+                  (radial*c-tangent*s)*y/r+(radial*s+tangent*c)*x/r);}
+  if(family==10)return float2(v.x+speed*k*sin(x*17+y*11+t),v.y+speed*k*cos(y*19-x*7-t));
+  if(family==11){float z=clamp((speed-3*k)/0.5f,0.0f,1.0f);return v*(z*z*(3-2*z));}
+  float z=clamp((sin((x+y)*(2+12*k)+t)+0.25f)/0.5f,0.0f,1.0f);
+  return v*(z*z*(3-2*z));
+}
+float rackRefresh(int mode,float base,float x,float y,float luma,float motion,float frame) {
+  float gate=1.0f;
+  if(mode==1)gate=0.25f+0.75f*float((int(x/16)+int(y/16)+int(frame/4))&1);
+  else if(mode==2){float z=clamp((sin(y*0.12f+frame*0.08f)+0.4f)/0.8f,0.0f,1.0f);gate=0.2f+0.8f*z*z*(3-2*z);}
+  else if(mode==3)gate=0.15f+0.85f*luma;
+  else if(mode==4)gate=0.15f+0.85f*motion;
+  return clamp(base*gate,0.0f,1.0f);
+}
+
+kernel void flowMoshExperimentStepMain(ARGS,uint2 tid [[thread_position_in_threadgroup]],uint2 gid [[threadgroup_position_in_grid]]){
+  threadgroup int2 motionVector;
+  threadgroup float experimentResidual;
+  threadgroup uint experimentParity;
+  threadgroup float rackCutScore;
+  if(tid.x==0 && tid.y==0){
+    int block=max(8,p.i0);
+    int2 center=int2(gid*8)/block*block+block/2;
+    center=clamp(center,int2(0),int2(int(p.width)-1,int(p.height)-1));
+    int d=max(1,block/4);
+    float4 probe=float4(fmInputLuma(src,p,center+int2(-d,-d)),fmInputLuma(src,p,center+int2(d,-d)),
+                        fmInputLuma(src,p,center+int2(-d,d)),fmInputLuma(src,p,center+int2(d,d)));
+    int2 best=int2(0); float bestCost=fmCost(aux,p,center,best,d,probe);
+    int stride=max(1,p.i1);
+    for(int dy=-1;dy<=1;++dy) for(int dx=-1;dx<=1;++dx){
+      int2 candidate=int2(dx,dy)*stride;
+      float cost=fmCost(aux,p,center,candidate,d,probe);
+      if(cost<bestCost){ best=candidate; bestCost=cost; }
+    }
+    int2 coarse=best; int fine=max(1,stride/2);
+    for(int fy=-1;fy<=1;++fy) for(int fx=-1;fx<=1;++fx){
+      int2 candidate=clamp(coarse+int2(fx,fy)*fine,int2(-12),int2(12));
+      float cost=fmCost(aux,p,center,candidate,d,probe);
+      if(cost<bestCost){ best=candidate; bestCost=cost; }
+    }
+    motionVector=best;
+    rackCutScore=0.0f;
+    if(p.i2==3 && tabAt(p,7)>0.5f) {
+      for(int yy=0;yy<4;++yy) for(int xx=0;xx<4;++xx) {
+        int2 q=int2(min(int(p.width)-1,(2*xx+1)*int(p.width)/8),
+                    min(int(p.height)-1,(2*yy+1)*int(p.height)/8));
+        rackCutScore+=fabs(fmInputLuma(src,p,q)-fmOld(aux,p,q).a)/16.0f;
+      }
+    }
+    experimentResidual=clamp((bestCost-0.002f*float(abs(best.x)+abs(best.y)))*0.25f,0.0f,1.0f);
+    uint2 tile=gid*8u/uint(block);
+    experimentParity=(tile.x*1664525u ^ tile.y*1013904223u)&1u;
+  }
+  threadgroup_barrier(mem_flags::mem_threadgroup);
+  if(id.x>=p.width || id.y>=p.height) return;
+  float4 sample=fmInput(src,p,int2(id));
+  float3 now=sample.rgb;
+  float luma=fmLuma(now)*sample.a;
+  float2 mv=float2(motionVector);
+  float phase=float(p.frame%240u)*0.02617994f;
+  if(p.i2==3) {
+    int block=max(8,p.i0);
+    int2 center=clamp(int2(gid*8)/block*block+block/2,int2(0),int2(int(p.width)-1,int(p.height)-1));
+    float2 uv=float2(center)/float2(p.width,p.height);
+    for(int bay=0;bay<3;++bay) {
+      float2 v=rackVector(mv,uv,phase,int(tabAt(p,uint(bay))));
+      mv=mix(mv,v,clamp(tabAt(p,uint(bay+3)),0.0f,1.0f)*clamp(p.f2,0.0f,1.0f));
+    }
+  }
+  float moving=min(1.0f,length(mv)*0.25f);
+  float tear=p.pD*moving;
+  float2 curl=float2(sin(float(id.y)*0.072f+phase),cos(float(id.x)*0.054f-phase))*tear*2.5f;
+  float strength=clamp(p.f2,0.0f,1.0f);
+  float2 fracture=float2(0);
+  if(p.i2==1 && strength>0.0f && moving>0.0f) {
+    float edge=0.015f+0.10f*clamp(p.f3,0.0f,1.0f);
+    float residualGate=smoothstep(edge,edge+0.10f,experimentResidual);
+    float2 crossVector=float2(-mv.y,mv.x)/max(length(mv),1.0f);
+    float signTile=experimentParity==0u ? -1.0f : 1.0f;
+    fracture=crossVector*(signTile*4.0f*strength*residualGate*moving);
+  }
+  float2 pos=float2(id)+mv+curl+fracture;
+  float2 chroma=float2(mv.y,-mv.x)*tear*0.65f+float2(tear*1.5f,0);
+  if(p.i2==2 && strength>0.0f && moving>0.0f) {
+    float2 direction=mix(mv,float2(mv.y,-mv.x),clamp(p.f3,0.0f,1.0f));
+    chroma+=clamp(direction*(0.5f*strength),float2(-6),float2(6));
+  }
+  float3 held=fmOldAt(aux,p,pos);
+  held.r=fmOldAt(aux,p,pos+chroma).r;
+  held.b=fmOldAt(aux,p,pos-chroma).b;
+  float reform=clamp(1.0f-(0.60f+0.399f*p.pA)+p.pC,0.0f,1.0f);
+  if(p.i2==3) {
+    bool cut=tabAt(p,7)>0.5f && rackCutScore>=tabAt(p,6);
+    if(cut) reform=tabAt(p,7)<1.5f?0.0f:1.0f;
+    else reform=rackRefresh(p.i3,reform,float(id.x),float(id.y),luma,moving,float(p.frame%65536u));
+  }
+  float3 result=mix(held*(1.0f-0.08f*p.f0),now,reform);
+  if(p.f1>0.0f){
+    float threshold=p.f1*0.65f;
+    result*=smoothstep(threshold,threshold+0.11f,max(luma,fmLuma(result)));
+  }
+  dst.write(float4(clamp(result,float3(0),float3(1)),luma),id);
 }

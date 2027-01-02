@@ -28,7 +28,9 @@
 
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <condition_variable>
+#include <chrono>
 #include <cstdint>
 #include <deque>
 #include <map>
@@ -39,12 +41,19 @@
 
 namespace deckboy::gpu {
 struct GpuEffects;
+struct GpuEffectsBuild;
+struct SourcePlan;
 }
 #include <vector>
 
+#include "record_frame_queue.hpp"
 #include "core/sdl_compat.hpp"
+#include "core/record_file_audio_startup.hpp"
+#include "core/frame_buffers.hpp"
+#include "core/record_room.hpp"
 #include "core/subprocess.hpp"
 #include "core/types.hpp"
+#include "core/render_budget.hpp"
 
 // UNGUARDED, exactly as main.cpp has always included them: each of these
 // headers handles its own disabled build internally, and guarding them here
@@ -108,7 +117,13 @@ struct OutputStreamWriterState {
   // AFTER the writer starts, because ffmpeg only opens its end once running.
   std::atomic<int> audioPipeFd {-1};   // Pipe fd to ffmpeg audio input
   bool preserveAudioTimeline = false; // Web playout must never discard PCM bytes
+  bool realFileAudio = false;        // real FILE input configured, not anullsrc
+  bool fileAudioStartupFailed = false; // under writer mutex; not GPU refusal
+  std::chrono::steady_clock::time_point fileAudioDeadline{};
   bool stop = false;                // Signal the writer thread to exit
+  bool finishing = false;           // A take is over: write what waits, then exit
+  bool videoDone = false;           // ...and it has, to the last byte
+  bool audioDone = false;
   bool failed = false;              // Writer encountered a fatal error
   std::string failureReason;
   // A QUEUE, not a mailbox. This was a single pendingPacket slot, so a second
@@ -123,8 +138,13 @@ struct OutputStreamWriterState {
   // small: at 4K a frame is 33MB, and a deep queue would mean a recording that
   // lags seconds behind the programme before anyone notices.
   static constexpr std::size_t kMaxQueuedPackets = 8;
+  // A RECORDING has more, within a share of the memory: core/record_room.hpp.
+  std::size_t maxQueued = kMaxQueuedPackets;
+  deckboy::core::record_room::EncoderFirst encoderFirst;   // where the processor draws
+  bool encoderIsFirst = false;
   std::deque<OutputStreamPacket> queue;
   std::uint64_t packetsDropped = 0;  // queue was full: a REAL lost frame
+  std::size_t mostQueued = 0;        // the furthest the encoder has been behind, in frames
   // Audio rides its OWN thread and mailbox. Both pipes used to be fed from one
   // thread, audio first and then a BLOCKING video write -- which deadlocks: the
   // mp4 muxer will not drain video until it has audio covering the same
@@ -293,7 +313,7 @@ struct OutputRuntime {
   // Buffers an SDR recording's asynchronous readback writes into and its
   // writer reads from (pooledEgressBuffer), so a frame is copied once on the
   // render thread instead of twice.
-  std::vector<std::shared_ptr<std::vector<std::uint8_t>>> egressFramePool;
+  deckboy::core::FrameBuffers egressFrames;
 
   // SDL output window and renderer (one per output destination)
   SDL_Window* outputWindow = nullptr;
@@ -375,6 +395,13 @@ struct OutputRuntime {
   // than dependent on the capture keeping up.
   Uint64 recordPacerStartMs = 0;
   std::uint64_t recordFramesWritten = 0;
+  // A hardware encoder can refuse its very first input after it was selected.
+  // Retain a bounded, ordered prefix of pictures AND their PCM so a CPU retry
+  // can continue the same take rather than silently starting a second clock.
+  std::deque<OutputStreamPacket> recordStartupPackets;
+  std::size_t recordStartupBytes = 0;
+  bool recordStartupUnavailable = false;
+  bool recordStartupReplayPending = false;
   // THE PICTURE COMES OUT OF THE READBACK LATE, SO THE SOUND WAITS FOR IT.
   // The asynchronous readback hands the writer a frame kAsyncReadbackDepth
   // captures old, while the sound was read from the ring as it played: every
@@ -413,6 +440,32 @@ struct OutputRuntime {
   // Format tracks SDL_PixelFormat so an RGBA→NV12 (or vice-versa) cue
   // switch rebuilds the texture instead of silently corrupting its sampler.
   std::map<int, SDL_Texture*> layerBridgeTextures;
+  // AN HDR CLIP ON AN HDR OUTPUT (drawLayerHdrLinear): per playlist, a
+  // half-float linear-light texture and which picture it holds. The buffer
+  // alone does not say: the decoder uses a buffer again once no frame holds it
+  // (LinearBufferPool), so on an output slower than its clip the next frame
+  // drawn often sits in the very buffer of the last one.
+  struct HdrPicture {
+    const void* buffer = nullptr;
+    std::uint64_t index = 0;
+    std::string cueKey;
+    bool operator==(const HdrPicture&) const = default;
+  };
+  std::map<int, SDL_Texture*> layerHdrTextures;
+  // An HDR10 clip with effects, turned to SDR on the card at the size its
+  // effects run at (runLayerEffectsFromNv12).
+  std::map<int, SDL_Texture*> layerSdrTextures;
+  Uint64 hdrHeldSince = 0;                      // since when it keeps its last picture for an HDR look's shaders
+  std::map<int, std::string> hdrEffectsTold;   // what each deck's HDR effects were last said to work in
+  std::map<int, HdrPicture> layerHdrBuffers;
+  // LIVE UPSCALE TOO SLOW HERE (drawLiveUpscaled): per playlist, the take this
+  // output draws without the card's upscaler, and the cost that sent it there
+  // (ms a frame on the card).
+  struct LiveUpscaleOff {
+    std::chrono::steady_clock::time_point take {};
+    double gpuMs = 0.0;
+  };
+  std::map<int, LiveUpscaleOff> liveUpscaleOff;
   std::map<int, int> layerBridgeTextureWidths;
   std::map<int, int> layerBridgeTextureHeights;
   std::map<int, Uint32> layerBridgeTextureFormats;
@@ -471,12 +524,18 @@ struct OutputRuntime {
   // not one they run on, and then the CPU path runs, as it always did.
   deckboy::gpu::GpuEffects* gpuEffects = nullptr;
   bool gpuEffectsTried = false;
+  deckboy::gpu::GpuEffectsBuild* gpuEffectsBuild = nullptr;   // being made on a worker (startGpuEffects)
   // What a deck's effects left on the GPU, drawn again while its frame has
   // not changed. Present only while the GPU path is the one in use.
   std::map<int, SDL_Texture*> layerGpuFxTextures;
   // A source made on the card: its desk copy as it comes back (runGpuSource,
   // readGpuSourceDesk), handed to the deck's engine for the desk.
   std::vector<std::uint8_t> gpuSourceDesk;
+  // Cached on the rendering thread for STATUS; querying status never touches a
+  // live device. Counters refer only to the bounded optical SDL source path.
+  bool opticalQueueBounded = false;
+  std::uint64_t opticalGpuSubmitted = 0, opticalGpuDropped = 0;
+  unsigned opticalGpuInFlight = 0, opticalGpuPeak = 0;
   // What that result was of. A transition needs the outgoing look as PIXELS,
   // so when the cue changes it is read back once (layerLookFrames' job on the
   // CPU path, which keeps the pixels every frame).
@@ -516,6 +575,11 @@ struct OutputRuntime {
     std::uint64_t generation = 0;
   };
   std::map<int, GpuTransitionSlot> gpuTransitionSlots;
+  struct MatteSlot {
+    std::uint64_t generation=0;bool fallback=false,announced=false;std::size_t pixels=0;
+    std::shared_ptr<deckboy::gpu::SourcePlan> field; // default uniforms prepared once per TAKE
+  };
+  std::map<int,MatteSlot> matteSlots;
   // The Portal transition's picture: the outgoing frame with the holes melted
   // through it, rebuilt every frame the transition runs.
   std::vector<std::uint8_t> portalTransitionPixels;
@@ -621,10 +685,20 @@ struct OutputRuntime {
   CapturedFrame hdrRecordFrame;
   std::deque<CapturedFrame> delayFrames;
   Uint64 lastEgressCaptureAtMs = 0;
-  // When the next egress capture is DUE (ms, fractional): a running deadline,
-  // advanced by one capture interval each time, so a rate that does not
-  // divide the loop's comes out right on average (see captureOutputFrameForEgress).
-  double nextEgressCaptureDueMs = 0.0;
+  // Which of the output's pictures this sink takes (core/record_frame_queue.hpp),
+  // and which the test card's HDR recording does (renderOutputCompositor).
+  deckboy::core::EgressCadence egressCadence;
+  deckboy::core::EgressCadence testCardCadence;
+  double egressFpsHint = 0.0;   // the rate hint the last look came with
+  // A FILE RECORDING'S PICTURES, each once and in order, between the capture
+  // and the pacer. All of them are `shared`. recordQueuedAtMs is the capture
+  // time of the last one put in, so none goes in twice, and recordLastWritten
+  // is what the pacer repeats when none has come.
+  deckboy::core::RecordFrameQueue<CapturedFrame> recordFrames;
+  Uint64 recordQueuedAtMs = 0;
+  CapturedFrame recordLastWritten;
+  deckboy::core::SteadyStart recordSteady;   // a take begins once its pictures come evenly
+  Uint64 recordPrimingSinceMs = 0;
   Uint64 lastStreamCaptureSentAtMs = 0;
   // House overlay: the still laid over this output's picture. Cached against
   // the path it came from, so it is decoded once rather than every frame.
@@ -746,9 +820,38 @@ struct OutputRuntime {
   // rate). Judged against the rate it MEASURED, an output stuck at 56 on a
   // 60 Hz screen took every 17.9 ms gap as on time and reported no hitches.
   Uint64 lastPresentNs = 0;
+  // PRESENT WHEN READY (Windows, Direct3D 11, an output flipped straight to
+  // its screen; app_update.ipp outputReadyForFrame). The number of its last
+  // present, which the screen's shown present count must reach before it
+  // draws again; between, it skips the pass and the loop sleeps to its next
+  // vblank.
+  bool readyGateKnown = false;
+  std::uint32_t readyGatePresentNumber = 0;
+  Uint64 readyGatePresentNs = 0;
+  std::int64_t readyGateWakeQpc = 0;      // when to look again, while skipped
+  std::uint64_t readyGateSkips = 0;       // passes skipped (STATUS ready_skips=)
+  // Pre-present WALL work (can include readback/driver stalls); not pure
+  // CPU busy time or GPU occupancy. For the opt-in diagnostic only.
+  deckboy::budget::Window<120> prePresentWall;
+  int budgetRasterW = 0, budgetRasterH = 0;
+  Uint64 budgetLastNs = 0;
   std::uint64_t presentsCounted = 0;
   std::uint64_t presentHitches = 0;
   std::uint64_t presentsMissed = 0;
+  bool spareFrameReady = false;   // a second frame waits behind the one on the screen (recordOutputFramePresented)
+  // THE SCREEN ITSELF GOES DARK while it changes mode (VIDEO HZ puts a 60 Hz
+  // screen at 30), for a second or two that no player can fill. The frames of
+  // that gap are counted here (STATUS switch_missed=) and not as missed ones.
+  Uint64 screenSwitchNs = 0;
+  SDL_DisplayID modeSeenOn = 0;               // the screen, and its size and rate, at the last frame
+  std::array<float, 3> modeSeen {};           // (App::noteOutputScreenMode)
+  Uint64 gapLinesForTakeNs = 0;   // the small gaps after a take that the log names: whose take, and how many more
+  int gapLinesLeft = 0;
+  int recordGapLinesLeft = 0;     // and the same while a recording of it runs
+  std::uint64_t presentsInSwitch = 0;
+  Uint64 loopEventsSeen = 0;      // the loop's clocks at its last present (App::loopEventsNs_)
+  Uint64 loopUpdateSeen = 0;
+  Uint64 loopDeskSeen = 0;
   double presentTargetHz = 0.0;
   double worstPresentGapMs = 0.0;
   Uint64 lastMissNs = 0;
@@ -774,6 +877,8 @@ struct OutputRuntime {
   // makes Windows compose it (serviceOutputOnTop). Raises counts the times
   // another program's window had to be put back under it.
   bool onTop = false;
+  bool fillsScreen = false;       // Windows was told it is full screen (serviceOutputOnTop)
+  int taskbarChecks = 0;          // times running that a taskbar was over it all the same
   Uint64 onTopCheckedMs = 0;
   std::uint64_t onTopRaises = 0;
   Uint64 streamFpsSampleStartedAtMs = 0;

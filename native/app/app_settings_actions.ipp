@@ -71,6 +71,12 @@
     } else if (action == kSettingsActionSyncBackupDrill) {
       if (backupLive_) backupRearm();
       else backupTakeOver("drill", true);
+    } else if (action == kSettingsActionOperatorLock) {
+      const bool lock = !networkOperatorLock_.load();
+      networkOperatorLock_.store(lock);   // until Deckboy closes, like SHOWLOCK: never saved in the show
+      showLog("CONTROL", lock ? "network operator lock ON" : "network operator lock OFF");
+      triggerToast(lock ? "Phones, panels and other machines can run the show, not change it"
+                        : "Phones, panels and other machines can run and change the show");
     } else if (action == kSettingsActionSyncLeadToggle) {
       if (project_.syncLead) endSyncLead("the leading desk stopped leading");
       project_.syncLead = !project_.syncLead;
@@ -126,7 +132,7 @@
                      own > 1.0 ? formatRefreshRateLabel(own) : std::string("0"),
                      [this](const std::string& value) {
                        try {
-                         setFocusedNoScreenFormat(0, 0, std::stod(value));
+                         setFocusedNoScreenFormat(0, 0, deckboy::core::utils::finiteStod(value));
                        } catch (...) {
                        }
                      });
@@ -135,6 +141,25 @@
     return false;
   }
 
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+  unsigned musicalRouteReadings(const Cue* c,
+      std::array<deckboy::effects::MusicalBaseLive,deckboy::experimental::musical::maxMultiRoutes>& readings) {
+    if(!c)return 0;
+    unsigned n=deckboy::effects::musicalRouteReadout(c->id,c->effects,readings);
+    if(!deckIsOnAir(project_.focusedDeckIndex)||deckIsHeldOffOutput(project_.focusedDeckIndex))return n;
+    auto settings=c->liquid;std::array<deckboy::source_music::Reading,3> source{};
+    const unsigned count=deckboy::source_music::resolve(deckboy::source_music::cueIdentity(*c),settings,source,false);
+    for(unsigned i=0;i<count&&n<readings.size();++i)if(!source[i].manualPriority)
+      readings[n++]={0,source[i].slot,source[i].base,source[i].live,source[i].config};
+    return n;
+  }
+  std::string musicalSourceRouteLabel(const Cue& cue,unsigned slot) {
+    const auto source=deckboy::source_music::cueIdentity(cue);
+    if(source.mode<0||slot>=deckboy::source_music::labels.size())return deckboy::core::i18n::translate("No matching effect");
+    return deckboy::core::i18n::translate(std::string(deckboy::liquid::names[static_cast<std::size_t>(source.mode)]))+" / "+
+      deckboy::core::i18n::translate(deckboy::source_music::labels[slot]);
+  }
+#endif
   void handleSettingsClick(int mx, int my) {
     // Check close button
     if (pointInRect(mx, my, settingsCloseBtn_)) {
@@ -150,14 +175,136 @@
       if (handleFixtureSettingsClick(sb.action)) continue;
       if (handleMidiMapSettingsClick(sb)) continue;
       if (handleNoScreenSettingsClick(sb)) continue;
-      if (sb.action == kSettingsActionEncoderConvertAll) { convertAllFlaggedCues(); continue; }
-      if (sb.action == kSettingsActionEncoderPresetDelivery) { setEncoderPreset(EncoderPreset::DeliveryH264); continue; }
-      if (sb.action == kSettingsActionEncoderPresetProxy)    { setEncoderPreset(EncoderPreset::Proxy); continue; }
-      if (sb.action == kSettingsActionEncoderPresetMatch)    { setEncoderPreset(EncoderPreset::MatchSource); continue; }
-      if (sb.action == kSettingsActionEncoderPresetDatamosh) { setEncoderPreset(EncoderPreset::DatamoshFriendly); continue; }
-      if (sb.action == kSettingsActionEncoderPauseToggle) { toggleEncoderQueuePaused(); continue; }
-      if (sb.action == kSettingsActionEncoderCancelAll)   { cancelAllConversions(); continue; }
-      if (sb.action == kSettingsActionEncoderMoshLook)    { toggleMoshLook(); continue; }
+      if (handleEncoderSettingsClick(sb)) continue;
+#ifdef DECKBOY_EXPERIMENTAL_MCP_LOOK_APP
+      if (handleMcpLookSettingsClick(sb.action)) continue;
+#endif
+      if (handleWebHttpsSettingsClick(sb)) continue;   // app_web_https.ipp, off the C1061 chain
+#if defined(DECKBOY_EXPERIMENTAL_PROJECTION_CALIBRATION)
+      if (handleProjectionCalibrationAction(sb.action)) continue;
+#endif
+#if defined(DECKBOY_EXPERIMENTAL_MUSICAL_BUS)
+      // Session-only owner action; no project writes. Off long MSVC chain.
+      if(sb.action==kSettingsActionMusicalBind||sb.action==kSettingsActionMusicalUnbind||sb.action==kSettingsActionMusicalInspect){
+        if(remoteDispatchDepth_!=0||remoteCallerIsNetwork_)continue; // local operator only
+        namespace music=deckboy::experimental::musical;
+        if(!music::multiRouteMode())continue;
+        if(sb.action==kSettingsActionMusicalInspect){
+          const Cue* c=activeCuePtr(project_.focusedDeckIndex);std::array<deckboy::effects::MusicalBaseLive,music::maxMultiRoutes> list{};
+          const unsigned n=musicalRouteReadings(c,list);
+          if(n){unsigned i=0;for(;i<n;++i)if(list[i].effectToken==musicalInspectToken_&&list[i].slot==musicalInspectSlot_)break;
+            const auto& r=list[i==n?0:(i+1)%n];musicalInspectToken_=r.effectToken;musicalInspectSlot_=r.slot;}
+          continue;
+        }
+        Cue* c=selectedCueMutable();if(!c){triggerToast("Musical route unavailable");continue;}
+        const std::string cueUuid=c->id;const auto draft=music::routeConfig();
+        std::vector<music::RouteKey> keys;std::vector<std::pair<std::string,std::string>> choices;
+        auto append=[&](const music::RouteKey& key,const deckboy::effects::CueEffect* fx,unsigned index){
+          std::string label=std::to_string(index+1)+" / ";
+          if(deckboy::source_music::isSource(key))label=musicalSourceRouteLabel(*c,key.slot);
+          else if(fx){const char* param=key.slot==4?"amount":deckboy::effects::cueEffectParamLabelFor(*fx,static_cast<int>(key.slot<4?key.slot:key.slot-1));
+            label+=deckboy::core::i18n::translate(deckboy::effects::cueEffectLabel(fx->kind))+" / "+deckboy::core::i18n::translate(param?param:"amount");}
+          else label+=deckboy::core::i18n::translate("No matching effect");
+          choices.emplace_back(std::to_string(keys.size()),std::move(label));keys.push_back(key);
+        };
+        const bool binding=sb.action==kSettingsActionMusicalBind;
+        if(binding){
+          // Explicit owner maintenance only. Route definitions for deleted or
+          // replaced cues/effects must not silently consume the fixed table.
+          if(!music::multiRouteHub().prune([&](const music::RouteKey& key){
+            if(deckboy::source_music::isSource(key))return ownsSourceMusicalRoute(key);
+            unsigned matches=0;for(const auto& deck:project_.decks)for(const auto& cue:deck.cues){
+              if(cue.id!=key.cueUuid)continue;
+              for(const auto& fx:cue.effects)
+                if(fx.musicalRouteToken==key.effectToken&&static_cast<unsigned>(fx.kind)==key.effectKind)++matches;
+            }return matches==1;})){(void)music::multiRouteHub().clear();triggerToast("Musical route unavailable");continue;}
+          unsigned sameCue=0;for(const auto& deck:project_.decks)for(const auto& cue:deck.cues)if(cue.id==cueUuid)++sameCue;
+          if(sameCue!=1){triggerToast("Musical route unavailable");continue;}
+          // Assign metadata only on explicit menu open, not per frame/persistence.
+          // The callback uses actual immutable token rather than captured index.
+          for(unsigned i=0;i<c->effects.size();++i){auto& fx=c->effects[i];
+            for(unsigned slot=0;slot<7;++slot)if(deckboy::effects::musicalSlotEligible(fx,slot)){
+              if(!fx.musicalRouteToken)fx.musicalRouteToken=music::nextEffectRouteToken();
+              if(deckboy::effects::uniqueMusicalToken(c->effects,fx.musicalRouteToken))append({cueUuid,fx.musicalRouteToken,static_cast<unsigned>(fx.kind),slot},&fx,i);
+            }
+          }
+          const auto source=deckboy::source_music::cueIdentity(*c);
+          if(source.mode>=0)for(unsigned slot=0;slot<deckboy::source_music::labels.size();++slot){
+            const auto key=deckboy::source_music::key(source,slot);
+            if(ownsSourceMusicalRoute(key))append(key,nullptr,0);
+          }
+        }else {
+          const auto defs=music::multiRouteHub().snapshot();
+          for(unsigned i=0;i<defs->count;++i){const auto& key=defs->entries[i].key;if(key.cueUuid!=cueUuid)continue;
+            if(deckboy::source_music::isSource(key)){append(key,nullptr,0);continue;}
+            unsigned j=0;for(;j<c->effects.size();++j)if(c->effects[j].musicalRouteToken==key.effectToken)break;
+            append(key,j<c->effects.size()?&c->effects[j]:nullptr,j);}
+        }
+        if(choices.empty()){triggerToast(binding?"No eligible parameter":"No routes on selected cue");continue;}
+        openDropdown(binding?"settings.musical_bind":"settings.musical_unbind",sb.rect,choices,"",
+          [this,cueUuid,draft,keys=std::move(keys),binding](const std::string& choice){
+            if(remoteDispatchDepth_!=0||remoteCallerIsNetwork_)return;
+            namespace music=deckboy::experimental::musical;
+            if(!music::multiRouteMode())return;
+            Cue* selected=selectedCueMutable();if(!selected||selected->id!=cueUuid)return;
+            const auto found=std::find_if(keys.begin(),keys.end(),[&](const auto& key){return std::to_string(&key-keys.data())==choice;});
+            if(found==keys.end())return;
+            bool ok=false;
+            if(binding){
+              unsigned sameCue=0;for(const auto& deck:project_.decks)for(const auto& cue:deck.cues)if(cue.id==cueUuid)++sameCue;
+              if(sameCue!=1){triggerToast("Musical route unavailable");return;}
+              if(deckboy::source_music::isSource(*found)){
+                if(ownsSourceMusicalRoute(*found))ok=deckboy::source_music::bind(deckboy::source_music::cueIdentity(*selected),*found,draft);
+              }else for(std::size_t j=0;j<selected->effects.size();++j){const auto& fx=selected->effects[j];
+                if(fx.musicalRouteToken==found->effectToken&&static_cast<unsigned>(fx.kind)==found->effectKind){
+                  ok=deckboy::effects::bindMusicalRoute(cueUuid,selected->effects,j,found->slot,draft);break;}}
+            }else ok=music::multiRouteHub().erase(*found);
+            if(!ok){triggerToast("Musical route unavailable");return;}
+            musicalInspectToken_=found->effectToken;musicalInspectSlot_=found->slot;
+            controlPreviewFrameIdx_=static_cast<std::uint64_t>(-1);
+            for(auto& rt:outputRuntimes_){rt.layerBridgeFrameIndices.clear();rt.layerGpuFxRan.clear();}
+            if(previewTransitionRuntime_){previewTransitionRuntime_->layerBridgeFrameIndices.clear();previewTransitionRuntime_->layerGpuFxRan.clear();}
+            triggerToast(binding?"Musical route set":"Musical route removed");
+          });
+        return;
+      }
+      if ((sb.action >= kSettingsActionMusicalChladniSession && sb.action <= kSettingsActionMusicalRelease)||sb.action==kSettingsActionMusicalScope) {
+        if(remoteDispatchDepth_!=0||remoteCallerIsNetwork_)continue; // no remote CLICK arming
+        namespace music=deckboy::experimental::musical;
+        if(sb.action==kSettingsActionMusicalChladniSession)
+          musicalRuntime_.setChladniSessionEnabled(!deckboy::effects::experimentalMusicalChladniEnabled());
+        else if(sb.action==kSettingsActionMusicalScope) musicalRuntime_.setMultiRouteMode(!music::multiRouteMode());
+        else {
+          auto route=music::routeConfig();
+          switch(sb.action){
+            case kSettingsActionMusicalTarget:route.target=static_cast<music::RouteTarget>((static_cast<unsigned>(route.target)+1)%static_cast<unsigned>(music::RouteTarget::Count));break;
+            case kSettingsActionMusicalSource:route.source=static_cast<music::RouteSource>((static_cast<unsigned>(route.source)+1)%static_cast<unsigned>(music::RouteSource::Count));break;
+            case kSettingsActionMusicalDepth:route.depth=(route.depth+1)%static_cast<unsigned>(std::size(music::routeDepths));break;
+            case kSettingsActionMusicalAttack:route.attack=(route.attack+1)%static_cast<unsigned>(std::size(music::routeAttacks));break;
+            case kSettingsActionMusicalRelease:route.release=(route.release+1)%static_cast<unsigned>(std::size(music::routeReleases));break;
+            default:break;
+          }
+          (void)musicalRuntime_.setRouteConfig(route);
+        }
+        // A disabled still must not keep its last modulated look.
+        // Invalidate keys only; preserve textures and effect history.
+        controlPreviewFrameIdx_ = static_cast<std::uint64_t>(-1);
+        auto invalidateMusicalLook = [](OutputRuntime& rt) {
+          rt.layerBridgeFrameIndices.clear();
+          rt.layerGpuFxRan.clear();
+        };
+        for (auto& rt : outputRuntimes_) invalidateMusicalLook(rt);
+        if (previewTransitionRuntime_) invalidateMusicalLook(*previewTransitionRuntime_);
+        continue;
+      }
+#endif
+      // FACE (app_face.ipp): a row of the card. Ahead of the click chain,
+      // which is at MSVC's nesting limit (C1061).
+      if (sb.action >= kSettingsActionFaceBase && sb.action < kSettingsActionFaceBase + 12) {
+        static_assert(kFaceSettingRows == 12, "the FACE card's rows: change the range above with them");
+        handleFaceSettingsRow(sb.action - kSettingsActionFaceBase);
+        continue;
+      }
       if (sb.action == kSettingsActionRecordToggle)   { toggleRecording(); continue; }
       if (sb.action == kSettingsActionRenderFile) { settingsOpen_ = false; uiWatchdogPopupEvent("settings_modal", false); openRenderDialog(); continue; }
       // ── The five that were saved but unreachable ────────────────────────
@@ -243,44 +390,6 @@
         project_.recordingDir.clear();
         markProjectDirty();
         triggerToast("record folder: recordings/ beside the show");
-        continue;
-      }
-      if (sb.action == kSettingsActionEncoderRateMode)    { cycleEncoderRateMode(); continue; }
-      if (sb.action == kSettingsActionEncoderQualityDec)  { nudgeEncoderRate(-1); continue; }
-      if (sb.action == kSettingsActionEncoderQualityInc)  { nudgeEncoderRate(+1); continue; }
-      if (sb.action == kSettingsActionEncoderFpsCycle)    { cycleEncoderFps(); continue; }
-      if (sb.action == kSettingsActionEncoderSizeCycle)   { cycleEncoderSize(); continue; }
-      if (sb.action == kSettingsActionEncoderAudioRate)   { cycleEncoderAudioRate(); continue; }
-      if (sb.action == kSettingsActionEncoderOutDirPick)  { pickEncoderOutputDir(); continue; }
-      if (sb.action == kSettingsActionEncoderOutDirClear) {
-        encoderOverrides_.outputDir.clear();
-        triggerToast("encoder destination: _converted beside the show");
-        continue;
-      }
-      if (sb.action >= kSettingsActionEncoderFormatBase &&
-          sb.action < kSettingsActionEncoderFormatBase +
-                        static_cast<int>(encoderFormatCatalog().size())) {
-        setEncoderFormat(
-          encoderFormatCatalog()[sb.action - kSettingsActionEncoderFormatBase].id);
-        continue;
-      }
-      if (sb.action >= kSettingsActionEncoderUpRowBase &&
-          sb.action < kSettingsActionEncoderUpRowBase + 4) {
-        moveConversionJob(static_cast<std::size_t>(sb.action - kSettingsActionEncoderUpRowBase), -1);
-        continue;
-      }
-      if (sb.action >= kSettingsActionEncoderHoldRowBase &&
-          sb.action < kSettingsActionEncoderHoldRowBase + 4) {
-        toggleConversionHold(static_cast<std::size_t>(sb.action - kSettingsActionEncoderHoldRowBase));
-        continue;
-      }
-      if (sb.action >= kSettingsActionEncoderCancelRowBase &&
-          sb.action < kSettingsActionEncoderCancelRowBase + 4) {
-        cancelConversionAt(static_cast<std::size_t>(sb.action - kSettingsActionEncoderCancelRowBase));
-        continue;
-      }
-      if (sb.action == kSettingsActionEncoderAddFile) {
-        importWithPicker();  // native async dialog, same as the IMPORT button
         continue;
       }
       if (sb.action >= 100 && sb.action <= 106) {
@@ -502,13 +611,13 @@
         stopOscQueryServer();
         stopHyperDeckServer();
         if (project_.atemTriggerEnabled) stopAtemBridgeListener();
-        if (project_.dmxArtNetEnabled) stopArtNetBridgeListener();
+        if (project_.dmxArtNetEnabled || artNetPixels_) stopArtNetBridgeListener();
         if (project_.nmcSyncEnabled) stopNmcSyncBridge();
         startCompanionControl();
         if (project_.oscQueryEnabled) startOscQueryServer();
         startHyperDeckServer();
         if (project_.atemTriggerEnabled) startAtemBridgeListener();
-        if (project_.dmxArtNetEnabled) startArtNetBridgeListener();
+        if (project_.dmxArtNetEnabled || artNetPixels_) startArtNetBridgeListener();
         if (project_.nmcSyncEnabled) startNmcSyncBridge();
         triggerToast(project_.allowRemoteNetwork ? "network: remote connections enabled" : "network: local only");
         markProjectDirty();
@@ -547,7 +656,8 @@
                                triggerToast(cleaned.empty() ? "companion passphrase: off"
                                                             : "companion passphrase: set");
                              });
-      } else if (sb.action >= kSettingsActionSyncLeadToggle && sb.action <= kSettingsActionSyncBackupAtem) {
+      } else if ((sb.action >= kSettingsActionSyncLeadToggle && sb.action <= kSettingsActionSyncBackupAtem) ||
+                 sb.action == kSettingsActionOperatorLock) {
         handleSyncSettingsAction(sb.action);
       } else if (sb.action == kSettingsActionPhoneLeadOn ||
                  (sb.action >= kSettingsActionPhonePlaysBase && sb.action < kSettingsActionPhonePlaysBase + kMaxPhoneRows) ||
@@ -1008,7 +1118,7 @@
                                  return;
                                }
                                try {
-                                 setOutputRefreshRate(std::stod(rawValue));
+                                 setOutputRefreshRate(deckboy::core::utils::finiteStod(rawValue));
                                } catch (...) {
                                  triggerToast("refresh: invalid");
                                }
@@ -1023,52 +1133,6 @@
         setOutputCanvasMode(false);
       } else if (sb.action == 246) {
         setOutputCanvasMode(true, project_.outputCanvasWidth, project_.outputCanvasHeight);
-      } else if (sb.action == 247) {
-        std::string initial = std::to_string(project_.outputCanvasWidth) + "x" + std::to_string(project_.outputCanvasHeight);
-        openInlineTextEditor("settings.output_canvas", "Output Canvas",
-                             "WIDTHxHEIGHT (e.g. 5760x2160)", initial,
-                             [this](const std::string& rawValue) {
-                               std::string token = toUpper(trim(rawValue));
-                               auto xPos = token.find('X');
-                               if (xPos == std::string::npos || xPos == 0 || xPos + 1 >= token.size()) {
-                                 triggerToast("canvas: invalid");
-                                 return;
-                               }
-                               try {
-                                 int w = std::stoi(token.substr(0, xPos));
-                                 int h = std::stoi(token.substr(xPos + 1));
-                                 if (w > 0 && h > 0) {
-                                   setOutputCanvasMode(true, w, h);
-                                 } else {
-                                   triggerToast("canvas: invalid");
-                                 }
-                               } catch (...) {
-                                 triggerToast("canvas: invalid");
-                               }
-                             });
-      } else if (sb.action == 248) {
-        const Deck& deck = focusedDeck();
-        std::string initial = std::to_string(deck.canvasViewX) + "," + std::to_string(deck.canvasViewY);
-        openInlineTextEditor("settings.canvas_view", "Canvas View",
-                             "X,Y offset in pixels", initial,
-                             [this](const std::string& rawValue) {
-                               std::string token = trim(rawValue);
-                               size_t split = token.find(',');
-                               if (split == std::string::npos) {
-                                 split = token.find(' ');
-                               }
-                               if (split == std::string::npos || split == 0 || split + 1 >= token.size()) {
-                                 triggerToast("view: invalid");
-                                 return;
-                               }
-                               try {
-                                 int x = std::stoi(token.substr(0, split));
-                                 int y = std::stoi(token.substr(split + 1));
-                                 setFocusedDeckCanvasView(x, y);
-                               } catch (...) {
-                                 triggerToast("view: invalid");
-                               }
-                             });
       } else {
         handleSettingsClickPart2(sb);
       }
@@ -1082,7 +1146,53 @@
   // Second half of the settings-click handler, split off to keep the
   // if-else-if chain short enough for MSVC's block-nesting limit.
   void handleSettingsClickPart2(const SettingsButton& sb) {
-    if (sb.action == 251) {
+    if (sb.action == 247) {
+      std::string initial = std::to_string(project_.outputCanvasWidth) + "x" + std::to_string(project_.outputCanvasHeight);
+      openInlineTextEditor("settings.output_canvas", "Output Canvas",
+                           "WIDTHxHEIGHT (e.g. 5760x2160)", initial,
+                           [this](const std::string& rawValue) {
+                             std::string token = toUpper(trim(rawValue));
+                             auto xPos = token.find('X');
+                             if (xPos == std::string::npos || xPos == 0 || xPos + 1 >= token.size()) {
+                               triggerToast("canvas: invalid");
+                               return;
+                             }
+                             try {
+                               int w = std::stoi(token.substr(0, xPos));
+                               int h = std::stoi(token.substr(xPos + 1));
+                               if (w > 0 && h > 0) {
+                                 setOutputCanvasMode(true, w, h);
+                               } else {
+                                 triggerToast("canvas: invalid");
+                               }
+                             } catch (...) {
+                               triggerToast("canvas: invalid");
+                             }
+                           });
+    } else if (sb.action == 248) {
+      const Deck& deck = focusedDeck();
+      std::string initial = std::to_string(deck.canvasViewX) + "," + std::to_string(deck.canvasViewY);
+      openInlineTextEditor("settings.canvas_view", "Canvas View",
+                           "X,Y offset in pixels", initial,
+                           [this](const std::string& rawValue) {
+                             std::string token = trim(rawValue);
+                             size_t split = token.find(',');
+                             if (split == std::string::npos) {
+                               split = token.find(' ');
+                             }
+                             if (split == std::string::npos || split == 0 || split + 1 >= token.size()) {
+                               triggerToast("view: invalid");
+                               return;
+                             }
+                             try {
+                               int x = std::stoi(token.substr(0, split));
+                               int y = std::stoi(token.substr(split + 1));
+                               setFocusedDeckCanvasView(x, y);
+                             } catch (...) {
+                               triggerToast("view: invalid");
+                             }
+                           });
+    } else if (sb.action == 251) {
         std::vector<std::pair<std::string, std::string>> choices;
         for (int o = 0; o < static_cast<int>(project_.outputs.size()); ++o) {
           choices.emplace_back(std::to_string(o), outputLabel(o));
@@ -1102,7 +1212,7 @@
                              "Percent 0-100", std::to_string(initialPct),
                              [this](const std::string& value) {
                                try {
-                                 setFocusedOutputAlpha(static_cast<float>(std::stod(trim(value)) / 100.0));
+                                 setFocusedOutputAlpha(static_cast<float>(deckboy::core::utils::finiteStod(trim(value)) / 100.0));
                                } catch (...) {
                                  triggerToast("alpha: invalid");
                                }
@@ -1259,9 +1369,10 @@
         // Scan for available themes
         std::vector<std::pair<std::string, std::string>> choices;
         fs::path themesDir = Paths::dataDir() / "themes";
-        if (fs::is_directory(themesDir)) {
-          for (auto& entry : fs::directory_iterator(themesDir)) {
-            if (entry.is_directory() && fs::exists(entry.path() / "theme.txt")) {
+        if (deckboy::folderExists(themesDir)) {
+          std::error_code ec;
+          for (auto& entry : fs::directory_iterator(themesDir, ec)) {
+            if (deckboy::folderExists(entry.path()) && deckboy::pathExists(entry.path() / "theme.txt")) {
               std::string name = entry.path().filename().string();
               // The RENDERED skins (style_kit) are their own group, first.
               std::string label = name;
@@ -2107,7 +2218,7 @@
                      fmtFloat(project_.ltcOutputFps, 2),
                      [this](const std::string& value) {
                        try {
-                         project_.ltcOutputFps = std::clamp(std::stod(value), 23.0, 60.0);
+                         project_.ltcOutputFps = std::clamp(deckboy::core::utils::finiteStod(value), 23.0, 60.0);
                          stopLtcOutput();  // re-open at the new rate
                          markProjectDirty();
                        } catch (...) { triggerToast("ltc fps: invalid"); }
@@ -2455,6 +2566,20 @@
         // this only flips the intent and lets that decide what has to happen.
         setVjMode(!project_.vjModeEnabled);
         triggerToast(project_.vjModeEnabled ? "vj mode on" : "vj mode off");
+      } else if (sb.action == kSettingsActionOutputScopesPanel) {
+        std::vector<std::pair<std::string, std::string>> options;
+        for (int p = -1; p <= kScopeFalseColour; ++p) options.push_back({std::to_string(p), scopesPanelLabel(p)});
+        openDropdown("settings.output_scopes_panel", sb.rect, options,
+                     std::to_string(outputScopesPanel(project_.focusedOutputIndex)),
+                     [this](const std::string& chosen) {
+                       int p = -1;
+                       try { p = std::stoi(chosen); } catch (...) { return; }
+                       focusedOutputMutable().scopesPanel = p >= kScopeWaveform && p <= kScopeFalseColour ? p : -1;
+                       refreshFalseColourWanted();
+                       markProjectDirty();
+                       triggerToast(std::string("scope panel: ") + scopesPanelLabel(outputScopesPanel(project_.focusedOutputIndex)));
+                     });
+        return;
       } else if (sb.action == kSettingsActionOutputTypeCycle) {
         // NAMED, rather than a cycle that shows one at a time. The action id
         // keeps its old name so nothing that already fires it breaks.
@@ -2548,7 +2673,7 @@
         openDropdown("settings.ui_scale", sb.rect, choices, current,
           [this](const std::string& value) {
             double v = 1.0;
-            try { v = std::stod(value); } catch (...) {}
+            try { v = deckboy::core::utils::finiteStod(value); } catch (...) {}
             // 0 is the sentinel for "follow the desktop"; anything else is an
             // explicit choice and is clamped to something legible.
             project_.uiScale = (v < 0.01) ? 0.0 : std::clamp(v, 0.75, 3.0);

@@ -64,12 +64,17 @@ DRAW_HELPERS = [
     # 2026-12-10 neither was here, and INFO -- its labels, its reasons, its
     # "Sound, playlist {1}" -- shipped in no language but English.
     "format", "addInfoLine", "screensButton",
+    # The encoder: its reasons and notes are made in core/media_encode.hpp and
+    # said by the page (deckboy::encode::phrase), its buttons go through two
+    # helpers of their own.
+    "phrase", "encoderButton", "encoderHit",
     "drawUIDropdown", "drawUIValueControl", "drawPill", "drawPillToggle",
     "drawSettingsToggle", "drawSettingsStepper", "drawSectionFrame",
     # The cue inspector draws almost every label through these. Not counting
     # them reported 55% coverage while most inspector rows were English.
     "drawQuickRow", "inspDrawQuickRow", "inspDrawValueRow", "drawChoiceRow", "inspDrawChoiceRow",
     "drawInspectorMessageRow", "inspDrawMessageRow", "drawInspectorEditableRow", "drawTCtrl",
+    "uiCatalogueKey",
     # Toasts are drawn through drawTextSafe too, and were never counted: they
     # were most of what a run of the app found untranslated (2026-11-08).
     # failRemoteCommand toasts its reason as well. And a template handed to
@@ -472,6 +477,67 @@ def error_strings():
     return found
 
 
+def asset_ui_reason_strings():
+    """Static matte/bundle failures shown in the inspector and translated toast.
+    Raw paths/compiler/OS messages are diagnostic data, never catalogue keys.
+    """
+    found = {}
+    for name, rel, text in source_files():
+        if rel == "native/engine/isf.cpp":
+            text = text.split("namespace deckboy::matte_wipe {", 1)[-1]
+            pattern = r'out->problem\s*=\s*(?:sh\?sh->problem:)?' + LITERAL.pattern
+        elif rel == "native/engine/isf_bundle_assets.cpp":
+            pattern = r'(?:why\s*=\s*(?:shader->problem\.empty\(\)\?)?|return fail\()' + LITERAL.pattern
+        else:
+            continue
+        for m in re.finditer(pattern, text):
+            if label_ok(m.group(1)):
+                found.setdefault(m.group(1), rel + ":operator asset error")
+    return found
+
+
+def registered_asset_ui_strings():
+    """Exact display-only asset phrases/templates, never raw diagnostic data."""
+    rel = "native/core/asset_ui_reason.hpp"
+    path = os.path.join(ROOT, rel)
+    if not os.path.isfile(path):
+        return {}
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    found = {}
+    for m in re.finditer(r'\bASSET_UI_REASON\(' + LITERAL.pattern + r'\)', text):
+        found[m.group(1)] = rel
+    for m in re.finditer(r'\bASSET_UI_DETAIL\(' + LITERAL.pattern +
+                         r'\s*,\s*' + LITERAL.pattern + r'\)', text):
+        found[m.group(2)] = rel
+    # assetProblemToast(key, rawPrefix, raw) deliberately keeps its second
+    # machine diagnostic prefix untranslated. Register the first argument.
+    for _name, source, code in source_files():
+        for m in re.finditer(r'\bassetProblemToast\(\s*' + LITERAL.pattern + r'\s*,', code):
+            found[m.group(1)] = source
+    if not found:
+        raise ValueError("asset display reason key table is empty")
+    return found
+
+
+def pixellandia_ui_strings():
+    """The separate opt-in SDL UI has one explicit, complete key table."""
+    path = os.path.join(ROOT, "native", "pixellandia", "ui_text.hpp")
+    if not os.path.isfile(path):
+        return {}
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    found = {}
+    for m in re.finditer(r'\bPX_KEY\(\w+\s*,\s*' + LITERAL.pattern + r'\)', text):
+        key = m.group(1)
+        if not key or key in found:
+            raise ValueError("empty or duplicate Pixellandia UI key: " + key)
+        found[key] = "native/pixellandia/ui_text.hpp"
+    if not found:
+        raise ValueError("Pixellandia UI key table is empty")
+    return found
+
+
 def spec_strings():
     """NumericParamSpec labels and hints, and the editor's prompt template."""
     found = {}
@@ -539,6 +605,9 @@ SPOKEN_LISTS = [
     ("native/app/app_rat_dad.ipp", r"kTales\s*=\s*\{"),
     # Mini's key reference, five pages of six lines (mini_hud.hpp kHelp).
     ("native/mini/mini_hud.hpp", r"kHelp\[\d+\]\[\d+\]\s*=\s*\{"),
+    # The Time Tunneller's per-machine controls: knobLabel(field) is drawn as
+    # each MACHINE row's label (app_render_inspector.ipp, inspDrawQuickRow).
+    ("native/engine/sutekh_tunneller.hpp", r"static const Knob k\[\]\s*=\s*\{"),
     # Pocket's Magic 8 Ball answers, drawn translated (buildMagic8Ball).
     ("native/core/magic_8_ball.hpp", r"kAnswers\[\]\s*=\s*\{"),
 ]
@@ -611,7 +680,7 @@ def spoken_strings():
 def variable_strings():
     """Every string that reaches the screen through a variable, not a draw call."""
     found = {}
-    for part in (table_strings(), error_strings(), spec_strings(), shader_strings(), spoken_strings(), mini_strings()):
+    for part in (table_strings(), error_strings(), asset_ui_reason_strings(), registered_asset_ui_strings(), pixellandia_ui_strings(), spec_strings(), shader_strings(), spoken_strings(), mini_strings()):
         for s, where in part.items():
             found.setdefault(s, where)
     return found
@@ -759,6 +828,14 @@ def gate(write):
     for code in tr.FULL:
         for k in tr.missing_for(code, keys, keep):
             gaps.add(code + "\t" + k)
+        # Registered game/asset phrases are complete UI messages, not fragments.
+        # A composite lookup may translate only part of a line, which is
+        # insufficient for its UTF-8 glyph preflight and layout fixture.
+        cat, _ = tr.catalogue(code)
+        direct = {k.lower(): v for k, v in cat.items() if v}
+        for k in set(pixellandia_ui_strings()) | set(registered_asset_ui_strings()):
+            if k.lower() not in direct or direct[k.lower()] == k:
+                gaps.add(code + "\t" + k)
     if write:
         with open(BASELINE, "w", encoding="utf-8", newline="\n") as f:
             f.write("# Untranslated when the gate began. tools/audit_i18n.py --gate allows these\n"

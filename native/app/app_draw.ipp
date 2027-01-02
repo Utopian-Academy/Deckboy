@@ -843,7 +843,7 @@
       if (parts.size() <= at) return false;
       try {
         std::size_t used = 0;
-        out = std::stod(parts[at], &used);
+        out = deckboy::core::utils::finiteStod(parts[at], &used);
         return used == parts[at].size() && std::isfinite(out) && out >= lo && out <= hi;
       } catch (...) {
         return false;
@@ -955,7 +955,7 @@
         const char* c = parts[i].c_str();
         for (; got < 3 && *c; ++got) {
           char* stop = nullptr;
-          v[got] = std::strtof(c, &stop);
+          v[got] = deckboy::core::utils::finiteStrtof(c, &stop);
           if (stop == c) break;
           c = stop;
           if (*c == ',') ++c;
@@ -1166,14 +1166,14 @@
       case CueKind::Pattern: {
         const std::string t = stripPatternMotionSuffix(normalizePatternTypeId(cue.path));
         if (t == "code") return QuickAction::CueSectionCodeToggle;
-        if (t == "fireside") return QuickAction::CueSectionFiresideToggle;
+        if (isFiresideType(t)) return QuickAction::CueSectionFiresideToggle;
         if (t == "portal") return QuickAction::CueSectionPortalToggle;
         if (t == "draw") return QuickAction::CueSectionDrawToggle;
         if (t == "swirl") return QuickAction::CueSectionSwirlToggle;
         if (t == "moire-field") return QuickAction::CueSectionMoireToggle;
         // Lumia shares the Moire section flag: a cue is only ever one of them,
         // and the toggle enum lives in types.hpp.
-        if (t == "lumia") return QuickAction::CueSectionMoireToggle;
+        if (t == "lumia" || t == "optical-lab" || deckboy::liquid::enabled(t)) return QuickAction::CueSectionMoireToggle;
         if (t == "illusion") return QuickAction::CueSectionMoireToggle;
         if (t == "isf") return QuickAction::CueSectionMoireToggle;   // a shader shares it too
         // Surf and the Colour cue share it as well. Surf was left out, so its

@@ -22,6 +22,9 @@
 #include "core/paths.hpp"
 #include "core/subprocess.hpp"
 
+#ifdef __linux__
+#include <sched.h>
+#endif
 #include <atomic>
 #include <chrono>
 #include <cstdio>
@@ -121,5 +124,35 @@ int main(int argc, char** argv) {
   const double inheritedMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - inheritedStart).count();
   const bool inheritedOk = inherited.timedOut && !inherited.ok() && inheritedMs < 1500.0;
   std::printf("inherited pipe, timeout: %.0f ms (%s)\n", inheritedMs, inheritedOk ? "ok" : "FAIL");
-  return slow || !timeoutOk || !cancelOk || !inheritedOk ? 1 : 0;
+
+  // An encoder keeps to half of the processors while a deck plays, and has all
+  // of them again after.
+  bool roomOk = true;
+#if defined(_WIN32) || defined(__linux__)
+  {
+    ChildProcess child;
+    roomOk = spawnPipeProcess(child, {self, "--close-and-sleep"});
+    const auto processors = [&child]() {
+#ifdef _WIN32
+      DWORD_PTR its = 0, all = 0;
+      if (!GetProcessAffinityMask(child.hProcess, &its, &all)) return 0;
+      int count = 0;
+      for (; its != 0; its &= its - 1) ++count;
+      return count;
+#else
+      cpu_set_t its;
+      return sched_getaffinity(child.pid, sizeof(its), &its) == 0 ? CPU_COUNT(&its) : 0;
+#endif
+    };
+    const int whole = processors();
+    child.makeRoom(true);
+    const int half = processors();
+    child.makeRoom(false);
+    const int again = processors();
+    roomOk = roomOk && whole > 0 && half == whole - whole / 2 && again == whole;
+    std::printf("room for the show: %d processors, %d while a deck plays, then %d (%s)\n", whole, half, again, roomOk ? "ok" : "FAIL");
+    child.stop();
+  }
+#endif
+  return slow || !timeoutOk || !cancelOk || !inheritedOk || !roomOk ? 1 : 0;
 }

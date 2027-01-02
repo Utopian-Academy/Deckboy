@@ -37,7 +37,10 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_SRC = os.path.join(REPO, 'native', 'core', 'project_file.ipp')
 
 MEMBER = re.compile(r'\bcue\.([A-Za-z_][A-Za-z0-9_.]*)')
-READ = re.compile(r'\bcue\.([A-Za-z_][A-Za-z0-9_.]*)\s*=[^;]*?'
+# Match a real simple assignment, not the first '=' of a comparison such
+# as a cue-kind guard around a serialized optional payload. A guarded
+# safeString() must not be misattributed to the compared member.
+READ = re.compile(r'\bcue\.([A-Za-z_][A-Za-z0-9_.]*)\s*=(?!=)[^;]*?'
                   r'\bsafe(?:String|Int|Double|Bool|Float|Size)\s*\(\s*fields\s*,'
                   r'\s*([A-Za-z_][A-Za-z0-9_]*)\s*\+\s*(\d+)', re.S)
 
@@ -133,11 +136,50 @@ def audit(text: str) -> list[str]:
     return problems
 
 
+def self_test(text: str) -> None:
+    """Prove the real predicate case is excluded, not real assignments/skew."""
+    # A synthetic minimal reader makes the distinction explicit, including
+    # a direct kind assignment (so a blanket exclusion of kind cannot pass).
+    guarded = """
+} else if (fields[0] == "cue") {
+  if (cue.kind == CueKind::Pattern) {
+    parseOptional(safeString(fields, vs + 248), cue.payload);
+  }
+  cue.outputTarget = safeInt(fields, vs + 228, -1);
+  cue.kind = safeInt(fields, base + 2, 0);
+}
+"""
+    assert reader_order(guarded) == {"outputTarget": ("vs", 228), "kind": ("base", 2)}
+    # Genuine current record reader/writer pair remains strictly audited.
+    assert not audit(text), "the actual record should be aligned"
+    # Swap two adjacent actually written fields; the reader stays unchanged.
+    a = "        << '\\t' << (cue.flipHorizontal ? 1 : 0)\n"
+    b = "        << '\\t' << (cue.flipVertical ? 1 : 0)\n"
+    assert text.count(a + b) == 1, "update fixture with the actual writer"
+    swapped = audit(text.replace(a + b, b + a, 1))
+    assert len(swapped) == 2 and any("cue.flipHorizontal" in p for p in swapped) and any("cue.flipVertical" in p for p in swapped), swapped
+    # Insert a new column in the middle: the unchanged reader must be
+    # flagged, as with the historical mid-record insertion described above.
+    inserted = audit(text.replace(a, "        << '\\t' << 0\n" + a, 1))
+    assert inserted and any("cue.flipHorizontal" in p for p in inserted), inserted
+    # A wrong reader offset with the real writer intact is equally fatal.
+    read = "cue.outputTarget = std::clamp(safeInt(fields, vs + 228, -1)"
+    assert text.count(read) == 1
+    shifted = audit(text.replace(read, read.replace("vs + 228", "vs + 229"), 1))
+    assert len(shifted) == 1 and "cue.outputTarget" in shifted[0], shifted
+    print("record layout self-test: guard ignored; direct assignment retained; "
+          "real writer swap, inserted column and wrong reader offset rejected")
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--source', default=DEFAULT_SRC)
+    ap.add_argument('--self-test', action='store_true',
+                    help='verify predicate and real positional-skew regressions')
     args = ap.parse_args()
     text = open(args.source, encoding='utf-8', errors='replace').read()
+    if args.self_test:
+        self_test(text)
+        return 0
     problems = audit(text)
     if not problems:
         print('cue record: writer and reader agree on every field they both name')

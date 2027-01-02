@@ -22,6 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
+from check_geometry_sweep import quick_ids  # noqa: E402
 from example_show_runtime import Runtime  # noqa: E402
 
 fails = []
@@ -63,10 +64,10 @@ def run(exe, work, show, keep, scroll="1200"):
         reply = ask(db, "FX LFO 1 B SPIN SIDEWAYS")
         note("a way that is not RIGHT or LEFT is refused", reply.startswith("ERR"), reply)
         if keep:
-            # Open GEOMETRY and EFFECTS so both oscillators show (QUICK takes
-            # the action's number: CueSectionGeometryToggle, CueSectionEffectsToggle).
-            ask(db, "QUICK 180")
-            ask(db, "QUICK 182")
+            # Open GEOMETRY and EFFECTS so both oscillators show.
+            ids = quick_ids()
+            ask(db, "QUICK %d" % ids["CueSectionGeometryToggle"])
+            ask(db, "QUICK %d" % ids["CueSectionEffectsToggle"])
             time.sleep(1.0)
             shot = Path(keep) / "lfo_spin_inspector.png"
             reply = db.send("UISNAP %s" % shot)

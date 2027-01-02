@@ -328,7 +328,7 @@
       return refuse(reason);
     };
     int step = readTutorialProgress();
-    if (step > 0 && fs::exists(practice)) {
+    if (step > 0 && deckboy::pathExists(practice)) {
       if (!alreadyPractice) {
         openProjectFromPath(practice);
         if (!fs::equivalent(currentProjectFile_, practice, ec) || ec) return backOut("the practice show would not open");
@@ -770,7 +770,7 @@
   }
 
   void serviceTutorial() {
-    if (!tutorial_.active) return;
+    if (!tutorial_.active || karasoka_.inviteStage) return;
     if (tutorial_.lesson > 0) {
       serviceLesson();
       return;
@@ -1051,6 +1051,7 @@
   // is passed on: the tour is waiting for the operator to use the desk.
   bool handleTutorialClick(int x, int y) {
     if (!tutorial_.active) return false;
+    if (karasoka_.inviteStage) return handleKarasokaInviteClick(x,y);
     if (pointInRect(x, y, tutorial_.exitRect)) {
       endTutorial(tutorial_.step == tutorialStepCount() - 1);
       return true;
@@ -1129,6 +1130,7 @@
 
   bool handleTutorialKey(SDL_Keycode key, bool keyRepeat) {
     if (!tutorial_.active || keyRepeat) return false;
+    if (karasoka_.inviteStage) return handleKarasokaInviteKey(key);
     // ANY key while the output has the screen, Esc included: Esc would
     // otherwise leave the tour from behind a screen with no tour on it.
     if (tutorial_.deskEatenOutput >= 0) {
@@ -1532,6 +1534,7 @@
     else if (name == "GROMMET")           { v.silent = true; }
     else if (name == "LT. HAILA")         { v.base = 466.16; v.vowelMs = 54; }
     else if (name == "ENSIGN JINKLEY")    { v.base = 415.30; v.vowelMs = 40; }
+    else if (name == "MADAME HEX")        { v.base = 349.23; v.vowelMs = 52; v.range = 5; v.vowelDuty = 0.125; }
     else {
       // Anyone not cast yet still gets a voice of their own, from their name.
       unsigned h = 2166136261u;
@@ -1639,6 +1642,7 @@
     serviceTutorial();
     serviceGuestBabble();
     if (!tutorial_.active) return;
+    if (karasoka_.inviteStage) { renderKarasokaInvite(width,height); return; }
     const TutorialLine line = tutorialLineNow();
     const int stepCount = tutorialStepCount();
     // An open menu is where the next click goes, whatever the step pointed at
@@ -2352,12 +2356,14 @@
         project_.sealT = deckboy::core::Sha256::hex(found.keyT);
         deckboy::extras::openSeal("t", found.keyT);
         openVatSource();
+        karasokaSecret(6);
       }
       if (found.openedB) {
         sealedTyped_.clear();
         project_.sealB = deckboy::core::Sha256::hex(found.keyB);
         deckboy::extras::openSeal("b", found.keyB);
         openPlinthSource();
+        karasokaSecret(5);
       }
       if (found.openedM) {
         sealedTyped_.clear();
@@ -2366,6 +2372,7 @@
         deckboy::extras::openSeal("m", found.keyM);
         markProjectDirty();
         openNookCard();
+        karasokaSecret(7);
       }
     }
     if (sealedCheckDueMs_ == 0 || SDL_GetTicks() < sealedCheckDueMs_ || sealedCheck_.valid()) return;
@@ -2437,6 +2444,7 @@
                    kToastReadableMs);
       return;
     }
+    karasokaSecret(4);
     std::sort(opened.begin(), opened.end());
     const fs::path& show = opened[static_cast<std::size_t>(sealedShown_++) % opened.size()];
     if (uiSplashArt_.path != show) {

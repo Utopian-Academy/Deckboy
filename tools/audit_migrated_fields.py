@@ -64,10 +64,14 @@ MIGRATIONS = [
                 "asserts the migration, including that the deck is now clear",
             "native/core/types.hpp":
                 "declares the fields that are kept for migration",
-            "native/main.cpp":
-                "normalizeDeck clamps them, and normalizeProjectOutputsAndLayers "
-                "is the migration itself: it reads the deck's values, copies them "
-                "onto the output and then clears them",
+        },
+        "allowed_functions": {
+            "native/core/show_helpers.ipp": {
+                "void normalizeDeck(Deck& deck, int index) {":
+                    "clamps legacy deck fields before migration",
+                "void normalizeProjectOutputsAndLayers(Project& project) {":
+                    "copies legacy deck fields to the output and clears them",
+            },
         },
     },
 ]
@@ -127,6 +131,39 @@ def scan(text, migration):
     return out
 
 
+def allowed_function_lines(text, rel, migration):
+    """Allow only the two previously authorized migration functions.
+
+    The include is shared with many other helpers. A file-wide exemption would
+    hide a new editor read. Match the exact top-level signatures and closing
+    braces (the source's indentation convention); missing or duplicate
+    definitions, or a changed signature, fail closed instead of allowing a file.
+    """
+    lines = set()
+    for signature in migration.get("allowed_functions", {}).get(rel, {}):
+        starts = list(re.finditer(r"^" + re.escape(signature) + r"\s*$",
+                                  text, re.MULTILINE))
+        if len(starts) != 1:
+            continue
+        start = starts[0]
+        end = re.search(r"^}\s*$", text[start.end():], re.MULTILINE)
+        if end is None:
+            continue
+        first = text[:start.start()].count("\n") + 1
+        last = text[:start.end() + end.start()].count("\n") + 1
+        lines.update(range(first + 1, last))
+    return lines
+
+
+def unexpected_hits(text, rel, migration, hits=None):
+    if hits is None:
+        hits = scan(text, migration)
+    if rel in migration["allowed"]:
+        return []
+    exempt = allowed_function_lines(text, rel, migration)
+    return [(line, snippet) for line, snippet in hits if line not in exempt]
+
+
 SELF_TEST = """
 void editor() {
   Deck& wd = focusedDeckMutable();
@@ -150,6 +187,37 @@ def self_test():
     for ln, snip in found:
         print("    %d: %s" % (ln, snip))
     ok = len(found) == want
+    migration = MIGRATIONS[0]
+    scoped = """void normalizeDeck(Deck& deck, int index) {
+  deck.warpTopLeftX = 0.0f;
+}
+void normalizeProjectOutputsAndLayers(Project& project) {
+  Deck& host = project.decks[0];
+  if (host.warpEnabled) { }
+}
+void editor() {
+  Deck& bad = focusedDeckMutable();
+  bad.warpTopLeftY = 0.0f;
+}
+"""
+    path = "native/core/show_helpers.ipp"
+    checks = [
+        ("same file, outside authorized functions is rejected",
+         [ln for ln, _ in unexpected_hits(scoped, path, migration)] == [10]),
+        ("old main.cpp location is not exempt",
+         len(unexpected_hits(scoped, "native/main.cpp", migration)) == 3),
+        ("same signature in a different file is not exempt",
+         len(unexpected_hits(scoped, "native/app/app_editor.ipp", migration)) == 3),
+        ("duplicate exact signature fails closed",
+         [ln for ln, _ in unexpected_hits(scoped + scoped, path, migration)]
+         == [2, 6, 10, 13, 17, 21]),
+        ("changed signature fails closed",
+         [ln for ln, _ in unexpected_hits(
+             scoped.replace("int index", "int changed"), path, migration)] == [2, 10]),
+    ]
+    for name, passed in checks:
+        print("    scope regression: %s: %s" % (name, "ok" if passed else "BROKEN"))
+        ok = ok and passed
     print("self-test: %s" % ("ok" if ok else "BROKEN -- this audit proves nothing"))
     return ok
 
@@ -182,15 +250,16 @@ def main():
             text = io.open(path, encoding="utf-8", errors="replace").read()
             hits = scan(text, migration)
             total += len(hits)
-            if rel in migration["allowed"]:
-                continue
-            for line, snippet in hits:
+            for line, snippet in unexpected_hits(text, rel, migration, hits):
                 findings.append("%s:%d  %s" % (rel, line, snippet))
         print("  %s" % migration["what"])
         print("    fields watched: %d, sites found: %d"
               % (len(migration["fields"]), total))
         for rel, why in sorted(migration["allowed"].items()):
             print("      allowed: %-32s %s" % (rel, why))
+        for rel, funcs in sorted(migration.get("allowed_functions", {}).items()):
+            for signature, why in sorted(funcs.items()):
+                print("      allowed function: %s: %s (%s)" % (rel, signature, why))
     print()
     for f in findings:
         print("  FAIL " + f)

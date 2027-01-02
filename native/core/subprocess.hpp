@@ -81,6 +81,20 @@ struct ChildProcess {
   // Close stdin and wait (up to timeoutMs) for a clean exit, then stop.
   bool finish(int timeoutMs);
 
+  /// HALF THE PROCESSOR FOR THE SHOW, while a show is on. Priority alone does
+  /// not keep a heavy encoder off a picture due in 16 ms: its threads hold every
+  /// core at the moment one is wanted, and the memory with them, and a laptop's
+  /// output lost 15 frames in 38 s to one x264. So while `room` is true the child
+  /// has the second half of the processors (the slow ones, on a chip with two
+  /// kinds), and all of them again after. Cheap enough to call twice a second:
+  /// threads that started since the last call are moved too.
+  void makeRoom(bool room);
+
+  /// One step ahead of this program for the processor, or level with it again. For a
+  /// recording's encoder on a computer whose processor also draws the picture
+  /// (core/record_room.hpp). Windows only: elsewhere a program may not ask.
+  void goFirst(bool first);
+
   /// LET THE CHILD GO ON WITHOUT US.
   ///
   /// Forget the process without killing it: close our pipe ends, drop our
@@ -189,6 +203,10 @@ struct SpawnOptions {
   // reason it stopped can be read and shown).
   std::string stderrPath;
 
+  // How much its stdin holds before a write waits; 0: the system's own, which is
+  // 4 KB. Windows only: on Linux the recorder sets its own pipe's.
+  std::size_t stdinBufferBytes = 0;
+
   // If true, child is placed in its own process group / session so it
   // survives if the parent dies (and can be killed as a group).
   bool detached = false;
@@ -201,6 +219,11 @@ struct SpawnOptions {
   // click it, which is exactly how "INSTALL & RESTART" appeared to do
   // nothing at all on Windows.
   bool showWindow = false;
+  // For work nobody waits for in real time, such as writing a file: the child
+  // takes only the processor time that the show leaves over. An encoder uses
+  // every core it finds, and at the desk's own priority it took more than half
+  // the frames of a live output (45 to 18 a second on 4 cores, 2026-12-23).
+  bool background = false;
 
   // ---------------------------------------------------------------------------
   // Convenience factory helpers — named presets matching old call patterns
@@ -221,6 +244,13 @@ struct SpawnOptions {
     o.stdinMode  = StdioMode::Pipe;
     o.stdoutMode = StdioMode::Null;
     o.stderrMode = StdioMode::Null;
+    return o;
+  }
+
+  // The same, for a file that is written while a show may be running.
+  static SpawnOptions pipedStdinInBackground() {
+    SpawnOptions o = pipedStdin();
+    o.background = true;
     return o;
   }
 

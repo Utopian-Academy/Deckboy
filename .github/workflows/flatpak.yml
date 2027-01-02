@@ -13,6 +13,10 @@ on:
     paths:
       - 'tools/flatpak/**'
       - '.github/workflows/flatpak.yml'
+# A job that needs more asks for it itself.
+permissions:
+  contents: read
+
 jobs:
   flatpak:
     runs-on: ubuntu-latest
@@ -22,7 +26,7 @@ jobs:
     outputs:
       bundle: ${{ steps.name.outputs.bundle }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
       - id: name
         shell: bash
         run: |
@@ -31,7 +35,7 @@ jobs:
           else
             echo "bundle=deckboy.flatpak" >> "$GITHUB_OUTPUT"
           fi
-      - uses: flathub-infra/flatpak-github-actions/flatpak-builder@master
+      - uses: flathub-infra/flatpak-github-actions/flatpak-builder@933e9e8ca36e85046ebca8e211f0785c6becac40  # master
         with:
           bundle: ${{ steps.name.outputs.bundle }}
           manifest-path: tools/flatpak/io.github.utopian_academy.Deckboy.yml
@@ -55,7 +59,7 @@ jobs:
           flatpak install --user -y --noninteractive flathub org.flatpak.Builder
           flatpak run --command=flatpak-builder-lint org.flatpak.Builder manifest tools/flatpak/io.github.utopian_academy.Deckboy.yml || true
           flatpak run --command=flatpak-builder-lint org.flatpak.Builder appstream tools/flatpak/io.github.utopian_academy.Deckboy.metainfo.xml || true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         with:
           name: flatpak-bundle
           path: ${{ steps.name.outputs.bundle }}
@@ -73,7 +77,7 @@ jobs:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       BUNDLE: ${{ needs.flatpak.outputs.bundle }}
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
         with:
           name: flatpak-bundle
       - name: Wait for the release to be published

@@ -1,14 +1,14 @@
 DECKBOY — PRODUCT COPY
-Updated 2026-10-25 — release highlights from published v0.99.420
+Updated 2026-12-30 — release highlights from v0.99.438
 
 ONE LINE
 Deckboy is a free, open-source video cue deck for Windows, macOS and Linux: clips, slides and live sources in one running order.
 
 ONE PARAGRAPH
-Deckboy puts video clips, stills, slide decks and live sources in one cue list. An operator selects the next cue and takes it to a separate programme output, with fades, loops and hold-last-frame. Send the programme to a screen, over NDI, or to an SRT or RTMP stream, and record it while it runs. A Stream Deck, Bitfocus Companion, OSC, MIDI or timecode can drive the show. Deckboy runs on Windows, macOS and Linux and is free under GPL-3.0-or-later, with no account, subscription or telemetry.
+Deckboy puts video clips, stills, slides and live sources in one cue list. An operator selects the next cue and takes it to the audience, on a screen, over NDI or to a stream, and can record the show while it runs. In 0.99.438 its music tracker plays film clips as notes, a deck can be scratched like a record, and the media encoder checks every copy against its original. A Stream Deck, Bitfocus Companion, OSC, MIDI or timecode can drive the show. Deckboy is free under GPL-3.0-or-later, with no account, subscription or telemetry.
 
 SHORT SOCIAL POST
-Clips, slides and live sources. One cue list. Deckboy is a free, open-source video cue deck for Windows, macOS and Linux. Take the next cue to a separate screen, send it over NDI, or stream and record it. https://utopian-academy.github.io/Deckboy/
+Clips, slides and live sources in one cue list, and a music tracker that plays people. Deckboy is free and open source, for Windows, macOS and Linux. https://utopian-academy.github.io/Deckboy/
 
 LIVE EVENTS AND THEATRE
 Keep the walk-in loop, presentation slides and video clips in one running order. Select the next cue on the control screen and take it to the audience output. Deckboy is free and open source, with Windows, macOS and Linux downloads.
@@ -28,9 +28,10 @@ PERFORMANCE
 Deckboy runs 25 picture effects and its Shatter, Clouds and Ghastly transitions on the graphics card, on Direct3D 11 and 12, Metal and Vulkan. A 4K output with a base layer, four mixed-format layers, effects on every layer and LFOs moving them holds 60 fps on an RTX 4070 Laptop. At 4K a Shatter transition took 24 ms a frame and now takes 17 ms, a steady 60 fps. On Windows, video with effects stays on the graphics card from the decoder to the output, 10-bit included. Anything the graphics card cannot run uses the CPU, so older machines still play the show. Metal is not yet tested on a Mac.
 
 FACTS
-In v0.99.420: sequences on DASH buttons run several commands with timed waits or manual GO, with step and progress display; TAKE ALL takes the selected cue on every playlist at once. Five bundled example shows build from a picture on screen to a one-button show, with real footage. The haze theme brings deep greens, smoke curls and drifting wax. The master fader settles on exactly 100% as you drag past it.
+In v0.99.438: a music tracker whose notes are film clips with their own sound, with a mixer, VST3 instruments and picture effects on every channel; decks scratched like records, picture and sound together; a media encoder that starts from what the copy is for and throws away one that does not match its original; sounds placed between the speakers and moved; tempo, sync and EQ on the DJ decks; Neon Drift, a flight through neon with your own logo and models; live scores in lower thirds; a routing map; up to 24 audio channels from one file.
+Not tried on the real thing yet: Pocket as a backup on a phone, control records, jog wheels and DJ controllers, a room of real speakers, a venue scoreboard, Syphon in from a real app, HDR screens on macOS and Linux.
 Current features: pattern tracker with keyboard editing, cue/stop/fade/volume/opacity cells, mute/solo, jumps and sections; QR-paired phone controller with editable DASH; Mic cues, a named Art-Net/sACN fixture patch and local live captions; gamma-correct edge blends and saved new-show defaults.
-HDR: PQ/HLG input with graphics and HDR delivery over ST 2110, SRT/enhanced RTMP and recording, measured on Windows. macOS/Linux HDR input currently converts to SDR. NDI and Web Monitor stay SDR; DeckLink HDR output awaits physical-card validation. Full requirements: https://utopian-academy.github.io/Deckboy/specs.html#hdr
+HDR: PQ/HLG input with graphics and HDR delivery over ST 2110, SRT/enhanced RTMP and recording, measured on Windows. macOS and Linux keep HDR clips in HDR on an HDR output since v0.99.438, not yet seen on a real HDR screen there. NDI and Web Monitor stay SDR; DeckLink HDR output awaits physical-card validation. Full requirements: https://utopian-academy.github.io/Deckboy/specs.html#hdr
 Name: Deckboy
 Made by: Utopian Academy
 Category: Cue-based media playback and show control for live video
@@ -52,7 +53,7 @@ Feedback: https://github.com/Utopian-Academy/Deckboy/issues
 
 BEFORE YOU DESCRIBE A DEMO
 Identify the version actually filmed. The release link always points to the latest published version; existing screenshots and videos may show earlier releases.
-NDI needs the NDI runtime. Blackmagic SDI needs compatible hardware and its driver. Spout is Windows only. Consult the manual for feature and platform requirements.
+NDI needs the NDI runtime. Blackmagic SDI needs compatible hardware and its driver. Spout is Windows only; Syphon input is macOS only. Consult the manual for feature and platform requirements.
 Imported slides are rendered at import; do not describe them as preserving PowerPoint animations and transitions.
 The builds are unsigned; first-run instructions are on the release page.
 Video music and third-party footage carry their own credits and terms. See the individual video's credits before reuse.

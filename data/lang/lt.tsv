@@ -1037,6 +1037,17 @@ dot colour	taško spalva
 dye advect	dažų advekcija
 edge width	krašto plotis
 end action	veiksmas pabaigoje
+goto	eiti į
+end: goto. Now set its goto target	pabaiga: eiti į. Dabar nustatykite perėjimo tikslą
+goto target: {1}. To go there at the end, set end action to goto	perėjimo tikslas: {1}. Kad pabaigoje būtų pereita ten, veiksmą pabaigoje nustatykite į „eiti į“
+goto: no cue "{1}", so the playlist stopped here	eiti į: nėra ženklo „{1}“, todėl grojaraštis sustojo čia
+goto: no target set, so the playlist stopped here	eiti į: tikslas nenustatytas, todėl grojaraštis sustojo čia
+{1}: not at the end	{1}: ne pabaigoje
+{1}: no such cue	{1}: tokio ženklo nėra
+click to choose a cue	spustelėkite ir pasirinkite ženklą
+Cue to go to: its number, id or name (blank = none)	Į kurį ženklą eiti: numeris, id arba pavadinimas (tuščia = nėra)
+ENDACTION: expected INHERIT, STOP, LOOP, HOLD, NEXT or GOTO	ENDACTION: tikėtasi INHERIT, STOP, LOOP, HOLD, NEXT arba GOTO
+ENDACTION: this kind of cue has no end action	ENDACTION: šios rūšies ženklas neturi veiksmo pabaigoje
 ferrofluid	ferofluidas
 find: none	paieška: nėra
 fires cues	paleidžia ženklus
@@ -1565,6 +1576,15 @@ liquid, bottom	skystis, apačia
 lock to screen	fiksuoti prie ekrano
 lower text set	apatinis tekstas nustatytas
 mic fading out	mikrofonas nutildomas
+fading out	nutildoma
+{1} is disarmed	{1} išjungtas
+{1} starts in {2} s	{1} prasidės po {2} s
+LOOPCOUNT: this cue has no repeats	LOOPCOUNT: šis signalas neturi pakartojimų
+skip to start	į pradžią
+skip back 10s	atgal 10 s
+skip forward 10s	peršokti 10 s pirmyn
+Settings > Control: Listen on ALL INTERFACES,	Nustatymai > Valdymas: Klausytis per VISAS SĄSAJAS,
+once	vieną kartą
 midi cue added	MIDI įrašas pridėtas
 no audio track	nėra garso takelio
 none (instant)	nėra (iškart)
@@ -4991,7 +5011,7 @@ Keep source channels ({1})	Palikti šaltinio kanalus ({1})
 All mono tracks ({1} channels)	Visi mono takeliai (kanalų: {1})
 MATRIX SET: source channel is out of range	MATRIX SET: šaltinio kanalas už ribų
 AUDIOTRACK: unavailable track or channel mode	AUDIOTRACK: takelis arba kanalų režimas nepasiekiamas
-MATRIX SET: expected <source 1-8> <dest> <0-100>	MATRIX SET: tikėtasi <šaltinis 1-8> <tikslas> <0-100>
+MATRIX SET: expected <source 1-24> <dest> <0-100>	MATRIX SET: tikėtasi <šaltinis 1-8> <tikslas> <0-100>
 Choose a sound track, all mono tracks, or the selected track's source channels	Pasirinkite garso takelį, visus mono takelius arba pasirinkto takelio šaltinio kanalus
 Click to open the matrix, starting from exactly this routing	Spustelėkite, kad atvertumėte matricą, pradedant būtent nuo šio maršruto
 PHONE PAIR LINK: phone control is off	PHONE PAIR LINK: valdymas telefonu išjungtas
@@ -6247,10 +6267,16 @@ nothing could be read from it	iš jo nepavyko nieko perskaityti
 pingpong: start to end to start	pingpongas: nuo pradžios iki pabaigos ir atgal
 that would leave C-0 to B-7	tai išeitų už C-0 - B-7 ribų
 the instrument's file is still being read	instrumento failas dar skaitomas
+REGION	SRITIS
+no notes found here: try a higher sensitivity	čia natų nerasta: bandykite didesnį jautrumą
+reading the whole file...	skaitomas visas failas...
+stop the song to hear a note on its own	sustabdykite dainą, kad išgirstumėte vieną natą atskirai
+this instrument has no file yet	šis instrumentas dar neturi failo
 the tracker source fills its output's shape	trekerio šaltinis užpildo savo išvesties formą
 the tracker source is 9:16, as PoopTracker's video	trekerio šaltinis yra 9:16, kaip PoopTracker vaizdo įrašas
 there is no {1}xx effect here	čia nėra efekto {1}xx
 the demo song is not in this download	demonstracinės dainos šiame atsisiuntime nėra
+DESK	PULTAS
 Colours	Spalvos
 Objects	Objektai
 Picture on	Vaizdas ant
@@ -6264,6 +6290,982 @@ your colours	jūsų spalvos
 The colour set: club, ice, sunset, acid, mono, candy, or yours, picked one by one below	Spalvų rinkinys: klubas, ledas, saulėlydis, rūgštis, mono, saldainis arba jūsų, parinktos po vieną žemiau
 Which kinds fly past: everything, shapes, lights, toys, or only your own picture, logo and models	Kas praskrenda: viskas, formos, šviesos, žaislai arba tik jūsų pačių vaizdas, logotipas ir modeliai
 Where your picture shows: its own panels, then also the cubes' screens, the lanterns' panes and the ribbons	Kur rodomas jūsų vaizdas: savo plokštėse, paskui ir kubų ekranuose, žibintų stikluose bei juostose
+key	raktas
+sum	suma
+bend	lenkimas
+fill	užpildas
+logic	logika
+orbit	orbita
+trace	pėdsakas
+echoes	aidai
+figure	figūra
+sprites	spraitai
+echo gap	aido tarpas
+echo hue	aido atspalvis
+multiply	daugyba
+tint red	raudonas atspalvis
+beam turn	spindulio posūkis
+key level	rakto lygis
+tint blue	mėlynas atspalvis
+difference	skirtumas
+line count	linijų kiekis
 line width	linijos plotis
+monochrome	vienspalvis
+scan lines	skleidimo linijos
+tint green	žalias atspalvis
+figure size	figūros dydis
+pattern A x	raštas A x
+pattern A y	raštas A y
+pattern B x	raštas B x
+pattern B y	raštas B y
+sprite grid	spraitų tinklelis
+twist speed	sukimo greitis
+wobble size	svyravimo dydis
+beam ratio A	spindulio santykis A
+beam ratio B	spindulio santykis B
+colour cycle	spalvų ciklas
+colour steps	spalvų žingsniai
+feedback hue	grįžtamojo ryšio atspalvis
+figure sides	figūros kraštinės
+key softness	rakto minkštumas
+screen lines	ekrano linijos
+wobble speed	svyravimo greitis
+colour spread	spalvų sklaida
+feedback turn	grįžtamojo ryšio posūkis
+pattern A size	rašto A dydis
+pattern B size	rašto B dydis
+composite smear	kompozitinis ištepimas
+pattern A drift	rašto A dreifas
+pattern A rings	rašto A žiedai
+pattern A shape	rašto A forma
+pattern B drift	rašto B dreifas
+pattern B rings	rašto B žiedai
+pattern B shape	rašto B forma
+cross-modulation	kryžminė moduliacija
+mirror left/right	veidrodis kairė/dešinė
+mirror top/bottom	veidrodis viršus/apačia
+Screen	Ekranas
+{1} crashed: the song plays on without it	{1} užstrigo: daina groja toliau be jo
+{1} is too slow here: the song plays on without it	{1} čia per lėtas: daina groja toliau be jo
+this build has no plugin host	šioje versijoje nėra įskiepių prieglobos
+at most 16 characters	daugiausia 16 simboliai
+MUSIC FX ADD: chain full (8)	MUSIC FX ADD: grandinė pilna (8)
+MUSIC FX PLUGIN: could not load it	MUSIC FX PLUGIN: nepavyko įkelti šio papildinio
+effect stack full (6)	efektų rinkinys pilnas (6)
+MUSIC INST PLUGIN OFF: it has no clip of its own	MUSIC INST PLUGIN OFF: jis neturi savo klipo
+that plugin is an effect: add it to a channel	tas įskiepis yra efektas: pridėkite jį prie kanalo
+to slide, the first and the last row need the same effect	slinkimui pirmoje ir paskutinėje eilutėje turi būti tas pats efektas
+This playlist's EQ, 3 dB a step; click the level for KILL and again to bring it back	Šio grojaraščio EQ, po 3 dB; spustelėkite reikšmę KILL ir dar kartą, kad grąžintumėte
+bass	žemi
+mid	vidutiniai
+treble	aukšti
+deck bass	deko žemi
+deck mid	deko vidutiniai
+deck treble	deko aukšti
+SOUND: off	GARSAS: išj.
+SOUND: smooth	GARSAS: tolygus
+SOUND: cut	GARSAS: kirpimas
+What the crossfader does to the sound: off leaves both decks at full, smooth fades with even loudness, cut cuts at the very ends	Ką krosfaderis daro su garsu: išj. abu dekai lieka pilni, tolygus pereina vienodu garsumu, kirpimas kerpa tik pačiuose galuose
+KILL	KILL
+to {1} BPM	į {1} BPM
+tempo: {1} BPM	tempas: {1} BPM
+synced to {1} BPM: {2}x	sinchronizuota su {1} BPM: {2}x
+no steady beat found	pastovaus ritmo nerasta
+find its tempo first	pirmiausia nustatykite tempą
+select a clip or a sound to find its tempo	pasirinkite klipą ar garsą, kad nustatytumėte tempą
+The track's tempo, found from its sound. Click to find it; - and + halve and double it	Kūrinio tempas, nustatytas iš garso. Spustelėkite, kad nustatytumėte; - ir + jį perpus sumažina ir padvigubina
+Set the speed so it plays at the VJ tempo; the pitch stays	Nustato greitį, kad grotų VJ tempu; aukštis lieka
+tempo	tempas
+sync	sinchr.
+find	nustatyti
+finding...	ieškoma...
+Encryption	Šifravimas
+HTTPS port	HTTPS prievadas
+HTTPS port: invalid	HTTPS prievadas: netinkamas
+encryption off	šifravimas išjungtas
+port number (default 8443)	prievado numeris (numatytasis 8443)
+general	bendras
+animation	animacija
+{1} (upscaled x{2})	{1} (padidinta x{2})
+could not make the upscaled copy	nepavyko sukurti padidintos kopijos
+upscaled copy ready, after the original	padidinta kopija parengta, po originalo
+UPSCALE: the model is GENERAL or ANIMATION	UPSCALE: modelis yra GENERAL arba ANIMATION
+UPSCALE 2|3|4 [GENERAL|ANIMATION] or STATUS	UPSCALE 2|3|4 [GENERAL|ANIMATION] arba STATUS
+the frames need about {1} GB free beside the show	kadrams reikia apie {1} GB laisvos vietos šalia šou
+TURNTABLE	PATEFONAS
+PICTURE	VAIZDAS
+VINYL	VINILAS
+LABEL	ETIKETĖ
+MARBLE	MARMURAS
+SPLATTER	PURSLAI
+SPLIT	PADALYTA
+SMOKE	DŪMAI
+YOUR PICTURE	JŪSŲ PAVEIKSLĖLIS
+THE CLIP	KLIPAS
+NAME	PAVADINIMAS
+RINGS	ŽIEDAI
+TARGET	TAIKINYS
+getting ready	ruošiama
+getting ready {1}%	ruošiama {1}%
+nothing on the platter	ant disko nieko nėra
+only clips and sounds can be scratched	skrečinti galima tik klipus ir garsus
+this clip cannot be scratched	šio klipo skrečinti negalima
+longer than 20 minutes	ilgesnis nei 20 minučių
+the disk is full	diskas pilnas
+the deck is dark; play it first	dekas tamsus; pirmiausia paleiskite
+jog wheel	jog ratukas
+turns	sukasi
+Vinyl colour	Vinilo spalva
+Label colour	Etiketės spalva
+NEEDLE	ADATA
+INTERNAL	VIDINIS
+SET UP	NUSTATYTI
+CHOOSE AN INPUT	PASIRINKTI ĮVESTĮ
+listening	klausosi
+play the record at 33	leiskite plokštelę 33 greičiu
+held still	laikoma vietoje
+needle up: playing on	adata pakelta: groja toliau
+nothing heard	nieko negirdėti
+no input chosen	įvestis nepasirinkta
+that input is not there	tos įvesties nėra
+too loud: turn it down	per garsu: patildykite
+very quiet: use a phono input	labai tylu: naudokite phono įvestį
+one channel is missing	trūksta vieno kanalo
+only decks A and B take a turntable	patefoną turi tik dekai A ir B
+the turntable's input is gone; the deck plays on by itself	patefono įvestis dingo; dekas groja toliau pats
+The tracker	Trekeris
+Prof. Video's own invention, the music tracker: play a song of clips, swap a player, write a note, hear the difference.	Paties Prof. Video išradimas, muzikinis trekeris: paleisk dainą iš klipų, pakeisk muzikantą, parašyk natą, išgirsk skirtumą.
+The found orchestra, with Madame Hex	Surastas orkestras, su Madame Hex
+The mixer	Mikšeris
+The music tracker's mixer: an effect on one player, a knob the pattern turns, and an effect on the picture.	Muzikinio trekerio mikšeris: efektas vienam muzikantui, rankenėlė, kurią suka paternas, ir efektas vaizdui.
+The found orchestra, at the mixing desk	Surastas orkestras, prie mikšerio pulto
+THE FOUND ORCHESTRA	SURASTAS ORKESTRAS
+An orchestra of strangers, skapi, on a tracker Prof. Video invented himself. He has talked of nothing else all week. Press START.	Nepažįstamųjų orkestras, skapi, trekeryje, kurį Prof. Video išrado pats. Visą savaitę jis nekalba apie nieką kita. Spausk START.
+My tracker! I built it, and I am so glad you are here. Notes go down a page, and every note plays a clip: its sound and its picture, together.	Mano trekeris! Pats jį sukūriau ir taip džiaugiuosi, kad tu čia. Natos eina žemyn puslapiu, o kiekviena nata groja klipą: jo garsą ir vaizdą, kartu.
+Yes, Professor, we know you invented it. Players! The page, please. From zero-zero.	Taip, profesoriau, žinome, kad jį išradote jūs. Muzikantai! Puslapį, prašau. Nuo nulis-nulis.
+THE TRACKER	TREKERIS
+Press DASH, then the TRACKER tab, then MUSIC.	Spausk DASH, tada skirtuką TREKERIS, tada MUSIC.
+SHOW is the tracker that fires cues. MUSIC is my pride and joy: it plays them like instruments.	SHOW yra trekeris, kuris paleidžia cue. MUSIC yra mano pasididžiavimas: jis groja juos kaip instrumentus.
+Music. At last. The cues can wait in the corridor.	Muzika. Pagaliau. Cue gali palaukti koridoriuje.
+FROM THE TOP	NUO PRADŽIŲ
+Press > SONG. Each column is a channel, each line a row, and each player comes in when a note reaches them.	Spausk > SONG. Kiekvienas stulpelis yra kanalas, kiekviena linija eilutė, ir kiekvienas muzikantas įstoja, kai jį pasiekia nata.
+Every tile is a channel, all playing at once: a marimba, a reed, a brass grandfather of the tuba, drums from three continents. Listen to them go!	Kiekviena plytelė yra kanalas, ir visi groja kartu: marimba, liežuvėlis, žalvarinis tūbos senelis, būgnai iš trijų žemynų. Paklausyk jų!
+Listen to the marimba. On the beat. Always on the beat.	Klausykitės marimbos. Į taktą. Visada į taktą.
+SWAP A PLAYER	PAKEISK MUZIKANTĄ
+Press EDIT. Click row 00 under Tune, move onto the 1 of 01 with the arrow keys, and type 5.	Spausk EDIT. Spustelėk eilutę 00 po Tune, rodyklėmis pereik ant 1 skaičiuje 01 ir įvesk 5.
+The two digits after a note name its instrument. Left empty, the channel keeps the last one, so one digit swaps the whole tune. Isn't that beautiful?	Du skaitmenys po natos nurodo jos instrumentą. Palikus juos tuščius, kanalas laiko paskutinį, tad vienas skaitmuo pakeičia visą melodiją. Argi ne nuostabu?
+A new soloist! The log xylophone. The marimba may sit. Quietly.	Naujas solistas! Rąstų ksilofonas. Marimba gali atsisėsti. Tyliai.
+A NOTE OF YOUR OWN	TAVO PATIES NATA
+Go to row 3B under Tune, onto the note, and press a key on the bottom two rows of your keyboard. They are a piano.	Eik į eilutę 3B po Tune, ant natos, ir spausk klavišą dviejose apatinėse klaviatūros eilėse. Jos yra pianinas.
+Z is C, S is C sharp, X is D, and on up. I picked your soloist in the instrument list for you. Go on, write something new!	Z yra do, S yra do diezas, X yra re, ir taip toliau aukštyn. Tavo solistą instrumentų sąraše išrinkau aš. Pirmyn, parašyk ką nors naujo!
+A different ending. Bold. I like bold.	Kita pabaiga. Drąsu. Man patinka drąsu.
+HEAR IT	IŠGIRSK
+Press > PATTERN to hear it again, with your soloist and your ending.	Spausk > PATTERN, kad išgirstum dar kartą, su savo solistu ir savo pabaiga.
+Same song, different players! The clips follow whatever you write. This is exactly what I dreamed it would do.	Ta pati daina, kiti muzikantai! Klipai seka viską, ką parašai. Būtent apie tai ir svajojau.
+Again! From row zero-zero! With feeling!	Dar kartą! Nuo eilutės nulis-nulis! Su jausmu!
+A tracker, a new soloist and a note of your own, skapi. The players are real musicians on film; their names are in CREDITS.txt, beside the clips.	Trekeris, naujas solistas ir tavo paties nata, skapi. Muzikantai yra tikri muzikantai filme; jų vardai CREDITS.txt, šalia klipų.
+OPEN takes any PoopTracker song, and a clip dropped on the page becomes an instrument. Your whole show can be a band. I could not be prouder.	OPEN atidaro bet kurią PoopTracker dainą, o ant puslapio numestas klipas tampa instrumentu. Visas tavo šou gali būti grupė. Negalėčiau didžiuotis labiau.
+Players, bow. You too. Everyone bow. Not the metronome.	Muzikantai, nusilenkite. Tu irgi. Visi lenkiasi. Ne metronomas.
+That is not the xylophone. ...But it is brave. Keep it.	Tai ne ksilofonas. ...Bet drąsu. Palik.
+THE MIXING DESK	MIKŠERIO PULTAS
+The same orchestra, skapi, and now the desk their sound goes through. Prof. Video has been looking forward to this one. Press START.	Tas pats orkestras, skapi, o dabar pultas, per kurį eina jų garsas. Prof. Video seniai laukė šios pamokos. Spausk START.
+The desk! Every channel in my tracker has a strip: a fader, sends, effects for its sound, and effects for its picture.	Pultas! Kiekvienas mano trekerio kanalas turi juostą: slankiklį, siuntimus, efektus garsui ir efektus vaizdui.
+The players play. The desk decides how they sound. Both are music.	Muzikantai groja. Pultas sprendžia, kaip jie skamba. Abu yra muzika.
+THE MIXER	MIKŠERIS
+Press DASH, then the TRACKER tab, then MUSIC, then MIX.	Spausk DASH, tada skirtuką TREKERIS, tada MUSIC, tada MIX.
+MIX swaps the page for a whole mixing desk, and PATTERN, at its top, brings the page back. I drew every strip of it myself.	MIX pakeičia puslapį visu mikšerio pultu, o PATTERN viršuje grąžina puslapį. Kiekvieną juostą nupiešiau pats.
+Six strips, one for each player. Mind the faders. They are shy.	Šešios juostos, po vieną kiekvienam muzikantui. Atsargiai su slankikliais. Jie drovūs.
+A LOW PASS ON THE BASS	ŽEMŲ DAŽNIŲ FILTRAS BOSUI
+Click the Bass strip, then + EFFECT under it, and pick Low pass.	Spustelėk juostą Bass, tada + EFFECT po ja, ir pasirink Žemų dažnių.
+A low pass lets the low notes through and takes the top off. Turned right down, the bass sounds as if it plays next door. Marvellous.	Žemų dažnių filtras praleidžia žemas natas ir nupjauna viršų. Visiškai užsuktas bosas skamba, lyg grotų gretimame kambaryje. Nuostabu.
+The ophicleide. A big brass serpent. Let us put a blanket over him.	Oficleidas. Didelė žalvarinė gyvatė. Užklokime jį antklode.
+A LETTER FOR THE KNOB	RAIDĖ RANKENĖLEI
+Right-click the low pass's frequency and pick J.	Spustelėk dešiniuoju filtro rankenėlę dažnis ir pasirink J.
+Now my favourite part: J in the Bass's effect column turns that knob. 00 all the way down, FF all the way up.	Dabar mano mėgstamiausia dalis: J Bass efektų stulpelyje suka tą rankenėlę. 00 iki galo žemyn, FF iki galo aukštyn.
+J. The old tracker effects never used it, so now it is ours.	J. Senieji trekerių efektai jos niekada nenaudojo, tad dabar ji mūsų.
+A PICTURE EFFECT	VAIZDO EFEKTAS
+Press PICTURE on the Bass strip, then + EFFECT, and pick Kaleidoscope.	Spausk PICTURE juostoje Bass, tada + EFFECT, ir pasirink kaleidoskopas.
+PICTURE holds effects for the channel's tile: any of Deckboy's picture effects, on this player alone. Sound and picture side by side, as I always meant them to be.	PICTURE laiko efektus kanalo plytelei: bet kurį Deckboy vaizdo efektą, tik šiam muzikantui. Garsas ir vaizdas greta, kaip visada ir sumaniau.
+Now he is seen from every side. An ophicleide deserves it.	Dabar jis matomas iš visų pusių. Oficleidas to nusipelnė.
+THE PATTERN TURNS IT	PATERNAS JĄ SUKA
+Press PATTERN, then EDIT. In the Bass column type J20 at the end of row 00, then JFF at the end of row 20.	Spausk PATTERN, tada EDIT. Stulpelyje Bass įvesk J20 eilutės 00 gale, tada JFF eilutės 20 gale.
+Watch this: the filter starts nearly shut and opens wide on row 20. Mark the rows between two and press Ctrl+I, and it slides open instead.	Žiūrėk: filtras prasideda beveik uždarytas ir plačiai atsiveria eilutėje 20. Pažymėk eilutes tarp dviejų ir spausk Ctrl+I, ir jis atsivers slysdamas.
+Closed... closed... closed... and then, the sun.	Uždaryta... uždaryta... uždaryta... o tada, saulė.
+Press > PATTERN. The bass is muffled until row 20, then it opens, in a kaleidoscope.	Spausk > PATTERN. Bosas prislopintas iki eilutės 20, tada atsiveria, kaleidoskope.
+There it is! The effects belong to the channel, so they follow it into every pattern, and into RENDER.	Štai! Efektai priklauso kanalui, tad seka jį į kiekvieną paterną ir į RENDER.
+From the dark, the brass! Again!	Iš tamsos, žalvariniai! Dar kartą!
+A low pass, a letter, a kaleidoscope, and a pattern that turns a knob, skapi.	Filtras, raidė, kaleidoskopas ir paternas, kuris suka rankenėlę, skapi.
++ SEND makes an echo or a room any channel can feed, and + EFFECT also lists the VST3 plugins on this computer. I cannot wait to hear what you make.	+ SEND sukuria aidą ar salę, į kurią gali siųsti bet kuris kanalas, o + EFFECT rodo ir šio kompiuterio VST3 papildinius. Nekantrauju išgirsti, ką sukursi.
+The sound person takes a bow. So does the professor. He will take two.	Garso režisierius nusilenkia. Profesorius irgi. Jis nusilenks du kartus.
+That letter works too. But the pattern I wrote says J. Humour me.	Ir ta raidė tinka. Bet mano parašytas paternas sako J. Padaryk man malonumą.
+FACE	VEIDAS
+Deckboy's little companion, your way	Mažasis Deckboy palydovas, kaip tau patinka
+Eyes	Akys
+Mouth	Burna
+Stars	Žvaigždės
+Movement	Judesys
+Moods	Nuotaikos
+Pokes	Badymai
+Talks about	Kalba apie
+Your lines	Tavo eilutės
+Clear your lines	Išvalyti tavo eilutes
+Start again	Pradėti iš naujo
+BARS	BRŪKŠNIAI
+DOTS	TAŠKAI
+WIDE	PLAČIOS
+SLEEPY	MIEGUISTOS
+SMILE	ŠYPSENA
+GRIN	VYPSNIS
+FLAT	TIESI
+OH	O!
+THEME	TEMA
+STILL	RAMUS NEJUDANTIS
+CALM	RAMUS
+LIVELY	GYVAS
+TIPS	PATARIMAI
+YOUR LINES	TAVO EILUTĖS
+QUIET	TYLUS
+Add a line	Pridėti eilutę
+what Deckboy says, one line at a time	ką sako Deckboy, po vieną eilutę
+PATTERN@tracker	PATTERN
+TRACKER	TREKERIS
+making {1}%	kuriama {1}%
+no upscaler	nėra didintuvo
+upscale copy	padidinta kopija
+upscale queued: the copy arrives as a new cue after this one	padidinimas eilėje: kopija atsiras kaip naujas ženklas po šio
+A sharper, bigger copy made by Real-ESRGAN in the encoder queue. It arrives as a new cue after this one, which keeps its file	Ryškesnė, didesnė kopija, kurią Real-ESRGAN sukuria koduotuvo eilėje. Ji atsiras kaip naujas ženklas po šio, kuris išlaiko savo failą
+Upscaling needs Real-ESRGAN: from github.com/xinntao/Real-ESRGAN, Releases, take the realesrgan-ncnn-vulkan zip for this computer and put the program and its models folder in {1}	Didinimui reikia Real-ESRGAN: iš github.com/xinntao/Real-ESRGAN, Releases, atsisiųskite realesrgan-ncnn-vulkan zip šiam kompiuteriui ir įdėkite programą bei jos models aplanką į {1}
+{1}: loading	{1}: įkeliama
+opening the plugin...	atidaromas papildinys...
+{1} is still loading: it may be waiting on a window of its own	{1} vis dar įkeliamas: galbūt laukia savo lango
+{1} has not opened: the render goes on without it	{1} neatsidarė: atvaizdavimas tęsiasi be jo
+on: failed	įj.: nepavyko
+live upscale	tiesioginis didinimas
+on: {1} x{2}	įj.: {1} x{2}
+on: not needed	įj.: nereikia
+on: not offered	įj.: nesiūloma
+Live upscale: {1}	Tiesioginis didinimas: {1}
+on: 8-bit SDR only	įj.: tik 8-bit SDR
+on: see NVIDIA app	įj.: žr. NVIDIA programėlę
+on: not with effects	įj.: ne su efektais
+the driver refused {1}	tvarkyklė atmetė {1}
+ON, OFF, STATUS or PROBE	ON, OFF, STATUS arba PROBE
+Intel video super resolution	Intel vaizdo superraiška
+needs the Direct3D 11 renderer	reikia Direct3D 11 atvaizdavimo modulio
+live upscale: video file cues only	tiesioginis didinimas: tik vaizdo failų ženklams
+no output is open to ask its graphics card	neatidaryta jokia išvestis, kurios grafikos kortelės būtų galima paklausti
+the picture did not change: Intel's upscaler needs Xe graphics or later	vaizdas nepasikeitė: Intel didinimo funkcijai reikia Xe ar naujesnės grafikos
+not offered on this computer: Deckboy asks NVIDIA and Intel graphics cards on Windows	šiame kompiuteryje nesiūloma: Deckboy klausia NVIDIA ir Intel grafikos kortelių sistemoje Windows
+this graphics card offers no upscaler Deckboy can ask for (it asks NVIDIA and Intel cards)	ši grafikos kortelė nesiūlo didinimo funkcijos, kurios Deckboy galėtų paprašyti (jis klausia NVIDIA ir Intel kortelių)
+the picture did not change: turn on Video Super Resolution in the NVIDIA app (System > Video). It needs an RTX graphics card	vaizdas nepasikeitė: įjunk Video Super Resolution NVIDIA programėlėje (System > Video). Reikia RTX grafikos kortelės
+Drawn bigger than its own size, the picture goes through the graphics card's own upscaler as it plays: NVIDIA's RTX Video Super Resolution or Intel's, on Windows. 8-bit SDR video without effects	Pieštas didesnis nei savo dydis, vaizdas grojant eina per pačios grafikos kortelės didinimo funkciją: NVIDIA RTX Video Super Resolution arba Intel, sistemoje Windows. 8-bit SDR vaizdas be efektų
+spread	plotis
+lay out speakers	išdėstyti garsiakalbius
+0 a point; 100 fills a side of the room	0 taškas; 100 užpildo vieną salės pusę
+Place this cue in the room the named outputs make, and move it across it	Pastatyti šį cue į salę, kurią sudaro pavadinti išėjimai, ir judinti jį po ją
+cue audio: placed in the room	cue garsas: pastatytas salėje
+cue audio: the patch's own pairs	cue garsas: paties patch poros
+no speakers placed	garsiakalbių neišdėstyta
+speakers: laid out round the room	garsiakalbiai: išdėstyti aplink salę
+Put every named output round the room: the first pair in front, the rest behind	Išdėstyti visus pavadintus išėjimus aplink salę: pirmoji pora priekyje, kiti už jos
+Where this cue stands in the room, the stage at the top: drag to move it	Kur šis cue yra salėje, scena viršuje: vilkite, kad perkeltumėte
+this build receives neither Syphon nor Spout	ši versija negauna nei Syphon, nei Spout
+the encoder's settings could not be saved	nepavyko išsaugoti koduotuvo nuostatų
+ffmpeg stopped without saying why	ffmpeg sustojo nepasakęs kodėl
+The copy was thrown away: {1}	Kopija išmesta: {1}
+{1} was not converted: {2}	{1} nekonvertuota: {2}
+{1} by {2}, {3} to {4}, checked	{1}, atliko {2}, {3} į {4}, patikrinta
+{1} is ready and checked	{1} parengta ir patikrinta
+{1} (converted)	{1} (konvertuota)
+this cue plays its original file	šis signalas groja savo originalų failą
+the original file is not there any more	originalaus failo ten nebėra
+the cue is on air: try again when it has stopped	signalas eteryje: bandykite dar kartą, kai jis sustos
+back to the original file; the copy is kept	grįžta originalus failas; kopija išsaugoma
+"{1}" may not play smoothly here: see Settings > Encoder	"{1}" čia gali būti atkuriama nesklandžiai: žr. Nuostatos > Koduotuvas
+not in the show	nėra šou
+that is in the queue already	tai jau yra eilėje
+All files	Visi failai
+set by the format	nustato formatas
+Automatic	Automatiškai
+type a number...	įveskite skaičių...
+Quality	Kokybė
+0 to 100, or a bitrate like 12 Mbps	0-100 arba sparta, pvz., 12 Mbps
+this output's: {1}	šios išvesties: {1}
+type a size...	įveskite dydį...
+like 1920x1080	pvz., 1920x1080
+The job picks	Parenka užduotis
+this ffmpeg cannot make that format	šis ffmpeg negali sukurti tokio formato
+save these settings...	išsaugoti šias nuostatas...
+delete {1}	ištrinti {1}
+Preset	Šablonas
+a name for these settings	šių nuostatų pavadinimas
+watch a folder...	stebėti aplanką...
+stop watching {1}	nebestebėti {1}
+What lands in the folder is converted by itself	Kas patenka į aplanką, konvertuojama savaime
+Pick what you need. Every copy is checked against the original before a cue uses it.	Pasirinkite, ko reikia. Kiekviena kopija palyginama su originalu, prieš ją naudojant signalui.
+NEEDS IT	REIKIA
+ALL CLIPS	VISI KLIPAI
+QUEUE	EILĖ
+pick a clip	pasirinkite klipą
+waits for the queue	laukia eilės
+trying a few seconds of it...	bandomos kelios sekundės...
+BEFORE	PRIEŠ
+AFTER	PO
+WHOLE PICTURE	VISAS VAIZDAS
+CLOSE UP	IŠ ARTI
+about {1}	apie {1}
+about {1} to make, by {2}; {3} free on the drive	apie {1} darbo, atliks {2}; diske laisva {3}
+No output here is HDR: "HDR to SDR" makes an easier file	Nė viena išvestis čia nėra HDR: "HDR į SDR" duos lengvesnį failą
+Format	Formatas
+Whole picture, no bars	Visas vaizdas, be juostų
+Whole picture, black bars	Visas vaizdas, juodos juostos
+Fill it, cut the edges	Užpildyti, nukirpti kraštus
+Stretch it	Ištempti
+Keep HDR and 10-bit	Išlaikyti HDR ir 10 bitų
+HDR to SDR	HDR į SDR
+Always 10-bit	Visada 10 bitų
+The cue plays the copy	Signalas groja kopiją
+A new cue after it	Naujas signalas po jo
+Only make the file	Tik sukurti failą
+Frame rate	Kadrai/s
+Color	Spalva
+Graphics card	Vaizdo plokštė
+Made by	Atlieka
+Then	Tada
+Save in	Įrašyti į
+Beside the show	Šalia šou
+choose a folder...	pasirinkti aplanką...
+Settings for	Nuostatos
+EVERY CLIP	VISIEMS KLIPAMS
+ONLY THIS CLIP	TIK ŠIAM KLIPUI
+CONVERT THIS CLIP	KONVERTUOTI ŠĮ KLIPĄ
+CONVERT ALL THAT NEED IT ({1})	KONVERTUOTI, KAM REIKIA ({1})
+ADD FILES...	PRIDĖTI...
+WATCH A FOLDER	STEBĖTI APLANKĄ
+{1} left	liko {1}
+Every clip plays well here.	Visi klipai čia groja gerai.
+Nothing is waiting.	Niekas nelaukia.
+Nothing has been made yet.	Dar nieko nesukurta.
+No video clips yet: ADD FILES, or import some.	Vaizdo klipų dar nėra: PRIDĖTI arba importuokite.
+starting	pradedama
+held	sulaikyta
+waiting	laukia
+checking it against the original	lyginama su originalu
+take it off the list	išimti iš sąrašo
+release this job	paleisti šią užduotį
+hold this job	sulaikyti šią užduotį
+move earlier in the queue	perkelti eilėje anksčiau
+RETRY	KARTOTI
+USE ORIGINAL	NAUDOTI ORIGINALĄ
+The cue goes back to its first file; the copy is kept	Signalui grąžinamas pirmasis failas; kopija išsaugoma
+USE COPY	NAUDOTI KOPIJĄ
+ready; the cue changes when it leaves the air	parengta; signalas pasikeis, kai išeis iš eterio
+plays its copy	groja savo kopiją
+in the queue	eilėje
+ffmpeg cannot read this file	ffmpeg negali perskaityti šio failo
+there is no picture in this file	šiame faile nėra vaizdo
+there is no sound in this file	šiame faile nėra garso
+This format has no transparency: see-through parts turn black.	Šiame formate nėra skaidrumo: skaidrios dalys taps juodos.
+HDR becomes SDR, the way Deckboy shows it on an SDR screen.	HDR tampa SDR taip, kaip Deckboy jį rodo SDR ekrane.
+This format cannot hold HDR: it becomes SDR.	Šis formatas netalpina HDR: jis tampa SDR.
+the folder cannot be written to	į aplanką negalima rašyti
+This format is 8-bit: smooth gradients may show steps.	Šis formatas yra 8 bitų: švelniuose perėjimuose gali matytis laipteliai.
+The clip is interlaced: the two fields are joined into whole frames.	Klipas persipynęs: du laukai sujungiami į vientisus kadrus.
+The clip's frame rate wanders, as a phone's does: the copy's is steady.	Klipo kadrų dažnis svyruoja, kaip telefono: kopijos jis pastovus.
+Bigger than the original: this adds size, not detail.	Didesnis už originalą: daugiau dydžio, ne detalių.
+DNxHR needs a picture of at least 256x120	DNxHR reikia bent 256x120 vaizdo
+Only the first sound track goes into this format.	Į šį formatą telpa tik pirmas garso takelis.
+This format holds two sound channels: the others are mixed into them.	Šis formatas turi du garso kanalus: kiti įmaišomi į juos.
+No graphics card here can encode this: the CPU does it.	Jokia vaizdo plokštė čia to nekoduoja: tai atlieka CPU.
+the new file cannot be read	naujo failo negalima perskaityti
+the picture is {1}, not {2}	vaizdas yra {1}, ne {2}
+it is {1} long, and the original is {2}	trukmė {1}, o originalo {2}
+it has {1} frames, and {2} were expected	kadrų yra {1}, o tikėtasi {2}
+it runs at {1} fps, not {2}	veikia {1} fps, ne {2}
+the transparency was lost	skaidrumas prarastas
+the ten-bit picture came out as eight	10 bitų vaizdas tapo 8 bitų
+the HDR was lost	HDR prarastas
+the sound is missing	trūksta garso
+it has {1} sound tracks, not {2}	garso takelių yra {1}, ne {2}
+sound track {1} has {2} channels, not {3}	garso takelis {1} turi {2} kan., ne {3}
+the sound is {1} long, and the original's is {2}	garso trukmė {1}, o originalo {2}
+the picture does not match the original	vaizdas neatitinka originalo
+the drive is full	diskas pilnas
+Deckboy is not allowed to write there, or to read the clip	Deckboy neleidžiama ten rašyti arba skaityti klipo
+the clip is incomplete: it is still being copied, or its recording was cut off	klipas nepilnas: jis dar kopijuojamas arba įrašas nutrūko
+the clip is not there any more	klipo ten nebėra
+the clip is damaged, or ffmpeg does not know its codec	klipas sugadintas arba ffmpeg nežino jo kodeko
+the computer ran out of memory	kompiuteriui pritrūko atminties
+the drive stopped answering	diskas nebeatsako
+no fields in the file yet	faile dar nėra laukų
+no fields in what the address sent	adreso atsiųstuose duomenyse nėra laukų
+no such file	tokio failo nėra
+the address did not answer	adresas neatsakė
+the graphics card would not encode it	vaizdo plokštė atsisakė tai koduoti
+ffmpeg said: {1}	ffmpeg sako: {1}
+the drive has {1} free, and this needs about {2}	diske laisva {1}, o reikia apie {2}
+PLAY SMOOTHLY	GROTI SKLANDŽIAI
+The easiest file for any computer to play	Lengviausias failas bet kuriam kompiuteriui
+KEEP TRANSPARENCY	IŠLAIKYTI SKAIDRUMĄ
+See-through parts stay see-through	Kas skaidru, lieka skaidru
+JUMP AND REVERSE	ŠUOLIAI IR ATGAL
+Every frame whole: instant seeks, reverse	Kiekvienas kadras visas: šuoliai iškart, atbulai
+SEND TO AN EDITOR	MONTAŽUI
+ProRes, full quality, all sound tracks	ProRes, visa kokybė, visi garso takeliai
+SMALL FILE	MAŽAS FAILAS
+To send or post: 1080p at most	Siųsti ar skelbti: ne daugiau kaip 1080p
+SOUND ONLY	TIK GARSAS
+A 24-bit WAV of the clip's sound	24 bitų WAV su klipo garsu
+ORIGINAL	ORIGINALAS
+decodes at {1}x here, and needs 2x	čia dekoduoja {1}x, o reikia 2x
+As it is	Kaip yra
+on: too slow here	įj.: per lėta čia
+{1} plays without live upscale until its next take: too slow for this graphics card	{1} iki kito paleidimo groja be tiesioginio didinimo: per lėta šiai vaizdo plokštei
+plays at {1}x now, {2}x after; 2x is smooth	dabar groja {1}x, po to {2}x; 2x yra sklandu
+plays at {1}x here	čia groja {1}x
+Made smaller, so this computer plays it smoothly.	Sumažinta, kad šis kompiuteris grotų sklandžiai.
+Still slow here: pick a smaller size.	Čia vis dar lėta: pasirinkite mažesnį dydį.
+SIDE BY SIDE	GRETA
+BACKUP LIVE	ATSARGINIS TIESIOGIAI
+BACKUP LIVE: {1}. This phone has the show.	ATSARGINIS TIESIOGIAI: {1}. Šou valdo šis telefonas.
+BACKUP, dark	ATSARGINIS, tamsu
+BACKUP: CARRYING {1} OF {2}	ATSARGINIS: NEŠA {1} IŠ {2}
+BACKUP: carrying {1} of {2} files	ATSARGINIS: neša {1} iš {2} failų
+Carrying the whole show: {1} files	Neša visą šou: {1} failai
+Carrying {1} of {2} files	Neša {1} iš {2} failų
+Dark and silent	Tamsu ir tylu
+Dark and silent, in step	Tamsu ir tylu, sinchroniškai
+FOLLOW the desk to carry its show.	SEK pultą, kad neštum jo šou.
+Fetching the desk's show {1}%	Parsisiunčiamas pulto šou {1}%
+GO and BACK run this phone's copy.	GO ir BACK groja šio telefono kopiją.
+PLAY ALONG	GROTI KARTU
+Re-armed: dark again, following the desk	Vėl paruošta: vėl tamsu, seka pultą
+TAKE OVER	PERIMTI
+TAKE OVER AFTER {1} S QUIET	PERIMTI PO {1} S TYLOS
+Taken over by hand	Perimta rankiniu būdu
+The desk is not leading yet: this phone stays live	Pultas dar nevadovauja: šis telefonas lieka tiesiogiai
+The desk stopped leading on purpose. This backup will not take over.	Pultas tyčia nustojo vadovauti. Šis atsarginis neperims.
+This backup is live: RE-ARM first	Šis atsarginis tiesiogiai: pirma VĖL PARUOŠTI
+Waiting for the desk's show	Laukiama pulto šou
+The desk was silent for {1} s	Pultas tylėjo {1} s
+A backup fetches the media itself.	Atsarginis pats parsisiunčia mediją.
+BACKUP: DARK, {1} FRAMES OFF	ATSARGINIS: TAMSU, {1} KADRŲ SKIRTUMAS
+Dark and silent, {1} frames from the desk	Tamsu ir tylu, {1} kadrų nuo pulto
+RE-ARM puts this phone back to dark, following the desk.	VĖL PARUOŠTI vėl patamsina šį telefoną ir seka pultą.
+RE-ARM waits for the desk to lead again.	VĖL PARUOŠTI laukia, kol pultas vėl vadovaus.
+hard pixels	ryškūs pikseliai
+SMOOTH, HARD or STATUS	GLOTNUS, RYŠKUS arba BŪSENA
+Smooth for video and photos. Hard pixels keeps every pixel square when the picture is drawn bigger or smaller: for pixel art	Glotnus – vaizdo įrašams ir nuotraukoms. Ryškūs pikseliai išlaiko kiekvieną pikselį kvadratinį, kai vaizdas piešiamas didesnis arba mažesnis: pikselių menui
+Library: {1}	Biblioteka: {1}
+NDI library added ({1})	NDI biblioteka pridėta ({1})
+{1} watching	{1} žiūri
+{1} watching, ON PROGRAM	{1} žiūri, EFYRE
+{1} watching, on preview	{1} žiūri, peržiūroje
+Send the picture and sound over NDI. Add NDI's library once: get NDI's free SDK for Android from ndi.video, then pick libndi.so from its arm64-v8a folder.	Siųskite vaizdą ir garsą per NDI. Vieną kartą pridėkite NDI biblioteką: atsisiųskite nemokamą NDI SDK Androidui iš ndi.video ir pasirinkite libndi.so iš aplanko arm64-v8a.
+ADD NDI LIBRARY	PRIDĖTI NDI BIBLIOTEKĄ
+REPLACE NDI LIBRARY	PAKEISTI NDI BIBLIOTEKĄ
+NDI: ON	NDI: ĮJ.
+NDI: OFF	NDI: IŠJ.
+SIZE 1280x720	DYDIS 1280x720
+SIZE 1920x1080	DYDIS 1920x1080
+SIZE AS PROGRAM	DYDIS KAIP PROGRAMOS
+Sending as "{1}"	Siunčia kaip „{1}“
+No receiver yet: nothing is read back until one connects.	Imtuvo dar nėra: niekas neskaitoma atgal, kol kuris nors neprisijungs.
+added	pridėta
+This Pocket was built without NDI.	Šis Pocket sukurtas be NDI.
+no NDI library on this phone	šiame telefone nėra NDI bibliotekos
+That file is not a library.	Šis failas nėra biblioteka.
+That library is 32-bit: pick the one in arm64-v8a.	Ši biblioteka 32 bitų: pasirinkite esančią arm64-v8a.
+That library is not for this phone: pick the one in arm64-v8a.	Ši biblioteka ne šiam telefonui: pasirinkite esančią arm64-v8a.
+Could not read that file.	Nepavyko perskaityti failo.
+That file is too big to be NDI's library.	Failas per didelis būti NDI biblioteka.
+Could not keep the library.	Nepavyko išsaugoti bibliotekos.
+That is not NDI's library ({1}).	Tai ne NDI biblioteka ({1}).
+NDI could not make the sender	NDI nepavyko sukurti siųstuvo
+NDI ON PROGRAM	NDI EFYRE
 A virtual raster with independent horizontal and vertical deflection, twist, scanning, glow and two colours. Set speed to zero to hold the field.	Virtualus rastras su nepriklausoma horizontalia ir vertikalia spindulio nuokrypa, sukimu, skenavimu, švytėjimu ir dviem spalvomis. Nustatykite greitį į nulį, kad laukas sustingtų.
 Illuminated raster traces projected over a procedural heightfield. Adjust depth, scan density, width, motion and palette.	Šviečiančios rastro linijos projektuojamos virš procedūriškai sukurto aukščių lauko. Reguliuokite gylį, skenavimo tankį, linijos plotį, judėjimą ir paletę.
+SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> or APPLY	SCREENS STAGE: STATUS, PERFORMANCE, SET <what> <value> arba APPLY
+unknown	nežinoma
+Seed	Atsitiktinė sėkla
+Thickness	Storis
+Wavelength	Bangos ilgis
+Art-Net Pixels	Art-Net pikseliai
+Invalid Art-Net pixel mapping	Netinkamas Art-Net pikselių susiejimas
+bundle: project-relative shader export is not supported yet	paketas: šeiderių, kurių keliai santykiniai projekto atžvilgiu, eksportas dar nepalaikomas
+GPU required	reikia GPU
+Blend vector warp from along-motion to perpendicular	Maišyk vektorių deformaciją nuo judesio krypties iki statmenos krypties
+Chromatic Slip	Chromatinis poslinkis
+Confidence Fracture	Patikimumo lūžis
+FX MOSHLFO SYNC: ON or OFF	FX MOSHLFO SYNC: ON arba OFF
+FX MOSHLFO: expected ON/OFF or one oscillator property and value	FX MOSHLFO: tikėtasi ON/OFF arba osciliatoriaus savybės ir jos vertės
+FX MOSHLFO: expected a finite number	FX MOSHLFO: laukiamas baigtinis skaičius
+FX MOSHLFO: expected effect number and STRENGTH or SHAPE	FX MOSHLFO: tikėtasi efekto numerio ir STRENGTH arba SHAPE
+FX MOSHLFO: only Flow Mosh has a motion operator	FX MOSHLFO: tik Flow Mosh turi judesio operatorių
+FX MOSHOP: REF|FRACTURE|SLIP strength shape (0-1)	FX MOSHOP: REF|FRACTURE|SLIP stiprumas forma (0-1)
+FX MOSHOP: expected an effect number	FX MOSHOP: tikėtasi efekto numerio
+FX MOSHOP: only Flow Mosh has a motion operator	FX MOSHOP: tik Flow Mosh turi judesio operatorių
+FX: use LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR	FX: naudokite LIST | ADD <effect> [amount] | AMOUNT <n> <v> | PARAM <n> <A-F> <0-1> | CHOICE <n> <A|B> <name> | LFO <n> <A-G> ... | MOSHOP <n> ... | MOSHLFO <n> ... | COPY | PASTE | CLEAR
+Operator shape oscillator	Operatoriaus formos osciliatorius
+Operator strength oscillator	Operatoriaus stiprumo osciliatorius
+Optional live vector operator. Reference is the original shader. Fracture uses a residual proxy, Slip varies channel vector direction. Unsupported cards retain the original shader.	Pasirenkamas tiesioginio vaizdo vektorių operatorius. Atskaita naudoja pirminį šešėliuoklį. Lūžis naudoja liekaną kaip netiesioginį rodiklį; Poslinkis keičia kiekvieno kanalo vektorių kryptį. Nepalaikančios vaizdo plokštės išlaiko pirminį šešėliuoklį.
+Reference	Atskaita
+Residual sensitivity, not measured optical-flow confidence	Jautrumas liekanai, o ne išmatuotas optinio srauto patikimumas
+Strength of the optional operator; 0 is the original shader	Pasirenkamo operatoriaus stiprumas; 0 išlaiko pirminį šešėliuoklį
+operator	operatorius
+Operator shape	Operatoriaus forma
+Operator strength	Operatoriaus stiprumas
+Separates colour channels across motion.	Atskiria spalvų kanalus skersai judėjimo.
+Darkens the retained image over time.	Laikui bėgant tamsina išlaikytą vaizdą.
+Suppresses low-luminance areas.	Slopina mažo skaisčio sritis.
+Spectrum Prism — two stereo rings of phosphor with a quiet calibration graticule. Listens to Deckboy's active input, otherwise the focused playing playlist.	Spektrinė prizmė — du stereo fosforo žiedai su subtiliu kalibravimo tinkleliu. Klauso aktyvios Deckboy įvesties, o jei jos nėra — fokusuoto grojančio grojaraščio.
+record audio pipe connection failed	Nepavyko prijungti įrašymo garso kanalo
+record audio pipe connection timed out	Baigėsi įrašymo garso kanalo prijungimo laikas
+record audio pipe startup backlog exceeded	Įrašymo garso kanalo paleidimo eilė viršijo ribą
+LUMINANCE MATTE	SKAISČIO KAUKĖ
+Luminance matte	Skaisčio kaukė
+MATTE STATUS|BUILTIN|LOAD <local file>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF	MATTE STATUS|BUILTIN|LOAD <vietinis failas>|FEATHER 0..0.5|LAYOUT FIT/FILL/STRETCH|INVERT ON/OFF
+Reveal light pixels first	Pirmiausia atskleisti šviesius pikselius
+Softness in normalized luminance, 0 is hard	Normalizuoto skaisčio švelnumas, 0 reiškia aštrų kraštą
+Stretch, fit with transparent-black bars, or fill with a centred crop	Ištempti, sutalpinti su skaidriomis juodomis juostomis arba užpildyti apkerpant centre
+cue paste: matte asset unavailable in this show	Įklijuojant cue: kaukės išteklius šiame šou neprieinamas
+matte asset budget exceeded	Viršytas kaukių išteklių biudžetas
+matte asset memory budget exceeded	Viršytas kaukių išteklių atminties biudžetas
+matte feather: 0..0.5	Kaukės krašto švelnumas: 0..0.5
+matte file path cannot be resolved	Nepavyksta nustatyti kaukės failo kelio
+matte invert: ON or OFF	Invertuoti kaukę: ON arba OFF
+matte layout: FIT, FILL or STRETCH	Kaukės išdėstymas: FIT, FILL arba STRETCH
+matte: select an incoming cue first	Kaukė: pirma pasirinkite įeinantį cue
+select an incoming cue first	Pirma pasirinkite įeinantį cue
+unknown MATTE command	Nežinoma MATTE komanda
+bundle: disarm outputs and stop playback before preparing shader assets	Paketas: prieš ruošiant šešėlių programų išteklius, išjunkite išvestis ir sustabdykite atkūrimą
+fit	Sutalpinti
+The Shifting Realms	Kintančios karalystės
+private preview	Privati peržiūra
+isolated projection preview (F9 closes)	Atskira projekcijos peržiūra (F9 uždaro)
+Separate preview unavailable	Atskira peržiūra neprieinama
+Move the game projection window onto a separate display before fullscreen.	Prieš įjungdami viso ekrano režimą, žaidimo projekcijos langą perkelkite į atskirą ekraną.
+CALIBRATION: drag 4 corners | F2 identity | C exit | F5 save room	KALIBRAVIMAS: vilkite 4 kampus | F2 tapatybė | C išeiti | F5 išsaugoti kambarį
+Invalid / folded corner pin rejected	Netinkamas arba užlenktas kampų koregavimas atmestas
+MAP: left click polygon / Enter lock / right-drag vertex / Backspace remove	ŽEMĖLAPIS: kairiuoju pelės mygtuku daugiakampis / Enter fiksuoti / dešiniuoju vilkti viršūnę / Backspace pašalinti
+SIGNAL MATCH: first 3 signals / A,D,W and arrows / pad d-pad or stick + South	SIGNALŲ VARŽYBOS: pirmi 3 signalai / A,D,W ir rodyklės / krypties valdiklis arba svirtelė + South
+Tab map | C calibrate | F9 output | F10 fullscreen | P pause | R reset	Tab žemėlapis | C kalibruoti | F9 išvestis | F10 visas ekranas | P pauzė | R atkurti
+F2 default layout | Esc cancel draft | convex obstacles: max 12 points	F2 numatytasis išdėstymas | Esc atšaukti juodraštį | iškilios kliūtys: daugiausia 12 taškų
+Invalid geometry or room file action rejected.	Netinkama geometrija ar kambario failo operacija atmesta.
+Room saved / loaded	Kambarys išsaugotas / įkeltas
+F5 save room | F6 reload room	F5 išsaugoti kambarį | F6 iš naujo įkelti kambarį
+Use --room FILE.pixroom to enable explicit map saving.	Naudokite --room FILE.pixroom, kad būtų galima aiškiai išsaugoti žemėlapį.
+DRAW - R RESET	LYGIOSIOS – R ATKURTI
+TEAL WINS - R RESET	ŽALSVA LAIMI – R ATKURTI
+AMBER WINS - R RESET	GINTARINĖ LAIMI – R ATKURTI
+Close every Deckboy instance (including legacy/default builds), then run:	Uždarykite visus Deckboy egzempliorius (įskaitant ankstesnes/numatytąsias versijas), tada vykdykite:
+Test only:	Tik testas:
+Pixellandia cannot start while Deckboy owns the session, or its gate is unavailable	Pixellandia negali paleisti, kol sesija priklauso Deckboy arba sesijos užraktas neprieinamas
+Invalid room file; no state changed.	Netinkamas kambario failas; būsena nepakeista.
+Unable to load interface language	Nepavyko įkelti sąsajos kalbos
+Unable to load interface font	Nepavyko įkelti sąsajos šrifto
+Unable to initialize Pixellandia	Nepavyko inicijuoti Pixellandia
+Invalid command line.	Netinkama komandinė eilutė.
+cannot locate per-user LocalAppData	Nepavyksta rasti naudotojo LocalAppData
+session gate already owned	Sesijos užraktas jau užimtas
+cannot open session gate	Nepavyksta atidaryti sesijos užrakto
+session gate is not a plain file	Sesijos užraktas nėra paprastas failas
+session gate lock refused	Sesijos užraktas atmestas
+session gate not a regular file owned by this user	Sesijos užraktas nėra įprastas šio naudotojo failas
+load image or shader	Įkelti vaizdą arba šeiderį
+change matte file	Keisti kaukės failą
+Select a local PNG/JPEG or ISF shader; the matte is prepared before TAKE	Pasirinkite vietinį PNG/JPEG arba ISF šeiderį; kaukė paruošiama prieš TAKE
+animated built-in	Animuotas įtaisytasis laukas
+Use the built-in animated luminance field	Naudoti įtaisytąjį animuotą skaisčio lauką
+Cue {1}: luminance matte needs the live GPU output; offline render is not supported	Cue {1}: skaisčio kaukei reikalinga tiesioginė GPU išvestis; išankstinis generavimas į failą nepalaikomas
+Not yet: {1}	Dar negalima: {1}
+render: {1}	Generavimas: {1}
+matte: {1}	Kaukė: {1}
+bundle: {1}	Paketas: {1}
+on	įjungta
+asset belongs to another project or has a stale URI binding	Išteklius priklauso kitam projektui arba turi pasenusią URI sąsają
+asset changed while reading	Išteklius pasikeitė skaitant
+asset could not be read	Nepavyko perskaityti ištekliaus
+asset destination collision	Ištekliaus paskirties kelio konfliktas
+asset folder unavailable	Išteklių aplankas neprieinamas
+asset is not a regular file	Išteklius nėra įprastas failas
+asset path cannot be made absolute	Nepavyksta nustatyti absoliutaus ištekliaus kelio
+bundle asset stage already used	Paketo išteklių paruošimo etapas jau panaudotas
+bundle destination folder is unavailable	Paketo paskirties aplankas neprieinamas
+bundle destination has too many sibling entries	Paketo paskirties aplanke per daug to paties lygio įrašų
+bundle destination is the live show	Paketo paskirtis yra veikiantis šou
+cannot inspect bundle destination folder	Nepavyksta patikrinti paketo paskirties aplanko
+cannot read staged shader	Nepavyksta perskaityti paruošto šeiderio
+could not create asset folder	Nepavyko sukurti išteklių aplanko
+could not create staged asset	Nepavyko sukurti paruošto ištekliaus
+could not reserve asset group	Nepavyko rezervuoti išteklių grupės
+could not reserve bundle asset directory	Nepavyko rezervuoti paketo išteklių katalogo
+could not stage shader/matte bundle assets	Nepavyko paruošti šeiderių / kaukių paketo išteklių
+live matte asset budget exceeded (including undo and held TAKEs)	Viršytas aktyvių kaukių išteklių biudžetas (įskaitant atšaukimą ir išlaikytus TAKE)
+matte asset count budget exceeded	Viršyta kaukių išteklių skaičiaus riba
+matte file could not be prepared	Nepavyko paruošti kaukės failo
+matte file is missing	Trūksta kaukės failo
+matte filename is not portable	Kaukės failo vardas neperkeliamas
+matte is not prepared for this source; reload before bundling	Kaukė neparuošta šiam šaltiniui; prieš pakuodami įkelkite iš naujo
+matte must be PNG/JPEG or an ISF shader	Kaukė turi būti PNG/JPEG arba ISF šeideris
+matte path cannot be resolved	Nepavyksta nustatyti kaukės kelio
+matte shader cannot use audioFFT yet	Kaukės šeideris dar negali naudoti audioFFT
+matte shader exceeds 32 MiB asset budget	Kaukės šeideris viršija 32 MiB išteklių biudžetą
+no unused bundle asset directory	Nėra nenaudojamo paketo išteklių katalogo
+prepared matte differs from disk; reload before bundling	Paruošta kaukė skiriasi nuo failo diske; prieš pakuodami įkelkite iš naujo
+shader bundle decoded asset budget exceeded	Viršytas dekoduotų šeiderių paketo išteklių biudžetas
+shader or matte asset path cannot be resolved	Nepavyksta nustatyti šeiderio ar kaukės ištekliaus kelio
+shader unavailable	Šeideris neprieinamas
+shader/matte bundle asset count budget exceeded	Viršyta šeiderių / kaukių paketo išteklių skaičiaus riba
+shader/matte bundle byte budget exceeded or file unreadable	Viršytas šeiderių / kaukių paketo baitų biudžetas arba failas neperskaitomas
+staged asset URI is not portable	Paruošto ištekliaus URI neperkeliamas
+staged asset failed destination binding	Nepavyko susieti paruošto ištekliaus su paskirtimi
+staged asset write failed	Nepavyko įrašyti paruošto ištekliaus
+staged shader changed while reading	Paruoštas šeideris pasikeitė skaitant
+staged shader could not compile	Nepavyko sukompiliuoti paruošto šeiderio
+staged shader imports changed	Paruošto šeiderio importai pasikeitė
+staged shader source exceeds limit	Paruošto šeiderio pirminis kodas viršija ribą
+staged shader/import manifest differs	Paruošto šeiderio ir importų manifestas skiriasi
+cannot read shader	Nepavyksta perskaityti šeiderio
+cannot resolve project folder	Nepavyksta nustatyti projekto aplanko
+cannot resolve project-relative shader	Nepavyksta nustatyti projekto atžvilgiu santykinio šeiderio kelio
+cannot resolve shader folder	Nepavyksta nustatyti šeiderių aplanko
+case-insensitive asset destination collision: {1}	Ištekliaus paskirties konfliktas nepaisant raidžių dydžio: {1}
+could not inspect shader assets	Nepavyko patikrinti šeiderio išteklių
+cue has no shader path	Cue neturi šeiderio kelio
+imported image collides with shader filename	Importuotas vaizdas konfliktuoja su šeiderio failo vardu
+imported image escapes shader folder: {1}	Importuotas vaizdas yra už šeiderių aplanko ribų: {1}
+imported image path is not portable: {1}	Importuoto vaizdo kelias neperkeliamas: {1}
+invalid project-relative shader path	Netinkamas projekto atžvilgiu santykinis šeiderio kelias
+project shader is missing or outside project folder	Projekto šeiderio nėra arba jis yra už projekto aplanko ribų
+project shader's asset folder is outside project folder	Projekto šeiderio išteklių aplankas yra už projekto aplanko ribų
+project-relative shader must be resolved by opening its show	Projekto atžvilgiu santykinį šeiderį reikia nustatyti atidarant jo šou
+shader changed while reading	Šeideris pasikeitė skaitant
+shader filename is not portable	Šeiderio failo vardas neperkeliamas
+shader is not a regular file	Šeideris nėra įprastas failas
+shader is unreadable or exceeds the source limit	Šeideris neperskaitomas arba viršija pirminio kodo ribą
+shader: {1}	Šeiderio klaida: {1}
+this shader cannot run: {1}	Šio šeiderio negalima vykdyti: {1}
+Broad patterns at 0, fine and closely spaced at 100	Platūs raštai ties 0, smulkūs ir tankiai išsidėstę ties 100
+Change the initial shape and phase of the field	Keisti pradinę lauko formą ir fazę
+Collapse/expand the optical laboratory's controls	Sutraukti/išskleisti optikos laboratorijos valdiklius
+Colour of the monochromatic light; violet to red	Monochromatinės šviesos spalva; nuo violetinės iki raudonos
+FIELD	LAUKAS
+Film thickness changes its interference colours	Plėvelės storis keičia jos interferencines spalvas
+Optical path difference changes the polarizer colours	Optinių kelių skirtumas keičia poliarizacijos spalvas
+Overall light intensity before display encoding	Bendras šviesos intensyvumas prieš koduojant ekranui
+Play the repeating motion forwards, backwards or back and forth	Atkurti pasikartojantį judesį pirmyn, atgal arba pirmyn ir atgal
+Polarizer	Poliarizatorius
+Rotate the direction of the interference fringes	Pasukti interferencinių juostelių kryptį
+Seconds for one full cycle of motion	Vieno viso judesio ciklo trukmė sekundėmis
+Thin film	Plona plėvelė
+Thin-film colours, two-beam fringes or polarizer colour patterns	Plonų plėvelių spalvos, dviejų spindulių interferencinės juostelės arba poliarizacijos spalvų raštai
+Turn the analyser relative to the first polarizer	Pasukti analizatorių pirmojo poliarizatoriaus atžvilgiu
+Two beams	Du spinduliai
+Raster	Atvaizdavimo raiška
+raster	atvaizdavimo raiška
+Detail raster	Raiška pagal detalumą
+Native raster	Savoji raiška
+Detail raster follows the Detail setting; Native raster keeps the legacy GPU raster	Raiška pagal detalumą atitinka nuostatą „Detalumas“; savoji raiška išlaiko ankstesnį GPU rastrą
+Other machines may	Kiti įrenginiai gali
+RUN THE SHOW ONLY	TIK VESTI ŠOU
+RUN AND EDIT	VESTI IR REDAGUOTI
+Phones, panels and other machines can run the show, not change it	Telefonai, pultai ir kiti įrenginiai gali vesti šou, bet ne jį keisti
+Phones, panels and other machines can run and change the show	Telefonai, pultai ir kiti įrenginiai gali vesti ir keisti šou
+live lane  |  {1} / {2} set trim  |  click or drag to seek	tiesioginė juosta  |  {1} / {2} nustato kirpimą  |  spustelėkite arba vilkite
+kuwahara	Kuwahara
+infinite zoom	begalinis priartinimas
+copy scale	kopijos mastelis
+zoom speed	priartinimo greitis
+turn per level	pasukimas vienam lygiui
+delay per level	delsa vienam lygiui
+Radius of four painterly smoothing quadrants, up to twelve pixels on the experimental GPU.	Keturių tapybiško glodinimo kvadrantų spindulys, iki dvylikos pikselių eksperimentiniame GPU.
+Size of each nested copy.	Kiekvienos įdėtinės kopijos dydis.
+Signed levels per second; centre holds the zoom.	Lygiai per sekundę su ženklu; vidurinė padėtis sustabdo priartinimą.
+Horizontal centre of each nested copy.	Kiekvienos įdėtinės kopijos horizontalusis centras.
+Vertical centre of each nested copy.	Kiekvienos įdėtinės kopijos vertikalusis centras.
+Rotation per level; centre is no rotation.	Pasukimas vienam lygiui; viduryje pasukimo nėra.
+Up to two earlier frames per level, bounded by the device memory budget.	Iki dviejų ankstesnių kadrų vienam lygiui, atsižvelgiant į įrenginio atminties ribą.
+Volumetric Fireside	Tūrinis židinys
+Static bake (RAM)	Išankstinis statinis atvaizdavimas (RAM)
+static image bake requires one image cue	išankstiniam statinio vaizdo atvaizdavimui reikia vienos vaizdo užuominos
+static image bake is not supported for this cue	šiai užuominai išankstinis statinio vaizdo atvaizdavimas nepalaikomas
+static image bake failed	išankstinis statinio vaizdo atvaizdavimas nepavyko
+tracking mode	sekimo režimas
+Choose a detector preset; changing it disables tracking until you arm again	Pasirinkite detektoriaus nuostatą; ją pakeitus sekimas išjungiamas iki pakartotinio aktyvinimo
+visual tracker (experimental)	vaizdinis sekimas (eksperimentinis)
+disable visual tracking	išjungti vaizdinį sekimą
+arm for selected live cue	aktyvinti pasirinktai tiesioginei užuominai
+Session only: cut the selected live video on the focused output using detected regions. A new cue or seek requires re-arming	Tik šiai sesijai: maskuoja pasirinktą tiesioginį vaizdą aktyvioje išvestyje pagal aptiktas sritis. Naujai užuominai arba perėjimui reikia pakartotinio aktyvinimo
+launcher configuration	paleidiklio konfigūracija
+red markers	raudonos žymos
+green markers	žalios žymos
+blue markers	mėlynos žymos
+bright regions	šviesios sritys
+visual tracking armed; waiting for frame	vaizdinis sekimas parengtas; laukiama kadro
+visual tracking active	vaizdinis sekimas aktyvus
+visual tracking: no fresh region; picture unchanged	vaizdinis sekimas: nėra naujos srities; vaizdas nepakitęs
+visual tracking unsupported here; picture unchanged	vaizdinis sekimas čia nepalaikomas; vaizdas nepakitęs
+visual tracking source changed; disable and re-arm	pasikeitė vaizdinio sekimo šaltinis; išjunkite ir aktyvinkite dar kartą
+visual tracking worker unavailable	vaizdinio sekimo procesas nepasiekiamas
+visual tracking off	vaizdinis sekimas išjungtas
+visual tracking armed on another deck or output	vaizdinis sekimas parengtas kitame denyje arba išvestyje
+pickup tube	kameros vaizdo priėmimo vamzdis
+tube lag	vamzdžio inercija
+tube exposure	vamzdžio ekspozicija
+beam bloom	pluošto švytėjimas
+tube temperature	vamzdžio temperatūra
+How long bright charge remains after the scene moves.	Kiek laiko šviesių sričių krūvis išlieka scenai pajudėjus.
+How easily light saturates the pickup tube's charge well.	Kaip lengvai šviesa prisotina vaizdo priėmimo vamzdžio krūvio duobę.
+Soft beam spill from overexposed parts of the picture.	Švelnus pluošto išplitimas iš perlaikytų vaizdo sričių.
+Shifts the relative decay time of the red and blue tubes.	Keičia santykinį raudonojo ir mėlynojo vamzdžių krūvio nykimo laiką.
+tape physical	fizinė magnetinė juosta
+oxide loss	oksido praradimas
+head spacing	tarpas tarp juostos ir galvutės
+timebase error	laiko bazės klaida
+chroma drift	spalvingumo dreifas
+tracking error	takelio sekimo klaida
+copy generations	kopijų kartos
+Missing magnetic material causes clustered horizontal dropouts and previous-line concealment.	Trūkstant magnetinės medžiagos susidaro grupiniai horizontalūs signalo praradimai, maskuojami ankstesne eilute.
+A gap between the tape and head reduces short-wavelength detail and adds playback noise.	Tarpas tarp juostos ir galvutės sumažina trumpųjų bangų detales ir prideda atkūrimo triukšmą.
+Correlated timing errors bend lines, including the head-switch region near the bottom.	Susijusios laiko klaidos iškreipia eilutes, įskaitant galvučių perjungimo sritį apačioje.
+Low-bandwidth colour arrives late and its phase drifts independently from brightness.	Siauros juostos spalvingumo signalas vėluoja, jo fazė dreifuoja nepriklausomai nuo šviesumo.
+Misaligned tracks cause a moving noise band and neighbouring-line leakage.	Nesutapę takeliai sukuria judančią triukšmo juostą ir gretimų eilučių persidengimą.
+Additional analogue generations reduce detail and colour fidelity.	Papildomos analoginių kopijų kartos mažina detalumą ir spalvų tikslumą.
+video standard	vaizdo standartas
+Musical modulation	Muzikinė moduliacija
+Chladni (bass glow)	Chladni (bosų švytėjimas)
+Waiting for audio	Laukiama garso
+Experimental: uses the selected live input or focused playlist. Original Chladni only; manual oscillators take priority.	Eksperimentinė: naudojama pasirinkta tiesioginė įvestis arba aktyvus grojaraštis. Tik originalus Chladni; pirmenybė rankiniams osciliatoriams.
+Modulation target	Moduliacijos tikslas
+Modulation source	Moduliacijos šaltinis
+Modulation depth	Moduliacijos gylis
+Modulation attack	Moduliacijos kilimas
+Modulation release	Moduliacijos slopimas
+Musical signal	Muzikinis signalas
+Focused effect value	Aktyvaus efekto vertė
+Chladni line glow	Chladni linijų švytėjimas
+Vignette amount	Vinjetės stiprumas
+Ripple amount	Bangavimo stiprumas
+Solarise amount	Soliarizacijos stiprumas
+Kick (low onset)	Bosinis būgnas (žemas impulsas)
+Mids	Vidutiniai dažniai
+Highs	Aukštieji dažniai
+No matching effect	Nėra atitinkančio efekto
+Base {1}% / live {2}%	Bazinė {1}% / gyva {2}%
+Experimental: applies one selected route to matching active effects. Uses live input or focused playlist; manual oscillators take priority.	Eksperimentinė: taiko vieną pasirinktą maršrutą atitinkantiems aktyviems efektams. Naudoja tiesioginę įvestį arba aktyvų grojaraštį; pirmenybė rankiniams osciliatoriams.
+Click to cycle. Session only.	Spustelėkite, kad perjungtumėte. Tik ši sesija.
+morph visual look - 4 beats	vaizdo išvaizdos perėjimas - 4 dūžiai
+morph visual look - 8 beats	vaizdo išvaizdos perėjimas - 8 dūžiai
+morph visual look - 16 beats	vaizdo išvaizdos perėjimas - 16 dūžių
+cancel look morph	atšaukti išvaizdos perėjimą
+look morph cancelled	išvaizdos perėjimas atšauktas
+look morph unavailable	išvaizdos perėjimas nepasiekiamas
+look morph changes render path	išvaizdos perėjimas keičia atvaizdavimo kelią
+look morph armed	išvaizdos perėjimas parengtas
+look morph complete	išvaizdos perėjimas baigtas
+MCP look read access	MCP išvaizdos skaitymo prieiga
+MCP draft edits	MCP juodraščio redagavimas
+MCP synthetic preview	Sintetinė MCP peržiūra
+MCP save proposals	MCP išsaugojimo pasiūlymai
+MCP pending look	Laukianti MCP išvaizda
+Approve proposed look	Patvirtinti siūlomą išvaizdą
+Cancel proposed look	Atšaukti siūlomą išvaizdą
+Undo MCP preset	Atšaukti MCP išankstinę nuostatą
+MCP look requires an offline desk	MCP išvaizdai būtinas neaktyvus pultas
+No MCP preset to undo	Nėra atšauktinos MCP nuostatos
+MCP undo refused: preset changed	MCP atšaukimas atmestas: nuostata pakeista
+MCP preset reverted	MCP nuostata atkurta
+MCP client disconnected	MCP klientas atsijungė
+MCP proposal cancelled	MCP pasiūlymas atšauktas
+No MCP save proposal	Nėra MCP išsaugojimo pasiūlymo
+MCP preset saved	MCP nuostata išsaugota
+MCP save refused: name or show changed	MCP išsaugojimas atmestas: pakeistas pavadinimas arba šou
+Enable MCP look read access first	Pirmiausia įjunkite MCP skaitymo prieigą
+Enable MCP draft edits first	Pirmiausia įjunkite MCP juodraščio redagavimą
+Projection calibration (simulator)	Projekcijos kalibravimas (simuliatorius)
+Arm offline simulation	Įjungti neprijungtą simuliaciją
+Preview next stripe	Peržiūrėti kitą juostą
+Capture simulated scan	Užfiksuoti simuliuotą skenavimą
+Apply to inactive output	Taikyti neaktyviai išvesčiai
+Cancel calibration	Atšaukti kalibravimą
+Calibration not armed	Kalibravimas neparengtas
+Simulation ready	Simuliacija parengta
+Capturing simulated scan	Fiksuojamas simuliuotas skenavimas
+Scan complete: review proposal	Skenavimas baigtas: peržiūrėkite pasiūlymą
+Calibration applied to inactive output	Kalibravimas pritaikytas neaktyviai išvesčiai
+Calibration cancelled	Kalibravimas atšauktas
+Calibration rejected: output or show changed	Kalibravimas atmestas: pasikeitė išvestis arba šou
+Calibration requires an inactive fixed-raster window output	Kalibravimui reikia neaktyvios fiksuoto rastro lango išvesties
+Calibration scan failed	Kalibravimo skenavimas nepavyko
+Simulated pattern only	Tik simuliuotas raštas
+Undo calibration	Atšaukti kalibravimą
+Ink Flow	Rašalo tėkmė
+Liquid Light	Skysta šviesa
+Filament Trails	Gijų pėdsakai
+Endless Gates	Begaliniai vartai
+Turbulence	Turbulencija
+Intensity	Intensyvumas
+0-100%	0-100%
+0 = automatic, 1-4294967295	0 = automatiškai, 1-4294967295
+How quickly the shapes move; 0 holds	Formų judėjimo greitis; 0 jas sustabdo
+Overall extent of the shapes	Bendras formų plotas
+Number or spacing of visible forms	Matomų formų skaičius arba tarpai
+How strongly the field bends and deforms	Kaip stipriai laukas linksta ir deformuojasi
+Phase of the colours	Spalvų fazė
+Brightness of the generated light	Sugeneruotos šviesos ryškumas
+0 uses the cue identity; other numbers repeat the same layout	0 naudoja užuominos tapatybę; kiti skaičiai pakartoja tą patį išdėstymą
+Collapse/expand the generator controls	Sutraukti/išskleisti generatoriaus valdiklius
+Modulation scope	Moduliacijos apimtis
+Global pilot	Bendrasis pilotas
+Per-cue routes	Užuominų maršrutai
+Bind route	Susieti maršrutą
+Choose parameter...	Pasirinkti parametrą...
+Remove route	Pašalinti maršrutą
+Choose route...	Pasirinkti maršrutą...
+Live route	Tiesioginis maršrutas
+No routed effect	Nėra nukreipto efekto
+No eligible parameter	Nėra tinkamo parametro
+No routes on selected cue	Pasirinktoje užuominoje nėra maršrutų
+Musical route set	Muzikinis maršrutas nustatytas
+Musical route removed	Muzikinis maršrutas pašalintas
+Musical route unavailable	Muzikinis maršrutas nepasiekiamas
+Configure source, depth, attack and release, then bind a parameter on the selected cue. Rebind to update.	Nustatykite šaltinį, gylį, kilimo ir slopimo laiką, tuomet susiekite pasirinktos užuominos parametrą. Susiekite iš naujo, kad atnaujintumėte.
+Inspect next live route.	Peržiūrėkite kitą tiesioginį maršrutą.
+Preview warp grid	Peržiūrėti deformacijos tinklelį
+Apply simulated warp and mask	Taikyti simuliuotą deformaciją ir maskę
+Preview next simulated object	Peržiūrėti kitą simuliuotą objektą
+Exclude simulated mask	Neįtraukti simuliuotos maskės
+Include simulated mask	Įtraukti simuliuotą maskę
+Preview relative depth sweep	Peržiūrėti santykinio gylio skenavimą
+Relative disparity: {1} projector pixels	Santykinė disparacija: {1} projektoriaus pikselių
+Simulated object A	Simuliuotas objektas A
+Simulated object B	Simuliuotas objektas B
+Simulator only: not metric depth	Tik simuliatorius: ne metrinis gylis
+Simulated mask unavailable	Simuliuota maskė nepasiekiama
+Existing output mask preserved	Išsaugota esama išvesties maskė
+Simulated projection mask	Simuliuota projekcijos maskė
+look - grade, key, source controls	išvaizda - spalvų korekcija, raktas, šaltinio valdikliai
+look morph source identity or topology differs	išvaizdos perėjimui skiriasi šaltinio tapatybė arba topologija
+look morph source oscillator active	išvaizdos perėjimo metu aktyvus šaltinio osciliatorius
+source look unchanged - incompatible layout or oscillator	šaltinio išvaizda nepakitusi - nesuderinamas išdėstymas arba osciliatorius
+QUICK: visual tracker requires local inspector control	QUICK: vaizdiniam sekimui būtinas vietinis valdymas inspektoriuje
+Focused parameter value	Aktyvaus parametro vertė
+No routed parameter	Nėra susieto parametro
+{1} needs the graphics card: here the picture goes out without it	{1}: reikia grafikos kortelės; čia vaizdas išeina be šio efekto
+Same for every cue	Vienodai visoms užuominoms
+PROJECTION CALIBRATION (SIMULATOR)	PROJEKCIJOS KALIBRAVIMAS (SIMULIATORIUS)
+The graphics card was reset. The show goes on.	Grafikos kortelė buvo nustatyta iš naujo. Šou tęsiasi.
+The graphics card is gone. Drawing without it.	Grafikos kortelės nebėra. Piešiama be jos.
+The graphics driver hung. Deckboy started again and went on with the show.	Grafikos tvarkyklė pakibo. Deckboy pasileido iš naujo ir tęsė šou.
+The graphics driver keeps hanging. Clips play without the graphics card now.	Grafikos tvarkyklė vis pakimba. Klipai dabar leidžiami be grafikos kortelės.
+not from a show: change it in Settings	ne iš šou: pakeiskite nustatymuose
+Files on {1} wait for your answer. Press RELINK.	Failai kompiuteryje {1} laukia tavo atsakymo. Spausk RELINK.
+{1} plays in SDR: this computer can't keep HDR with that effect or transition.	{1} rodomas SDR: šis kompiuteris negali išlaikyti HDR su tuo efektu ar perėjimu.
+Card Pocket	Kortelių kišenė
+Table	Stalas
+Rules	Taisyklės
+Start match	Pradėti partiją
+Master match	Meistro partija
+Practice table	Treniruočių stalas
+Master table unlocked	Meistro stalas atrakintas
+You win	Laimėjote
+Opponent wins	Varžovas laimėjo
+Choose a card, then a square	Pasirinkite kortelę, tada langelį
+Opponent is thinking	Varžovas galvoja
+End match	Baigti partiją
+Back to table	Grįžti prie stalo
+Undiscovered	Neatrasta
+New card in Card Pocket	Nauja kortelė kišenėje
+Select a deck slot first	Pirma pasirinkite kaladės vietą
+Choose five cards in Card Pocket, then start a match.	Kišenėje pasirinkite penkias korteles ir pradėkite partiją.
+Each player brings five cards. Take turns placing one on the 3 by 3 table.	Kiekvienas atsineša penkias korteles. Pakaitomis dėkite po vieną į 3 iš 3 lentą.
+When your edge is higher than the adjacent enemy edge, that card flips to your side.	Jei jūsų kraštas didesnis už gretimą priešo kraštą, kortelė pereina jums.
+Equal edges hold. Flips do not chain. Cards never rotate.	Lygūs kraštai nesikeičia. Apvertimai nesijungia. Kortelės nesisuka.
+After nine placements, the player with more cards wins.	Po devynių dėjimų laimi turintis daugiau kortelių.
+Finish lessons and find discoveries to collect cards. All cards have equal total edge points.	Užbaikite pamokas ir atraskite paslaptis, kad rinktumėte korteles. Visų kraštų taškų sumos vienodos.
+Select a deck slot in Card Pocket, then select an owned card to replace it.	Pasirinkite vietą kišenėje, tada kortelę, kuri ją pakeis.
+You	Jūs
+Opponent	Varžovas
+Collected	Surinkta
+Karasoka: a lesson within the lesson	Karasoka: pamokos dalis
+Do you like card games?	Jums patinka kortelių žaidimai?
+Another lesson? We are already teaching a lesson, skapi.	Kitas moksle? Mes jau mokoame pamoką, skapi.
+Please do not build a card game in my patch bay.	Būkite malda, nekurkite kertinių žaidimo mano komutacijos baze.
+Here is your starter deck. Five cards, four edges each.	Turėkite savo pradžios rinkinį. Penki kortelės, keturi kraštai kiekvienam.
+Fine. A very small lesson inside our lesson.	Gerai. Vienas maždaug pamokos dalis mūsų pamokoje.
+I am still here, you know.	Aš vis dar čia esu, žinote.
+Try the higher edge.	Pabandykite naudoti didesnį kraštą.
+Which north edge beats 3?	Kokio šiaurio krašto dūžis 3?
+Look at the numbers on the edges.	Tikrinkite skaičius ant kraštų.
+Finally, a question with numbers.	Galiausiai, klausimui su skaičiais.
+Nine placements decide the winner. Beat a guest for a chance at their card.	Nine dėjimų nustato laimėtoją. Dūžio gališkumas suteiks galimybę pasinaudoti jų kortele.
+Now back to our show, skapi.	Dabar grįžkime prie mūsų šou, skapi.
+I have been waiting very patiently.	Aš laukiau labai ramiai.
+Continue	Tęsti
+Card 1	Kortelė 1
+Card 2	Kortelė 2
+Back to lesson	Grįžti prie pamokos
+No	Ne
+Boss unlocked: {1}	Atrakinta: {1}
+{1} - Level {2} - {3}% card drop	{1} – Lygis {2} – {3}% kortelių lašavimas
+Ultra rare	Perdangstybė
+You win! Card found: {1}	Laimėjote! Nauja karta: {1}
+Fight boss	Battle boss
+Complete a lesson to unlock its boss.	Pabaigyk pamoką, kad išgalėtum jo šalininką.
+Finish a lesson to unlock its guest as a boss. Winning has a chance to earn their card; hidden discoveries still grant cards.	Pabaigyk pamoką, kad atvėrtų ją kaip žvejybos kambarys. Wining gali būti galima gauti jų kortelę; paslēptos išplėtimo vis dar suteikia kortelių.
+Claim starter deck	Pateikite pradžios rinkinį
+A signal answered.	Dėsningas atsakymas gavo.
+Five cards, nine squares. Ready to roll?	Pieškite penkerius kvadratų, devynias kryptis. Parengta išleisti?
+Watch the facing edges, skapi. The bright one wins.	Klausykite veikiančių kraštų, skapi. Šviesiausio laimi.
+A card game is just a very small patch bay.	Kortelių žaidimas yra tik mažai komutacija.
+I put the winning card under the pizza. Very safe.	Aš padėjau laimėjančią kortelę po pizza. Labai saugiai.
+One frame at a time. Even a duel has a timeline.	Viena eilutė per kartą. Net ir kovojiui yra laiko juosta.
+I packed the deck myself. Fragile, but surprisingly competitive.	Aš pakėliau rinkinį save. Nefraktilus, bet išskaidriai konkurencingas.
+Too much salt? Never. That edge needed seasoning.	Prikartotas sultis? Never. Šis kraštas reikia maitrinimo.
+Watch the dots move. No, the other dots.	Stažkite taškus juda. Ne, kitų tašku.
+Eyes on the numbers! Fundamentals win games.	Aktualūs skaičiai! Pagrindai laimėja žaidimus.
+I have redacted my hand. The edges remain public.	Aš ištraukiau savo ranką. Kraštai liko visiems žinomi.
+The truth is on the facing edge, Hollis.	TIESA yra priešingame krašte, Hollis.
+Every square is a door. Choose which one opens.	Kiekviena kvadratas yra duris. Pasirinkite, kuri atsiveria.
+Take your turn when the wheel comes round.	Pasukti, kai ratas pradeda judėti.
+Tonight's forecast: a high chance of captures.	Nakties prognozė: didelis tikimybės kaptūros.
+Time left? Plenty. We have a whole board.	Daug laiko liko. Turime visą pločiai.
+A little layering, and the whole table comes alive.	TRUPUTĮ sluoksnys ir visas stalas tampa gyvas.
+These cards are cooked to perfection. Please do not eat them.	Šios kardai yra išdžiugintos iki pergelės. Prašom nejesti jas.
+I saved three looks for this exact opening.	Aš išlaikiau trijetą šiam tik tamsiam pradžiojui.
+Every cut deserves a beautiful transition.	Kiekviena {cut} verta turėti begalį {TRANSITION}.
+Put the silver on the beat. Gold takes the next bar.	Įdėkite auksinę į ritmą. Auksas imskit žemę.
+Gold side, bass side. Let the rhythm choose.	Auksinis, žemiškas. Leiskite ritmuose pasirinkti.
+Shuffle the notes, not the cards. Actually, shuffle both.	Maišykite {NOTES}, o ne kardus. Iš tikrųjų maišykite {BOTH}.
+The mixer says both hands are at unity.	Mikšeris sako, kad abi rankos yra vienodai nustatytos.
+Hold the line. The edge is our last defence.	Sulaikyti liniją. Kraštas yra mūsų paskutinis gynyba.
+That pointer was here a moment ago.	Šis rodėlis buvo čia per kelias sekundes.
+Captain, the north edge is entering the frame.	Kapitane, šoninio krašto įvažiuota į kadro ribą.
+Confirmed. The west edge is ours to take.	Patvirtinta. Vakarinio krašto priklauso mums.
+The museum has a rather flexible policy on borrowing.	Muziejus turi labai lankstų politiką dėl išleidimo.
+Live from the newsroom: the cards are still moving.	Tiesiogiai iš naujienų kambario: kartykės dar nejudantios.
+I counted the seconds. I should have counted the cards.	Suskaičiuoju sekundes. Turiu suskaičiuoti kartas.
+One, two, three. Yes, I can count to nine.	Vienas, du, triji. Taip, galiu skaičiuoti iki devynio.
+To your health. And to the strength of this edge.	Jūsų sveikata. Ir šios krašto stiprumas.
+I kept the winning square in my pocket.	Aš laikiau laimėjimo kvadratą savo skapie.
+A secret is only a secret while nobody asks.	Slaptažodis yra slaptas, kol niekas neklausia.
+Behind the glass, the cards look back.	Po stiklo kortelės atrodo iš tiesų.
+Stone holds its shape. So does this hand.	Kamenys turi formą. Taip ir šis rankštinis.
+A pinch of colour changes the whole mixture.	Suspaudimas spalva keičia viską.
+Read between the squares, not the lines.	Žiūrėk tarp kvadratai, ne linijos.
+The whole table is my playground now.	Visa stalas dabar yra mano žaislų laukas.
+Follow the light. It knows where the cards went.	Sektik šviesą. Ji žino, kur kartykės išvyko.
+Little cards, big feelings. Shall we play?	Kai kurios kortelės, dideli jautrumas. Leiskime žaisti?
+Small voices can still shake the whole board.	DARBAS gali dar nešti visą plokštę.
+Some hands are remembered long after they are played.	Kai kurių rankų prisimina po galiojimo.
+Paladin (P): enters with a shield. The first capture attempt removes it instead of flipping the card.	Paladin (P): įėja su šaligu. Pirmas pritraukimas jį paima vietoje kortelės atspalviui.
+Rogue (R): equal facing edges also capture. Bard (B): gains two attack points with an ally in the same row or column.	Rogue (R): lygi į priežasties ribų taip pat sugrįžti. Bard (B): įgyvendina dviejų įtakos taškų, kurioje yra tą pačią kartą ar skiltyje.
+Witch (W): breaks shields and gains one after capturing. Other attacks consume shields.	Witch (W): pažeidžia šaligus ir gauna vieną po pritraukimo. Kitos atakos naudoja šaligus.
+Try Paladin for territory, Rogue for ties, Bard for connected plays, or Witch for momentum.	Pabandykite naudoti Paladiną už teritoriją, Rogue'ą už tiesę, Bard'ą už ryšių žaidimus ar Witch'ą už impulsą.
+Each card shows its role. Bonuses apply only when the card is placed.	Kiekviena kortelė rodo savo vaidmenį. Bonusai taikomi tik tada, kai kortelė yra išdėstyta.
+Mix roles or specialize. Every card has twelve printed edge points.	Maisykite vaidmenius ar specializuokite. Kiekviena kortelė turi dvylika rašytų kraštinių taškų.
+Yes	Taip
+Accept a guest's invitation in a lesson to get your starter deck.	Priimkite gėrėjo inviziją kursuje, kad galetumėte pradžių deku.
+Select a deck slot in Card Pocket, then select an owned card to replace it. Bosses search deeper as you progress.	Pasirinkite degušę Kortelių kišenė, tada pasirinkite savo kartei pakeisti. Džiaugiksmės ieško dažniau, kai vykdoma išplėstinis.
+More cards, more circles. This is excellent.	Daugiau kortelių, daugiau cirklės. Tai puikus.

@@ -8,6 +8,8 @@
 #include <algorithm>
 #include <cstdlib>
 #include <cstring>
+#include <chrono>
+#include <thread>
 
 #if defined(_WIN32)
 #ifndef WIN32_LEAN_AND_MEAN
@@ -570,6 +572,31 @@ bool windowCoveredOnItsScreen(void* hwndPointer) {
   return false;
 }
 
+bool taskbarOverWindow(void* hwndPointer) {
+  HWND hwnd = static_cast<HWND>(hwndPointer);
+  MONITORINFO monitorInfo {};
+  monitorInfo.cbSize = sizeof(monitorInfo);
+  if (!hwnd || !GetMonitorInfoW(MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST), &monitorInfo)) {
+    return false;
+  }
+  int steps = 0;
+  for (HWND above = GetWindow(hwnd, GW_HWNDPREV); above && steps < 512;
+       above = GetWindow(above, GW_HWNDPREV), ++steps) {
+    wchar_t name[32] {};
+    if (GetClassNameW(above, name, 32) <= 0 ||
+        (wcscmp(name, L"Shell_TrayWnd") != 0 && wcscmp(name, L"Shell_SecondaryTrayWnd") != 0) ||
+        !IsWindowVisible(above)) {
+      continue;
+    }
+    RECT bounds {}, overlap {};
+    if (GetWindowRect(above, &bounds) && IntersectRect(&overlap, &bounds, &monitorInfo.rcMonitor) &&
+        overlap.right - overlap.left > 4 && overlap.bottom - overlap.top > 4) {
+      return true;
+    }
+  }
+  return false;
+}
+
 void raiseOutputWindow(void* hwndPointer) {
   if (HWND hwnd = static_cast<HWND>(hwndPointer)) {
     SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOOWNERZORDER);
@@ -603,6 +630,171 @@ void markFullscreenWindow(void* hwndPointer, bool on) {
   }
 }
 
+bool deviceOnGraphicsCard(void* d3d11Device, std::string* said) {
+  if (said) *said = "no Direct3D 11 device";
+  if (!d3d11Device) return false;
+  IDXGIDevice* dxgiDevice = nullptr;
+  if (FAILED(static_cast<ID3D11Device*>(d3d11Device)->QueryInterface(
+        __uuidof(IDXGIDevice), reinterpret_cast<void**>(&dxgiDevice))) || !dxgiDevice) {
+    return false;
+  }
+  IDXGIAdapter* adapter = nullptr;
+  const HRESULT found = dxgiDevice->GetAdapter(&adapter);
+  dxgiDevice->Release();
+  if (FAILED(found) || !adapter) return false;
+  // GetDesc1 says it in as many words when Windows draws on the processor;
+  // the ids are Microsoft's Basic Render Driver, whatever it answers.
+  DXGI_ADAPTER_DESC1 desc {};
+  HRESULT described = E_NOINTERFACE;
+  IDXGIAdapter1* adapter1 = nullptr;
+  if (SUCCEEDED(adapter->QueryInterface(__uuidof(IDXGIAdapter1), reinterpret_cast<void**>(&adapter1))) && adapter1) {
+    described = adapter1->GetDesc1(&desc);
+    adapter1->Release();
+  }
+  LARGE_INTEGER driver {};
+  if (FAILED(adapter->CheckInterfaceSupport(__uuidof(IDXGIDevice), &driver))) driver.QuadPart = 0;
+  adapter->Release();
+  if (FAILED(described)) return false;
+  const bool software = (desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE) != 0 ||
+                        (desc.VendorId == 0x1414 && desc.DeviceId == 0x8c);
+  if (said) {
+    char name[256] {};
+    WideCharToMultiByte(CP_UTF8, 0, desc.Description, -1, name, sizeof(name) - 1, nullptr, nullptr);
+    char rest[160];
+    std::snprintf(rest, sizeof(rest), " (%04x:%04x, %llu MB, driver %u.%u.%u.%u%s)", desc.VendorId, desc.DeviceId,
+                  static_cast<unsigned long long>(desc.DedicatedVideoMemory >> 20),
+                  static_cast<unsigned>(HIWORD(driver.HighPart)), static_cast<unsigned>(LOWORD(driver.HighPart)),
+                  static_cast<unsigned>(HIWORD(driver.LowPart)), static_cast<unsigned>(LOWORD(driver.LowPart)),
+                  software ? ", software" : "");
+    *said = std::string(name) + rest;
+  }
+  return !software;
+}
+
+namespace {
+
+struct SaverSearch {
+  std::vector<HWND> windows;
+  bool anywhere = false;   // the screen saver's own desktop holds nothing else
+};
+
+// A saver's window: it covers a whole monitor and its program is a .scr.
+BOOL CALLBACK findSaver(HWND window, LPARAM into) {
+  auto* search = reinterpret_cast<SaverSearch*>(into);
+  if (!IsWindowVisible(window)) return TRUE;
+  if (!search->anywhere) {
+    RECT at {};
+    MONITORINFO monitor {};
+    monitor.cbSize = sizeof(monitor);
+    if (!GetWindowRect(window, &at) || !GetMonitorInfoW(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &monitor) ||
+        at.left > monitor.rcMonitor.left || at.top > monitor.rcMonitor.top || at.right < monitor.rcMonitor.right ||
+        at.bottom < monitor.rcMonitor.bottom) return TRUE;
+    DWORD pid = 0;
+    GetWindowThreadProcessId(window, &pid);
+    if (pid == 0 || pid == GetCurrentProcessId()) return TRUE;
+    const HANDLE process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
+    if (!process) return TRUE;
+    wchar_t name[MAX_PATH] {};
+    DWORD length = MAX_PATH - 1;
+    const bool named = QueryFullProcessImageNameW(process, 0, name, &length) != 0;
+    CloseHandle(process);
+    if (!named || length < 4 || _wcsicmp(name + length - 4, L".scr") != 0) return TRUE;
+  }
+  search->windows.push_back(window);
+  return TRUE;
+}
+
+}  // namespace
+
+std::string keepScreensForShow(bool on) {
+  static bool held = false;
+  if (on != held) {
+    held = on;
+    // SDL's own request, with the computer's sleep added while a show is on.
+    SetThreadExecutionState(ES_CONTINUOUS | ES_DISPLAY_REQUIRED | (on ? ES_SYSTEM_REQUIRED : 0));
+  }
+  if (!on) return {};
+  std::string did;
+  BOOL saverRuns = FALSE;
+  SystemParametersInfoW(SPI_GETSCREENSAVERRUNNING, 0, &saverRuns, 0);
+  SaverSearch search;
+  EnumWindows(findSaver, reinterpret_cast<LPARAM>(&search));
+  if (saverRuns && search.windows.empty()) {
+    // One that asks for the password afterwards runs on a desktop of its own.
+    if (const HDESK desktop = OpenDesktopW(L"Screen-saver", 0, FALSE, DESKTOP_READOBJECTS | DESKTOP_WRITEOBJECTS)) {
+      search.anywhere = true;
+      EnumDesktopWindows(desktop, findSaver, reinterpret_cast<LPARAM>(&search));
+      CloseDesktop(desktop);
+    }
+  }
+  for (const HWND window : search.windows) PostMessageW(window, WM_CLOSE, 0, 0);
+  if (!search.windows.empty()) did = "a screen saver was running: closed";
+  // The saver's clock counts from the last input. Under the shortest wait
+  // Windows offers, a minute.
+  LASTINPUTINFO last {};
+  last.cbSize = sizeof(last);
+  if (GetLastInputInfo(&last) && GetTickCount() - last.dwTime > 40000) {
+    INPUT nothing {};
+    nothing.type = INPUT_MOUSE;
+    nothing.mi.dwFlags = MOUSEEVENTF_MOVE;   // by 0, 0
+    const bool sent = SendInput(1, &nothing, sizeof(nothing)) == 1;
+    static bool told = false;
+    if (!sent && !told) {
+      told = true;
+      did += std::string(did.empty() ? "" : "; ") + "Windows would not be told that the show is on: its screen saver may start";
+    }
+  }
+  return did;
+}
+
+bool graphicsDeviceLost(void* d3d11Device) {
+  return d3d11Device && static_cast<ID3D11Device*>(d3d11Device)->GetDeviceRemovedReason() != S_OK;
+}
+
+namespace {
+
+using CreateDeviceFn = HRESULT(WINAPI*)(IDXGIAdapter*, D3D_DRIVER_TYPE, HMODULE, UINT, const D3D_FEATURE_LEVEL*, UINT,
+                                        UINT, ID3D11Device**, D3D_FEATURE_LEVEL*, ID3D11DeviceContext**);
+
+ID3D11Device* makeDevice(D3D_DRIVER_TYPE type) {
+  const HMODULE d3d11 = LoadLibraryW(L"d3d11.dll");
+  const auto create = d3d11 ? reinterpret_cast<CreateDeviceFn>(
+    reinterpret_cast<void*>(GetProcAddress(d3d11, "D3D11CreateDevice"))) : nullptr;
+  ID3D11Device* device = nullptr;
+  if (!create || FAILED(create(nullptr, type, nullptr, D3D11_CREATE_DEVICE_BGRA_SUPPORT, nullptr, 0, D3D11_SDK_VERSION,
+                               &device, nullptr, nullptr))) return nullptr;
+  return device;
+}
+
+}  // namespace
+
+bool graphicsCardAnswers() {
+  ID3D11Device* const device = makeDevice(D3D_DRIVER_TYPE_HARDWARE);
+  if (!device) return false;
+  const bool good = device->GetDeviceRemovedReason() == S_OK;
+  device->Release();
+  return good;
+}
+
+void hangInDirect3DForTest() {
+  ID3D11Device* one = makeDevice(D3D_DRIVER_TYPE_HARDWARE);
+  if (!one) one = makeDevice(D3D_DRIVER_TYPE_WARP);
+  D3D11_TEXTURE2D_DESC desc {};
+  desc.Width = desc.Height = 64;
+  desc.MipLevels = desc.ArraySize = 1;
+  desc.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
+  desc.SampleDesc.Count = 1;
+  desc.BindFlags = D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_RENDER_TARGET;
+  desc.MiscFlags = D3D11_RESOURCE_MISC_SHARED_KEYEDMUTEX;
+  ID3D11Texture2D* texture = nullptr;
+  IDXGIKeyedMutex* key = nullptr;
+  if (one && SUCCEEDED(one->CreateTexture2D(&desc, nullptr, &texture)) &&
+      SUCCEEDED(texture->QueryInterface(__uuidof(IDXGIKeyedMutex), reinterpret_cast<void**>(&key)))) {
+    key->AcquireSync(77, INFINITE);   // a key nobody ever releases it with
+  }
+  for (;;) Sleep(1000);   // no such lock on this computer: a hang all the same
+}
+
 bool setDeviceFrameLatency(void* d3d11Device, unsigned frames) {
   if (!d3d11Device) {
     return false;
@@ -617,9 +809,20 @@ bool setDeviceFrameLatency(void* d3d11Device, unsigned frames) {
   return ok;
 }
 
+unsigned swapChainBuffers(void* swapChain) {
+  DXGI_SWAP_CHAIN_DESC desc {};
+  return swapChain && SUCCEEDED(static_cast<IDXGISwapChain*>(swapChain)->GetDesc(&desc)) ? desc.BufferCount : 0;
+}
+
 #else
 
+unsigned swapChainBuffers(void*) { return 0; }
+
 bool windowCoveredOnItsScreen(void*) {
+  return false;
+}
+
+bool taskbarOverWindow(void*) {
   return false;
 }
 
@@ -629,6 +832,24 @@ void markFullscreenWindow(void*, bool) {}
 
 bool setDeviceFrameLatency(void*, unsigned) {
   return false;
+}
+
+bool deviceOnGraphicsCard(void*, std::string*) {
+  return false;
+}
+
+std::string keepScreensForShow(bool) { return {}; }
+
+bool graphicsDeviceLost(void*) {
+  return false;
+}
+
+bool graphicsCardAnswers() {
+  return true;
+}
+
+void hangInDirect3DForTest() {
+  for (;;) std::this_thread::sleep_for(std::chrono::seconds(1));
 }
 
 CompositorTiming queryCompositorTiming() {

@@ -703,11 +703,11 @@
       // RELINK — only exists while media is missing; red so it reads as a
       // warning, not another file action.
       fileRelinkBtnRect_ = SDL_Rect {};
-      if (missingMediaCount_ > 0) {
+      if (missingMediaCount_ > 0 || !computersWaiting().empty()) {
         // Measured like its neighbours: 104 raw pixels held "RELINK 3" at 1x
         // and showed "RELI..." at Pocket scale. The count makes the label a
         // variable width, so guessing was never right for long.
-        const std::string relinkLabel = "RELINK " + std::to_string(missingMediaCount_);
+        const std::string relinkLabel = missingMediaCount_ > 0 ? "RELINK " + std::to_string(missingMediaCount_) : std::string("RELINK");
         const int relinkW = autoW(relinkLabel.c_str(), 104);
         fileRelinkBtnRect_ = {ax, ty, relinkW, kTBtnH}; ax += relinkW + kTGrpGap;
         drawUIPanel(fileRelinkBtnRect_, SDL_Color {160, 18, 18, 255}, pal.deep, pal.mid);
@@ -727,7 +727,7 @@
       const Uint64 nowMs = SDL_GetTicks();
       if (nowMs - lastShowCheckMs_ > 4000) {
         lastShowCheckMs_ = nowMs;
-        showProblemCount_ = static_cast<int>(scanShowForProblems().size());
+        showProblemCount_ = static_cast<int>(scanShowForProblems(0.0).size());
       }
       if (showProblemCount_ > 0) {
         const std::string checkLabel = "CHECK " + std::to_string(showProblemCount_);
@@ -1248,6 +1248,8 @@
     // Bug Swat (app_bugswat.ipp) covers the desk while it is up.
     renderBugSwat(width, height);
     renderLessonsList(width, height);
+    renderKarasoka(width, height);
+    renderKarasokaPeek(width, height);
     // THE TOAST GOES ABOVE THE POPUPS, not below them.
     //
     // It used to be drawn before this block, so any message raised by a
@@ -1277,6 +1279,10 @@
     // open has to be drawn after EVERY overlay, not in the middle of them.
     // The colour picker opens the typing box, so it draws under that.
     renderColourPicker(width, height);
+    // THE ROUTING MAP (app_routing_map.ipp): over the whole window, because
+    // every playlist and every output has to fit in it at once and the
+    // monitor alone is too small to read at the desk's smallest size.
+    renderRoutingMap(width, height);
     renderDropdownPopover();
     renderInlineTextEditor();
     renderWebMonitorQr(width, height);
@@ -1427,7 +1433,11 @@
       if (rcFont) {
         textSizeShown(rcFont, routing.c_str(), routing.size(), &txtW, nullptr);
       }
-      routingChipW = std::max(uiScaled(44), txtW + uiScaled(18));
+      // The playlist's name comes first: a long "no output" gives way to it.
+      int nameW = 0;
+      const std::string name = playlistColumnTitle(deckIndex);
+      if (rcFont) textSizeShown(rcFont, name.c_str(), name.size(), &nameW, nullptr);
+      routingChipW = std::max(uiScaled(44), std::min(txtW + uiScaled(18), colHeader.w - nameW - uiScaled(34)));
       SDL_Rect chip {colHeader.x + colHeader.w - routingChipW - uiScaled(6),
                      colHeader.y + uiScaled(3), routingChipW,
                      colHeader.h - uiScaled(6)};
@@ -1625,7 +1635,7 @@
     int y = primaryClip.y - deckScrolls_[deckIndex];
     for (int cueIndex : primaryIndices) {
       SDL_Rect row {primaryClip.x, y, primaryClip.w, kRowHeight};
-      renderCueRow(row, deckIndex, cueIndex);
+      renderCueRow(row, deckIndex, cueIndex, &primaryClip);
       // A cue under the loudness needle gets a critter on its own row. Marked
       // from here because this is where the row's rect is known; the critter
       // stops as soon as the cue stops being marked.
@@ -1775,7 +1785,7 @@
       int overlayY = overlayClip.y - deckOverlayScrolls_[deckIndex];
       for (int cueIndex : overlayIndices) {
         SDL_Rect row {overlayClip.x, overlayY, overlayClip.w, kRowHeight};
-        renderCueRow(row, deckIndex, cueIndex);
+        renderCueRow(row, deckIndex, cueIndex, &overlayClip);
         overlayY += kRowHeight + 8;
       }
       SDL_SetRenderClipRect(controlRenderer_, nullptr);
@@ -1912,7 +1922,8 @@
     flightPass_ = false;
   }
 
-  void renderCueRow(const SDL_Rect& rowIn, int deckIndex, int index) {
+  void renderCueRow(const SDL_Rect& rowIn, int deckIndex, int index,
+                    const SDL_Rect* listClip = nullptr) {
     if (rowIn.y + rowIn.h < 0 || rowIn.y > 2000) {
       return;
     }
@@ -2200,8 +2211,13 @@
     // THE ROW PICTURE (app_thumbnails.ipp): its own, a file's still, a
     // pattern drawn small, or a live source's snapshot; none of those, and
     // the branch below draws its waveform or its icon.
-    const std::string pictureKey = showRowThumb ? rowPictureKey(cue) : std::string();
-    if (showRowThumb && !pictureKey.empty() && thumbBox.w > 8 && thumbBox.h > 6) {
+    // SDL clips the drawing, not the key lookup, thumbnail worker or texture
+    // upload. The list visits rows outside its clip, so do those only when
+    // this picture can actually be seen. Keep showRowThumb for the layout;
+    // the separate flying-row pass has no playlist clip.
+    const bool drawRowThumb = deckboy::core::rowPictureShouldDraw(showRowThumb, thumbBox, listClip);
+    const std::string pictureKey = drawRowThumb ? rowPictureKey(cue) : std::string();
+    if (drawRowThumb && !pictureKey.empty()) {
       const std::string& key = pictureKey;
       SDL_Texture* tex = nullptr;
       auto found = rowThumbTex_.find(key);
@@ -2241,7 +2257,7 @@
         }
       }
       Primitives::strokeRect(controlRenderer_, thumbBox, pal.deep);
-    } else if (showRowThumb && thumbBox.w > 8 && thumbBox.h > 6) {
+    } else if (drawRowThumb) {
       // NOTHING IS WORSE THAN A HOLE.
       //
       // The still is only drawn for file-backed video and stills, but the name
@@ -2395,7 +2411,7 @@
     if (dc.groupSig != groupSig || dc.name != cue.name || dc.nameW != nameTextW || dc.cueId != cue.cueId || dc.outputLabel != rowOutputLabel
         || dc.cueNumber != cue.cueNumber || dc.index != index || dc.kind != cue.kind
         || dc.duration != cue.duration || dc.stillDurationSeconds != cue.stillDurationSeconds
-        || dc.endAction != cue.endAction || dc.width != cue.width || dc.height != cue.height
+        || dc.endAction != cue.endAction || dc.gotoTarget != cue.gotoTarget || dc.width != cue.width || dc.height != cue.height
         || dc.pathEmpty != cue.path.empty()) {
       dc.name = cue.name;
       dc.outputLabel = rowOutputLabel;
@@ -2408,6 +2424,7 @@
       dc.duration = cue.duration;
       dc.stillDurationSeconds = cue.stillDurationSeconds;
       dc.endAction = cue.endAction;
+      dc.gotoTarget = cue.gotoTarget;
       dc.width = cue.width;
       dc.height = cue.height;
       dc.pathEmpty = cue.path.empty();
@@ -2428,6 +2445,9 @@
       }
       if (!isProbing && cue.endAction != CueEndAction::Inherit && cue.endAction != CueEndAction::Stop) {
         dc.meta += "  " + toUpper(cueEndActionLabel(cue.endAction));
+        if (cue.endAction == CueEndAction::Goto) {
+          dc.meta += " " + (trim(cue.gotoTarget).empty() ? std::string("?") : trim(cue.gotoTarget));
+        }
       }
     }
 
@@ -2526,7 +2546,7 @@
       SDL_Rect missRect {nameX + nameW - uiScaled(66), row.y + uiScaled(4),
                          uiScaled(62), lineH};
       Primitives::fillRect(controlRenderer_, missRect, SDL_Color {160, 18, 18, 255});
-      drawCenteredTextSafe(controlRenderer_, fontSmall_, missRect, "MISSING",
+      drawCenteredTextSafe(controlRenderer_, fontSmall_, missRect, cueWaitsForAnswer(cue) ? "WAITING" : "MISSING",
                            SDL_Color {255, 210, 210, 255});
     }
 
@@ -2654,10 +2674,10 @@
       // grid-snapping, this call was missed.
       drawCueRowActionIcon(btn, action, iconInk, on);
       SDL_Rect visibleButton = btn;
-      SDL_Rect listClip {};
+      SDL_Rect clipNow {};
       if (SDL_RenderClipEnabled(controlRenderer_)) {
-        SDL_GetRenderClipRect(controlRenderer_, &listClip);
-        if (!SDL_GetRectIntersection(&btn, &listClip, &visibleButton)) visibleButton = {};
+        SDL_GetRenderClipRect(controlRenderer_, &clipNow);
+        if (!SDL_GetRectIntersection(&btn, &clipNow, &visibleButton)) visibleButton = {};
       }
       if (enabled && visibleButton.w > 0 && visibleButton.h > 0) {
         cueRowActionHits_.push_back({visibleButton, deckIndex, index, action, true, tip});
@@ -2798,6 +2818,14 @@
     hoverTipReqAnchorX_ = ax;
     hoverTipReqAnchorY_ = ay;
     hoverTipReqBelow_ = below;
+  }
+
+  // A window drawn over the whole desk calls this before its own controls.
+  // The desk underneath still draws, and a button the pointer happens to be
+  // above would otherwise say its tip on top of the dashboard that hides it.
+  void coverHoverTips() {
+    hoverTipPending_.clear();
+    toolbarHoverTip_.clear();
   }
 
   void paintHoverTip() {
@@ -3488,6 +3516,7 @@
     if (updateInstallStage_ == UpdateInstallStage::None) {
       return;
     }
+    coverHoverTips();
     ++updateInstallFramesShown_;
     ++updateInstallCardFrames_;
     SDL_Color dim = pal.deep;
@@ -3598,6 +3627,9 @@
     SDL_Rect panel {0, uiScaled(36) + static_cast<int>((1.0 - visibility) * -uiScaled(24)),
                     panelW, panelH};
     panel.x = windowWidth - uiScaled(44) - static_cast<int>(panelW * visibility);
+    // Under an open Settings window's row of tabs: a message must not sit on
+    // the X that closes the window it is about.
+    if (settingsOpen_) panel.y += settingsCloseBtn_.y + settingsCloseBtn_.h + uiScaled(56) - uiScaled(36);
 
     const PaletteNotice look = paletteNotice(warning);
     // A drop shadow lifts it off whatever it floats over, as the hover tip's does.

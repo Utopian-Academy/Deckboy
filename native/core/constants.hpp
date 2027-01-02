@@ -41,6 +41,10 @@
 // presents, and what the show-control tools Deckboy is compared with offer.
 // Everything that clamps an output count or a matrix destination reads this.
 constexpr int kMaxAudioOutputs = 128;
+// The most channels one cue's sound can bring in as separate sources for its
+// matrix: a multichannel track kept whole, or a file's mono tracks played as
+// one. 24 covers a 22.2 track and a 24-track multitrack recording.
+constexpr int kMaxCueAudioSources = 24;
 // Named outputs in the PATCH: columns on the grid, and kept small enough that
 // a crosspoint's id fits beside a playlist's in one QuickButton param.
 constexpr int kMaxNamedAudioOutputs = 16;
