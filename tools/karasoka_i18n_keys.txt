@@ -1,0 +1,30 @@
+Karasoka: a lesson within the lesson
+Do you like card games?
+Another lesson? We are already teaching a lesson, skapi.
+Please do not build a card game in my patch bay.
+Here is your starter deck. Five cards, four edges each.
+Fine. A very small lesson inside our lesson.
+I am still here, you know.
+Try the higher edge.
+Which north edge beats 3?
+Look at the numbers on the edges.
+Finally, a question with numbers.
+Nine placements decide the winner. Beat a guest for a chance at their card.
+Now back to our show, skapi.
+I have been waiting very patiently.
+Back to lesson
+Continue
+Card 1
+Card 2
+Yes
+No
+Accept a guest's invitation in a lesson to get your starter deck.
+Boss unlocked: {1}
+{1} - Level {2} - {3}% card drop
+Ultra rare
+You win! Card found: {1}
+Fight boss
+Complete a lesson to unlock its boss.
+Finish a lesson to unlock its guest as a boss. Winning has a chance to earn their card; hidden discoveries still grant cards.
+Select a deck slot in Card Pocket, then select an owned card to replace it. Bosses search deeper as you progress.
+Claim starter deck

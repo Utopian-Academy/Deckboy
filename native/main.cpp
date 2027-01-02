@@ -3637,6 +3637,15 @@ class App {
   void debugOpenMenu(const std::string& which) {
     showStartupDialog_ = false;
     showSplashOverlay_ = false;
+    if (which == "karasoka-invite") {
+      const auto& defs=lessonDefs();
+      for(int i=0;i<static_cast<int>(defs.size());++i) {
+        if(std::string_view(defs[i].id)=="datamosh" && beginLesson(i)) {
+          loadKarasoka(); karasoka_.inviteGuest=7; karasoka_.inviteStage=1; break;
+        }
+      }
+      return;
+    }
     if (which == "karasoka" || which == "karasoka-table" || which == "karasoka-rules" || which == "karasoka-reveal") {
       openKarasoka();
       if (which == "karasoka-table") { karasoka_.tab=1; startKarasoka(); }
@@ -4483,6 +4492,7 @@ class App {
 #include "app/app_bugswat.ipp"
 #include "app/app_lessons.ipp"
 #include "app/app_karasoka.ipp"
+#include "app/app_karasoka_invite.ipp"
 
   // Draw the cue's EFFECTIVE audio fade envelope over a waveform rect: ramp
   // up across the fade-in after the in-point, ramp down into the out-point.

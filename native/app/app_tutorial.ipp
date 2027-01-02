@@ -770,7 +770,7 @@
   }
 
   void serviceTutorial() {
-    if (!tutorial_.active) return;
+    if (!tutorial_.active || karasoka_.inviteStage) return;
     if (tutorial_.lesson > 0) {
       serviceLesson();
       return;
@@ -1051,6 +1051,7 @@
   // is passed on: the tour is waiting for the operator to use the desk.
   bool handleTutorialClick(int x, int y) {
     if (!tutorial_.active) return false;
+    if (karasoka_.inviteStage) return handleKarasokaInviteClick(x,y);
     if (pointInRect(x, y, tutorial_.exitRect)) {
       endTutorial(tutorial_.step == tutorialStepCount() - 1);
       return true;
@@ -1129,6 +1130,7 @@
 
   bool handleTutorialKey(SDL_Keycode key, bool keyRepeat) {
     if (!tutorial_.active || keyRepeat) return false;
+    if (karasoka_.inviteStage) return handleKarasokaInviteKey(key);
     // ANY key while the output has the screen, Esc included: Esc would
     // otherwise leave the tour from behind a screen with no tour on it.
     if (tutorial_.deskEatenOutput >= 0) {
@@ -1640,6 +1642,7 @@
     serviceTutorial();
     serviceGuestBabble();
     if (!tutorial_.active) return;
+    if (karasoka_.inviteStage) { renderKarasokaInvite(width,height); return; }
     const TutorialLine line = tutorialLineNow();
     const int stepCount = tutorialStepCount();
     // An open menu is where the next click goes, whatever the step pointed at

@@ -3,7 +3,12 @@
 // Included inside App, after the lesson definitions.
 struct KarasokaUi {
   bool open = false, loaded = false, playing = false, finished = false, master = false;
-  bool lastDrop = false;
+  bool lastDrop = false, starterGranted = false;
+  // 0 unanswered, 1 declined, 2 accepted. One invitation per profile.
+  int inviteAnswer = 0, inviteStage = 0, inviteGuest = -1;
+  bool inviteWrong = false;
+  std::array<SDL_Rect,3> inviteButtons {};
+  std::array<bool,deckboy::karasoka::cardCount> offeredThisSession {};
   int boss = -1, matchBoss = -1, matchLevel = 0, completedLessons = 0;
   int tab = 0, page = 0, selected = -1, cursor = 0, reveal = -1, pocketCursor = 0, rulePage = 0;
   bool pocketKeyboard = false;
@@ -27,7 +32,9 @@ void saveKarasoka() {
   std::error_code ec;
   fs::create_directories(Paths::stateDir(), ec);
   std::ostringstream out;
-  out << "version 2\n";
+  out << "version 3\n";
+  out << "starter " << int(karasoka_.starterGranted) << '\n';
+  out << "invitation " << karasoka_.inviteAnswer << '\n';
   for (int s=1;s<=8;++s) if (karasoka_.secrets[s]) out << "secret " << s << '\n';
   for (int i=0;i<deckboy::karasoka::cardCount;++i) if (karasoka_.seen[i]) out << "seen " << i << '\n';
   for (int i=0;i<deckboy::karasoka::cardCount;++i) {
@@ -59,7 +66,7 @@ void refreshKarasoka() {
     const auto& c=deckboy::karasoka::cards[i];
     karasoka_.bossUnlocked[i]=deckboy::karasoka::isLessonGuest(i) && p.done.count(c.lesson)>0;
     karasoka_.owned[i] = c.secret ? karasoka_.secrets[c.secret] :
-                         !*c.lesson || karasoka_.earned[i];
+                         (!*c.lesson ? karasoka_.starterGranted : karasoka_.earned[i]);
   }
   if(karasoka_.boss<0 || !karasoka_.bossUnlocked[karasoka_.boss]) {
     karasoka_.boss=-1;
@@ -78,12 +85,14 @@ void cycleKarasokaBoss(int direction) {
 void loadKarasoka() {
   if (karasoka_.loaded) return;
   karasoka_.loaded = true;
-  for (int i=0;i<5;++i) karasoka_.seen[i] = true;
+  // Starter cards are revealed when a guest gives them to the player.
   std::ifstream in(karasokaFile());
   std::string key;
   int value=0, slot=0, version=0;
   while (in >> key >> value) {
     if (key=="version") version=value;
+    if (key=="starter") karasoka_.starterGranted=value==1;
+    if (key=="invitation" && value>=0 && value<=2) karasoka_.inviteAnswer=value;
     if (key=="earned" && value>=0 && value<deckboy::karasoka::cardCount) karasoka_.earned[value]=true;
     if (key.rfind("tries_",0)==0) {
       const char* begin=key.c_str()+6; char* end=nullptr; long id=std::strtol(begin,&end,10);
@@ -96,6 +105,10 @@ void loadKarasoka() {
   }
   // Preserve cards granted automatically by version 1. New profiles earn
   // lesson cards only from a successful boss drop.
+  if(version==1 || version==2) {
+    karasoka_.starterGranted=true;
+    for(int i=0;i<5;++i) karasoka_.seen[i]=true;
+  }
   if(version==1) {
     const auto progress=readLessonsProgress();
     for(int i=0;i<deckboy::karasoka::cardCount;++i) {
@@ -104,7 +117,7 @@ void loadKarasoka() {
     }
   }
   refreshKarasoka();
-  if(version==1) saveKarasoka();
+  if(version==1 || version==2) saveKarasoka();
   std::array<bool,deckboy::karasoka::cardCount> used {};
   bool valid=true;
   for (int id : karasoka_.deck) {
@@ -157,7 +170,7 @@ void karasokaCheckAwards() {
   refreshKarasoka();
   for(int i=0;i<deckboy::karasoka::cardCount;++i)
     if(karasoka_.bossUnlocked[i] && !previousBosses[i]) {
-      triggerToast(std::string("Boss unlocked: ")+deckboy::karasoka::cards[i].name,ToastKind::Help,kToastReadableMs);
+      triggerToast(deckboy::core::i18n::format("Boss unlocked: {1}",{deckboy::karasoka::cards[i].name}),ToastKind::Help,kToastReadableMs);
       break;
     }
   int newCard=-1;
@@ -229,6 +242,7 @@ void closeKarasoka() {
   playUiSound(UiSoundEffect::Navigate);
 }
 void startKarasoka(bool master=false,int boss=-1) {
+  if(!karasoka_.starterGranted) return;
   if(boss>=0 && (boss>=deckboy::karasoka::cardCount || !karasoka_.bossUnlocked[boss])) return;
   karasoka_.master=master && karasokaComplete();
   karasoka_.matchBoss=boss;
@@ -301,7 +315,7 @@ void karasokaHit(SDL_Rect r,int action,int value=0) {
 }
 void karasokaButton(SDL_Rect r,const std::string& label,int action,int value=0,bool active=false) {
   Primitives::drawFramedPanel(controlRenderer_,r,active?pal.light:pal.tile,pal.deep,pal.mid);
-  drawCenteredTextSafe(controlRenderer_,fontSmall_,r,label,active?pal.deep:pal.fg);
+  drawCenteredTextSafe(controlRenderer_,fontSmall_,r,lessonText(label),active?pal.deep:pal.fg);
   karasokaHit(r,action,value);
 }
 // Each face has its own portrait. Abstract concepts get an original little
@@ -428,7 +442,7 @@ void renderKarasoka(int width,int height) {
   Primitives::drawFramedPanel(controlRenderer_,panel,pal.shellInner,pal.deep,pal.light);
   const int p=uiScaled(12), bh=uiScaled(36), gap=uiScaled(8);
   auto label=[&](SDL_Rect r,const std::string& s,SDL_Color c) {
-    drawTextSafe(controlRenderer_,fontBase_,r,s,c);
+    drawTextSafe(controlRenderer_,fontBase_,r,lessonText(s),c);
   };
   label({panel.x+p,panel.y+p,w-3*p,bh},"Karasoka Lumiso",pal.fg);
   karasokaHit({panel.x+p,panel.y+p,w/2,bh},9);
@@ -488,7 +502,13 @@ void renderKarasoka(int width,int height) {
   } else if (karasoka_.tab==1) {
     if (!karasoka_.playing) {
       label({panel.x+p,y,w-2*p,bh},"Choose five cards in Card Pocket, then start a match.",pal.fg);
-      label({panel.x+p,y+bh+gap,w-2*p,bh},karasokaComplete()?"Master table unlocked":"Practice table",pal.fgSoft);
+      if(!karasoka_.starterGranted) {
+        label({panel.x+p,y+bh+gap,w-2*p,bh},lessonText("Accept a guest's invitation in a lesson to get your starter deck."),pal.fgSoft);
+        if(karasoka_.inviteAnswer==1)
+          karasokaButton({panel.x+p,y+2*(bh+gap),uiScaled(180),bh},"Claim starter deck",16);
+        return;
+      }
+      label({panel.x+p,y+bh+gap,w-2*p,bh},lessonText(karasokaComplete()?"Master table unlocked":"Practice table"),pal.fgSoft);
       karasokaButton({panel.x+p,y+2*(bh+gap),uiScaled(170),bh},"Start match",7,0,true);
       if(karasokaComplete())
         karasokaButton({panel.x+p+uiScaled(170)+gap,y+2*(bh+gap),uiScaled(180),bh},"Master match",12);
@@ -496,9 +516,10 @@ void renderKarasoka(int width,int height) {
         const int id=karasoka_.boss;
         const int level=deckboy::karasoka::bossLevel(id,karasoka_.completedLessons);
         label({panel.x+p,y+3*(bh+gap),w-2*p,bh},
-          std::string(deckboy::karasoka::cards[id].name)+"  |  Level "+std::to_string(level+1)+
-          "  |  "+std::to_string(deckboy::karasoka::dropChance(level,id))+"% card drop"+
-          (deckboy::karasoka::ultraRare(id) ? "  |  Ultra rare" : ""),pal.fg);
+          deckboy::core::i18n::format("{1} - Level {2} - {3}% card drop",
+            {deckboy::karasoka::cards[id].name,std::to_string(level+1),
+             std::to_string(deckboy::karasoka::dropChance(level,id))})+
+          (deckboy::karasoka::ultraRare(id) ? " - "+lessonText("Ultra rare") : ""),pal.fg);
         const int by=y+4*(bh+gap);
         karasokaButton({panel.x+p,by,uiScaled(80),bh},"Previous",14,-1);
         karasokaButton({panel.x+p+uiScaled(80)+gap,by,uiScaled(80),bh},"Next",14,1);
@@ -507,7 +528,7 @@ void renderKarasoka(int width,int height) {
     } else {
       const auto& b=karasoka_.board;
       const std::string result=karasoka_.lastDrop ?
-        std::string("You win! Card found: ")+deckboy::karasoka::cards[karasoka_.matchBoss].name :
+        deckboy::core::i18n::format("You win! Card found: {1}",{deckboy::karasoka::cards[karasoka_.matchBoss].name}) :
         (b.score(1)>b.score(2) ? "You win" : "Opponent wins");
       label({panel.x+p,y,w-2*p,bh},karasoka_.finished?result:
             (b.turn==1?"Choose a card, then a square":"Opponent is thinking"),pal.fg);
@@ -596,6 +617,8 @@ bool handleKarasokaClick(int x,int y) {
       case 13: karasoka_.rulePage=std::clamp(karasoka_.rulePage+v,0,1); break;
       case 14: cycleKarasokaBoss(v<0?-1:1); break;
       case 15: if(karasoka_.boss>=0) startKarasoka(false,karasoka_.boss); break;
+      case 16: karasoka_.starterGranted=true; karasoka_.inviteAnswer=2;
+               refreshKarasoka(); saveKarasoka(); karasokaNextReveal(); break;
       case 11: karasoka_.playing=false; karasoka_.finished=false; karasoka_.selected=-1;
                karasokaNextReveal(); break;
     }

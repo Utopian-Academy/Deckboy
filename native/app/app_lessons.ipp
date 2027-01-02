@@ -610,6 +610,7 @@
     const int count = tutorialStepCount();
     if (tutorial_.step == 1) faceDropIn(kHello[faceDrops_ % 3]);
     else if (count > 3 && tutorial_.step == count - 2) faceDropIn(kNearly[faceDrops_ % 3]);
+    maybeKarasokaInvite();
   }
 
   // A target on the settings page's scrolled Video Outputs content.
