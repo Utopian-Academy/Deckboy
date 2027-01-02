@@ -1257,7 +1257,15 @@ struct VideoPipeline::Impl {
     alphaLost = false;
     const AVPixFmtDescriptor* sourceDesc = av_pix_fmt_desc_get(static_cast<AVPixelFormat>(stream->codecpar->format));
     sourceAlpha = sourceDesc && (sourceDesc->flags & AV_PIX_FMT_FLAG_ALPHA);
-#if !defined(__APPLE__)
+#if defined(__APPLE__)
+    // ProRes 4444 / 4444 XQ may report no pixel format before decoding.
+    // Use software for these alpha-capable tags rather than risk an opaque
+    // VideoToolbox surface being accepted as an ordinary NV12 frame.
+    const auto tag = stream->codecpar->codec_tag;
+    const bool prores4444 = stream->codecpar->codec_id == AV_CODEC_ID_PRORES &&
+                           (tag == 0x68347061u || tag == 0x78347061u); // ap4h, ap4x
+    if (sourceAlpha || prores4444) tryHw = false;
+#else
     if (sourceAlpha) tryHw = false;
 #endif
 

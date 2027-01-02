@@ -61,7 +61,8 @@ int main(){
   ck(!mr::apply(hold,0,h,3,false,&state,setting,1,.96f,.3f,.035f,.55f,.08f,0,1),"invalid size");
   ck(!mr::apply(hold,w,h,3,false,&state,setting,1,.96f,.3f,.035f,.55f,.08f,0,std::nanf("")),"nonfinite");
   auto solid=[](int v){std::vector<std::uint8_t> p(std::size_t(w)*h*4,std::uint8_t(v));
-    for(std::size_t i=3;i<p.size();i+=4)p[i]=255;return p;};
+    for(std::size_t i=3;i<p.size();i+=4) { p[i]=255; }
+    return p;};
   std::array<int,3> output{};
   for(int cut=0;cut<3;++cut){
     std::vector<std::uint8_t> slot;auto black=solid(0),white=solid(255);
