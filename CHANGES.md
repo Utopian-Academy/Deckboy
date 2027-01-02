@@ -24,7 +24,7 @@ The biggest Deckboy yet.
 **Not tried on the real thing yet:** a graphics driver that really hangs (a pretend one, on purpose, is what it was tested with), Pocket as a backup or over NDI on a phone, a control record on a turntable, touch, jog wheels and DJ controllers, sound placed in a room with real speakers, a venue's scoreboard, Syphon in from a real app, live upscale on an Intel card, an HDR screen on macOS or Linux, and two screens at different refresh rates. If you have any of these, [tell us how it went](https://github.com/Utopian-Academy/Deckboy/discussions).
 
 ### Karasoka Lumiso
-- **A card pocket and a little table game.** Complete lessons and find discoveries to collect character cards. Choose five cards and play the edge-capture game from **Menu > Lessons > Card Pocket**. Every card has the same total edge strength; position and the edges facing each other decide captures. A complete collection opens the master table.
+- **A card pocket and a little table game.** Complete lessons to unlock their guest bosses, then win for a chance at their cards. Bosses scale with progress; three cards are ultra rare. Hidden discoveries still award cards. Choose five cards and play the edge-capture game from **Menu > Lessons > Card Pocket**. Every card has the same total edge strength; position and the edges facing each other decide captures. A complete collection opens the master table.
 
 ### Playback and recording handoff
 - Recording keeps the opening pictures while the encoder starts and drains the last pictures after STOP.

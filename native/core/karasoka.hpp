@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <array>
 #include <cstddef>
+#include <cstdint>
 #include <string_view>
 #include <vector>
 
@@ -54,6 +55,33 @@ inline constexpr Card cards[] = {
   {"Nook Reader", "@frame", "", 7}, {"Kiln Moth", "@frame", "", 8},
 };
 inline constexpr int cardCount = static_cast<int>(sizeof(cards) / sizeof(cards[0]));
+// Lesson completion unlocks a rival, not their collectible. A win rolls once;
+// the saved attempt counter prevents a restart from rerolling the same win.
+inline bool isLessonGuest(int id) {
+  return id >= 0 && id < cardCount && cards[id].lesson[0] != '\0';
+}
+inline int bossLevel(int id, int completedLessons) {
+  if (!isLessonGuest(id)) return 0;
+  return std::clamp((id-5)/9 + std::max(0,completedLessons-1)/12, 0, 3);
+}
+inline bool ultraRare(int id) { return id==21 || id==22 || id==32; }
+inline int dropChance(int level, int id=-1) {
+  constexpr int chance[4]={35,45,55,65};
+  constexpr int rare[4]={8,10,12,14};
+  return (ultraRare(id) ? rare : chance)[std::clamp(level,0,3)];
+}
+inline bool cardDrop(int id, int winNumber, int level) {
+  if (!isLessonGuest(id) || winNumber <= 0) return false;
+  std::uint32_t x=std::uint32_t(id+1)*0x9e3779b9u ^ std::uint32_t(winNumber)*0x85ebca6bu;
+  x^=x>>16; x*=0x7feb352du; x^=x>>15; x*=0x846ca68bu; x^=x>>16;
+  return int(x%100u)<dropChance(level,id);
+}
+inline std::array<int,5> bossDeck(int id) {
+  std::array<int,5> d{{0,1,2,3,4}};
+  if (isLessonGuest(id)) d[std::size_t(id%5)]=id;
+  return d;
+}
+
 using Edges = std::array<int,4>; // north, east, south, west
 // Equal total strength; rotation is intentional and visible on the card.
 inline Edges edges(int id) {
@@ -71,10 +99,11 @@ struct Board {
   std::array<std::array<int,5>,2> hands {};
   std::array<std::array<bool,5>,2> used {};
   int turn = 1, moves = 0;
-  void start(const std::array<int,5>& deck) {
+  void start(const std::array<int,5>& deck, const std::array<int,5>& opponent) {
     *this = Board{};
-    hands[0] = deck; hands[1] = deck;
+    hands[0] = deck; hands[1] = opponent;
   }
+  void start(const std::array<int,5>& deck) { start(deck,deck); }
   bool legal(Move m) const {
     return m.slot >= 0 && m.slot < 5 && m.square >= 0 && m.square < 9 &&
       moves < 9 && !used[turn-1][m.slot] && cells[m.square].owner == 0;
@@ -109,6 +138,19 @@ struct Board {
       if(maximize) { best=std::max(best,v); alpha=std::max(alpha,best); }
       else { best=std::min(best,v); beta=std::min(beta,best); }
       if(beta<=alpha) return best;
+    }
+    return best;
+  }
+  // Levels 0..3 search zero through three replies. Printed edges never change.
+  Move bestBossMove(int level) const {
+    level=std::clamp(level,0,3);
+    Move best {}; int bestScore=-1000;
+    const int me=turn;
+    for (int h=0;h<5;++h) for (int s=0;s<9;++s) {
+      Move m{h,s}; if (!legal(m)) continue;
+      Board next=*this; next.play(m);
+      const int val=next.search(level,me,-1000,1000)*20+next.score(me);
+      if (val>bestScore) { bestScore=val; best=m; }
     }
     return best;
   }

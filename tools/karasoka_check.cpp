@@ -20,6 +20,25 @@ int main() {
     for(int e:edges(i)) { check(e>=1 && e<=5,"edge range"); total+=e; }
     check(total==12,"equal strength budget");
   }
+  check(!isLessonGuest(0) && !isLessonGuest(cardCount-1),"starters and secrets are not lesson bosses");
+  for (int id=5;id<33;++id) {
+    check(isLessonGuest(id),"every lesson guest is a boss");
+    auto d=bossDeck(id);
+    check(std::count(d.begin(),d.end(),id)==1,"boss in own deck");
+    for(int level=0;level<4;++level) {
+      check(dropChance(level)>0 && dropChance(level)<100,"drop always a chance");
+      check(cardDrop(id,17,level)==cardDrop(id,17,level),"drop reproducible");
+    }
+  }
+  for(int id:{21,22,32}) for(int level=0;level<4;++level) {
+    check(ultraRare(id) && dropChance(level,id)<15,"ultra rare drop rate");
+    int drops=0;
+    for(int win=1;win<=10000;++win) drops+=cardDrop(id,win,level);
+    check(std::abs(drops-100*dropChance(level,id))<180,"rare drop distribution");
+  }
+  check(bossLevel(5,1)<bossLevel(32,1),"later guests are harder");
+  check(bossLevel(5,24)>bossLevel(5,1),"difficulty scales with lesson progress");
+  check(!cardDrop(5,0,0),"no roll without a win");
   const std::array<int,5> deck{{0,1,2,3,4}};
   Board b; b.start(deck);
   check(!b.play({-1,0}) && !b.play({0,9}),"invalid move rejected");
@@ -33,6 +52,16 @@ int main() {
   b.start(deck); b.cells[1]=Cell{2,2};
   check(b.play({0,4}),"equal setup");
   check(b.cells[1].owner==2,"equal edge holds");
+  for(int level=0;level<4;++level) {
+    Board boss; boss.start(deck,bossDeck(8));
+    for(int t=0;t<9;++t) {
+      Move m;
+      if(boss.turn==2) m=boss.bestBossMove(level);
+      else for(int h=0;h<5 && m.slot<0;++h) for(int q=0;q<9;++q)
+        if(boss.legal({h,q})) { m={h,q}; break; }
+      check(boss.legal(m) && boss.play(m),"boss legal at each level");
+    }
+  }
   std::mt19937 rng(4319);
   for(int game=0;game<3000;++game) {
     std::array<int,5> d{};

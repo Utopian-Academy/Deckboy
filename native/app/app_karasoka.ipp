@@ -3,6 +3,8 @@
 // Included inside App, after the lesson definitions.
 struct KarasokaUi {
   bool open = false, loaded = false, playing = false, finished = false, master = false;
+  bool lastDrop = false;
+  int boss = -1, matchBoss = -1, matchLevel = 0, completedLessons = 0;
   int tab = 0, page = 0, selected = -1, cursor = 0, reveal = -1, pocketCursor = 0, rulePage = 0;
   bool pocketKeyboard = false;
   int sealTaps = 0;
@@ -11,7 +13,8 @@ struct KarasokaUi {
   bool soundLoaded = false, soundPending = false;
   std::vector<Uint8> sound;
   std::array<bool,9> secrets {};
-  std::array<bool,deckboy::karasoka::cardCount> seen {}, owned {};
+  std::array<bool,deckboy::karasoka::cardCount> seen {}, owned {}, earned {}, bossUnlocked {};
+  std::array<int,deckboy::karasoka::cardCount> attempts {};
   std::array<int,5> deck {{0,1,2,3,4}};
   deckboy::karasoka::Board board;
   struct Hit { SDL_Rect rect; int action; int value; };
@@ -24,9 +27,13 @@ void saveKarasoka() {
   std::error_code ec;
   fs::create_directories(Paths::stateDir(), ec);
   std::ostringstream out;
-  out << "version 1\n";
+  out << "version 2\n";
   for (int s=1;s<=8;++s) if (karasoka_.secrets[s]) out << "secret " << s << '\n';
   for (int i=0;i<deckboy::karasoka::cardCount;++i) if (karasoka_.seen[i]) out << "seen " << i << '\n';
+  for (int i=0;i<deckboy::karasoka::cardCount;++i) {
+    if (karasoka_.earned[i]) out << "earned " << i << '\n';
+    if (karasoka_.attempts[i]>0) out << "tries_" << i << ' ' << karasoka_.attempts[i] << '\n';
+  }
   for (int id : karasoka_.deck) out << "deck " << id << '\n';
   if (!deckboy::core::replaceFileAtomically(karasokaFile(),out.str()))
     triggerToastTranslated(deckboy::core::i18n::format("could not write to {1}",{"Card Pocket"}),ToastKind::Warning,kToastReadableMs);
@@ -47,10 +54,25 @@ void refreshKarasoka() {
       if (toLower(it->path().extension().string())==".jpg") { karasoka_.secrets[4]=true; break; }
     }
   }
+  karasoka_.completedLessons=static_cast<int>(p.done.size());
   for (int i=0;i<deckboy::karasoka::cardCount;++i) {
     const auto& c=deckboy::karasoka::cards[i];
+    karasoka_.bossUnlocked[i]=deckboy::karasoka::isLessonGuest(i) && p.done.count(c.lesson)>0;
     karasoka_.owned[i] = c.secret ? karasoka_.secrets[c.secret] :
-                         !*c.lesson || p.done.count(c.lesson)>0;
+                         !*c.lesson || karasoka_.earned[i];
+  }
+  if(karasoka_.boss<0 || !karasoka_.bossUnlocked[karasoka_.boss]) {
+    karasoka_.boss=-1;
+    for(int i=0;i<deckboy::karasoka::cardCount;++i)
+      if(karasoka_.bossUnlocked[i]) { karasoka_.boss=i; break; }
+  }
+}
+void cycleKarasokaBoss(int direction) {
+  constexpr int n=deckboy::karasoka::cardCount;
+  int start=karasoka_.boss<0 ? (direction>0 ? n-1 : 0) : karasoka_.boss;
+  for(int step=1;step<=n;++step) {
+    int i=(start+direction*step+n*2)%n;
+    if(karasoka_.bossUnlocked[i]) { karasoka_.boss=i; return; }
   }
 }
 void loadKarasoka() {
@@ -59,13 +81,30 @@ void loadKarasoka() {
   for (int i=0;i<5;++i) karasoka_.seen[i] = true;
   std::ifstream in(karasokaFile());
   std::string key;
-  int value=0, slot=0;
+  int value=0, slot=0, version=0;
   while (in >> key >> value) {
+    if (key=="version") version=value;
+    if (key=="earned" && value>=0 && value<deckboy::karasoka::cardCount) karasoka_.earned[value]=true;
+    if (key.rfind("tries_",0)==0) {
+      const char* begin=key.c_str()+6; char* end=nullptr; long id=std::strtol(begin,&end,10);
+      if(end!=begin && *end=='\0' && id>=0 && id<deckboy::karasoka::cardCount && value>0)
+        karasoka_.attempts[static_cast<int>(id)]=std::min(value,1000000000);
+    }
     if (key=="secret" && value>=1 && value<=8) karasoka_.secrets[value]=true;
     if (key=="seen" && value>=0 && value<deckboy::karasoka::cardCount) karasoka_.seen[value]=true;
     if (key=="deck" && slot<5) karasoka_.deck[slot++]=value;
   }
+  // Preserve cards granted automatically by version 1. New profiles earn
+  // lesson cards only from a successful boss drop.
+  if(version==1) {
+    const auto progress=readLessonsProgress();
+    for(int i=0;i<deckboy::karasoka::cardCount;++i) {
+      const auto& c=deckboy::karasoka::cards[i];
+      if(*c.lesson && progress.done.count(c.lesson)>0) karasoka_.earned[i]=true;
+    }
+  }
   refreshKarasoka();
+  if(version==1) saveKarasoka();
   std::array<bool,deckboy::karasoka::cardCount> used {};
   bool valid=true;
   for (int id : karasoka_.deck) {
@@ -114,7 +153,13 @@ void karasokaPeek(int id) {
 void karasokaCheckAwards() {
   loadKarasoka();
   const auto before=karasoka_.owned;
+  const auto previousBosses=karasoka_.bossUnlocked;
   refreshKarasoka();
+  for(int i=0;i<deckboy::karasoka::cardCount;++i)
+    if(karasoka_.bossUnlocked[i] && !previousBosses[i]) {
+      triggerToast(std::string("Boss unlocked: ")+deckboy::karasoka::cards[i].name,ToastKind::Help,kToastReadableMs);
+      break;
+    }
   int newCard=-1;
   for (int i=0;i<deckboy::karasoka::cardCount;++i)
     if (karasoka_.owned[i] && !before[i] && newCard<0) newCard=i;
@@ -183,9 +228,14 @@ void closeKarasoka() {
   lessonsListOpen_=true;
   playUiSound(UiSoundEffect::Navigate);
 }
-void startKarasoka(bool master=false) {
+void startKarasoka(bool master=false,int boss=-1) {
+  if(boss>=0 && (boss>=deckboy::karasoka::cardCount || !karasoka_.bossUnlocked[boss])) return;
   karasoka_.master=master && karasokaComplete();
-  karasoka_.board.start(karasoka_.deck);
+  karasoka_.matchBoss=boss;
+  karasoka_.matchLevel=boss>=0 ? deckboy::karasoka::bossLevel(boss,karasoka_.completedLessons) : 0;
+  karasoka_.lastDrop=false;
+  if(boss>=0) karasoka_.board.start(karasoka_.deck,deckboy::karasoka::bossDeck(boss));
+  else karasoka_.board.start(karasoka_.deck);
   karasoka_.selected=-1;
   karasoka_.cursor=4;
   karasoka_.playing=true;
@@ -202,11 +252,24 @@ void serviceKarasoka() {
   auto& b=karasoka_.board;
   if (b.moves>=9) {
     karasoka_.finished=true;
-    if (b.score(1)>b.score(2)) karasokaSecret(3);
+    if (b.score(1)>b.score(2)) {
+      const int boss=karasoka_.matchBoss;
+      if(boss>=0 && !karasoka_.owned[boss]) {
+        auto& tries=karasoka_.attempts[boss];
+        if(tries<1000000000) ++tries;
+        if(deckboy::karasoka::cardDrop(boss,tries,karasoka_.matchLevel)) {
+          karasoka_.earned[boss]=true;
+          karasoka_.lastDrop=true;
+          refreshKarasoka();
+        }
+        saveKarasoka();
+      }
+      karasokaSecret(3);
+    }
     return;
   }
   if (b.turn==2 && SDL_GetTicks()>=karasoka_.aiAt) {
-    b.play(b.bestMove(karasoka_.master));
+    b.play(karasoka_.matchBoss>=0 ? b.bestBossMove(karasoka_.matchLevel) : b.bestMove(karasoka_.master));
     playUiSound(UiSoundEffect::Take);
   }
 }
@@ -429,9 +492,24 @@ void renderKarasoka(int width,int height) {
       karasokaButton({panel.x+p,y+2*(bh+gap),uiScaled(170),bh},"Start match",7,0,true);
       if(karasokaComplete())
         karasokaButton({panel.x+p+uiScaled(170)+gap,y+2*(bh+gap),uiScaled(180),bh},"Master match",12);
+      if(karasoka_.boss>=0) {
+        const int id=karasoka_.boss;
+        const int level=deckboy::karasoka::bossLevel(id,karasoka_.completedLessons);
+        label({panel.x+p,y+3*(bh+gap),w-2*p,bh},
+          std::string(deckboy::karasoka::cards[id].name)+"  |  Level "+std::to_string(level+1)+
+          "  |  "+std::to_string(deckboy::karasoka::dropChance(level,id))+"% card drop"+
+          (deckboy::karasoka::ultraRare(id) ? "  |  Ultra rare" : ""),pal.fg);
+        const int by=y+4*(bh+gap);
+        karasokaButton({panel.x+p,by,uiScaled(80),bh},"Previous",14,-1);
+        karasokaButton({panel.x+p+uiScaled(80)+gap,by,uiScaled(80),bh},"Next",14,1);
+        karasokaButton({panel.x+p+2*(uiScaled(80)+gap),by,uiScaled(150),bh},"Fight boss",15,0,true);
+      } else label({panel.x+p,y+3*(bh+gap),w-2*p,bh},"Complete a lesson to unlock its boss.",pal.fgSoft);
     } else {
       const auto& b=karasoka_.board;
-      label({panel.x+p,y,w-2*p,bh},karasoka_.finished?(b.score(1)>b.score(2)?"You win":"Opponent wins"):
+      const std::string result=karasoka_.lastDrop ?
+        std::string("You win! Card found: ")+deckboy::karasoka::cards[karasoka_.matchBoss].name :
+        (b.score(1)>b.score(2) ? "You win" : "Opponent wins");
+      label({panel.x+p,y,w-2*p,bh},karasoka_.finished?result:
             (b.turn==1?"Choose a card, then a square":"Opponent is thinking"),pal.fg);
       const int top=y+bh+gap;
       const int handSpace=std::min(uiScaled(150),std::max(0,(bottom-top)/3));
@@ -472,8 +550,8 @@ void renderKarasoka(int width,int height) {
       "When your edge is higher than the adjacent enemy edge, that card flips to your side.",
       "Equal edges hold. Flips do not chain. Cards never rotate.",
       "After nine placements, the player with more cards wins.",
-      "Finish lessons and find hidden discoveries to collect cards. All cards have equal total edge points.",
-      "Select a deck slot in Card Pocket, then select an owned card to replace it."
+      "Finish a lesson to unlock its guest as a boss. Winning has a chance to earn their card; hidden discoveries still grant cards.",
+      "Select a deck slot in Card Pocket, then select an owned card to replace it. Bosses search deeper as you progress."
     };
     int yy=y;
     const int lineH=std::max(textLineHeight(fontBase_),uiScaled(22));
@@ -516,6 +594,8 @@ bool handleKarasokaClick(int x,int y) {
       case 10: if(!karasoka_.finished && !karasoka_.board.used[0][v]) karasoka_.selected=v; break;
       case 12: startKarasoka(true); break;
       case 13: karasoka_.rulePage=std::clamp(karasoka_.rulePage+v,0,1); break;
+      case 14: cycleKarasokaBoss(v<0?-1:1); break;
+      case 15: if(karasoka_.boss>=0) startKarasoka(false,karasoka_.boss); break;
       case 11: karasoka_.playing=false; karasoka_.finished=false; karasoka_.selected=-1;
                karasokaNextReveal(); break;
     }
@@ -554,7 +634,10 @@ bool handleKarasokaKey(SDL_Keycode key,bool repeat) {
   }
   if(karasoka_.tab==1) {
     if(!karasoka_.playing) {
-      if(key==SDLK_M && karasokaComplete()) startKarasoka(true);
+      if(key==SDLK_LEFT) cycleKarasokaBoss(-1);
+      else if(key==SDLK_RIGHT) cycleKarasokaBoss(1);
+      else if(key==SDLK_B && karasoka_.boss>=0) startKarasoka(false,karasoka_.boss);
+      else if(key==SDLK_M && karasokaComplete()) startKarasoka(true);
       else if(key==SDLK_RETURN || key==SDLK_SPACE) startKarasoka();
       return true;
     }
