@@ -52,7 +52,7 @@ def main():
         chosen = "lesson_voice\t1\n" if voice == "WORDS" else ""
         show.write_text("update_check\t0\nui_sounds\t1\n" + chosen, encoding="utf-8")
         env = {"DECKBOY_UI_SOUND_CAPTURE": str(cap), "SDL_AUDIO_DRIVER": "dummy", "DECKBOY_HIDE_WINDOWS": "1"}
-        with Runtime(args.exe, work / voice.lower(), show, env=env) as db:
+        with Runtime(args.exe, work / voice.lower(), show, env=env, karasoka_declined=True) as db:
             if voice != "WORDS":
                 reply = db.send("LESSONS VOICE %s" % voice)
                 expect(reply.startswith("OK"), "LESSONS VOICE %s" % voice, reply)

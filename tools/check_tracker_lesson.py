@@ -205,7 +205,7 @@ def main():
         folder.mkdir()
         show = folder / "show.deckboy"
         show.write_text(SEED, encoding="utf8")
-        with Runtime(os.path.abspath(args.exe), folder / "run", show) as db:
+        with Runtime(os.path.abspath(args.exe), folder / "run", show, karasoka_declined=True) as db:
             time.sleep(1.0)
             print("check: the tracker lesson, card by card")
             db.send("LESSONS START tracker")

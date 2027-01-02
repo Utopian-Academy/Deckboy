@@ -93,7 +93,7 @@ def run(exe, work, keep):
     folder.mkdir()
     show = folder / "show.deckboy"
     show.write_text(SEED, encoding="utf8")
-    with Runtime(exe, folder / "run", show) as db:
+    with Runtime(exe, folder / "run", show, karasoka_declined=True) as db:
         time.sleep(1.0)
         db.send("MOTION SENSITIVITY 30")   # something of the operator's to hand back
         before = db.saved()

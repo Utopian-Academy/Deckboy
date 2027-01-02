@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class Runtime:
-    def __init__(self, exe, work, show, extra=(), env=None, visible=False):
+    def __init__(self, exe, work, show, extra=(), env=None, visible=False, karasoka_declined=False):
         self.exe, self.work, self.show = Path(exe).resolve(), Path(work).resolve(), Path(show).resolve()
         self.extra = extra
         # Changes to the app's environment; None removes a variable (so a
@@ -24,10 +24,20 @@ class Runtime:
         # On the operator's own screen, for timings a hidden window cannot
         # give (hidden outputs are throttled). Ask before using it.
         self.visible = visible
+        self.karasoka_declined = karasoka_declined
 
     def __enter__(self):
         self.work.mkdir(parents=True, exist_ok=True)
         populate(str(self.work), str(ROOT / "data"))
+        if self.karasoka_declined:
+            # Lesson-only checks use an isolated profile that already declined
+            # the optional random invitation. Otherwise its modal legitimately
+            # pauses the lesson while the unattended driver sends SHOWME.
+            state = self.work / "state"
+            state.mkdir(parents=True, exist_ok=True)
+            card_state = state / "karasoka.txt"
+            if not card_state.exists():
+                card_state.write_text("version 3\ninvitation 1\n", encoding="utf8")
         # Deckboy binds TCP and UDP to one port. Avoid Windows' high excluded
         # ranges and check both protocols before handing the port to the app.
         for _ in range(100):
