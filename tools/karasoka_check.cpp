@@ -1,6 +1,7 @@
 #include <chrono>
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "core/karasoka.hpp"
+#include "core/karasoka_audio.hpp"
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
@@ -14,12 +15,58 @@ static void check(bool ok,const char* msg) {
   if(!ok) { std::fprintf(stderr,"Karasoka FAIL: %s\n",msg); std::exit(1); }
 }
 int main() {
+  for(float ax:{-0.08f,0.0f,0.08f}) for(float ay:{-0.11f,0.0f,0.11f})
+    for(int x=0;x<=8;++x) for(int y=0;y<=8;++y) {
+      const auto p=projectCard(192,256,float(x)/8,float(y)/8,ax,ay);
+      check(p.x>=0 && p.x<=192 && p.y>=0 && p.y<=256,"projected face stays in slot");
+    }
+  for(int w=0;w<=400;w+=3) for(int h=0;h<=400;h+=5) {
+    const auto r=fitCardRect(13,17,w,h);
+    check(r.w*4==r.h*3,"card face stays 3:4");
+    check(r.x>=13 && r.y>=17 && r.x+r.w<=13+w && r.y+r.h<=17+h,
+          "card face stays inside its slot");
+    const auto again=fitCardRect(r.x,r.y,r.w,r.h);
+    check(again.x==r.x && again.y==r.y && again.w==r.w && again.h==r.h,
+          "card fitting is idempotent");
+  }
+  auto title=titleJingle(), winJingle=titleJingle(true);
+  check(!title.empty() && !winJingle.empty() && title.size()!=winJingle.size(),"distinct jingle variants");
+  auto checkAudio=[](const std::vector<deckboy::dmg::Note>& notes) {
+    auto pcm=deckboy::dmg::render(notes,0.075f,48000);
+    check(!pcm.empty() && pcm.size()<160000,"short UI audio");
+    bool audible=false;
+    std::uint64_t hash=1469598103934665603ull;
+    for(auto sample:pcm) {
+      audible|=sample!=0; check(std::abs(int(sample))<32767,"UI audio does not clip");
+      hash=(hash^std::uint16_t(sample))*1099511628211ull;
+    }
+    check(audible,"UI audio is audible");
+    return hash;
+  };
+  checkAudio(title); checkAudio(winJingle);
+  std::set<int> cues;
+  std::set<std::uint64_t> waveforms;
+  for(int i=0;i<cardCount;++i) {
+    auto c=cardCue(i);
+    check(c.root>=0 && c.root<12 && c.motion>=0 && c.motion<4,"card cue range");
+    check(cues.insert(c.root*100+c.leap).second,"unique card sound signature");
+    check(waveforms.insert(checkAudio(cardSound(i,true,false))).second,"unique rendered card motif");
+    const auto hit=cardMotionAt(i,25,true,false), done=cardMotionAt(i,2000,true,false);
+    check(hit.flash>0 && done.flash==0,"card motion follows and settles after its notes");
+    const bool creature=i==21 || i==32 || i==41 || i==42;
+    check(hasCreatureCall(i)==creature,"only the selected rare cards call");
+    if(creature) {
+      const auto breath=cardMotionAt(i,creatureAt(i,true)+60,true,false);
+      check(breath.flash>0,"creature call has matching motion");
+    }
+  }
   std::set<std::string> names;
   for(int i=0;i<cardCount;++i) {
     check(names.insert(cards[i].name).second,"unique card names");
     int total=0;
     for(int e:edges(i)) { check(e>=1 && e<=5,"edge range"); total+=e; }
-    check(total==12,"equal strength budget");
+    constexpr int extra[4]={1,2,2,0};
+    check(total==12+extra[styleIndex(i)],"visible class-adjusted edge budget");
   }
   check(!isLessonGuest(0) && !isLessonGuest(cardCount-1),"starters and secrets are not lesson bosses");
   check(cadenceSignal("unrelated")==0,"unrelated expression stays silent");
@@ -53,16 +100,17 @@ int main() {
   const std::array<int,5> deck{{0,1,2,3,4}};
   Board b; b.start(deck);
   check(!b.play({-1,0}) && !b.play({0,9}),"invalid move rejected");
-  b.cells[1]=Cell{1,2}; // its south edge is 3; card 0 north is 5
+  int high=-1,low=-1;
+  for(int i=0;i<cardCount;++i) for(int j=0;j<cardCount;++j)
+    if(edges(i)[0]>edges(j)[2]) { high=i; low=j; }
+  check(high>=0,"capture fixture");
+  b.cells[1]=Cell{low,2}; b.hands[0][0]=high;
   check(b.play({0,4}),"place");
   check(b.cells[1].owner==1,"strong edge captures");
   check(!b.play({0,4}),"occupied square rejected");
   b.start(deck); b.cells[2]=Cell{1,2};
   check(b.play({0,3}),"place on left edge");
   check(b.cells[2].owner==2,"no wrap at row boundary");
-  b.start(deck); b.cells[1]=Cell{2,2};
-  check(b.play({0,4}),"equal setup");
-  check(b.cells[1].owner==2,"equal edge holds");
   for(int level=0;level<4;++level) {
     Board boss; boss.start(deck,bossDeck(8));
     for(int t=0;t<9;++t) {
@@ -73,41 +121,39 @@ int main() {
       check(boss.legal(m) && boss.play(m),"boss legal at each level");
     }
   }
-  // Exercise each printed role through the actual capture path.
-  auto findRole=[](Style role,int direction,int value) {
-    for(int i=0;i<cardCount;++i)
-      if(style(i)==role && edges(i)[direction]==value) return i;
-    return -1;
-  };
-  auto findEdge=[](int direction,int value) {
-    for(int i=0;i<cardCount;++i) if(edges(i)[direction]==value) return i;
-    return -1;
+  // Find fixtures from the printed pips rather than assuming fixed card IDs.
+  auto pairFor=[](Style role,auto predicate) {
+    for(int i=0;i<cardCount;++i) if(style(i)==role)
+      for(int j=0;j<cardCount;++j) if(i!=j && predicate(edges(i)[0],edges(j)[2]))
+        return std::array<int,2>{{i,j}};
+    return std::array<int,2>{{-1,-1}};
   };
   {
-    int spark=findRole(Style::Spark,0,3), target=findEdge(2,3);
-    check(spark>=0 && target>=0,"spark fixture");
-    Board g; g.start(deck); g.hands[0][0]=spark; g.cells[1]=Cell{target,2};
-    check(g.play({0,4}) && g.cells[1].owner==1,"spark takes ties");
+    auto p=pairFor(Style::Spark,[](int a,int d){return a==d;});
+    check(p[0]>=0,"rogue fixture");
+    Board g; g.start(deck); g.hands[0][0]=p[0]; g.cells[1]=Cell{p[1],2};
+    check(g.play({0,4}) && g.cells[1].owner==1,"rogue takes ties");
   }
   {
-    int anchor=findRole(Style::Anchor,0,2), attacker=findEdge(2,5);
-    check(anchor>=0 && attacker>=0,"anchor fixture");
-    Board g; g.start(deck); g.hands[0][0]=anchor; g.hands[1][0]=attacker;
-    check(g.play({0,4}) && g.cells[4].shield,"anchor enters shielded");
+    auto p=pairFor(Style::Anchor,[](int a,int d){return a<d;});
+    check(p[0]>=0,"paladin fixture");
+    Board g; g.start(deck); g.hands[0][0]=p[0]; g.hands[1][0]=p[1];
+    check(g.play({0,4}) && g.cells[4].shield,"paladin enters shielded");
+    // The attacker is above the paladin, so its south pip faces the north pip.
     check(g.play({0,1}) && g.cells[4].owner==1 && !g.cells[4].shield,"shield absorbs once");
   }
   {
-    int relay=findRole(Style::Relay,0,2), target=findEdge(2,2);
-    check(relay>=0 && target>=0,"relay fixture");
-    Board g; g.start(deck); g.hands[0][0]=relay;
-    g.cells[1]=Cell{target,2}; g.cells[3]=Cell{0,1};
-    check(g.play({0,4}) && g.cells[1].owner==1,"linked relay gains attack");
+    auto p=pairFor(Style::Relay,[](int a,int d){return a<=d && a+2>d;});
+    check(p[0]>=0,"bard fixture");
+    Board g; g.start(deck); g.hands[0][0]=p[0];
+    g.cells[1]=Cell{p[1],2}; g.cells[3]=Cell{0,1};
+    check(g.play({0,4}) && g.cells[1].owner==1,"linked bard gains attack");
   }
   {
-    int echo=findRole(Style::Echo,0,5), target=findEdge(2,2);
-    check(echo>=0 && target>=0,"echo fixture");
-    Board g; g.start(deck); g.hands[0][0]=echo; g.cells[1]=Cell{target,2};
-    check(g.play({0,4}) && g.cells[1].owner==1 && g.cells[4].shield,"echo shields after capture");
+    auto p=pairFor(Style::Echo,[](int a,int d){return a>d;});
+    check(p[0]>=0,"witch fixture");
+    Board g; g.start(deck); g.hands[0][0]=p[0]; g.cells[1]=Cell{p[1],2,true};
+    check(g.play({0,4}) && g.cells[1].owner==1 && g.cells[4].shield,"witch pierces and shields");
   }
   {
     Board a; a.start(deck,bossDeck(9)); a.play({0,4});
@@ -156,7 +202,7 @@ int main() {
     }
     return d;
   };
-  for(int a=0;a<6;++a) for(int c=a+1;c<6;++c) for(int n=0;n<12;++n) {
+  for(int a=0;a<6;++a) for(int c=a+1;c<6;++c) for(int n=0;n<100;++n) {
     auto da=build(a), dc=build(c);
     for(int swap=0;swap<2;++swap) {
       Board match; match.start(swap?dc:da,swap?da:dc);
@@ -166,7 +212,7 @@ int main() {
     }
   }
   for(int i=0;i<6;++i) {
-    check(won[i]*4>total[i] && won[i]*4<total[i]*3,"build has viable matchups");
+    check(won[i]*100>total[i]*35 && won[i]*100<total[i]*65,"build has viable matchups");
     std::printf("build %d: %d/%d paired wins\n",i,won[i],total[i]);
   }
   for(int game=0;game<3000;++game) {

@@ -608,8 +608,19 @@ jobs:
           # ...and into a recording: the right light in the file, and its sound
           # with its picture.
           xvfb-run -a python3 tools/check_hdr_recording.py --exe ./build/Deckboy
-          SDL_AUDIO_DRIVER=dummy xvfb-run -a python3 tools/record_avsync_check.py \
-            --exe ./build/Deckboy --standard 640x360@30 --seconds 12 --hdr
+          mkdir -p build/hdr-avsync-evidence
+          (
+            cd build/hdr-avsync-evidence
+            SDL_AUDIO_DRIVER=dummy xvfb-run -a python3 "$GITHUB_WORKSPACE/tools/record_avsync_check.py" \
+              --exe "$GITHUB_WORKSPACE/build/Deckboy" --standard 640x360@30 --seconds 12 --hdr --keep
+          )
+      - name: Preserve failed HDR sync evidence
+        if: failure() && matrix.features == 'all'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hdr-avsync-evidence-linux
+          path: build/hdr-avsync-evidence/
+          if-no-files-found: ignore
 
       # Back to a machine without one, for everything after this: a stream output
       # would draw itself on it, on the processor, at 1080p.

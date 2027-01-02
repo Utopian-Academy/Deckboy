@@ -6,6 +6,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <cmath>
 #include <string_view>
 #include <vector>
 
@@ -103,17 +104,29 @@ inline bool cardDrop(int id, int winNumber, int level) {
 }
 
 using Edges = std::array<int,4>; // north, east, south, west
-// Equal total strength; rotation is intentional and visible on the card.
+// Edge profiles are visible; cards cannot be rotated during a match.
+inline int styleIndex(int id) { return int((unsigned(id)*7u+unsigned(id/12))%4u); }
 inline Edges edges(int id) {
   static constexpr Edges patterns[] = {
     {5,3,2,2},{2,5,3,2},{2,2,5,3},{3,2,2,5},
     {4,4,2,2},{2,4,4,2},{2,2,4,4},{4,2,2,4},
     {4,2,4,2},{2,4,2,4},{3,3,3,3},{5,1,4,2}
   };
-  return patterns[static_cast<unsigned>(id) % (sizeof(patterns)/sizeof(patterns[0]))];
+  Edges e=patterns[static_cast<unsigned>(id) % (sizeof(patterns)/sizeof(patterns[0]))];
+  // Compensate for unequal utility of the four abilities with visible pips,
+  // not hidden modifiers. Each pip stays in the 1..5 range.
+  constexpr int extra[4]={1,2,2,0};
+  int points=extra[styleIndex(id)];
+  while(points-->0) {
+    int best=0;
+    for(int d=1;d<4;++d) if(e[d]>e[best] && e[d]<5) best=d;
+    if(e[best]>=5) best=int(std::min_element(e.begin(),e.end())-e.begin());
+    ++e[best];
+  }
+  return e;
 }
 enum class Style : int { Anchor, Spark, Relay, Echo };
-inline Style style(int id) { return static_cast<Style>((unsigned(id)*7u+unsigned(id/12))%4u); }
+inline Style style(int id) { return static_cast<Style>(styleIndex(id)); }
 inline const char* styleGlyph(Style s) {
   constexpr const char* glyphs[]={"P","R","B","W"}; return glyphs[static_cast<int>(s)];
 }
@@ -143,6 +156,32 @@ inline std::array<int,5> bossDeck(int id) {
 inline const char* styleName(Style s) {
   constexpr const char* names[]={"Paladin","Rogue","Bard","Witch"};
   return names[static_cast<int>(s)];
+}
+// All views use the same 3:4 card face, fitted inside their available slot.
+// A stable visual/audio signature for each collectible. No random state or
+// playback clocks are involved in game rules.
+struct CardCue { int root, leap, rhythm, motion; };
+inline CardCue cardCue(int id) {
+  const unsigned n=unsigned(std::max(0,id));
+  return {int(n%12u),int(2u+n/12u),int(n%5u),int(n%4u)};
+}
+struct CardRect { int x=0, y=0, w=0, h=0; };
+inline CardRect fitCardRect(int x,int y,int w,int h) {
+  if(w<=0 || h<=0) return {x,y,0,0};
+  const int unit=std::min(w/3,h/4);
+  const int cw=3*unit, ch=4*unit;
+  return {x+(w-cw)/2,y+(h-ch)/2,cw,ch};
+}
+// Perspective projection of a rigid card, in screen pixels relative to its
+// centre. A conservative fit leaves room for the near edge at small tilts.
+struct CardPoint { float x, y; };
+inline CardPoint projectCard(float w,float h,float u,float v,float ax,float ay) {
+  const float x=(u-0.5f)*w, y=(v-0.5f)*h;
+  const float yy=y*std::cos(ax), z=y*std::sin(ax);
+  const float xx=x*std::cos(ay)+z*std::sin(ay);
+  const float zz=-x*std::sin(ay)+z*std::cos(ay);
+  const float perspective=(5.0f*h)/(5.0f*h-zz);
+  return {w*0.5f+0.94f*xx*perspective,h*0.5f+0.94f*yy*perspective};
 }
 struct Cell { int card = -1; int owner = 0; bool shield = false; };
 struct Move { int slot = -1; int square = -1; };

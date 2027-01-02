@@ -239,6 +239,7 @@
       texture = nullptr;
     };
     clearTextTextureCache();
+    clearKarasokaTextures();
     releasePreviewTransitionRuntime();
     drop(scanlineOverlay_);
     releaseUiAssets();

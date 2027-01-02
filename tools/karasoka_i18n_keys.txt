@@ -78,4 +78,3 @@ Rogue (R): equal facing edges also capture. Bard (B): gains two attack points wi
 Witch (W): breaks shields and gains one after capturing. Other attacks consume shields.
 Try Paladin for territory, Rogue for ties, Bard for connected plays, or Witch for momentum.
 Each card shows its role. Bonuses apply only when the card is placed.
-Mix roles or specialize. Every card has twelve printed edge points.

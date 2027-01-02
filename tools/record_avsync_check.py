@@ -222,6 +222,10 @@ def main():
     if args.keep:
         kept = os.path.join(os.getcwd(), os.path.basename(rec))
         shutil.copy2(rec, kept)
+        if root:
+            app_log = os.path.join(root, "log.txt")
+            if os.path.isfile(app_log):
+                shutil.copy2(app_log, kept + ".app.log")
         print("kept: %s" % kept)
     if root:
         shutil.rmtree(root, ignore_errors=True)

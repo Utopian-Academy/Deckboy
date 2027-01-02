@@ -16,7 +16,11 @@ struct KarasokaUi {
   int sealTaps = 0;
   Uint64 revealAt = 0, aiAt = 0, peekAt = 0;
   int peek = -1;
-  bool soundLoaded = false, soundPending = false;
+  bool soundPending = false;
+  int soundCard = 0;
+  int actionCard=-1;
+  Uint64 actionAt=0;
+  bool actionCapture=false;
   std::vector<Uint8> sound;
   std::array<bool,9> secrets {};
   std::array<bool,deckboy::karasoka::cardCount> seen {}, owned {}, earned {}, bossUnlocked {};
@@ -26,6 +30,10 @@ struct KarasokaUi {
   deckboy::karasoka::Board board;
   struct Hit { SDL_Rect rect; int action; int value; };
   std::vector<Hit> hits;
+  // Render-target faces are cached per renderer, theme and UI scale.
+  SDL_Renderer* faceRenderer = nullptr;
+  std::array<SDL_Texture*,deckboy::karasoka::cardCount> faceTextures {};
+  std::uint64_t faceSignature = 0;
 };
 KarasokaUi karasoka_;
 fs::path karasokaFile() const { return Paths::stateDir() / "karasoka.txt"; }
@@ -161,39 +169,22 @@ int visibleKarasokaId(int n) const {
     if(karasoka_.owned[i] && pos++==n) return i;
   return -1;
 }
-void karasokaRevealSound() {
-  if (!project_.uiSoundsEnabled || !uiAudioStream_) return;
-  if (SDL_GetTicks()<uiJingleUntilMs_) { karasoka_.soundPending=true; return; }
-  if (!karasoka_.soundLoaded) {
-    karasoka_.soundLoaded=true;
-    SDL_AudioSpec src {}, dst {};
-    dst.freq=kAudioRate; dst.format=kAudioFormat; dst.channels=kAudioChannels;
-    Uint8* wav=nullptr; Uint32 wavLen=0;
-    const std::string path=(Paths::dataDir()/"ui"/"karasoka-reveal.wav").string();
-    if (SDL_LoadWAV(path.c_str(),&src,&wav,&wavLen)) {
-      Uint8* converted=nullptr; int size=0;
-      if (SDL_ConvertAudioSamples(&src,wav,static_cast<int>(wavLen),&dst,&converted,&size) && size>0) {
-        karasoka_.sound.assign(static_cast<std::size_t>(size),0);
-        if(!SDL_MixAudio(karasoka_.sound.data(),converted,dst.format,static_cast<Uint32>(size),0.14f))
-          karasoka_.sound.clear();
-      }
-      SDL_free(converted); SDL_free(wav);
-    }
+// Short, quiet bell signatures: each card has a stable pitch and rhythm.
+// The wave channel gives the chime a round attack; the pulse is a tiny sparkle.
+void karasokaCardSound(int id,bool reveal=false,bool capture=false) {
+  if (!project_.uiSoundsEnabled || !uiAudioStream_ || id<0 || id>=deckboy::karasoka::cardCount) return;
+  if (SDL_GetTicks()<uiJingleUntilMs_) {
+    if(reveal) { karasoka_.soundPending=true; karasoka_.soundCard=id; }
+    return;
   }
-  if (!karasoka_.sound.empty()) {
-    if(const char* capture=std::getenv("DECKBOY_UI_SOUND_CAPTURE"); capture && *capture) {
-      if(std::FILE* file=std::fopen(capture,"ab")) {
-        std::fwrite(karasoka_.sound.data(),1,karasoka_.sound.size(),file); std::fclose(file);
-      }
-    }
-    SDL_ClearAudioStream(uiAudioStream_);
-    SDL_PutAudioStreamData(uiAudioStream_,karasoka_.sound.data(),static_cast<int>(karasoka_.sound.size()));
-    deckboySetAudioPaused(uiAudioStream_,false);
-  } else {
-    queueDmgPattern({{0,880,0,65,0.25,8},{0,1174.7,65,65,0.25,8},
-                    {0,1568,130,130,0.25,7},{1,220,210,110,0.5,8}},0.075f);
-  }
+  queueDmgPattern(deckboy::karasoka::cardSound(id,reveal,capture),reveal?0.075f:0.055f);
 }
+void karasokaJingle(bool victory=false) {
+  if (!project_.uiSoundsEnabled || !uiAudioStream_ || SDL_GetTicks()<uiJingleUntilMs_) return;
+  queueDmgPattern(deckboy::karasoka::titleJingle(victory),0.075f);
+  uiJingleUntilMs_=SDL_GetTicks()+(victory?570:1550);
+}
+void karasokaRevealSound(int id) { karasokaCardSound(id,true); }
 void karasokaPeek(int id) {
   if (karasoka_.inviteAnswer != 2) return;
   karasoka_.peek=id; karasoka_.peekAt=0;
@@ -217,7 +208,7 @@ void karasokaCheckAwards() {
   if (newCard>=0) {
     karasokaPeek(newCard);
     saveKarasoka();
-    karasokaRevealSound();
+    karasokaRevealSound(newCard);
     triggerToast("New card in Card Pocket", ToastKind::Help, kToastReadableMs);
   }
 }
@@ -227,10 +218,11 @@ void karasokaSecret(int secret) {
   karasoka_.secrets[secret]=true;
   refreshKarasoka();
   if (karasoka_.inviteAnswer != 2) { saveKarasoka(); return; }
+  int card=-1;
   for(int i=0;i<deckboy::karasoka::cardCount;++i)
-    if(deckboy::karasoka::cards[i].secret==secret) { karasokaPeek(i); break; }
+    if(deckboy::karasoka::cards[i].secret==secret) { card=i; karasokaPeek(i); break; }
   saveKarasoka();
-  karasokaRevealSound();
+  karasokaRevealSound(card);
   triggerToast("New card in Card Pocket", ToastKind::Help, kToastReadableMs);
 }
 bool karasokaComplete() const {
@@ -246,7 +238,7 @@ void karasokaNextReveal() {
     if (karasoka_.owned[i] && !karasoka_.seen[i]) {
       karasoka_.reveal=i;
       karasoka_.revealAt=SDL_GetTicks();
-      karasokaRevealSound();
+      karasokaRevealSound(i);
       break;
     }
   }
@@ -295,13 +287,15 @@ void startKarasoka(bool master=false,int boss=-1) {
   karasoka_.cursor=4;
   karasoka_.playing=true;
   karasoka_.finished=false;
-  karasoka_.aiAt=0;
-  playUiSound(UiSoundEffect::Take);
+  karasoka_.aiAt=0; karasoka_.actionCard=-1;
+  karasokaJingle();
 }
 void serviceKarasoka() {
   if (karasoka_.soundPending && SDL_GetTicks()>=uiJingleUntilMs_) {
     karasoka_.soundPending=false;
-    karasokaRevealSound();
+    if(karasoka_.reveal==karasoka_.soundCard) karasoka_.revealAt=SDL_GetTicks();
+    if(karasoka_.peek==karasoka_.soundCard) karasoka_.peekAt=SDL_GetTicks();
+    karasokaRevealSound(karasoka_.soundCard);
   }
   if (!karasoka_.open || !karasoka_.playing || karasoka_.finished || karasoka_.intro>=0) return;
   auto& b=karasoka_.board;
@@ -322,20 +316,31 @@ void serviceKarasoka() {
         saveKarasoka();
       }
       karasokaSecret(3);
+      if(karasoka_.peek<0 && karasoka_.reveal<0) karasokaJingle(true);
     }
     return;
   }
   if (b.turn==2 && SDL_GetTicks()>=karasoka_.aiAt) {
-    b.play(karasoka_.matchBoss>=0 ? b.bestBossMove(karasoka_.matchLevel) : b.bestBossMove(karasoka_.master ? 3 : 1));
-    playUiSound(UiSoundEffect::Take);
+    const auto move=b.bestBossMove(karasoka_.matchBoss>=0 ? karasoka_.matchLevel : (karasoka_.master ? 3 : 1));
+    const int id=move.slot>=0 ? b.hands[1][move.slot] : -1, before=b.score(2);
+    if(b.play(move)) {
+      karasoka_.actionCard=id; karasoka_.actionAt=SDL_GetTicks();
+      karasoka_.actionCapture=b.score(2)>before+1;
+      karasokaCardSound(id,false,karasoka_.actionCapture);
+    }
   }
 }
 void karasokaPlayAt(int square) {
   if (!karasoka_.playing || karasoka_.finished || karasoka_.board.turn!=1) return;
-  if (karasoka_.board.play({karasoka_.selected,square})) {
+  const int slot=karasoka_.selected;
+  const int id=slot>=0 && slot<5 ? karasoka_.board.hands[0][slot] : -1;
+  const int before=karasoka_.board.score(1);
+  if (karasoka_.board.play({slot,square})) {
+    karasoka_.actionCard=id; karasoka_.actionAt=SDL_GetTicks();
+    karasoka_.actionCapture=karasoka_.board.score(1)>before+1;
+    karasokaCardSound(id,false,karasoka_.actionCapture);
     karasoka_.selected=-1;
     karasoka_.aiAt=SDL_GetTicks()+380;
-    playUiSound(UiSoundEffect::Take);
   }
 }
 void karasokaToggleDeck(int id) {
@@ -424,7 +429,62 @@ void drawKarasokaFace(SDL_Rect r,int id) {
     }
   }
 }
-void drawKarasokaCard(SDL_Rect r,int id,int owner,bool selected,bool locked=false) {
+// Tiny, bounded foil sprites stay inside the portrait, never across the pips.
+void drawKarasokaMotif(SDL_Rect art,int id) {
+  if(art.w<12 || art.h<12) return;
+  const auto cue=deckboy::karasoka::cardCue(id);
+  const double time=double(animationNow_%60000u)*0.001;
+  const double phase=time*(1.1+0.09*cue.rhythm)+id*0.73;
+  const int unit=std::max(1,std::min(art.w,art.h)/55);
+  SDL_Color ink=cue.motion==0 ? SDL_Color{255,210,139,125} :
+                cue.motion==1 ? SDL_Color{128,225,255,125} :
+                cue.motion==2 ? SDL_Color{232,162,255,125} : SDL_Color{150,255,198,125};
+  SDL_BlendMode old=SDL_BLENDMODE_NONE;
+  SDL_GetRenderDrawBlendMode(controlRenderer_,&old);
+  SDL_SetRenderDrawBlendMode(controlRenderer_,SDL_BLENDMODE_BLEND);
+  // The foil is a small GPU-rendered surface, not a sticker over the text.
+  // Its slow spectral highlight stays inside the art and never alters the
+  // card's silhouette or the legibility of its edge values.
+  constexpr int cols=8, rows=6;
+  std::array<SDL_Vertex,(cols+1)*(rows+1)> vertices {};
+  std::array<int,cols*rows*6> indices {};
+  const double sweep=0.55+0.76*std::sin(time*0.68+id*0.41);
+  for(int y=0;y<=rows;++y) for(int x=0;x<=cols;++x) {
+    const double u=double(x)/cols, v=double(y)/rows;
+    const double d=u+0.36*v-sweep;
+    const double gleam=std::exp(-28.0*d*d);
+    const double hue=5.0*(u+0.55*v)+time*0.40+id*0.57;
+    const float red=float(0.56+0.42*std::sin(hue));
+    const float green=float(0.56+0.42*std::sin(hue+2.0943951));
+    const float blue=float(0.56+0.42*std::sin(hue+4.1887902));
+    vertices[y*(cols+1)+x]={{float(art.x)+float(u*(art.w-1)),float(art.y)+float(v*(art.h-1))},
+                           {red,green,blue,float(0.025+0.19*gleam)},{0,0}};
+  }
+  int at=0;
+  for(int y=0;y<rows;++y) for(int x=0;x<cols;++x) {
+    const int a=y*(cols+1)+x, b=a+1, c=a+cols+1, d=c+1;
+    for(int k:std::array<int,6>{{a,b,d,a,d,c}}) indices[at++]=k;
+  }
+  SDL_RenderGeometry(controlRenderer_,nullptr,vertices.data(),int(vertices.size()),indices.data(),int(indices.size()));
+  for(int n=0;n<3;++n) {
+    const double a=phase+n*2.0943951024;
+    double x=0.5,y=0.5;
+    switch(cue.motion) {
+      case 0: x=0.5+0.42*std::cos(a); y=0.5+0.40*std::sin(a); break;
+      case 1: x=0.5+0.40*std::sin(a*1.7); y=0.5+0.40*std::sin(a); break;
+      case 2: x=0.5+0.40*std::sin(a); y=0.5+0.40*std::sin(a*2.0); break;
+      default: x=0.5+0.40*std::cos(a); y=0.5+0.38*std::sin(a*0.5); break;
+    }
+    const int px=art.x+int(x*(art.w-1)), py=art.y+int(y*(art.h-1));
+    const int k=unit*(1+int((std::sin(a*2.0)+1.0)*0.75));
+    Primitives::fillRect(controlRenderer_,{px-k,py,k*3,k},ink);
+    Primitives::fillRect(controlRenderer_,{px,py-k,k,k*3},ink);
+  }
+  SDL_SetRenderDrawBlendMode(controlRenderer_,old);
+}
+void drawKarasokaCardFlat(SDL_Rect r,int id,int owner,bool selected,bool locked=false) {
+  const auto fitted=deckboy::karasoka::fitCardRect(r.x,r.y,r.w,r.h);
+  r={fitted.x,fitted.y,fitted.w,fitted.h};
   if (id<0 || id>=deckboy::karasoka::cardCount || r.w<uiScaled(24) || r.h<uiScaled(42)) return;
   const SDL_Color rim=selected || owner==1 ? pal.light : pal.mid;
   Primitives::drawFramedPanel(controlRenderer_,r,pal.tile,pal.deep,rim);
@@ -436,7 +496,9 @@ void drawKarasokaCard(SDL_Rect r,int id,int owner,bool selected,bool locked=fals
     if (locked) {
       Primitives::fillRect(controlRenderer_,art,pal.dark);
       drawCenteredTextSafe(controlRenderer_,fontBase_,art,"?",pal.fgSoft);
-    } else drawKarasokaFace(art,id);
+    } else {
+      drawKarasokaFace(art,id);
+    }
   }
   const SDL_Rect pip[4]={{r.x+(r.w-edge)/2,r.y+pad/2,edge,edge},
                          {r.x+r.w-edge-pad/2,r.y+(r.h-nameH)/2-edge/2,edge,edge},
@@ -465,6 +527,127 @@ void drawKarasokaCard(SDL_Rect r,int id,int owner,bool selected,bool locked=fals
     const int line=std::max(1,uiScaled(2));
     Primitives::fillRect(controlRenderer_,{r.x,r.y,r.w,line},pal.light);
     Primitives::fillRect(controlRenderer_,{r.x,r.y+r.h-line,r.w,line},pal.light);
+  }
+}
+void clearKarasokaTextures() {
+  for(SDL_Texture*& t:karasoka_.faceTextures) {
+    if(t) SDL_DestroyTexture(t);
+    t=nullptr;
+  }
+  karasoka_.faceRenderer=nullptr; karasoka_.faceSignature=0;
+}
+SDL_Texture* karasokaFaceTexture(int id) {
+  const int unit=std::max(48,uiScaled(64));
+  std::uint64_t sig=std::uint64_t(unit);
+  for(SDL_Color c:std::array<SDL_Color,8>{{pal.dark,pal.deep,pal.tile,pal.light,
+                                           pal.mid,pal.fg,pal.fgSoft,pal.shellInner}}) {
+    const std::uint64_t rgba=std::uint64_t(c.r) | (std::uint64_t(c.g)<<8) |
+                            (std::uint64_t(c.b)<<16) | (std::uint64_t(c.a)<<24);
+    sig=(sig^rgba)*1099511628211ull;
+  }
+  sig^=std::uint64_t(reinterpret_cast<std::uintptr_t>(fontSmall_));
+  sig^=std::uint64_t(textLineHeight(fontSmall_))<<32;
+  if(karasoka_.faceRenderer!=controlRenderer_ || karasoka_.faceSignature!=sig) {
+    clearKarasokaTextures();
+    karasoka_.faceRenderer=controlRenderer_; karasoka_.faceSignature=sig;
+  }
+  auto& face=karasoka_.faceTextures[id];
+  if(face) return face;
+  SDL_Texture* tex=deckboyCreateTexture(controlRenderer_,SDL_PIXELFORMAT_RGBA32,
+                                         SDL_TEXTUREACCESS_TARGET,3*unit,4*unit);
+  if(!tex) return nullptr;
+  SDL_Texture* previous=SDL_GetRenderTarget(controlRenderer_);
+  SDL_BlendMode blend=SDL_BLENDMODE_NONE; SDL_GetRenderDrawBlendMode(controlRenderer_,&blend);
+  Uint8 cr=0,cg=0,cb=0,ca=0; SDL_GetRenderDrawColor(controlRenderer_,&cr,&cg,&cb,&ca);
+  if(!SDL_SetRenderTarget(controlRenderer_,tex)) { SDL_DestroyTexture(tex); return nullptr; }
+  SDL_SetRenderDrawColor(controlRenderer_,0,0,0,0); SDL_RenderClear(controlRenderer_);
+  drawKarasokaCardFlat({0,0,3*unit,4*unit},id,0,false);
+  SDL_SetRenderTarget(controlRenderer_,previous);
+  SDL_SetRenderDrawColor(controlRenderer_,cr,cg,cb,ca);
+  SDL_SetRenderDrawBlendMode(controlRenderer_,blend);
+  SDL_SetTextureBlendMode(tex,SDL_BLENDMODE_BLEND);
+  SDL_SetTextureScaleMode(tex,SDL_SCALEMODE_LINEAR);
+  face=tex;
+  return face;
+}
+void drawKarasokaCard(SDL_Rect r,int id,int owner,bool selected,bool locked=false) {
+  const auto fit=deckboy::karasoka::fitCardRect(r.x,r.y,r.w,r.h);
+  r={fit.x,fit.y,fit.w,fit.h};
+  if(id<0 || id>=deckboy::karasoka::cardCount || r.w<uiScaled(24) || r.h<uiScaled(42)) return;
+  // Locked cards remain plain and never populate a face texture.
+  if(locked) { drawKarasokaCardFlat(r,id,owner,selected,true); return; }
+  SDL_Texture* face=karasokaFaceTexture(id);
+  if(!face) { drawKarasokaCardFlat(r,id,owner,selected); return; }
+  constexpr int cols=5, rows=7;
+  constexpr int count=(cols+1)*(rows+1);
+  std::array<SDL_Vertex,count> mesh {}, layer {};
+  std::array<int,cols*rows*6> idx {};
+  const double t=double(animationNow_)*0.001;
+  deckboy::karasoka::CardMotion motion {};
+  const Uint64 now=SDL_GetTicks();
+  if(karasoka_.reveal==id && now>=karasoka_.revealAt)
+    motion=deckboy::karasoka::cardMotionAt(id,float(now-karasoka_.revealAt),true,false);
+  else if(karasoka_.peek==id && karasoka_.peekAt && now>=karasoka_.peekAt)
+    motion=deckboy::karasoka::cardMotionAt(id,float(now-karasoka_.peekAt),true,false);
+  else if(karasoka_.playing && karasoka_.actionCard==id && now>=karasoka_.actionAt)
+    motion=deckboy::karasoka::cardMotionAt(id,float(now-karasoka_.actionAt),false,karasoka_.actionCapture);
+  const float ax=float(0.045*std::sin(t*0.72+id*0.61)+(selected?0.035:0.0))+motion.tiltX;
+  const float ay=float(0.065*std::cos(t*0.61+id*0.43)+(selected?-0.045:0.0))+motion.tiltY;
+  for(int y=0;y<=rows;++y) for(int x=0;x<=cols;++x) {
+    const float u=float(x)/cols,v=float(y)/rows;
+    const auto p=deckboy::karasoka::projectCard(float(r.w),float(r.h),u,v,ax,ay);
+    const int i=y*(cols+1)+x;
+    mesh[i]={{float(r.x)+p.x,float(r.y)+p.y},{1,1,1,1},{u,v}};
+    const double d=double(u)+0.36*double(v)-(0.55+0.76*std::sin(t*0.68+id*0.41));
+    const float glow=float(std::exp(-28.0*d*d));
+    const double hue=5.0*(u+0.55*v)+t*0.40+id*0.57;
+    const float mask=(x==0 || x==cols || y==0 || y==rows) ? 0.0f : 1.0f;
+    layer[i]=mesh[i];
+    layer[i].color={float(0.56+0.42*std::sin(hue)),float(0.56+0.42*std::sin(hue+2.0943951)),
+                    float(0.56+0.42*std::sin(hue+4.1887902)),mask*(0.025f+0.20f*glow+0.18f*motion.flash)};
+  }
+  int n=0;
+  for(int y=0;y<rows;++y) for(int x=0;x<cols;++x) {
+    const int a=y*(cols+1)+x,b=a+1,c=a+cols+1,d=c+1;
+    for(int i:std::array<int,6>{{a,b,d,a,d,c}}) idx[n++]=i;
+  }
+  SDL_BlendMode old=SDL_BLENDMODE_NONE; SDL_GetRenderDrawBlendMode(controlRenderer_,&old);
+  SDL_SetRenderDrawBlendMode(controlRenderer_,SDL_BLENDMODE_BLEND);
+  auto shadow=mesh;
+  const float depth=std::max(1.0f,float(r.w)*0.018f);
+  for(auto& p:shadow) {
+    p.position.x+=depth*0.55f; p.position.y+=depth;
+    p.color=selected || owner==1 ? SDL_FColor{0.45f,0.85f,1.0f,0.65f} : SDL_FColor{0.02f,0.02f,0.05f,0.8f};
+  }
+  SDL_RenderGeometry(controlRenderer_,nullptr,shadow.data(),count,idx.data(),n);
+  const bool drawn=SDL_RenderGeometry(controlRenderer_,face,mesh.data(),count,idx.data(),n);
+  if(drawn) {
+    SDL_RenderGeometry(controlRenderer_,nullptr,layer.data(),count,idx.data(),n);
+    const auto cue=deckboy::karasoka::cardCue(id);
+    SDL_Color ink=cue.motion==0 ? SDL_Color{255,215,151,120} :
+                  cue.motion==1 ? SDL_Color{150,232,255,120} :
+                  cue.motion==2 ? SDL_Color{237,169,255,120} : SDL_Color{165,255,207,120};
+    const int k=std::max(1,std::min(r.w,r.h)/65)+int(motion.flash*2.0f);
+    for(int j=0;j<3;++j) {
+      const double a=t*(1.1+cue.rhythm*0.09)+id*0.73+j*2.0943951;
+      double u=0.5,v=0.48;
+      switch(cue.motion) {
+        case 0: u+=0.29*std::cos(a); v+=0.24*std::sin(a); break;
+        case 1: u+=0.29*std::sin(a*1.7); v+=0.24*std::sin(a); break;
+        case 2: u+=0.29*std::sin(a); v+=0.24*std::sin(a*2); break;
+        default: u+=0.29*std::cos(a); v+=0.24*std::sin(a*0.5); break;
+      }
+      const auto point=deckboy::karasoka::projectCard(float(r.w),float(r.h),float(u),float(v),ax,ay);
+      const int x=r.x+int(point.x), y=r.y+int(point.y);
+      Primitives::fillRect(controlRenderer_,{x-k,y,3*k,k},ink);
+      Primitives::fillRect(controlRenderer_,{x,y-k,k,3*k},ink);
+    }
+  }
+  SDL_SetRenderDrawBlendMode(controlRenderer_,old);
+  if(!drawn) {
+    drawKarasokaCardFlat(r,id,owner,selected);
+    const int e=std::max(uiScaled(18),std::min(r.w,r.h)/7);
+    drawKarasokaMotif({r.x+e,r.y+e,r.w-2*e,r.h-2*e-textLineHeight(fontSmall_)},id);
   }
 }
 void renderKarasokaPeek(int width,int height) {
@@ -510,8 +693,13 @@ void renderKarasoka(int width,int height) {
     const Uint64 elapsed=SDL_GetTicks()-karasoka_.revealAt;
     const float t=std::min(1.0f,static_cast<float>(elapsed)/650.0f);
     const int ch=std::min(h*2/3,uiScaled(360)), cw=ch*3/4;
+    const auto cue=deckboy::karasoka::cardCue(id);
+    const float arc=std::sin(t*3.14159265f);
     const int lift=static_cast<int>((1.0f-t)*(1.0f-t)*uiScaled(70));
-    drawKarasokaCard({panel.x+(w-cw)/2,panel.y+(h-ch)/2+lift-uiScaled(20),cw,ch},id,1,true);
+    const int drift=static_cast<int>(arc*uiScaled(8+cue.rhythm*2))*(cue.motion%2 ? -1 : 1);
+    const auto phrase=deckboy::karasoka::cardMotionAt(id,float(elapsed),true,false);
+    const int bob=static_cast<int>(arc*uiScaled(4+cue.motion*2)+phrase.lift*uiScaled(12));
+    drawKarasokaCard({panel.x+(w-cw)/2+drift,panel.y+(h-ch)/2+lift-uiScaled(20)-bob,cw,ch},id,1,true);
     const int quoteY=panel.y+(h-ch)/2+lift-uiScaled(20)+ch+uiScaled(4);
     if(quoteY+textLineHeight(fontSmall_)<panel.y+h-p-bh)
       drawCenteredTextSafe(controlRenderer_,fontSmall_,{panel.x+p,quoteY,w-2*p,textLineHeight(fontSmall_)},
@@ -618,8 +806,12 @@ void renderKarasoka(int width,int height) {
         const auto c=b.cells[sq];
         if(c.owner) {
           drawKarasokaCard(r,c.card,c.owner,c.owner==1);
-          if(c.shield) drawCenteredTextSafe(controlRenderer_,fontSmall_,
-            {r.x+r.w-uiScaled(22),r.y,uiScaled(22),uiScaled(20)},"+",pal.light);
+          if(c.shield) {
+            const auto face=deckboy::karasoka::fitCardRect(r.x,r.y,r.w,r.h);
+            const int mark=std::min(uiScaled(20),face.w/4);
+            if(mark>0) drawCenteredTextSafe(controlRenderer_,fontSmall_,
+              {face.x+face.w-mark,face.y,mark,mark},"+",pal.light);
+          }
         }
         else {
           Primitives::drawFramedPanel(controlRenderer_,r,pal.dark,pal.deep,pal.mid);
@@ -668,7 +860,6 @@ void renderKarasoka(int width,int height) {
       "Witch (W): breaks shields and gains one after capturing. Other attacks consume shields.",
       "Try Paladin for territory, Rogue for ties, Bard for connected plays, or Witch for momentum.",
       "Each card shows its role. Bonuses apply only when the card is placed.",
-      "Mix roles or specialize. Every card has twelve printed edge points."
     };
     int yy=y;
     const int lineH=std::max(textLineHeight(fontBase_),uiScaled(22));

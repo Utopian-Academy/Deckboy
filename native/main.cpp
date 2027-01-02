@@ -79,6 +79,7 @@
 #include "core/midi_map.hpp"
 #include "core/bugswat.hpp"
 #include "core/karasoka.hpp"
+#include "core/karasoka_audio.hpp"
 #include "core/karasoka_dialogue.hpp"
 #include "core/types.hpp"
 #if defined(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH)
@@ -3051,7 +3052,7 @@ class App {
       purgeTextTextureCache(controlRenderer_);
       destroyTurntables();
       releasePreviewTransitionRuntime();
-      Primitives::forgetChromeRenderer(controlRenderer_); deckboy::gpu::forgetRenderer(controlRenderer_); SDL_DestroyRenderer(controlRenderer_);
+      clearKarasokaTextures(); Primitives::forgetChromeRenderer(controlRenderer_); deckboy::gpu::forgetRenderer(controlRenderer_); SDL_DestroyRenderer(controlRenderer_);
       controlRenderer_ = nullptr;
     }
     if (controlWindow_) {
@@ -4015,7 +4016,7 @@ class App {
           SDL_DestroyTexture(scanlineOverlay_);
           scanlineOverlay_ = nullptr;
         }
-        Primitives::forgetChromeRenderer(controlRenderer_); deckboy::gpu::forgetRenderer(controlRenderer_); SDL_DestroyRenderer(controlRenderer_);
+        clearKarasokaTextures(); Primitives::forgetChromeRenderer(controlRenderer_); deckboy::gpu::forgetRenderer(controlRenderer_); SDL_DestroyRenderer(controlRenderer_);
         controlRenderer_ = SDL_CreateRenderer(controlWindow_, next);
         if (!controlRenderer_) {
           renderDiagnosticLog(std::string("text fallback: ") + next + " would not open (" + SDL_GetError() + ")");
