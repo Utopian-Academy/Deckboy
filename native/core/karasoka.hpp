@@ -92,7 +92,8 @@ inline int dropChance(int level, int id=-1) {
   if(endTier(id)>=0) return std::array<int,3>{{10,5,1}}[std::size_t(endTier(id))];
   constexpr int chance[4]={35,45,55,65};
   constexpr int rare[4]={8,10,12,14};
-  return (ultraRare(id) ? rare : chance)[std::clamp(level,0,3)];
+  const int bounded = level < 0 ? 0 : (level > 3 ? 3 : level);
+  return (ultraRare(id) ? rare : chance)[bounded];
 }
 inline bool cardDrop(int id, int winNumber, int level) {
   if ((!isLessonGuest(id) && endTier(id)<0) || winNumber <= 0) return false;
