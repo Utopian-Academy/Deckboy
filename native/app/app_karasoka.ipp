@@ -33,6 +33,8 @@ struct KarasokaUi {
   // Render-target faces are cached per renderer, theme and UI scale.
   SDL_Renderer* faceRenderer = nullptr;
   std::array<SDL_Texture*,deckboy::karasoka::cardCount> faceTextures {};
+  std::array<SDL_Texture*,deckboy::karasoka::cardCount> artTextures {};
+  std::array<SDL_Texture*,9> tileTextures {};
   std::uint64_t faceSignature = 0;
 };
 KarasokaUi karasoka_;
@@ -366,9 +368,32 @@ void karasokaButton(SDL_Rect r,const std::string& label,int action,int value=0,b
   drawCenteredTextSafe(controlRenderer_,fontSmall_,r,lessonText(label),active?pal.deep:pal.fg);
   karasokaHit(r,action,value);
 }
+// Load only packaged, offline art; renderer-owned textures are released on reset.
+SDL_Texture* karasokaArtTexture(int id,bool tile=false) {
+  if(!controlRenderer_ || id<0 || id>=(tile ? 9 : deckboy::karasoka::cardCount)) return nullptr;
+  if(karasoka_.faceRenderer && karasoka_.faceRenderer!=controlRenderer_) return nullptr;
+  SDL_Texture*& tex=tile ? karasoka_.tileTextures[id] : karasoka_.artTextures[id];
+  if(tex) return tex;
+  char name[16] {}; std::snprintf(name,sizeof(name),"%02d.png",id);
+  const auto file=Paths::dataDir()/"karasoka"/(tile ? "table" : "portraits")/name;
+  SDL_Surface* surface=SDL_LoadSurface(file.string().c_str());
+  if(!surface) return nullptr;
+  tex=SDL_CreateTextureFromSurface(controlRenderer_,surface);
+  SDL_DestroySurface(surface);
+  if(tex) {
+    karasoka_.faceRenderer=controlRenderer_;
+    SDL_SetTextureBlendMode(tex,SDL_BLENDMODE_BLEND);
+    SDL_SetTextureScaleMode(tex,SDL_SCALEMODE_LINEAR);
+  }
+  return tex;
+}
 // Each face has its own portrait. Abstract concepts get an original little
 // instrument face; the teachers and lesson guests reuse their existing art.
 void drawKarasokaFace(SDL_Rect r,int id) {
+  if(SDL_Texture* art=karasokaArtTexture(id)) {
+    const SDL_FRect dst{float(r.x),float(r.y),float(r.w),float(r.h)};
+    if(SDL_RenderTexture(controlRenderer_,art,nullptr,&dst)) return;
+  }
   const char* portrait=deckboy::karasoka::cards[id].portrait;
   if (std::string_view(portrait)=="@pixel" || std::string_view(portrait)=="@prof") {
     drawTutorialPortrait(r,std::string_view(portrait)=="@pixel",false);
@@ -413,7 +438,7 @@ void drawKarasokaFace(SDL_Rect r,int id) {
     };
     int variant=0;
     switch(id) {
-      case 4: variant=0; break; case 23: variant=1; break;
+      case 4: variant=9; break; case 23: variant=1; break;
       case 25: variant=2; break; case 33: variant=3; break;
       case 35: variant=4; break; case 36: variant=5; break;
       case 37: variant=6; break; case 38: variant=7; break;
@@ -486,8 +511,16 @@ void drawKarasokaCardFlat(SDL_Rect r,int id,int owner,bool selected,bool locked=
   const auto fitted=deckboy::karasoka::fitCardRect(r.x,r.y,r.w,r.h);
   r={fitted.x,fitted.y,fitted.w,fitted.h};
   if (id<0 || id>=deckboy::karasoka::cardCount || r.w<uiScaled(24) || r.h<uiScaled(42)) return;
-  const SDL_Color rim=selected || owner==1 ? pal.light : pal.mid;
-  Primitives::drawFramedPanel(controlRenderer_,r,pal.tile,pal.deep,rim);
+  // Cards are enamel objects, not theme-coloured interface panels.
+  const SDL_Color ink{24,12,39,255}, gold{234,177,102,255}, ivory{255,235,200,255};
+  const SDL_Color rim=selected ? SDL_Color{142,231,234,255} : gold;
+  Primitives::drawFramedPanel(controlRenderer_,r,ink,ink,rim);
+  const int inset=std::max(2,r.w/36);
+  for(int y=inset;y<r.h-inset;++y) {
+    const float v=float(y)/float(std::max(1,r.h-1));
+    const SDL_Color enamel{Uint8(78-34*v),Uint8(41-20*v),Uint8(100-35*v),255};
+    Primitives::fillRect(controlRenderer_,{r.x+inset,r.y+y,r.w-2*inset,1},enamel);
+  }
   const int pad=std::max(uiScaled(3),std::min(r.w,r.h)/22);
   const int edge=std::max(uiScaled(18),std::min(r.w,r.h)/7);
   const int nameH=std::max(textLineHeight(fontSmall_),uiScaled(18));
@@ -507,29 +540,31 @@ void drawKarasokaCardFlat(SDL_Rect r,int id,int owner,bool selected,bool locked=
   if(!locked) {
     const int z=std::max(uiScaled(14),edge);
     SDL_Rect badge{r.x+pad,r.y+pad,z,z};
-    Primitives::fillRect(controlRenderer_,badge,pal.deep);
+    Primitives::fillRect(controlRenderer_,badge,ink);
     drawCenteredTextSafe(controlRenderer_,fontSmall_,badge,
-      deckboy::karasoka::styleGlyph(deckboy::karasoka::style(id)),pal.light);
+      deckboy::karasoka::styleGlyph(deckboy::karasoka::style(id)),ivory);
     const auto e=deckboy::karasoka::edges(id);
     for(int d=0;d<4;++d) {
-      Primitives::fillRect(controlRenderer_,pip[d],pal.deep);
-      drawCenteredTextSafe(controlRenderer_,fontSmall_,pip[d],std::to_string(e[d]),pal.light);
+      Primitives::drawFramedPanel(controlRenderer_,pip[d],ink,ink,gold);
+      drawCenteredTextSafe(controlRenderer_,fontSmall_,pip[d],std::to_string(e[d]),ivory);
     }
   }
   drawCenteredTextSafe(controlRenderer_,fontSmall_,{r.x+pad,r.y+r.h-nameH-pad/2,r.w-2*pad,nameH},
                        locked?"Undiscovered":deckboy::karasoka::cards[id].name,
-                       selected?pal.light:pal.fg,locked);
+                       ivory,locked);
   if(owner>0) {
     const int mark=std::max(uiScaled(4),pad);
-    Primitives::fillRect(controlRenderer_,{r.x+pad,r.y+pad,mark,mark},owner==1?pal.light:pal.mid);
+    Primitives::fillRect(controlRenderer_,{r.x+pad,r.y+pad,mark,mark},owner==1?rim:gold);
   }
   if(selected) {
     const int line=std::max(1,uiScaled(2));
-    Primitives::fillRect(controlRenderer_,{r.x,r.y,r.w,line},pal.light);
-    Primitives::fillRect(controlRenderer_,{r.x,r.y+r.h-line,r.w,line},pal.light);
+    Primitives::fillRect(controlRenderer_,{r.x,r.y,r.w,line},rim);
+    Primitives::fillRect(controlRenderer_,{r.x,r.y+r.h-line,r.w,line},rim);
   }
 }
 void clearKarasokaTextures() {
+  for(SDL_Texture*& t:karasoka_.artTextures) { if(t) SDL_DestroyTexture(t); t=nullptr; }
+  for(SDL_Texture*& t:karasoka_.tileTextures) { if(t) SDL_DestroyTexture(t); t=nullptr; }
   for(SDL_Texture*& t:karasoka_.faceTextures) {
     if(t) SDL_DestroyTexture(t);
     t=nullptr;
@@ -578,7 +613,7 @@ void drawKarasokaCard(SDL_Rect r,int id,int owner,bool selected,bool locked=fals
   if(locked) { drawKarasokaCardFlat(r,id,owner,selected,true); return; }
   SDL_Texture* face=karasokaFaceTexture(id);
   if(!face) { drawKarasokaCardFlat(r,id,owner,selected); return; }
-  constexpr int cols=5, rows=7;
+  constexpr int cols=12, rows=16;
   constexpr int count=(cols+1)*(rows+1);
   std::array<SDL_Vertex,count> mesh {}, layer {};
   std::array<int,cols*rows*6> idx {};
@@ -591,8 +626,13 @@ void drawKarasokaCard(SDL_Rect r,int id,int owner,bool selected,bool locked=fals
     motion=deckboy::karasoka::cardMotionAt(id,float(now-karasoka_.peekAt),true,false);
   else if(karasoka_.playing && karasoka_.actionCard==id && now>=karasoka_.actionAt)
     motion=deckboy::karasoka::cardMotionAt(id,float(now-karasoka_.actionAt),false,karasoka_.actionCapture);
-  const float ax=float(0.045*std::sin(t*0.72+id*0.61)+(selected?0.035:0.0))+motion.tiltX;
-  const float ay=float(0.065*std::cos(t*0.61+id*0.43)+(selected?-0.045:0.0))+motion.tiltY;
+  float mx=0,my=0;
+  SDL_GetMouseState(&mx,&my);
+  const bool hover=mx>=r.x && my>=r.y && mx<r.x+r.w && my<r.y+r.h;
+  const float ax=std::clamp(float(0.16*std::sin(t*0.72+id*0.61))+
+    (hover ? 0.35f*(my-float(r.y))/float(r.h)-0.175f : 0.0f)+motion.tiltX,-0.6f,0.6f);
+  const float ay=std::clamp(float(0.19*std::cos(t*0.61+id*0.43))+
+    (hover ? 0.50f*(mx-float(r.x))/float(r.w)-0.25f : selected ? -0.10f : 0.0f)+motion.tiltY,-0.6f,0.6f);
   for(int y=0;y<=rows;++y) for(int x=0;x<=cols;++x) {
     const float u=float(x)/cols,v=float(y)/rows;
     const auto p=deckboy::karasoka::projectCard(float(r.w),float(r.h),u,v,ax,ay);
@@ -604,7 +644,7 @@ void drawKarasokaCard(SDL_Rect r,int id,int owner,bool selected,bool locked=fals
     const float mask=(x==0 || x==cols || y==0 || y==rows) ? 0.0f : 1.0f;
     layer[i]=mesh[i];
     layer[i].color={float(0.56+0.42*std::sin(hue)),float(0.56+0.42*std::sin(hue+2.0943951)),
-                    float(0.56+0.42*std::sin(hue+4.1887902)),mask*(0.025f+0.20f*glow+0.18f*motion.flash)};
+                    float(0.56+0.42*std::sin(hue+4.1887902)),mask*(0.075f+0.36f*glow+0.18f*motion.flash)};
   }
   int n=0;
   for(int y=0;y<rows;++y) for(int x=0;x<cols;++x) {
@@ -620,6 +660,12 @@ void drawKarasokaCard(SDL_Rect r,int id,int owner,bool selected,bool locked=fals
     p.color=selected || owner==1 ? SDL_FColor{0.45f,0.85f,1.0f,0.65f} : SDL_FColor{0.02f,0.02f,0.05f,0.8f};
   }
   SDL_RenderGeometry(controlRenderer_,nullptr,shadow.data(),count,idx.data(),n);
+  // A separate rim gives the projected face a physical enamel edge.
+  auto rim=mesh;
+  for(auto& v:rim) v.color={0.77f,0.47f,0.22f,1.0f};
+  const float bevel=std::max(1.0f,float(r.w)*0.026f);
+  for(auto& v:rim) { v.position.x+=bevel*0.48f; v.position.y+=bevel; }
+  SDL_RenderGeometry(controlRenderer_,nullptr,rim.data(),count,idx.data(),n);
   const bool drawn=SDL_RenderGeometry(controlRenderer_,face,mesh.data(),count,idx.data(),n);
   if(drawn) {
     SDL_RenderGeometry(controlRenderer_,nullptr,layer.data(),count,idx.data(),n);
@@ -804,8 +850,14 @@ void renderKarasoka(int width,int height) {
       for(int sq=0;sq<9;++sq) {
         SDL_Rect r {bx+(sq%3)*side,top+(sq/3)*side,side-gap/2,side-gap/2};
         const auto c=b.cells[sq];
+        SDL_Texture* tile=karasokaArtTexture(sq,true);
+        const SDL_FRect tileDst{float(r.x),float(r.y),float(r.w),float(r.h)};
+        const bool tileDrawn=tile && SDL_RenderTexture(controlRenderer_,tile,nullptr,&tileDst);
+        if(!tileDrawn) Primitives::drawFramedPanel(controlRenderer_,r,pal.dark,pal.deep,pal.mid);
         if(c.owner) {
-          drawKarasokaCard(r,c.card,c.owner,c.owner==1);
+          const int inset=tileDrawn ? std::max(1,r.w/12) : 0;
+          SDL_Rect card{r.x+inset,r.y+inset,r.w-2*inset,r.h-2*inset};
+          drawKarasokaCard(card,c.card,c.owner,c.owner==1);
           if(c.shield) {
             const auto face=deckboy::karasoka::fitCardRect(r.x,r.y,r.w,r.h);
             const int mark=std::min(uiScaled(20),face.w/4);
@@ -814,7 +866,6 @@ void renderKarasoka(int width,int height) {
           }
         }
         else {
-          Primitives::drawFramedPanel(controlRenderer_,r,pal.dark,pal.deep,pal.mid);
           // Show only the immediate, public captures of the selected card.
           if(!karasoka_.finished && b.turn==1 && karasoka_.selected>=0 &&
              b.legal({karasoka_.selected,sq})) {

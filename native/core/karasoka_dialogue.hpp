@@ -8,7 +8,7 @@ inline constexpr std::array<const char*,cardCount> characterLines{{
   "Watch the facing edges, skapi. The bright one wins.",
   "A card game is just a very small patch bay.",
   "I put the winning card under the pizza. Very safe.",
-  "One frame at a time. Even a duel has a timeline.",
+  "A little layering, and the whole table comes alive.",
   "I packed the deck myself. Fragile, but surprisingly competitive.",
   "Too much salt? Never. That edge needed seasoning.",
   "Watch the dots move. No, the other dots.",

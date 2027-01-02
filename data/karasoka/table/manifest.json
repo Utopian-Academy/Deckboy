@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "size": [
+    400,
+    400
+  ],
+  "renderer": "Blender 4.5.0 Cycles",
+  "scene_script_sha256": "92e7f8ba7cd12142c7176e98afa88defca15f99e9e9626d82637d47735d53aa5",
+  "atlas_sha256": "e4edd9a8d1f40cf4d6178b9e29d97ec7c588ddbfa23c318341b9c7a7d9a79094",
+  "tiles": [
+    {
+      "id": 0,
+      "sha256": "0838bf0893abb09a89ebc8e4b0748da696c4770bffc18c294eb4845f5846720d"
+    },
+    {
+      "id": 1,
+      "sha256": "be600a9b20b0cdd51e98c5c149a4b554a85fef343b0823ab49b3c2fb50035bd1"
+    },
+    {
+      "id": 2,
+      "sha256": "a2dd7ba315715f42405078b8f1c6323c69c1cc714fa61d295c3fd7efb820fe93"
+    },
+    {
+      "id": 3,
+      "sha256": "d763177da7b693f2b42af66746b69eb5ffe0bd94c99baf21b45e3707fbdcbb12"
+    },
+    {
+      "id": 4,
+      "sha256": "3750cdf8377d2846363a5aaf88322cd31773ff6a21cdf558c96611ba764e835f"
+    },
+    {
+      "id": 5,
+      "sha256": "3c1a48dc8df37d19c66a8d95af2aecd1f108376dd4a140bc7efd209db812e25f"
+    },
+    {
+      "id": 6,
+      "sha256": "44305a41a9bcab409fb2364fa91a1aabe01d52b117c45af8b0f3f5bef760f3fd"
+    },
+    {
+      "id": 7,
+      "sha256": "a1ff016373023b3bfd02fdd14c6030d98161f49c99f1f20432666525e4a466c2"
+    },
+    {
+      "id": 8,
+      "sha256": "e97cade363f4b1a0d8c90824fd93b26acee880f9d3f091809831beab34f29ea0"
+    }
+  ]
+}

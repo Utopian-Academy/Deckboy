@@ -20,7 +20,7 @@ struct Card {
 inline constexpr Card cards[] = {
   {"Deckboy", "@deck", "", 0}, {"Dr. Pixel", "@pixel", "", 0},
   {"Prof. Video", "@prof", "", 0}, {"Rat Dad", "@rat", "", 0},
-  {"Frame", "@frame", "", 0},
+  {"Prism Finch", "@prism", "", 0},
   {"Polly Carton", "POLLY CARTON", "road", 0},
   {"Mr. Salty", "MR. SALTY", "effects", 0},
   {"Caroline Polkadot", "CAROLINE POLKADOT", "datamosh", 0},
