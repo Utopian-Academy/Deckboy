@@ -5,9 +5,11 @@ They are renders of `table.blend`, built by `tools/build_karasoka_table_blender.
 with Blender 4.5 Cycles. The tile manifest records the scene-script, atlas and
 tile hashes. Blender is not needed to play.
 
-`prism-finch.blend` and `rat-dad.blend` are editable scenes for the two
-centered character figurines. Regenerate them with the corresponding
-`tools/render_karasoka_*.py` script, passing the repository root after `--`.
+`prism-finch.blend` is the editable scene for the Prism Finch figurine.
+Regenerate it with `tools/render_karasoka_prism.py`, passing the repository root
+after `--`. Rat Dad uses the archived Deckboy pixel illustration, not the old
+experimental `rat-dad.blend` sculpture. Rebuild the portrait with
+`python tools/render_karasoka_rat_dad_pixel.py` (Pillow, numpy and OpenCV).
 The other portrait PNGs are crops of the existing Deckboy cast-study card art;
 their manifest records source and output hashes. The app draws its own localized
 labels and current edge values over the artwork, then projects the card and

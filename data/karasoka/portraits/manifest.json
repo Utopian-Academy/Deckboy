@@ -19,8 +19,9 @@
     },
     {
       "id": 3,
-      "source": "Blender: tools/render_karasoka_rat_dad.py",
-      "sha256": "169a8acc7ddef9b07116a302a2aba0ba9beea7bf3fac859f08ea53de98cd7cfb"
+      "source": "Archived Deckboy pixel art: art/karasoka/rat-dad-pixel-source.png; tools/render_karasoka_rat_dad_pixel.py",
+      "source_sha256": "6e6a13c328cb604ab589f1c229b991f629c608dd7c418badcea08e7a0bac6857",
+      "sha256": "95703bb123e13d452d64e96651a8213a3cd1b54f227dc41229d619fc83807a30"
     },
     {
       "id": 4,
