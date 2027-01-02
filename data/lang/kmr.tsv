@@ -7449,3 +7449,84 @@ Select a deck slot in Card Pocket, then select an owned card to replace it.	Cih�
 You	Tu
 Opponent	Hevrik
 Collected	Berhevkirî
+Karasoka: a lesson within the lesson	Karasoka: nikîzî di pirşê de
+Please do not build a card game in my patch bay.	Lîstika kartê di dîtinê de nehate xebitandin.
+Here is your starter deck. Five cards, four edges each.	Iv çavkarê destpêkê. Bişkokên pêş kartên, kîtir.
+Fine. A very small lesson inside our lesson.	Çalak, bi pirgiştî di di pirşîna vê.
+I am still here, you know.	Tu divê heyem.
+Try the higher edge.	Sînorê zêdetir biceribîne.
+Which north edge beats 3?	Kî rêzika bakur 3 bû?
+Look at the numbers on the edges.	Hejmara di demê de binihêre.
+Finally, a question with numbers.	Tu dawî, cebûna bi hejmar.
+Nine placements decide the winner. Beat a guest for a chance at their card.	Navê rêzbûna xwedî bixweber.
+Now back to our show, skapi.	Nîşandana nîşan dibe, skapi.
+I have been waiting very patiently.	Tevahî surawist hêl bibîne.
+Back to lesson	Vegere rkîzê
+Continue	Bidomîne
+Card 1	Kartê 1
+Card 2	Kartê 2
+Yes	Erê
+No	Na
+Accept a guest's invitation in a lesson to get your starter deck.	Vexwebertina destpêkê bi kar bîne.
+Boss unlocked: {1}	Rakirina slavê: {1}
+{1} - Level {2} - {3}% card drop	{1} - Ast {2} - {3}% kod
+You win! Card found: {1}	Karteya bikar bîne: {1}
+Fight boss	Name
+Complete a lesson to unlock its boss.	Tu nikî hilbijartinê bipejirîne.
+Finish a lesson to unlock its guest as a boss. Winning has a chance to earn their card; hidden discoveries still grant cards.	Çalakî îxweber were vexwe yekî bossê vebijartinê.
+Claim starter deck	Paceya destpêkê ya pejirandinê
+A signal answered.	Sinyal bûbû.
+Five cards, nine squares. Ready to roll?	5 kart, 9 kare. Amade bi guhestin?
+Watch the facing edges, skapi. The bright one wins.	Name skapi. Hişyarî bi dixwazîne.
+A card game is just a very small patch bay.	Name
+I put the winning card under the pizza. Very safe.	Karta dawî bibî pizza.
+One frame at a time. Even a duel has a timeline.	Yek çalak di hewê de.
+I packed the deck myself. Fragile, but surprisingly competitive.	Hevmî heyek bûbû.
+Too much salt? Never. That edge needed seasoning.	Çewtiyek pir zêde bû.
+Watch the dots move. No, the other dots.	Na, kêmên din.
+Eyes on the numbers! Fundamentals win games.	Name
+I have redacted my hand. The edges remain public.	Ev hatiyê bi rêz bike.
+The truth is on the facing edge, Hollis.	Rastî di kêm de, Hollis.
+Every square is a door. Choose which one opens.	Hemû kareyek e. Hilbijêre ku vekirî.
+Take your turn when the wheel comes round.	Dema rêzê bike.
+Tonight's forecast: a high chance of captures.	Dîrokê pêşbîr: şansîna pirşînî.
+Time left? Plenty. We have a whole board.	Demê de?
+More cards, more circles. This is excellent.	Zêdetir kart, zêde zêdek.
+A little layering, and the whole table comes alive.	Biçûk tebeqe, û nexşeya hemû bi diyar e.
+These cards are cooked to perfection. Please do not eat them.	@ info: whatsthis
+I saved three looks for this exact opening.	@ info: status
+Every cut deserves a beautiful transition.	Hemû girêdana heyekî ye.
+Put the silver on the beat. Gold takes the next bar.	Çavkarê bistîne.
+Gold side, bass side. Let the rhythm choose.	Rûma hilbijêre.
+Shuffle the notes, not the cards. Actually, shuffle both.	Navê nîşeyê bibîne, ne kart.
+The mixer says both hands are at unity.	Têketin dixwazî hev bi hêmû.
+Hold the line. The edge is our last defence.	Rêzika rêz bide.
+Captain, the north edge is entering the frame.	Kapten, kêmkerê bakur têkevê fîmê.
+Confirmed. The west edge is ours to take.	Erêkirin. Çavkarê rojavayê e.
+The museum has a rather flexible policy on borrowing.	Muzeumê pêşvebûna heyekî îmûzê ye.
+Live from the newsroom: the cards are still moving.	@ info: whatsthis
+I counted the seconds. I should have counted the cards.	Hilbijêre çirke.
+One, two, three. Yes, I can count to nine.	Yek, du, tri.
+A secret is only a secret while nobody asks.	Tu nehatiyek tenê rave ye.
+To your health. And to the strength of this edge.	Bi sîlîteya te, û zihîzbûna vê sînorê.
+I kept the winning square in my pocket.	Di pêşbîtê de bibîr bîne.
+Behind the glass, the cards look back.	Di hevgir de kartên dûr dinihêre.
+Stone holds its shape. So does this hand.	Piştgirê vê şemitandin e.
+A pinch of colour changes the whole mixture.	Hemû deng diguherîne.
+Read between the squares, not the lines.	Di navbera kareyê de bixwîne, ne rêzikê.
+Follow the light. It knows where the cards went.	Bihêlî hilbijêre kartên çêbû.
+The whole table is my playground now.	Hemû nexşeya rêzbûna mi niha.
+Little cards, big feelings. Shall we play?	Kartên biçûk, fîlmên zêde.
+Small voices can still shake the whole board.	Dengên biçûk dikare hemû çêbû.
+Paladin (P): enters with a shield. The first capture attempt removes it instead of flipping the card.	Paladin (P): bi parêzê têkev. Di destpêkirina pêşînî de bi kartê bi were rakirin.
+Rogue (R): equal facing edges also capture. Bard (B): gains two attack points with an ally in the same row or column.	Rogue (R): rêzika rêzê yek jê bike. Bard (B): di rêzikê an de stûnê de bi çirbû.
+Witch (W): breaks shields and gains one after capturing. Other attacks consume shields.	Witch (W): û pêşbîr û piştgirî bi kar bû.
+Try Paladin for territory, Rogue for ties, Bard for connected plays, or Witch for momentum.	Bibîne Paladin per eyar, Rogue Name Bard Lîsteya girêdanê, an Witch zêde bike.
+Each card shows its role. Bonuses apply only when the card is placed.	Herêma kartê rolê nîşan dide. Ten bûbû.
+Mix roles or specialize. Every card has twelve printed edge points.	Rol an taybet bike. Her kartê heye 12 çapkirina çêbike.
+Do you like card games?	Leyistîkên kartê bixwazî?
+Another lesson? We are already teaching a lesson, skapi.	Dina nikî dibîne: skapi.
+Ultra rare	Pir kêm
+That pointer was here a moment ago.	Ev nîşanker iye çawiyek pêş e.
+Some hands are remembered long after they are played.	Di dema pêşbîr bûbû.
+Select a deck slot in Card Pocket, then select an owned card to replace it. Bosses search deeper as you progress.	Îro _hilbijêre Bêrîka qertan@ info: tooltip

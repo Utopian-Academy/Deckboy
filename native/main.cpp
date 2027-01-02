@@ -79,6 +79,7 @@
 #include "core/midi_map.hpp"
 #include "core/bugswat.hpp"
 #include "core/karasoka.hpp"
+#include "core/karasoka_dialogue.hpp"
 #include "core/types.hpp"
 #if defined(DECKBOY_EXPERIMENTAL_BEAT_LOOK_MORPH)
 #include "core/beat_look_morph.hpp"

@@ -28,3 +28,54 @@ Complete a lesson to unlock its boss.
 Finish a lesson to unlock its guest as a boss. Winning has a chance to earn their card; hidden discoveries still grant cards.
 Select a deck slot in Card Pocket, then select an owned card to replace it. Bosses search deeper as you progress.
 Claim starter deck
+A signal answered.
+Five cards, nine squares. Ready to roll?
+Watch the facing edges, skapi. The bright one wins.
+A card game is just a very small patch bay.
+I put the winning card under the pizza. Very safe.
+One frame at a time. Even a duel has a timeline.
+I packed the deck myself. Fragile, but surprisingly competitive.
+Too much salt? Never. That edge needed seasoning.
+Watch the dots move. No, the other dots.
+Eyes on the numbers! Fundamentals win games.
+I have redacted my hand. The edges remain public.
+The truth is on the facing edge, Hollis.
+Every square is a door. Choose which one opens.
+Take your turn when the wheel comes round.
+Tonight's forecast: a high chance of captures.
+Time left? Plenty. We have a whole board.
+More cards, more circles. This is excellent.
+A little layering, and the whole table comes alive.
+These cards are cooked to perfection. Please do not eat them.
+I saved three looks for this exact opening.
+Every cut deserves a beautiful transition.
+Put the silver on the beat. Gold takes the next bar.
+Gold side, bass side. Let the rhythm choose.
+Shuffle the notes, not the cards. Actually, shuffle both.
+The mixer says both hands are at unity.
+Hold the line. The edge is our last defence.
+That pointer was here a moment ago.
+Captain, the north edge is entering the frame.
+Confirmed. The west edge is ours to take.
+The museum has a rather flexible policy on borrowing.
+Live from the newsroom: the cards are still moving.
+I counted the seconds. I should have counted the cards.
+One, two, three. Yes, I can count to nine.
+A secret is only a secret while nobody asks.
+To your health. And to the strength of this edge.
+I kept the winning square in my pocket.
+Behind the glass, the cards look back.
+Stone holds its shape. So does this hand.
+A pinch of colour changes the whole mixture.
+Read between the squares, not the lines.
+Follow the light. It knows where the cards went.
+The whole table is my playground now.
+Little cards, big feelings. Shall we play?
+Small voices can still shake the whole board.
+Some hands are remembered long after they are played.
+Paladin (P): enters with a shield. The first capture attempt removes it instead of flipping the card.
+Rogue (R): equal facing edges also capture. Bard (B): gains two attack points with an ally in the same row or column.
+Witch (W): breaks shields and gains one after capturing. Other attacks consume shields.
+Try Paladin for territory, Rogue for ties, Bard for connected plays, or Witch for momentum.
+Each card shows its role. Bonuses apply only when the card is placed.
+Mix roles or specialize. Every card has twelve printed edge points.

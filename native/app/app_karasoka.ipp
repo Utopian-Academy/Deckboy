@@ -4,6 +4,7 @@
 struct KarasokaUi {
   bool open = false, loaded = false, playing = false, finished = false, master = false;
   bool lastDrop = false, starterGranted = false;
+  int intro = -1, practiceVoice = 0;
   // 0 unanswered, 1 declined, 2 accepted. One invitation per profile.
   int inviteAnswer = 0, inviteStage = 0, inviteGuest = -1;
   bool inviteWrong = false;
@@ -20,6 +21,7 @@ struct KarasokaUi {
   std::array<bool,9> secrets {};
   std::array<bool,deckboy::karasoka::cardCount> seen {}, owned {}, earned {}, bossUnlocked {};
   std::array<int,deckboy::karasoka::cardCount> attempts {};
+  std::array<bool,3> endGates {}, endWins {};
   std::array<int,5> deck {{0,1,2,3,4}};
   deckboy::karasoka::Board board;
   struct Hit { SDL_Rect rect; int action; int value; };
@@ -35,6 +37,10 @@ void saveKarasoka() {
   out << "version 3\n";
   out << "starter " << int(karasoka_.starterGranted) << '\n';
   out << "invitation " << karasoka_.inviteAnswer << '\n';
+  for(int i=0;i<3;++i) {
+    if(karasoka_.endGates[i]) out << "gate " << i << '\n';
+    if(karasoka_.endWins[i]) out << "victory " << i << '\n';
+  }
   for (int s=1;s<=8;++s) if (karasoka_.secrets[s]) out << "secret " << s << '\n';
   for (int i=0;i<deckboy::karasoka::cardCount;++i) if (karasoka_.seen[i]) out << "seen " << i << '\n';
   for (int i=0;i<deckboy::karasoka::cardCount;++i) {
@@ -66,8 +72,14 @@ void refreshKarasoka() {
     const auto& c=deckboy::karasoka::cards[i];
     karasoka_.bossUnlocked[i]=deckboy::karasoka::isLessonGuest(i) && p.done.count(c.lesson)>0;
     karasoka_.owned[i] = c.secret ? karasoka_.secrets[c.secret] :
-                         (!*c.lesson ? karasoka_.starterGranted : karasoka_.earned[i]);
+      (deckboy::karasoka::endTier(i)>=0 ? karasoka_.earned[i] :
+       (!*c.lesson ? karasoka_.starterGranted : karasoka_.earned[i]));
   }
+  constexpr int base=deckboy::karasoka::baseCardCount;
+  const bool complete=std::all_of(karasoka_.owned.begin(),karasoka_.owned.begin()+base,[](bool b){return b;});
+  karasoka_.bossUnlocked[base]=complete;
+  karasoka_.bossUnlocked[base+1]=karasoka_.endGates[1] && karasoka_.endWins[0];
+  karasoka_.bossUnlocked[base+2]=karasoka_.endGates[2] && karasoka_.endWins[1];
   if(karasoka_.boss<0 || !karasoka_.bossUnlocked[karasoka_.boss]) {
     karasoka_.boss=-1;
     for(int i=0;i<deckboy::karasoka::cardCount;++i)
@@ -92,6 +104,8 @@ void loadKarasoka() {
   while (in >> key >> value) {
     if (key=="version") version=value;
     if (key=="starter") karasoka_.starterGranted=value==1;
+    if (key=="gate" && value>=1 && value<=2) karasoka_.endGates[value]=true;
+    if (key=="victory" && value>=0 && value<3) karasoka_.endWins[value]=true;
     if (key=="invitation" && value>=0 && value<=2) karasoka_.inviteAnswer=value;
     if (key=="earned" && value>=0 && value<deckboy::karasoka::cardCount) karasoka_.earned[value]=true;
     if (key.rfind("tries_",0)==0) {
@@ -125,6 +139,27 @@ void loadKarasoka() {
     used[id]=true;
   }
   if (!valid) karasoka_.deck={{0,1,2,3,4}};
+}
+void karasokaCodeSignal(std::string_view expression) {
+  const int gate=deckboy::karasoka::cadenceSignal(expression);
+  if(!gate) return;
+  loadKarasoka();
+  if(!karasoka_.endWins[gate-1] || karasoka_.endGates[gate]) return;
+  karasoka_.endGates[gate]=true; refreshKarasoka(); saveKarasoka();
+  triggerToastTranslated(lessonText("A signal answered."),ToastKind::Help,kToastReadableMs);
+}
+int visibleKarasokaCount() const {
+  int n=deckboy::karasoka::baseCardCount;
+  for(int i=n;i<deckboy::karasoka::cardCount;++i) if(karasoka_.owned[i]) ++n;
+  return n;
+}
+int visibleKarasokaId(int n) const {
+  constexpr int base=deckboy::karasoka::baseCardCount;
+  if(n>=0 && n<base) return n;
+  int pos=base;
+  for(int i=base;i<deckboy::karasoka::cardCount;++i)
+    if(karasoka_.owned[i] && pos++==n) return i;
+  return -1;
 }
 void karasokaRevealSound() {
   if (!project_.uiSoundsEnabled || !uiAudioStream_) return;
@@ -195,7 +230,7 @@ void karasokaSecret(int secret) {
   triggerToast("New card in Card Pocket", ToastKind::Help, kToastReadableMs);
 }
 bool karasokaComplete() const {
-  return std::all_of(karasoka_.owned.begin(),karasoka_.owned.end(),[](bool b){return b;});
+  return std::all_of(karasoka_.owned.begin(),karasoka_.owned.begin()+deckboy::karasoka::baseCardCount,[](bool b){return b;});
 }
 void karasokaNextReveal() {
   if (karasoka_.reveal>=0) {
@@ -248,6 +283,7 @@ void startKarasoka(bool master=false,int boss=-1) {
   karasoka_.matchBoss=boss;
   karasoka_.matchLevel=boss>=0 ? deckboy::karasoka::bossLevel(boss,karasoka_.completedLessons) : 0;
   karasoka_.lastDrop=false;
+  karasoka_.intro=boss>=0 ? boss : (karasoka_.practiceVoice++%5);
   if(boss>=0) karasoka_.board.start(karasoka_.deck,deckboy::karasoka::bossDeck(boss));
   else karasoka_.board.start(karasoka_.deck);
   karasoka_.selected=-1;
@@ -262,12 +298,14 @@ void serviceKarasoka() {
     karasoka_.soundPending=false;
     karasokaRevealSound();
   }
-  if (!karasoka_.open || !karasoka_.playing || karasoka_.finished) return;
+  if (!karasoka_.open || !karasoka_.playing || karasoka_.finished || karasoka_.intro>=0) return;
   auto& b=karasoka_.board;
   if (b.moves>=9) {
     karasoka_.finished=true;
     if (b.score(1)>b.score(2)) {
       const int boss=karasoka_.matchBoss;
+      const int tier=deckboy::karasoka::endTier(boss);
+      if(tier>=0) { karasoka_.endWins[tier]=true; saveKarasoka(); }
       if(boss>=0 && !karasoka_.owned[boss]) {
         auto& tries=karasoka_.attempts[boss];
         if(tries<1000000000) ++tries;
@@ -283,7 +321,7 @@ void serviceKarasoka() {
     return;
   }
   if (b.turn==2 && SDL_GetTicks()>=karasoka_.aiAt) {
-    b.play(karasoka_.matchBoss>=0 ? b.bestBossMove(karasoka_.matchLevel) : b.bestMove(karasoka_.master));
+    b.play(karasoka_.matchBoss>=0 ? b.bestBossMove(karasoka_.matchLevel) : b.bestBossMove(karasoka_.master ? 3 : 1));
     playUiSound(UiSoundEffect::Take);
   }
 }
@@ -328,12 +366,21 @@ void drawKarasokaFace(SDL_Rect r,int id) {
     Primitives::fillRect(controlRenderer_,r,pal.dark);
     const int k=std::max(1,std::min(r.w/kRatDadW,r.h/kRatDadH));
     drawRatDadSprite(controlRenderer_,r.x+(r.w-kRatDadW*k)/2,r.y+(r.h-kRatDadH*k)/2,k,false,false);
-  } else if (std::string_view(portrait)=="@deck") {
+  } else if (std::string_view(portrait).rfind("@deck",0)==0) {
     Primitives::fillRect(controlRenderer_,r,pal.dark);
     deckboy::face::Pokes pokes {};
     const auto face=deckboy::face::layout({r.x,r.y,r.w,r.h},animationNow_,deckboy::face::Mood {},pokes,18,64,faceStyle());
+    const int tier=deckboy::karasoka::endTier(id);
+    const SDL_Color ink=tier==1 ? SDL_Color{170,219,255,255} :
+                        tier==2 ? SDL_Color{182,181,241,255} : pal.light;
     if (!face.gone) for (const auto& box:face.solid) {
-      Primitives::fillRect(controlRenderer_,{box.x,box.y,box.w,box.h},pal.light);
+      Primitives::fillRect(controlRenderer_,{box.x,box.y,box.w,box.h},ink);
+    }
+    if(tier>0) {
+      const int z=std::max(1,r.w/18);
+      Primitives::fillRect(controlRenderer_,{r.x+r.w/3,r.y+z,r.w/3,z},ink);
+      if(tier==2) for(int j=0;j<3;++j)
+        Primitives::fillRect(controlRenderer_,{r.x+(j+1)*r.w/4,r.y+2*z,z,z},ink);
     }
   } else if (*portrait!='@' && drawGuestPortrait(r,portrait,false)) {
     return;
@@ -391,6 +438,11 @@ void drawKarasokaCard(SDL_Rect r,int id,int owner,bool selected,bool locked=fals
                          {r.x+(r.w-edge)/2,r.y+r.h-nameH-edge-pad/2,edge,edge},
                          {r.x+pad/2,r.y+(r.h-nameH)/2-edge/2,edge,edge}};
   if(!locked) {
+    const int z=std::max(uiScaled(14),edge);
+    SDL_Rect badge{r.x+pad,r.y+pad,z,z};
+    Primitives::fillRect(controlRenderer_,badge,pal.deep);
+    drawCenteredTextSafe(controlRenderer_,fontSmall_,badge,
+      deckboy::karasoka::styleGlyph(deckboy::karasoka::style(id)),pal.light);
     const auto e=deckboy::karasoka::edges(id);
     for(int d=0;d<4;++d) {
       Primitives::fillRect(controlRenderer_,pip[d],pal.deep);
@@ -454,7 +506,11 @@ void renderKarasoka(int width,int height) {
     const float t=std::min(1.0f,static_cast<float>(elapsed)/650.0f);
     const int ch=std::min(h*2/3,uiScaled(360)), cw=ch*3/4;
     const int lift=static_cast<int>((1.0f-t)*(1.0f-t)*uiScaled(70));
-    drawKarasokaCard({panel.x+(w-cw)/2,panel.y+(h-ch)/2+lift,cw,ch},id,1,true);
+    drawKarasokaCard({panel.x+(w-cw)/2,panel.y+(h-ch)/2+lift-uiScaled(20),cw,ch},id,1,true);
+    const int quoteY=panel.y+(h-ch)/2+lift-uiScaled(20)+ch+uiScaled(4);
+    if(quoteY+textLineHeight(fontSmall_)<panel.y+h-p-bh)
+      drawCenteredTextSafe(controlRenderer_,fontSmall_,{panel.x+p,quoteY,w-2*p,textLineHeight(fontSmall_)},
+        lessonText(deckboy::karasoka::characterLines[id]),pal.fgSoft);
     // A moving foil glint clipped to the card's own surface.
     const int glint=static_cast<int>((elapsed%1400)*static_cast<Uint64>(cw+ch/3)/1400)-ch/3;
     SDL_Color shine=pal.light; shine.a=85;
@@ -477,29 +533,44 @@ void renderKarasoka(int width,int height) {
     int count=0; for(bool b:karasoka_.owned) if(b) ++count;
     drawTextSafe(controlRenderer_,fontBase_,{panel.x+p,y,w-2*p,bh},
                  deckboy::core::i18n::translate("Collected")+": "+std::to_string(count)+" / "+
-                 std::to_string(deckboy::karasoka::cardCount),pal.fg,false);
+                 std::to_string(visibleKarasokaCount()),pal.fg,false);
     const int top=y+bh+gap, avail=bottom-top-bh-gap;
     const int cols=3, rows=2, cw=(w-2*p-2*gap)/cols, ch=(avail-gap)/rows;
     for (int n=0;n<6;++n) {
-      const int id=karasoka_.page*6+n;
-      if(id>=deckboy::karasoka::cardCount) break;
+      const int ordinal=karasoka_.page*6+n;
+      const int id=visibleKarasokaId(ordinal);
+      if(id<0) break;
       SDL_Rect r {panel.x+p+(n%cols)*(cw+gap),top+(n/cols)*(ch+gap),cw,ch};
       const bool chosen=karasoka_.selected>=0 && karasoka_.deck[karasoka_.selected]==id;
       const int cardW=std::min(r.w,r.h*3/4);
       r.x+=(r.w-cardW)/2; r.w=cardW;
-      drawKarasokaCard(r,id,0,chosen || (karasoka_.pocketKeyboard && karasoka_.pocketCursor==id),!karasoka_.owned[id]);
+      drawKarasokaCard(r,id,0,chosen || (karasoka_.pocketKeyboard && karasoka_.pocketCursor==ordinal),!karasoka_.owned[id]);
       karasokaHit(r,4,id);
     }
     karasokaButton({panel.x+p,bottom-bh,uiScaled(88),bh},"Previous",5,-1);
     karasokaButton({panel.x+p+uiScaled(88)+gap,bottom-bh,uiScaled(88),bh},"Next",5,1);
     label({panel.x+p+uiScaled(176)+2*gap,bottom-bh,uiScaled(75),bh},
-          std::to_string(karasoka_.page+1)+"/"+std::to_string((deckboy::karasoka::cardCount+5)/6),pal.fgSoft);
+          std::to_string(karasoka_.page+1)+"/"+std::to_string((visibleKarasokaCount()+5)/6),pal.fgSoft);
     const int slotW=std::min(uiScaled(88),(w-uiScaled(210))/5);
     for(int i=0;i<5;++i) {
       SDL_Rect r {right-5*slotW+i*slotW,bottom-bh,slotW-gap/2,bh};
       karasokaButton(r,std::to_string(i+1)+": "+deckboy::karasoka::cards[karasoka_.deck[i]].name,6,i,karasoka_.selected==i);
     }
   } else if (karasoka_.tab==1) {
+    if(karasoka_.playing && karasoka_.intro>=0) {
+      const int id=karasoka_.intro, ch=std::min(uiScaled(220),std::max(uiScaled(90),h/3)), cw=ch*3/4;
+      SDL_Rect card{panel.x+(w-cw)/2,y+gap,cw,ch};
+      drawKarasokaCard(card,id,2,true);
+      int yy=card.y+card.h+gap;
+      const auto quote=lessonText(deckboy::karasoka::characterLines[id]);
+      for(const auto& line:codeWrapText(fontBase_,quote,w-2*p)) {
+        if(yy+textLineHeight(fontBase_)>bottom-bh-gap) break;
+        drawTextSafe(controlRenderer_,fontBase_,{panel.x+p,yy,w-2*p,textLineHeight(fontBase_)},line,pal.fg,false);
+        yy+=textLineHeight(fontBase_);
+      }
+      karasokaButton({panel.x+(w-uiScaled(140))/2,bottom-bh,uiScaled(140),bh},"Continue",17,0,true);
+      return;
+    }
     if (!karasoka_.playing) {
       label({panel.x+p,y,w-2*p,bh},"Choose five cards in Card Pocket, then start a match.",pal.fg);
       if(!karasoka_.starterGranted) {
@@ -540,9 +611,23 @@ void renderKarasoka(int width,int height) {
       for(int sq=0;sq<9;++sq) {
         SDL_Rect r {bx+(sq%3)*side,top+(sq/3)*side,side-gap/2,side-gap/2};
         const auto c=b.cells[sq];
-        if(c.owner) drawKarasokaCard(r,c.card,c.owner,c.owner==1);
+        if(c.owner) {
+          drawKarasokaCard(r,c.card,c.owner,c.owner==1);
+          if(c.shield) drawCenteredTextSafe(controlRenderer_,fontSmall_,
+            {r.x+r.w-uiScaled(22),r.y,uiScaled(22),uiScaled(20)},"+",pal.light);
+        }
         else {
           Primitives::drawFramedPanel(controlRenderer_,r,pal.dark,pal.deep,pal.mid);
+          // Show only the immediate, public captures of the selected card.
+          if(!karasoka_.finished && b.turn==1 && karasoka_.selected>=0 &&
+             b.legal({karasoka_.selected,sq})) {
+            auto preview=b;
+            if(preview.play({karasoka_.selected,sq})) {
+              const int captures=preview.score(1)-b.score(1)-1;
+              if(captures>0) drawCenteredTextSafe(controlRenderer_,fontBase_,r,
+                "+"+std::to_string(captures),pal.light);
+            }
+          }
           if(sq==karasoka_.cursor) {
             const int line=std::max(1,uiScaled(2));
             Primitives::fillRect(controlRenderer_,{r.x,r.y,r.w,line},pal.light);
@@ -572,7 +657,13 @@ void renderKarasoka(int width,int height) {
       "Equal edges hold. Flips do not chain. Cards never rotate.",
       "After nine placements, the player with more cards wins.",
       "Finish a lesson to unlock its guest as a boss. Winning has a chance to earn their card; hidden discoveries still grant cards.",
-      "Select a deck slot in Card Pocket, then select an owned card to replace it. Bosses search deeper as you progress."
+      "Select a deck slot in Card Pocket, then select an owned card to replace it. Bosses search deeper as you progress.",
+      "Paladin (P): enters with a shield. The first capture attempt removes it instead of flipping the card.",
+      "Rogue (R): equal facing edges also capture. Bard (B): gains two attack points with an ally in the same row or column.",
+      "Witch (W): breaks shields and gains one after capturing. Other attacks consume shields.",
+      "Try Paladin for territory, Rogue for ties, Bard for connected plays, or Witch for momentum.",
+      "Each card shows its role. Bonuses apply only when the card is placed.",
+      "Mix roles or specialize. Every card has twelve printed edge points."
     };
     int yy=y;
     const int lineH=std::max(textLineHeight(fontBase_),uiScaled(22));
@@ -593,7 +684,7 @@ void renderKarasoka(int width,int height) {
     karasokaButton({panel.x+p,bottom-bh,uiScaled(88),bh},"Previous",13,-1);
     karasokaButton({panel.x+p+uiScaled(88)+gap,bottom-bh,uiScaled(88),bh},"Next",13,1);
     label({panel.x+p+uiScaled(176)+2*gap,bottom-bh,uiScaled(75),bh},
-          std::to_string(karasoka_.rulePage+1)+"/2",pal.fgSoft);
+          std::to_string(karasoka_.rulePage+1)+"/4",pal.fgSoft);
   }
 }
 bool handleKarasokaClick(int x,int y) {
@@ -606,7 +697,7 @@ bool handleKarasokaClick(int x,int y) {
       case 2: karasokaNextReveal(); break;
       case 3: karasoka_.tab=v; karasoka_.selected=-1; break;
       case 4: karasokaToggleDeck(v); break;
-      case 5: karasoka_.page=std::clamp(karasoka_.page+v,0,(deckboy::karasoka::cardCount-1)/6);
+      case 5: karasoka_.page=std::clamp(karasoka_.page+v,0,(visibleKarasokaCount()-1)/6);
                karasoka_.pocketCursor=karasoka_.page*6; karasoka_.pocketKeyboard=false; break;
       case 6: karasoka_.selected=v; break;
       case 7: startKarasoka(); break;
@@ -614,11 +705,12 @@ bool handleKarasokaClick(int x,int y) {
       case 9: if(++karasoka_.sealTaps>=3) { karasoka_.sealTaps=0; karasokaSecret(1); if(karasoka_.reveal<0) karasokaNextReveal(); } break;
       case 10: if(!karasoka_.finished && !karasoka_.board.used[0][v]) karasoka_.selected=v; break;
       case 12: startKarasoka(true); break;
-      case 13: karasoka_.rulePage=std::clamp(karasoka_.rulePage+v,0,1); break;
+      case 13: karasoka_.rulePage=std::clamp(karasoka_.rulePage+v,0,3); break;
       case 14: cycleKarasokaBoss(v<0?-1:1); break;
       case 15: if(karasoka_.boss>=0) startKarasoka(false,karasoka_.boss); break;
       case 16: karasoka_.starterGranted=true; karasoka_.inviteAnswer=2;
                refreshKarasoka(); saveKarasoka(); karasokaNextReveal(); break;
+      case 17: karasoka_.intro=-1; playUiSound(UiSoundEffect::Take); break;
       case 11: karasoka_.playing=false; karasoka_.finished=false; karasoka_.selected=-1;
                karasokaNextReveal(); break;
     }
@@ -643,19 +735,23 @@ bool handleKarasokaKey(SDL_Keycode key,bool repeat) {
     if(key>=SDLK_1 && key<=SDLK_5) karasoka_.selected=static_cast<int>(key-SDLK_1);
     int step=key==SDLK_LEFT?-1:key==SDLK_RIGHT?1:key==SDLK_UP?-3:key==SDLK_DOWN?3:0;
     if(step) {
-      karasoka_.pocketCursor=std::clamp(karasoka_.pocketCursor+step,0,deckboy::karasoka::cardCount-1);
+      karasoka_.pocketCursor=std::clamp(karasoka_.pocketCursor+step,0,visibleKarasokaCount()-1);
       karasoka_.page=karasoka_.pocketCursor/6;
       karasoka_.pocketKeyboard=true;
     }
-    if(key==SDLK_RETURN || key==SDLK_SPACE) karasokaToggleDeck(karasoka_.pocketCursor);
+    if(key==SDLK_RETURN || key==SDLK_SPACE) karasokaToggleDeck(visibleKarasokaId(karasoka_.pocketCursor));
     return true;
   }
   if(karasoka_.tab==2) {
-    if(key==SDLK_LEFT || key==SDLK_PAGEUP) karasoka_.rulePage=0;
-    if(key==SDLK_RIGHT || key==SDLK_PAGEDOWN) karasoka_.rulePage=1;
+    if(key==SDLK_LEFT || key==SDLK_PAGEUP) karasoka_.rulePage=std::max(0,karasoka_.rulePage-1);
+    if(key==SDLK_RIGHT || key==SDLK_PAGEDOWN) karasoka_.rulePage=std::min(3,karasoka_.rulePage+1);
     return true;
   }
   if(karasoka_.tab==1) {
+    if (karasoka_.playing && karasoka_.intro>=0) {
+      if(key==SDLK_RETURN || key==SDLK_SPACE) karasoka_.intro=-1;
+      return true;
+    }
     if(!karasoka_.playing) {
       if(key==SDLK_LEFT) cycleKarasokaBoss(-1);
       else if(key==SDLK_RIGHT) cycleKarasokaBoss(1);

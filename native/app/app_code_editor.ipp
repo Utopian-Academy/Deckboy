@@ -358,6 +358,8 @@ static const std::vector<CodeExample>& codeExamples() {
     }
     if (apply) {
       applyCodeEditorText();
+      if(!codeEditor_.script && !codeEditor_.textCue && deckboy::code::compile(codeEditor_.text).ok())
+        karasokaCodeSignal(codeEditor_.text);
     }
     codeEditor_ = CodeEditorState {};
     SDL_StopTextInput(controlWindow_);

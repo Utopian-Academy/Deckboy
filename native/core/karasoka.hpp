@@ -53,33 +53,52 @@ inline constexpr Card cards[] = {
   {"Sealed Spectre", "@frame", "", 4},
   {"Plinth Keeper", "@frame", "", 5}, {"Vat Alchemist", "@frame", "", 6},
   {"Nook Reader", "@frame", "", 7}, {"Kiln Moth", "@frame", "", 8},
+  {"Deckboy Ascendant", "@deck-final", "", 0},
+  {"Baby Neo Deckboy", "@deck-baby", "", 0},
+  {"Playboy", "@deck-ghost", "", 0},
 };
 inline constexpr int cardCount = static_cast<int>(sizeof(cards) / sizeof(cards[0]));
+inline constexpr int baseCardCount=cardCount-3;
+inline int endTier(int id) { return id>=baseCardCount && id<cardCount ? id-baseCardCount : -1; }
+namespace detail {
+inline constexpr std::array<std::uint8_t,23> cadenceA{{41,51,52,114,106,116,106,105,107,104,111,115,113,57,53,41,114,106,116,107,104,111,115}};
+inline constexpr std::array<std::uint8_t,25> cadenceB{{57,53,41,114,106,116,106,108,104,111,115,119,41,51,52,114,106,116,106,107,111,108,104,111,115}};
+template<std::size_t N> inline bool cadenceMatches(std::string_view s,const std::array<std::uint8_t,N>& code) {
+  std::size_t n=0;
+  for(unsigned char c:s) {
+    if(c==' ' || c=='\t' || c=='\r' || c=='\n') continue;
+    if(c>='A' && c<='Z') c=static_cast<unsigned char>(c-'A'+'a');
+    if(n>=N || (c^0x5au)!=code[n++]) return false;
+  }
+  return n==N;
+}
+}
+inline int cadenceSignal(std::string_view s) {
+  return detail::cadenceMatches(s,detail::cadenceA) ? 1 :
+         detail::cadenceMatches(s,detail::cadenceB) ? 2 : 0;
+}
 // Lesson completion unlocks a rival, not their collectible. A win rolls once;
 // the saved attempt counter prevents a restart from rerolling the same win.
 inline bool isLessonGuest(int id) {
   return id >= 0 && id < cardCount && cards[id].lesson[0] != '\0';
 }
 inline int bossLevel(int id, int completedLessons) {
+  if (endTier(id)>=0) return 3;
   if (!isLessonGuest(id)) return 0;
   return std::clamp((id-5)/9 + std::max(0,completedLessons-1)/12, 0, 3);
 }
-inline bool ultraRare(int id) { return id==21 || id==22 || id==32; }
+inline bool ultraRare(int id) { return id==21 || id==22 || id==32 || endTier(id)>=0; }
 inline int dropChance(int level, int id=-1) {
+  if(endTier(id)>=0) return std::array<int,3>{{10,5,1}}[std::size_t(endTier(id))];
   constexpr int chance[4]={35,45,55,65};
   constexpr int rare[4]={8,10,12,14};
   return (ultraRare(id) ? rare : chance)[std::clamp(level,0,3)];
 }
 inline bool cardDrop(int id, int winNumber, int level) {
-  if (!isLessonGuest(id) || winNumber <= 0) return false;
+  if ((!isLessonGuest(id) && endTier(id)<0) || winNumber <= 0) return false;
   std::uint32_t x=std::uint32_t(id+1)*0x9e3779b9u ^ std::uint32_t(winNumber)*0x85ebca6bu;
   x^=x>>16; x*=0x7feb352du; x^=x>>15; x*=0x846ca68bu; x^=x>>16;
   return int(x%100u)<dropChance(level,id);
-}
-inline std::array<int,5> bossDeck(int id) {
-  std::array<int,5> d{{0,1,2,3,4}};
-  if (isLessonGuest(id)) d[std::size_t(id%5)]=id;
-  return d;
 }
 
 using Edges = std::array<int,4>; // north, east, south, west
@@ -92,10 +111,43 @@ inline Edges edges(int id) {
   };
   return patterns[static_cast<unsigned>(id) % (sizeof(patterns)/sizeof(patterns[0]))];
 }
-struct Cell { int card = -1; int owner = 0; };
+enum class Style : int { Anchor, Spark, Relay, Echo };
+inline Style style(int id) { return static_cast<Style>((unsigned(id)*7u+unsigned(id/12))%4u); }
+inline const char* styleGlyph(Style s) {
+  constexpr const char* glyphs[]={"P","R","B","W"}; return glyphs[static_cast<int>(s)];
+}
+// Each rival brings their signature and a role-shaped deck from earlier lessons.
+// Select for complementary roles and varied edges, without duplicate cards.
+inline std::array<int,5> bossDeck(int id) {
+  std::array<int,5> deck{{0,1,2,3,4}};
+  if(!isLessonGuest(id) && endTier(id)<0) return deck;
+  deck[0]=id;
+  const int primary=int(style(id));
+  const int roles[4]={primary,(primary+1)%4,primary,(primary+3)%4};
+  const int limit=endTier(id)>=0 ? baseCardCount : id;
+  for(int slot=1;slot<5;++slot) {
+    int best=-1, bestValue=-100000;
+    for(int candidate=0;candidate<limit;++candidate) {
+      if(std::find(deck.begin(),deck.begin()+slot,candidate)!=deck.begin()+slot) continue;
+      int value=(int(style(candidate))==roles[slot-1] ? 100 : 0);
+      for(int k=0;k<slot;++k) if(edges(candidate)==edges(deck[k])) value-=25;
+      value+=int((unsigned(candidate+1)*17u+unsigned(id+1)*13u)%19u);
+      if(value>bestValue) { bestValue=value; best=candidate; }
+    }
+    deck[slot]=best>=0 ? best : slot;
+  }
+  return deck;
+}
+// Player-facing names for the four tactical roles.
+inline const char* styleName(Style s) {
+  constexpr const char* names[]={"Paladin","Rogue","Bard","Witch"};
+  return names[static_cast<int>(s)];
+}
+struct Cell { int card = -1; int owner = 0; bool shield = false; };
 struct Move { int slot = -1; int square = -1; };
 struct Board {
   std::array<Cell,9> cells {};
+  std::array<int,9> placedBy {}; // Public placement history; flips do not change it.
   std::array<std::array<int,5>,2> hands {};
   std::array<std::array<bool,5>,2> used {};
   int turn = 1, moves = 0;
@@ -112,14 +164,28 @@ struct Board {
     if (!legal(m)) return false;
     const int id = hands[turn-1][m.slot], sq = m.square;
     if (id < 0 || id >= cardCount) return false;
-    used[turn-1][m.slot] = true;
-    cells[sq] = Cell{id,turn};
     constexpr int dx[4] = {0,1,0,-1}, dy[4] = {-1,0,1,0};
+    bool linked=false;
+    // Relays connect across a rank or file, not diagonally.
+    for(int q=0;q<9;++q) {
+      if(q!=sq && cells[q].owner==turn && (q%3==sq%3 || q/3==sq/3)) linked=true;
+    }
+    const Style kind=style(id);
+    used[turn-1][m.slot] = true;
+    cells[sq] = Cell{id,turn,kind==Style::Anchor};
+    placedBy[sq]=turn;
     for (int d=0; d<4; ++d) {
       const int x=sq%3+dx[d], y=sq/3+dy[d];
       if (x<0 || x>=3 || y<0 || y>=3) continue;
       Cell& c=cells[y*3+x];
-      if (c.owner && c.owner != turn && edges(id)[d] > edges(c.card)[(d+2)%4]) c.owner=turn;
+      if (!c.owner || c.owner==turn) continue;
+      const int attack=edges(id)[d]+2*int(kind==Style::Relay && linked);
+      const int defence=edges(c.card)[(d+2)%4];
+      if(attack>defence || (kind==Style::Spark && attack==defence)) {
+        if(c.shield) { c.shield=false; if(kind!=Style::Echo) continue; }
+        c.owner=turn; c.shield=false;
+        if(kind==Style::Echo) cells[sq].shield=true;
+      }
     }
     ++moves; turn=3-turn;
     return true;
@@ -128,7 +194,9 @@ struct Board {
     int n=0; for (const auto& c:cells) if (c.owner==player) ++n; return n;
   }
   int search(int depth,int me,int alpha,int beta) const {
-    const int value=score(me)-score(3-me);
+    int shields=0;
+    for(const auto& c:cells) if(c.shield && c.owner) shields+=c.owner==me?1:-1;
+    const int value=(score(me)-score(3-me))*4+shields;
     if (depth<=0 || moves>=9) return value;
     const bool maximize=turn==me;
     int best=maximize?-1000:1000;
@@ -141,16 +209,48 @@ struct Board {
     }
     return best;
   }
-  // Levels 0..3 search zero through three replies. Printed edges never change.
+  // Sample plausible unseen cards using only public information and our own hand.
+  // Never use the other player's actual unplayed cards for the search.
+  Board publicSample(int me, unsigned salt) const {
+    Board out=*this;
+    const int enemy=2-me;
+    std::uint32_t seed=0x9e3779b9u ^ (salt*0x85ebca6bu);
+    auto mix=[&](unsigned x) { seed^=x+0x9e3779b9u+(seed<<6)+(seed>>2); };
+    for(int id:hands[me-1]) mix(unsigned(id+1));
+    std::array<bool,cardCount> seen {};
+    for(int q=0;q<9;++q) {
+      const Cell& c=cells[q];
+      mix(unsigned(c.card+2)); mix(unsigned(c.owner+3*int(c.shield)+7*placedBy[q]));
+      if(placedBy[q]==3-me && c.card>=0 && c.card<cardCount) seen[c.card]=true;
+    }
+    std::vector<int> pool;
+    for(int id=0;id<baseCardCount;++id) if(!seen[id]) pool.push_back(id);
+    for(int i=int(pool.size())-1;i>0;--i) {
+      seed^=seed<<13; seed^=seed>>17; seed^=seed<<5;
+      std::swap(pool[i],pool[seed%unsigned(i+1)]);
+    }
+    int n=0;
+    for(int slot=0;slot<5;++slot) {
+      if(!used[enemy][slot]) out.hands[enemy][slot]=pool[std::size_t(n++)];
+    }
+    return out;
+  }
+  // Levels 0..3 search zero through three replies; stronger bosses sample
+  // additional plausible hands rather than peeking at the player's deck.
   Move bestBossMove(int level) const {
     level=std::clamp(level,0,3);
-    Move best {}; int bestScore=-1000;
-    const int me=turn;
-    for (int h=0;h<5;++h) for (int s=0;s<9;++s) {
-      Move m{h,s}; if (!legal(m)) continue;
-      Board next=*this; next.play(m);
-      const int val=next.search(level,me,-1000,1000)*20+next.score(me);
-      if (val>bestScore) { bestScore=val; best=m; }
+    const int me=turn, samples=level>=2 ? level : 1;
+    std::array<Board,3> views;
+    for(int n=0;n<samples;++n) views[n]=publicSample(me,unsigned(n+1));
+    Move best {}; int bestScore=-1000000;
+    for(int h=0;h<5;++h) for(int q=0;q<9;++q) {
+      Move m{h,q}; if(!legal(m)) continue;
+      int val=0;
+      for(int n=0;n<samples;++n) {
+        Board next=views[n]; next.play(m);
+        val+=next.search(level,me,-1000,1000)*20+next.score(me);
+      }
+      if(val>bestScore) { bestScore=val; best=m; }
     }
     return best;
   }

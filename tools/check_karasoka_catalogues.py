@@ -23,6 +23,8 @@ for lang in LANGS:
  for key in KEYS:
   if not cat.get(key,'').strip() and key not in keep.get(lang,set())|keep.get('*',set()):
    errors.append(f'{lang}: {key}')
+  if re.search(r'\[(?:VAR|KEEP)\d+\]',cat.get(key,'')):
+   errors.append(f'{lang}: leaked template marker in {key}')
  if lang in ('kab','zgh') and '#unverified' not in lines:
   errors.append(f'{lang}: missing native-review warning')
  if '--require-native' in sys.argv and '#unverified' in lines:

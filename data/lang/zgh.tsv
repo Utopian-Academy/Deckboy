@@ -7343,3 +7343,84 @@ Select a deck slot in Card Pocket, then select an owned card to replace it.	ⵙ�
 You	ⴽⵉⵢⵢⵉ
 Opponent	ⴰⵏⵎⴳⴰⵍ
 Collected	ⵉⵜⵜⵓⵎⵓⵏ
+Karasoka: a lesson within the lesson	Karasoka"ⵉⴽⴽⴰ ⵜⵜ ⵉⵏⵏ ⵢⴰⵜ ⵜⵣⵔⴰⵡⵜ ⴳ ⵓⵖⴰⵔⴰⵙ."
+Please do not build a card game in my patch bay.	ⴰⵎⵓⵔ ⵏⵏⴽ ⴰⴷ ⵓⵔ ⵜⵙⵔⵙⴷ ⵜⴰⴽⴰⵕⴹⴰ ⵏⵏⵖ ⴳ ⵢⴰⵜ ⵜⴽⴰⵕⴹⵉⵜ ⵏ ⵜⴽⴰⵕⴹⵉⵡⵉⵏ.
+Here is your starter deck. Five cards, four edges each.	ⵀⴰⵜ ⴽⴽⵓⵥⵜ ⵏ ⵜⵙⵔⴰⴳⵉⵏ, ⵔⴰⴷ ⵜⵙⵙⵏⵜⵉ ⵜⴽⴰⵕⴹⴰ ⵏ ⵜⴽⴰⵕⴹⵉⵡⵉⵏ ⵏⵏⴽ.
+Fine. A very small lesson inside our lesson.	ⴳ ⵢⴰⵜ ⵜⵉⵣⵉ ⵉⵖⵣⵣⵉⴼⵏ, ⵜⵍⵍⴰ ⴳ ⵜⵔⴰⴱⴱⵓⵜ ⵏⵏⵖ.
+I am still here, you know.	ⵍⵍⵉⵖ ⵙⵓⵍ ⴷⴰ, ⵎⴰⵛⴰ ⵜⵙⵙⵏⴷ.
+Try the higher edge.	ⴰⵔⵎ ⴰⵙⵏⴼⵍ ⴰⵎⴳⴳⴰⵔⵓ.
+Which north edge beats 3?	ⵎⴰⵏ ⵜⵉⴷⴷⵉ ⵏ ⵙⵎⵎⵓⵙⵜ ⵏ ⵢⵉⵍⵍ?
+Finally, a question with numbers.	ⴳ ⵢⴰⵜ ⵜⵡⵉⵏⵙⵜ, ⵎⵙⴰⵙⴰ ⴷ ⴽⵔⴰ ⵏ ⵜⴳⵓⵔⵉ.
+Nine placements decide the winner. Beat a guest for a chance at their card.	ⴷⴰ ⵉⵜⵜⴰⵥⵥⴰ ⵓⵎⵃⴹⴰⵕ ⴰⴷ ⵉⵙⴽⵔ ⵢⴰⵜ ⵜⵙⴳⴰ ⵢⴰⵜⵜⵓⵢⵏ ⵏ ⵜⴷⵔⵙⵉ ⵏ ⵓⵙⵏⴼⵍⵓⵍ ⵏⵏⵙ ⴳ ⵢⴰⵜ ⵜⵎⴰⵎⴽⵜ ⵜⴰⵎⵇⵇⵔⴰⵏⵜ.
+Now back to our show, skapi.	ⴰⵖⵓⵍ ⴷ ⵙⴳ ⴷⵖⵉ ⵏⵏⵖ. skapi.
+Back to lesson	ⴷⴰ ⵉⵜⵜⵍⵎⴰⴷ ⵓⵙⵏⴼⵍ.
+Continue	ⵙⵎⴷ.
+Card 1	ⵙⵙⴽⵜⵔ ⴽⴽⵓⵥ.
+Card 2	ⴰⵙⴳⴳⵡⴰⵙ ⴷ ⵉⴷⴷⴰⵏ.
+Yes	ⵢⴰⵀ.
+Accept a guest's invitation in a lesson to get your starter deck.	ⵢⴰⵏ ⵓⵎⴷⴷⴰⴽⴽⵡⵍ ⴳ ⵓⵙⵏⴼⵍ ⵏ ⵜⵏⴼⵔⵓⵜ ⵏⵏⴽ ⴰⴷ ⵜⵙⵙⵏⴼⵍⵓⵍ ⵢⴰⵜ ⵜⵣⵔⴰⵡⵜ ⵏ ⵓⵙⵏⵖⵎⵙ.
+Boss unlocked: {1}	ⴰⵣⴳⴳⴰⵍ: "ⴰⵙⵙⵏ". {1}
+{1} - Level {2} - {3}% card drop	{1} - ⵉⵎⴽⵉⵏⵏⴰ. {2} - {3}ⴹⴰⵕⵜ ⵜⴽⴰⵕⴹⴰ ⵏ ⵜⴽⴰⵕⴹⵉⵡⵉⵏ.
+You win! Card found: {1}	ⴰⴼⴰⴷ ⴰⴷ ⵜⵙⵖⵜⵉⴷ! {1}
+Fight boss	ⵔⴰⵔ ⵜⴰⵖⴹⴼⵜ ⵉ ⵓⵎⵖⴰⵔ.
+Finish a lesson to unlock its guest as a boss. Winning has a chance to earn their card; hidden discoveries still grant cards.	ⵙⵙⵎⵔⵙⵏ ⵢⴰⵜ ⵜⴽⴰⵕⴹⴰ ⵏ ⵜⴽⴰⵕⴹⵉⵡⵉⵏ ⵏ ⵓⵙⵏⴼⵍ ⵏ ⵜⵏⴼⵔⵓⵜ ⵏ ⵜⵙⴱⴱⴰⴱⵜ, ⵉⵇⵇⴰⵏ ⴷ ⴰⴷ ⵙⵙⵏⴼⵍⵓⵍⵏ ⵢⴰⵜⵜⵓⵢⵏ  ⴰⴷ ⵜⵜ ⵙⵙⴷⵔⵓⵙⵏ.
+Claim starter deck	ⵙⵙⵏⵜⵉⵏ ⴷⴰⵖ ⵜⴰⵔⴰⴱⴱⵓⵜ.
+A signal answered.	ⵔⴰⵔ ⵜⴰⵖⴹⴼⵜ ⵢⴰⵜ ⵜⵏⵇⵇⵉⴹⵜ.
+Five cards, nine squares. Ready to roll?	ⵙⴰ ⴷ ⵎⵔⴰⵡⵜ ⵏ ⵜⴽⴰⵕⴹⵉⵡⵉⵏ, ⵙⵙⵎⵔⵙⵏⵜ ⵜⴽⴰⵕⴹⴰ ⵏ ⵓⴽⵕⴹⵉⵟ?
+Watch the facing edges, skapi. The bright one wins.	ⵙⵎⵓⵇⵇⵍ ⵙ ⵜⵖⴰⵔⴰⵙⵜ ⵉⴼⵙⵙⵓⵙⵏ, ⴹⴰⵕⵜ ⵓⵢⵏⵏⴰ. skapiⴰⵔ ⵉⵜⵜⴰⵏⵏⴰⵢ ⵓⵙⵏⴼⵍ.
+A card game is just a very small patch bay.	ⵜⴰⵖⴹⴼⵜ ⵜⴰⵎⵇⵇⵔⴰⵏⵜ ⵜⴳⴰ ⵖⴰⵙ ⵢⴰⵜ ⵜⴽⴰⵕⴹⴰ ⵜⴰⵎⵥⵥⵢⴰⵏⵜ.
+I put the winning card under the pizza. Very safe.	ⵙⵔⵙⵖ ⴰⵙⵏⴼⵍ ⵏ ⵜⴷⴼⴼⵓⵢⵜ ⴳ ⵜⵙⴳⴳⵡⵉⵏ ⵏ ⵜⴰⴼⵓⴽⵜ.
+I packed the deck myself. Fragile, but surprisingly competitive.	ⵙⵙⵎⵔⵙⵖ ⵉⵖⴼ ⵉⵏⵓ ⵙ ⵜⴰⵍⵖⴰ ⵜⴰⴷⵙⵍⴰⵏⵜ, ⵎⴰⵛⴰ ⵙ ⵜⵎⴳⵕⵥⵉ.
+Too much salt? Never. That edge needed seasoning.	ⵙ ⵜⵎⴳⵕⵥⵉ, ⵉⵇⵇⴰⵏ ⴷ ⴰⴷ ⵓⵔ ⵢⴰⵡⵉ ⵓⵢⴰⵏⵏ ⴽⵉⴳⴰⵏ ⵏ ⵡⴰⴽⵓⴷ.
+Watch the dots move. No, the other dots.	ⵔⴰⵔ ⵜⴰⵖⴹⴼⵜ, ⴰⴷ ⵓⵔ ⵜⵙⴽⵔⴷ ⵣⵓⵏ ⴷ ⵎⴰⵏ ⴰⵢⴰ.
+I have redacted my hand. The edges remain public.	ⵉⵍⵍⴰ ⴷⴰⵔⵉ ⵓⴷⵎ ⴰⵎⵥⵥⵢⴰⵏ ⴳ ⵡⵓⴷⵎⴰⵡⵏ ⵏ ⵓⴼⵓⵙ ⵉⵏⵓ.
+The truth is on the facing edge, Hollis.	ⵜⵉⴷⵜ ⴰⵢⴷ ⵉⴳⴰⵏ ⵜⴰⴷⵙⵍⴰⵏⵜ ⴳ ⵜⴼⵍⵡⵉⵜ.
+Every square is a door. Choose which one opens.	ⴽⵔⴰⵢⴳⴰⵜⵜ ⵢⴰⵏ ⵉⵍⵍⴰ ⵖⵓⵔⵙ ⵜⵉⴼⵍⵓⵜ ⵏ ⵜⴼⵍⵓⵜ ⵉⵜⵜⵡⴰⵙⵙⵏⵏ.
+Take your turn when the wheel comes round.	ⵔⴰⵔ ⵜⴰⵖⴹⴼⵜ ⵏⵏⴽ ⴽⵓⴷⵏⵏⴰ ⴷ ⵜⴽⵛⵎⴷ.
+Time left? Plenty. We have a whole board.	ⴹⴰⵕⵜ ⵓⵢⵏⵏⴰⵖ ⴷⴰⵔⵏⵖ ⵉⵍⵍⴰ ⵢⴰⵏ ⵡⴰⴽⵓⴷ ⵉⴳⴳⵓⵜⵏ.
+A little layering, and the whole table comes alive.	ⵢⵓⵛⴽⴰ ⴷ ⵢⴰⵏ ⵓⴷⵖⴰⵔ ⵉⴷⵔⵓⵙⵏ, ⵉⴽⴽⴰ ⵜⵜ ⵉⵏⵏ ⴰⵔ ⴱⴰⵀⵔⴰ ⵉⵜⵜⴼⴼⵖ ⵙ ⵜⵙⴳⴰ ⵢⴰⴹⵏ.
+These cards are cooked to perfection. Please do not eat them.	ⵉⴱⵓⵔⴽⵙⵏ ⴰⴷ ⵙⵙⵎⵔⵙⵏ ⵉⴽⵓⴽⵉⵢⵏ ⵏⵏⴰ ⴰⵙⵏ ⵓⵔ ⵃⵎⵉⵍⵏ.
+I saved three looks for this exact opening.	ⵃⵔⴰ ⵙⵎⵓⵇⵇⵍⵖ ⴽⵕⴰⴹⵜ ⵜⴽⴽⴰⵍ ⴰⴼⴰⴷ ⴰⴷ ⵔⴳⵍⵖ ⴰⵢⴰⴷ.
+Put the silver on the beat. Gold takes the next bar.	ⵙⵔⵙ ⴰⵖⵔⵔⴰⴱⵓ ⴳ ⵓⴷⵖⴰⵔ ⵏ ⵓⴷⴼⵍ ⵏ ⵓⴽⵛⵛⵓⴹ.
+Gold side, bass side. Let the rhythm choose.	ⴳ ⵜⵙⴳⴰ ⵏ ⵜⵙⴱⴱⴰⴱⵜ, ⴷⴰ ⵜⵜⴰⵎⵥⵏⵜ ⵜⴰⵔⴰⴱⴱⵓⵜ.
+Shuffle the notes, not the cards. Actually, shuffle both.	ⵙ ⵜⵎⴳⵕⵥⵉ, ⵓⵔ ⴷⴰ ⵙⵙⵎⵔⴰⵙⵏⵜ ⵙⵏⴰⵜ ⵜⴳⵓⵔⵉⵡⵉⵏ ⵜⵉⵣⴰⵢⴽⵓⵜⵉⵏ.
+Hold the line. The edge is our last defence.	ⴹⴰⵕⵜ ⵓⵢⵏⵏⴰⵖ ⴰⵢⴷ ⵉⴳⴰⵏ ⴰⵎⵣⵡⴰⵔⵓ ⵏⵏⵖ ⴰⵎⴳⴳⴰⵔⵓ.
+That pointer was here a moment ago.	ⴰⵢⴰⵏⵏ ⴰⵢⴷ ⵉⴳⴰⵏ ⵜⵉⵣⵉ ⵏⵏⴰ ⵖⵉⴷ ⵉⴽⴽⴰ ⵜⵜ ⵉⵏⵏ ⵉⴳⴰ ⵢⴰⵜ ⵜⵉⵣⵉ.
+Captain, the north edge is entering the frame.	ⵙ ⵜⵎⴳⵕⵥⵉ, ⴰⵢⵏⵏⴰⵖ ⴰⵢⴷ ⵉⴳⴰⵏ ⴰⵎⵙⵏⴼⵍⵓⵍ ⴰⵎⵣⵡⴰⵔⵓ.
+Confirmed. The west edge is ours to take.	ⴰⵙⵏⴼⵍ ⵏⵏⵖ ⴰⵢⴷ ⵉⴳⴰⵏ ⴰⵙⵏⵓⵃⵢⵓ ⵏ ⵓⵙⵏⴼⵍⵓⵍ ⵏⵏⴽ.
+Live from the newsroom: the cards are still moving.	ⴹⴰⵕⵜ ⵓⵢⵏⵏⴰⵖ ⵙⵙⵏⵜⵉⵏ ⵙⴳ ⵜⴽⴰⵕⴹⵉⵡⵉⵏ ⵏ ⵜⴽⴰⵕⴹⴰ.
+I counted the seconds. I should have counted the cards.	ⵙⵙⵎⵔⵙⵖ ⴽⵕⴰⴹⵜ ⵜⴽⴰⵕⴹⵉⵡⵉⵏ ⵏⵏⴰ ⴼⵍⵍⴰⵜⵉ ⵉⵍⵍⴰⵏ ⴰⴷ ⵜⵏ ⵙⵔⵙⵖ.
+One, two, three. Yes, I can count to nine.	ⵙⴳ ⴽⵕⴰⴹ ⵉⴷ ⵎⵔⴰⵡ ⵏ ⵓⵙⴳⴳⵡⴰⵙ, ⵥⴹⴰⵕⵖ ⴰⴷ ⵥⵕⵖ ⵢⴰⵏ ⵢⵉⵎⵉⴽⴽ.
+A secret is only a secret while nobody asks.	ⵢⴰⵜ ⵜⴳⵓⵔⵉ ⵓⵔ ⵉⴳⵉ ⵖⴰⵙ ⵢⴰⵜ ⵜⵉⴽⴽⵍⵜ ⵉⵖⵢ ⴰⴷ ⵉⵜⵜⵢⴰⴽⵣ.
+To your health. And to the strength of this edge.	ⴰⵎⵓⵔ ⵏⵏⴽ ⵖⴼ ⵜⵏⴼⵔⵓⵜ ⴰⴷ ⵏⵏⵖ.
+I kept the winning square in my pocket.	ⵙⵎⴷⵖ ⴳ ⵓⴷⵖⴰⵔ ⵉⵏⵓ ⴰⴼⴰⴷ ⴰⴷ ⵔⴰⵔⵖ ⵜⴰⵖⴹⴼⵜ.
+Behind the glass, the cards look back.	ⵔⴰⵔ ⵜⴰⵖⴹⴼⵜ, ⴰⵛⴽⵓ ⵜⵕⵥⵎ ⵜⴽⴰⵕⴹⴰ.
+Stone holds its shape. So does this hand.	ⵙⴽⵔ ⴰⵙⵏⴼⵍ ⵏ ⵜⴽⵙⵙⵓⵢⵜ ⴰⴷ.
+Read between the squares, not the lines.	ⵔⴰⵔ ⵜⴰⵖⴹⴼⵜ ⴳⵔ ⵉⴼⵔⴷⵉⵙⵏ, ⵓⵔ ⴷ ⵉⵡⵜⵜⴰ.
+Follow the light. It knows where the cards went.	ⴹⴰⵕⵜ ⵓⵢⵏⵏⴰⵖ, ⵉⵇⵇⴰⵏ ⴽ ⵉⴷ ⴰⴷ ⵜⵙⵙⵏⵜⵉ ⵜⴰⴽⴰⵕⴹⴰ.
+The whole table is my playground now.	ⴰⵃⴰⵏⵓ ⵉⵏⵓ ⵜⴰⵎⵏⵜ ⵜⴳⴰ ⵜⵜ ⵜⴰⴷⴳⴳⵡⴰⵜ ⴰⴽⴽⵡ.
+Small voices can still shake the whole board.	ⵉⵖⵢ ⴰⴷ ⵙⵓⵍ ⵙⵙⵎⵔⴰⵙⵏ ⵉⵎⵙⵉⵜⵏ ⵏ ⵉⵎⵙⵉⵢⵏ ⵙ ⵜⵖⴰⵔⴰⵙⵜ ⵉⵖⵓⴷⴰⵏ.
+Paladin (P): enters with a shield. The first capture attempt removes it instead of flipping the card.	Paladin (P): ⴰⵙⵏⴼⵍ ⵏ ⵜⵙⴳⴰ ⵢⴰⴹⵏ ⵏ ⵓⵙⵏⴼⵍⵓⵍ ⵏ ⵜⴽⵙⵙⵓⵢⵜ ⵏ ⵜⴽⴰⵕⴹⴰ ⵏ ⵜⵏⴱⴰⴹⵜ.
+Witch (W): breaks shields and gains one after capturing. Other attacks consume shields.	Witch (W): "ⵜⴰ."
+Try Paladin for territory, Rogue for ties, Bard for connected plays, or Witch for momentum.	ⴰⵔⵎⵎ. Paladin ⴼⴼⵖ, ⴼⴼⵔⵖ. Rogue ⴹⴰⵕⵜ ⵓⵢⵏⵏⴰ. Bard ⴷⴰ ⵜⵜⵓⵔⴰⵔⵏ ⴳⵓⵍⴼ, ⵏⵖ ⴷ ⴳⵓⵍⴼ. Witch ⴼⴼⵖ ⵢⴰⵜ ⵜⵓⵙⴷⵉⴷⵜ.
+Do you like card games?	ⵉⵙ ⴷⴰ ⵜⴻⵜⵜⵉⵔⵉⴷ ⵜⵉⵙⵓⵔⴰⵔⵉⵏ ⵏ ⵜⴼⵓⴳⵍⴰ?
+Another lesson? We are already teaching a lesson, skapi.	ⵢⴰⵜ ⵜⵣⵔⴰⵡⵜ ⵢⴰⴹⵏ, ⵉⵙ ⵏⵍⵎⴰⴷ ⵢⴰⴹⵏⵜ? skapi.
+Look at the numbers on the edges.	ⵙⵎⵓⵇⵇⵍ ⴳ ⵜⵙⴳⴰ ⵏ ⵡⵉⵏⵏⴰ ⵉⵍⵍⴰⵏ ⴳ ⵓⴳⴷⵓⴷ.
+I have been waiting very patiently.	ⴽⴽⵉⵖ ⵜⵜ ⵉⵏⵏ ⴰⵔ ⴱⴰⵀⵔⴰ ⵜⵜⵇⵇⵍⵖ.
+No	ⵓⵀⵓ
+Ultra rare	ⵉⴷⵔⵓⵙ ⵎⴰ ⴳ ⵉⵜⵜⵡⴰⵙⵙⵏ.
+Complete a lesson to unlock its boss.	ⵙⴱⴷⴷ ⴰⵙⵏⴼⵍ ⵏ ⵢⴰⵏ ⵓⵎⵙⵡⵓⴷⴷⵓ ⵏ ⵜⵏⴱⴰⴹⵜ.
+Select a deck slot in Card Pocket, then select an owned card to replace it. Bosses search deeper as you progress.	ⵜⴽⵛⵎ ⵢⴰⵜ ⵜⴽⵙⵙⵓⵢⵜ ⵜⴰⵎⵥⵥⵢⴰⵏⵜ. ⵜⴰⵊⵓⴱⵜ ⵏ ⵜⴽⴰⵕⴹⵉⵏⵙ ⵜⵎⴳⵕⵥⵉ, ⵉⵇⵇⴰⵏ ⴽ ⵉⴷ ⴰⴷ ⵜⵙⴽⵔⴷ ⵢⴰⵜ ⵜⴽⵔⴽⴰⵙ ⵜⴰⵎⵇⵇⵔⴰⵏⵜ  ⴰⴷ ⵜⴽⵛⵎⴷ ⵙ ⵜⴱⵔⵉⴷⵜ ⵏ ⵜⴽⵙⵙⵓⵢⵜ.
+One frame at a time. Even a duel has a timeline.	ⵢⴰⵏ ⵓⵎⴷⵢⴰ, ⵉⴽⴽⴰ ⵜⵜ ⵉⵏⵏ ⵉⴳⴰ ⵢⴰⵏ ⵡⴰⴽⵓⴷ ⵉⵖⵣⵣⵉⴼⵏ ⴳ ⵜⵉⵣⵉ ⵏ ⵓⵙⵏⴼⵍ.
+Eyes on the numbers! Fundamentals win games.	ⴳ ⵓⴷⵖⴰⵔ ⵏ ⵉⴷⴰⵎⵎⵏ, ⴷⴰ ⵙⵙⵎⵔⴰⵙⵏ ⵉⴷⵍⵉⵙⵏ!
+Tonight's forecast: a high chance of captures.	ⴰⵙⵏⴼⵍ ⵏ ⵜⵏⵇⵇⵉⴹⵜ ⵏ ⵡⴰⵙⵙ ⴷⴰ ⵉⵜⵜⴰⵡⵉ ⵙ ⵢⴰⵜ ⵜⵎⴰⵎⴽⵜ ⵉⴼⵓⵍⴽⵉⵏ.
+More cards, more circles. This is excellent.	ⵙⵙⵎⵔⵙ ⵏ ⵜⴽⴰⵕⴹⴰ, ⵉⴼⵓⵍⴽⵉ ⵓⴳⴳⴰⵔ ⵏ ⵡⵉⵏⵏ.
+Every cut deserves a beautiful transition.	ⴽⵔⴰⵢⴳⴰⵜⵜ ⵜⴰⴷⵙⵍⴰⵏⵜ ⵜⴳⴰ ⵢⴰⵜ ⵜⵖⴹⴼⵜ ⵉⴼⵓⵍⴽⵉⵏ.
+The museum has a rather flexible policy on borrowing.	ⵉⵇⵇⴰⵏ ⴷ ⴰⴷ ⵉⵜⵜⵓⵙⵏⴼⵍ ⵓⵙⵏⴼⵍⵓⵍ ⵏ ⵜⵏⴱⴰⴹⵜ ⴳ ⵢⴰⵜ ⵜⵎⴰⵎⴽⵜ ⵜⴰⴷⵙⵍⴰⵏⵜ.
+A pinch of colour changes the whole mixture.	ⴷⴰ ⵉⵜⵜⴳⴳⴰ ⵓⴼⴳⴰⵏ ⵢⴰⵜ ⵜⵙⴽⵡⴼⵍⵜ ⵏⵏⴰ ⴰⴽⴽⵡ ⵉⵜⵜⴳⴳⵡⴷⵏ ⵉⴷⴰⵎⵎⵏ.
+Little cards, big feelings. Shall we play?	ⵉ ⴽⵔⴰ ⵏ ⵉⵎⴷⴷⵔⵏ, ⵉⵙⵙⵎⵔⴰⵙⵏ ⵏⵏⴰ ⵏⵙⵙⵎⵔⴰⵙ ⴰⴷ ⵏⵙⵙⴼⵍⴷ ⵉⵔⵉⵎⵏ?
+Some hands are remembered long after they are played.	ⴽⵔⴰ ⵏ ⵎⴷⴷⵏ ⴹⴰⵕⵜ ⵓⵢⵏⵏⴰⵖ ⵙⵙⵏⵜⵉⵏ ⴰⵔ ⵜⵜⴼⴼⵖⵏ.
+Rogue (R): equal facing edges also capture. Bard (B): gains two attack points with an ally in the same row or column.	Rogue (R): Rogue "ⴳ ⵓⵢⵏⵏⴰ ⵙ ⴷⴰ ⵉⵜⵜⵎⵔⴰⵔⴰ ⵉⵡⵜⵜⴰ." Bard ⴹⴰⵕⵜ ⵓⵢⵏⵏⴰⵖ ⵏⵖⴷ ⴽⵔⴰⵢⴳⴰⵜⵜ ⵜⴳⵓⵔⵉ ⵏⵖ ⵙⵏⴰⵜ ⵏⵖ ⴷ ⵙⵏⴰⵜ ⵜⴳⵓⵔⵉⵡⵉⵏ.
+Each card shows its role. Bonuses apply only when the card is placed.	ⴷⴰ ⴱⴷⴷⴰ ⵜⵜⵓⵙⵎⵔⴰⵙⵏ ⴽⵔⴰ ⵏ ⵜⴽⴰⵕⴹⴰ ⵖⴰⵙ ⵙⴳ ⵜⴽⴰⵕⴹⵉⵡⵉⵏ ⵏ ⵜⵙⴱⴱⴰⴱⵜ ⵏⵏⴰ ⴳ ⴷⴰ ⵉⵜⵜⴱⵓⵖⵍⵓ.
+Mix roles or specialize. Every card has twelve printed edge points.	ⴷⴰ ⵙⵙⵎⵔⴰⵙⵏⵜ ⵜⴽⴰⵕⴹⵉⵡⵉⵏ ⵏ ⵜⵙⵔⴰⴳⵉⵏ ⵜⵉⵙ ⵙⵏⴰⵜ ⴷ ⵎⵔⴰⵡⵜ ⵏ ⵜⵎⵉⵣⴰⵔ.
+The mixer says both hands are at unity.	ⴰⵔ ⵜⵜⵉⵏⵉⵏⵜ ⵙⵏⴰⵜ ⵜⴳⵓⵔⵉⵡⵉⵏ ⵎⴰⵙ ⴷ ⵓⵔ ⴷⴰ ⵜⵜⴹⵚⵚⴰⵏⵜ ⴳ ⵉⵎⵉⵣⵉⵜⵏ.
