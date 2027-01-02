@@ -1882,14 +1882,28 @@
                         (said.empty() ? std::string() : " -- the encoder said: " + said));
     triggerToast("the graphics card would not encode: encoding on the CPU",
                  ToastKind::Warning, kToastReadableMs);
+    // Never replay over a file that already contains data: keep that take
+    // intact and use the existing segmented recovery for a later failure.
+    std::error_code takeSizeError;
+    const auto takeSize = fs::file_size(lastRecordingPath_, takeSizeError);
+    const bool noTakeData = takeSizeError || takeSize == 0;
+    const bool replay = runtime.streamToFile && noTakeData && runtime.recordPacerStartMs != 0 &&
+                        !runtime.recordStartupUnavailable && !runtime.recordStartupPackets.empty();
     if (runtime.streamToFile) refusedTakePath_ = lastRecordingPath_;
-    stopOutputStreamRuntime(runtime);   // not blocked: the next frame starts again, on the CPU
+    runtime.recordStartupReplayPending = replay;
+    if (replay) {
+      renderDiagnosticLog("record: retrying the buffered picture and sound on the CPU");
+    } else if (runtime.streamToFile) {
+      renderDiagnosticLog("record: startup prefix unavailable; the CPU retry starts a new timeline");
+    }
+    stopOutputStreamRuntime(runtime, false, replay);   // next frame starts again, on the CPU
     return true;
   }
 
-  void stopOutputStreamRuntime(OutputRuntime& runtime, bool rollingSegment = false) {
+  void stopOutputStreamRuntime(OutputRuntime& runtime, bool rollingSegment = false,
+                               bool recoveringTake = false) {
     runtime.streamUsedHardware = false;
-    flushOutputStreamAudioTail(runtime);
+    if (!recoveringTake) flushOutputStreamAudioTail(runtime);
     runtime.streamLockedFps = 0.0;
     runtime.webFramesQueued = 0;
     runtime.webClockSeconds = 0.0;
@@ -2113,9 +2127,9 @@
     runtime.streamSpec.clear();
     runtime.streamToFile = false;
     // Per TAKE, not per session: take two must start its own frame clock.
-    runtime.recordPacerStartMs = 0;
+    if (!recoveringTake) runtime.recordPacerStartMs = 0;
     // A roll continues the take, so its sound carries on through the line.
-    if (!rollingSegment) {
+    if (!rollingSegment && !recoveringTake) {
       runtime.recordAudioDelayLine.clear();
       runtime.recordAudioDelayChunks = 0;
       runtime.recordClock = RecordClockSteer{};
@@ -2128,12 +2142,14 @@
       if (index >= project_.outputs.size() || !project_.outputs[index].streamEnabled) runtime.recordFrames.clear();
       runtime.recordLastWritten = {};
     }
-    runtime.recordPrimingSinceMs = 0;
-    runtime.recordFramesWritten = 0;
-    runtime.recordFreshFrames = 0;
-    runtime.lastFreshCaptureMs = 0;
+    if (!recoveringTake) {
+      runtime.recordPrimingSinceMs = 0;
+      runtime.recordFramesWritten = 0;
+      runtime.recordFreshFrames = 0;
+      runtime.lastFreshCaptureMs = 0;
+    }
     // Per TAKE, not per segment: a roll is the same take continuing.
-    if (!rollingSegment) {
+    if (!rollingSegment && !recoveringTake) {
       runtime.recordTakeFrames = 0;
       runtime.programAudioStates.erase(&runtime.streamAudioReadSamplesByDeck);
       if (runtime.meteredAudioSink == &runtime.streamAudioReadSamplesByDeck)
@@ -2143,8 +2159,14 @@
     runtime.lastDropWarnMs = 0;
     runtime.recordDroppedFrames = 0;
     runtime.streamCommand.clear();
-    runtime.streamAudioReadSamplesByDeck.clear();
-    runtime.streamAudioSampleRemainder = 0.0;
+    if (!recoveringTake) {
+      runtime.streamAudioReadSamplesByDeck.clear();
+      runtime.streamAudioSampleRemainder = 0.0;
+      runtime.recordStartupPackets.clear();
+      runtime.recordStartupBytes = 0;
+      runtime.recordStartupUnavailable = false;
+      runtime.recordStartupReplayPending = false;
+    }
     runtime.streamFrameWidth = 0;
     runtime.streamFrameHeight = 0;
     runtime.lastStreamCaptureSentAtMs = 0;
@@ -2693,9 +2715,12 @@
     // timecode offset was read after the thing that zeroes it and every
     // segment started at the take's base value, which is the whole defect this
     // counter exists to fix.
-    const std::uint64_t takeFramesSoFar = runtime->recordTakeFrames;
-    stopOutputStreamRuntime(*runtime);
-    runtime->recordTakeFrames = takeFramesSoFar;
+    const bool replayPending = runtime->recordStartupReplayPending;
+    const std::uint64_t takeFramesSoFar = replayPending
+      ? runtime->recordTakeFrames - std::min<std::uint64_t>(runtime->recordTakeFrames, runtime->recordStartupPackets.size())
+      : runtime->recordTakeFrames;
+    stopOutputStreamRuntime(*runtime, false, replayPending);
+    runtime->recordTakeFrames = replayPending ? takeFramesSoFar + runtime->recordStartupPackets.size() : takeFramesSoFar;
     setOutputHealthState(outputIndex, OutputHealthState::Recovering, "starting stream");
     if (outputStreamProtocolIsWeb(normalizeOutputStreamProtocol(project_.outputs[outputIndex].streamProtocol))) {
       // Its viewers are on the web monitor, so routing an output to WEB
@@ -2816,8 +2841,10 @@
     }
     runtime->streamFrameWidth = width;
     runtime->streamFrameHeight = height;
-    runtime->streamAudioSampleRemainder = 0.0;
-    primeOutputStreamAudioReadPositions(outputIndex, *runtime);
+    if (!replayPending) {
+      runtime->streamAudioSampleRemainder = 0.0;
+      primeOutputStreamAudioReadPositions(outputIndex, *runtime);
+    }
     runtime->streamStartFailed = false;
     runtime->streamRestartBlockedUntilMs = 0;
 #ifdef _WIN32
@@ -2831,6 +2858,30 @@
     // Must come AFTER the writer exists: the connect thread publishes the fd
     // into it once ffmpeg opens the pipe.
     connectOutputAudioPipeAsync(*runtime);
+    if (replayPending && runtime->streamWriter) {
+      auto writer = runtime->streamWriter;
+      // Queue the original prefix before any new frame or audio. The video
+      // buffers are shared; the PCM is copied in the same order.
+      std::vector<std::int16_t> pcm;
+      for (const auto& packet : runtime->recordStartupPackets) {
+        pcm.insert(pcm.end(), packet.audioSamples.begin(), packet.audioSamples.end());
+      }
+      {
+        std::lock_guard<std::mutex> lock(writer->mutex);
+        writer->maxQueued = std::max(writer->maxQueued, runtime->recordStartupPackets.size() + 8);
+        for (auto& packet : runtime->recordStartupPackets) {
+          packet.audioSamples.clear(); // PCM is handed to the audio pipe below
+          writer->queue.push_back(std::move(packet));
+          ++writer->packetsQueued;
+        }
+      }
+      pushOutputStreamAudio(writer, pcm);
+      writer->cv.notify_one();
+      runtime->recordStartupPackets.clear();
+      runtime->recordStartupBytes = 0;
+      runtime->recordStartupReplayPending = false;
+      runtime->recordStartupUnavailable = true; // CPU retry, never cache it again
+    }
     setOutputHealthState(outputIndex, OutputHealthState::Live);
     return true;
   }
@@ -4392,7 +4443,11 @@
         if (runtime->recordPrimingSinceMs == 0) runtime->recordPrimingSinceMs = nowMs;
         const Uint64 waited = nowMs - runtime->recordPrimingSinceMs;
         if (!queue.ready() && waited < 250) return;
-        if (queue.ready() && !runtime->recordSteady.steady(recordingFps(fpsHint)) && waited < 500) return;
+        // A hardware attempt may be refused after it starts. Begin its bounded
+        // replayable prefix as soon as the cushion exists, rather than discarding
+        // half a second of the take while waiting for a steady-start verdict.
+        if (queue.ready() && !runtime->streamUsedHardware &&
+            !runtime->recordSteady.steady(recordingFps(fpsHint)) && waited < 500) return;
         queue.startWith(queue.cushion() + 1);
         runtime->egressCadence.forgetCounts();
         for (OutputRuntime& one : outputRuntimes_) one.recordGapLinesLeft = 8;
@@ -4861,6 +4916,36 @@
         writer->packetsQueued += 1;
         writer->mostQueued = std::max(writer->mostQueued, writer->queue.size());
         ++accepted;
+      }
+    }
+    if (toFileSink && runtime->streamUsedHardware && !runtime->recordStartupUnavailable) {
+      const std::size_t budget = egressWaitingBudget();
+      const double rate = std::max(1.0, recordingFps(fpsHint));
+      for (int i = 0; i < accepted; ++i) {
+        const auto& one = writing[static_cast<std::size_t>(i)];
+        const bool newPicture = runtime->recordStartupPackets.empty() ||
+          runtime->recordStartupPackets.back().videoBytes != one.shared;
+        const std::size_t videoSize = newPicture && one.shared ? one.shared->size() : 0;
+        const std::size_t audioSize = static_cast<std::size_t>(i) < audioChunks.size()
+          ? audioChunks[static_cast<std::size_t>(i)].size() * sizeof(std::int16_t) : 0;
+        if (runtime->recordStartupPackets.size() >= static_cast<std::size_t>(rate * 3.0) ||
+            videoSize > budget - std::min(budget, runtime->recordStartupBytes) ||
+            audioSize > budget - std::min(budget, runtime->recordStartupBytes + videoSize)) {
+          runtime->recordStartupPackets.clear();
+          runtime->recordStartupBytes = 0;
+          runtime->recordStartupUnavailable = true;
+          break;
+        }
+        OutputStreamPacket saved;
+        saved.width = one.width;
+        saved.height = one.height;
+        saved.capturedAtMs = one.capturedAtMs;
+        saved.videoBytes = one.shared;
+        saved.hdrEncoder = one.hdrEncoder;
+        if (static_cast<std::size_t>(i) < audioChunks.size())
+          saved.audioSamples = audioChunks[static_cast<std::size_t>(i)];
+        runtime->recordStartupPackets.push_back(std::move(saved));
+        runtime->recordStartupBytes += videoSize + audioSize;
       }
     }
     // EACH QUEUED FRAME'S SOUND GOES TO THE AUDIO THREAD NOW, not when the

@@ -9,7 +9,7 @@ struct KarasokaUi {
   int inviteAnswer = 0, inviteStage = 0, inviteGuest = -1;
   bool inviteWrong = false;
   std::array<SDL_Rect,3> inviteButtons {};
-  std::array<bool,deckboy::karasoka::cardCount> offeredThisSession {};
+  std::array<bool,deckboy::karasoka::cardCount> consideredThisLesson {};
   int boss = -1, matchBoss = -1, matchLevel = 0, completedLessons = 0;
   int tab = 0, page = 0, selected = -1, cursor = 0, reveal = -1, pocketCursor = 0, rulePage = 0;
   bool pocketKeyboard = false;
@@ -195,11 +195,14 @@ void karasokaRevealSound() {
   }
 }
 void karasokaPeek(int id) {
+  if (karasoka_.inviteAnswer != 2) return;
   karasoka_.peek=id; karasoka_.peekAt=0;
 }
 
 void karasokaCheckAwards() {
   loadKarasoka();
+  // Keep discoveries quiet until the guest's invitation is accepted.
+  if (karasoka_.inviteAnswer != 2) { refreshKarasoka(); saveKarasoka(); return; }
   const auto before=karasoka_.owned;
   const auto previousBosses=karasoka_.bossUnlocked;
   refreshKarasoka();
@@ -223,6 +226,7 @@ void karasokaSecret(int secret) {
   if (secret<1 || secret>8 || karasoka_.secrets[secret]) return;
   karasoka_.secrets[secret]=true;
   refreshKarasoka();
+  if (karasoka_.inviteAnswer != 2) { saveKarasoka(); return; }
   for(int i=0;i<deckboy::karasoka::cardCount;++i)
     if(deckboy::karasoka::cards[i].secret==secret) { karasokaPeek(i); break; }
   saveKarasoka();
@@ -250,6 +254,7 @@ void karasokaNextReveal() {
 void openKarasoka() {
   if (tutorial_.active || bugSwat_.active) return;
   loadKarasoka();
+  if (karasoka_.inviteAnswer != 2 || !karasoka_.starterGranted) return;
   refreshKarasoka();
   saveKarasoka();
   lessonsListOpen_=false;
@@ -708,8 +713,6 @@ bool handleKarasokaClick(int x,int y) {
       case 13: karasoka_.rulePage=std::clamp(karasoka_.rulePage+v,0,3); break;
       case 14: cycleKarasokaBoss(v<0?-1:1); break;
       case 15: if(karasoka_.boss>=0) startKarasoka(false,karasoka_.boss); break;
-      case 16: karasoka_.starterGranted=true; karasoka_.inviteAnswer=2;
-               refreshKarasoka(); saveKarasoka(); karasokaNextReveal(); break;
       case 17: karasoka_.intro=-1; playUiSound(UiSoundEffect::Take); break;
       case 11: karasoka_.playing=false; karasoka_.finished=false; karasoka_.selected=-1;
                karasokaNextReveal(); break;

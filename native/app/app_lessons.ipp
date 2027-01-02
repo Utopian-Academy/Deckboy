@@ -571,6 +571,7 @@
     showSplashOverlay_ = false;
     settingsOpen_ = false;
     tutorial_ = next;
+    karasoka_.consideredThisLesson.fill(false);
     tutorial_.active = true;
     tutorial_.lesson = index + 1;
     enterTutorialStep(step);
@@ -777,6 +778,7 @@
     if (tutorial_.active || bugSwat_.active) return;
     const LessonsProgress p = readLessonsProgress();
     lessonsTrackVideo_ = p.trackVideo;
+    loadKarasoka();
     settingsOpen_ = false;
     lessonsListOpen_ = true;
   }
@@ -791,7 +793,8 @@
     } else if (pointInRect(x, y, lessonsVideoTabRect_)) {
       chooseLessonsTrack(true);
       playUiSound(UiSoundEffect::Navigate);
-    } else if (pointInRect(x, y, lessonsPocketRect_)) {
+    } else if (karasoka_.inviteAnswer == 2 && karasoka_.starterGranted &&
+               pointInRect(x, y, lessonsPocketRect_)) {
       openKarasoka();
     } else if (pointInRect(x, y, lessonsBasicsRect_)) {
       lessonsListOpen_ = false;
@@ -838,16 +841,27 @@
       ? "PROF. VIDEO:  The signal: what the picture is made of, and how to bend it. Pick a lesson."
       : "DR. PIXEL:  Running the show, skapi. Fast hands, calm face. Pick a lesson.";
     const auto introLines = codeWrapText(fontBase_, lessonText(intro), cardW - pad * 2);
-    const int headH = std::max(uiScaled(22), textLineHeight(titleFont));
     const int buttonH = uiScaled(40);
+    const bool showPocket = karasoka_.inviteAnswer == 2 && karasoka_.starterGranted;
+    const int pocketW = showPocket ? std::min(cardW / 3, std::max(uiScaled(96),
+      measuredTextWidth(fontBase_, "Card Pocket") + uiScaled(28))) : 0;
+    const int headH = std::max(std::max(uiScaled(22), textLineHeight(titleFont)), showPocket ? buttonH : 0);
     const int cardH = pad + headH + uiScaled(10) + tabH + uiScaled(10) + static_cast<int>(introLines.size()) * lineH +
                       uiScaled(10) + static_cast<int>(rows.size()) * (rowH + uiScaled(6)) + uiScaled(8) + buttonH + pad;
     const SDL_Rect card {(width - cardW) / 2, std::max(uiScaled(8), (height - cardH) / 2), cardW, cardH};
     lessonsCardRect_ = card;
     Primitives::drawFramedPanel(controlRenderer_, card, pal.shellInner, pal.deep, pal.light);
     int y = card.y + pad;
-    drawTextSafe(controlRenderer_, titleFont, SDL_Rect {card.x + pad, y, cardW - pad * 2, headH},
+    drawTextSafe(controlRenderer_, titleFont, SDL_Rect {card.x + pad, y, cardW - pad * 2 - pocketW, headH},
                  lessonText("LESSONS  -  PART TWO  -  WHO DO YOU FOLLOW?"), pal.inkSoft);
+    lessonsPocketRect_ = {};
+    if (showPocket) {
+      // Keep the unlocked entry in view even when the lesson list is taller
+      // than the window. The hidden state has no button or hit target.
+      lessonsPocketRect_ = {card.x + cardW - pad - pocketW, y, pocketW, buttonH};
+      Primitives::drawFramedPanel(controlRenderer_, lessonsPocketRect_, pal.dark, pal.deep, pal.mid);
+      drawCenteredText(controlRenderer_, fontBase_, "Card Pocket", pal.light, lessonsPocketRect_);
+    }
     y += headH + uiScaled(10);
 
     // The two teachers, as tabs. The one followed is lit.
@@ -909,7 +923,7 @@
     int right = card.x + cardW - pad;
     right = button(lessonsCloseRect_, right, "CLOSE (Esc)") - uiScaled(10);
     right = button(lessonsBasicsRect_, right, "PART ONE: THE BASICS") - uiScaled(10);
-    button(lessonsPocketRect_, right, "Card Pocket");
+
   }
 
   // ── LESSONS over the wire ────────────────────────────────────────────────

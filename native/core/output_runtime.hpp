@@ -395,6 +395,13 @@ struct OutputRuntime {
   // than dependent on the capture keeping up.
   Uint64 recordPacerStartMs = 0;
   std::uint64_t recordFramesWritten = 0;
+  // A hardware encoder can refuse its very first input after it was selected.
+  // Retain a bounded, ordered prefix of pictures AND their PCM so a CPU retry
+  // can continue the same take rather than silently starting a second clock.
+  std::deque<OutputStreamPacket> recordStartupPackets;
+  std::size_t recordStartupBytes = 0;
+  bool recordStartupUnavailable = false;
+  bool recordStartupReplayPending = false;
   // THE PICTURE COMES OUT OF THE READBACK LATE, SO THE SOUND WAITS FOR IT.
   // The asynchronous readback hands the writer a frame kAsyncReadbackDepth
   // captures old, while the sound was read from the ring as it played: every

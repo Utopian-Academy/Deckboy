@@ -148,26 +148,6 @@ starts it; `STATUS` replies with the step and what Dr. Pixel is saying), and
 
 #### Part two: the lessons
 
-**Card Pocket and Karasoka Lumiso.** Open **MENU > LESSONS > Card Pocket**.
-Finishing a lesson unlocks its guest as a boss in Table. Choose a boss and
-win for a chance at their card. Difficulty rises with the guest and your
-completed lessons. Most drops range from 35 to 65 percent; three ultra-rare
-cards have 8 to 14 percent odds. Hidden discoveries still add cards directly.
-A short foil reveal accompanies a new card. Select one of the five deck slots, then select
-an owned card to replace it. Use the page buttons to browse the collection.
-
-In **Table**, start a match, select a card and place it on an empty square of
-the 3-by-3 board. A higher facing edge captures the adjacent enemy card; equal
-edges stay put. Captures do not chain, and cards never rotate. After nine
-placements, the player with more cards wins. Every card has the same total
-edge points. A complete collection opens a stronger master opponent.
-
-The table also supports the keyboard: Tab switches tabs, 1-5 selects a deck
-slot or hand card, arrow keys select a card or square, and Enter confirms.
-In Table, left/right selects an unlocked boss and B starts the fight. M starts
-the unlocked master match. Escape closes the pocket. UI sounds can be switched off in Settings.
-
-
 When the basics end, the **lesson list** opens, and you choose whom to follow:
 **Dr. Pixel** into running the show, or **Prof. Video** into the signal. The
 choice is not final; the list remembers it, and a tab switches. It is always at

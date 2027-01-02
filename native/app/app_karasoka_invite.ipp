@@ -11,11 +11,12 @@ void maybeKarasokaInvite() {
   for(int id=5;id<deckboy::karasoka::cardCount;++id) {
     const auto& card=deckboy::karasoka::cards[id];
     if(!deckboy::karasoka::isLessonGuest(id) || id%3!=1 || card.portrait[0]=='@' ||
-       std::string_view(card.portrait)!=line.guestName || karasoka_.offeredThisSession[id]) continue;
-    const auto tick=SDL_GetTicks();
-    const unsigned roll=unsigned(tick ^ (tick>>9) ^ (unsigned(id)*2654435761u) ^ unsigned(tutorial_.step*97));
-    if(roll%4u!=0u) return;
-    karasoka_.offeredThisSession[id]=true;
+       std::string_view(card.portrait)!=line.guestName || karasoka_.consideredThisLesson[id]) continue;
+    // One roll per eligible guest per lesson visit, not one roll per
+    // render frame. Otherwise even a small chance becomes almost certain.
+    karasoka_.consideredThisLesson[id]=true;
+    static std::mt19937 inviteRng{std::random_device{}()};
+    if(std::uniform_int_distribution<int>(0,11)(inviteRng)!=0) return;
     karasoka_.inviteGuest=id;
     karasoka_.inviteStage=1;
     karasoka_.inviteWrong=false;
