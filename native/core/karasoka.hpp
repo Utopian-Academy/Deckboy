@@ -123,7 +123,20 @@ inline Edges edges(int id) {
     if(e[best]>=5) best=int(std::min_element(e.begin(),e.end())-e.begin());
     ++e[best];
   }
-  return e;
+  // Individually cut edges for cards that otherwise share a role/profile.
+  // Totals remain unchanged; all four visible directions still matter.
+  switch(id) {
+    case 6: return Edges{3,2,5,4};
+    case 17: return Edges{2,4,4,3};
+    case 20: return Edges{5,4,4,1};
+    case 24: return Edges{4,3,3,4};
+    case 29: return Edges{1,5,5,3};
+    case 30: return Edges{2,1,5,5};
+    case 32: return Edges{4,3,5,2};
+    case 41: return Edges{1,5,5,3};
+    case 42: return Edges{2,3,5,4};
+    default: return e;
+  }
 }
 enum class Style : int { Anchor, Spark, Relay, Echo };
 inline Style style(int id) { return static_cast<Style>(styleIndex(id)); }

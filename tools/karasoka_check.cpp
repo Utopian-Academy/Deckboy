@@ -60,6 +60,9 @@ int main() {
       check(breath.flash>0,"creature call has matching motion");
     }
   }
+  std::set<std::pair<int,Edges>> profiles;
+  for(int i=0;i<cardCount;++i)
+    check(profiles.insert({styleIndex(i),edges(i)}).second,"unique role and printed edge profile");
   std::set<std::string> names;
   for(int i=0;i<cardCount;++i) {
     check(names.insert(cards[i].name).second,"unique card names");
