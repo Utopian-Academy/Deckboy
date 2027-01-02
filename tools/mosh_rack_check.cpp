@@ -55,6 +55,8 @@ int main(){
   constexpr int w=97,h=65;
   auto first=picture(w,h,0),a=first;std::vector<std::uint8_t> state;
   ck(mr::apply(a,w,h,1,false,&state,setting,1,.96f,.3f,.035f,.55f,.08f,0,1)&&a==first,"first frame dry");
+  auto firstHeld=first;
+  ck(mr::apply(firstHeld,w,h,1,true,&state,setting,1,.96f,.3f,.035f,.55f,.08f,0,1)&&firstHeld==first,"first frame held exactly dry");
   a=picture(w,h,1);ck(mr::apply(a,w,h,2,false,&state,setting,1,.96f,.3f,.035f,.55f,.08f,0,1),"advance");
   auto frozen=state,hold=picture(w,h,1);
   ck(mr::apply(hold,w,h,2,true,&state,setting,1,.96f,.3f,.035f,.55f,.08f,0,1)&&state==frozen&&hold==a,"second output holds");

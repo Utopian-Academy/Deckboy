@@ -147,7 +147,7 @@ template<typename T> inline Pixel input(const std::vector<T>& px,int w,int h,int
 }
 // State is a tagged header plus half-resolution RGB / previous input luma.
 // A second consumer reads the same state without advancing it.
-struct Header { std::uint64_t magic,frame; std::int32_t w,h; };
+struct Header { std::uint64_t magic,frame; std::int32_t w,h; std::uint32_t seeded; };
 template<typename T> inline bool apply(std::vector<T>& px,int w,int h,std::uint64_t frame,bool hold,
                   std::vector<std::uint8_t>* state,const Settings& settings,
                   float amount,float a,float b,float c,float d,float e,float f,float strength) {
@@ -221,11 +221,11 @@ template<typename T> inline bool apply(std::vector<T>& px,int w,int h,std::uint6
     prev.swap(next);
   }
   if(advance) {
-    state->resize(bytes);Header header{magic,frame,kw,kh};
+    state->resize(bytes);Header header{magic,frame,kw,kh,valid ? 0u : 1u};
     std::memcpy(state->data(),&header,sizeof(header));
     std::memcpy(state->data()+sizeof(header),prev.data(),count*sizeof(Pixel));
   }
-  if(!valid) return true; // first frame is exactly dry
+  if(!valid || (old.seeded && frame==old.frame)) return true; // every consumer sees the exact dry seed frame
   for(int y=0;y<h;++y) for(int x=0;x<w;++x) {
     Pixel p=bilinear(prev,kw,kh,float(x)*0.5f-0.25f,float(y)*0.5f-0.25f);
     const auto at=(std::size_t(y)*w+x)*4;
